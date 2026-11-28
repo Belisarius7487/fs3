@@ -28,6 +28,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F158 | **M31: das Protokoll behauptet, die Anvil sei nie entwaffnet worden**, obwohl sie es war. Silvio, 28.11.2026: „Erstmal steht im Screenshot, dass ich sie nie entwaffnet hätte was gelogen ist." Sein Lauf: 0:26 THE ANVIL IS DISARMED, 1:01 THE ANVIL IS DESTROYED, 1:01 HER GUNS WERE NEVER SILENCED. Die Aufträge selbst standen richtig auf COMPLETE | v389 |
 | F157 | **M31 „Black Omega"** (`fs1/sm3-06a`): die Aufzeichnungen von Altair IV gehen auf den beiden Omega-Transportern aus M30 nach Hause, der Hammer-of-Light-Zerstörer **Anvil** (Typhon) versperrt den Altair-Knoten. Der Spieler fliegt zum ersten Mal die Ursa mit Harbinger-Bomben. Erst wenn ihre Waffen aus sind oder sie zerstört ist, kommen die Transporter herein und laufen zum Knoten; eine Osiris-Staffel geht dann auf sie. Gemessen, ohne Spielereingriff: Waffen aus bei 69 s, Transporter herein bei 72 s, beide durch bei 99 s und 104 s. Die alte Mission 31 („The Uprising") ist entfernt, und die NTF-Runde beginnt jetzt bei Welle 32 | v388 |
 | F152 | **M25: eine Sonne lag vor Vasuda Prime** (Silvio, 27.11.2026, mit Bild). Ursache: die Himmelskörper wurden nach Größe sortiert gezeichnet, eine breite Sonne landete vor dem Planeten. Der Planet einer Mission wird jetzt als Letztes gezeichnet, und eine Sonne auf seiner Scheibe weicht zur Seite | v380 |
 | F153 | **Aufträge ohne Zähler und ohne farbige Rückmeldung** (Silvio, 27.11.2026). Beim Abzug bekommt jeder offene Auftrag sein Ergebnis, und vier Gruppenaufträge in M2, M3, M5 und M15 zählen jetzt **Schiffe statt Staffeln** (M2 zeigt 0/13, nicht 0/5) | v380 |
@@ -43,6 +44,10 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | F135 | **M17 und M18 waren in v338 bis v340 aus dem Spiel verschwunden** — beim Entfernen der alten Mission 25 mitgelöscht. In v341 wortgleich wiederhergestellt | v341 |
 
 **Offen, noch nicht gebaut:**
+
+| Punkt | Worum es geht |
+|---|---|
+| F159 | **Gerufene Verstärkung zieht Reaktionsbomber nach sich, gegen die der Spieler am Kampagnenanfang nichts ausrichtet.** Silvio, 28.11.2026: „In den ersten Missionen ist es möglich Schiffe zur Verstärkung zu rufen, bspw. eine Leviathan oder Fenris. Wenn ich das mache, während ich als Spieler nur die ML-16 und D-Advanced habe, habe ich kaum die Möglichkeit die ankommenden Schiffe, wenn es Shivaner sind, abzuwehren, weil meine Waffen kaum durch die Schilde kommen. Damit habe ich es bereits geschafft mich von 10 Leben auf 0 innerhalb einer Mission zu bringen." Sein zweistufiger Lösungsvorschlag: „Einmal sollte der Spieler nicht in der Lage sein Verstärkung zu rufen, wenn bereits vorgesehen ist, dass verbündete Großkampfschiffe reinspringen. Oft genug kommen diese Schiffe erst später in einer Mission, dennoch sollte der Spieler vorher keine Verstärkung rufen können dürfen. Und zum Zweiten sollten Reaktionsschiffe abspringen, wenn das Schiff, weswegen sie reingesprungen sind, zerstört haben, sodass die Mission fortfahren kann und der Spieler am Anfang der Kampagne sich nicht die Zähne an Shivanischen Bombern ausbeißt." Offene Frage an Silvio: ob die Sperre auch für ein Großkampfschiff gilt, das der Spieler beschützt (M30 Rosetta, M28 Aquilae Communications) — dort ist das Rufen heute absichtlich erlaubt |
 
 | Punkt | Worum es geht |
 |---|---|
@@ -7446,3 +7451,31 @@ Hammer-of-Light-Runde bis 30 lief; der FS1-Strang hat 31 erreicht. `swtest`
 und `shipsim` hatten diese Grenze als Zahl bei sich stehen und lasen sie
 dadurch falsch — beide lesen sie jetzt aus `CYCLES` im Quelltext, damit sie
 mit der nächsten Mission nicht wieder veraltet.
+
+## F158 — M31: „HER GUNS WERE NEVER SILENCED", obwohl sie entwaffnet war (v389, 28.11.2026)
+
+Silvios Lauf (Bildschirmfoto, 28.11.2026): 0:26 THE ANVIL IS DISARMED,
+1:01 THE ANVIL IS DESTROYED, 1:01 **HER GUNS WERE NEVER SILENCED**. Die drei
+Aufträge standen trotzdem alle auf COMPLETE — falsch war nur die Zeile im
+Protokoll, und die war eine glatte Falschaussage.
+
+**Ursache.** Der Fehlschlag hing an `solange:{t:'subsystem', a:'AN',
+b:'weapons'}` — „nur, solange ihre Waffen **nicht** hin sind". Der Auslöser
+`subsystem` liest das Schiff aber mit `byId()` nach (`30_waves.js`) und gibt
+**`false` zurück, sobald es das Schiff nicht mehr gibt**. In der Sekunde
+ihres Todes war die Sperre also offen, und der Fehlschlag lief durch.
+
+**Behebung.** Die Entwaffnung wird mit `merken` festgehalten, sobald sie
+passiert, und der Fehlschlag mit `solange:{t:'gemerkt', …}` gesperrt — derselbe
+Weg wie bei der Galatea in M6, wo ein Zustand beim Missionsende nicht mehr
+lesbar war (F149, Runde 2).
+
+**Allgemein:** `solange` oder `wenn` auf einem `subsystem`-Auslöser taugt
+nicht, wenn das Schiff in derselben Sekunde sterben kann. Dann `merken` /
+`gemerkt` nehmen.
+
+**Dazu im Code nachgesehen (Silvios zweite Frage vom 28.11.2026):** ein Schiff
+mit zerschossener Navigation kann **nicht** abspringen. Die Fluchtuhr läuft
+weiter, kauft aber nichts (`40_world.js`: `if(!subOK(e,'navigation')) return
+false;`), und das Spiel blendet einmalig „TARGET CANNOT JUMP" ein. Wer der
+Anvil erst die Navigation nimmt, hat für ihren Rumpf alle Zeit.

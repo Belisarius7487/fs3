@@ -8698,3 +8698,28 @@ scenario('M31 disarming the Anvil lifts the blockade', 'm=31', `
   r.bonusState = ord('destroy the anvil') ? ord('destroy the anvil').st : '-';
   return r;`);
 
+// F158 (Silvio, 28.11.2026, with a screenshot): he disarmed her at 0:26 and
+// killed her at 1:01, and the log said her guns were never silenced. This
+// replays exactly that order and goes red on v388.
+scenario('F158 M31: an Anvil that was disarmed is never called unsilenced', 'm=31', `
+  const r = {};
+  const an = () => enemies.filter(e=>e.uid==='AN' && !e.dead)[0];
+  FS.step(TICK_HZ*3);
+  const e = an();
+  r.sheIsThere = !!e;
+  if(!e) return r;
+  for(const s of e.subs) if(s.id==='weapons'){ s.dead = true; s.hp = 0; }
+  FS.step(TICK_HZ*2);
+  const line = t => (MLOG.log||[]).some(l=>new RegExp(t,'i').test(l.txt||l.text||String(l)));
+  r.disarmLogged = line('anvil is disarmed');
+  // And now she dies, with her guns already gone. A capital hull needs
+  // her shield down too, or hp=0 alone does not finish her.
+  for(const x of enemies) if(x.uid==='AN'){ x.shield = 0; x.hp = 0; }
+  FS.step(TICK_HZ*5);
+  r.destroyLogged = line('anvil is destroyed');
+  r.notCalledUnsilenced = !line('never silenced');
+  const ord = t => MLOG.objs.filter(o=>new RegExp(t,'i').test(o.txt||''))[0];
+  r.disarmStaysDone = !!ord('disarm the anvil') && ord('disarm the anvil').st==='done';
+  r.bonusDone = !!ord('destroy the anvil') && ord('destroy the anvil').st==='done';
+  return r;`);
+

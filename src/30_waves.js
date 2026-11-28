@@ -4603,6 +4603,12 @@ const SCRIPT_WAVES = {
         kurz:'Anvil Weapons', zu:'AN', sub:'weapons'},
        {t:'subsystem', a:'AN', b:'weapons', w:'nebenOk', a2:'The Anvil is disarmed',
         fuer:'Disarm the Anvil'},
+       // F158: held as a flag the moment it happens. The 'subsystem'
+       // trigger reads the ship back with byId() and answers false once
+       // there is no ship left, so in the second she dies the guard below
+       // would stand open and call a disarmed Anvil never silenced -
+       // which is what Silvio saw on 28.11.2026.
+       {t:'subsystem', a:'AN', b:'weapons', w:'merken', a2:'anvil disarmed'},
        // The second order on the same hull: killing her is the bonus of the
        // original, and it needs its colour named because her mark says
        // disable (F153). 'fuer' carries the full text - 'Anvil' on its own
@@ -4618,8 +4624,9 @@ const SCRIPT_WAVES = {
        {t:'verlaesst', a:'AN', w:'bonusFail', a2:'The Anvil withdrew',
         fuer:'Destroy the Anvil'},
        // Bombed down with her turrets still firing: the disarm order is
-       // missed, and it is said so.
-       {t:'vernichtet', a:'AN', solange:{t:'subsystem', a:'AN', b:'weapons'},
+       // missed, and it is said so. Guarded on the remembered flag, not on
+       // her subsystems - see F158 above.
+       {t:'vernichtet', a:'AN', solange:{t:'gemerkt', a:'anvil disarmed'},
         w:'nebenFail', a2:'Her guns were never silenced', fuer:'Disarm the Anvil'},
        // The way is clear: either her guns are out or she is dead. Both
        // ends send the transports in, five seconds apart so they do not
