@@ -55,7 +55,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. Ursache (Vermutung, im Code noch nicht nachgewiesen): der Andockablauf fährt mit festem Tempo los, während eine Querfahrt mit dem sich öffnenden Wirbel anläuft |
 | F131 | `fieldsim`-Szenario `onlyBombs` ist rot: es erwartet, dass nur die Cyclops eine Sprengwirkung im Umkreis hat, und findet eine weitere Waffe. Besteht schon in v333, hat mit M24 nichts zu tun; am 19.11.2026 beim Bau von M24 aufgefallen. **Die Mission 31, in der es spielt, ist nur die Bühne** — es baut seine Schiffe selbst, der Austausch gegen „Black Omega" in v388 ändert daran nichts |
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
-| — | `fieldsim`-Szenario „M31 the picked subsystem keeps its name" ist rot: es zeichnet keine Subsystemnamen mehr (`pickedNameDrawn`, `reticleNamesIt` leer). **Besteht wortgleich schon in v387**, also vor dem Austausch der Mission 31; am 28.11.2026 beim Bau von M31 aufgefallen. Noch nicht untersucht |
 
 
 ## F148 — Besprechung vor der Mission und Auftragsknöpfe in der Leiste (v365, 25.11.2026)
@@ -1691,6 +1690,17 @@ Probleme mehr bei der Anzeige der Namen."
   jeder Zoomstufe und jeder Feldgröße gleich wirkt. Der Kegel um die
   Schiffsnase ist weg.
 - Die beiden alten Konstanten sind ersetzt, keine Reste im Code.
+
+**Nachtrag v390 (Silvio, 28.11.2026):** „Subsystemnamen werden in der
+oberen Leiste durch Kürzel angezeigt, wenn man diese anvisiert hat (NAV,
+ENG, COM, WPN, SEN). Am Subsystem selbst werden keine Namen mehr
+angezeigt." Die unten beschriebene Prüfung verlangte noch den Namen am
+Rumpf und war seit F89 rot, ohne dass es aufgefallen war. Sie heißt jetzt
+„M31 the picked subsystem is named in the bar, never on the field" und
+prüft die Regel, die gilt: kein Name am Rumpf, auch nicht unter dem
+Zielkreuz, dafür das Kürzel in der Leiste und die weiße Klammer auf dem
+angewählten Symbol. Gegen v271, also vor F89, wird sie rot — dort stand
+„WEAPONS" am Rumpf und „WEAPONS,SENSORS" unter dem Zielkreuz.
 
 Neue Prüfung in `fieldsim.js` („M31 the picked subsystem keeps its name"):
 das Schiff sieht weg, steht 600 Einheiten entfernt, der Zeiger in der Ecke —

@@ -1001,7 +1001,12 @@ scenario('A rotating part of a model turns one way, and the other one back', 'm=
 // Set up so that ONLY the new rule can produce a label: she looks the other
 // way, stands well off, and the pointer sits in a corner. Under the old rule
 // nothing is drawn here.
-scenario('M31 the picked subsystem keeps its name', 'm=31', `
+// v390 (Silvio, 28.11.2026): "Subsystemnamen werden in der oberen Leiste
+// durch Kuerzel angezeigt, wenn man diese anvisiert hat (NAV, ENG, COM, WPN,
+// SEN). Am Subsystem selbst werden keine Namen mehr angezeigt." The old
+// scenario here still asked for the name on the field and had been red ever
+// since F89 took it away (23.10.2026). It now reads the rule that holds.
+scenario('M31 the picked subsystem is named in the bar, never on the field', 'm=31', `
   const r = {};
   const withSubs = () => enemies.find(x=>x.subs && x.subs.length && !x.dead && !(x.warp>0));
   r.enemyWithSubs = FS.until(()=>!!withSubs(), 20000, true) >= 0;
@@ -1013,25 +1018,37 @@ scenario('M31 the picked subsystem keeps its name', 'm=31', `
   // off to her left, nose pointing away from her
   player.x = e.x - 600; player.y = e.y; player.head = Math.PI;
   MOUSE.scr = true; MOUSE.sx = 5; MOUSE.sy = 5;      // pointer in a corner
-  const seen = [];
-  const ft = ctx.fillText;
-  ctx.fillText = function(t){ seen.push(String(t)); return ft.apply(ctx, arguments); };
-  try{ drawSubsystems(e); } finally { ctx.fillText = ft; }
-  r.labelsDrawn = seen.join(',');
-  r.pickedNameDrawn = seen.indexOf(TGT.sub.label) >= 0;
-
-  // and the reticle names whatever it is held over, so every bracket can be
-  // identified by pointing at it
+  const catchText = fn => {
+    const seen = [], ft = ctx.fillText;
+    ctx.fillText = function(t){ seen.push(String(t)); return ft.apply(ctx, arguments); };
+    try{ fn(); } finally { ctx.fillText = ft; }
+    return seen;
+  };
+  // Nothing of the kind on the hull: not the picked one, not any other.
+  const seen = catchText(()=>drawSubsystems(e));
+  r.onTheField = seen.join(',');
+  r.noNameOnTheField = !e.subs.some(s=>seen.indexOf(s.label) >= 0);
+  // Holding the reticle over another one names it no more than before.
   const other = e.subs.find(s=>!s.dead && s!==TGT.sub);
   if(other){
     const op = subPos(e, other), ov = hullPt(e, op.x, op.y);
     MOUSE.sx = w2sX(ov.x); MOUSE.sy = w2sY(ov.y);
-    const seen2 = [];
-    const ft2 = ctx.fillText;
-    ctx.fillText = function(t){ seen2.push(String(t)); return ft2.apply(ctx, arguments); };
-    try{ drawSubsystems(e); } finally { ctx.fillText = ft2; }
+    const seen2 = catchText(()=>drawSubsystems(e));
     r.underReticle = seen2.join(',');
-    r.reticleNamesIt = seen2.indexOf(other.label) >= 0;
+    r.reticleNamesNothing = seen2.indexOf(other.label) < 0;
+  }
+  // The bar carries the three letters instead, and the bracket sits on the
+  // icon of the one that is targeted. Guarded, so that a version from
+  // before F89 still reports the two findings above instead of stopping
+  // here - that is how this scenario is shown to catch the old behaviour.
+  if(typeof SUB_SHORT !== 'undefined' && typeof drawBarSubIcons === 'function'){
+    catchText(()=>drawBarSubIcons(e, 10, 10, 90, 30));
+    r.shortInTheBar = window._barSubShort;
+    r.barNamesThePicked = window._barSubShort === SUB_SHORT[TGT.sub.id];
+    r.isOneOfTheFive = ['NAV','ENG','COM','WPN','SEN'].indexOf(window._barSubShort) >= 0;
+    const icons = window._barSubIcons || [];
+    r.oneIconBracketed = icons.filter(i=>i.picked).length === 1;
+    r.bracketOnThePicked = !!icons.find(i=>i.picked && i.id === TGT.sub.id);
   }
   return r;`);
 
