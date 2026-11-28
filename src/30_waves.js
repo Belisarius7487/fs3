@@ -7390,6 +7390,16 @@ function scriptUnitsResolved(def){
   });
 }
 
+// F159: does this mission bring a capital ship of ours at all - now, later,
+// or as something the player has to protect? Read off the unit list, so a
+// ship that only jumps in at the end counts from the first second.
+const CAP_ALLY_CLASS = {cr:1, co:1, de:1, ju:1};
+function missionHasCapitalAlly(def){
+  for(const u of (def && def.u) || [])
+    if(u.side === 'ally' && CAP_ALLY_CLASS[u.c]) return true;
+  return false;
+}
+
 function buildScripted(def){
   const q = [];
   evReset();
@@ -7448,7 +7458,15 @@ function buildScripted(def){
   waveFs1 = !!def.fs1;
   waveNoMara = !!def.noMara;
   waveDisguise = !!def.disguise; disguiseBlown = false;
-  waveNoSupport = !!def.noSupport;
+  // F159 (Silvio, 28.11.2026): "wenn die Mission eh einen verbündeten
+  // Kreuzer oder Zerstörer enthält, soll es von Anfang an der Mission schon
+  // nicht möglich sein, ein Unterstützungsschiff zu rufen." allyReady()
+  // already shuts the menu while such a ship stands in the field; it did
+  // not shut it in the stretch before one arrives, and that gap is what
+  // let the player buy himself an answer he could not fight. A ship the
+  // mission brings counts whenever it comes and whether or not it is one
+  // the player has to protect.
+  waveNoSupport = !!def.noSupport || missionHasCapitalAlly(def);
   // In subspace no shield works (v170): the player's comes back next wave.
   if(waveMod==='subspace' && player.maxSh){
     player._maxShSave = player.maxSh; player.maxSh = 0; player.sh = 0;

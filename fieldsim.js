@@ -8723,3 +8723,79 @@ scenario('F158 M31: an Anvil that was disarmed is never called unsilenced', 'm=3
   r.bonusDone = !!ord('destroy the anvil') && ord('destroy the anvil').st==='done';
   return r;`);
 
+// ── F159 Verstärkung rufen ────────────────────────────────────────────
+// Silvio, 28.11.2026: "wenn die Mission eh einen verbündeten Kreuzer oder
+// Zerstörer enthält, soll es von Anfang an der Mission schon nicht möglich
+// sein, ein Unterstützungsschiff zu rufen." M15's Pegasus only jumps in
+// later, so on v389 the menu still answered in the stretch before her and
+// this goes red there.
+scenario('F159 M15: no support call in a mission that brings a capital ship of ours', 'm=15', `
+  const r = {};
+  const bb0 = (draw(), window._briefBtnRect);
+  if(bb0) pointerConsumed({x:bb0.x + bb0.w/2, y:bb0.y + bb0.h/2});
+  FS.step(TICK_HZ);
+  score = 900000;
+  // Her Pegasus is not in the field yet - that stretch is the point.
+  r.herCapitalComesLater = !allies.some(a=>a.uid==='P1');
+  r.menuShut = waveNoSupport === true;
+  r.callRefused = allyReady() === false;
+  r.nothingArrived = callAlly('ter_fenris') === false;
+  // And it stays shut once she is there.
+  FS.step(TICK_HZ*40);
+  r.stillShut = allyReady() === false;
+  return r;`);
+
+// Silvio, 28.11.2026: "sollten die Reaktionsschiffe abspringen, sobald sie
+// das Unterstützungsschiff zerstört haben." M31 brings no capital ship of
+// ours, so calling is open there. On v389 the bombers stayed in the field
+// and went after the player.
+scenario('F159 M31: the answer to a called ship leaves with that ship', 'm=31', `
+  const r = {};
+  const bb0 = (draw(), window._briefBtnRect);
+  if(bb0) pointerConsumed({x:bb0.x + bb0.w/2, y:bb0.y + bb0.h/2});
+  FS.step(TICK_HZ);
+  score = 900000;
+  r.callingIsOpen = allyReady() === true;
+  r.called = callAlly('ter_fenris') === true;
+  if(!r.called) return r;
+  // Found the way the player sees them, not by the new marker: an enemy
+  // bomber that belongs to no unit of the mission. Otherwise the test
+  // would pass on the old version for want of the marker alone.
+  const ans = () => enemies.filter(e=>e.type==='bomber' && !e.uid && !e.dead && !(e.warpOut>0));
+  let came = 0;
+  for(let sec=1; sec<=90 && !came; sec++){
+    FS.step(TICK_HZ);
+    player.hp = player.maxHp;
+    for(const a of allies) if(!a.small) a.hp = a.maxHp;
+    if(ans().length) came = sec;
+  }
+  r.answerCame = came > 0;
+  r.answerAt = came + 's';
+  if(!came) return r;
+  // Now the ship they came for dies.
+  for(let i=allies.length-1;i>=0;i--){ const a = allies[i]; if(!a.small && !a.uid) allies.splice(i,1); }
+  let gone = 0;
+  for(let sec=1; sec<=30 && !gone; sec++){
+    FS.step(TICK_HZ);
+    player.hp = player.maxHp;
+    if(!ans().length) gone = sec;
+  }
+  // Not just "eventually": on v389 they drifted off on their own after
+  // some 20 s, and those are the seconds the player was being hunted in.
+  r.answerLeavesAtOnce = gone > 0 && gone <= 5;
+  r.leftAfter = gone + 's';
+  r.noneQueued = !spawnQ.some(q=>q.capAns);
+  return r;`);
+
+// M23 is the mission Silvio praised for forcing the player to call for help
+// (19.11.2026: "der Spieler ist gezwungen, sich Verstärkung zu rufen"). It
+// brings no capital ship of ours, so the new rule must leave it alone.
+scenario('F159 M23: calling for help is still open where the mission needs it', 'm=23', `
+  const r = {};
+  const bb0 = (draw(), window._briefBtnRect);
+  if(bb0) pointerConsumed({x:bb0.x + bb0.w/2, y:bb0.y + bb0.h/2});
+  FS.step(TICK_HZ);
+  score = 900000;
+  r.menuOpen = waveNoSupport === false;
+  r.callWorks = allyReady() === true;
+  return r;`);

@@ -28,6 +28,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F159 | **Verstärkung rufen und die Reaktionsschiffe** (Silvios zwei Regeln vom 28.11.2026). Enthält eine Mission einen verbündeten Kreuzer, eine Korvette, einen Zerstörer oder einen Juggernaut, ist das Rufen **von der ersten Sekunde an** gesperrt - auch wenn das Schiff erst später kommt und auch, wenn es eines ist, das der Spieler beschützt. Betrifft M1, M5, M6, M14, M15, M16, M17, M19, M24, M27, M28, M30. Wo gerufen werden kann, springen die Reaktionsbomber ab, sobald das gerufene Schiff nicht mehr im Feld ist (gemessen: nach 2 s statt nach gut 20 s). M7 und M8 bleiben offen - Silvio: „M7 und M8 müssen nicht dicht gemacht werden“ | v390 |
 | F158 | **M31: das Protokoll behauptet, die Anvil sei nie entwaffnet worden**, obwohl sie es war. Silvio, 28.11.2026: „Erstmal steht im Screenshot, dass ich sie nie entwaffnet hätte was gelogen ist." Sein Lauf: 0:26 THE ANVIL IS DISARMED, 1:01 THE ANVIL IS DESTROYED, 1:01 HER GUNS WERE NEVER SILENCED. Die Aufträge selbst standen richtig auf COMPLETE | v389 |
 | F157 | **M31 „Black Omega"** (`fs1/sm3-06a`): die Aufzeichnungen von Altair IV gehen auf den beiden Omega-Transportern aus M30 nach Hause, der Hammer-of-Light-Zerstörer **Anvil** (Typhon) versperrt den Altair-Knoten. Der Spieler fliegt zum ersten Mal die Ursa mit Harbinger-Bomben. Erst wenn ihre Waffen aus sind oder sie zerstört ist, kommen die Transporter herein und laufen zum Knoten; eine Osiris-Staffel geht dann auf sie. Gemessen, ohne Spielereingriff: Waffen aus bei 69 s, Transporter herein bei 72 s, beide durch bei 99 s und 104 s. Die alte Mission 31 („The Uprising") ist entfernt, und die NTF-Runde beginnt jetzt bei Welle 32 | v388 |
 | F152 | **M25: eine Sonne lag vor Vasuda Prime** (Silvio, 27.11.2026, mit Bild). Ursache: die Himmelskörper wurden nach Größe sortiert gezeichnet, eine breite Sonne landete vor dem Planeten. Der Planet einer Mission wird jetzt als Letztes gezeichnet, und eine Sonne auf seiner Scheibe weicht zur Seite | v380 |
@@ -47,13 +48,13 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
-| F159 | **Gerufene Verstärkung zieht Reaktionsbomber nach sich, gegen die der Spieler am Kampagnenanfang nichts ausrichtet.** Silvio, 28.11.2026: „In den ersten Missionen ist es möglich Schiffe zur Verstärkung zu rufen, bspw. eine Leviathan oder Fenris. Wenn ich das mache, während ich als Spieler nur die ML-16 und D-Advanced habe, habe ich kaum die Möglichkeit die ankommenden Schiffe, wenn es Shivaner sind, abzuwehren, weil meine Waffen kaum durch die Schilde kommen. Damit habe ich es bereits geschafft mich von 10 Leben auf 0 innerhalb einer Mission zu bringen." Sein zweistufiger Lösungsvorschlag: „Einmal sollte der Spieler nicht in der Lage sein Verstärkung zu rufen, wenn bereits vorgesehen ist, dass verbündete Großkampfschiffe reinspringen. Oft genug kommen diese Schiffe erst später in einer Mission, dennoch sollte der Spieler vorher keine Verstärkung rufen können dürfen. Und zum Zweiten sollten Reaktionsschiffe abspringen, wenn das Schiff, weswegen sie reingesprungen sind, zerstört haben, sodass die Mission fortfahren kann und der Spieler am Anfang der Kampagne sich nicht die Zähne an Shivanischen Bombern ausbeißt." **Silvios Nachtrag, 28.11.2026, nachdem Claude den Einwand auf die Großkampfschiffe verengt hatte:** „Ich sagte, dass dies nur in den Missionen ein Problem ist, in denen ich als Spieler nur mit ML-16 und D-Advanced Laser bewaffnet bin, also alles vor der Avenger Kanone, weil ich gegen die Reaktionsschiffe keine Chance habe, wenn diese Schilde haben, weil ich die Schilde mit diesen Waffen kaum bis gar nicht durchdringen kann. Es geht also um die Anfangsmissionen des FS1-Strangs und nicht erst um M14 und weiter in der Kampagne." **Nachgesehen:** die Avenger öffnet bei Originalmission 8 (`56_banks.js`), davor liegen M1 bis M8. Die Reaktionsbomber nehmen die Seite der stärksten Gegnergruppe der Mission (`scriptFoe`), also sind sie in **M6, M7 und M8 shivanisch** und in M1 bis M5 Hammer of Light (und damit vor Mission 9 ohne Schilde, F23). **M7 fordert den Spieler sogar selbst zum Rufen auf** (`rufHinweis`, „Call support (C + 1/2/3)"). Silvios erster Vorschlag greift dort nicht: M7 und M8 haben gar kein verbündetes Großkampfschiff. Die Sperre muss also an der Bewaffnung hängen, nicht an den Großkampfschiffen |
 
 | Punkt | Worum es geht |
 |---|---|
 | — | Eine Prüfung, die eine doppelt belegte Missionsnummer von selbst meldet (siehe Nachtrag v333 unter F129). Angeboten am 19.11.2026, Silvios Entscheidung fehlt noch |
 | F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. Ursache (Vermutung, im Code noch nicht nachgewiesen): der Andockablauf fährt mit festem Tempo los, während eine Querfahrt mit dem sich öffnenden Wirbel anläuft |
 | F131 | `fieldsim`-Szenario `onlyBombs` ist rot: es erwartet, dass nur die Cyclops eine Sprengwirkung im Umkreis hat, und findet eine weitere Waffe. Besteht schon in v333, hat mit M24 nichts zu tun; am 19.11.2026 beim Bau von M24 aufgefallen. **Die Mission 31, in der es spielt, ist nur die Bühne** — es baut seine Schiffe selbst, der Austausch gegen „Black Omega" in v388 ändert daran nichts |
+| — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 | — | `fieldsim`-Szenario „M31 the picked subsystem keeps its name" ist rot: es zeichnet keine Subsystemnamen mehr (`pickedNameDrawn`, `reticleNamesIt` leer). **Besteht wortgleich schon in v387**, also vor dem Austausch der Mission 31; am 28.11.2026 beim Bau von M31 aufgefallen. Noch nicht untersucht |
 
 
@@ -7479,3 +7480,50 @@ mit zerschossener Navigation kann **nicht** abspringen. Die Fluchtuhr läuft
 weiter, kauft aber nichts (`40_world.js`: `if(!subOK(e,'navigation')) return
 false;`), und das Spiel blendet einmalig „TARGET CANNOT JUMP" ein. Wer der
 Anvil erst die Navigation nimmt, hat für ihren Rumpf alle Zeit.
+
+## F159 - Verstärkung rufen und die Reaktionsschiffe (v390, 28.11.2026)
+
+Silvio, 28.11.2026, nach einem Lauf, in dem er sich "von 10 Leben auf 0
+innerhalb einer Mission" gebracht hat: ruft er am Anfang der Kampagne eine
+Leviathan oder Fenris, schickt der Gegner Reaktionsbomber - und gegen
+shivanische Bomber mit Schilden kommt er mit ML-16 und D-Advanced nicht
+durch. Seine zwei Regeln, wörtlich:
+
+> "wenn die Mission eh einen verbündeten Kreuzer oder Zerstörer enthält,
+> soll es von Anfang an der Mission schon nicht möglich sein, ein
+> Unterstützungsschiff zu rufen."
+>
+> "Wenn es möglich ist, ein Unterstützungsschiff zu rufen, sollten die
+> Reaktionsschiffe abspringen, sobald sie das Unterstützungsschiff zerstört
+> haben."
+
+**Regel 1.** `allyReady()` machte das Menü schon zu, **sobald** ein
+verbündetes Großkampfschiff im Feld stand - die Lücke war die Zeit davor,
+wenn es erst später einspringt. Jetzt liest `missionHasCapitalAlly()` die
+Einheitenliste der Mission und setzt `waveNoSupport` beim Missionsaufbau.
+Ein Schiff zählt, wann immer es kommt, **und auch dann, wenn der Spieler es
+beschützen soll** - die frühere Ausnahme für Beschuetzer-Schiffe fällt
+damit weg (Claude hatte vorgeschlagen, sie zu behalten; Silvio hat anders
+entschieden). Betroffen sind M1, M5, M6, M14, M15, M16, M17, M19, M24, M27,
+M28 und M30.
+
+**Regel 2.** Die Reaktionsbomber tragen jetzt eine Marke (`capAns`). Steht
+kein gerufenes Großkampfschiff mehr im Feld, drehen sie nach zwei Sekunden
+ab und springen, und was von ihnen noch in der Warteschlange steht, kommt
+gar nicht erst. Gemessen: vorher trieben sie noch gut zwanzig Sekunden im
+Feld und gingen in dieser Zeit auf den Spieler.
+
+**Was offen bleibt, mit Silvios Zustimmung.** M7 und M8 haben kein
+verbündetes Großkampfschiff, dort kann also weiter gerufen werden, und
+beide liegen vor der Avenger (die bei Originalmission 8 öffnet) und
+schicken shivanische Reaktionsbomber - M7 fordert sogar selbst zum Rufen
+auf. Silvio, 28.11.2026: **"M7 und M8 müssen nicht dicht gemacht werden."**
+
+**M23 bleibt ausdrücklich offen** und hat dafür eine eigene Prüfung: dort
+ist das Rufen der Kern der Mission (Silvio, 19.11.2026: "der Spieler ist
+gezwungen, sich Verstärkung zu rufen").
+
+**Eine Falle beim Bauen:** `const CAP_ANSWER_HOME = 2*TICK_HZ;` auf oberster
+Ebene in `40_world.js` bricht das Laden ("Cannot access 'TICK_HZ' before
+initialization"). Die Sekundenzahl steht deshalb als Zahl da und wird erst
+beim Gebrauch mit `TICK_HZ` multipliziert.

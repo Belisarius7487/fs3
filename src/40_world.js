@@ -1938,7 +1938,10 @@ function sendCapBombers(){
   const wid = ++wingSeq;
   const mid = HUD_H+60 + Math.random()*(H-HUD_H-120);
   for(let i=0;i<CAP_BOMBER_SIZE;i++){
+    // capAns: marked as the answer to a called ship, so they can be sent
+    // home again when that ship is gone (F159).
     spawnQ.push({time: spawnT + 30 + i*WING_STAGGER, type: type, spr: spr, wing: wid,
+                 capAns: true,
                  y: Math.max(HUD_H+26, Math.min(H-26, mid + (i-1)*WING_SPACING))});
   }
   spawnQ.sort(function(a,b){ return a.time-b.time; });
@@ -2026,7 +2029,39 @@ function capResponseHost(a){
   if(a.small || a.dead || a.warpOut) return false;
   return !(fs1Arms() && a.uid);
 }
+// F159 (Silvio, 28.11.2026): "wenn es möglich ist, ein Unterstützungsschiff
+// zu rufen, sollten die Reaktionsschiffe abspringen, sobald sie das
+// Unterstützungsschiff zerstört haben." Their reason for being here goes
+// with it. Until now they stayed and went hunting the player, and at the
+// start of the campaign he has nothing that gets through a shielded
+// bomber - Silvio took himself from ten lives to none that way.
+const CAP_ANSWER_HOME_S = 2;          // a breath, then they turn and jump
+let capAnswerHomeT = 0;
+function capAnswerGoHome(){
+  // Something they came for is still out there: nothing to do.
+  if(allies.some(capResponseHost)){ capAnswerHomeT = 0; return; }
+  let any = false;
+  for(const e of enemies) if(e.capAns && !e.dead && !(e.warpOut>0)){ any = true; break; }
+  if(!any){ capAnswerHomeT = 0; return; }
+  if(++capAnswerHomeT < CAP_ANSWER_HOME_S*TICK_HZ) return;
+  capAnswerHomeT = 0;
+  for(let i=enemies.length-1;i>=0;i--){
+    const e = enemies[i];
+    if(!e.capAns || e.dead || e.warpOut>0) continue;
+    // Still inside its vortex: it simply does not arrive, the same way a
+    // withdrawal handles one (M80, v177).
+    if(e.warp>0){ enemies.splice(i,1); continue; }
+    e.fleeFree = true; e.keepAlive = false; e.escaping = 0; e.fleeT = 0;
+    e.withdrawn = true;
+    e.warpOut = e.warpMax = 70;
+    e.warpX = e.x; e.warpY = e.y;
+  }
+  // Nothing of theirs still queued turns up afterwards either.
+  for(let i=spawnQ.length-1;i>=0;i--) if(spawnQ[i].capAns) spawnQ.splice(i,1);
+}
+
 function updateCapResponse(){
+  capAnswerGoHome();
   if(capBomberCd>0){ capBomberCd--; return; }
   if(capBomberLeft<=0) return;
   if(!allies.some(capResponseHost)) return;
