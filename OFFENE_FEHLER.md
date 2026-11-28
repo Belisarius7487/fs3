@@ -15,9 +15,9 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 28.11.2026, v388, M1 bis M30 abgenommen,
-M31 gebaut und noch nicht beurteilt, Besprechungen und Auftragsknöpfe in
-allen Missionen abgenommen)
+## Lage — als Erstes lesen (Stand 28.11.2026, v390, M1 bis M31 abgenommen,
+Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; die nächste
+Mission ist M32)
 
 **Diese Übersicht wird bei jeder Änderung mitgeführt** (Silvio,
 16.11.2026: „Bitte Änderungen in Zukunft immer so hinterlegen, dass sie in
@@ -30,7 +30,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 |---|---|---|
 | F159 | **Verstärkung rufen und die Reaktionsschiffe** (Silvios zwei Regeln vom 28.11.2026). Enthält eine Mission einen verbündeten Kreuzer, eine Korvette, einen Zerstörer oder einen Juggernaut, ist das Rufen **von der ersten Sekunde an** gesperrt - auch wenn das Schiff erst später kommt und auch, wenn es eines ist, das der Spieler beschützt. Betrifft M1, M5, M6, M14, M15, M16, M17, M19, M24, M27, M28, M30. Wo gerufen werden kann, springen die Reaktionsbomber ab, sobald das gerufene Schiff nicht mehr im Feld ist (gemessen: nach 2 s statt nach gut 20 s). M7 und M8 bleiben offen - Silvio: „M7 und M8 müssen nicht dicht gemacht werden“ | v390 |
 | F158 | **M31: das Protokoll behauptet, die Anvil sei nie entwaffnet worden**, obwohl sie es war. Silvio, 28.11.2026: „Erstmal steht im Screenshot, dass ich sie nie entwaffnet hätte was gelogen ist." Sein Lauf: 0:26 THE ANVIL IS DISARMED, 1:01 THE ANVIL IS DESTROYED, 1:01 HER GUNS WERE NEVER SILENCED. Die Aufträge selbst standen richtig auf COMPLETE | v389 |
-| F157 | **M31 „Black Omega"** (`fs1/sm3-06a`): die Aufzeichnungen von Altair IV gehen auf den beiden Omega-Transportern aus M30 nach Hause, der Hammer-of-Light-Zerstörer **Anvil** (Typhon) versperrt den Altair-Knoten. Der Spieler fliegt zum ersten Mal die Ursa mit Harbinger-Bomben. Erst wenn ihre Waffen aus sind oder sie zerstört ist, kommen die Transporter herein und laufen zum Knoten; eine Osiris-Staffel geht dann auf sie. Gemessen, ohne Spielereingriff: Waffen aus bei 69 s, Transporter herein bei 72 s, beide durch bei 99 s und 104 s. Die alte Mission 31 („The Uprising") ist entfernt, und die NTF-Runde beginnt jetzt bei Welle 32 | v388 |
 | F152 | **M25: eine Sonne lag vor Vasuda Prime** (Silvio, 27.11.2026, mit Bild). Ursache: die Himmelskörper wurden nach Größe sortiert gezeichnet, eine breite Sonne landete vor dem Planeten. Der Planet einer Mission wird jetzt als Letztes gezeichnet, und eine Sonne auf seiner Scheibe weicht zur Seite | v380 |
 | F153 | **Aufträge ohne Zähler und ohne farbige Rückmeldung** (Silvio, 27.11.2026). Beim Abzug bekommt jeder offene Auftrag sein Ergebnis, und vier Gruppenaufträge in M2, M3, M5 und M15 zählen jetzt **Schiffe statt Staffeln** (M2 zeigt 0/13, nicht 0/5) | v380 |
 | F151 | **Auftragsknöpfe in der Farbe ihres Auftrags** (blau beschützen, gelb lahmlegen, rot zerstören), Texte dafür in M1 bis M15 gekürzt — vorher wurden drei Knöpfe nebeneinander abgeschnitten. Scanaufträge behalten ihr Verb und bleiben farblos | v379 |
@@ -7369,7 +7368,10 @@ einem Sprungknoten unterwegs ist und wie ein kleines Schiff fliegt — heute
 die Omega-Transporter in M30. M3 und M8 docken ohne Knoten und fahren
 unverändert.
 
-## F157 — M31 „Black Omega" (v388, 28.11.2026, Urteil offen)
+## F157 — M31 „Black Omega" (v388, 28.11.2026, abgenommen)
+
+**Abgenommen am 28.11.2026** — Silvio: „Die Mission funktioniert wie
+gewollt. Die Rückmeldung dazu hatte ich leider vergessen".
 
 Original `fs1/sm3-06a`. Die Aufzeichnungen von Altair IV sind teilweise
 entschlüsselt und gehen zurück nach Terranergebiet — wieder auf den beiden
