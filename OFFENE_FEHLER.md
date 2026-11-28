@@ -7378,9 +7378,12 @@ zerstört, was zum gewünschten Abschlussergebnis geführt hat, sprich Disable
 Objective und Destruction Objective beide grün." Der Absprung der
 entwaffneten Anvil ist damit ausdrücklich **kein Fehler**.
 
-**Offen dazu:** Silvio, 28.11.2026: „Die Omega-Transporter werden sehr gut
-beschützt, sind also nie wirklich in Gefahr." Seine Entscheidung, ob das so
-bleibt, fehlt noch.
+**Der Begleitflug bleibt ruhig — entschieden.** Silvio, 28.11.2026: „Die
+Omega-Transporter werden sehr gut beschützt, sind also nie wirklich in
+Gefahr." Angeboten wurde, den Osiris-Angriff zu echter Gefahr zu machen
+(mehr Bomber, näher eingesprungen); seine Antwort: „so lassn". Die Spannung
+der Mission liegt bei der Anvil, der Begleitflug danach ist der Ausklang.
+**Nicht wieder vorschlagen.**
 
 Original `fs1/sm3-06a`. Die Aufzeichnungen von Altair IV sind teilweise
 entschlüsselt und gehen zurück nach Terranergebiet — wieder auf den beiden
