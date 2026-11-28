@@ -15,9 +15,9 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 28.11.2026, v390, M1 bis M31 abgenommen,
-Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; die nächste
-Mission ist M32)
+## Lage — als Erstes lesen (Stand 28.11.2026, v391, M1 bis M31 abgenommen,
+M32 gebaut und noch nicht beurteilt, Besprechungen und Auftragsknöpfe in
+allen Missionen abgenommen; die nächste Mission ist M33)
 
 **Diese Übersicht wird bei jeder Änderung mitgeführt** (Silvio,
 16.11.2026: „Bitte Änderungen in Zukunft immer so hinterlegen, dass sie in
@@ -28,6 +28,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F160 | **M32 „Clash of the Titans"** (`fs1/sm3-07a`) und die Fähigkeit dahinter: ein **Großkampfschiff** kann jetzt einen Sprungknoten anfahren und darin abspringen — bisher konnten das nur kleine Schiffe. Die Bastion fährt auf den Delta-Serpentis-Knoten zu, der shivanische Zerstörer Tantalus hält ihn, und drei Bomberwellen gehen auf die Bastion und die Gladiator. Gemessen: Knoten erreicht nach 106 s. Die alte Mission 32 („The Freight Route") ist entfernt, und die NTF-Runde beginnt jetzt bei Welle 33 | v391 |
 | F159 | **Verstärkung rufen und die Reaktionsschiffe** (Silvios zwei Regeln vom 28.11.2026). Enthält eine Mission einen verbündeten Kreuzer, eine Korvette, einen Zerstörer oder einen Juggernaut, ist das Rufen **von der ersten Sekunde an** gesperrt - auch wenn das Schiff erst später kommt und auch, wenn es eines ist, das der Spieler beschützt. Betrifft M1, M5, M6, M14, M15, M16, M17, M19, M24, M27, M28, M30. Wo gerufen werden kann, springen die Reaktionsbomber ab, sobald das gerufene Schiff nicht mehr im Feld ist (gemessen: nach 2 s statt nach gut 20 s). M7 und M8 bleiben offen - Silvio: „M7 und M8 müssen nicht dicht gemacht werden“ | v390 |
 | F152 | **M25: eine Sonne lag vor Vasuda Prime** (Silvio, 27.11.2026, mit Bild). Ursache: die Himmelskörper wurden nach Größe sortiert gezeichnet, eine breite Sonne landete vor dem Planeten. Der Planet einer Mission wird jetzt als Letztes gezeichnet, und eine Sonne auf seiner Scheibe weicht zur Seite | v380 |
 | F153 | **Aufträge ohne Zähler und ohne farbige Rückmeldung** (Silvio, 27.11.2026). Beim Abzug bekommt jeder offene Auftrag sein Ergebnis, und vier Gruppenaufträge in M2, M3, M5 und M15 zählen jetzt **Schiffe statt Staffeln** (M2 zeigt 0/13, nicht 0/5) | v380 |
@@ -50,7 +51,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | Punkt | Worum es geht |
 |---|---|
 | — | Eine Prüfung, die eine doppelt belegte Missionsnummer von selbst meldet (siehe Nachtrag v333 unter F129). Angeboten am 19.11.2026, Silvios Entscheidung fehlt noch |
-| F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. Ursache (Vermutung, im Code noch nicht nachgewiesen): der Andockablauf fährt mit festem Tempo los, während eine Querfahrt mit dem sich öffnenden Wirbel anläuft |
+| F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **28.11.2026 (v391):** in M32 melden dieselbe Prüfung drei Fälle des Musters aus M19 (Tempo fällt beim Aussprung auf null) — ein Ulysses-Flügelmann, die Ursa und ein Medusa-Bomber. Die Bastion und die Gladiator, beide auf Zeitfahrt, melden nichts; der neue Absprung im Knoten (F160) ist also sauber. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. Ursache (Vermutung, im Code noch nicht nachgewiesen): der Andockablauf fährt mit festem Tempo los, während eine Querfahrt mit dem sich öffnenden Wirbel anläuft |
 | F131 | `fieldsim`-Szenario `onlyBombs` ist rot: es erwartet, dass nur die Cyclops eine Sprengwirkung im Umkreis hat, und findet eine weitere Waffe. Besteht schon in v333, hat mit M24 nichts zu tun; am 19.11.2026 beim Bau von M24 aufgefallen. **Die Mission 31, in der es spielt, ist nur die Bühne** — es baut seine Schiffe selbst, der Austausch gegen „Black Omega" in v388 ändert daran nichts |
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
@@ -7561,3 +7562,62 @@ gezwungen, sich Verstärkung zu rufen").
 Ebene in `40_world.js` bricht das Laden ("Cannot access 'TICK_HZ' before
 initialization"). Die Sekundenzahl steht deshalb als Zahl da und wird erst
 beim Gebrauch mit `TICK_HZ` multipliziert.
+
+## F160 — M32 „Clash of the Titans" und der Knotenabsprung für Großkampfschiffe (v391, 28.11.2026, Urteil offen)
+
+Original `fs1/sm3-07a`. Die Lucifer steht bereit, nach Delta Serpentis zu
+springen, und von dort erreicht sie die Erde. Aus den Aufzeichnungen von
+Altair weiß die Allianz, wie man ein Großkampfschiff in den Subraum verfolgt,
+wo seine Schilde nichts nützen — also muss die **Bastion** ihr durch den
+Knoten folgen, und der shivanische Zerstörer **Tantalus** (Demon) hält ihn.
+Das Original hat 31 Schiffe in zwölf Staffeln; hier sind es die Bastion, der
+Kreuzer **Gladiator** (Fenris), eine shivanische Jägerstaffel und **drei
+Bomberwellen**.
+
+**Silvios Vorgaben vom 28.11.2026:**
+
+- Die vierte Welle kam auf seinen Wunsch dazu: „Der Spieler hat 2
+  Großkampfschiffe im Feld, darum sollte mindestens eine weitere Shivanische
+  Bomberwelle ankommen, damit die Bastion, die Gladiator und der Spieler
+  wirklich in Bedrängnis kommen können."
+- Der Besprechungstext ist wörtlich seiner, mit zwei Wörtern in die richtige
+  Reihenfolge gebracht („Deine Version passt"): der letzte Satz heißt jetzt
+  „Escort her to the jump node and keep anything thrown in her way off her."
+- Die Hüllengrenze bekommt **keinen eigenen Knopf** — wie bei M6 macht eine
+  Bastion unter 35 % Rumpf den Hauptauftrag zu einem Teilerfolg. Die 35 %
+  stehen so im Besprechungstext des Originals.
+
+**Die Fähigkeit dahinter.** Bis v390 konnte nur ein Schiff, das mit einer
+Geschwindigkeit quert, einen Knoten erreichen. Ein Großkampfschiff fährt auf
+einer **Querungszeit** (`crossSecs`) und trägt deshalb kein `crossing` — und
+daran hingen drei Stellen, alle im gemeinsamen Ablauf behoben, nie in der
+Mission:
+
+1. `buildScripted` kopiert jedes Feld einzeln; `toNode` stand nicht in der
+   Liste für Großkampfschiffe und erreichte das Schiff nie (dieselbe Falle wie
+   F154). Ebenso fehlte die Zuweisung beim Einsetzen (`60_effects.js`).
+2. `updateAllies` ließ ein Schiff auf Zeitfahrt erst am **Feldrand**
+   abspringen. Jetzt öffnet sie ihren Wirbel **im Knoten**, ihre Position
+   bleibt dabei stehen und nur das Bild fährt hinein (F136); ein Schiff ohne
+   Knoten verhält sich unverändert, damit die abgenommenen Missionen mit
+   Zeitfahrt gleich bleiben.
+3. `crossPending` zählte sie nicht, also galt das Feld als geräumt, während
+   sie noch fuhr. Gemessen in v391: mit allen shivanischen Staffeln am Boden
+   endete die Mission nach 108 s, die Bastion war noch 1073 vom Knoten
+   entfernt, Rumpf bei 88 % — und sie verschwand ohne jedes Ergebnis. Jetzt
+   hält sie die Mission offen, solange sie auf einen Knoten zufährt.
+
+**Gemessen in v391 (nicht geschätzt):** sie kommt bei 5993 herein, ihr Knoten
+ist bei 1521 erreicht — 87 % ihrer Querung. Mit 120 s Querungszeit springt
+sie nach **106 s** im Knoten ab. Das Protokoll meldet „GTD BASTION is through
+the Delta Serpentis Jump Node". Der Tantalus steht frei von beiden Fahrspuren
+(gemessen: 944 bzw. 264 Rasterpunkte Abstand, nicht nach Augenmaß beurteilt).
+
+**Wege aus der Mission, alle geschrieben:** durch den Knoten (Erfolg, oder
+Teilerfolg unter 35 % Rumpf), Bastion zerstört (Fehlschlag), **Triebwerk der
+Bastion zerstört** (Fehlschlag — ohne Antrieb erreicht sie den Knoten nie, und
+weil sie die Mission offen hält, würde die sonst hängen), und ein Zeitnetz bei
+400 s weit hinter allem.
+
+**Auftragsknöpfe:** `Bastion` blau (beschützen), `Tantalus` rot (zerstören,
+Bonus). Beide ohne Zähler, weil es je ein Schiff ist.

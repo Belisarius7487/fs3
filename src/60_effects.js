@@ -1149,6 +1149,11 @@ function update(){
         if(_a && _a.beams && _sp.beamDelay!=null)
           for(const _b of _a.beams){ _b.state='idle'; _b.timer = 30 + _sp.beamDelay*TICK_HZ; }
         if(_a && _sp.still){ _a.vy=0; _a.minY=_a.y; _a.maxY=_a.y; }
+        // F160 (M32): she is running for this jump node and opens her vortex
+        // inside it instead of at the field edge (updateAllies). A timed
+        // crossing moves her in x alone, so the mission puts the node on her
+        // line - her height is left exactly as the crossing set it.
+        if(_a && _sp.toNode) _a.toNode = _sp.toNode;
         if(_a && _sp.crossSecs){
           // Fahrt aus der Querungszeit, damit Uhr und Bild dasselbe sagen:
           // ihre Position IST der Fortschrittsbalken.

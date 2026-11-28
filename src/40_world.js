@@ -2318,15 +2318,32 @@ function updateAllies(){
       a.warpOut=a.warpMax; a.warpX=a.x; a.warpY=a.y;
     }
     if(a.transit && subOK(a,'engines')){
-      a.x += a.transitV;
+      // F160: once she has opened her vortex inside a node her place stands
+      // still and only the picture drives into it (F136). A ship that runs
+      // out at the field edge keeps her old behaviour - she is leaving the
+      // field anyway, and every accepted mission with a timed crossing was
+      // judged with it.
+      if(!a.nodeStop) a.x += a.transitV;
       // transitV is negative on a crossing to the left.
       const _there = (a.transitV >= 0) ? (a.x >= a.transitEnd) : (a.x <= a.transitEnd);
-      if(_there && !a.warpOut){
+      // F160 (M32): a capital ship bound for a jump node jumps out inside
+      // it, the same way the small escorts do (F136, M26). Before this only
+      // ships that cross at a speed could reach a node - tickCrossGuards
+      // skips anyone without a crossing, and a ship on a clock has none - so
+      // the Bastion drove straight past her node and left at the field edge.
+      // The node is read at her own height: a timed crossing moves her in x
+      // alone, so a mission puts the node on her line.
+      const _inNode = !!a.toNode && typeof jnAt === 'function' &&
+                      jnAt(a.x, a.y, a.toNode, JN_IN);
+      if((_there || _inNode) && !a.warpOut){
+        if(_inNode) a.nodeStop = true;
         a.warpOut = a.warpMax; a.warpX = a.x; a.warpY = a.y;
         // She has left, as far as the mission's events are concerned.
         if(a.uid) EV_LEFT[a.uid] = true;
         // F134: the log names her, not just the fact that someone is through
-        if(typeof plogEvent === 'function') plogEvent(plogName(a)+' is through', 'good');
+        if(typeof plogEvent === 'function')
+          plogEvent(plogName(a) + (_inNode ? ' is through the ' + _n_label(a.toNode)
+                                           : ' is through'), 'good');
         // The job is done the moment she engages her drive. The belt stops
         // feeding rocks at her while she is on her way out.
         if(a.guard){

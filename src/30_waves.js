@@ -809,6 +809,16 @@ function queueHolds(){
 }
 function crossPending(){
   for(const a of allies) if(a.crossing && !a.dead) return true;
+  // F160 (M32): a capital ship on a timed crossing (crossSecs) carries no
+  // crossing of her own, so she never held the wave open. Measured in v391:
+  // with every Shivan wing down the field went clear and the mission ended
+  // after 108 s while the Bastion was still 1073 short of her node, hull at
+  // 88 % - she simply vanished, with no result either way. She holds it the
+  // same way an escort on a speed does, but only while she is bound for a
+  // node: a timed crossing without one ends at the field edge and is counted
+  // there (updateAllies), which is what every accepted mission with a
+  // crossing guard was judged on.
+  for(const a of allies) if(a.transit && a.toNode && !a.dead && !(a.warpOut>0)) return true;
   return false;
 }
 // Gegner mit Fluchtkurs nach rechts. Erreichen sie den Rand, sind sie weg.
@@ -2406,9 +2416,9 @@ const CYCLES = [
   {first:1,  roster:ROSTER_FS1, call:{terran:true,  vasudan:false}},
   {first:4,  roster:ROSTER_HOL, call:{terran:false, vasudan:true}},
   // v388: the NTF cycle began at 31 while the Hammer of Light cycle ran to
-  // 30. The FS1 strand has now reached 31 (Black Omega), so the boundary
-  // moves up with it - every new FS1 mission pushes it one further.
-  {first:32, roster:ROSTER_NTF, call:{terran:true,  vasudan:false}},
+  // 30. The FS1 strand has now reached 32 (Clash of the Titans), so the
+  // boundary moves up with it - every new FS1 mission pushes it one further.
+  {first:33, roster:ROSTER_NTF, call:{terran:true,  vasudan:false}},
   {first:61, roster:ROSTER_NTF.concat(ROSTER_HOL), call:{terran:true, vasudan:true}, tabs:true}
 ];
 let cycleNow  = null;   // the CYCLES entry the run is in
@@ -4659,6 +4669,111 @@ const SCRIPT_WAVES = {
        {t:'anzahlUnter', a:'O1+O2', b:1, d:8, w:'abzug', a2:'', hold:true}
      ]},
 
+  // Clash of the Titans (fs1/sm3-07a). The Lucifer stands ready to jump for
+  // Delta Serpentis, and from there she reaches Sol. The Altair records give
+  // the alliance a way to track a capital ship into subspace, where her
+  // shields are no use - so the Bastion has to follow her through the node,
+  // and the Shivan destroyer Tantalus holds it. The original has 31 ships in
+  // twelve wings; here it is the Bastion, the cruiser Gladiator, one Shivan
+  // fighter wing and three bomber wings on the two capital ships. Silvio,
+  // 28.11.2026: "Der Spieler hat 2 Grosskampfschiffe im Feld, darum sollte
+  // mindestens eine weitere Shivanische Bomberwelle ankommen, damit die
+  // Bastion, die Gladiator und der Spieler wirklich in Bedraengnis kommen
+  // koennen." Replaces the old mission 32.
+  32:{name:'Clash of the Titans', era:'fs1', orig:28, ship:'fiulysses',
+      fac:'hol', o:'clear', live:8,
+      ziel:'Escort the Bastion to the jump node',
+      zielKurz:'Bastion', zielZu:'BA',
+      // Silvio's own words, 28.11.2026, with two words put back in order at
+      // his request ("Deine Version passt").
+      brief:{text:'The Lucifer is en route to Delta Serpentis. From there it\'s just one '+
+                  'more jump for her to Sol. The Altair records showed us that ships can '+
+                  'be tracked into subspace and in subspace shields don\'t work.\n'+
+                  'So the Bastion must reach the Lucifer before she makes the jump to Sol. '+
+                  'Escort her to the jump node and keep anything thrown in her way off her.',
+             ziele:['Escort the Bastion to the jump node',
+                    'Destroy the Tantalus']},
+      // F160: the node sits on the Bastion's own line. A timed crossing
+      // (crossSecs) moves her in x alone - she cannot climb to a node above
+      // or below her the way the small escorts do.
+      nodes:[{id:'DS', x:150, y:230, label:'Delta Serpentis Jump Node'}], u:[
+       // F160 (v391): the first capital ship in FS3 to run for a jump node.
+       // She comes in at the right edge and jumps out inside the node.
+       // Measured in v391: she comes in at 5993 and her node is reached at
+       // 1521, which is 87 % of her crossing - so 120 s of crossing puts her
+       // through it at about 104 s. The node is her only way out: while she
+       // is bound for one she holds the mission open (crossPending), so a
+       // player who clears the field early waits for her instead of ending
+       // the mission with her still in open space.
+       {id:'BA', mark:'protect', c:'de', n:1, spr:'deorionleft', side:'ally',
+        guard:true, home:true, crossSecs:120, crossDir:'left',
+        y:230, toNode:'DS', label:'GTD Bastion'},
+       // Her close cover, on her own lane below the Bastion's. No node of her
+       // own: the mission is over the moment the Bastion is through, and a
+       // capital ship of ours may be left standing (Silvio, 25.11.2026, M28).
+       {id:'GL', c:'cr', n:1, spr:'crfenris', side:'ally',
+        crossSecs:120, crossDir:'left', y:330, label:'GTC Gladiator'},
+       {id:'W1', c:'fi', n:1, size:2, spr:'fiulysses', side:'ally', label:'Alpha 2'},
+       // She holds the node, well clear of both lanes.
+       {id:'TA', c:'de', n:1, spr:'dedemon', fac:'shivan', still:true,
+        x:260, y:440, label:'SD Tantalus'},
+       {id:'AR', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan', t:5,
+        label:'Arjuna'},
+       // Three bomber wings, each sent at a capital ship as it comes in.
+       {id:'IN', c:'bo', n:1, size:2, spr:'bonephilim', fac:'shivan', wait:true,
+        label:'Indra'},
+       {id:'BH', c:'bo', n:1, size:2, spr:'bonephilim', fac:'shivan', wait:true,
+        label:'Bheema'},
+       {id:'AS', c:'bo', n:1, size:2, spr:'boshaitan', fac:'shivan', wait:true,
+        label:'Asura'}
+     ], ev:[
+       // The bonus of the original. She wears no mark, so the button takes the
+       // red of an enemy without being told (F151).
+       {t:'sek', a:2, w:'bonus', a2:'Destroy the Tantalus', kurz:'Tantalus', zu:'TA'},
+       {t:'vernichtet', a:'TA', w:'bonusOk', a2:'The Tantalus is destroyed',
+        fuer:'Destroy the Tantalus'},
+       // The bombers come in one wing at a time and go straight for a capital
+       // ship, not for the player (Silvio, 19.11.2026: distance does more
+       // than numbers).
+       // Timed against her run, not guessed: she is through at about 104 s,
+       // so the last wing still has half a minute on her.
+       {t:'sek', a:20, w:'einwarpen', a2:'IN'},
+       {t:'da', a:'IN', d:2, w:'jagd', a2:'BA'},
+       {t:'sek', a:45, w:'einwarpen', a2:'BH'},
+       {t:'da', a:'BH', d:2, w:'jagd', a2:'BA'},
+       {t:'sek', a:70, w:'einwarpen', a2:'AS'},
+       {t:'da', a:'AS', d:2, w:'jagd', a2:'GL'},
+       // F149 (Silvio, 26.11.2026, M6): no button of its own for the hull. A
+       // Bastion that gets through badly hurt is a partial success. Her hull
+       // cannot be read once she has jumped, so the drop is noted the moment
+       // it happens. The original asks for 35 % in its own briefing text.
+       // Order counts: the 'abzug' under the partial closes the full success
+       // that follows it.
+       {t:'rumpfUnter', a:'BA', b:35, w:'merken', a2:'bastion hurt'},
+       {t:'verlaesst', a:'BA', w:'nachschub', a2:'aus'},
+       {t:'verlaesst', a:'BA', wenn:{t:'gemerkt', a:'bastion hurt'},
+        w:'zielteil', a2:'The Bastion is through - badly damaged'},
+       {t:'verlaesst', a:'BA', wenn:{t:'gemerkt', a:'bastion hurt'}, w:'abzug', a2:''},
+       {t:'verlaesst', a:'BA', w:'zielerfuellt', a2:'The Bastion has jumped'},
+       {t:'verlaesst', a:'BA', w:'abzug', a2:''},
+       // The other end: she dies and the mission is lost. Both ways out are
+       // written, so no path leaves it hanging.
+       {t:'vernichtet', a:'BA', w:'zielverfehlt', a2:'GTD Bastion destroyed'},
+       {t:'vernichtet', a:'BA', w:'abzug', a2:''},
+       // Her drive carries her, and a bomber wing can take it out: without
+       // engines she stops where she stands and can never reach the node. She
+       // holds the mission open while she is bound for one (crossPending), so
+       // that way out has to be written or nothing ends it.
+       {t:'subsystem', a:'BA', b:'engines', w:'zielverfehlt',
+        a2:'The Bastion is crippled short of the node'},
+       {t:'subsystem', a:'BA', b:'engines', d:3, w:'abzug', a2:''},
+       // The net, far beyond what her run needs - she is through at about
+       // 104 s. Far out on purpose: a time net that fires early takes the
+       // real trigger's place and the mission looks broken (Silvio,
+       // 19.11.2026).
+       {t:'sek', a:400, w:'abzug', a2:''}
+     ]},
+
   // Tenderizer (fs1/sm2-05a). Alpha patrols the Antares-Beta Aquilae jump
   // node while the Galatea passes through. The Vasudans escalate: Anubis
   // fighters, then Osiris bombers on the Galatea, then Seths packed with
@@ -5259,22 +5374,11 @@ const SCRIPT_WAVES = {
   // Waves 31 to 60. The player flies Terran hulls from here on, see
   // CYCLES. The thread through the cycle is the Iceni: 36, 47 and 60.
 
-  // The old mission 31 ("The Uprising", the Leviathan that went over to the
-  // NTF) is gone: Black Omega holds number 31 now, and this entry sat behind
-  // it in the list, which would have overwritten it without a word (F129).
-
-  32:{name:'The Freight Route', fac:'ntf', o:'protect', live:5, hunt:'F1', u:[
-       // Two Poseidons cross. Medusa bombers go for them, with fighters
-       // along to keep the player busy.
-       {id:'F1', c:'fr', n:2, spr:'frposeidon', side:'ally', cross:0.40, x:-40},
-       {id:'B1', c:'bo', n:1, spr:'bomedusa'},
-       {id:'E1', c:'fi', n:1},
-       {id:'B2', c:'bo', n:1, spr:'bomedusa', wait:true},
-       {id:'E2', c:'fi', n:1, wait:true}
-     ], ev:[
-       {t:'alleZerstoert', a:'B1', w:'einwarpen', a2:'B2'},
-       {t:'alleZerstoert', a:'B1', w:'einwarpen', a2:'E2'}
-     ]},
+  // The old missions 31 ("The Uprising", the Leviathan that went over to the
+  // NTF) and 32 ("The Freight Route", two Poseidons under Medusa bombers) are
+  // gone: Black Omega holds 31 and Clash of the Titans holds 32 now. Both old
+  // entries sat behind the new ones in the list, which would have overwritten
+  // them without a word (F129).
 
   33:{name:'The Relay Station', fac:'ntf', o:'clear', live:5,
       ziel:'DESTROY THE FAUSTUS RELAY', u:[
@@ -7282,6 +7386,10 @@ function scriptUnit(u, fac, q){
         put(ally
           ? {time:t0+i*140, type:'ally', allyId:u.ally||ALLY_ID[u.spr]||'vas_aten', spr:u.spr,
              crossSecs:u.crossSecs, still:u.still,
+             // F160 (M32): a capital ship may be bound for a jump node too.
+             // The field copy takes every key one by one, so one left out
+             // never reaches the ship and nothing says so (F154).
+             toNode:u.toNode,
              crossDir:u.crossDir, defectRun:u.defectRun, noWings:u.noWings,
              faceLeft:u.faceLeft, stay:u.stay,
              x:u.x, y:u.y, callsOk:u.callsOk, beamDelay:u.beamDelay, guard:u.guard,

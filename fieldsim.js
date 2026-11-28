@@ -8816,3 +8816,155 @@ scenario('F159 M23: calling for help is still open where the mission needs it', 
   r.menuOpen = waveNoSupport === false;
   r.callWorks = allyReady() === true;
   return r;`);
+
+// -- M32, Clash of the Titans (v391, F160) ------------------------------
+// The first capital ship in FS3 that runs for a jump node. Until v390 only
+// a ship that crosses at a speed could reach one - tickCrossGuards skips
+// anyone without a crossing, and a ship on a clock (crossSecs) has none, so
+// she drove straight past her node and left at the field edge. Against v390
+// all three of these fail: there mission 32 is still 'The Freight Route'.
+scenario('F160 M32 v391 Clash of the Titans: the Bastion jumps out inside her node, end', 'm=32', `
+  const r = {};
+  const W = SCRIPT_WAVES[32] || {};
+  r.isClash = W.name === 'Clash of the Titans';
+  r.oneNode = Array.isArray(MISSION_NODES) && MISSION_NODES.length === 1;
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.until(()=>byId('BA').length===1, 3000, false);
+  const ba = byId('BA')[0];
+  r.bastionBoundForNode = !!ba && ba.toNode === 'DS';
+  r.bastionIsTheCarrier = !!ba && ba.home === true;
+  // A timed crossing moves her in x alone, so the node has to sit on her
+  // line - she cannot climb to one above or below her.
+  r.nodeOnHerLine = !!ba && !!MISSION_NODES[0]
+                    && Math.abs(ba.y - MISSION_NODES[0].y*FIELD_K) < 2;
+  // The Tantalus must stand clear of both lanes. Measured off the hulls, not
+  // judged by eye (M30, the Lucifer).
+  let gapBa = 1e9, gapGl = 1e9;
+  let jump = null, secs = null;
+  for(let k=0; k<40000; k++){
+    player.invT = 999;
+    if(k % 20 === 0) for(const id of ['TA','AR','IN','BH','AS']) FS.killId(id);
+    if(k % 50 === 0){
+      const t = byId('TA')[0], b = byId('BA')[0], g = byId('GL')[0];
+      if(t){
+        const tb = eBox(t);
+        if(b){ const x = eBox(b); gapBa = Math.min(gapBa, tb[1] - (x[1]+x[3])); }
+        if(g){ const x = eBox(g); gapGl = Math.min(gapGl, tb[1] - (x[1]+x[3])); }
+      }
+    }
+    const b2 = byId('BA')[0];
+    if(b2 && b2.warpOut > 0 && jump === null){
+      jump = {inside: !!jnAt(b2.x, b2.y, 'DS'), x: b2.x};
+      secs = Math.round(k/TICK_HZ);
+    }
+    if(EV_LEFT.BA) break;
+    FS.step(1);
+  }
+  r.sheJumped = !!jump;
+  r.insideTheNode = !!jump && jump.inside === true;
+  r.notOverTheEdge = !!jump && jump.x > 0;
+  r.secsToTheNode = secs;
+  r.tantalusClearOfBothLanes = gapBa > 0 && gapGl > 0;
+  r.gapToBastion = Math.round(gapBa);
+  r.gapToGladiator = Math.round(gapGl);
+  r.through = !!EV_LEFT.BA;
+  FS.until(()=>{ player.invT = 999;
+                 for(const id of ['TA','AR','IN','BH','AS']) FS.killId(id);
+                 return waveOver || wave>32; }, 9000, false);
+  r.ends = waveOver || wave>32;
+  return r;`);
+
+// The other way out: she dies. 'vernichtet' on her carries the failure and
+// the withdrawal, so no path leaves the mission hanging.
+scenario('F160 M32 v391: the Bastion lost - the mission still ends', 'm=32', `
+  const r = {};
+  r.isClash = (SCRIPT_WAVES[32]||{}).name === 'Clash of the Titans';
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.until(()=>byId('BA').length===1, 3000, false);
+  for(let k=0; k<20000; k++){
+    player.invT = 999;
+    for(const a of allies.slice()) if(a.uid === 'BA' && !(a.warp>0) && !(a.warpOut>0)){
+      a.hp = 0; damageEnemy(a, 99999, a.x, a.y, false, 'bolt');
+    }
+    if(byId('BA').length === 0) break;
+    FS.step(1);
+  }
+  r.bastionGone = byId('BA').length === 0;
+  r.notCountedAsThrough = !EV_LEFT.BA;
+  FS.until(()=>{ player.invT = 999;
+                 for(const id of ['TA','AR','IN','BH','AS']) FS.killId(id);
+                 return waveOver || wave>32; }, 12000, false);
+  r.ends = waveOver || wave>32;
+  return r;`);
+
+// A badly hurt Bastion that still gets through is a partial success, and her
+// hull is noted the moment it drops - once she has jumped it cannot be read
+// any more (F149, M6).
+scenario('F160 M32 v391: a Bastion through below 35 per cent hull is a partial success', 'm=32', `
+  const r = {};
+  r.isClash = (SCRIPT_WAVES[32]||{}).name === 'Clash of the Titans';
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.until(()=>byId('BA').length===1, 3000, false);
+  const ba = byId('BA')[0];
+  if(ba) ba.hp = Math.max(1, Math.round(ba.maxHp*0.30));
+  FS.step(TICK_HZ);
+  r.hullNoted = !!EV_FLAG['bastion hurt'];
+  for(let k=0; k<40000; k++){
+    player.invT = 999;
+    if(k % 20 === 0) for(const id of ['TA','AR','IN','BH','AS']) FS.killId(id);
+    const b = byId('BA')[0];
+    if(b) b.hp = Math.max(1, Math.round(b.maxHp*0.30));
+    if(EV_LEFT.BA) break;
+    FS.step(1);
+  }
+  r.through = !!EV_LEFT.BA;
+  // 'zielteil' puts up a card, it writes no log line - so the card is what
+  // this reads, and it is watched for a few seconds because the withdrawal
+  // follows right behind it.
+  let seenPartial = false;
+  for(let k=0; k<8*TICK_HZ; k++){
+    if(typeof objCard !== 'undefined' && objCard && objCard.head === 'PARTIAL SUCCESS')
+      seenPartial = true;
+    FS.step(1);
+  }
+  r.partialAnnounced = seenPartial;
+  return r;`);
+
+// The geometry of her run, in numbers: where she starts, where her node is
+// and when she reaches it. Kept because F160 hangs on these distances - the
+// node has to lie between her start and the edge she would otherwise run
+// out at, and a timed crossing cannot be judged by eye (M30).
+scenario('F160 M32 v391: the measured geometry of the Bastion\'s run', 'm=32', `
+  const r = {};
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.until(()=>byId('BA').length===1, 3000, false);
+  const ba = byId('BA')[0];
+  r.found = !!ba;
+  r.startX = ba ? Math.round(ba.x) : null;
+  r.transitEnd = ba ? Math.round(ba.transitEnd) : null;
+  r.perStep = ba ? Math.round(ba.transitV*1000)/1000 : null;
+  r.heldBy = (!!ba && ba.stay === true) ? 'stay' : 'the node (crossPending)';
+  r.nodeWorldX = Math.round(MISSION_NODES[0].x*FIELD_K);
+  r.nodeReachAt = Math.round(MISSION_NODES[0].x*FIELD_K + jnSize()*0.5*JN_IN);
+  r.fieldWidth = Math.round(MW);
+  let left = null, goneAt = null, lastHp = null, lastX = null;
+  for(let k=0; k<16000; k++){
+    player.invT = 999;
+    if(k % 20 === 0) for(const id of ['TA','AR','IN','BH','AS']) FS.killId(id);
+    const b = byId('BA')[0];
+    if(b){ lastHp = Math.round(100*b.hp/b.maxHp); lastX = Math.round(b.x); }
+    else if(goneAt === null) goneAt = Math.round(k/TICK_HZ);
+    if(EV_LEFT.BA){ left = Math.round(k/TICK_HZ); break; }
+    FS.step(1);
+  }
+  r.leftAfterSecs = left;
+  r.goneFromFieldAt = goneAt;
+  r.lastHullPct = lastHp;
+  r.lastX = lastX;
+  r.log = MLOG.log.map(l=>String(l.txt||'')).join(' | ').slice(0, 300);
+  r.plog = (typeof PL !== 'undefined' && PL ? PL.events : []).map(e=>String(e.txt||'')).join(' | ').slice(0, 300);
+  return r;`);
