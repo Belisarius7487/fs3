@@ -15,10 +15,9 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 1.12.2026, v392, M1 bis M31 abgenommen,
-M32 gebaut und noch nicht beurteilt — Schwierigkeit und Warptunnel in v392
-nachgebessert, Besprechungen und Auftragsknöpfe in allen Missionen
-abgenommen; die nächste Mission ist M33)
+## Lage — als Erstes lesen (Stand 1.12.2026, v392, M1 bis M32 abgenommen,
+Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; auf ein
+Urteil wartet nichts mehr; die nächste Mission ist M33)
 
 **Diese Übersicht wird bei jeder Änderung mitgeführt** (Silvio,
 16.11.2026: „Bitte Änderungen in Zukunft immer so hinterlegen, dass sie in
@@ -29,8 +28,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F161 | **M32 nachgebessert** (Silvios Befund zu v391): die Tantalus legt alle Geschütze auf die Bastion und hält das 2,4-fache ihres Rumpfs aus, die drei Bomberwellen springen **direkt bei der Bastion** ein und sind zu drei statt zu zwei, die Gladiator kommt mit halbem Rumpf herein. Dazu der **Warptunnel**: der Wirbel öffnet 1321 Einheiten vor dem Bug, also springt sie jetzt so, dass er auf der **Mitte des Knotens** sitzt statt dahinter | v392 |
-| F160 | **M32 „Clash of the Titans"** (`fs1/sm3-07a`) und die Fähigkeit dahinter: ein **Großkampfschiff** kann jetzt einen Sprungknoten anfahren und darin abspringen — bisher konnten das nur kleine Schiffe. Die Bastion fährt auf den Delta-Serpentis-Knoten zu, der shivanische Zerstörer Tantalus hält ihn, und drei Bomberwellen gehen auf die Bastion und die Gladiator. Gemessen: Knoten erreicht nach 106 s. Die alte Mission 32 („The Freight Route") ist entfernt, und die NTF-Runde beginnt jetzt bei Welle 33 | v391 |
 | F159 | **Verstärkung rufen und die Reaktionsschiffe** (Silvios zwei Regeln vom 28.11.2026). Enthält eine Mission einen verbündeten Kreuzer, eine Korvette, einen Zerstörer oder einen Juggernaut, ist das Rufen **von der ersten Sekunde an** gesperrt - auch wenn das Schiff erst später kommt und auch, wenn es eines ist, das der Spieler beschützt. Betrifft M1, M5, M6, M14, M15, M16, M17, M19, M24, M27, M28, M30. Wo gerufen werden kann, springen die Reaktionsbomber ab, sobald das gerufene Schiff nicht mehr im Feld ist (gemessen: nach 2 s statt nach gut 20 s). M7 und M8 bleiben offen - Silvio: „M7 und M8 müssen nicht dicht gemacht werden“ | v390 |
 | F152 | **M25: eine Sonne lag vor Vasuda Prime** (Silvio, 27.11.2026, mit Bild). Ursache: die Himmelskörper wurden nach Größe sortiert gezeichnet, eine breite Sonne landete vor dem Planeten. Der Planet einer Mission wird jetzt als Letztes gezeichnet, und eine Sonne auf seiner Scheibe weicht zur Seite | v380 |
 | F153 | **Aufträge ohne Zähler und ohne farbige Rückmeldung** (Silvio, 27.11.2026). Beim Abzug bekommt jeder offene Auftrag sein Ergebnis, und vier Gruppenaufträge in M2, M3, M5 und M15 zählen jetzt **Schiffe statt Staffeln** (M2 zeigt 0/13, nicht 0/5) | v380 |
@@ -7565,7 +7562,12 @@ Ebene in `40_world.js` bricht das Laden ("Cannot access 'TICK_HZ' before
 initialization"). Die Sekundenzahl steht deshalb als Zahl da und wird erst
 beim Gebrauch mit `TICK_HZ` multipliziert.
 
-## F160 — M32 „Clash of the Titans" und der Knotenabsprung für Großkampfschiffe (v391, 28.11.2026, Urteil offen)
+## F160 — M32 „Clash of the Titans" und der Knotenabsprung für Großkampfschiffe (v391/v392, abgenommen)
+
+**Abgenommen am 1.12.2026**, nach der Nachbesserung aus F161 — Silvio:
+„nein, das passt ziemlich gut. Wenn der Spieler gar nicht eingreift, kann es
+passieren, dass die Bastion draufgeht." Dass sie bei einem untätigen Spieler
+sterben kann, ist also **gewollt** und kein Fehler.
 
 Original `fs1/sm3-07a`. Die Lucifer steht bereit, nach Delta Serpentis zu
 springen, und von dort erreicht sie die Erde. Aus den Aufzeichnungen von
@@ -7624,7 +7626,7 @@ weil sie die Mission offen hält, würde die sonst hängen), und ein Zeitnetz be
 **Auftragsknöpfe:** `Bastion` blau (beschützen), `Tantalus` rot (zerstören,
 Bonus). Beide ohne Zähler, weil es je ein Schiff ist.
 
-## F161 — M32: zu leicht, und der Warptunnel liegt hinter dem Knoten (Befund zu v391, 1.12.2026)
+## F161 — M32: zu leicht, und der Warptunnel liegt hinter dem Knoten (v392, abgenommen)
 
 Silvio, 1.12.2026, wörtlich:
 
@@ -7712,4 +7714,7 @@ Tantalus ihre 77 Sekunden deutlich verkürzt.
 Schiffe), keines der beiden Großkampfschiffe auf Zeitfahrt. M6, die andere
 Mission mit Zeitfahrt, läuft nach dem Umbau am Wirbel sauber durch.
 
-**Offen:** Silvios Urteil im Spiel.
+**Abgenommen am 1.12.2026** — Silvio: „nein, das passt ziemlich gut. Wenn der
+Spieler gar nicht eingreift, kann es passieren, dass die Bastion draufgeht."
+Angeboten war, die Bomber auf zwei je Welle zurückzunehmen, falls es zu hart
+ist; das war nicht nötig. **Die Werte bleiben, wie sie sind.**
