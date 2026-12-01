@@ -15,9 +15,10 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 28.11.2026, v391, M1 bis M31 abgenommen,
-M32 gebaut und noch nicht beurteilt, Besprechungen und Auftragsknöpfe in
-allen Missionen abgenommen; die nächste Mission ist M33)
+## Lage — als Erstes lesen (Stand 1.12.2026, v392, M1 bis M31 abgenommen,
+M32 gebaut und noch nicht beurteilt — Schwierigkeit und Warptunnel in v392
+nachgebessert, Besprechungen und Auftragsknöpfe in allen Missionen
+abgenommen; die nächste Mission ist M33)
 
 **Diese Übersicht wird bei jeder Änderung mitgeführt** (Silvio,
 16.11.2026: „Bitte Änderungen in Zukunft immer so hinterlegen, dass sie in
@@ -28,6 +29,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F161 | **M32 nachgebessert** (Silvios Befund zu v391): die Tantalus legt alle Geschütze auf die Bastion und hält das 2,4-fache ihres Rumpfs aus, die drei Bomberwellen springen **direkt bei der Bastion** ein und sind zu drei statt zu zwei, die Gladiator kommt mit halbem Rumpf herein. Dazu der **Warptunnel**: der Wirbel öffnet 1321 Einheiten vor dem Bug, also springt sie jetzt so, dass er auf der **Mitte des Knotens** sitzt statt dahinter | v392 |
 | F160 | **M32 „Clash of the Titans"** (`fs1/sm3-07a`) und die Fähigkeit dahinter: ein **Großkampfschiff** kann jetzt einen Sprungknoten anfahren und darin abspringen — bisher konnten das nur kleine Schiffe. Die Bastion fährt auf den Delta-Serpentis-Knoten zu, der shivanische Zerstörer Tantalus hält ihn, und drei Bomberwellen gehen auf die Bastion und die Gladiator. Gemessen: Knoten erreicht nach 106 s. Die alte Mission 32 („The Freight Route") ist entfernt, und die NTF-Runde beginnt jetzt bei Welle 33 | v391 |
 | F159 | **Verstärkung rufen und die Reaktionsschiffe** (Silvios zwei Regeln vom 28.11.2026). Enthält eine Mission einen verbündeten Kreuzer, eine Korvette, einen Zerstörer oder einen Juggernaut, ist das Rufen **von der ersten Sekunde an** gesperrt - auch wenn das Schiff erst später kommt und auch, wenn es eines ist, das der Spieler beschützt. Betrifft M1, M5, M6, M14, M15, M16, M17, M19, M24, M27, M28, M30. Wo gerufen werden kann, springen die Reaktionsbomber ab, sobald das gerufene Schiff nicht mehr im Feld ist (gemessen: nach 2 s statt nach gut 20 s). M7 und M8 bleiben offen - Silvio: „M7 und M8 müssen nicht dicht gemacht werden“ | v390 |
 | F152 | **M25: eine Sonne lag vor Vasuda Prime** (Silvio, 27.11.2026, mit Bild). Ursache: die Himmelskörper wurden nach Größe sortiert gezeichnet, eine breite Sonne landete vor dem Planeten. Der Planet einer Mission wird jetzt als Letztes gezeichnet, und eine Sonne auf seiner Scheibe weicht zur Seite | v380 |
@@ -47,7 +49,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
-| F161 | **M32 ist zu leicht, und der Warptunnel der Bastion liegt hinter dem Sprungknoten statt darin** (Silvios Befund zu v391). Die Tantalus stirbt nach 39 s auch ohne den Spieler, jede Bomberwelle lebt rund sieben Sekunden und kommt der Bastion nie näher als 900 Einheiten. Die Warptunnel-Hälfte ist gelöst und wartet auf den Bau; über die Schwierigkeit entscheidet Silvio |
 
 | Punkt | Worum es geht |
 |---|---|
@@ -7661,12 +7662,54 @@ alles ab, und sie erledigen die Tantalus auch ohne den Spieler. Der ganze
 Schaden an der Bastion (54 %) stammt aus den 39 Sekunden, in denen die
 Tantalus noch lebt — danach passiert nichts mehr.
 
-**Der Warptunnel ist gelöst, noch nicht gebaut:** der Wirbel öffnet sich weit
-vor dem Bug — auf einem Orion rund tausend Welteinheiten. Gerechnet wird das
-jetzt an einer Stelle (`fsOutLead`), die auch `fsWarp` für sein Bild liest,
-damit beide nie auseinanderlaufen. Die Bastion sprang aber erst, wenn ihr
-**Rumpf** im Knoten war, also lag der Wirbel dahinter. Jetzt entscheidet die
-Stelle, an der der **Wirbel** aufgeht, gemessen gegen die **Mitte** des
-Knotens, damit er darin sitzt und nicht an seinem Rand.
+**Der Warptunnel (gebaut in v392).** Der Wirbel öffnet sich weit vor dem Bug
+— auf einem Orion gemessene **1321 Welteinheiten**. Gerechnet wird das jetzt
+an einer Stelle (`fsOutLead` in `20_render.js`), die auch `fsWarp` für sein
+Bild liest, damit beide nie auseinanderlaufen. Die Bastion sprang aber erst,
+wenn ihr **Rumpf** im Knoten war, also lag der Wirbel dahinter. Jetzt
+entscheidet die Stelle, an der der **Wirbel** aufgeht, gemessen gegen die
+**Mitte** des Knotens: sie springt bei 2601, der Wirbel sitzt auf 1280.
+Weil sie dadurch früher springt, steht die Querungszeit wieder auf 160 s —
+durch den Knoten ist sie nach gemessenen **108 s**.
 
-**Offen:** Silvios Entscheidung, wie die Schwierigkeit gelöst wird.
+**Die Schwierigkeit (gebaut in v392).** Silvios Entscheidung vom 1.12.2026:
+„Die Tantalus sollte sich auf jeden Fall nur auf die Bastion konzentrieren
+und auch mehr aushalten. Die feindlichen Bomber sollten auch direkt bei
+Bastion reinspringen. Die Gladiator sollte schon angeschlagen sein."
+
+- **Tantalus:** `fireOnly` mit `beamFocus:'BA'` — jedes ihrer Geschütze gilt
+  der Bastion, nicht der Gladiator und nicht dem Spieler (F142). Dazu
+  `hullMul:2.4`.
+- **Bomber:** jede Welle springt an der gemessenen Stelle der Bastion zu
+  ihrer eigenen Sekunde ein (x 627 bei 20 s, 532 bei 45 s, 438 bei 70 s,
+  Höhe 280 — knapp unter ihrer Spur), und zu **drei** statt zu zweit.
+- **Gladiator:** `hurt:0.5`. Sie braucht keine Erklärung, weil sie in keinem
+  Besprechungstext genannt wird und keinen eigenen Auftrag hat (Silvio,
+  1.12.2026).
+
+**Drei Felder erreichten ein Großkampfschiff in einer geschriebenen Mission
+gar nicht** — dieselbe Falle wie F154 und wie `noFire` davor: `hullMul`,
+`beamFocus` und `fireOnly` standen nicht in der Feldkopie für
+Großkampfschiffe. Sie wurden für einen Superzerstörer (die Lucifer in M28)
+mitgenommen und dort fallen gelassen, ohne jede Meldung.
+
+**Gemessen in v392, Spieler wieder ganz aus dem Geschehen:**
+
+| Messung | v391 | v392 |
+|---|---|---|
+| Rumpf der Tantalus | 10909 | 26182 |
+| Tantalus zerstört nach | 39 s | 77 s |
+| nächste Annäherung der Bomber an die Bastion | 934 / 1130 / 1668 | 135 / 120 / 32 |
+| Rumpf der Bastion am Ende | 54 % | **9 %** |
+| Rumpf der Gladiator am Ende | 88 % | 9 % |
+
+Ein Spieler, der nichts tut, bringt die Bastion also nur noch als
+**Teilerfolg** durch (die Grenze liegt bei 35 %) — vorher war es ein voller
+Erfolg ohne jedes Zutun. Das Bonusziel bleibt gewinnbar, weil Hilfe gegen die
+Tantalus ihre 77 Sekunden deutlich verkürzt.
+
+`warpsim` über M32 meldet zwei Fälle des bekannten Musters aus F132 (kleine
+Schiffe), keines der beiden Großkampfschiffe auf Zeitfahrt. M6, die andere
+Mission mit Zeitfahrt, läuft nach dem Umbau am Wirbel sauber durch.
+
+**Offen:** Silvios Urteil im Spiel.

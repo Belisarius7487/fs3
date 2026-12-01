@@ -497,6 +497,20 @@ function fsLanding(e){
 }
 const FS_OUT_LEAD = 0.6;   // F38: run-up to the vortex when leaving, in her lengths
 const FS_OUT_LEAD_MAX = 500;   // ... but no more than this, in world units
+// F160: how far ahead of her own centre a ship's vortex opens when she
+// leaves. fsWarp works the same figure out for its picture, and both read it
+// from here, so where the vortex appears and where a ship decides to jump can
+// never drift apart. On an Orion it is about a thousand world units - which
+// is why the Bastion's tunnel sat behind her node as long as she jumped only
+// once her hull was inside it (Silvio, 1.12.2026).
+function fsOutLead(e){
+  const img = IMGS[e.img];
+  if(!img) return 0;
+  const f = fsNose(e), L = img.width*e.sc;
+  const x = fsGroupExt(e, f, L, img.height*e.sc);
+  const span = x.front - x.back;
+  return x.front + Math.max(0.1*span, Math.min(FS_OUT_LEAD*span, FS_OUT_LEAD_MAX));
+}
 function fsWarp(e){
   // A ship going through the Knossos jumps the same way, into a vortex
   // ahead of her; only its colour is the portal's (drawFsPortals).
@@ -523,7 +537,7 @@ function fsWarp(e){
     // her nose, a tenth of a length ahead)
     // The run-up is capped at FS_OUT_LEAD_MAX world units: on a destroyer
     // 0.6 lengths made her shoot into it at 29 px a tick (warpsim, M6).
-    const G = out ? x.front + Math.max(0.1*span, Math.min(FS_OUT_LEAD*span, FS_OUT_LEAD_MAX))
+    const G = out ? fsOutLead(e)
                   : -x.back + 0.1*span;
     const sg = out ? 1 : -1;               // ahead when leaving, behind when coming
     const at = out ? {x: e.x, y: e.y} : fsLanding(e);

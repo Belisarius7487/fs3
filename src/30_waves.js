@@ -4699,33 +4699,58 @@ const SCRIPT_WAVES = {
       nodes:[{id:'DS', x:150, y:230, label:'Delta Serpentis Jump Node'}], u:[
        // F160 (v391): the first capital ship in FS3 to run for a jump node.
        // She comes in at the right edge and jumps out inside the node.
-       // Measured in v391: she comes in at 5993 and her node is reached at
-       // 1521, which is 87 % of her crossing - so 120 s of crossing puts her
-       // through it at about 104 s. The node is her only way out: while she
-       // is bound for one she holds the mission open (crossPending), so a
-       // player who clears the field early waits for her instead of ending
-       // the mission with her still in open space.
+       // Measured in v392: she comes in at 5993 and jumps at 2601, where her
+       // vortex opens on the node's middle 1321 ahead of her bow - 66 % of
+       // her crossing, so 160 s of crossing puts her through at about 105 s.
+       // The node is her only way out: while she is bound for one she holds
+       // the mission open (crossPending), so a player who clears the field
+       // early waits for her instead of ending the mission with her still in
+       // open space.
        {id:'BA', mark:'protect', c:'de', n:1, spr:'deorionleft', side:'ally',
-        guard:true, home:true, crossSecs:120, crossDir:'left',
+        guard:true, home:true, crossSecs:160, crossDir:'left',
         y:230, toNode:'DS', label:'GTD Bastion'},
        // Her close cover, on her own lane below the Bastion's. No node of her
        // own: the mission is over the moment the Bastion is through, and a
        // capital ship of ours may be left standing (Silvio, 25.11.2026, M28).
-       {id:'GL', c:'cr', n:1, spr:'crfenris', side:'ally',
-        crossSecs:120, crossDir:'left', y:330, label:'GTC Gladiator'},
+       // F161 (Silvio, 1.12.2026): "Die Gladiator sollte schon angeschlagen
+       // sein." She comes in at half her hull, so the bombers can really
+       // take her and the Shivans are not facing two fresh capital ships.
+       // Nothing has to explain it: she is named in no briefing text and
+       // carries no order of her own (Silvio, same day).
+       {id:'GL', c:'cr', n:1, spr:'crfenris', side:'ally', hurt:0.5,
+        crossSecs:160, crossDir:'left', y:330, label:'GTC Gladiator'},
        {id:'W1', c:'fi', n:1, size:2, spr:'fiulysses', side:'ally', label:'Alpha 2'},
-       // She holds the node, well clear of both lanes.
+       // She holds the node, well clear of both lanes. F161 (Silvio,
+       // 1.12.2026): "Die Tantalus sollte sich auf jeden Fall nur auf die
+       // Bastion konzentrieren und auch mehr aushalten." fireOnly with
+       // beamFocus puts every one of her guns on the Bastion and on nothing
+       // else - not the Gladiator, not the player (F142) - and hullMul is
+       // the heavier build. Measured in v392 with the player sitting out: at
+       // her class hull she was finished after 39 s by the two Terran ships
+       // alone, at 2.4 times it she holds out 77 s and takes the Bastion
+       // down to 9 % on her own. The bonus stays winnable, because a player
+       // who helps against her shortens that considerably.
        {id:'TA', c:'de', n:1, spr:'dedemon', fac:'shivan', still:true,
+        hullMul:2.4, beamFocus:'BA', fireOnly:true,
         x:260, y:440, label:'SD Tantalus'},
        {id:'AR', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan', t:5,
         label:'Arjuna'},
-       // Three bomber wings, each sent at a capital ship as it comes in.
-       {id:'IN', c:'bo', n:1, size:2, spr:'bonephilim', fac:'shivan', wait:true,
-        label:'Indra'},
-       {id:'BH', c:'bo', n:1, size:2, spr:'bonephilim', fac:'shivan', wait:true,
-        label:'Bheema'},
-       {id:'AS', c:'bo', n:1, size:2, spr:'boshaitan', fac:'shivan', wait:true,
-        label:'Asura'}
+       // Three bomber wings, each one jumping in right on top of the Bastion
+       // (Silvio, 1.12.2026: "Die feindlichen Bomber sollten auch direkt bei
+       // Bastion reinspringen"). Measured in v392 from the field edge: each
+       // wing lived about seven seconds and never closed to within 900 of
+       // her, so not one bomb was ever thrown. Their places are her measured
+       // positions at their own second - she comes in at 5993 and makes 32
+       // world units a second, which is x 627 at 20 s, 532 at 45 s and 438
+       // at 70 s in field units. Just below her lane, not on top of her.
+       // Three to a wing, not two: measured, they now come within 27 to 135
+       // of her and their bombs land.
+       {id:'IN', c:'bo', n:1, size:3, spr:'bonephilim', fac:'shivan', wait:true,
+        x:627, y:280, label:'Indra'},
+       {id:'BH', c:'bo', n:1, size:3, spr:'bonephilim', fac:'shivan', wait:true,
+        x:532, y:280, label:'Bheema'},
+       {id:'AS', c:'bo', n:1, size:3, spr:'boshaitan', fac:'shivan', wait:true,
+        x:438, y:280, label:'Asura'}
      ], ev:[
        // The bonus of the original. She wears no mark, so the button takes the
        // red of an enemy without being told (F151).
@@ -4735,7 +4760,7 @@ const SCRIPT_WAVES = {
        // The bombers come in one wing at a time and go straight for a capital
        // ship, not for the player (Silvio, 19.11.2026: distance does more
        // than numbers).
-       // Timed against her run, not guessed: she is through at about 104 s,
+       // Timed against her run, not guessed: she is through at about 105 s,
        // so the last wing still has half a minute on her.
        {t:'sek', a:20, w:'einwarpen', a2:'IN'},
        {t:'da', a:'IN', d:2, w:'jagd', a2:'BA'},
@@ -7406,6 +7431,14 @@ function scriptUnit(u, fac, q){
              // dropped here, so the Eva in M20 would have opened up on the
              // player instead of standing off and leaving.
              noFire:u.noFire,
+             // F161: three more that never reached a scripted capital ship,
+             // the same trap as F154 and the noFire line above. hullMul is a
+             // heavier build of the hull, beamFocus and fireOnly bind every
+             // one of her guns to one ship (F142) - they were carried for a
+             // super destroyer (the Lucifer in M28) but dropped here, so a
+             // Demon could neither be made to hold out nor told whom to
+             // shoot at.
+             hullMul:u.hullMul, beamFocus:u.beamFocus, fireOnly:u.fireOnly,
              subs:u.subs, subsDown:u.subsDown, escHit:u.escHit, escDelay:u.escDelay,
              capIndex:(n>1)? i : 0});
       }

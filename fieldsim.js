@@ -8855,14 +8855,19 @@ scenario('F160 M32 v391 Clash of the Titans: the Bastion jumps out inside her no
     }
     const b2 = byId('BA')[0];
     if(b2 && b2.warpOut > 0 && jump === null){
-      jump = {inside: !!jnAt(b2.x, b2.y, 'DS'), x: b2.x};
+      // F161: what has to sit in the node is the vortex, not her hull. It
+      // opens fsOutLead ahead of her bow, and she heads left here.
+      const _vx = b2.x - fsOutLead(b2);
+      jump = {inside: !!jnAt(_vx, b2.y, 'DS'), x: b2.x, vx: Math.round(_vx)};
       secs = Math.round(k/TICK_HZ);
     }
     if(EV_LEFT.BA) break;
     FS.step(1);
   }
   r.sheJumped = !!jump;
-  r.insideTheNode = !!jump && jump.inside === true;
+  r.vortexInsideTheNode = !!jump && jump.inside === true;
+  r.vortexAt = jump ? jump.vx : null;
+  r.hullStillShortOfIt = !!jump && jump.x > jump.vx;
   r.notOverTheEdge = !!jump && jump.x > 0;
   r.secsToTheNode = secs;
   r.tantalusClearOfBothLanes = gapBa > 0 && gapGl > 0;
@@ -8948,6 +8953,9 @@ scenario('F160 M32 v391: the measured geometry of the Bastion\'s run', 'm=32', `
   r.transitEnd = ba ? Math.round(ba.transitEnd) : null;
   r.perStep = ba ? Math.round(ba.transitV*1000)/1000 : null;
   r.heldBy = (!!ba && ba.stay === true) ? 'stay' : 'the node (crossPending)';
+  // F161: the vortex opens this far ahead of her bow, so this is how
+  // far short of the node she has to jump for it to sit inside it.
+  r.vortexLead = ba ? Math.round(fsOutLead(ba)) : null;
   r.nodeWorldX = Math.round(MISSION_NODES[0].x*FIELD_K);
   r.nodeReachAt = Math.round(MISSION_NODES[0].x*FIELD_K + jnSize()*0.5*JN_IN);
   r.fieldWidth = Math.round(MW);
@@ -8967,4 +8975,42 @@ scenario('F160 M32 v391: the measured geometry of the Bastion\'s run', 'm=32', `
   r.lastX = lastX;
   r.log = MLOG.log.map(l=>String(l.txt||'')).join(' | ').slice(0, 300);
   r.plog = (typeof PL !== 'undefined' && PL ? PL.events : []).map(e=>String(e.txt||'')).join(' | ').slice(0, 300);
+  return r;`);
+
+// Why M32 was no danger (Silvio, 1.12.2026). The player sits out: this is
+// what the two Terran capital ships do on their own.
+scenario('F161 M32: with the player sitting out - who kills what, measured', 'm=32', `
+  const r = {};
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.until(()=>byId('BA').length===1, 3000, false);
+  const ta0 = byId('TA')[0];
+  r.tantalusHull = ta0 ? Math.round(ta0.maxHp) : null;
+  let taDead = null, closest = {}, seen = {}, downAt = {};
+  for(let k=0; k<16000; k++){
+    player.invT = 999; player.x = 200; player.y = 60;   // out of the way
+    const ba = byId('BA')[0];
+    const ta = byId('TA')[0];
+    if(!ta && taDead === null) taDead = Math.round(k/TICK_HZ);
+    for(const id of ['IN','BH','AS','AR']){
+      const w = byId(id);
+      if(w.length){
+        seen[id] = true;
+        if(ba) for(const b of w){
+          const d = Math.round(Math.hypot(b.x-ba.x, b.y-ba.y));
+          if(closest[id] === undefined || d < closest[id]) closest[id] = d;
+        }
+      } else if(seen[id] && downAt[id] === undefined) downAt[id] = Math.round(k/TICK_HZ);
+    }
+    if(EV_LEFT.BA) break;
+    FS.step(1);
+  }
+  r.tantalusDeadAt = taDead;
+  r.closestToBastion = JSON.stringify(closest);
+  r.wingsDownAt = JSON.stringify(downAt);
+  const ba2 = byId('BA')[0];
+  r.bastionHullPct = ba2 ? Math.round(100*ba2.hp/ba2.maxHp) : 'through';
+  const gl = byId('GL')[0];
+  r.gladiatorHullPct = gl ? Math.round(100*gl.hp/gl.maxHp) : 'gone';
+  r.throughAt = EV_LEFT.BA ? 'yes' : 'no';
   return r;`);

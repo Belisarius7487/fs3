@@ -2333,8 +2333,23 @@ function updateAllies(){
       // the Bastion drove straight past her node and left at the field edge.
       // The node is read at her own height: a timed crossing moves her in x
       // alone, so a mission puts the node on her line.
-      const _inNode = !!a.toNode && typeof jnAt === 'function' &&
-                      jnAt(a.x, a.y, a.toNode, JN_IN);
+      // What has to land in the node is the vortex, not her hull: it opens
+      // a long way ahead of her bow (fsOutLead - about a thousand units on an
+      // Orion), so she jumps while she is still short of the node and her
+      // run-up carries her into it. Judged by her hull instead, her tunnel
+      // sat behind the node (Silvio, 1.12.2026: "Die Galatea warpt auch zu
+      // spaet, sodass ihr Warptunnel hinter dem Jumppoint und nicht darin,
+      // wie es sein sollte, liegt."). Measured against the node's middle, so
+      // the vortex sits in it rather than on its rim.
+      let _inNode = false;
+      if(a.toNode && typeof jnById === 'function'){
+        const _n = jnById(a.toNode);
+        if(_n){
+          const _lead = (typeof fsOutLead === 'function') ? fsOutLead(a) : 0;
+          const _vx = a.x + (a.transitV < 0 ? -_lead : _lead);
+          _inNode = (a.transitV < 0) ? (_vx <= _n.x*FIELD_K) : (_vx >= _n.x*FIELD_K);
+        }
+      }
       if((_there || _inNode) && !a.warpOut){
         if(_inNode) a.nodeStop = true;
         a.warpOut = a.warpMax; a.warpX = a.x; a.warpY = a.y;
