@@ -47,6 +47,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
+| F161 | **M32 ist zu leicht, und der Warptunnel der Bastion liegt hinter dem Sprungknoten statt darin** (Silvios Befund zu v391). Die Tantalus stirbt nach 39 s auch ohne den Spieler, jede Bomberwelle lebt rund sieben Sekunden und kommt der Bastion nie näher als 900 Einheiten. Die Warptunnel-Hälfte ist gelöst und wartet auf den Bau; über die Schwierigkeit entscheidet Silvio |
 
 | Punkt | Worum es geht |
 |---|---|
@@ -7621,3 +7622,51 @@ weil sie die Mission offen hält, würde die sonst hängen), und ein Zeitnetz be
 
 **Auftragsknöpfe:** `Bastion` blau (beschützen), `Tantalus` rot (zerstören,
 Bonus). Beide ohne Zähler, weil es je ein Schiff ist.
+
+## F161 — M32: zu leicht, und der Warptunnel liegt hinter dem Knoten (Befund zu v391, 1.12.2026)
+
+Silvio, 1.12.2026, wörtlich:
+
+> Nach 39 Sekunden ist die Tantalus schon vernichtet und die Galatea noch bei
+> 80%. Weder die Bomber noch die Tantalus stellen eine wirkliche Gefahr für
+> die beiden Terranischen Schiffe dar.
+>
+> Die Galatea warpt auch zu spät, sodass ihr Warptunnel hinter dem Jumppoint
+> und nicht darin, wie es sein sollte, liegt.
+>
+> Die restlichen Bomber, die nach der Vernichtung der Tantalus hereinwarpten,
+> schaffen es auch nicht mal an die Galatea heran. Wie lösen wir das?
+
+Mit „Galatea" ist die Bastion gemeint (Silvio, 1.12.2026: „Ja, es ist die
+Bastion. Galatea war ein versehen von mir.").
+
+**Gemessen in v392, mit dem Spieler ganz aus dem Geschehen** (er steht in der
+Ecke und schießt nicht) — das ist also, was die Bastion und die Gladiator
+allein anrichten:
+
+| Messung | Wert |
+|---|---|
+| Rumpf der Tantalus | 10909 |
+| Tantalus zerstört nach | 39 s |
+| Indra (Bomber) tot nach | 27 s — eingesprungen bei 20 s |
+| Bheema (Bomber) tot nach | 52 s — eingesprungen bei 45 s |
+| Asura (Bomber) tot nach | 78 s — eingesprungen bei 70 s |
+| nächste Annäherung an die Bastion | Indra 934, Bheema 1130, Asura 1668 |
+| Rumpf der Bastion am Ende | 54 % |
+| Rumpf der Gladiator am Ende | 88 % |
+
+**Befund:** jede Bomberwelle lebt rund sieben Sekunden und kommt nie in
+Wurfweite. Die Feuerkraft der beiden terranischen Großkampfschiffe räumt
+alles ab, und sie erledigen die Tantalus auch ohne den Spieler. Der ganze
+Schaden an der Bastion (54 %) stammt aus den 39 Sekunden, in denen die
+Tantalus noch lebt — danach passiert nichts mehr.
+
+**Der Warptunnel ist gelöst, noch nicht gebaut:** der Wirbel öffnet sich weit
+vor dem Bug — auf einem Orion rund tausend Welteinheiten. Gerechnet wird das
+jetzt an einer Stelle (`fsOutLead`), die auch `fsWarp` für sein Bild liest,
+damit beide nie auseinanderlaufen. Die Bastion sprang aber erst, wenn ihr
+**Rumpf** im Knoten war, also lag der Wirbel dahinter. Jetzt entscheidet die
+Stelle, an der der **Wirbel** aufgeht, gemessen gegen die **Mitte** des
+Knotens, damit er darin sitzt und nicht an seinem Rand.
+
+**Offen:** Silvios Entscheidung, wie die Schwierigkeit gelöst wird.
