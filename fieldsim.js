@@ -9036,6 +9036,11 @@ scenario('F162 M33 v394: the Lucifer jumps into the Sol node, the bombers run fo
         if(['D1','D2','D3','D4'].indexOf(g.uid) >= 0) aimedAtBomber = true;
       }
     }
+    // F163: the mission waits for the player's own jump now, so once his
+    // button is up this scenario flies him into the node.
+    if(objBarList().some(o=>o.knoten)){
+      player.x = MISSION_NODES[0].x*FIELD_K; player.y = MISSION_NODES[0].y*FIELD_K;
+    }
     if(waveOver){ r.missionEndsAt = Math.round(k/TICK_HZ); break; }
     FS.step(1);
   }
@@ -9089,6 +9094,11 @@ scenario('F162 M33: with the player sitting out - what the bombers cost, measure
         if(closest[id]===undefined || dd < closest[id]) closest[id] = dd;
       }
     }
+    // F163: the end waits for the player's jump, and he is sitting out
+    // here - so this stops where the bombers are settled, which is what it
+    // measures.
+    if(['D1','D2','D3','D4'].every(id=>!!EV_LEFT[id] || byId(id).length===0)
+       && Object.keys(seen).length >= 11){ r.endAt = Math.round(k/TICK_HZ); break; }
     if(waveOver){ r.endAt = Math.round(k/TICK_HZ); break; }
     FS.step(1);
   }
@@ -9100,4 +9110,58 @@ scenario('F162 M33: with the player sitting out - what the bombers cost, measure
   const ba = byId('BA')[0];
   r.bastionHullPct = ba ? Math.round(100*ba.hp/ba.maxHp) : 'gone';
   r.log = MLOG.log.map(l=>String(l.txt||'')).join(' | ').slice(0, 300);
+  return r;`);
+
+// F163 (v396) Silvio, 1.12.2026: "Der Spieler sollte erst nachdem die Ursas
+// alle durch den Knoten gesprungen sind, am Knoten abspringen koennen.
+// Bestenfalls sollte im Button oben eine Entfernungsanzeige stehen [...] und
+// erst wenn der Spieler im Knoten angekommen ist, sollte der automatische
+// Absprung passieren."
+// Against v395 every one of these fails: there was no such button and the
+// player could not leave through a node at all.
+scenario('F163 M33 v396: the node button comes with the bombers, and the player jumps in the node', 'm=33', `
+  const r = {};
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  const nodeBtn = () => objBarList().filter(o=>o.knoten)[0] || null;
+  const node = MISSION_NODES[0];
+  FS.step(10*TICK_HZ);
+  r.noButtonWhileTheBombersRun = !nodeBtn();
+  // Sitting in the node early must not end anything: the bombers come first.
+  player.x = node.x*FIELD_K; player.y = node.y*FIELD_K;
+  FS.step(3*TICK_HZ);
+  r.sittingInTheNodeEarlyDoesNothing = !waveOver;
+  player.x = 200*FIELD_K; player.y = 150*FIELD_K;
+  let btnAt = null, label = null;
+  for(let k=0; k<24000; k++){
+    player.invT = 999;
+    if(!btnAt && nodeBtn()){ btnAt = Math.round(k/TICK_HZ); label = objBarLabel(nodeBtn()); }
+    if(btnAt !== null) break;
+    if(waveOver) break;
+    FS.step(1);
+  }
+  r.buttonAppears = btnAt !== null;
+  r.buttonAppearsAt = btnAt;
+  r.buttonLabel = label;
+  r.labelCarriesADistance = /\\s\\d+M$/.test(String(label||''));
+  r.bombersAllAccountedFor = ['D1','D2','D3','D4'].every(id=>!!EV_LEFT[id] || byId(id).length===0);
+  r.missionStillRunning = !waveOver;
+  // The distance has to follow him, not stand still.
+  const far = objBarLabel(nodeBtn());
+  player.x = (node.x - 120)*FIELD_K; player.y = node.y*FIELD_K;
+  const near = objBarLabel(nodeBtn());
+  r.distanceFollowsThePlayer = far !== near;
+  r.labelNearTheNode = near;
+  // And now into it: no key, no click.
+  player.x = node.x*FIELD_K; player.y = node.y*FIELD_K;
+  let endAt = null;
+  for(let k=0; k<1200; k++){
+    player.invT = 999;
+    player.x = node.x*FIELD_K; player.y = node.y*FIELD_K;
+    FS.step(1);
+    if(waveOver){ endAt = k; break; }
+  }
+  r.jumpsOutByItself = endAt !== null;
+  r.endStepsAfterArrival = endAt;
+  r.plog = (typeof PL !== 'undefined' && PL ? PL.events : []).map(e=>String(e.txt||'')).join(' | ').slice(-200);
   return r;`);

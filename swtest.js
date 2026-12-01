@@ -87,6 +87,20 @@ for(const key of Object.keys(SCRIPT_WAVES).sort((a, b) => a - b)){
     if(u.mark && !MARKS.has(u.mark)) bad.push(u.id + ': unknown mark "' + u.mark + '"');
   for(const u of units)
     if(u.spr && !HULL_KEYS.has(u.spr)) bad.push(u.id + ': unknown hull "' + u.spr + '"');
+  // F163: a jump node named by a unit or an event has to exist in the
+  // mission's own nodes list - a misspelt id steers nobody and says nothing.
+  const nodeIds = new Set((m.nodes || []).map(n => n.id));
+  for(const u of units)
+    if(u.toNode && !nodeIds.has(u.toNode))
+      bad.push(u.id + ': toNode "' + u.toNode + '" is not a node of this mission');
+  for(const e of evs){
+    if(e.knoten && !nodeIds.has(e.knoten))
+      bad.push('event ' + e.w + ': knoten "' + e.knoten + '" is not a node of this mission');
+    // The effect's own argument is a2 (it becomes wa before a wave runs).
+    const warg = (e.a2 !== undefined) ? e.a2 : (e.wa !== undefined ? e.wa : e.a);
+    if(e.w === 'absprung' && !nodeIds.has(String(warg)))
+      bad.push('absprung names "' + warg + '", which is not a node of this mission');
+  }
   if(m.fac !== CYCLE_FAC(+key)) bad.push('faction ' + m.fac + ', but this wave belongs to the ' + CYCLE_FAC(+key) + ' cycle');
   for(const u of units){
     if(u.dockTo && !ids.has(u.dockTo)) bad.push(u.id + ': dockTo points at missing id ' + u.dockTo);

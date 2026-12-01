@@ -1062,8 +1062,9 @@ function objMetaFields(m){
   // F154: col has to come along. It was read by objBarColour but dropped
   // here, so col:'none' never reached a button and every scan order was
   // coloured like a destroy order.
+  // F163: the node a hint button counts the distance down to.
   return {kurz:m.kurz||'', zu:m.zu||'', sub:m.sub||'', soll:m.soll||0,
-          zaehl:m.zaehl||'', col:m.col||'', stT:fc};
+          zaehl:m.zaehl||'', col:m.col||'', knoten:m.knoten||'', stT:fc};
 }
 // The counters a button may show. Both tallies are the ones the triggers
 // 'gerettet' and 'entkommen' already read; nothing new is counted here.
@@ -2100,6 +2101,15 @@ function objBarLabel(o){
   let t = o.kurz || o.txt;
   const c = objTally(o);
   if(c) t += ' (' + c.n + '/' + c.soll + ')';
+  // F163 (Silvio, 1.12.2026): "Bestenfalls sollte im Button oben eine
+  // Entfernungsanzeige stehen, die immer die aktuelle Entfernung zum
+  // Sprungknoten zeigt." Read fresh every frame, in the same metres the
+  // target panel uses (72_target.js), so the two never read differently.
+  if(o.knoten && typeof jnById === 'function'){
+    const n = jnById(o.knoten);
+    if(n) t += ' ' + Math.round(Math.hypot(n.x*FIELD_K - player.x,
+                                           n.y*FIELD_K - player.y)/SIZE_UPM) + 'm';
+  }
   return t.toUpperCase();
 }
 // The ship a button jumps to: the nearest one of its id that may be held.

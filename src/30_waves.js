@@ -1674,6 +1674,12 @@ function podLaunch(a){
 }
 
 const JN_IN = 0.55;            // how far into a node a ship flies before she jumps
+// F163 (Silvio, 1.12.2026, M33): "Das Spielerschiff sollte nur im Jumppoint
+// herauswarpen koennen." While this holds a node's id the player may leave
+// through that node - and only there. It narrows the older rule that he
+// cannot jump out at all (18.11.2026): he can, in a node, once a mission
+// has opened it with 'absprung'.
+let playerJumpNode = '';
 function _n_label(id){
   const n = (typeof jnById === 'function') ? jnById(id) : null;
   return (n && n.label) ? n.label : 'jump node';
@@ -5029,11 +5035,18 @@ const SCRIPT_WAVES = {
        {t:'anzahlUnter', a:'D1+D2+D3+D4', b:1, w:'zielEnde',
         a2:'The Harbinger bombers are accounted for'},
        {t:'anzahlUnter', a:'D1+D2+D3+D4', b:1, w:'nachschub', a2:'aus'},
-       {t:'anzahlUnter', a:'D1+D2+D3+D4', b:1, d:3, w:'raus', a2:'PR'},
-       {t:'anzahlUnter', a:'D1+D2+D3+D4', b:1, d:8, w:'abzug', a2:'', hold:true},
+       // F163 (Silvio, 1.12.2026): "Der Spieler sollte erst nachdem die Ursas
+       // alle durch den Knoten gesprungen sind, am Knoten abspringen koennen
+       // [...] daher sollte der Button erst auftauchen, wenn die Ursas raus
+       // sind." So the mission does not withdraw here: the field stays as it
+       // is, the Prophecy stays with it, and he has to fly the last stretch
+       // himself. The jump ends it when he reaches the node.
+       {t:'anzahlUnter', a:'D1+D2+D3+D4', b:1, d:2, w:'absprung', a2:'SO',
+        kurz:'Sol node', knoten:'SO'},
        // The net, far beyond what the run needs - a time net that fires
        // early takes the real trigger's place and the mission looks broken
-       // (Silvio, 19.11.2026).
+       // (Silvio, 19.11.2026). It is the only way out of a run in which the
+       // player never flies to his node.
        {t:'sek', a:420, w:'abzug', a2:''}
      ]},
 
@@ -7117,7 +7130,8 @@ function evTrig(ev){
 // by its own words and is not clickable.
 function evMeta(ev){
   return {kurz:ev.kurz||'', zu:ev.zu||'', sub:ev.sub||'',
-          soll:ev.soll||0, zaehl:ev.zaehl||'', col:ev.col||''};
+          soll:ev.soll||0, zaehl:ev.zaehl||'', col:ev.col||'',
+          knoten:ev.knoten||''};
 }
 function evFire(ev){
   // Ausloeser und Wirkung koennen verschiedene Ziele haben. wa ist das
@@ -7382,6 +7396,7 @@ function evFire(ev){
       blowCover();
       break;
     case 'abzug':
+
       // The enemy has what it came for and withdraws: everything still
       // here jumps out where it is. Nothing more comes, nothing held back
       // is sent in afterwards, and no jump costs points.
@@ -7418,6 +7433,17 @@ function evFire(ev){
         if(a.warp > 0 && a.small && !a.guard) allies.splice(i,1);
       }
       break;
+    case 'absprung': {
+      // F163 (Silvio, 1.12.2026): the player may now leave through this
+      // node, and a hint button in the bar counts the distance down for him
+      // (objBarLabel). 'tipp' keeps it out of the pause screen and out of
+      // the order colours - it is no order (F149/F151).
+      playerJumpNode = String(arg||'');
+      const _jn = (typeof jnById === 'function') ? jnById(playerJumpNode) : null;
+      objMeta(Object.assign(evMeta(ev), {knoten: playerJumpNode}));
+      mlogSide('tipp', (_jn && _jn.label) ? _jn.label : 'jump node');
+      break;
+    }
     case 'kulisse':
       // Out of the fight: she stays, but no longer shoots and no longer
       // counts for the end of the wave (the NTF keeps her).
@@ -7512,6 +7538,22 @@ function tickReplace(){
 // failure is the point.
 const EV_LOST_GUARDS = {zielerfuellt: true, meldung: true};
 function tickEvents(){
+  // F163 (Silvio, 1.12.2026): "erst wenn der Spieler im Knoten angekommen
+  // ist, sollte der automatische Absprung passieren." No key and no click -
+  // he flies in and he is gone, and the mission ends the way a withdrawal
+  // ends it. His own vortex is the one every mission already draws for him
+  // when it is over (drawJumpVortex), and it opens where he is standing:
+  // inside the node.
+  if(playerJumpNode && !waveOver && GS === 'playing' && player.hp > 0 &&
+     typeof jnAt === 'function' && jnAt(player.x, player.y, playerJumpNode, JN_IN)){
+    playerJumpNode = '';
+    // The very same effect the script uses to end a mission ('abzug'), fired
+    // here with no event behind it. Kept as one call and not as a copy of
+    // its body: endsim reads out of the source which effect switches the
+    // reinforcements off and clears the clock, and a body moved out of the
+    // case is a body it can no longer see.
+    evFire({w:'abzug'});
+  }
   // TAG marks run down (v169).
   for(const e of enemies) if(e.tagT>0) e.tagT--;
   // Ort mitschreiben, solange die Schiffe noch da sind.
@@ -7864,6 +7906,8 @@ function buildScripted(def){
   // nodes (F136, M26): jump nodes of the mission, pure scenery. A ship
   // jumps in or out anywhere inside one of them.
   MISSION_NODES = Array.isArray(def.nodes) ? def.nodes : [];
+  // F163: no mission lets the player jump out until one says so.
+  playerJumpNode = '';
   CALLED_CAP = false;                          // M25: no escort called yet
   // Ein stehendes Feld wird gesetzt, nicht gespeist. Sonst sammeln sich
   // unbewegliche Brocken ausserhalb des rechten Randes.
@@ -7896,6 +7940,8 @@ function buildScripted(def){
             // exactly the mix-up fuer was written to prevent.
             kurz:e.kurz, zu:e.zu, sub:e.sub, soll:e.soll, zaehl:e.zaehl, keep:e.keep,
             col:e.col, fuer:e.fuer,
+            // F163: the jump node a hint button counts down to.
+            knoten:e.knoten,
             at:null, done:false}; });
   return q.sort(function(a,b){ return a.time-b.time; });
 }

@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 1.12.2026, v394, M1 bis M32 abgenommen,
+## Lage — als Erstes lesen (Stand 1.12.2026, v396, M1 bis M32 abgenommen,
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; M33 ist
 gebaut und wartet auf Silvios Urteil; die nächste Mission ist M34)
 
@@ -28,6 +28,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F163 | **Der Spieler springt im Sprungknoten selbst ab** (Silvio, 1.12.2026): „Der Spieler sollte erst nachdem die Ursas alle durch den Knoten gesprungen sind, am Knoten abspringen können. Bestenfalls sollte im Button oben eine Entfernungsanzeige stehen, die immer die aktuelle Entfernung zum Sprungknoten zeigt, daher sollte der Button erst auftauchen, wenn die Ursas raus sind und erst wenn der Spieler im Knoten angekommen ist, sollte der automatische Absprung passieren." Gebaut als Wirkung `absprung`: sie gibt den Knoten für den Spieler frei und setzt einen Hinweisknopf in die Leiste, der die Entfernung in jedem Bild neu liest (`SOL NODE 1459M`). Im Knoten springt er von selbst ab, ohne Taste und ohne Klick, und die Mission endet wie bei einem Abzug. Das engt die Festlegung vom 18.11.2026 ein, dass der Spieler nicht abspringen kann: abspringen ja, aber nur im Knoten und nur wenn eine Mission es freigibt. Neu in `swtest`: ein Knoten, den eine Mission nennt (`toNode`, `knoten`, `absprung`), muss es in ihrer Knotenliste geben | v396 |
 | F162 | **M33 „The Great Hunt"** (`fs1/sm3-08a`): die Lucifer springt nach 25 s in den Sol-Knoten unten rechts, vier Ursa mit Harbinger-Bomben laufen von oben links dorthin, neun verkettete shivanische Staffeln mit 31 Jägern dazwischen, und oben rechts springt die PVD Prophecy ein und nimmt die Bastion unter Feuer. Kein `hunt` auf die Bomber (Silvio, 1.12.2026). Neu im Code: `faceRight`. Die alte Mission 33 („The Relay Station") ist entfernt | v394 |
 | F159 | **Verstärkung rufen und die Reaktionsschiffe** (Silvios zwei Regeln vom 28.11.2026). Enthält eine Mission einen verbündeten Kreuzer, eine Korvette, einen Zerstörer oder einen Juggernaut, ist das Rufen **von der ersten Sekunde an** gesperrt - auch wenn das Schiff erst später kommt und auch, wenn es eines ist, das der Spieler beschützt. Betrifft M1, M5, M6, M14, M15, M16, M17, M19, M24, M27, M28, M30. Wo gerufen werden kann, springen die Reaktionsbomber ab, sobald das gerufene Schiff nicht mehr im Feld ist (gemessen: nach 2 s statt nach gut 20 s). M7 und M8 bleiben offen - Silvio: „M7 und M8 müssen nicht dicht gemacht werden“ | v390 |
 | F152 | **M25: eine Sonne lag vor Vasuda Prime** (Silvio, 27.11.2026, mit Bild). Ursache: die Himmelskörper wurden nach Größe sortiert gezeichnet, eine breite Sonne landete vor dem Planeten. Der Planet einer Mission wird jetzt als Letztes gezeichnet, und eine Sonne auf seiner Scheibe weicht zur Seite | v380 |
@@ -47,7 +48,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
-| F163 | **Der Spieler soll im Sprungknoten selbst abspringen können** (Silvio, 1.12.2026, zu M33: „Das Spielerschiff sollte nur im Jumppoint herauswarpen können. Zur Not braucht das die entsprechende Mechanik plus Hinweis als Button oben in der Leiste"). Das engt die alte Festlegung ein, dass der Spieler überhaupt nicht abspringen kann (18.11.2026) — abspringen ja, aber nur im Knoten, mit einem Hinweisknopf in der Auftragsleiste. Offen ist noch, was sein Absprung mit der Mission macht; Silvio gefragt am 1.12.2026 |
 
 | Punkt | Worum es geht |
 |---|---|
@@ -7627,7 +7627,10 @@ Sprungknoten auf 4500 m nahe kommt.
    Node"), der nur auf dem einen Weg entsteht.
 3. „Das Spielerschiff sollte nur im Jumppoint herauswarpen können. Zur Not
    braucht das die entsprechende Mechanik plus Hinweis als Button oben in
-   der Leiste." → eigener Punkt, **F163**, noch nicht gebaut.
+   der Leiste." → eigener Punkt, **F163**, gebaut in v396. M33 ruft dort
+   `absprung` zwei Sekunden nachdem alle vier Ursa abgerechnet sind, und
+   zieht stattdessen keinen Abzug mehr: das Feld bleibt stehen, die Prophecy
+   mit ihm, und der Spieler muss das letzte Stück selbst fliegen.
 
 **Neu im Code: `faceRight`.** Ein shivanischer Rumpf schaut von sich aus nach
 links, und der Absprungwirbel öffnet sich vor dem Bug (F160). Ein Knoten
