@@ -2302,6 +2302,15 @@ function updateAllies(){
     // v275 (F89): a repair drone flies its own job (64_repair.js).
     if(a.drone){ if(droneTick(a)) allies.splice(i,1); continue; }
     if(a.small){
+      // F163: inside the node she is gone, the same jump the escorts make
+      // (F136). She flew here on the pseudo waypoint nodeRunPoint gives her.
+      if(!a.warpOut && !a.guard && !a.drone && typeof nodeJumpPending === 'function' &&
+         nodeJumpPending() && !liveThreatCount() && typeof jnAt === 'function' &&
+         jnAt(a.x, a.y, playerJumpNode, JN_IN)){
+        a.warpMax = a.warpMax > 1 ? a.warpMax : 70;
+        a.warpOut = a.warpMax; a.warpX = a.x; a.warpY = a.y;
+        continue;
+      }
       // Same flight model as the enemy small craft.
       const tg = flySmall(a);
       // In disguise our wingmen fly along and keep their guns quiet (M78).

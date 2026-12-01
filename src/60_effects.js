@@ -1219,6 +1219,10 @@ function update(){
     if(transitSecs>0 ? guardGone
        : (disableTarget ? disableDone()
           : (!queueHolds() && !liveThreatCount() && !crossPending() && !evPending() && !escPending()
+             // F163: a node opened for the player holds the wave until he
+             // has flown into it. Without this the wave ended the moment
+             // the field went clear and pulled him out where he stood.
+             && !nodeJumpPending()
              // A mission clock still running holds the wave (v169, M69).
              // Until it is stopped: the 'zeit' events must get their
              // step even when the field went clear in the last second (v177).

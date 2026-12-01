@@ -1173,6 +1173,9 @@ function unseenTarget(e){
 }
 function smallTarget(e){
   if(e.side==='ally'){
+    // F163: nothing left to fight and the node is open - they make for it.
+    const _nq = (typeof nodeRunPoint === 'function') ? nodeRunPoint() : null;
+    if(_nq && !e.drone) return _nq;
     if(e.type==='bomber'){
       const big = nearestOf(enemies, e, 'large');
       if(big){

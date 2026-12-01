@@ -1674,6 +1674,23 @@ function podLaunch(a){
 }
 
 const JN_IN = 0.55;            // how far into a node a ship flies before she jumps
+// F163: a mission whose node is open for the player does not end on its own.
+// Silvio, 1.12.2026: "Ich war noch etliche hundert Meter vom Knoten entfernt
+// und wurde automatisch rausgewarpt. Ich will, dass der automatische Warpout
+// nur im Sol-Knoten passiert, damit der Spieler gezwungen wird, zum Knoten zu
+// fliegen." That was not the node jump at all but the ordinary end of a wave:
+// the field went clear, so the wave was over wherever he happened to be.
+function nodeJumpPending(){ return !!playerJumpNode; }
+// F163: where our own small craft go once nothing is left to fight (Silvio,
+// same day: "Alle kleinen Schiffe sollten nachdem alle Gegner zerstoert
+// wurden zum Sol-Knoten fliegen."). A pseudo waypoint, so the ordinary
+// flight model carries them there and smallFire holds its fire on it.
+function nodeRunPoint(){
+  if(!playerJumpNode || typeof jnById !== 'function') return null;
+  if(typeof liveThreatCount === 'function' && liveThreatCount()) return null;
+  const n = jnById(playerJumpNode);
+  return n ? {x:n.x*FIELD_K, y:n.y*FIELD_K, pseudo:true} : null;
+}
 // F163 (Silvio, 1.12.2026, M33): "Das Spielerschiff sollte nur im Jumppoint
 // herauswarpen koennen." While this holds a node's id the player may leave
 // through that node - and only there. It narrows the older rule that he

@@ -9165,3 +9165,69 @@ scenario('F163 M33 v396: the node button comes with the bombers, and the player 
   r.endStepsAfterArrival = endAt;
   r.plog = (typeof PL !== 'undefined' && PL ? PL.events : []).map(e=>String(e.txt||'')).join(' | ').slice(-200);
   return r;`);
+
+// F163, second part (v397). Silvio, 1.12.2026: "Ich war noch etliche hundert
+// Meter vom Knoten entfernt und wurde automatisch rausgewarpt. Ich will, dass
+// der automatische Warpout nur im Sol-Knoten passiert, damit der Spieler
+// gezwungen wird, zum Knoten zu fliegen. Alle kleinen Schiffe sollten nachdem
+// alle Gegner zerstoert wurden zum Sol-Knoten fliegen."
+// Against v396 the first of these fails: the wave ended the moment the field
+// went clear, wherever the player happened to be.
+scenario('F163 M33 v397: a clear field does not end it, and our small craft make for the node', 'm=33', `
+  const r = {};
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  const node = MISSION_NODES[0];
+  const nx = node.x*FIELD_K, ny = node.y*FIELD_K;
+  const park = () => { player.x = 60*FIELD_K; player.y = 90*FIELD_K; player.invT = 999; };
+  // Out to the bombers being accounted for, the player parked in his corner.
+  let btnAt = null;
+  for(let k=0; k<24000; k++){
+    park();
+    if(objBarList().some(o=>o.knoten)){ btnAt = Math.round(k/TICK_HZ); break; }
+    if(waveOver) break;
+    FS.step(1);
+  }
+  r.buttonAppears = btnAt !== null;
+  // Now clear the field of every enemy there is, the Prophecy included.
+  for(let k=0; k<6000 && liveThreatCount(); k++){
+    park();
+    FS.killSmall();
+    for(const id of ['PR','IN','DU','KL','GE','KA','DV','AJ','KR','RA','BH','AS']) FS.killId(id);
+    FS.step(1);
+  }
+  r.fieldIsClear = liveThreatCount() === 0;
+  // Far from the node, so the only way out is to fly there.
+  const farBefore = Math.round(Math.hypot(nx - player.x, ny - player.y));
+  let smallsSeen = 0, leftInNode = 0, leftOutside = 0;
+  const marked = new Set();
+  for(let k=0; k<9000; k++){
+    park();
+    for(const a of allies){
+      if(!a.small || a.drone) continue;
+      smallsSeen = Math.max(smallsSeen, 1);
+      if(a.warpOut > 0 && !marked.has(a)){
+        marked.add(a);
+        if(jnAt(a.x, a.y, 'SO', JN_IN)) leftInNode++; else leftOutside++;
+      }
+    }
+    if(waveOver) break;
+    FS.step(1);
+  }
+  r.missionDoesNotEndWithThePlayerAway = !waveOver;
+  r.ourSmallCraftWereInTheField = smallsSeen === 1;
+  r.smallCraftLeftInsideTheNode = leftInNode;
+  r.smallCraftLeftOutsideTheNode = leftOutside;
+  r.everySmallCraftLeftInTheNode = leftInNode > 0 && leftOutside === 0;
+  r.playerStillFarFromTheNode = farBefore > 1000;
+  r.playerDistance = farBefore;
+  // And only now, in the node, is he gone.
+  let endAt = null;
+  for(let k=0; k<1200; k++){
+    player.x = nx; player.y = ny; player.invT = 999;
+    FS.step(1);
+    if(waveOver){ endAt = k; break; }
+  }
+  r.endsOnlyInTheNode = endAt !== null;
+  r.endStepsAfterArrival = endAt;
+  return r;`);
