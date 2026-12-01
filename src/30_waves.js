@@ -1703,7 +1703,19 @@ function tickCrossGuards(){
       if(_n){
         const _step = Math.abs(a.crossing)*wk;
         const _dy = _n.y*FIELD_K - a.y;
-        const _vy = Math.max(-_step*0.5, Math.min(_step*0.5, _dy*0.03));
+        // F162 (Silvio, 1.12.2026: "Delta springt nicht heraus, sondern
+        // verlaesst das Spielfeld einfach indem es rechts unten aus dem
+        // Bildrand fliegt statt im Jumppoint rauszuwarpen"). The cap used to
+        // be half the forward step for everyone, which is at most 45 degrees
+        // halved: the Ursas of M33 start at height 139 and their node sits
+        // at 430, so over the 470 raster points of their run they could gain
+        // 236 of the 291 they need and passed above it. The cap is there so
+        // a ship is never seen sliding sideways - and one that flies like a
+        // fighter (F139/F140) turns into its course with dkFly, so it does
+        // not slide. Those may climb the full step, 45 degrees; a larger
+        // hull that keeps its heading (F24/F101) stays at half.
+        const _lim = _step * ((typeof flyLikeFighter === 'function' && flyLikeFighter(a)) ? 1 : 0.5);
+        const _vy = Math.max(-_lim, Math.min(_lim, _dy*0.03));
         a.y += _vy;
         // F139: a hull smaller than a cruiser flies this leg like a fighter -
         // she looks where she is going and turns into her course, with the
@@ -4820,6 +4832,10 @@ const SCRIPT_WAVES = {
   // Jaeger sollten ruhig versuchen alle Kleinschiffe anzugreifen, aber nicht
   // exklusiv die Bomber." So this mission carries no hunt and no jagd.
   33:{name:'The Great Hunt', era:'fs1', orig:29, ship:'fiherc',
+      // Silvio, 1.12.2026: "Mit einer Avenger und einer D-Advanced komm ich
+      // nicht weit. Entweder 2 Avenger oder Prometheus und Banshee." The
+      // second, as M25 to M27 carry it.
+      pri:['prom1','banshee'],
       fac:'hol', o:'clear', live:8,
       // Silvio, 1.12.2026: "Bitte nicht alle Shivanischen Staffeln auf die
       // Bomber jagen. Die Jaeger sollten ruhig versuchen alle Kleinschiffe

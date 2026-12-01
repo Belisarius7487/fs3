@@ -9043,8 +9043,17 @@ scenario('F162 M33 v394: the Lucifer jumps into the Sol node, the bombers run fo
   r.luciferLeavesInTime = luciGone !== null && luciGone < 35;
   r.allFourBombersLaunch = Object.keys(launched).length === 4;
   r.bombersLaunchedAt = JSON.stringify(launched);
-  r.someBomberThroughTheNode = Object.keys(through).length > 0;
   r.bombersThroughAt = JSON.stringify(through);
+  // F162: EV_LEFT is set on BOTH ways off the field - inside the node and
+  // over the edge - so it says nothing about which one it was. The line in
+  // the log is written on the node's way only (Silvio, 1.12.2026: "Delta
+  // springt nicht heraus, sondern verlaesst das Spielfeld einfach indem es
+  // rechts unten aus dem Bildrand fliegt").
+  const _pl = (typeof PL !== 'undefined' && PL ? PL.events : []).map(e=>String(e.txt||''));
+  r.throughTheNodeCount = _pl.filter(t=>/through the Sol Jump Node/.test(t)).length;
+  r.everyBomberLeavesInsideTheNode = r.throughTheNodeCount === Object.keys(through).length
+                                     && r.throughTheNodeCount > 0;
+  r.plog = _pl.join(' | ').slice(0, 300);
   r.prophecyArrivesAt = prophecyAt;
   r.prophecyArrives = prophecyAt !== null;
   r.prophecyGunTarget = gunTarget;

@@ -47,6 +47,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
+| F163 | **Der Spieler soll im Sprungknoten selbst abspringen können** (Silvio, 1.12.2026, zu M33: „Das Spielerschiff sollte nur im Jumppoint herauswarpen können. Zur Not braucht das die entsprechende Mechanik plus Hinweis als Button oben in der Leiste"). Das engt die alte Festlegung ein, dass der Spieler überhaupt nicht abspringen kann (18.11.2026) — abspringen ja, aber nur im Knoten, mit einem Hinweisknopf in der Auftragsleiste. Offen ist noch, was sein Absprung mit der Mission macht; Silvio gefragt am 1.12.2026 |
 
 | Punkt | Worum es geht |
 |---|---|
@@ -7600,6 +7601,33 @@ Sprungknoten auf 4500 m nahe kommt.
   `hurt:0.5` herein — M32 endet ja damit, dass sie draufgehen kann.
 - Knöpfe: blau `Harbinger bombers (0/4)`, ab dem Einsprung der Prophecy gelb
   `Prophecy weapons`.
+
+**Silvios Befunde vom 1.12.2026 nach dem ersten Durchlauf von v394:**
+
+1. „Mit einer Avenger und einer D-Advanced komm ich nicht weit. Entweder 2
+   Avenger oder Prometheus und Banshee." → die Mission trägt jetzt
+   `pri:['prom1','banshee']`, wie M25 bis M27.
+2. „Delta springt nicht heraus, sondern verlässt das Spielfeld einfach indem
+   es rechts unten aus dem Bildrand fliegt statt im Jumppoint rauszuwarpen."
+   Ursache, im Code nachgelesen: der Steigflug zum Knoten ist in
+   `updateAllies` auf die **Hälfte** des Vorwärtsschritts gedeckelt (F136).
+   Die Bomber starten auf Höhe 139 und der Knoten liegt auf 430 — 291
+   Rasterpunkte. Auf den 470 Rasterpunkten ihrer Strecke sind damit
+   höchstens 236 zu gewinnen, also kommen sie oben am Knoten vorbei und
+   fallen am rechten Rand aus dem Bild. **Behoben im gemeinsamen Ablauf,
+   nicht in der Mission:** ein Rumpf, der wie ein Jäger fliegt (F139/F140),
+   darf jetzt bis zum vollen Vorwärtsschritt steigen, also höchstens 45
+   Grad. Das war die Begründung des Deckels — ein Schiff soll nicht seitlich
+   rutschen —, und wer wie ein Jäger fliegt, dreht sich sichtbar in seinen
+   Kurs (`dkFly`) und rutscht gerade nicht. Größere Rümpfe, die ihren
+   Kurswinkel behalten (F24/F101), bleiben bei der Hälfte.
+   **Die Prüfung hat das nicht gemeldet, weil sie das Falsche geprüft hat:**
+   `EV_LEFT` wird auf beiden Wegen vom Feld gesetzt, im Knoten und am Rand.
+   Das Szenario prüft jetzt den Satz im Protokoll („through the Sol Jump
+   Node"), der nur auf dem einen Weg entsteht.
+3. „Das Spielerschiff sollte nur im Jumppoint herauswarpen können. Zur Not
+   braucht das die entsprechende Mechanik plus Hinweis als Button oben in
+   der Leiste." → eigener Punkt, **F163**, noch nicht gebaut.
 
 **Neu im Code: `faceRight`.** Ein shivanischer Rumpf schaut von sich aus nach
 links, und der Absprungwirbel öffnet sich vor dem Bug (F160). Ein Knoten
