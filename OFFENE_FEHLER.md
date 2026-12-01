@@ -15,9 +15,9 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 2.12.2026, v397, M1 bis M32 abgenommen,
-Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; M33 ist
-gebaut und wartet auf Silvios Urteil; die nächste Mission ist M34)
+## Lage — als Erstes lesen (Stand 2.12.2026, v397, M1 bis M33 abgenommen,
+Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; auf ein
+Urteil wartet nichts mehr außer F159; die nächste Mission ist M34)
 
 **Diese Übersicht wird bei jeder Änderung mitgeführt** (Silvio,
 16.11.2026: „Bitte Änderungen in Zukunft immer so hinterlegen, dass sie in
@@ -28,8 +28,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F163 | **Der Spieler springt im Sprungknoten selbst ab** (Silvio, 1.12.2026): „Der Spieler sollte erst nachdem die Ursas alle durch den Knoten gesprungen sind, am Knoten abspringen können. Bestenfalls sollte im Button oben eine Entfernungsanzeige stehen, die immer die aktuelle Entfernung zum Sprungknoten zeigt, daher sollte der Button erst auftauchen, wenn die Ursas raus sind und erst wenn der Spieler im Knoten angekommen ist, sollte der automatische Absprung passieren." Gebaut als Wirkung `absprung`: sie gibt den Knoten für den Spieler frei und setzt einen Hinweisknopf in die Leiste, der die Entfernung in jedem Bild neu liest (`SOL NODE 1459M`). Im Knoten springt er von selbst ab, ohne Taste und ohne Klick, und die Mission endet wie bei einem Abzug. **v397, nach Silvios Befund vom 1.12.2026** („Ich war noch etliche hundert Meter vom Knoten entfernt und wurde automatisch rausgewarpt. Ich will, dass der automatische Warpout nur im Sol-Knoten passiert, damit der Spieler gezwungen wird, zum Knoten zu fliegen. Alle kleinen Schiffe sollten nachdem alle Gegner zerstört wurden zum Sol-Knoten fliegen"): das war nicht der Knotenabsprung, sondern das gewöhnliche Wellenende — ein geräumtes Feld beendete die Welle, wo der Spieler gerade stand. Solange ein Knoten für ihn offen ist, endet die Welle jetzt nicht von selbst (`nodeJumpPending`), und sobald kein Gegner mehr steht, fliegen alle eigenen Kleinschiffe zum Knoten und springen in ihm ab (`nodeRunPoint`, ein Pseudo-Wegpunkt im gewöhnlichen Flugmodell, auf den niemand feuert). Gemessen: elf eigene Kleinschiffe, alle elf im Knoten abgesprungen, keines woanders; mit dem Spieler 6184 m entfernt endet die Mission nicht. Das engt die Festlegung vom 18.11.2026 ein, dass der Spieler nicht abspringen kann: abspringen ja, aber nur im Knoten und nur wenn eine Mission es freigibt. Neu in `swtest`: ein Knoten, den eine Mission nennt (`toNode`, `knoten`, `absprung`), muss es in ihrer Knotenliste geben | v396, v397 |
-| F162 | **M33 „The Great Hunt"** (`fs1/sm3-08a`): die Lucifer springt nach 25 s in den Sol-Knoten unten rechts, vier Ursa mit Harbinger-Bomben laufen von oben links dorthin, neun verkettete shivanische Staffeln mit 31 Jägern dazwischen, und oben rechts springt die PVD Prophecy ein und nimmt die Bastion unter Feuer. Kein `hunt` auf die Bomber (Silvio, 1.12.2026). Neu im Code: `faceRight`. Die alte Mission 33 („The Relay Station") ist entfernt | v394 |
 | F159 | **Verstärkung rufen und die Reaktionsschiffe** (Silvios zwei Regeln vom 28.11.2026). Enthält eine Mission einen verbündeten Kreuzer, eine Korvette, einen Zerstörer oder einen Juggernaut, ist das Rufen **von der ersten Sekunde an** gesperrt - auch wenn das Schiff erst später kommt und auch, wenn es eines ist, das der Spieler beschützt. Betrifft M1, M5, M6, M14, M15, M16, M17, M19, M24, M27, M28, M30. Wo gerufen werden kann, springen die Reaktionsbomber ab, sobald das gerufene Schiff nicht mehr im Feld ist (gemessen: nach 2 s statt nach gut 20 s). M7 und M8 bleiben offen - Silvio: „M7 und M8 müssen nicht dicht gemacht werden“ | v390 |
 | F152 | **M25: eine Sonne lag vor Vasuda Prime** (Silvio, 27.11.2026, mit Bild). Ursache: die Himmelskörper wurden nach Größe sortiert gezeichnet, eine breite Sonne landete vor dem Planeten. Der Planet einer Mission wird jetzt als Letztes gezeichnet, und eine Sonne auf seiner Scheibe weicht zur Seite | v380 |
 | F153 | **Aufträge ohne Zähler und ohne farbige Rückmeldung** (Silvio, 27.11.2026). Beim Abzug bekommt jeder offene Auftrag sein Ergebnis, und vier Gruppenaufträge in M2, M3, M5 und M15 zählen jetzt **Schiffe statt Staffeln** (M2 zeigt 0/13, nicht 0/5) | v380 |
@@ -7564,7 +7562,80 @@ Ebene in `40_world.js` bricht das Laden ("Cannot access 'TICK_HZ' before
 initialization"). Die Sekundenzahl steht deshalb als Zahl da und wird erst
 beim Gebrauch mit `TICK_HZ` multipliziert.
 
-## F162 — M33 „The Great Hunt" (v394, Urteil offen)
+## F163 — Der Spieler springt im Sprungknoten selbst ab (v396/v397, abgenommen)
+
+Silvio, 1.12.2026, zu M33: „Das Spielerschiff sollte nur im Jumppoint
+herauswarpen können. Zur Not braucht das die entsprechende Mechanik plus
+Hinweis als Button oben in der Leiste." Und auf die Frage, was sein Absprung
+mit der Mission macht: „Der Spieler sollte erst nachdem die Ursas alle durch
+den Knoten gesprungen sind, am Knoten abspringen können. Bestenfalls sollte
+im Button oben eine Entfernungsanzeige stehen, die immer die aktuelle
+Entfernung zum Sprungknoten zeigt, daher sollte der Button erst auftauchen,
+wenn die Ursas raus sind und erst wenn der Spieler im Knoten angekommen ist,
+sollte der automatische Absprung passieren."
+
+**Das engt die Festlegung vom 18.11.2026 ein**, dass der Spieler nicht selbst
+abspringen kann: abspringen ja, aber nur in einem Knoten und nur, wenn eine
+Mission ihn dafür freigibt.
+
+- **Wirkung `absprung`** mit der Kennung des Knotens: sie gibt ihn für den
+  Spieler frei (`playerJumpNode`) und setzt einen Hinweisknopf in die Leiste.
+  Der Knopf ist kein Auftrag (Seite `tipp`), steht also nicht im
+  Pausebildschirm und trägt keine Auftragsfarbe.
+- **Die Entfernung steht im Knopf** und wird in jedem Bild neu gelesen, in
+  denselben Metern wie die Zielanzeige (`objBarLabel`, Feld `knoten`):
+  `SOL NODE 1459M`. Ein neues Feld dafür muss durch die Ereigniskopie in
+  `buildScripted`, durch `evMeta` **und** durch `objMetaFields` — dieselbe
+  Kette, die bei F154 zweimal zugeschlagen hat.
+- **Im Knoten springt er von selbst ab**, ohne Taste und ohne Klick, und die
+  Mission endet über dieselbe Wirkung, mit der das Drehbuch sie beendet
+  (`abzug`, aus `tickEvents` mit `evFire({w:'abzug'})` gerufen). Sein Wirbel
+  ist der, den `drawJumpVortex` ihm am Ende jeder Mission ohnehin zeichnet,
+  und er öffnet sich dort, wo er steht: im Knoten. **Der Rumpf von `abzug`
+  bleibt deshalb in seinem `case` stehen** — in eine eigene Funktion
+  ausgelagert, sieht `endsim` nicht mehr, dass `abzug` den Nachschub
+  abschaltet und die Uhr räumt, und fällt durch.
+
+**v397, nach Silvios zweitem Befund** (1.12.2026): „Ich war noch etliche
+hundert Meter vom Knoten entfernt und wurde automatisch rausgewarpt. Ich
+will, dass der automatische Warpout nur im Sol-Knoten passiert, damit der
+Spieler gezwungen wird, zum Knoten zu fliegen. Alle kleinen Schiffe sollten
+nachdem alle Gegner zerstört wurden zum Sol-Knoten fliegen."
+
+- Das war **nicht** der Knotenabsprung, sondern das gewöhnliche Wellenende:
+  ein geräumtes Feld beendet die Welle dort, wo der Spieler gerade steht.
+  Solange ein Knoten für ihn offen ist, endet sie jetzt nicht von selbst
+  (`nodeJumpPending` in der Wellenende-Bedingung in `60_effects.js`).
+- Sobald kein Gegner mehr steht, machen sich **alle eigenen Kleinschiffe** auf
+  den Weg: `nodeRunPoint` gibt ihnen einen Pseudo-Wegpunkt auf dem Knoten,
+  den das gewöhnliche Flugmodell abfliegt. Auf ein Pseudoziel feuert
+  `smallFire` nicht, sie fliegen also ohne Geballer. Im Knoten springen sie
+  ab wie die Schutzlinge in F136.
+- Gemessen in v397: elf eigene Kleinschiffe, alle elf im Knoten abgesprungen,
+  keines woanders; mit dem Spieler 6184 m entfernt endet die Mission nicht,
+  und in dem Moment, in dem er im Knoten steht, ist sie vorbei.
+
+**Neu in `swtest`:** ein Knoten, den eine Mission nennt (`toNode`, `knoten`,
+`absprung`), muss es in ihrer Knotenliste geben. Ein Tippfehler darin
+steuerte vorher stillschweigend niemanden.
+
+**Abgenommen am 2.12.2026** zusammen mit M33.
+
+## F162 — M33 „The Great Hunt" (v394–v397, abgenommen)
+
+**Abgenommen am 2.12.2026.** Silvio hat sie mehrmals gespielt und Punkt für
+Punkt bestätigt: Delta kommt aus der Fighterbay der Bastion, wird beharkt,
+kommt aber relativ problemlos durch und springt im Sprungknoten ab; die
+Lucifer springt nach einiger Zeit von selbst in den Sol-Knoten; die Prophecy
+wird von allen angegriffen und zerstört; alle Kleinschiffe schwenken zum
+Sol-Knoten, sobald keine Gegnerschiffe mehr übrig sind, und warpen dort raus;
+der Hercules hat Prometheus und Banshee. „Ich glaube damit haben wir alles
+und ich kann die Mission reinen Gewissens so abnehmen."
+
+Zur Prophecy, die das Feld offen halten kann, bis sie fällt — Silvio,
+2.12.2026: „Solange gegnerschiffe übrig sind, also wenn nur noch die Prophecy
+da ist, gehen verbündete Schiffe eh drauf los, also wird sie eh früher oder
+später abgeräumt." Es bleibt also, wie es ist; sie dreht nicht ab.
 
 Original `fs1/sm3-08a.fs2`, die vorletzte FS1-Mission. Delta Serpentis: die
 Lucifer lädt ihre Sprungtriebwerke für den Sprung nach Sol, die Bastion holt
