@@ -15,9 +15,9 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 1.12.2026, v392, M1 bis M32 abgenommen,
-Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; auf ein
-Urteil wartet nichts mehr; die nächste Mission ist M33)
+## Lage — als Erstes lesen (Stand 1.12.2026, v394, M1 bis M32 abgenommen,
+Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; M33 ist
+gebaut und wartet auf Silvios Urteil; die nächste Mission ist M34)
 
 **Diese Übersicht wird bei jeder Änderung mitgeführt** (Silvio,
 16.11.2026: „Bitte Änderungen in Zukunft immer so hinterlegen, dass sie in
@@ -28,6 +28,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F162 | **M33 „The Great Hunt"** (`fs1/sm3-08a`): die Lucifer springt nach 25 s in den Sol-Knoten unten rechts, vier Ursa mit Harbinger-Bomben laufen von oben links dorthin, neun verkettete shivanische Staffeln mit 31 Jägern dazwischen, und oben rechts springt die PVD Prophecy ein und nimmt die Bastion unter Feuer. Kein `hunt` auf die Bomber (Silvio, 1.12.2026). Neu im Code: `faceRight`. Die alte Mission 33 („The Relay Station") ist entfernt | v394 |
 | F159 | **Verstärkung rufen und die Reaktionsschiffe** (Silvios zwei Regeln vom 28.11.2026). Enthält eine Mission einen verbündeten Kreuzer, eine Korvette, einen Zerstörer oder einen Juggernaut, ist das Rufen **von der ersten Sekunde an** gesperrt - auch wenn das Schiff erst später kommt und auch, wenn es eines ist, das der Spieler beschützt. Betrifft M1, M5, M6, M14, M15, M16, M17, M19, M24, M27, M28, M30. Wo gerufen werden kann, springen die Reaktionsbomber ab, sobald das gerufene Schiff nicht mehr im Feld ist (gemessen: nach 2 s statt nach gut 20 s). M7 und M8 bleiben offen - Silvio: „M7 und M8 müssen nicht dicht gemacht werden“ | v390 |
 | F152 | **M25: eine Sonne lag vor Vasuda Prime** (Silvio, 27.11.2026, mit Bild). Ursache: die Himmelskörper wurden nach Größe sortiert gezeichnet, eine breite Sonne landete vor dem Planeten. Der Planet einer Mission wird jetzt als Letztes gezeichnet, und eine Sonne auf seiner Scheibe weicht zur Seite | v380 |
 | F153 | **Aufträge ohne Zähler und ohne farbige Rückmeldung** (Silvio, 27.11.2026). Beim Abzug bekommt jeder offene Auftrag sein Ergebnis, und vier Gruppenaufträge in M2, M3, M5 und M15 zählen jetzt **Schiffe statt Staffeln** (M2 zeigt 0/13, nicht 0/5) | v380 |
@@ -50,7 +51,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | Punkt | Worum es geht |
 |---|---|
 | — | Eine Prüfung, die eine doppelt belegte Missionsnummer von selbst meldet (siehe Nachtrag v333 unter F129). Angeboten am 19.11.2026, Silvios Entscheidung fehlt noch |
-| F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **28.11.2026 (v391):** in M32 melden dieselbe Prüfung drei Fälle des Musters aus M19 (Tempo fällt beim Aussprung auf null) — ein Ulysses-Flügelmann, die Ursa und ein Medusa-Bomber. Die Bastion und die Gladiator, beide auf Zeitfahrt, melden nichts; der neue Absprung im Knoten (F160) ist also sauber. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. Ursache (Vermutung, im Code noch nicht nachgewiesen): der Andockablauf fährt mit festem Tempo los, während eine Querfahrt mit dem sich öffnenden Wirbel anläuft |
+| F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **28.11.2026 (v391):** in M32 melden dieselbe Prüfung drei Fälle des Musters aus M19 (Tempo fällt beim Aussprung auf null) — ein Ulysses-Flügelmann, die Ursa und ein Medusa-Bomber. Die Bastion und die Gladiator, beide auf Zeitfahrt, melden nichts; der neue Absprung im Knoten (F160) ist also sauber. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. **1.12.2026 (v394):** in M33 meldet dieselbe Prüfung fünf Fälle, alle aus denselben zwei Mustern — die Lucifer (still, Absprung in den Sol-Knoten), ein Thoth und der Flügelmann mit dem Muster aus M26 (das Bild fährt mit Anlauf in den Wirbel), zwei von der Bastion aufgestellte Kleinschiffe mit dem Muster aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu. Ursache (Vermutung, im Code noch nicht nachgewiesen): der Andockablauf fährt mit festem Tempo los, während eine Querfahrt mit dem sich öffnenden Wirbel anläuft |
 | F131 | `fieldsim`-Szenario `onlyBombs` ist rot: es erwartet, dass nur die Cyclops eine Sprengwirkung im Umkreis hat, und findet eine weitere Waffe. Besteht schon in v333, hat mit M24 nichts zu tun; am 19.11.2026 beim Bau von M24 aufgefallen. **Die Mission 31, in der es spielt, ist nur die Bühne** — es baut seine Schiffe selbst, der Austausch gegen „Black Omega" in v388 ändert daran nichts |
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
@@ -7561,6 +7562,57 @@ gezwungen, sich Verstärkung zu rufen").
 Ebene in `40_world.js` bricht das Laden ("Cannot access 'TICK_HZ' before
 initialization"). Die Sekundenzahl steht deshalb als Zahl da und wird erst
 beim Gebrauch mit `TICK_HZ` multipliziert.
+
+## F162 — M33 „The Great Hunt" (v394, Urteil offen)
+
+Original `fs1/sm3-08a.fs2`, die vorletzte FS1-Mission. Delta Serpentis: die
+Lucifer lädt ihre Sprungtriebwerke für den Sprung nach Sol, die Bastion holt
+sie nicht mehr ein, und die Alliierten schicken vier Ursa mit
+Harbinger-Bomben los. Elf shivanische Staffeln, jede neue sobald die vorige
+tot ist, rund 44 Jäger, am Ende drei Dragons in drei Wellen. Dazu springt die
+**PVD Prophecy** (Hammer of Light, ohne Schilde) ein, sobald Alpha 1 dem
+Sprungknoten auf 4500 m nahe kommt.
+
+**Silvios Festlegungen vom 1.12.2026:**
+
+- „soweit ich weiß kam auch ein Hammer of Light Zerstörer ins Feld als der
+  Spieler in der Originalmission Richtung Jumppoint flog." Stimmt — die
+  Prophecy. Sie gehört in die Mission.
+- „Ebenso bin ich mir unsicher ob die paar Gegnerwellen wirklich ausreichend
+  sind für die vorletzte Mission." Der erste Entwurf hatte vier Staffeln; es
+  sind jetzt neun mit 31 Jägern, verkettet wie im Original.
+- „Der Sol-Knoten sollte unten rechts sein, die Lucifer dort dann nach den
+  bereits festgelegten 25 Sekunden dort reinspringen."
+- „Oben rechts sollte die Prophecy ins Feld springen und das Feuer auf die
+  Großkampfschiffe der Terraner und den Jägern eröffnen. Die Ursa-Bomber
+  sollten nicht hauptsächlich unter Feuer genommen werden, weil die sind
+  essentiell für die Folgemission." Umgesetzt als Zielliste
+  `beamFocus:'BA>VI>A2'` **ohne** `fireOnly`: ihre Geschütze gehen erst auf
+  die Bastion, dann auf die Thoth, dann auf die Flügelmänner. Die Ursas
+  stehen nicht darauf.
+- „Verbündete Großkampfschiffe sollten oben links positioniert werden."
+- **„Bitte nicht alle Shivanischen Staffeln auf die Bomber jagen. Die Jäger
+  sollten ruhig versuchen alle Kleinschiffe anzugreifen, aber nicht exklusiv
+  die Bomber."** Die Mission trägt deshalb **kein** `hunt` und **kein**
+  `jagd`.
+- Der Besprechungstext ist Silvios eigener, Wort für Wort. Er sagt „too
+  damaged from her previous engagement", deshalb kommt die Bastion mit
+  `hurt:0.5` herein — M32 endet ja damit, dass sie draufgehen kann.
+- Knöpfe: blau `Harbinger bombers (0/4)`, ab dem Einsprung der Prophecy gelb
+  `Prophecy weapons`.
+
+**Neu im Code: `faceRight`.** Ein shivanischer Rumpf schaut von sich aus nach
+links, und der Absprungwirbel öffnet sich vor dem Bug (F160). Ein Knoten
+rechts von der Lucifer läge damit hinter ihrem Heck. `faceRight` ist der
+Spiegel von `faceLeft` (M24) und wirkt für beide Seiten; wie bei F154/F161
+steht es in der Feldkopie in `buildScripted` **und** in der Zuweisung beim
+Einsetzen (`applySpawnOpts`).
+
+**Die alte Mission 33 („The Relay Station") ist entfernt** — sie stand hinter
+der neuen in der Liste und hätte sie stillschweigend überschrieben (F129).
+Zwei `fieldsim`-Szenarien hingen an ihren Daten und sind durch Szenarien der
+neuen Mission ersetzt; drei weitere nutzen `m=33` nur als Bühne und laufen
+jetzt dort.
 
 ## F160 — M32 „Clash of the Titans" und der Knotenabsprung für Großkampfschiffe (v391/v392, abgenommen)
 

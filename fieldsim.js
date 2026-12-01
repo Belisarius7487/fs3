@@ -121,28 +121,9 @@ scenario('M32 Die Frachtroute', 'm=32', `
   r.endsWhenThrough = FS.until(()=>waveOver, 20000, true) >= 0;
   return r;`);
 
-scenario('M33 Die Relaisstation', 'm=33', `
-  const r = {};
-  FS.step(300);
-  const s = enemies.find(e=>e.uid==='S1');
-  r.faustus = !!s && s.img==='scfaustus';
-  r.atGivenHeight = !!s && Math.abs(s.y-250*FIELD_K) < 1;
-  const x0 = s ? s.x : 0;
-  FS.step(1200);
-  r.staysPut = !!s && Math.abs(s.x-x0) < 1 && Math.abs(s.y-250*FIELD_K) < 1;
-  r.noFlak = !!s && flakHas(s)===false;
-  r.guns = enemies.filter(e=>e.uid==='G1').length===4;
-  // Reinforcements keep coming while she stands.
-  FS.killSmall(); FS.step(900);
-  r.reinforced = enemies.some(e=>e.type==='fighter' && !e.uid) || spawnQ.some(q=>!q.uid && /^fi_/.test(q.type));
-  const before = SHOCKS.length;
-  // Since v170 the big wave follows a short fuse.
-  // Since v183 she dies the long way first.
-  FS.killId('S1');
-  r.bigBlast = FS.until(()=>SHOCKS.some(k=>k.rMax===300), 1500, false) >= 0;
-  FS.killSmall(); FS.step(1200); FS.killSmall(); FS.step(600);
-  r.reinfOff = evReinf===false;
-  return r;`);
+// F162 (v394): 'M33 Die Relaisstation' retired - mission 33 is The Great
+// Hunt now, an FS1 mission, and the Faustus relay it tested is gone from
+// the list. Its scenarios are at the end of this file.
 
 scenario('M34 Die Flakwand', 'm=34', `
   const r = {};
@@ -1489,13 +1470,9 @@ scenario('M42 she withdraws: failed', 'm=42', `
   r.reinfOff = evReinf===false;
   return r;`);
 
-scenario('M33 says what to do', 'm=33', `
-  FS.step(300);
-  const ok1 = missionObj==='DESTROY THE FAUSTUS RELAY';
-  const s1 = enemies.find(e=>e.uid==='S1'); s1.hp = 0;
-  // v183: the card comes when she has broken up
-  const t = FS.until(()=>!!objCard && objCard.head==='OBJECTIVE COMPLETE' && objCard.txt==='RELAY DESTROYED', 1000, false);
-  return {saysWhatToDo: ok1, completeCard: t >= 0};`);
+// F162 (v394): 'M33 says what to do' retired with the old mission 33. The
+// new mission's own order and its completion are checked at the end of
+// this file.
 
 scenario('Automatic objectives: card, then the line', 'm=35', `
   // M35 states no objective of its own; PROTECT THE ... comes from the field.
@@ -9013,4 +8990,105 @@ scenario('F161 M32: with the player sitting out - who kills what, measured', 'm=
   const gl = byId('GL')[0];
   r.gladiatorHullPct = gl ? Math.round(100*gl.hp/gl.maxHp) : 'gone';
   r.throughAt = EV_LEFT.BA ? 'yes' : 'no';
+  return r;`);
+
+// F162 (v394) M33 "The Great Hunt". Measured, not judged by eye: the
+// Lucifer's departure vortex has to sit in the Sol node (F160/F161), the
+// four Ursas have to come out of the Bastion's bay and reach it, and the
+// Prophecy must hold her guns on the Bastion and never on a bomber
+// (Silvio, 1.12.2026).
+// Against v393 every one of these fails: mission 33 was The Relay Station
+// there, with no node, no bombers and no Prophecy. And without faceRight
+// the Lucifer looks away from the node: measured that way, her vortex
+// opened 682 world units short of it and vortexInNode was false.
+scenario('F162 M33 v394: the Lucifer jumps into the Sol node, the bombers run for it', 'm=33', `
+  const r = {};
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(30);
+  const lu = byId('LU')[0];
+  r.luciferInField = !!lu;
+  r.luciferFacesRight = !!lu && !lu.flip === (spriteFacing(lu.img)==='right');
+  r.luciferHoldsHerFire = !!lu && lu.noFire === true;
+  r.vortexSitsInTheNode = !!lu && !!jnAt(lu.x + fsOutLead(lu), lu.y, 'SO', JN_IN);
+  r.vortexOffNodeMiddle = lu ? Math.round(lu.x + fsOutLead(lu) - MISSION_NODES[0].x*FIELD_K) : null;
+  r.nodeArrivalRadius = Math.round(jnSize()*0.5*JN_IN);
+  // Read now, not at the end: the order leaves the line once it is closed.
+  r.theOrder = missionObj;
+  // The line is drawn in capitals, so compare it that way.
+  r.theOrderStands = String(missionObj||'').toUpperCase() ===
+                     'ESCORT THE HARBINGER BOMBERS TO THE JUMP NODE';
+  const launched = {}, through = {};
+  let luciGone = null, prophecyAt = null, gunTarget = null, aimedAtBomber = false;
+  for(let k=30; k<24000; k++){
+    player.invT = 999;
+    if(luciGone===null && byId('LU').length===0) luciGone = Math.round(k/TICK_HZ);
+    for(const id of ['D1','D2','D3','D4']){
+      if(!launched[id] && byId(id).length) launched[id] = Math.round(k/TICK_HZ);
+      if(!through[id] && EV_LEFT[id]) through[id] = Math.round(k/TICK_HZ);
+    }
+    const pr = byId('PR')[0];
+    if(pr){
+      if(prophecyAt===null) prophecyAt = Math.round(k/TICK_HZ);
+      const g = capGunTarget(pr);
+      if(g){
+        if(gunTarget===null) gunTarget = g.uid || g.img || 'player';
+        if(['D1','D2','D3','D4'].indexOf(g.uid) >= 0) aimedAtBomber = true;
+      }
+    }
+    if(waveOver){ r.missionEndsAt = Math.round(k/TICK_HZ); break; }
+    FS.step(1);
+  }
+  r.luciferGoneAt = luciGone;
+  r.luciferLeavesInTime = luciGone !== null && luciGone < 35;
+  r.allFourBombersLaunch = Object.keys(launched).length === 4;
+  r.bombersLaunchedAt = JSON.stringify(launched);
+  r.someBomberThroughTheNode = Object.keys(through).length > 0;
+  r.bombersThroughAt = JSON.stringify(through);
+  r.prophecyArrivesAt = prophecyAt;
+  r.prophecyArrives = prophecyAt !== null;
+  r.prophecyGunTarget = gunTarget;
+  r.prophecyHoldsOnTheBastion = gunTarget === 'BA';
+  r.prophecyNeverAimedAtABomber = aimedAtBomber === false;
+  r.missionEnds = r.missionEndsAt !== undefined;
+  r.log = MLOG.log.map(l=>String(l.txt||'')).join(' | ').slice(0, 300);
+  return r;`);
+
+// What M33 does on its own, with the player out of the action - the floor
+// of the mission (F161, Silvio, 1.12.2026). Measurements, not pass marks:
+// the numbers move from run to run. The benchmark is that an idle player
+// gets a partial success at most, and three of the four bombers through is
+// what the last runs measured.
+scenario('F162 M33: with the player sitting out - what the bombers cost, measured', 'm=33', `
+  const r = {};
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  const low = {}, closest = {}, seen = {}, through = {};
+  for(let k=0; k<24000; k++){
+    player.invT = 999;
+    for(const id of ['KA','DV','AJ','KR','RA','BH','AS','IN','DU','KL','GE','VI','PR'])
+      if(!seen[id] && byId(id).length) seen[id] = Math.round(k/TICK_HZ);
+    for(const id of ['D1','D2','D3','D4']){
+      if(EV_LEFT[id] && !through[id]) through[id] = Math.round(k/TICK_HZ);
+      const d = byId(id)[0];
+      if(!d) continue;
+      const pct = Math.round(100*d.hp/d.maxHp);
+      if(low[id]===undefined || pct < low[id]) low[id] = pct;
+      for(const e of enemies){
+        if(e.type!=='fighter' && e.type!=='bomber') continue;
+        const dd = Math.round(Math.hypot(e.x-d.x, e.y-d.y));
+        if(closest[id]===undefined || dd < closest[id]) closest[id] = dd;
+      }
+    }
+    if(waveOver){ r.endAt = Math.round(k/TICK_HZ); break; }
+    FS.step(1);
+  }
+  r.wingsAt = JSON.stringify(seen);
+  r.bombersThrough = Object.keys(through).length + ' of 4';
+  r.bombersThroughAt = JSON.stringify(through);
+  r.bomberLowestHullPct = JSON.stringify(low);
+  r.closestEnemyToEachBomber = JSON.stringify(closest);
+  const ba = byId('BA')[0];
+  r.bastionHullPct = ba ? Math.round(100*ba.hp/ba.maxHp) : 'gone';
+  r.log = MLOG.log.map(l=>String(l.txt||'')).join(' | ').slice(0, 300);
   return r;`);

@@ -1956,6 +1956,12 @@ function applySpawnOpts(e, sp){
     });
     e.scanSubs = true; e.noTarget = true;
   }
+  // faceRight (F162, M33): the mirror of faceLeft on our own side (M24).
+  // A hostile hull is turned to the left when it is set down, and the
+  // departure vortex opens ahead of the bow (F160) - so a jump node to her
+  // right would sit behind her stern. The Lucifer stands left of the Sol
+  // node and looks at it.
+  if(sp.faceRight) e.flip = needsFlip(e.img, false);
   // Drives straight across to the left and out (M74).
   if(sp.crossLeft){ e.crossLeft = sp.crossLeft; e.fleeFree = true; }
   if(sp.subDrift) e.subDrift = true;
@@ -2416,9 +2422,9 @@ const CYCLES = [
   {first:1,  roster:ROSTER_FS1, call:{terran:true,  vasudan:false}},
   {first:4,  roster:ROSTER_HOL, call:{terran:false, vasudan:true}},
   // v388: the NTF cycle began at 31 while the Hammer of Light cycle ran to
-  // 30. The FS1 strand has now reached 32 (Clash of the Titans), so the
+  // 30. The FS1 strand has now reached 33 (The Great Hunt), so the
   // boundary moves up with it - every new FS1 mission pushes it one further.
-  {first:33, roster:ROSTER_NTF, call:{terran:true,  vasudan:false}},
+  {first:34, roster:ROSTER_NTF, call:{terran:true,  vasudan:false}},
   {first:61, roster:ROSTER_NTF.concat(ROSTER_HOL), call:{terran:true, vasudan:true}, tabs:true}
 ];
 let cycleNow  = null;   // the CYCLES entry the run is in
@@ -4799,6 +4805,222 @@ const SCRIPT_WAVES = {
        {t:'sek', a:400, w:'abzug', a2:''}
      ]},
 
+  // The Great Hunt (fs1/sm3-08a), the second last FS1 mission. Delta
+  // Serpentis: the Lucifer is powering up for the jump to Sol, the Bastion
+  // cannot close the distance, so four Ursas with Harbinger bombs are
+  // launched and the player flies cover for them to the Sol node.
+  // From the original: the PVD Prophecy (Hammer of Light, no shields), who
+  // jumps in the moment Alpha 1 comes within 4500 m of the node, and the
+  // chain of Shivan wings - eleven of them, each one on the death of the
+  // one before, about 44 fighters, three Dragons in three waves at the end.
+  // Silvio, 1.12.2026, on the first draft: "Ebenso bin ich mir unsicher ob
+  // die paar Gegnerwellen wirklich ausreichend sind fuer die vorletzte
+  // Mission" - four wings became nine with 31 fighters.
+  // And: "Bitte nicht alle Shivanischen Staffeln auf die Bomber jagen. Die
+  // Jaeger sollten ruhig versuchen alle Kleinschiffe anzugreifen, aber nicht
+  // exklusiv die Bomber." So this mission carries no hunt and no jagd.
+  33:{name:'The Great Hunt', era:'fs1', orig:29, ship:'fiherc',
+      fac:'hol', o:'clear', live:8,
+      // Silvio, 1.12.2026: "Bitte nicht alle Shivanischen Staffeln auf die
+      // Bomber jagen. Die Jaeger sollten ruhig versuchen alle Kleinschiffe
+      // anzugreifen, aber nicht exklusiv die Bomber." A share of each wing
+      // takes the order ('jagd' below sets it once the bombers are away),
+      // the rest fly at whatever is nearest. Measured in v394 with no order
+      // at all and the player sitting out: all four bombers came through
+      // untouched, which is no mission.
+      huntShare:0.5,
+      ziel:'Escort the Harbinger bombers to the jump node',
+      // F149: 'durch' counts the ids that left the field in one piece,
+      // which is what a jump out through the node is (F136). Four ids, so
+      // the button reads 0/4 - one id with four ships could only ever show
+      // 0/1. 'uebrig' would fall on every success instead of rising.
+      zielKurz:'Harbinger bombers', zielZu:'D1+D2+D3+D4',
+      zielSoll:4, zielZaehl:'durch',
+      // Named rather than read off the ship: they are not in the field for
+      // the first stretch, so there is no protect mark for the button to
+      // read yet and it would come out the wrong colour (M30, v388).
+      zielCol:'protect',
+      // Silvio's own words, 1.12.2026, word for word.
+      brief:{text:'The Lucifer is in Delta Serpentis and powering up for the jump to Sol. '+
+                  'The Bastion cannot close the distance in time and is too damaged from '+
+                  'her previous engagement.\n'+
+                  'Therefore we send a Wing of Ursa bombers and you will fly cover, so they '+
+                  'can make it through in time.\n'+
+                  'The Shivans throw everything at us they have in order to stop us from '+
+                  'going after the Lucifer.',
+             ziele:['Escort the Harbinger bombers to the jump node']},
+      nodes:[{id:'SO', x:700, y:430, label:'Sol Jump Node'}], u:[
+       // Silvio, 1.12.2026: "Verbuendete Grosskampfschiffe sollten oben
+       // links positioniert werden." She stands: the original's point is
+       // that she cannot keep up, so she never runs for the node herself.
+       // stay, because one of ours jumps out by herself the moment the
+       // field looks clear and an invulnerable Lucifer does not count (M24)
+       // - she is the mission's home ship and has to be there for a rearm.
+       // hurt because the briefing says so: "too damaged from her previous
+       // engagement", which is where M32 leaves her. She stays in the field
+       // at the end, as the Hope does in M28 (Silvio, 25.11.2026).
+       {id:'BA', c:'de', n:1, spr:'deorionright', side:'ally', guard:true,
+        home:true, still:true, stay:true, hurt:0.5, x:190, y:130,
+        label:'GTD Bastion'},
+       {id:'A2', c:'fi', n:1, size:2, spr:'fiherc', side:'ally', label:'Alpha 2'},
+       // The four Ursas of the original's Delta wing, out of the Bastion's
+       // fighter bay one after the other (from:, F130/M24) and then across
+       // the field to the node. Why they launch late and not at the first
+       // second: a run for the node takes about half a minute whatever
+       // cross says (measured for M30), so bombers sent off at once would
+       // be through before the second wing is in the field and the whole
+       // chain would never be seen. The original launches them mid mission
+       // too: "We're launching four Ursas armed with Harbinger bombs."
+       {id:'D1', mark:'protect', c:'tr', n:1, spr:'boursa', side:'ally',
+        t:35, from:'BA', cross:0.25, toNode:'SO', label:'GTB Delta 1'},
+       {id:'D2', mark:'protect', c:'tr', n:1, spr:'boursa', side:'ally',
+        t:42, from:'BA', cross:0.25, toNode:'SO', label:'GTB Delta 2'},
+       {id:'D3', mark:'protect', c:'tr', n:1, spr:'boursa', side:'ally',
+        t:49, from:'BA', cross:0.25, toNode:'SO', label:'GTB Delta 3'},
+       {id:'D4', mark:'protect', c:'tr', n:1, spr:'boursa', side:'ally',
+        t:56, from:'BA', cross:0.25, toNode:'SO', label:'GTB Delta 4'},
+       // "We are readying four Thoths to help provide cover." They come
+       // when the bombers are under way, not before.
+       {id:'VI', c:'fi', n:1, size:3, spr:'fitoth', side:'ally', wait:true,
+        label:'Virgo'},
+       // Scenery, and the reason the mission exists. noFire so not one of
+       // her guns goes off (Silvio, 28.11.2026, M30), no shieldShow so
+       // nothing of ours shoots at her and she counts for nothing at the
+       // end. faceRight (F162): a hostile hull is turned to the left when
+       // it is set down, and the departure vortex opens ahead of the bow
+       // (F160) - the node is to her right, so she has to look at it.
+       // fac (v257): in an FS1 mission that runs under 'hol' the boss type
+       // would come out as boss_hol and nothing at all would be set down -
+       // measured in v394, she was simply missing from the field.
+       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', invuln:true,
+        noFire:true, still:true, noWarp:true, faceRight:true, x:512, y:430,
+        label:'SD Lucifer'},
+       // Silvio, 1.12.2026: "Oben rechts sollte die Prophecy ins Feld
+       // springen und das Feuer auf die Grosskampfschiffe der Terraner und
+       // den Jaegern eroeffnen. Die Ursa-Bomber sollten nicht
+       // hauptsaechlich unter Feuer genommen werden, weil die sind
+       // essentiell fuer die Folgemission."
+       // Read in the code, not assumed: in FS1 nothing carries a beam but
+       // the Lucifer (initBeams), so she fights with her gun mounts - and
+       // those take the nearest ally that is NOT small, which a protected
+       // bomber is not either (spawnProtected sets small false). Measured
+       // in v394 without fireOnly she had the Ursas in her sights the
+       // moment they came down the lane. So her list is fireOnly: her main
+       // guns hold on the Bastion (the only large ship on it) and her
+       // anti-fighter turrets keep to the Thoths and the wingmen (F142,
+       // the same list both read). The bombers are on no list of hers.
+       {id:'PR', c:'de', n:1, spr:'detyphon', still:true, wait:true,
+        x:640, y:120, beamFocus:'BA>VI>A2', fireOnly:true,
+        label:'PVD Prophecy'},
+       // The Shivan chain, with the original's wing names. Karna and Deva
+       // stand in the field from the start, in close so their attack begins
+       // at once instead of being flown in (M24, Silvio, 19.11.2026:
+       // distance does more than numbers). The later wings come down in the
+       // right half and low, on the bombers' lane and out of the Bastion's
+       // reach: measured in v394 with the player sitting out, wings set down
+       // in the middle were taken apart by her guns in about twelve seconds
+       // each and not one bomber was ever touched.
+       {id:'KA', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan',
+        x:430, y:200, label:'Karna'},
+       {id:'DV', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan',
+        wait:true, x:400, y:320, label:'Deva'},
+       {id:'AJ', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan',
+        wait:true, x:520, y:250, label:'Arjuna'},
+       {id:'KR', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan',
+        wait:true, x:560, y:380, label:'Krishna'},
+       {id:'RA', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan',
+        wait:true, x:480, y:420, label:'Rama'},
+       {id:'BH', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan',
+        wait:true, x:600, y:300, label:'Bheema'},
+       {id:'AS', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan',
+        wait:true, x:620, y:400, label:'Asura'},
+       // Indra, Durga, Kali and Genma stand on the bombers' lane at the
+       // second their own bomber is on it - the lane was measured in v394
+       // (a bomber is at 268,139 after five seconds of her run and at
+       // 446,198 after eleven), and these are places on it far enough from
+       // the Bastion that her guns do not simply clear them away.
+       {id:'IN', c:'fi', n:1, size:4, spr:'fiscorpion', fac:'shivan',
+        wait:true, x:450, y:210, label:'Indra'},
+       {id:'KL', c:'fi', n:1, size:3, spr:'fidragon', fac:'shivan',
+        wait:true, x:580, y:290, label:'Kali'},
+       {id:'DU', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan',
+        wait:true, x:520, y:250, label:'Durga'},
+       {id:'GE', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan',
+        wait:true, x:650, y:340, label:'Genma'}
+     ], ev:[
+       // She is leaving the system, which is the whole premise. Silvio,
+       // 1.12.2026: "die Lucifer dort dann nach den bereits festgelegten 25
+       // Sekunden dort reinspringen."
+       {t:'sek', a:25, w:'raus', a2:'LU'},
+       // Each wing on the death of the one before, with a time as the
+       // fallback so a single survivor cannot stall the chain (M30's
+       // idiom). live:8 holds how many of them fly at once.
+       {t:'sek', a:12, w:'einwarpen', a2:'DV'},
+       {t:'alleZerstoert', a:'KA', w:'einwarpen', a2:'AJ'},
+       {t:'da', a:'DV', d:34, w:'einwarpen', a2:'AJ'},
+       {t:'alleZerstoert', a:'DV', w:'einwarpen', a2:'KR'},
+       {t:'da', a:'AJ', d:34, w:'einwarpen', a2:'KR'},
+       {t:'alleZerstoert', a:'AJ', w:'einwarpen', a2:'RA'},
+       {t:'da', a:'KR', d:34, w:'einwarpen', a2:'RA'},
+       {t:'alleZerstoert', a:'KR', w:'einwarpen', a2:'BH'},
+       {t:'da', a:'RA', d:34, w:'einwarpen', a2:'BH'},
+       {t:'alleZerstoert', a:'RA', w:'einwarpen', a2:'AS'},
+       {t:'da', a:'BH', d:34, w:'einwarpen', a2:'AS'},
+
+       // The last four wings hang on the bombers and not on the kill chain:
+       // measured in v394, our own side wiped all nine wings by second 50
+       // and the run from 35 to 78 was flown through an empty field - with
+       // the player sitting out all four came through untouched, which is
+       // the benchmark F161 set (an idle player gets a partial success at
+       // most). Each of them comes down on the lane at the second its
+       // bomber is on it.
+       {t:'da', a:'D1', d:5,  w:'einwarpen', a2:'IN'},
+       {t:'da', a:'D2', d:4,  w:'einwarpen', a2:'DU'},
+       {t:'da', a:'D3', d:4,  w:'einwarpen', a2:'KL'},
+       {t:'da', a:'D4', d:3,  w:'einwarpen', a2:'GE'},
+       // The order moves along the wing: byId takes no '+', so one bomber at
+       // a time (M30). Once hers is gone the hunters fall back to whatever
+       // is nearest, which is why it is handed on.
+       // Set at the first second, not when the bombers launch: the order
+       // is rolled per ship as it is set down (hunter), so a wing already in
+       // the field when it comes keeps none. Measured in v394 that way:
+       // three of nine wings had hunters and all four bombers came through
+       // with the player sitting out.
+       {t:'sek', a:1, w:'jagd', a2:'D1'},
+       {t:'verlaesst', a:'D1', w:'jagd', a2:'D2'},
+       {t:'vernichtet', a:'D1', w:'jagd', a2:'D2'},
+       {t:'verlaesst', a:'D2', w:'jagd', a2:'D3'},
+       {t:'vernichtet', a:'D2', w:'jagd', a2:'D3'},
+       {t:'verlaesst', a:'D3', w:'jagd', a2:'D4'},
+       {t:'vernichtet', a:'D3', w:'jagd', a2:'D4'},
+       // The Thoths once the first bombers are away.
+       {t:'da', a:'D1', d:6, w:'einwarpen', a2:'VI'},
+       // In the original she arrives when Alpha 1 is near the node, which
+       // here is the last stretch of the bombers' run.
+       {t:'da', a:'D1', d:8, w:'einwarpen', a2:'PR'},
+       // Her order. A Hercules does not kill a destroyer, a weapons
+       // subsystem it can - and that is what takes her off the Bastion.
+       // col: her own mark is the red of an enemy, this order is a disable
+       // (F151), so it names its colour itself.
+       {t:'da', a:'PR', d:2, w:'nebenziel', a2:'Take out the Prophecy\'s weapons',
+        kurz:'Prophecy weapons', zu:'PR', col:'disable'},
+       {t:'subsystem', a:'PR', b:'weapons', w:'nebenOk',
+        a2:'The Prophecy is disarmed', fuer:'Prophecy weapons'},
+       // The end: every bomber is off the field, through the node or dead -
+       // anzahlUnter reads either case, so no path leaves the mission
+       // hanging. It only fires once all four have been in the field and
+       // nothing of theirs is still queued.
+       {t:'anzahlUnter', a:'D1+D2+D3+D4', b:1, w:'zielEnde',
+        a2:'The Harbinger bombers are accounted for'},
+       {t:'anzahlUnter', a:'D1+D2+D3+D4', b:1, w:'nachschub', a2:'aus'},
+       {t:'anzahlUnter', a:'D1+D2+D3+D4', b:1, d:3, w:'raus', a2:'PR'},
+       {t:'anzahlUnter', a:'D1+D2+D3+D4', b:1, d:8, w:'abzug', a2:'', hold:true},
+       // The net, far beyond what the run needs - a time net that fires
+       // early takes the real trigger's place and the mission looks broken
+       // (Silvio, 19.11.2026).
+       {t:'sek', a:420, w:'abzug', a2:''}
+     ]},
+
   // Tenderizer (fs1/sm2-05a). Alpha patrols the Antares-Beta Aquilae jump
   // node while the Galatea passes through. The Vasudans escalate: Anubis
   // fighters, then Osiris bombers on the Galatea, then Seths packed with
@@ -5405,19 +5627,10 @@ const SCRIPT_WAVES = {
   // entries sat behind the new ones in the list, which would have overwritten
   // them without a word (F129).
 
-  33:{name:'The Relay Station', fac:'ntf', o:'clear', live:5,
-      ziel:'DESTROY THE FAUSTUS RELAY', u:[
-       // A Faustus parked as a relay. While she stands, wings keep coming.
-       // Weak hull, few guns, no flak - and a big blast when she goes.
-       {id:'S1', c:'cr', n:1, spr:'scfaustus', still:true, x:560, y:250,
-        hp:0.6, noFlak:true},
-       {id:'G1', c:'sg', n:4, spr:'sgcerberus'},
-       {id:'E1', c:'fi', n:1}
-     ], ev:[
-       {t:'sek', a:1, w:'nachschub', a2:'an'},
-       {t:'zerstoert', a:'S1', w:'nachschub', a2:'aus'},
-       {t:'vernichtet', a:'S1', w:'zielerfuellt', a2:'RELAY DESTROYED'}
-     ]},
+  // The old mission 33 ("The Relay Station", a Faustus parked as a relay)
+  // is gone: The Great Hunt holds 33 now. Like the old 31 and 32 it sat
+  // behind the new entry in the list, which would have overwritten it
+  // without a word (F129).
 
   34:{name:'The Flak Wall', fac:'ntf', o:'clear', live:5, u:[
        // Two NTF Aeolus throwing flak. Once the first wing is down an
@@ -7439,6 +7652,8 @@ function scriptUnit(u, fac, q){
              // Demon could neither be made to hold out nor told whom to
              // shoot at.
              hullMul:u.hullMul, beamFocus:u.beamFocus, fireOnly:u.fireOnly,
+             // F162 (M33): faceRight, the mirror of faceLeft above.
+             faceRight:u.faceRight,
              subs:u.subs, subsDown:u.subsDown, escHit:u.escHit, escDelay:u.escDelay,
              capIndex:(n>1)? i : 0});
       }
@@ -7464,6 +7679,8 @@ function scriptUnit(u, fac, q){
          reactorOnly:u.reactorOnly, scanReactors:u.scanReactors, crossLeft:u.crossLeft,
          gasBeams:u.gasBeams, subDrift:u.subDrift, viaPortal:u.viaPortal,
          noHold:u.noHold, crossWarp:u.crossWarp, warpT:u.warpT, beamFocus:u.beamFocus, fireOnly:u.fireOnly, beamMul:u.beamMul, stopX:u.stopX, shieldShow:u.shieldShow,
+         // F162 (M33): she looks at the Sol node instead of away from it.
+         faceRight:u.faceRight,
          // M25: the planet she burns, and her guns held back until the
          // player calls in a capital ship. Dropped here, both did nothing.
          bombard:u.bombard, beamsWhenCalled:u.beamsWhenCalled,
