@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 2.12.2026, v405, M1 bis M33 abgenommen,
+## Lage — als Erstes lesen (Stand 2.12.2026, v406, M1 bis M33 abgenommen,
 M34 gebaut und auf Silvios Urteil wartend; Besprechungen und Auftragsknöpfe
 in allen Missionen abgenommen; offen an Urteilen: F159. **Damit ist
 der FS1-Strang gebaut** — nach M34 kommt der STR-Strang, es sei denn Silvio
@@ -30,6 +30,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F167 | **GTI- und GTVA-Logo für die Stränge STR und FS2** (Silvio hat sie am 2.12.2026 nachgereicht). Das GTA-Logo für FS1 ist schon abgenommen. Neu ist außerdem, dass das Emblem in Breite **und** Höhe ins Fenster eingepasst wird — GTI und GTVA sind gedrungener als das GTA und wären sonst oben und unten angeschnitten | v406 |
 | F166 | **Dieselbe fehlende Bemalung bei elf weiteren Rümpfen** (Prüfung aller 126 Rümpfe am 2.12.2026 nach F165). Neun Jäger/Bomber zerfielen in graue Trümmer, und bei der **Iceni** (17 Geschützturm-Teile) und der **Hatshepsut** (6 Rumpfteile) betraf es den **lebenden Rumpf**. Die Texturen liegen alle in den MediaVPs 5.0.2 — beim ersten Modellbau waren sie nur nicht erreichbar. Elf Modelle neu gebaut, als ZIP geliefert (kein Codebau, Spielversion bleibt v404). Offen: die **Ares**, deren `Ares-debris` es in den MediaVPs nicht gibt | ZIP zu v404 |
 | F159 | **Verstärkung rufen und die Reaktionsschiffe** (Silvios zwei Regeln vom 28.11.2026). Enthält eine Mission einen verbündeten Kreuzer, eine Korvette, einen Zerstörer oder einen Juggernaut, ist das Rufen **von der ersten Sekunde an** gesperrt - auch wenn das Schiff erst später kommt und auch, wenn es eines ist, das der Spieler beschützt. Betrifft M1, M5, M6, M14, M15, M16, M17, M19, M24, M27, M28, M30. Wo gerufen werden kann, springen die Reaktionsbomber ab, sobald das gerufene Schiff nicht mehr im Feld ist (gemessen: nach 2 s statt nach gut 20 s). M7 und M8 bleiben offen - Silvio: „M7 und M8 müssen nicht dicht gemacht werden“ | v390 |
 | F152 | **M25: eine Sonne lag vor Vasuda Prime** (Silvio, 27.11.2026, mit Bild). Ursache: die Himmelskörper wurden nach Größe sortiert gezeichnet, eine breite Sonne landete vor dem Planeten. Der Planet einer Mission wird jetzt als Letztes gezeichnet, und eine Sonne auf seiner Scheibe weicht zur Seite | v380 |
@@ -8131,7 +8132,7 @@ Lässt sich ohne Bauzyklus prüfen: für jeden Rumpf aus `HULLS` nachsehen, ob
 jede Textur seiner POF in den MediaVPs liegt, und die Fehlenden aus den
 FS2-Originaldaten nachziehen.
 
-## F167 — Fraktionslogo in der Besprechung (2.12.2026, **abgenommen**)
+## F167 — Fraktionslogo in der Besprechung (2.12.2026; FS1 abgenommen, STR und FS2 Urteil offen)
 
 Silvios Idee vom 2.12.2026: „in den Fenstern, in denen die Briefingtexte
 angezeigt werden, das GTA-Logo anzeigen? Nur für den FS1-Ark. Für STR und FS2
@@ -8161,6 +8162,22 @@ Gebaut in v405:
 
 Ein neues Logo dazuzunehmen ist **eine Zeile** in `BRIEF_LOGO_DATA` mit dem
 Ära-Schlüssel des Strangs.
+
+
+**Nachtrag v406: alle drei Stränge haben ihr Logo.** Silvio hat am 2.12.2026
+das **GTI**-Logo (Phönix über dem Globus) für Silent Threat: Reborn und das
+**GTVA**-Logo für FS2 nachgereicht. Zwei Dinge dabei:
+
+- **Der Schlüssel ist der Strang, nicht die Spielregel.** Eine Mission nennt
+  ihren Strang mit `arc:'str'`; fehlt das Feld, zählt ihre `era` (`'fs1'`,
+  sonst FS2). Beides ist mit Absicht getrennt: eine STR-Mission wird
+  voraussichtlich unter den FS1-Regeln und mit FS1-Waffen laufen, soll aber
+  das GTI-Emblem tragen. **Jede STR-Mission bekommt also `arc:'str'`** —
+  ohne das zeigt sie das GTA-Logo.
+- **Das Emblem wird jetzt in Breite und Höhe eingepasst** (`BRIEF_LOGO_WIDE`
+  und neu `BRIEF_LOGO_HIGH`). GTA 2,2:1, GTI 1,9:1, GTVA 1,8:1 — auf die
+  Breite allein gerechnet wären die beiden neuen oben und unten
+  angeschnitten. Für das GTA ändert sich dadurch nichts.
 
 ## F166 — Dieselbe fehlende Bemalung bei elf weiteren Rümpfen (2.12.2026, Urteil offen)
 
