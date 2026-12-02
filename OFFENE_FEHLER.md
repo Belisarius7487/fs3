@@ -30,7 +30,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F165 | **M34: fehlende Textur an den Trümmern der Lucifer** (Silvios Befund vom 2.12.2026, Abschnitt F165). `DocTile6A` liegt in keinem MediaVP, sondern nur in den FS2-Originaldaten; ohne sie standen die 20 Trümmerteile im Modellkopf auf `flat` und wurden grau gezeichnet. Textur aus den FS2-Originalen geholt, Lucifer-Modell damit neu gebaut, als ZIP geliefert (kein Codebau, Spielversion bleibt v404) | ZIP zu v404 |
 | F164 | **v404: Respawnpunkt neben dem Ziel und Bombentakt zehn Sekunden** (Silvios Befund zu v403, Abschnitt F164). Eine Mission darf mit `respawn:'<Kennung>'` sagen, neben welchem Schiff der Spieler zurückkommt — 1400 Welteinheiten daneben, auf der Seite mit Platz, geklemmt auf die Spielfläche. Deltas Harbinger kommen alle zehn Sekunden statt alle 35, bei vier je Ursa. **Folge, gemessen und Silvio mitgeteilt:** Delta nimmt alle fünf Reaktoren bei Sekunde 23 und zerstört die Lucifer bei Sekunde 32 ohne Zutun des Spielers; die Richtmarke „untätiger Spieler höchstens Teilerfolg" ist für diese Mission bewusst aufgegeben | v404 |
 | F164 | **v403: die Eskorte auf Originalstärke** — Alpha, Beta und Epsilon fliegen zu vier statt zu zwei, also 15 eigene Kleinschiffe statt 10 (Silvios Befund zu v402: zehn Tode, und in der Kampagne kostet jeder eines der zehn Startleben). **Der Effekt ist nicht nachgewiesen** und headless auch nicht nachweisbar, weil der Spieler im Prüfstand unsterblich ist; die Missionswerte bleiben unverändert (vier von fünf Reaktoren mit untätigem Spieler, Teilerfolg). Nächste Stellschraube, falls es nicht reicht: sieben gleichzeitige Gegner auf fünf | v403 |
 | F164 | **v402: die Reaktoren sind aufschaltbare Ziele, RCT 1 bis 5** (Silvios Wunsch zu v401, Abschnitt F164). Die Subsystemliste der Lucifer **ist** ihre Reaktorliste — dieselben Objekte, nicht Kopien, also wird überall dieselbe Hülle gelesen und beschädigt. Mit der Subsystemtaste durchschaltbar, in der Leiste als Namen mit Hüllenfarbe, durchgestrichen wenn hin, der aufgeschaltete in Klammern; eine aufgeschaltete Rakete fliegt auf **diesen** Reaktor und nicht auf den nächstgelegenen. Ihre Geschütze und ihr Antrieb bleiben davon unberührt, weil `subOK` für eine Kennung, die ein Rumpf nicht trägt, „in Ordnung" meldet. Dazu: Delta trägt vier Harbinger je Ursa, aber nur eine **alle 35 Sekunden** (`bombCd`), damit entscheidet ihre Lebensdauer, wie viele Reaktoren fallen, und der Spieler bekommt die Phoenix V. Gemessen mit untätigem Spieler: Delta stirbt zwischen Sekunde 42 und 65, bekommt zwei Bomben je Schiff heraus und nimmt vier von fünf Reaktoren — Teilerfolg. Der fünfte kommt nur, wenn der Spieler Delta über Sekunde 70 hinaus durchbringt oder ihn selbst nimmt (zwölf Phoenix-Treffer, er trägt zwanzig) | v402 |
@@ -8052,7 +8051,7 @@ Spieler gar nicht eingreift, kann es passieren, dass die Bastion draufgeht."
 Angeboten war, die Bomber auf zwei je Welle zurückzunehmen, falls es zu hart
 ist; das war nicht nötig. **Die Werte bleiben, wie sie sind.**
 
-## F165 — M34: bei den Trümmern der Lucifer fehlen Texturen (gemeldet 2.12.2026, behoben, Urteil offen)
+## F165 — M34: bei den Trümmern der Lucifer fehlen Texturen (2.12.2026, behoben und abgenommen)
 
 **Silvios Befund:** „In M34 wird die Lucifer im Subraum zerstört und bei
 ihren Trümmern scheinen einige Texturen zu fehlen." Dazu ein Bild: an den
@@ -8123,6 +8122,12 @@ ersten Modellbau nicht verändert.
 und `models/sdlucifer/doctile6a_c1024.webp`, zu entpacken in
 `/home/belisarius/fs3-build`. Kein Codebau, die Spielversion bleibt v404.
 
-**Noch zu prüfen, wenn Silvio es eingespielt hat:** wie die Trümmer im Spiel
-aussehen. Und: ob andere Rümpfe Texturen tragen, die in den MediaVPs fehlen —
-es fällt erst auf, wenn ein Schiff zerbricht.
+**Abgenommen** (Silvio, 2.12.2026, mit Bild: „jetzt stimmts"). Die Trümmer
+sind dunkles Metall mit orangen Lichtern, keine grauen Flächen mehr.
+
+**Offen geblieben:** ob andere Rümpfe Texturen tragen, die in den MediaVPs
+fehlen. Es fällt erst auf, wenn ein Schiff zerbricht, und bisher ist die
+Lucifer das einzige, das in einer gebauten Mission wirklich zerstört wird.
+Lässt sich ohne Bauzyklus prüfen: für jeden Rumpf aus `HULLS` nachsehen, ob
+jede Textur seiner POF in den MediaVPs liegt, und die Fehlenden aus den
+FS2-Originaldaten nachziehen.
