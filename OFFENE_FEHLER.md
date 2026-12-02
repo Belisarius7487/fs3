@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 2.12.2026, v403, M1 bis M33 abgenommen,
+## Lage — als Erstes lesen (Stand 2.12.2026, v404, M1 bis M33 abgenommen,
 M34 gebaut und auf Silvios Urteil wartend; Besprechungen und Auftragsknöpfe
 in allen Missionen abgenommen; offen an Urteilen: F159 und F164. **Damit ist
 der FS1-Strang gebaut** — nach M34 kommt der STR-Strang, es sei denn Silvio
@@ -30,6 +30,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F164 | **v404: Respawnpunkt neben dem Ziel und Bombentakt zehn Sekunden** (Silvios Befund zu v403, Abschnitt F164). Eine Mission darf mit `respawn:'<Kennung>'` sagen, neben welchem Schiff der Spieler zurückkommt — 1400 Welteinheiten daneben, auf der Seite mit Platz, geklemmt auf die Spielfläche. Deltas Harbinger kommen alle zehn Sekunden statt alle 35, bei vier je Ursa. **Folge, gemessen und Silvio mitgeteilt:** Delta nimmt alle fünf Reaktoren bei Sekunde 23 und zerstört die Lucifer bei Sekunde 32 ohne Zutun des Spielers; die Richtmarke „untätiger Spieler höchstens Teilerfolg" ist für diese Mission bewusst aufgegeben | v404 |
 | F164 | **v403: die Eskorte auf Originalstärke** — Alpha, Beta und Epsilon fliegen zu vier statt zu zwei, also 15 eigene Kleinschiffe statt 10 (Silvios Befund zu v402: zehn Tode, und in der Kampagne kostet jeder eines der zehn Startleben). **Der Effekt ist nicht nachgewiesen** und headless auch nicht nachweisbar, weil der Spieler im Prüfstand unsterblich ist; die Missionswerte bleiben unverändert (vier von fünf Reaktoren mit untätigem Spieler, Teilerfolg). Nächste Stellschraube, falls es nicht reicht: sieben gleichzeitige Gegner auf fünf | v403 |
 | F164 | **v402: die Reaktoren sind aufschaltbare Ziele, RCT 1 bis 5** (Silvios Wunsch zu v401, Abschnitt F164). Die Subsystemliste der Lucifer **ist** ihre Reaktorliste — dieselben Objekte, nicht Kopien, also wird überall dieselbe Hülle gelesen und beschädigt. Mit der Subsystemtaste durchschaltbar, in der Leiste als Namen mit Hüllenfarbe, durchgestrichen wenn hin, der aufgeschaltete in Klammern; eine aufgeschaltete Rakete fliegt auf **diesen** Reaktor und nicht auf den nächstgelegenen. Ihre Geschütze und ihr Antrieb bleiben davon unberührt, weil `subOK` für eine Kennung, die ein Rumpf nicht trägt, „in Ordnung" meldet. Dazu: Delta trägt vier Harbinger je Ursa, aber nur eine **alle 35 Sekunden** (`bombCd`), damit entscheidet ihre Lebensdauer, wie viele Reaktoren fallen, und der Spieler bekommt die Phoenix V. Gemessen mit untätigem Spieler: Delta stirbt zwischen Sekunde 42 und 65, bekommt zwei Bomben je Schiff heraus und nimmt vier von fünf Reaktoren — Teilerfolg. Der fünfte kommt nur, wenn der Spieler Delta über Sekunde 70 hinaus durchbringt oder ihn selbst nimmt (zwölf Phoenix-Treffer, er trägt zwanzig) | v402 |
 | F164 | **v401: sieben Gegner gleichzeitig statt vierzehn** (Silvios Befund zu v400, Abschnitt F164). Die vier shivanischen Staffeln und der durchlaufende Nachschub bleiben, nur die Zahl im Feld ist halbiert. Gemessen mit untätigem Spieler: vier von fünf Reaktoren, Delta stirbt zwischen Sekunde 65 und 76, die Lucifer erreicht Sol — Teilerfolg | v401 |
@@ -202,6 +203,33 @@ zu sehen (dort sterben weiter alle) — ein Fall dafür, dass der Prüfstand mit
 grauen Platzhaltern und unsterblichem Spieler über Schwierigkeit nichts sagen
 kann. Weiter verschoss er nur fünf Phoenix: Delta erledigt die Reaktoren, der
 Spieler beschützt, so wie gewollt.
+
+**Silvios Befund vom 2.12.2026 zu v403, zweiter Lauf:** „Ich bin soeben sogar
+mit 12 Leben ins Finale und dabei gestorben, weil Delta und Geleitschutz zu
+schnell ausgeschaltet wurden. Das Problem ist auch, dass ich, wenn ich sterbe,
+zu weit weg spawne und dann schon auf dem Weg zur Lucifer abgeschossen werde
+ohne je wieder in die Nähe ihrer Reaktoren zu kommen. Es muss also sowohl an
+der Nachladezeit der Harbinger Bomben geschraubt werden (max. 10 Sekunden mein
+Rat) und am Respawnpunkt des Spielers. Zumindest in dieser Mission."
+
+Beides in v404. **Nachladezeit zehn Sekunden** statt 35, bei vier Bomben je
+Ursa. Gemessene Folge, Silvio mitgeteilt: alle sechzehn Bomben sind in einer
+halben Minute heraus, Delta nimmt alle fünf Reaktoren bei Sekunde 23 und die
+Lucifer stirbt bei Sekunde 32 — **ohne jedes Zutun des Spielers**. Damit ist
+die Richtmarke „ein untätiger Spieler erreicht höchstens einen Teilerfolg"
+für diese Mission bewusst aufgegeben; Claudes Vorschlag, die Last auf zwei
+Bomben zu kürzen, hat Silvio abgelehnt („Nein, nimmst du nicht"). Die
+`fieldsim`-Prüfung meldet die Zahl jetzt, statt sie zu beurteilen.
+
+**Respawnpunkt** (`respawn:'<Kennung>'` an der Mission, `respawnPoint()` in
+`60_effects.js`): der Spieler kommt 1400 Welteinheiten neben dem genannten
+Schiff zurück, auf der Seite mit Platz, geklemmt auf die **Spielfläche**
+(0 bis `MW`) und nicht auf die Welt — `WX0` reicht rund 150 Rasterpunkte links
+davon, dorthin geklemmt kam er wieder links aus dem Bild. Zwei Fassungen davor
+waren falsch: erst links und nur bei Platzmangel umklappen setzte ihn, sobald
+sie über die Mitte war, wieder an den Rand. Gemessen über die Mission: Abstand
+immer 1400 zur Hülle, immer auf der Fläche, folgt ihr nach rechts. Ohne
+`respawn` kommt er wie bisher am linken Rand zurück.
 
 **Was dafür neu gebaut wurde:** eine Zeitfahrt für ein **feindliches**
 Großkampfschiff von links nach rechts, die am Ende der Uhr im eigenen Wirbel

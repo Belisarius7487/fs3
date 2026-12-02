@@ -9260,6 +9260,10 @@ scenario('F164 M34 v398: the Lucifer crosses to the right, whole hull in the pic
   for(let k=0; k<14000; k++){
     player.invT = 999;
     const lu = byId('LU')[0];
+    // Her reactors are held up here, and only here: this measures her
+    // crossing, and since v404 Delta can take her out inside half a minute,
+    // which would leave no crossing to measure.
+    if(lu && lu.reactors) for(const q of lu.reactors){ q.hp = q.maxHp; q.dead = false; }
     if(lu && !(lu.warpOut>0)){
       lo = Math.min(lo, lu.x-half); hi = Math.max(hi, lu.x+half);
       if(lu.x > lastX) movedRight = true;
@@ -9315,7 +9319,16 @@ scenario('F164 M34: with the player sitting out - the mission still ends', 'm=34
   r.deltaLostAtSec = JSON.stringify(lost);
   r.missionEndedAtSec = endAt;
   r.missionEnded = endAt >= 0;
-  r.idlePlayerIsNoFullSuccess = down < 5;
+  // Until v403 this asked for at most a partial success with the player out
+  // of it. Silvio's own numbers for v404 - four Harbingers each on a ten
+  // second cycle - crossed that deliberately: all sixteen bombs are away
+  // inside half a minute, so Delta can finish her alone. He was told the
+  // measured consequence and kept the numbers ("Nein, nimmst du nicht", to
+  // cutting the load to two). So what is checked now is what the mission is
+  // meant to do, and the number an idle player reaches is reported, not
+  // judged.
+  r.idlePlayerReactors = down + ' of 5';
+  r.deltaCanFinishHerAlone = down >= 5;
   r.log = MLOG.log.map(l=>String(l.txt||'')).join(' | ').slice(0, 200);
   return r;`);
 
@@ -9334,7 +9347,9 @@ scenario('F164 v398: Delta carries a Harbinger warhead, and her bomb holds her t
   r.warheadIsTheWeaponsOwn = !!cfg && cfg.sec.aDmg === fs1Def('harbinger').fs.d;
   const d = byId('D1')[0], lu = byId('LU')[0];
   r.deltaHasTheLoadout = !!d && !!d.secCfg && d.secCfg.sec.aDmg === 3200;
-  r.deltaCarriesTwo = !!d && d.secAmmo === 2;
+  // Four since v404, one every ten seconds (Silvio's own numbers).
+  r.deltaCarriesFour = !!d && d.secAmmo === 4;
+  r.oneEveryTenSeconds = !!d && d.secCfg.sec.rate[0] === 10*TICK_HZ;
   r.deltaFliesAtHer = !!d && smallTarget(d) === lu;
   if(d && lu){
     d.focusOn = lu;
@@ -9495,7 +9510,45 @@ scenario('F164 M34: with the hull mask stubbed, Delta takes her reactors out', '
   r.reactorsDown = down;
   r.firstReactorAtSec = firstAt;
   r.allFiveAtSec = allAt;
+  r.luciferGoneAtSec = (typeof byId === 'function' && !byId('LU').length) ? Math.round(fc/TICK_HZ) : -1;
   r.deltaLostAtSec = JSON.stringify(lost);
   r.deltaTakesReactorsOut = down >= 1;
   r.log = MLOG.log.map(l=>String(l.txt||'')).join(' | ').slice(0, 220);
+  return r;`);
+
+// F164 (v404) Silvio, 2.12.2026, after dying in the campaign: "Das Problem ist
+// auch, dass ich, wenn ich sterbe, zu weit weg spawne und dann schon auf dem
+// Weg zur Lucifer abgeschossen werde ohne je wieder in die Naehe ihrer
+// Reaktoren zu kommen." Against v403 this fails: he always came back at the
+// left edge while she was already three quarters of the way to the right.
+scenario('F164 M34 v404: the player comes back beside the Lucifer', 'm=34', `
+  const r = {};
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  r.missionNamesAShip = waveRespawn === 'LU';
+  const far = [];
+  let at = 0;
+  // Sampled while she is still crossing: the point has to follow her.
+  // Sampled early: with four Harbingers on a ten second cycle Delta can have
+  // her down inside half a minute (v404), so there is no later sample to take.
+  for(const step of [1, 9, 8]){
+    FS.step(step*TICK_HZ); at += step;
+    const lu = byId('LU')[0];
+    if(!lu) continue;
+    const p = respawnPoint();
+    const half = IMGS[lu.img] ? IMGS[lu.img].width*lu.sc*0.5 : 0;
+    far.push({sec:at,
+              herXpct: Math.round(1000*lu.x/MW)/10,
+              backXpct: Math.round(1000*p.x/MW)/10,
+              gapToHull: Math.round(Math.abs(p.x - lu.x) - half),
+              onField: p.x > 0 && p.x < MW && p.y > WY0 && p.y < WY1});
+  }
+  r.overTheMission = JSON.stringify(far);
+  r.alwaysOnTheField = far.length > 0 && far.every(q=>q.onField);
+  // The whole point: he never has to cross the field again.
+  r.neverMoreThanOneRunAway = far.length > 0 && far.every(q=>q.gapToHull < 2200);
+  // The point that matters: he is never dumped at the far edge again, however
+  // far across she has come.
+  r.neverDumpedAtTheEdge = far.length > 1 && far.every(q=>q.gapToHull >= 1000);
+  r.sampledTwice = far.length > 1;
   return r;`);

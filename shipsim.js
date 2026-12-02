@@ -850,7 +850,13 @@ ok('and nothing calls launchGame straight from the game over screen',
 // Bar button placement: since v186 the whole bar is checked in hudsim.js.
 console.log('Cycle scaling keeps the hull');
 ok('nextWave scales from the hull base, not from 100', src.includes('player.maxHp=Math.round((player.baseHp||100)*pm);'));
-ok('respawn restores the full hull', src.includes('player.hp=player.maxHp;player.x=80*FIELD_K;'));
+// F164 (v404): the respawn point now comes from the mission (respawnPoint),
+// so this no longer matches one literal line - but it still has to fail if
+// the hull refill or the placement goes missing.
+ok('respawn restores the full hull', src.includes('player.hp=player.maxHp;') &&
+   /player\.x=_rp\.x;player\.y=_rp\.y;/.test(src));
+ok('and he comes back at the left edge unless the mission names a ship',
+   /function respawnPoint\(\)\{[\s\S]{0,240}?x:80\*FIELD_K/.test(src));
 
 console.log('\n' + (fails ? fails+' FAILED' : 'all passed'));
 process.exit(fails?1:0);

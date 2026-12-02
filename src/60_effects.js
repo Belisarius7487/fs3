@@ -770,12 +770,44 @@ function playerDie(){STATS.livesLost++; player.mvx=0; player.mvy=0;
   if(!practiceMode){
     if(--lives<=0){GS='gameover';gameOverAt=performance.now();return;}
   }
-  player.hp=player.maxHp;player.x=80*FIELD_K;player.y=MH/2;eBullets=[];
+  player.hp=player.maxHp;
+  // F164 (v404): where he comes back. A mission that names a ship puts him
+  // back beside it, far enough out not to land inside the fight that killed
+  // him but close enough to be of use. Without that he comes back at the
+  // left edge, as every mission did before.
+  const _rp = respawnPoint();
+  player.x=_rp.x;player.y=_rp.y;eBullets=[];
   // Was player.sh=100. In an era without shields that handed back
   // something the player is not supposed to have yet.
   resetPlayerShield();
   plogSync();}           // the refill is no repair
 
+
+// How far out beside the named ship he comes back, in world units: clear of
+// her hull and of the swarm on her, within one run of her reactors.
+const RESPAWN_OUT = 1400;
+function respawnPoint(){
+  const def = {x:80*FIELD_K, y:MH/2};
+  if(typeof waveRespawn === 'undefined' || !waveRespawn) return def;
+  const list = (typeof byId === 'function') ? byId(waveRespawn) : null;
+  if(!list || !list.length) return def;
+  const t = list[0];
+  if(t.x == null || t.y == null) return def;
+  const half = (IMGS[t.img] ? IMGS[t.img].width*t.sc*0.5 : 0);
+  // The playing field itself (0 to MW), not the world: WX0 reaches about 150
+  // grid points left of the field, which is where ships fly in from - clamped
+  // to that, he came back off the left of the picture again.
+  const lo = 60, hi = MW - 60;
+  // Both sides of her, each held inside the field, and the one that keeps
+  // more of the standoff wins. Taking the left side first and only flipping
+  // when it fell off the field put him back at the far edge once she was
+  // past the middle - which is the very thing this is for.
+  const a = Math.max(lo, Math.min(hi, t.x - half - RESPAWN_OUT));
+  const b = Math.max(lo, Math.min(hi, t.x + half + RESPAWN_OUT));
+  const ga = Math.abs(a - t.x) - half, gb = Math.abs(b - t.x) - half;
+  return {x: (ga >= gb) ? a : b,
+          y: Math.max(WY0 + 60, Math.min(WY1 - 60, t.y))};
+}
 
 function launchGame(){
   var btn=document.getElementById('launchBtn');

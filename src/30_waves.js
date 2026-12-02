@@ -2583,6 +2583,12 @@ const HUNT_SHARE = 0.5;
 // v263 (F86): a mission may send more of them (huntShare: The Big Bang,
 // every fighter after the Asimov).
 let waveHuntShare = HUNT_SHARE;
+// F164 (v404, Silvio 2.12.2026): "Das Problem ist auch, dass ich, wenn ich
+// sterbe, zu weit weg spawne und dann schon auf dem Weg zur Lucifer
+// abgeschossen werde ohne je wieder in die Naehe ihrer Reaktoren zu kommen."
+// A mission may name the ship the player comes back beside; without one he
+// comes back at the left edge as he always has.
+let waveRespawn = '';
 let fleeTotal = 0, fleeEscaped = 0;
 
 // ── STATISTIK ─────────────────────────────────────────────────
@@ -5740,6 +5746,11 @@ const SCRIPT_WAVES = {
       // and 150 damage against a reactor of 4000): the heaviest FS1 fighter
       // missile, so his own fire is worth something once he can lock one.
       sec:'phoenix',
+      // Silvio, 2.12.2026, after dying in the campaign: he came back at the
+      // left edge while she was already three quarters of the way to the
+      // right, and was shot down on the way over without ever reaching her
+      // reactors again. So he comes back beside her instead.
+      respawn:'LU',
       ziel:'Destroy the Lucifer\'s reactors',
       // F164: counted by reactor. 'vernichtet' would sit on 0/5 until the
       // last one took her with it, because she is one single id.
@@ -5765,11 +5776,14 @@ const SCRIPT_WAVES = {
         y:277, label:'SD Lucifer'},
        // Delta wing, the four Ursa of the original, "armed with Harbinger
        // bombs" as the original's own briefing puts it (F164): four each but
-       // only one every 35 seconds, so what decides how many reactors fall is
-       // how long the player keeps them alive (v402). Measured unprotected
-       // they die between second 65 and 76, which is two bombs each - four
-       // reactors, a partial success. Protected to the end it is three each
-       // and all five. Two reactors' worth per bomber, and
+       // Four each, one every ten seconds - Silvio's own numbers (2.12.2026:
+       // "Es muss also sowohl an der Nachladezeit der Harbinger Bomben
+       // geschraubt werden (max. 10 Sekunden mein Rat)"), because at 35
+       // seconds they were shot down long before their third bomb and the
+       // fifth reactor never fell. Measured consequence, reported to him: all
+       // sixteen bombs are away inside half a minute and Delta can finish her
+       // on its own - he kept four per bomber all the same ("Nein, nimmst du
+       // nicht", to cutting it to two). Two reactors' worth per bomber, and
        // size:1 because n counts WINGS and not ships - without it each of the
        // four was a wing of three or four Ursa, so Delta came to twelve to
        // sixteen bombers with two Harbingers each and she died in five
@@ -5780,13 +5794,13 @@ const SCRIPT_WAVES = {
        // the button can read 4/4 and fall as they go (F151: a counter counts
        // ids, so one id with four ships could only ever show 0/1).
        {id:'D1', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:4, bombCd:35, x:90, y:180, label:'GTB Delta 1'},
+        bomb:'harbinger', bombs:4, bombCd:10, x:90, y:180, label:'GTB Delta 1'},
        {id:'D2', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:4, bombCd:35, x:90, y:250, label:'GTB Delta 2'},
+        bomb:'harbinger', bombs:4, bombCd:10, x:90, y:250, label:'GTB Delta 2'},
        {id:'D3', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:4, bombCd:35, x:90, y:320, label:'GTB Delta 3'},
+        bomb:'harbinger', bombs:4, bombCd:10, x:90, y:320, label:'GTB Delta 3'},
        {id:'D4', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:4, bombCd:35, x:90, y:390, label:'GTB Delta 4'},
+        bomb:'harbinger', bombs:4, bombCd:10, x:90, y:390, label:'GTB Delta 4'},
        // The rest of the escort, at the original's own strength: Alpha, Beta
        // and Epsilon fly four apiece there, and with half of each every
        // allied ship was dead in every run (measured in v402: ten of ten,
@@ -8074,6 +8088,7 @@ function buildScripted(def){
   for(const u of (def.u||[])) if(u.escape) escTotal += (u.n||1);
   waveHunt = def.hunt || '';
   waveHuntShare = def.huntShare || HUNT_SHARE;
+  waveRespawn = def.respawn || '';
   astStill = !!def.stillRocks;
   // F88 (v267): the wreck keeps clear of where the big ships stand or jump in
   if(typeof f3dWreckAsk==='function') f3dWreckAsk(def.wreck3d, (def.u||[]).filter(function(u){
@@ -8235,6 +8250,7 @@ function getWaveDef(n){
   waveObj     = o;
   waveHunt    = '';
   waveHuntShare = HUNT_SHARE;
+  waveRespawn = '';
   astStill    = false;
   waveTitle   = 'WAVE '+n+'   '+K.name.toUpperCase();
   titleT      = TITLE_TIME;
