@@ -30,6 +30,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F166 | **Dieselbe fehlende Bemalung bei elf weiteren Rümpfen** (Prüfung aller 126 Rümpfe am 2.12.2026 nach F165). Neun Jäger/Bomber zerfielen in graue Trümmer, und bei der **Iceni** (17 Geschützturm-Teile) und der **Hatshepsut** (6 Rumpfteile) betraf es den **lebenden Rumpf**. Die Texturen liegen alle in den MediaVPs 5.0.2 — beim ersten Modellbau waren sie nur nicht erreichbar. Elf Modelle neu gebaut, als ZIP geliefert (kein Codebau, Spielversion bleibt v404). Offen: die **Ares**, deren `Ares-debris` es in den MediaVPs nicht gibt | ZIP zu v404 |
 | F159 | **Verstärkung rufen und die Reaktionsschiffe** (Silvios zwei Regeln vom 28.11.2026). Enthält eine Mission einen verbündeten Kreuzer, eine Korvette, einen Zerstörer oder einen Juggernaut, ist das Rufen **von der ersten Sekunde an** gesperrt - auch wenn das Schiff erst später kommt und auch, wenn es eines ist, das der Spieler beschützt. Betrifft M1, M5, M6, M14, M15, M16, M17, M19, M24, M27, M28, M30. Wo gerufen werden kann, springen die Reaktionsbomber ab, sobald das gerufene Schiff nicht mehr im Feld ist (gemessen: nach 2 s statt nach gut 20 s). M7 und M8 bleiben offen - Silvio: „M7 und M8 müssen nicht dicht gemacht werden“ | v390 |
 | F152 | **M25: eine Sonne lag vor Vasuda Prime** (Silvio, 27.11.2026, mit Bild). Ursache: die Himmelskörper wurden nach Größe sortiert gezeichnet, eine breite Sonne landete vor dem Planeten. Der Planet einer Mission wird jetzt als Letztes gezeichnet, und eine Sonne auf seiner Scheibe weicht zur Seite | v380 |
 | F153 | **Aufträge ohne Zähler und ohne farbige Rückmeldung** (Silvio, 27.11.2026). Beim Abzug bekommt jeder offene Auftrag sein Ergebnis, und vier Gruppenaufträge in M2, M3, M5 und M15 zählen jetzt **Schiffe statt Staffeln** (M2 zeigt 0/13, nicht 0/5) | v380 |
@@ -8129,3 +8130,67 @@ Lucifer das einzige, das in einer gebauten Mission wirklich zerstört wird.
 Lässt sich ohne Bauzyklus prüfen: für jeden Rumpf aus `HULLS` nachsehen, ob
 jede Textur seiner POF in den MediaVPs liegt, und die Fehlenden aus den
 FS2-Originaldaten nachziehen.
+
+## F166 — Dieselbe fehlende Bemalung bei elf weiteren Rümpfen (2.12.2026, Urteil offen)
+
+Nach F165 hat Silvio am 2.12.2026 gebeten, alle Rümpfe zu prüfen. **Geprüft
+wurden alle 126 Rümpfe aus `HULLS`**, und zwar an den fertigen Modellen auf
+dem Dev-Server: für jeden Rumpf `models/<key>/full.bin.gz` geholt, den Kopf
+gelesen und jedes Teil gemeldet, dessen `kind` nicht `tex` ist (Skript im
+eingebauten Browser, gleiche Herkunft wie das Spiel).
+
+Cockpitglas (`*-trans`) und Pilotenkanzeln (`Tercoc01`, `Tckpt`, `vaspilot`,
+`TerranCockpit1b` …) stehen **absichtlich** auf `glass`/`flat` und sind kein
+Fehler. Übrig blieben zwölf Rümpfe:
+
+| Rumpf | fehlende Textur | Teile | wo sichtbar |
+|---|---|---|---|
+| boartemis (Artemis) | `Artemis-Debris` | 7 | Trümmer |
+| boathena (Athena) | `AthenaDead` | 4 | Trümmer |
+| bomedusa (Medusa) | `medudebris` | 7 | Trümmer |
+| boosiris (Osiris) | `HTL-Osiris-Debris` | 9 | Trümmer |
+| fierinyes (Erinyes) | `ErinyesDead` | 5 | Trümmer |
+| fihercmk2 (Hercules Mk II) | `Herc2-Debris` | 9 | Trümmer |
+| fimyrmidon (Myrmidon) | `MyrmDead` | 4 | Trümmer |
+| fipegasus (Pegasus) | `PegasusDead` | 4 | Trümmer |
+| fiperseus (Perseus) | `PerseusDead` | 4 | Trümmer |
+| **coiceni (Iceni)** | `SoupTurrets1` | **17** | **lebender Rumpf** (Geschütztürme) |
+| **dehatshepsut (Hatshepsut)** | `CapVTile5` | **6** | **lebender Rumpf** |
+| fiares (Ares) | `Ares-debris` | 6 | Trümmer — **nicht behoben**, siehe unten |
+
+**Ursache, anders als bei F165:** diese elf Texturen liegen sehr wohl in den
+MediaVPs 5.0.2, nur in Ordnern, die beim ersten Modellbau offenbar nicht
+mitgelesen wurden (`mv_assets`, `mv_assets_t_maps1/2/3/4`,
+`mv_assets_v_maps1`). `buildmodels.py` nimmt nur auf, was in `maps` steht,
+also fielen sie durch.
+
+**`Ares-debris` gibt es in MVPS 5.0.2 nirgends** (alle vierzehn Maps-Ordner
+geprüft, dazu die FS2-Originaldaten). Die Trümmer der Ares bleiben deshalb
+grau. Fällt erst auf, wenn eine Ares abgeschossen wird — im FS1-Strang
+kommt sie nicht vor.
+
+**So gebaut:** die echten Texturen aus den MediaVPs geholt, für die übrigen
+Texturnamen jedes Modells leere Platzhalter angelegt (`skin` in
+`buildfull201.py` ist nur eine **Namensmenge**, der Inhalt einer Map spielt
+dort keine Rolle) und `buildfull201.py` neu laufen lassen. Welche Namen einen
+Platzhalter bekommen durften, wurde **nicht geraten**, sondern am Server
+nachgesehen: für jede Textur jedes Modells geprüft, ob ihre `.webp` dort
+schon liegt. Ohne das hätte ein fehlender Platzhalter den ganzen Rumpf auf
+`flat` gesetzt.
+
+**Geprüft:**
+
+- Nach dem Neubau trägt kein Teil mehr `flat` oder `glass` außer den
+  Cockpit- und Glasflächen, die es tragen sollen.
+- **Die Modelle sind dieselben geblieben:** Länge, Höhe und Tiefe aller elf
+  stimmen mit `hlp_outlines.json` auf die zweite Nachkommastelle überein. Es
+  wurde also kein anderes Modell untergeschoben.
+
+**Nebenbefund, noch nicht untersucht:** sechs Rümpfe haben auf dem Server
+**gar keine Modelldatei** (`full.bin.gz` gibt 404): `fiangel`, `inastbase`,
+`incheops`, `inpolaris`, `inpolarispylon`, `scimhotep`. Ob sie überhaupt je
+im Feld stehen, ist offen.
+
+**Geliefert als** `truemmer_texturen_F166.zip` (49 Dateien, 7 MB), zu
+entpacken in `/home/belisarius/fs3-build`. Kein Codebau, die Spielversion
+bleibt v404.
