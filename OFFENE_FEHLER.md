@@ -30,7 +30,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F167 | **Fraktionslogo als blasses Wasserzeichen in der Besprechung** (Silvios Idee, 2.12.2026): hinter dem Besprechungstext steht das Emblem des Strangs, damit der Spieler sieht, in welchem Abschnitt er ist. FS1 bekommt das GTA-Logo; STR und FS2 bekommen ihr eigenes, sobald es da ist — ein Strang ohne Eintrag zeigt einfach keines | v405 |
 | F166 | **Dieselbe fehlende Bemalung bei elf weiteren Rümpfen** (Prüfung aller 126 Rümpfe am 2.12.2026 nach F165). Neun Jäger/Bomber zerfielen in graue Trümmer, und bei der **Iceni** (17 Geschützturm-Teile) und der **Hatshepsut** (6 Rumpfteile) betraf es den **lebenden Rumpf**. Die Texturen liegen alle in den MediaVPs 5.0.2 — beim ersten Modellbau waren sie nur nicht erreichbar. Elf Modelle neu gebaut, als ZIP geliefert (kein Codebau, Spielversion bleibt v404). Offen: die **Ares**, deren `Ares-debris` es in den MediaVPs nicht gibt | ZIP zu v404 |
 | F159 | **Verstärkung rufen und die Reaktionsschiffe** (Silvios zwei Regeln vom 28.11.2026). Enthält eine Mission einen verbündeten Kreuzer, eine Korvette, einen Zerstörer oder einen Juggernaut, ist das Rufen **von der ersten Sekunde an** gesperrt - auch wenn das Schiff erst später kommt und auch, wenn es eines ist, das der Spieler beschützt. Betrifft M1, M5, M6, M14, M15, M16, M17, M19, M24, M27, M28, M30. Wo gerufen werden kann, springen die Reaktionsbomber ab, sobald das gerufene Schiff nicht mehr im Feld ist (gemessen: nach 2 s statt nach gut 20 s). M7 und M8 bleiben offen - Silvio: „M7 und M8 müssen nicht dicht gemacht werden“ | v390 |
 | F152 | **M25: eine Sonne lag vor Vasuda Prime** (Silvio, 27.11.2026, mit Bild). Ursache: die Himmelskörper wurden nach Größe sortiert gezeichnet, eine breite Sonne landete vor dem Planeten. Der Planet einer Mission wird jetzt als Letztes gezeichnet, und eine Sonne auf seiner Scheibe weicht zur Seite | v380 |
@@ -8132,13 +8131,15 @@ Lässt sich ohne Bauzyklus prüfen: für jeden Rumpf aus `HULLS` nachsehen, ob
 jede Textur seiner POF in den MediaVPs liegt, und die Fehlenden aus den
 FS2-Originaldaten nachziehen.
 
-## F167 — Fraktionslogo in der Besprechung (2.12.2026, Urteil offen)
+## F167 — Fraktionslogo in der Besprechung (2.12.2026, **abgenommen**)
 
 Silvios Idee vom 2.12.2026: „in den Fenstern, in denen die Briefingtexte
 angezeigt werden, das GTA-Logo anzeigen? Nur für den FS1-Ark. Für STR und FS2
 gäbe es eigene Logos. So weiß der Spieler in welchem Abschnitt er sich
 befindet." Auf die Frage nach der Platzierung hat er **„Als blasses
 Wasserzeichen im Hintergrund"** gewählt.
+
+Gebaut in v405 und am 2.12.2026 abgenommen (Silvio: „Größe und Darstellung sehen einwandfrei aus“). Die beiden Werte darunter sind damit festgelegt und werden nicht ohne Anlass geändert.
 
 Gebaut in v405:
 
