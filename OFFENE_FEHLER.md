@@ -46,6 +46,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
+| F164 | **M34 „Good Luck", die Schlussmission von FS1.** Entwurf am 2.12.2026 von Silvio abgenommen, Festlegungen im Abschnitt F164. Wird als Nächstes gebaut |
 
 | Punkt | Worum es geht |
 |---|---|
@@ -54,6 +55,53 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | F131 | `fieldsim`-Szenario `onlyBombs` ist rot: es erwartet, dass nur die Cyclops eine Sprengwirkung im Umkreis hat, und findet eine weitere Waffe. Besteht schon in v333, hat mit M24 nichts zu tun; am 19.11.2026 beim Bau von M24 aufgefallen. **Die Mission 31, in der es spielt, ist nur die Bühne** — es baut seine Schiffe selbst, der Austausch gegen „Black Omega" in v388 ändert daran nichts |
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
+
+## F164 — M34 „Good Luck", die Schlussmission von FS1 (2.12.2026)
+
+Original `fs1/sm3-09a.fs2`: die Allianz jagt der Lucifer in den Subraumtunnel
+nach Sol hinterher. Dort versagen ihre Schilde, ihre Reaktoren liegen offen.
+Delta-Staffel (vier Ursa) trägt die Bomben, der Spieler fliegt eine Hercules
+und hält ihr die shivanischen Jäger vom Hals. Erreicht sie Sol, ist die Erde
+verloren.
+
+**Silvios Festlegungen vom 2.12.2026:**
+
+- Der Spieler fliegt die Hercules: „Der Spieler fliegt die Hercules und muss
+  die Ursas schützen während Shivanische Jäger beständig alles angreifen."
+- **Die Lucifer fährt nach rechts, nicht nach links.** Die alte Mission 75
+  war nur ein Vorbild: „Ich sagte zwar, dass es ein Missionsvorbild gibt,
+  aber ich habe nicht gesagt, dass du das 1 zu 1 übernehmen sollst." Sie
+  steht beim Einwarpen des Spielers noch in der linken Bildhälfte, **nach
+  rechts ausgerichtet**, auf halber Höhe des Spielfelds mit gleich viel Platz
+  nach oben und unten, und wandert langsam in die rechte Bildhälfte. „Ist sie
+  nah genug am rechten Rand, dann warpt sie raus."
+- **Ihr kompletter Rumpf ist die gesamte Mission über sichtbar**, sie ragt
+  nirgends aus dem Bild. Nachgemessen: Rumpf 2763 Welteinheiten, Spielfläche
+  6827 — 40 % der Breite. Ihre Mitte fährt deshalb von 20 % auf 80 % der
+  Breite; dort berührt ihre Flanke je einen Rand.
+- **120 Sekunden Uhr**, und Uhr und Fahrt kommen aus derselben Zahl: „Zudem
+  sollten Timerdauer und ihre Geschwindigkeit passen, damit sie weder über den
+  rechten Bildrand hinaus schießt, noch mitten in der Spielfeldmitte
+  herauswarpt."
+- **Die Uhr steht als eigener roter Knopf oben in der Leiste**, die Reaktoren
+  bekommen einen eigenen Knopf daneben.
+- **Keine Sonnen und keine Planeten im Hintergrund.** Nachgelesen: im
+  Subraummodus zeichnet `draw()` den Himmel gar nicht — `drawNebula`,
+  `drawStars` und `drawBodies` hängen am anderen Zweig, und `drawNebulaFog`
+  steigt ohne Nebelmodus sofort aus. Es war also nichts zu tun.
+- **Die Gegnerzahl war zu niedrig angesetzt:** „Die Anzahl gegnerischer Jäger
+  ist übrigens ein Witz. Wir sind hier im Finale." Und zum ersten
+  Nachbesserungsversuch von sechs auf sieben Schiffe: „Wo ist das bitte eine
+  Verbesserung, wenn ich sage, dass die Gegnerzahl ein Witz ist?" Jetzt vier
+  shivanische Staffeln à vier Schiffen, jede wird ersetzt, dazu durchlaufender
+  Nachschub und **14 Gegner gleichzeitig im Feld** — die harte Obergrenze
+  `LIVE_SMALL_MAX`. Die eigene Seite wächst mit: Delta mit vier Ursa als
+  Schützlinge, zwei weitere Hercules in Alpha, zwei Ulysses, zwei Thoth.
+
+**Was dafür neu gebaut wurde:** eine Zeitfahrt für ein **feindliches**
+Großkampfschiff von links nach rechts, die am Ende der Uhr im eigenen Wirbel
+endet. Eigene Schiffe können das seit M32 (`crossSecs`/`crossDir`), Gegner
+fuhren bisher nur nach links und ohne Uhr (`crossLeft`).
 
 ## F148 — Besprechung vor der Mission und Auftragsknöpfe in der Leiste (v365, 25.11.2026)
 
