@@ -30,6 +30,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F165 | **M34: fehlende Textur an den Trümmern der Lucifer** (Silvios Befund vom 2.12.2026, Abschnitt F165). `DocTile6A` liegt in keinem MediaVP, sondern nur in den FS2-Originaldaten; ohne sie standen die 20 Trümmerteile im Modellkopf auf `flat` und wurden grau gezeichnet. Textur aus den FS2-Originalen geholt, Lucifer-Modell damit neu gebaut, als ZIP geliefert (kein Codebau, Spielversion bleibt v404) | ZIP zu v404 |
 | F164 | **v404: Respawnpunkt neben dem Ziel und Bombentakt zehn Sekunden** (Silvios Befund zu v403, Abschnitt F164). Eine Mission darf mit `respawn:'<Kennung>'` sagen, neben welchem Schiff der Spieler zurückkommt — 1400 Welteinheiten daneben, auf der Seite mit Platz, geklemmt auf die Spielfläche. Deltas Harbinger kommen alle zehn Sekunden statt alle 35, bei vier je Ursa. **Folge, gemessen und Silvio mitgeteilt:** Delta nimmt alle fünf Reaktoren bei Sekunde 23 und zerstört die Lucifer bei Sekunde 32 ohne Zutun des Spielers; die Richtmarke „untätiger Spieler höchstens Teilerfolg" ist für diese Mission bewusst aufgegeben | v404 |
 | F164 | **v403: die Eskorte auf Originalstärke** — Alpha, Beta und Epsilon fliegen zu vier statt zu zwei, also 15 eigene Kleinschiffe statt 10 (Silvios Befund zu v402: zehn Tode, und in der Kampagne kostet jeder eines der zehn Startleben). **Der Effekt ist nicht nachgewiesen** und headless auch nicht nachweisbar, weil der Spieler im Prüfstand unsterblich ist; die Missionswerte bleiben unverändert (vier von fünf Reaktoren mit untätigem Spieler, Teilerfolg). Nächste Stellschraube, falls es nicht reicht: sieben gleichzeitige Gegner auf fünf | v403 |
 | F164 | **v402: die Reaktoren sind aufschaltbare Ziele, RCT 1 bis 5** (Silvios Wunsch zu v401, Abschnitt F164). Die Subsystemliste der Lucifer **ist** ihre Reaktorliste — dieselben Objekte, nicht Kopien, also wird überall dieselbe Hülle gelesen und beschädigt. Mit der Subsystemtaste durchschaltbar, in der Leiste als Namen mit Hüllenfarbe, durchgestrichen wenn hin, der aufgeschaltete in Klammern; eine aufgeschaltete Rakete fliegt auf **diesen** Reaktor und nicht auf den nächstgelegenen. Ihre Geschütze und ihr Antrieb bleiben davon unberührt, weil `subOK` für eine Kennung, die ein Rumpf nicht trägt, „in Ordnung" meldet. Dazu: Delta trägt vier Harbinger je Ursa, aber nur eine **alle 35 Sekunden** (`bombCd`), damit entscheidet ihre Lebensdauer, wie viele Reaktoren fallen, und der Spieler bekommt die Phoenix V. Gemessen mit untätigem Spieler: Delta stirbt zwischen Sekunde 42 und 65, bekommt zwei Bomben je Schiff heraus und nimmt vier von fünf Reaktoren — Teilerfolg. Der fünfte kommt nur, wenn der Spieler Delta über Sekunde 70 hinaus durchbringt oder ihn selbst nimmt (zwölf Phoenix-Treffer, er trägt zwanzig) | v402 |
@@ -55,7 +56,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
-| F165 | **M34: bei den Trümmern der Lucifer fehlen Texturen** (Silvio, 2.12.2026, mit Bild). Ursache nachgewiesen: ihre Trümmerteile tragen zwei Texturen, `Lucifer-HTL_Debris` (liegt auf dem Server) und `DocTile6A` (**fehlt**, `models/sdlucifer/doctile6a_c1024.webp` gibt 404). `DocTile6A` ist eine FS2-Originaltextur und in den MediaVPs 5.0.2 nirgends enthalten, also kam sie beim Modellbau nie mit. Flächen ohne Textur werden grau gezeichnet. Abschnitt F165 |
 | — | Eine Prüfung, die eine doppelt belegte Missionsnummer von selbst meldet (siehe Nachtrag v333 unter F129). Angeboten am 19.11.2026, Silvios Entscheidung fehlt noch |
 | F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **28.11.2026 (v391):** in M32 melden dieselbe Prüfung drei Fälle des Musters aus M19 (Tempo fällt beim Aussprung auf null) — ein Ulysses-Flügelmann, die Ursa und ein Medusa-Bomber. Die Bastion und die Gladiator, beide auf Zeitfahrt, melden nichts; der neue Absprung im Knoten (F160) ist also sauber. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. **1.12.2026 (v394):** in M33 meldet dieselbe Prüfung fünf Fälle, alle aus denselben zwei Mustern — die Lucifer (still, Absprung in den Sol-Knoten), ein Thoth und der Flügelmann mit dem Muster aus M26 (das Bild fährt mit Anlauf in den Wirbel), zwei von der Bastion aufgestellte Kleinschiffe mit dem Muster aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu. **2.12.2026 (v398):** in M34 meldet dieselbe Prüfung drei
 Fälle, alle aus dem Muster von M19 (Tempo fällt beim Aussprung schlagartig) —
@@ -8052,7 +8052,7 @@ Spieler gar nicht eingreift, kann es passieren, dass die Bastion draufgeht."
 Angeboten war, die Bomber auf zwei je Welle zurückzunehmen, falls es zu hart
 ist; das war nicht nötig. **Die Werte bleiben, wie sie sind.**
 
-## F165 — M34: bei den Trümmern der Lucifer fehlen Texturen (gemeldet 2.12.2026, offen)
+## F165 — M34: bei den Trümmern der Lucifer fehlen Texturen (gemeldet 2.12.2026, behoben, Urteil offen)
 
 **Silvios Befund:** „In M34 wird die Lucifer im Subraum zerstört und bei
 ihren Trümmern scheinen einige Texturen zu fehlen." Dazu ein Bild: an den
@@ -8092,3 +8092,37 @@ also gar nicht unter `SKIP` und wurde ganz normal exportiert.
 **Noch nicht geprüft:** ob andere Rümpfe dasselbe Problem haben. Es fällt
 erst auf, wenn ein Schiff zerbricht, und die Lucifer ist das erste, das in
 einer gebauten Mission wirklich zerstört wird.
+
+**Behoben (2.12.2026), ohne Codeänderung — nur das Modell:**
+
+`DocTile6A` liegt bei Silvio in `C:\Desktop Portals\fs modding tools\FS2
+Original VPs\data\maps\DocTile6A.pcx` (128×128, dunkles Shivaner-Metall mit
+orangen Lichtern; keine Glow- oder Normal-Map, die hat das Original nicht).
+Damit:
+
+1. Die Textur in einen Maps-Ordner neben die MediaVPs gelegt und
+   `buildfull201.py` für `sdlucifer` neu laufen lassen → `full.bin.gz`.
+2. `webmodel.texture(…, 1024, 'color')` → `doctile6a_c1024.webp`.
+
+**Gegenprobe gegen die kaputte Fassung** (Regel aus CLAUDE.md): dasselbe
+Modell einmal ohne die Datei gebaut. Ohne sie stehen die 20 DocTile-Teile im
+Modellkopf auf `flat`, mit ihr auf `tex`:
+
+```
+ohne die Datei: DocTile6A flat ×20 | Lucifer-HTL tex ×24 | Lucifer-HTL_Debris tex ×21
+mit der Datei:  DocTile6A tex  ×20 | Lucifer-HTL tex ×24 | Lucifer-HTL_Debris tex ×21
+```
+
+**Dass es dasselbe Modell ist** wie das, aus dem die Daten im Repo stammen,
+ist nachgemessen: Länge/Höhe/Tiefe des neu gelesenen POF sind 2763,35 /
+1045,63 / 1230,66 und stimmen mit `hlp_outlines.json` auf die zweite
+Nachkommastelle überein. Die MediaVPs 5.0.2 haben die Lucifer also seit dem
+ersten Modellbau nicht verändert.
+
+**Geliefert als** `lucifer_truemmer_F165.zip` mit `models/sdlucifer/full.bin.gz`
+und `models/sdlucifer/doctile6a_c1024.webp`, zu entpacken in
+`/home/belisarius/fs3-build`. Kein Codebau, die Spielversion bleibt v404.
+
+**Noch zu prüfen, wenn Silvio es eingespielt hat:** wie die Trümmer im Spiel
+aussehen. Und: ob andere Rümpfe Texturen tragen, die in den MediaVPs fehlen —
+es fällt erst auf, wenn ein Schiff zerbricht.
