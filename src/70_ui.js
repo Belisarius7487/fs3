@@ -672,6 +672,7 @@ let briefDef = null;
 function briefSet(def){
   briefDef = (def && def.brief && (def.brief.text || (def.brief.ziele||[]).length))
     ? {name:String(def.name||''), text:String(def.brief.text||''),
+       era:String(def.era||'fs2'),
        ziele:(def.brief.ziele||[]).map(function(z){ return String(z).toUpperCase(); })}
     : null;
   briefOpen = !!briefDef;
@@ -711,6 +712,19 @@ function drawBriefing(){
   const px = ((W-pw)/2)|0, py = Math.max(HUD_H + 4, ((H-ph)/2)|0);
   thFrame(px, py, pw, ph, headH);
   window._briefPanelRect = {x:px, y:py, w:pw, h:ph};
+  // F167: the faction emblem of this strand, faint behind everything the
+  // panel says. Clipped to the panel's body so it never bleeds over the
+  // header or out of the frame, and drawn before any text.
+  const logo = BRIEF_LOGOS[briefDef.era];
+  if(logo && logo.width){
+    const lw = pw * BRIEF_LOGO_WIDE, lh = lw * logo.height / logo.width;
+    const bodyY = py + headH, bodyH = ph - headH;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(px, bodyY, pw, bodyH); ctx.clip();
+    ctx.globalAlpha = BRIEF_LOGO_ALPHA;
+    ctx.drawImage(logo, px + (pw - lw)/2, bodyY + (bodyH - lh)/2, lw, lh);
+    ctx.restore();
+  }
   const x0 = px + pad, x1 = px + pw - pad;
   ctx.textBaseline = 'middle';
   // header: BRIEFING and the mission's name
