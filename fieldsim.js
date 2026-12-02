@@ -9231,3 +9231,118 @@ scenario('F163 M33 v397: a clear field does not end it, and our small craft make
   r.endsOnlyInTheNode = endAt !== null;
   r.endStepsAfterArrival = endAt;
   return r;`);
+
+// F164 (v398) M34 "Good Luck", the last FS1 mission. Silvio, 2.12.2026:
+// "Sie soll nirgendswo aus dem Bild herausragen. Ihr kompletter Rumpf ist die
+// gesamte Mission ueber sichtbar", and "Timerdauer und ihre Geschwindigkeit
+// sollten passen, damit sie weder ueber den rechten Bildrand hinaus schiesst,
+// noch mitten in der Spielfeldmitte herauswarpt."
+// Against v397 all of these fail: there was no mission 34 of this kind, and a
+// hostile capital ship could only drive to the LEFT and without a clock.
+scenario('F164 M34 v398: the Lucifer crosses to the right, whole hull in the picture', 'm=34', `
+  const r = {};
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(30);
+  const lu0 = byId('LU')[0];
+  if(!lu0) return {luciferInField:false};
+  r.luciferInField = true;
+  const img = IMGS[lu0.img];
+  const half = img ? img.width*lu0.sc*0.5 : 0;
+  r.hullLen = Math.round(half*2);
+  r.fieldWidth = Math.round(MW);
+  r.startsInLeftHalf = lu0.x < MW*0.5;
+  r.startXpct = Math.round(1000*lu0.x/MW)/10;
+  r.facesRight = !lu0.flip === (spriteFacing(lu0.img)==='right');
+  r.reactorsOpen = lu0.reactorOnly === true && !!lu0.reactors && lu0.reactors.length === 5;
+  r.midHeight = Math.abs(lu0.y - (WY0+WY1)/2) < 30*FIELD_K;
+  let lo = 1e9, hi = -1e9, outAt = -1, lastX = lu0.x, movedRight = false;
+  for(let k=0; k<14000; k++){
+    player.invT = 999;
+    const lu = byId('LU')[0];
+    if(lu && !(lu.warpOut>0)){
+      lo = Math.min(lo, lu.x-half); hi = Math.max(hi, lu.x+half);
+      if(lu.x > lastX) movedRight = true;
+      lastX = lu.x;
+    }
+    if(lu && lu.warpOut>0 && outAt<0) outAt = Math.round(k/TICK_HZ);
+    if(!lu){ if(outAt<0) outAt = Math.round(k/TICK_HZ); break; }
+    FS.step(1);
+  }
+  r.movedToTheRight = movedRight;
+  r.leftmostHullEdge = Math.round(lo);
+  r.rightmostHullEdge = Math.round(hi);
+  r.wholeHullStayedInPicture = (lo >= -1 && hi <= MW+1);
+  r.endXpct = Math.round(1000*lastX/MW)/10;
+  r.endsNearTheRightEdge = lastX > MW*0.70;
+  r.vortexOpenedAtSec = outAt;
+  r.vortexMatchesTheClock = outAt >= 112 && outAt <= 126;
+  return r;`);
+
+// F164: the mission has to END on every path, and an idle player must not
+// get a full success out of it. NOTE for a later session: reactorsDown comes
+// out at 0 here and that is the headless test, not the game - FS.fakeImages()
+// gives every hull a grey placeholder, so bulletOnHull() reports nearly every
+// round that overlaps her 2 km hull as landing on empty space. Whether Delta's
+// bombs take her reactors out can only be judged in the real game. The pieces
+// of that chain are each proved in the scenario below.
+scenario('F164 M34: with the player sitting out - the mission still ends', 'm=34', `
+  const r = {};
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(30);
+  const lost = {};
+  let maxEnemies = 0, down = 0, endAt = -1;
+  for(let k=0; k<14000; k++){
+    player.invT = 999;
+    const n = enemies.filter(e=>e.type==='fighter'||e.type==='bomber').length;
+    if(n > maxEnemies) maxEnemies = n;
+    const lu = byId('LU')[0];
+    const d = lu && lu.reactors ? lu.reactors.filter(q=>q.dead).length : down;
+    if(d > down) down = d;
+    for(const id of ['D1','D2','D3','D4']) if(!byId(id)[0] && !lost[id]) lost[id] = Math.round(k/TICK_HZ);
+    if(waveOver){ endAt = Math.round(k/TICK_HZ); break; }
+    FS.step(1);
+  }
+  r.mostEnemiesAtOnce = maxEnemies;
+  r.fourteenEnemiesAtOnce = maxEnemies >= 14;
+  r.reactorsDown = down + ' of 5 (headless, see note above)';
+  r.deltaLostAtSec = JSON.stringify(lost);
+  r.missionEndedAtSec = endAt;
+  r.missionEnded = endAt >= 0;
+  r.idlePlayerIsNoFullSuccess = down < 5;
+  r.log = MLOG.log.map(l=>String(l.txt||'')).join(' | ').slice(0, 200);
+  return r;`);
+
+// F164: every link of the chain that kills a reactor, checked on its own,
+// because the full run cannot be judged headless (note above). Against v397
+// the warhead, the loadout and the bomb's target all fail: an escort's bomb
+// carried a flat 80 damage and no target at all, so it went after the nearest
+// fighter instead of the hull its bomber was flying its run on.
+scenario('F164 v398: Delta carries a Harbinger warhead, and her bomb holds her target', 'm=34', `
+  const r = {};
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(200);
+  const cfg = allyBombCfg('harbinger');
+  r.harbingerWarhead = cfg ? cfg.sec.aDmg : 'none';
+  r.warheadIsTheWeaponsOwn = !!cfg && cfg.sec.aDmg === fs1Def('harbinger').fs.d;
+  const d = byId('D1')[0], lu = byId('LU')[0];
+  r.deltaHasTheLoadout = !!d && !!d.secCfg && d.secCfg.sec.aDmg === 3200;
+  r.deltaCarriesTwo = !!d && d.secAmmo === 2;
+  r.deltaFliesAtHer = !!d && smallTarget(d) === lu;
+  if(d && lu){
+    d.focusOn = lu;
+    const n0 = pBullets.length;
+    aSecondary(d.x, d.y, d.faction, d.secCfg.sec, d);
+    const b = pBullets[pBullets.length-1];
+    r.aBombWasLaunched = pBullets.length === n0 + 1;
+    r.itCarriesTheWarhead = !!b && b.dmg === 3200;
+    r.itHoldsTheLucifer = !!b && b.target === lu;
+    const q = lu.reactors.filter(x=>!x.dead)[0];
+    const p = reactorPos(lu, q);
+    const hp0 = q.hp;
+    damageEnemy(lu, 3200, p.x, p.y, false, 'sec', 'bomb');
+    r.oneHarbingerTakesAReactor = q.dead || q.hp <= 0 || hp0 - q.hp >= 1500;
+  }
+  return r;`);

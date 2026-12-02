@@ -257,6 +257,20 @@ function fs1Def(key){
   for(const w of ARSENAL_S) if(w.key===key) return w;
   return null;
 }
+// F164 (M34): a mission may arm an allied bomber wing with the real thing -
+// "We're launching four Ursas armed with Harbinger bombs" (fs1/sm3-09a). The
+// generic bomber bomb of WPN carries 26 damage, which is nothing against a
+// Lucifer reactor of 1500; a Harbinger carries 3200 and takes one with it.
+// The damage comes out of the weapon's own line above, never a second number
+// written somewhere else. Flight and beat stay the generic bomb's, so a
+// heavier warhead changes what a hit does and nothing else.
+function allyBombCfg(key){
+  const w = fs1Def(key);
+  if(!w || !w.fs || typeof WPN === 'undefined' || !WPN.bomber) return null;
+  const base = WPN.bomber.sec;
+  return {sec:{type:'bomb', rate:base.rate, dmg:w.fs.d, aDmg:w.fs.d,
+               spd:base.spd, turn:base.turn}};
+}
 // Is this FS1 weapon out yet, for the player (who 'p') or the computer
 // ('c')? Weapons that are not FS1 ones (the Shivan lasers) always are.
 function fs1Out(key, who){

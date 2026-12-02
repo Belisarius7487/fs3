@@ -1197,6 +1197,11 @@ function update(){
         // Nobody carries a shield in subspace, ours neither (v171).
         if(_a && waveMod==='subspace'){ _a.maxSh = 0; _a.sh = 0; }
         if(_a && _sp.disguised) _a.disguised = true;
+        // F164 (M34): Delta wing carries Harbingers, as the original says.
+        if(_a && _sp.bomb && typeof allyBombCfg === 'function'){
+          const _bc = allyBombCfg(_sp.bomb);
+          if(_bc){ _a.secCfg = _bc; _a.secAmmo = (_sp.bombs != null) ? _sp.bombs : 2; }
+        }
         if(_a){ _a.uid=_sp.uid;if(_sp.lbl){_a.label=_sp.lbl;_a._lbl=true;} if(_sp.uid) EV_SEEN[_sp.uid]=true;
                 // Wer eine Korvette durchbringt, bekommt kein Kreuzerticket.
                 guardReward = (_a.type==='destroyer') ? 'destroyer'
@@ -1667,6 +1672,27 @@ function update(){
       // Sathanas over the Hatshepsut, M77 v179), then drives on.
       if(e.crossLeft && e.crossAfter && byId(e.crossAfter).length){
         if(e.x < WX1+40) capitalFire(e);
+        updateBeams(e);
+        continue;
+      }
+      // F164 (M34): the timed crossing to the right. She fires the whole way
+      // and opens her own vortex the moment she reaches the right edge, with
+      // her hull still fully in the picture - the vortex itself sits ahead of
+      // her bow, which is where she is going.
+      if(e.crossTimed){
+        // fsWarp draws the run-in; her own place stays put (F24). Nothing
+        // else counts her down in the boss branch, so she does it here.
+        if(e.warpOut>0){ if(--e.warpOut<=0) enemies.splice(i,1); continue; }
+        e.x += e.crossV;
+        if(e.x >= e.crossEnd){
+          e.x = e.crossEnd;
+          e.warpOut = e.warpMax = 220;
+          e.warpX = e.x; e.warpY = e.y;
+          if(e.uid) EV_LEFT[e.uid] = true;
+          plogEvent(plogName(e)+' is through', 'bad');
+          continue;
+        }
+        capitalFire(e);
         updateBeams(e);
         continue;
       }

@@ -2317,7 +2317,8 @@ function updateAllies(){
       if(a.disguised && coverHolds()) continue;
       if(--a.fT<=0) smallFire(a, tg);
       turretTick(a, false);
-      fireSecondaries(a, WPN[a.type]);
+      // F164: secCfg is the wing's own loadout where a mission gave it one.
+      fireSecondaries(a, a.secCfg || WPN[a.type]);
       continue;
     }
     // Her deadline runs whatever happens. A ship of that class does not

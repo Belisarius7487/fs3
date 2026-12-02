@@ -2544,7 +2544,7 @@ function fireSecondaries(e, cfg){
         if(!aiSecondary(e, pts[i].x, pts[i].y, lo, _cs)){ e.secT[i] = 60; if(e.secAmmo!=null) e.secAmmo++; continue; }
         e.secT[i] = (e.secT[i]*(AI_SEC_RATE[lo.s]||1))|0;
       }
-      else if(e.side==='ally') aSecondary(pts[i].x, pts[i].y, e.faction, _cs);
+      else if(e.side==='ally') aSecondary(pts[i].x, pts[i].y, e.faction, _cs, e);
       else                eSecondary(pts[i].x, pts[i].y, e.faction, _cs);
     }
   }
@@ -2553,8 +2553,16 @@ function fireSecondaries(e, cfg){
 // The escort version. Same ordnance, but it goes into the player's bullet
 // list and homes on enemies, otherwise an escort bomber would be carrying
 // bombs it can never use against a capital ship.
-function aSecondary(x, y, fac, s){
-  const tg = nearestEnemy(x, y);
+// F164 (M34): the firing ship comes along now. The homing code has expected
+// an escort's bomb to carry its capital ship since v189 ("an escort's bomb
+// stays on its capital ship"), but nothing ever filled that in - so every
+// bomb our bombers launched went after the nearest fighter instead of the
+// hull they were flying their run on, and on the Lucifer it never reached a
+// reactor at all. focusOn is what smallTarget already set on the bomber.
+function aSecondary(x, y, fac, s, from){
+  const foc = (from && from.focusOn && !from.focusOn.dead &&
+               enemies.indexOf(from.focusOn) >= 0) ? from.focusOn : null;
+  const tg = foc || nearestEnemy(x, y);
   const ang = tg ? Math.atan2(tg.y-y, tg.x-x) : 0;
   const isBomb = (s.type === 'bomb');
   sndAiSec(x, isBomb, y);
@@ -2563,7 +2571,12 @@ function aSecondary(x, y, fac, s){
     vx:Math.cos(ang)*pSpd(s.spd)*TEMPO_K, vy:Math.sin(ang)*pSpd(s.spd)*TEMPO_K,
     w:isBomb?16:18, h:isBomb?16:6,
     sec:true, type:s.type, homing:true, life:isBomb?300:220,
-    ally:true, fac:fac, dmg:isBomb?80:35
+    target:foc,
+    // F164 (M34): a wing with a loadout of its own carries its own warhead
+    // (aDmg, from the weapon's line in 56_banks.js - a Harbinger is 3200,
+    // this generic round 80). Without aDmg nothing changes for any wing
+    // that has no loadout named by its mission.
+    ally:true, fac:fac, dmg:(s.aDmg != null) ? s.aDmg : (isBomb?80:35)
   });
 }
 

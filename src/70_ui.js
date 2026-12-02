@@ -752,7 +752,7 @@ function drawPaused(){
   const pw = 560, pad = 18, rowH = 21, headH = 44;
   // F149: the support hint and any other plain hint live in the bar only -
   // they are no objectives and have no result to show here.
-  const objs = MLOG.objs.filter(function(o){ return o.side !== 'ruf' && o.side !== 'tipp'; });
+  const objs = MLOG.objs.filter(function(o){ return o.side !== 'ruf' && o.side !== 'tipp' && o.side !== 'uhr'; });
   if(!objs.length){ const c = currentObjective(); if(c) objs.push({txt:String(c.txt).toUpperCase(), st:'open'}); }
   const tmr = missionTimerLeft();
   const nObj = Math.max(1, objs.length) + (tmr >= 0 ? 1 : 0);
@@ -1089,6 +1089,10 @@ function objTally(o){
   else if(o.zaehl === 'abschuss' && typeof countShipsDown === 'function') n = countShipsDown(o.zu);
   // F149 round 5: counted by scan point, for a hull read system by system.
   else if(o.zaehl === 'subs' && typeof countSubScanned === 'function') n = countSubScanned(o.zu);
+  // F164 (M34): the reactors of a hull that can only be hurt through them.
+  // Her hull bar already reads the reactors still standing, so a plain
+  // 'vernichtet' would stay on 0/5 until the very last one took her with it.
+  else if(o.zaehl === 'reaktoren' && typeof countReactorsDown === 'function') n = countReactorsDown(o.zu);
   else return null;
   return {n:Math.min(n|0, o.soll), soll:o.soll};
 }
@@ -1164,7 +1168,7 @@ function objEndState(o){
 }
 function mlogCloseOpen(){
   for(const o of MLOG.objs){
-    if(o.st !== 'open' || o.side === 'ruf' || o.side === 'tipp') continue;
+    if(o.st !== 'open' || o.side === 'ruf' || o.side === 'tipp' || o.side === 'uhr') continue;
     o.st = objEndState(o); o.stT = fc;
   }
 }
@@ -2094,6 +2098,10 @@ const OBJ_BAR_BLINK = 220;   // steps an order blinks after it is settled
 const OBJ_BAR_KEEP = OBJ_BAR_BLINK + 80;
 function objBarList(){
   return MLOG.objs.filter(function(o){
+    // F164: the clock button stands only while the clock runs - stopped or
+    // run out, there is nothing left for it to count down.
+    if(o.side === 'uhr')
+      return typeof missionTimerLeft === 'function' && missionTimerLeft() >= 0;
     return o.st === 'open' || (fc - (o.stT||0)) < OBJ_BAR_KEEP;
   }).slice(0, OBJ_BAR_MAX);
 }
@@ -2105,6 +2113,13 @@ function objBarLabel(o){
   // Entfernungsanzeige stehen, die immer die aktuelle Entfernung zum
   // Sprungknoten zeigt." Read fresh every frame, in the same metres the
   // target panel uses (72_target.js), so the two never read differently.
+  // F164 (Silvio, 2.12.2026): "Der Timer sollte oben rot leuchtend in der
+  // Leiste als Button stehen." Read fresh every frame, from the same clock
+  // the pause screen reads, so the two can never show different times.
+  if(o.side === 'uhr' && typeof missionTimerLeft === 'function'){
+    const _l = missionTimerLeft();
+    if(_l >= 0) t += ' ' + mlogClock(_l + TICK_HZ - 1);
+  }
   if(o.knoten && typeof jnById === 'function'){
     const n = jnById(o.knoten);
     if(n) t += ' ' + Math.round(Math.hypot(n.x*FIELD_K - player.x,
@@ -2157,7 +2172,7 @@ function objBarColour(o){
   // its own to read off a target - but it may state one (M26: the Shivan
   // hunters are there to be shot at). Without col it stays plain, as the
   // support hint and "Hold out!" do.
-  if(o.side === 'ruf' || o.side === 'tipp') return null;
+  if(o.side === 'ruf' || o.side === 'tipp' || o.side === 'uhr') return null;
   const t = objBarTarget(o);
   if(!t) return null;
   if(typeof missionMark === 'function'){

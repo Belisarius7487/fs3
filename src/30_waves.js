@@ -2000,6 +2000,29 @@ function applySpawnOpts(e, sp){
   // Drives straight across to the left and out (M74).
   if(sp.crossLeft){ e.crossLeft = sp.crossLeft; e.fleeFree = true; }
   if(sp.subDrift) e.subDrift = true;
+  // F164 (M34): a timed crossing to the RIGHT for a hostile capital ship.
+  // Our own side has had this since M32 (crossSecs/crossDir); a hostile one
+  // could only drive left and without a clock (crossLeft). Her place comes
+  // from the clock and not from a speed, so the two can never drift apart:
+  // she sets off with her flank on the left edge and reaches the right edge
+  // exactly as the time runs out. That is what keeps her whole hull in the
+  // picture for the whole mission (Silvio, 2.12.2026: "Sie soll nirgendswo
+  // aus dem Bild herausragen. Ihr kompletter Rumpf ist die gesamte Mission
+  // ueber sichtbar." and "Timerdauer und ihre Geschwindigkeit sollten
+  // passen, damit sie weder ueber den rechten Bildrand hinaus schiesst,
+  // noch mitten in der Spielfeldmitte herauswarpt").
+  if(sp.crossSecs){
+    const _ti = IMGS[e.img];
+    const _tw = _ti ? _ti.width*e.sc*0.5 : 200;
+    e.x = _tw + TRANS_EDGE_PAD;
+    e.warpX = e.x; e.warpY = e.y;
+    e.crossEnd = MW - _tw - TRANS_EDGE_PAD;
+    e.crossV = (e.crossEnd - e.x) / (sp.crossSecs*TICK_HZ);
+    e.crossTimed = true;
+    // Reaching Sol is her escape, and it costs us nothing extra - the
+    // mission's own clock has already decided the outcome.
+    e.fleeFree = true;
+  }
   // noHold: a ship driving across that does not keep the wave going (the
   // nine Sathanas in 78). crossWarp: she jumps out near the left edge.
   if(sp.noHold) e.noHold = true;
@@ -2457,9 +2480,10 @@ const CYCLES = [
   {first:1,  roster:ROSTER_FS1, call:{terran:true,  vasudan:false}},
   {first:4,  roster:ROSTER_HOL, call:{terran:false, vasudan:true}},
   // v388: the NTF cycle began at 31 while the Hammer of Light cycle ran to
-  // 30. The FS1 strand has now reached 33 (The Great Hunt), so the
-  // boundary moves up with it - every new FS1 mission pushes it one further.
-  {first:34, roster:ROSTER_NTF, call:{terran:true,  vasudan:false}},
+  // 30. The FS1 strand has now reached 34 (Good Luck, its last mission), so
+  // the boundary moves up with it - every new FS1 mission pushes it one
+  // further.
+  {first:35, roster:ROSTER_NTF, call:{terran:true,  vasudan:false}},
   {first:61, roster:ROSTER_NTF.concat(ROSTER_HOL), call:{terran:true, vasudan:true}, tabs:true}
 ];
 let cycleNow  = null;   // the CYCLES entry the run is in
@@ -5663,6 +5687,118 @@ const SCRIPT_WAVES = {
         d:6, w:'abzug', a2:'', hold:true}
      ]},
 
+  // Good Luck (fs1/sm3-09a), the LAST FS1 mission. The alliance has followed
+  // the Lucifer into the subspace corridor to Sol. Her shields do not work
+  // there and her five reactors lie open - the only chance there will be.
+  // Delta wing carries the Harbinger bombs; the player flies cover.
+  // From the original: Alpha (Hercules), Beta (Ulysses), Delta (four Ursa),
+  // Epsilon (Vasudan Thoth), the Dragons of Arjuna and the endless Manticore
+  // wings of Deva out of her fighter bay, and a clock of about ten minutes.
+  // Silvio, 2.12.2026: "Der Spieler fliegt die Hercules und muss die Ursas
+  // schuetzen waehrend Shivanische Jaeger bestaendig alles angreifen."
+  34:{name:'Good Luck', era:'fs1', orig:30, ship:'fiherc',
+      pri:['prom1','banshee'],
+      // The moving tunnel, built for the old mission 75: two noise layers
+      // across the picture, dark towards the walls. It replaces the sky
+      // outright, so no star, no planet and no sun is drawn (Silvio,
+      // 2.12.2026: "Es duerfen keine Sonnen und keine Planeten im
+      // Hintergrund auftauchen"). Nobody carries a shield in here and no
+      // reinforcement can be called - both hang on this one word.
+      // The cycle faction, as every wave in this stretch carries (swtest
+      // checks it); the Shivan hulls each name 'shivan' for themselves, the
+      // way M33 does, and the endless supply names it too.
+      fac:'hol', o:'clear', mod:'subspace',
+      // Silvio, 2.12.2026: "Die Anzahl gegnerischer Jaeger ist uebrigens ein
+      // Witz. Wir sind hier im Finale." 14 is the hard cap for small ships
+      // (LIVE_SMALL_MAX) - there is no higher number in the game.
+      live:14,
+      // They go for everything, not only the bombers (Silvio, as above).
+      // A share is still held on Delta: measured for M33 with no order at
+      // all, all four bombers came through untouched, which is no mission.
+      huntShare:0.4,
+      ziel:'Destroy the Lucifer\'s reactors',
+      // F164: counted by reactor. 'vernichtet' would sit on 0/5 until the
+      // last one took her with it, because she is one single id.
+      zielKurz:'Reactors', zielZu:'LU', zielSoll:5, zielZaehl:'reaktoren',
+      zielCol:'destroy',
+      brief:{text:'The Lucifer is in the subspace corridor to Sol. Her shields do not '+
+                  'work here and her reactors are open.\n'+
+                  'Delta wing carries the bombs that can finish her. Keep them alive '+
+                  'long enough to deliver.\n'+
+                  'If she reaches Sol, Earth is lost.',
+             ziele:['Destroy the Lucifer\'s reactors',
+                    'Keep Delta wing alive']}, u:[
+       // The Lucifer on her timed crossing to the right (F164). She is
+       // already in the field when we come through - noWarp - standing in
+       // the left half, her bow to the right, at half the field's height
+       // with the same room above and below. crossSecs puts her place on
+       // the mission's clock: flank on the left edge at the first second,
+       // bow on the right edge as the time runs out, the whole hull in the
+       // picture the whole way. reactorOnly: no shield, nothing to shoot at
+       // on her but the five reactors, and the last one takes her with it.
+       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan',
+        reactorOnly:true, crossSecs:120, noWarp:true, faceRight:true,
+        y:277, label:'SD Lucifer'},
+       // Delta wing, the four Ursa of the original, "armed with Harbinger
+       // bombs" as the original's own briefing puts it (F164): two each, and
+       // one Harbinger takes a reactor with it. Five reactors and eight
+       // bombs, so losing a bomber costs margin and not the mission - which
+       // is what the player is in the field for. Each one its own id so
+       // the button can read 4/4 and fall as they go (F151: a counter counts
+       // ids, so one id with four ships could only ever show 0/1).
+       {id:'D1', mark:'protect', c:'bo', n:1, spr:'boursa', side:'ally',
+        bomb:'harbinger', bombs:2, x:90, y:180, label:'GTB Delta 1'},
+       {id:'D2', mark:'protect', c:'bo', n:1, spr:'boursa', side:'ally',
+        bomb:'harbinger', bombs:2, x:90, y:250, label:'GTB Delta 2'},
+       {id:'D3', mark:'protect', c:'bo', n:1, spr:'boursa', side:'ally',
+        bomb:'harbinger', bombs:2, x:90, y:320, label:'GTB Delta 3'},
+       {id:'D4', mark:'protect', c:'bo', n:1, spr:'boursa', side:'ally',
+        bomb:'harbinger', bombs:2, x:90, y:390, label:'GTB Delta 4'},
+       // The rest of the escort. Silvio, 2.12.2026: the allied side grows
+       // with the Shivan side, or Delta is dead in ten seconds.
+       {id:'A2', c:'fi', n:1, size:2, spr:'fiherc',    side:'ally', label:'Alpha 2'},
+       {id:'B1', c:'fi', n:1, size:2, spr:'fiulysses', side:'ally', label:'Beta 1'},
+       {id:'E1', c:'fi', n:1, size:2, spr:'fitoth',    side:'ally', label:'Epsilon 1'},
+       // Four Shivan wings of four out of her fighter bay instead of two of
+       // three, each one replaced when it falls, and endless supply on top -
+       // the original sends Deva in 99 waves.
+       {id:'R1', c:'fi', n:1, size:4, spr:'fidragon',    fac:'shivan',
+        replace:1, label:'Arjuna 1'},
+       {id:'R2', c:'fi', n:1, size:4, spr:'fidragon',    fac:'shivan',
+        t:30, replace:1, label:'Arjuna 2'},
+       {id:'V1', c:'fi', n:1, size:4, spr:'fimanticore', fac:'shivan',
+        t:12, replace:1, label:'Deva 1'},
+       {id:'V2', c:'fi', n:1, size:4, spr:'fimanticore', fac:'shivan',
+        t:45, replace:1, label:'Deva 2'}
+     ], ev:[
+       // The clock, and the same clock as a button of its own (F164).
+       {t:'sek', a:1, w:'timer', a2:'120|LUCIFER REACHES SOL'},
+       {t:'sek', a:1, w:'uhrKnopf', a2:'Lucifer reaches Sol', col:'destroy'},
+       {t:'sek', a:1, w:'nebenziel', a2:'Keep Delta wing alive',
+        kurz:'Delta', zu:'D1+D2+D3+D4', soll:4, zaehl:'uebrig', col:'protect'},
+       {t:'sek', a:3, w:'nachschub', a2:'shivan'},
+       // Her reactors are gone, and with the last one she is. The main
+       // objective counts itself out: all five green, some of them yellow,
+       // none of them red.
+       {t:'vernichtet', a:'LU', w:'timerStopp', a2:''},
+       {t:'vernichtet', a:'LU', w:'zielEnde', a2:'The Lucifer is destroyed'},
+       {t:'vernichtet', a:'LU', w:'nebenEnde', a2:''},
+       {t:'vernichtet', a:'LU', d:2, w:'abzug', a2:''},
+       // She is through: her vortex opens at the right edge as the time runs
+       // out. Both ways out of the mission are written, because either can
+       // come first by a second.
+       {t:'verlaesst', a:'LU', w:'timerStopp', a2:''},
+       {t:'verlaesst', a:'LU', w:'zielEnde', a2:'The Lucifer has reached Sol'},
+       {t:'verlaesst', a:'LU', w:'nebenEnde', a2:''},
+       {t:'verlaesst', a:'LU', d:2, w:'abzug', a2:''},
+       {t:'zeit', a:0, w:'zielEnde', a2:'The Lucifer has reached Sol'},
+       {t:'zeit', a:0, w:'nebenEnde', a2:''},
+       {t:'zeit', a:0, d:2, w:'abzug', a2:''},
+       // The net, far beyond anything the mission needs - a time net that
+       // fires early takes the real trigger's place (Silvio, 19.11.2026).
+       {t:'sek', a:400, w:'abzug', a2:''}
+     ]},
+
   // ── NTF CYCLE ─────────────────────────────────────────────
   // Waves 31 to 60. The player flies Terran hulls from here on, see
   // CYCLES. The thread through the cycle is the Iceni: 36, 47 and 60.
@@ -5674,22 +5810,10 @@ const SCRIPT_WAVES = {
   // them without a word (F129).
 
   // The old mission 33 ("The Relay Station", a Faustus parked as a relay)
-  // is gone: The Great Hunt holds 33 now. Like the old 31 and 32 it sat
-  // behind the new entry in the list, which would have overwritten it
-  // without a word (F129).
-
-  34:{name:'The Flak Wall', fac:'ntf', o:'clear', live:5, u:[
-       // Two NTF Aeolus throwing flak. Once the first wing is down an
-       // Orion arrives, and with her the hangar: a bomber is the answer.
-       {id:'K1', c:'cr', n:2, spr:'ntfcraeolus'},
-       {id:'E1', c:'fi', n:1},
-       {id:'E2', c:'fi', n:1, wait:true},
-       {id:'A1', c:'de', n:1, spr:'deorionright', side:'ally', wait:true}
-     ], ev:[
-       {t:'alleZerstoert', a:'E1', w:'einwarpen', a2:'A1'},
-       {t:'alleZerstoert', a:'E1', w:'meldung',   a2:'GTD Orion inbound - hangar open'},
-       {t:'alleZerstoert', a:'E1', w:'einwarpen', a2:'E2'}
-     ]},
+  // and the old 34 ("The Flak Wall", two NTF Aeolus throwing flak) are
+  // gone: The Great Hunt holds 33 and Good Luck holds 34 now. Like the old
+  // 31 and 32 they sat behind the new entries in the list, which would have
+  // overwritten them without a word (F129).
 
   35:{name:'The Defector', fac:'ntf', o:'guard', live:5, hunt:'A1',
       crossEnds:true, u:[
@@ -7033,6 +7157,23 @@ function countSubScanned(ids){
   }
   return n;
 }
+// F164 (M34): the reactors already shot out on a reactorOnly hull. Once she
+// is gone her reactors are gone with her, so a destroyed hull counts as all
+// of them - otherwise the button would fall back to 0/5 at the very moment
+// the order was finished.
+function countReactorsDown(ids){
+  let n = 0;
+  for(const id of evIds(ids)){
+    if(!id || !evSeen(id)) continue;
+    const list = byId(id);
+    if(!list.length){ n += LUCI_REACTORS; continue; }
+    for(const u of list){
+      if(!u.reactors) continue;
+      for(const r of u.reactors) if(r.dead) n++;
+    }
+  }
+  return n;
+}
 // A trigger may name several ids joined with '+'.
 function evIds(a){ return String(a||'').split('+'); }
 // Ist fuer diese Kennung ein Seitenwechsel vorgesehen? Dann bekommt sie
@@ -7309,6 +7450,11 @@ function evFire(ev){
     // burns the field down. A click targets whatever its 'zu' names, and it
     // stays out of the pause screen like the support hint.
     case 'hinweis':    objMeta(evMeta(ev)); mlogSide('tipp', arg); break;
+    // F164 (M34, Silvio 2.12.2026): the mission clock as a button of its own
+    // in the bar, red, counting down. It is no order: it stays out of the
+    // pause screen (the clock has its own row there) and leaves the bar the
+    // moment the clock stops or runs out.
+    case 'uhrKnopf':   objMeta(evMeta(ev)); mlogSide('uhr', arg); break;
     // v249: a partial success, in yellow (the Plato lost, her crew
     // away - FS1 M5).
     case 'zielteil':
@@ -7688,6 +7834,10 @@ function scriptUnit(u, fac, q){
                // Dragon). capture was carried for capital ships and for
                // freighters, but not here, so the lock never reached her
                // and she was simply shot down.
+               // F164 (M34): the wing's own bomb and how many of them it
+               // carries. The field copy takes every key one by one, so one
+               // left out never reaches the ship and nothing says so (F154).
+               bomb:u.bomb, bombs:u.bombs,
                capture:u.capture, noFlee:u.noFlee});
       }
     } else {
@@ -7753,6 +7903,11 @@ function scriptUnit(u, fac, q){
          noWarp:u.noWarp,
          reactorOnly:u.reactorOnly, scanReactors:u.scanReactors, crossLeft:u.crossLeft,
          gasBeams:u.gasBeams, subDrift:u.subDrift, viaPortal:u.viaPortal,
+         // F164 (M34): the timed crossing to the right. The field copy has
+         // been the same trap three times already (F154, F160, F161) - a
+         // field that is missing here never reaches the ship, without any
+         // message at all.
+         crossSecs:u.crossSecs,
          noHold:u.noHold, crossWarp:u.crossWarp, warpT:u.warpT, beamFocus:u.beamFocus, fireOnly:u.fireOnly, beamMul:u.beamMul, stopX:u.stopX, shieldShow:u.shieldShow,
          // F162 (M33): she looks at the Sol node instead of away from it.
          faceRight:u.faceRight,
