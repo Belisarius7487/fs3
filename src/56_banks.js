@@ -72,22 +72,48 @@ const ARSENAL_P = [
   // Values straight from FSPort's weapons.tbl, on the same anchor as the
   // FS2 guns above. era: the strand they belong to. fs1: the original FS1
   // mission from which the player (p) and the computer (c) carry it.
-  {key:'ml16', name:'ML-16 Laser', era:'fs1', fs1:{p:1, c:1}, snd:'L_light',
+  {key:'ml16', name:'ML-16 Laser', era:'fs1', fs1:{p:1, c:1}, str:{p:1, c:4}, snd:'L_light',
    fs:{d:5, v:450, w:0.2, l:2.0, e:0.2, a:1, s:0.1, u:0.3},
    col:'#ff8f8f', glow:'rgba(255,110,110,0.30)', note:'the old standard laser, quick and light'},
-  {key:'dadv', name:'D-Advanced', era:'fs1', fs1:{p:17, c:17}, snd:'L_disrupter',
+  {key:'dadv', name:'D-Advanced', era:'fs1', fs1:{p:17, c:17}, str:{p:5, c:5}, snd:'L_disrupter',
    fs:{d:25, v:575, w:0.6, l:1.5, e:0.75, a:0, s:1, u:1},
    col:'#d6a2ff', glow:'rgba(200,140,255,0.32)', note:'shields and subsystems only - no hull damage'},
-  {key:'avenger', name:'Avenger', era:'fs1', fs1:{p:8, c:2}, snd:'L_avenge',
+  {key:'avenger', name:'Avenger', era:'fs1', fs1:{p:8, c:2}, str:{p:1, c:1}, snd:'L_avenge',
    fs:{d:16, v:525, w:0.25, l:1.9, e:0.3, a:1.25, s:0.85, u:0.35},
    // F71 (v258, Silvio): orange-white, not blue-white.
    col:'#ffd6a8', glow:'rgba(255,140,50,0.38)', note:'the fleet gun, good against everything'},
-  {key:'prom1', name:'Prometheus', era:'fs1', fs1:{p:16, c:17}, snd:'L_flux',
+  {key:'prom1', name:'Prometheus', era:'fs1', fs1:{p:16, c:17}, str:{p:1, c:1}, snd:'L_flux',
    fs:{d:20, v:450, w:0.3, l:2.0, e:0.4, a:1.3, s:0.7, u:0.35},
    col:'#ccff88', glow:'rgba(180,255,80,0.30)', note:'hard on hulls'},
-  {key:'banshee', name:'Banshee', era:'fs1', fs1:{p:21, c:21}, snd:'L_banshee',
+  {key:'banshee', name:'Banshee', era:'fs1', fs1:{p:21, c:21}, str:{p:1, c:1}, snd:'L_banshee',
    fs:{d:26, v:650, w:0.4, l:1.5, e:1.6, a:0.7, s:1.2, u:0.35},
-   col:'#ffb466', glow:'rgba(255,160,80,0.34)', note:'tears shields, empties the store'}
+   col:'#ffb466', glow:'rgba(255,160,80,0.34)', note:'tears shields, empties the store'},
+  // F169 (v408, Silvio 3.12.2026): the guns the STR strand adds, read from
+  // the weaponry pools of the eighteen missions in str/. Values straight
+  // from fs1/tables/tables/weapons.tbl, the same source as the FS1 guns
+  // above and on the same anchor. str: the original STR mission from which
+  // the player (p) and the computer (c) carry it.
+  {key:'flail', name:'Flail', era:'str', str:{p:1, c:10}, snd:'L_Flail',
+   fs:{d:3, v:1000, w:0.15, l:1.2, e:0.10, a:0.5, s:4.0, u:0.2},
+   col:'#fff2a8', glow:'rgba(255,240,150,0.30)', note:'fast and far, tears shields, little else'},
+  // "Puncture" in the table: hull damage is reduced by 75 per cent, and the
+  // listed damage is what reaches a subsystem. The factor carries that, so
+  // the armour factor is 0.5 x 0.25 - no second rule anywhere else.
+  {key:'disruptor', name:'Disruptor', era:'str', str:{p:1, c:6}, snd:'L_disrupter',
+   fs:{d:15, v:475, w:0.3, l:1.35, e:0.25, a:0.125, s:0.1, u:1.0},
+   col:'#c79aff', glow:'rgba(180,130,255,0.32)', note:'into the subsystems, barely scratches a hull'},
+  {key:'sbreaker', name:'S-Breaker', era:'str', str:{p:5, c:8}, snd:'L_Circle',
+   fs:{d:40, v:400, w:0.3, l:4.0, e:0.2, a:0.0, s:1.0, u:0.0},
+   col:'#86d8ff', glow:'rgba(110,190,255,0.34)', note:'shields only - nothing gets through to the hull'},
+  // The leech: in FS she drains the enemy's power so his afterburner,
+  // shields and energy weapons fail ("esuck", $Leech Weapon 20, $Leech
+  // Afterburner 15). Our enemies have no power to drain, so Silvio
+  // (3.12.2026) settled what she does instead: the one she hits stops
+  // firing, and it builds up while she stays on him, and his shield is
+  // held down for as long as she is on him. Both in leechHit() below.
+  {key:'leech', name:'Leech Cannon', era:'str', str:{p:1, c:4}, snd:'L_Scalpel',
+   fs:{d:1, v:450, w:0.3, l:2.0, e:0.40, a:0.1, s:1.0, u:0.0},
+   col:'#9fffcf', glow:'rgba(120,255,190,0.34)', note:'stops his guns and holds his shield down'}
 ];
 // Secondaries. bigFirst (v189, Silvio): slow to turn, so the seeker goes
 // for a capital ship when there is one and only takes a fighter otherwise.
@@ -137,36 +163,59 @@ const ARSENAL_S = [
   // radii only on bombs: missiles only hit what they hit (v190). The
   // Stiletto is scaled like its FS2 successor, the Stiletto II, on the
   // missile anchor; on the bomb anchor it would do a tenth of that.
-  {key:'mx50', name:'MX-50', cls:'missile', era:'fs1', fs1:{p:1, c:2}, snd:'m_wasp', homing:'heat',
+  {key:'mx50', name:'MX-50', cls:'missile', era:'fs1', fs1:{p:1, c:2}, str:{p:1, c:1}, snd:'m_wasp', homing:'heat',
    fs:{d:25, v:150, w:0.75, l:10.0, a:1, s:0.4, u:1, cargo:4, turn:1, cone:90},
    note:'the standard heat seeker'},
-  {key:'fury', name:'Fury', cls:'missile', era:'fs1', fs1:{p:1, c:1}, snd:'m_fury', homing:null,
+  {key:'fury', name:'Fury', cls:'missile', era:'fs1', fs1:{p:1, c:1}, str:{p:1, c:4}, snd:'m_fury', homing:null,
    fs:{d:30, v:300, w:0.3, l:3.0, a:1, s:0.5, u:0.6, cargo:0.5, turn:1},
    note:'dumbfire, a deep rack, short reach'},
-  {key:'interceptor', name:'Interceptor', cls:'missile', era:'fs1', fs1:{p:11, c:8}, snd:'m_shrike', homing:'aspect',
+  {key:'interceptor', name:'Interceptor', cls:'missile', era:'fs1', fs1:{p:11, c:8}, str:{p:1, c:1}, snd:'m_shrike', homing:'aspect',
    fs:{d:150, v:250, w:2.0, l:5.0, a:1, s:0.8, u:0.5, cargo:4, turn:1, lock:2.0},
    note:'a heavy aspect seeker against fighters'},
-  {key:'phoenix', name:'Phoenix V', cls:'missile', era:'fs1', fs1:{p:13, c:5}, snd:'m_angel', homing:'aspect', bigFirst:true,
+  {key:'phoenix', name:'Phoenix V', cls:'missile', era:'fs1', fs1:{p:13, c:5}, str:{p:1, c:5}, snd:'m_angel', homing:'aspect', bigFirst:true,
    fs:{d:350, v:175, w:5.0, l:10.0, a:1, s:0.5, u:0.8, cargo:8, turn:1, lock:2.0},
    note:'long range, heavy, slow to reload'},
-  {key:'hornet1', name:'Hornet', cls:'missile', era:'fs1', fs1:{p:18, c:21}, snd:'m_swarm', homing:'aspect',
+  // F168 (Silvio, 3.12.2026): "Sie ist eine Schwarmrakete, heisst es fliegen
+  // immer gleich 4 Stueck auf einmal auf ein Ziel zu. Bisher feuert sie nur
+  // eine Rakete." The table has $Swarm: 4 and calls her the GTM-4 Hornet
+  // Swarm Missile. One launch costs one round off the rack, as the Tornado's
+  // does. Silvio on whether the computer swarms too ("ja."): the field is
+  // read by the player's rail (60_effects.js) and the AI's (55_arms.js)
+  // alike, so Medusa and Basilisk fire four as well.
+  {key:'hornet1', name:'Hornet', cls:'missile', era:'fs1', fs1:{p:18, c:21}, str:{p:1, c:1},
+   snd:'m_swarm', homing:'aspect', swarm:4, fan:0.6,
    fs:{d:25, v:190, w:2.0, l:7.0, a:2, s:1, u:0.3, cargo:1, turn:1, lock:2.0},
-   note:'a light aspect seeker, a deep rack'},
-  {key:'dmissile', name:'D-Missile', cls:'bomb', era:'fs1', fs1:{p:24, c:29}, snd:'m_mag', homing:'aspect', bigFirst:true,
+   note:'four light seekers in one launch, a deep rack'},
+  {key:'dmissile', name:'D-Missile', cls:'bomb', era:'fs1', fs1:{p:24, c:29}, str:{p:1, c:1}, snd:'m_mag', homing:'aspect', bigFirst:true,
    fs:{d:1, v:80, w:5.0, l:15.0, a:0, s:0, u:1, cargo:8, turn:1, lock:5.0, blast:{i:10, o:400}},
    note:'a bomb for the systems of a big ship'},
-  {key:'synaptic', name:'Synaptic', cls:'bomb', era:'fs1', fs1:{p:15, c:13}, snd:'m_cluster', hitSnd:'clusterboom', homing:'aspect', bigFirst:true,
+  {key:'synaptic', name:'Synaptic', cls:'bomb', era:'fs1', fs1:{p:15, c:13}, str:{p:7, c:6}, snd:'m_cluster', hitSnd:'clusterboom', homing:'aspect', bigFirst:true,
    fs:{d:60, v:90, w:5.0, l:2.5, a:1, s:0.75, u:1, cargo:15, turn:1, lock:5.0, blast:{i:50, o:100}},
    note:'a cluster bomb'},
-  {key:'stiletto1', name:'Stiletto', cls:'bomb', anchor:'missile', era:'fs1', fs1:{p:10, c:10}, snd:'m_stiletto', homing:'heat', subs:true, bigFirst:true,
+  {key:'stiletto1', name:'Stiletto', cls:'bomb', anchor:'missile', era:'fs1', fs1:{p:10, c:10}, str:{p:5, c:6}, snd:'m_stiletto', homing:'heat', subs:true, bigFirst:true,
    fs:{d:775, v:150, w:2.0, l:15.0, a:0.01, s:0, u:1, cargo:8, turn:1, cone:90},
    note:'into the subsystems, not the hull'},
-  {key:'tsunami', name:'Tsunami', cls:'bomb', era:'fs1', fs1:{p:13, c:13}, snd:'m_tsunami', homing:'aspect', bigFirst:true,
+  {key:'tsunami', name:'Tsunami', cls:'bomb', era:'fs1', fs1:{p:13, c:13}, str:{p:7, c:5}, snd:'m_tsunami', homing:'aspect', bigFirst:true,
    fs:{d:1500, v:60, w:20.0, l:25.0, a:1, s:0.02, u:2, cargo:15, turn:1, lock:5.0, blast:{i:50, o:150}},
    note:'the heavy bomb'},
-  {key:'harbinger', name:'Harbinger', cls:'bomb', era:'fs1', fs1:{p:26, c:26}, snd:'m_harbinger', hitSnd:'clusterboom', homing:'aspect', bigFirst:true,
+  {key:'harbinger', name:'Harbinger', cls:'bomb', era:'fs1', fs1:{p:26, c:26}, str:{p:10, c:6}, snd:'m_harbinger', hitSnd:'clusterboom', homing:'aspect', bigFirst:true,
    fs:{d:3200, v:50, w:30.0, l:30.0, a:1, s:0.01, u:16, cargo:40, turn:1, lock:5.0, blast:{i:100, o:250}},
-   note:'the heaviest bomb there is'}
+   note:'the heaviest bomb there is'},
+  // F169 (v408): the two warheads the STR strand adds, from the weaponry
+  // pools in str/ and valued from fs1/tables/tables/weapons.tbl.
+  // The table flags her "Spawn Cluster Bomb Baby,8", so she bursts into
+  // eight of them - the same rail as the Infyrno, with the baby's own
+  // damage, speed and lifetime out of the table.
+  {key:'cluster1', name:'Cluster Bomb', cls:'bomb', era:'str', str:{p:7, c:10},
+   snd:'m_cluster', hitSnd:'clusterboom', homing:'aspect', burst:true, children:8,
+   fs:{d:60, v:160, w:5.0, l:5.0, a:1.0, s:0.75, u:1.0, cargo:15, turn:1.0, lock:5.0,
+       blast:{i:30, o:100}, child:{d:35, v:250, l:0.3}},
+   note:'fired at a target - press again to burst it into eight small seekers'},
+  // The forerunner of the EMP Adv.: the same "EMP" flag, so the same ring.
+  {key:'empulse', name:'EM Pulse', cls:'missile', era:'str', str:{p:7, c:10},
+   snd:'m_emp', homing:'aspect', emp:true,
+   fs:{d:45, v:250, w:2.0, l:5.0, a:1.0, s:0.8, u:0.5, cargo:4, turn:1.0, lock:2.0},
+   note:'fighters near the blast stop firing for a while'}
 ];
 
 // Banks of every hull the player can fly, from ships.tbl (genbanks.py).
@@ -246,11 +295,33 @@ const FS1_STANDIN = {
   interceptor:'mx50', phoenix:'mx50', hornet1:'mx50', mx50:'fury',
   harbinger:'tsunami', tsunami:'stiletto1', synaptic:'stiletto1', dmissile:'stiletto1'
 };
-// Only the written missions of the FS1 strand fly it. The practice mode
-// (?fs1=) and the tests keep the arsenal they always had.
-function fs1Arms(){
-  return typeof currentEra !== 'undefined' && currentEra === 'fs1'
-      && typeof missionOrig !== 'undefined' && missionOrig > 0;
+// Only the written missions of the FS1 and STR strands fly it. The practice
+// mode (?fs1=) and the tests keep the arsenal they always had.
+// F169 (v408): STR runs on the same rail. It plays after the Great War, so
+// the player keeps the whole FS1 arsenal and the strand adds its own guns
+// on top - which is why armsStrand() returns the strand and armsHas() asks
+// whether a weapon belongs to it, instead of one era being compared to one
+// string in half a dozen places.
+function armsStrand(){
+  if(typeof currentEra === 'undefined') return '';
+  if(typeof missionOrig === 'undefined' || !(missionOrig > 0)) return '';
+  return (currentEra === 'fs1' || currentEra === 'str') ? currentEra : '';
+}
+function fs1Arms(){ return !!armsStrand(); }
+// Is this weapon part of the strand being flown? FS1 flies the FS1 guns;
+// STR flies those and its own.
+function armsHas(w){
+  if(!w) return false;
+  const s = armsStrand();
+  if(s === 'str') return w.era === 'fs1' || w.era === 'str';
+  return w.era === s;
+}
+// The unlock dates of the strand being flown: STR has its own, read from
+// the weaponry pools of str/. Without them the Banshee would stand locked
+// in the first STR mission on her FS1 date of 21.
+function armsDates(w){
+  const s = armsStrand();
+  return (s === 'str' && w.str) ? w.str : w.fs1;
 }
 function fs1Def(key){
   for(const w of ARSENAL_P) if(w.key===key) return w;
@@ -279,8 +350,15 @@ function allyBombCfg(key, cd){
 // ('c')? Weapons that are not FS1 ones (the Shivan lasers) always are.
 function fs1Out(key, who){
   const w = fs1Def(key);
-  if(!w || !w.fs1) return true;
-  return missionOrig >= (w.fs1[who] || 1);
+  if(!w) return true;
+  // F169: a weapon of another strand is not out at all here - without this
+  // a STR gun, which carries no fs1 date, would read as "always out" and
+  // turn up in the FS1 missions. A weapon of no strand (the Shivan lasers,
+  // the FS2 arsenal) is out as before.
+  if(w.era && !armsHas(w)) return false;
+  const d = armsDates(w);
+  if(!d) return true;
+  return missionOrig >= (d[who] || 1);
 }
 // The weapon actually carried for a table entry: the entry, or what stands
 // in for it until it is out. '' when nothing does (a bomb before mission 10).
@@ -312,8 +390,8 @@ function fs1Banks(key){
               .filter(function(k){ return !!k; }).slice(0, 3);
   const pa = [], sa = [];
   // F85: the ML-16 is off the list once the Avenger is out.
-  for(const w of ARSENAL_P) if(w.era==='fs1' && !(w.key==='ml16' && fs1Out('avenger', 'p'))) pa.push(w.key);
-  for(const w of ARSENAL_S) if(w.era==='fs1' && (w.cls==='bomb')===bomber) sa.push(w.key);
+  for(const w of ARSENAL_P) if(armsHas(w) && !(w.key==='ml16' && fs1Out('avenger', 'p'))) pa.push(w.key);
+  for(const w of ARSENAL_S) if(armsHas(w) && (w.cls==='bomb')===bomber) sa.push(w.key);
   return {p:p, pa:pa, s:s, sa:sa, cap:(d && d.cap) || b.cap, eng:b.eng, pow:b.pow};
 }
 // The computer's loadout in the FS1 strand (aiLoadout, 55_arms.js): the
@@ -575,6 +653,23 @@ function empBurst(x, y){
     if(Math.hypot(e.x-x, e.y-y) < EMP_R) e.empT = EMP_T;
   }
   spawnRing(x, y, EMP_R, 30, 2, 140, 200, 255);
+}
+
+// ── LEECH (F169, v408) ───────────────────────────────────────
+// What the Leech Cannon does instead of draining power, as Silvio settled
+// it on 3.12.2026: every bolt that lands silences the one it hits a little
+// longer, up to the EMP's own ceiling, and holds his shield down while she
+// stays on him. Both are states the game already keeps - empT, which stops
+// a small craft firing, and shDelay, which is the pause before a shield
+// charges again - so nothing new runs each step.
+// LEECH_UP: steps of silence per bolt. At one bolt every 0.3 s a steady
+// stream reaches the ceiling in about four seconds and keeps him there.
+// LEECH_SH: how long his shield stays down after the last bolt.
+const LEECH_UP = 36, LEECH_SH = 150;
+function leechHit(e){
+  if(!e || e.dead) return;
+  if(e.type==='fighter' || e.type==='bomber') e.empT = Math.min(EMP_T, (e.empT||0) + LEECH_UP);
+  if(e.maxSh) e.shDelay = Math.max(e.shDelay||0, LEECH_SH);
 }
 
 // ── BLAST (v190) ─────────────────────────────────────────────

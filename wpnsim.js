@@ -42,7 +42,9 @@ const names = ['priDef','secDef','curPri','curSec','hullSecCls','weaponName','we
                'swarmTargets','swarmRetarget','swarmHolds','updateSecBullets',
                'secHoldTick','shardSpread',
                // v210: the player's target, the aspect lock, the heat cone
-               'tgtLocked','heatSees','heatAcquire','tgtDrawn','tgtSubPos','tgtSet'];
+               'tgtLocked','heatSees','heatAcquire','tgtDrawn','tgtSubPos','tgtSet',
+               // F168/F169 (v408): the strands' arsenals and the Leech Cannon.
+               'armsStrand','armsHas','armsDates','fs1Out','fs1Def','fs1Arms','leechHit'];
 const consts = [
   decl(/const PLAYER_FR_BASE[\s\S]*?\n\];/),
   // v186: the FS2 arsenal and the banks, the AI's old tables.
@@ -53,6 +55,8 @@ const consts = [
          + '\n' + decl(/const AI_PRIMARIES = \{[\s\S]*?\n\};/) + '\nconst SECONDARIES = ARSENAL_S;\n'
          + decl(/const CLUSTER_CHILD = \{[^}]*\};/);
   })(),
+  // F169 (v408): the Leech Cannon's two numbers, past empBurst in the file.
+  decl(/const LEECH_UP = \d+, LEECH_SH = \d+;/),
   decl(/const SUB_WARHEAD_MUL = [^;]*;/),
   decl(/const VOLLEY_BASE\s*=\s*[\d.]+;/),
   decl(/const VOLLEY_PER_EXTRA\s*=\s*[\d.]+;/),
@@ -101,6 +105,8 @@ function rndR(r){ return (r[0]+r[1])/2; }
 // nothing can be held. Every ship is a 30 point square, and a hit is
 // written down per ship so the test can ask who was struck.
 var LOCK_OK = true, HITS = [];
+// F169: the strand a written mission belongs to, and its original number.
+var currentEra = 'fs2', missionOrig = 0;
 function canLockOn(o){ return LOCK_OK && !!o; }
 function isLargeShip(o){ return o.type==='cruiser' || o.type==='corvette' || o.type==='destroyer'; }
 function eBox(e){ return [e.x-15, e.y-15, 30, 30]; }
@@ -435,6 +441,78 @@ console.log('\nEvery weapon is reachable and none of them is free');
      Object.values(run('SHIP_BANKS')).every(b=>b.p.length<=2 && b.s.length<=3 && b.cap.length<=3));
   ok('the Dante comes with the Shivan cycle (mission 61)', run('PRIMARIES').find(w=>w.key==='dante').fromWave===61);
   ok('the TAG-C with mission 67', run('ARSENAL_S').find(w=>w.key==='tagc').fromWave===67);
+}
+
+
+// ── F168 / F169 (v408): the Hornet's swarm and the STR arsenal ──────
+console.log('\nF168: the Hornet is a swarm missile');
+{
+  const h = run('ARSENAL_S').find(w=>w.key==='hornet1');
+  ok('she fires four at once, as $Swarm: 4 in the table', h.swarm===4);
+  ok('and they leave in a fan', h.fan>0);
+  ok('one launch still costs one round off the rack',
+     /bank\.ammo--[\s\S]{0,900}?if\(wp\.swarm\)/.test(src));
+  ok('the computer reads the same field, so Medusa and Basilisk swarm too',
+     /const n = w\.swarm \|\| \(lo\.pair && bomb \? 2 : 1\)/.test(src));
+}
+
+console.log('\nF169: the six weapons the STR strand adds');
+{
+  const P = run('ARSENAL_P'), S = run('ARSENAL_S');
+  const want = {flail:P, disruptor:P, sbreaker:P, leech:P, cluster1:S, empulse:S};
+  for(const k in want) ok(k+' is in the arsenal', want[k].some(w=>w.key===k));
+  ok('every one of them belongs to the STR strand',
+     Object.keys(want).every(k=>want[k].find(w=>w.key===k).era==='str'));
+  ok('and every one of them has a STR unlock date',
+     Object.keys(want).every(k=>{const d=want[k].find(w=>w.key===k).str; return d && d.p>=1 && d.c>=1;}));
+  // The Disruptor's "Puncture" flag, carried in the factor and nowhere else.
+  ok('the Disruptor puts a quarter of its armour factor on a hull',
+     Math.abs(P.find(w=>w.key==='disruptor').fs.a - 0.5*0.25) < 1e-9);
+  ok('the S-Breaker leaves a hull alone entirely', P.find(w=>w.key==='sbreaker').fs.a===0);
+  ok('the Cluster Bomb bursts into eight, as the table spawns them',
+     S.find(w=>w.key==='cluster1').children===8);
+  ok('the EM Pulse carries the EMP flag', S.find(w=>w.key==='empulse').emp===true);
+  // Every FS1 weapon the player flies in STR needs a date of its own, or it
+  // would stand locked on its FS1 one (the Banshee's 21).
+  const fs1w = P.concat(S).filter(w=>w.era==='fs1');
+  ok('every FS1 weapon has a STR date as well', fs1w.every(w=>!!w.str));
+  ok('the Banshee is out from the first STR mission',
+     P.find(w=>w.key==='banshee').str.p===1);
+}
+
+console.log('\nF169: a weapon is only out in its own strand');
+{
+  run("currentEra='fs1'; missionOrig=1;");
+  ok('in FS1 mission 1 the ML-16 is out', run("fs1Out('ml16','p')")===true);
+  ok('in FS1 the Banshee is not, her date is 21', run("fs1Out('banshee','p')")===false);
+  ok('a STR gun is not out in an FS1 mission at all', run("fs1Out('leech','p')")===false);
+  run("currentEra='str'; missionOrig=1;");
+  ok('in STR mission 1 the Banshee is out', run("fs1Out('banshee','p')")===true);
+  ok('so is the Leech Cannon', run("fs1Out('leech','p')")===true);
+  ok('the S-Breaker is not yet, her date is 5', run("fs1Out('sbreaker','p')")===false);
+  run("missionOrig=5;");
+  ok('in STR mission 5 she is', run("fs1Out('sbreaker','p')")===true);
+  ok('the Cluster Bomb still is not, her date is 7', run("fs1Out('cluster1','p')")===false);
+  run("currentEra='fs2'; missionOrig=0;");
+  ok('outside a written mission no strand arsenal is flown', run('fs1Arms()')===false);
+}
+
+console.log('\nF169: what the Leech Cannon does instead of draining power');
+{
+  run("currentEra='str'; missionOrig=1;");
+  const e = run("var LE={type:'fighter',hp:100,dead:false,maxSh:40,sh:40,empT:0,shDelay:0}; LE;");
+  run('leechHit(LE)');
+  ok('the one she hits stops firing', run('LE.empT') > 0);
+  ok('and his shield is held down', run('LE.shDelay') > 0);
+  const first = run('LE.empT');
+  run('leechHit(LE)');
+  ok('a second bolt silences him longer', run('LE.empT') > first);
+  run('for(let i=0;i<40;i++) leechHit(LE);');
+  ok('but never past the EMP ceiling', run('LE.empT') === 300);
+  const cap = run("var LC={type:'cruiser',hp:100,dead:false,maxSh:0,sh:0,empT:0,shDelay:0}; LC;");
+  run('leechHit(LC)');
+  ok('a capital ship has no fire control to lose', run('LC.empT') === 0);
+  ok('the bolt carries her work into the hit', /b\.wpn==='leech'\) leechHit\(e\)/.test(src));
 }
 
 console.log('\n' + (fails ? fails+' FAILED' : 'all passed'));
