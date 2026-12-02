@@ -52,7 +52,8 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
-| F168 | **Die Hornet feuert nur eine Rakete statt vier** (Silvio, 3.12.2026: „Bei der Hornet fällt mir noch etwas ein, dass wir noch nicht angegangen sind. Sie ist eine Schwarmrakete, heißt es fliegen immer gleich 4 Stück auf einmal auf ein Ziel zu. Bisher feuert sie nur eine Rakete."). Im Code nachgelesen: `hornet1` in `ARSENAL_P` (`src/56_banks.js`) hat kein `swarm`-Feld, die Tornado dagegen `swarm:4, fan:0.6`. Die Schwarmmechanik selbst ist fertig (`fireSecondary` in `src/60_effects.js`), eine Salve kostet **einen** Schuss aus dem Vorrat. Die Originaltabelle (`fs1/tables/tables/weapons.tbl`, Zeile 1673) hat `$Swarm: 4` und `+Title: GTM-4 Hornet Swarm Missile`. **Offen vor dem Bau:** ob die Gegner die Hornet ebenfalls im Viererschwarm feuern sollen (Medusa und Basilisk tragen sie, das verschiebt die Schwierigkeit in abgenommenen Missionen) |
+| F169 | **Die sechs Waffen, die der STR-Strang braucht** (Silvio, 3.12.2026: „Ich würde nur die Waffen nehmen, die eine Mission auch wirklich braucht" und „Gerne alle auf einmal einbauen statt in 3 verschiedenen Bauzyklen"). Aus den Waffenvorräten der 18 STR-Missionen ausgelesen; alles andere, was der Spieler dort fliegt, hat FS3 schon aus dem FS1-Strang. Waffen, die nur Gegner oder Geschütztürme tragen (Unknown Bomb, Barracuda, Fang, Serkr, UD-1 Volz, VLL-9, Fusion Mortar), fallen weg. **Leech Cannon:** im Original saugt sie Energie ab, bei uns haben Gegner keine Energieverwaltung — Silvio, 3.12.2026: Möglichkeit A („Ich würde auch A empfehlen"), also der Getroffene setzt mit dem Feuern aus, **und** zusätzlich „dann darf sie gerne auch Schilde unten halten" |
+| F168 | **Die Hornet feuert nur eine Rakete statt vier** (Silvio, 3.12.2026: „Bei der Hornet fällt mir noch etwas ein, dass wir noch nicht angegangen sind. Sie ist eine Schwarmrakete, heißt es fliegen immer gleich 4 Stück auf einmal auf ein Ziel zu. Bisher feuert sie nur eine Rakete."). Im Code nachgelesen: `hornet1` in `ARSENAL_P` (`src/56_banks.js`) hat kein `swarm`-Feld, die Tornado dagegen `swarm:4, fan:0.6`. Die Schwarmmechanik selbst ist fertig (`fireSecondary` in `src/60_effects.js`), eine Salve kostet **einen** Schuss aus dem Vorrat. Die Originaltabelle (`fs1/tables/tables/weapons.tbl`, Zeile 1673) hat `$Swarm: 4` und `+Title: GTM-4 Hornet Swarm Missile`. **Entschieden** (Silvio, 3.12.2026, auf die Frage, ob Medusa und Basilisk ebenfalls vier auf einmal feuern): „ja." Gilt also für Spieler und Gegner gleichermaßen |
 | — | Eine Prüfung, die eine doppelt belegte Missionsnummer von selbst meldet (siehe Nachtrag v333 unter F129). Angeboten am 19.11.2026, Silvios Entscheidung fehlt noch |
 | F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **28.11.2026 (v391):** in M32 melden dieselbe Prüfung drei Fälle des Musters aus M19 (Tempo fällt beim Aussprung auf null) — ein Ulysses-Flügelmann, die Ursa und ein Medusa-Bomber. Die Bastion und die Gladiator, beide auf Zeitfahrt, melden nichts; der neue Absprung im Knoten (F160) ist also sauber. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. **1.12.2026 (v394):** in M33 meldet dieselbe Prüfung fünf Fälle, alle aus denselben zwei Mustern — die Lucifer (still, Absprung in den Sol-Knoten), ein Thoth und der Flügelmann mit dem Muster aus M26 (das Bild fährt mit Anlauf in den Wirbel), zwei von der Bastion aufgestellte Kleinschiffe mit dem Muster aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu. **2.12.2026 (v398):** in M34 meldet dieselbe Prüfung drei
 Fälle, alle aus dem Muster von M19 (Tempo fällt beim Aussprung schlagartig) —
@@ -8249,3 +8250,52 @@ im Feld stehen, ist offen.
 **Geliefert als** `truemmer_texturen_F166.zip` (49 Dateien, 7 MB), zu
 entpacken in `/home/belisarius/fs3-build`. Kein Codebau, die Spielversion
 bleibt v404.
+
+## F169 — Die Waffen des STR-Strangs (3.12.2026)
+
+**Silvios Festlegung:** „Ich würde nur die Waffen nehmen, die eine Mission
+auch wirklich braucht" und „Gerne alle auf einmal einbauen statt in 3
+verschiedenen Bauzyklen".
+
+**Woher die Liste kommt:** aus dem Block `+Weaponry Pool:` der 18
+Missionsdateien in `str/`. Das ist, was der Spieler dort in die Hand bekommt.
+Davon kannte FS3 sechs noch nicht. Die Werte stehen in
+`fs1/tables/tables/weapons.tbl`, derselben Quelle wie bei F21, und werden
+eins zu eins übernommen (d = Damage, v = Velocity, w = Fire Wait,
+l = Lifetime, e = Energy Consumed, a = Armor Factor, s = Shield Factor,
+u = Subsystem Factor).
+
+| Waffe | ab STR-Mission (Spieler / Rechner) | Besonderheit |
+|---|---|---|
+| Flail | 1 / 10 | Schildwaffe, sehr schnell, kaum Rumpfschaden |
+| Leech Cannon | 1 / 4 | siehe unten |
+| Disruptor | 1 / 6 | Puncture-Flag: Rumpfschaden auf ein Viertel, deshalb `a` = 0,5 × 0,25 = 0,125 |
+| S-Breaker | 5 / 8 | reine Schildwaffe (`a` = 0), wie die Circe |
+| Cluster Bomb | 7 / 10 | Spawn-Waffe: zerspringt in **acht** Kinder, Mechanik wie beim Infyrno |
+| EM Pulse | 7 / 10 | EMP-Flag, Mechanik wie beim EMP Adv. |
+
+**Die Leech Cannon.** Im Original saugt sie dem Gegner die Energie ab
+(`esuck`, `$Leech Weapon: 20`, `$Leech Afterburner: 15`), sodass Nachbrenner,
+Schilde und Energiewaffen ausfallen. FS3 hat für Gegner keine
+Energieverwaltung. Silvios Entscheidung (3.12.2026): Möglichkeit A — der
+Getroffene setzt mit dem Feuern aus, und das baut sich bei Dauerfeuer auf —
+**und** zusätzlich „dann darf sie gerne auch Schilde unten halten", also
+Sperre der Schildaufladung, solange sie auf ihm liegt.
+
+**Dabei korrigiert:** Am 3.12.2026 wurde Silvio behauptet, Gegnerschilde
+lüden sich nicht wieder auf. Das ist falsch, und er hat es im Spiel anders
+beobachtet. Der Kommentar bei `awardPts` in `src/40_world.js`, aus dem der
+Schluss gezogen wurde, handelt von der Punktevergabe, nicht von der
+Schildmechanik. Tatsächlich setzt der Schild nach einem Treffer kurz aus
+(`shDelay`) und lädt sich dann mit `shRe` je Schritt wieder bis `maxSh` auf
+(`src/60_effects.js`). **Vor einer Aussage über das Spiel die Stelle selbst
+lesen, nicht einen Kommentar in der Nähe.**
+
+**Freischaltung im STR-Strang.** `fs1Out()` misst bisher gegen `missionOrig`
+und liest das Feld `fs1:{p,c}`. Die FS1-Zeitpunkte passen für STR nicht: die
+Banshee stünde mit `fs1:{p:21}` in der ersten STR-Mission gesperrt da,
+obwohl der Originalvorrat von `str01` sie enthält. Deshalb bekommt jede
+Waffe des Strangs ein eigenes Feld `str:{p,c}`, und `fs1Arms()`/`fs1Out()`
+wählen das Feld nach der Ära. Die Zeitpunkte sind aus den Missionsdateien
+ausgelesen: `p` ist die erste Mission, in der die Waffe im Waffenvorrat
+steht, `c` die erste, in der ein Schiff des Rechners sie trägt.
