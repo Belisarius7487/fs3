@@ -280,7 +280,12 @@ const FS1_FITS = {
   fitoth:{p:['prom1'], s:['interceptor'], cap:[80]},
   boamun:{p:['banshee','avenger'], s:['tsunami','synaptic','synaptic'], cap:[60,60,80]},
   boosiris:{p:['avenger'], s:['synaptic','stiletto1','phoenix'], cap:[40,40,20]},
-  fibasilisk:{p:['shm','shh'], s:['phoenix','hornet1'], cap:[80,80]},
+  // F170 (v409, Silvio 3.12.2026): "Basilisken sind Raketenspammer und fuer
+  // ihren Hornet-Spam bekannt" - so the Hornet comes before the Phoenix and
+  // he fires her, not the Phoenix. Read back from the originals in fs1/: a
+  // Basilisk there carries the Hornet (from sm3-01a, original 22), the Fury,
+  // the MX-50 and the Interceptor - and never a Phoenix at all.
+  fibasilisk:{p:['shm','shh'], s:['hornet1','phoenix'], cap:[80,80]},
   fidragon:{p:['shh','shh'], s:['interceptor'], cap:[20]},
   fimanticore:{p:['shm'], s:['interceptor','mx50'], cap:[40,40]},
   fiscorpion:{p:['shl','shh'], s:['mx50'], cap:[40]},
