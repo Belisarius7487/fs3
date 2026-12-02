@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 2.12.2026, v400, M1 bis M33 abgenommen,
+## Lage — als Erstes lesen (Stand 2.12.2026, v401, M1 bis M33 abgenommen,
 M34 gebaut und auf Silvios Urteil wartend; Besprechungen und Auftragsknöpfe
 in allen Missionen abgenommen; offen an Urteilen: F159 und F164. **Damit ist
 der FS1-Strang gebaut** — nach M34 kommt der STR-Strang, es sei denn Silvio
@@ -30,6 +30,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F164 | **v401: sieben Gegner gleichzeitig statt vierzehn** (Silvios Befund zu v400, Abschnitt F164). Die vier shivanischen Staffeln und der durchlaufende Nachschub bleiben, nur die Zahl im Feld ist halbiert. Gemessen mit untätigem Spieler: vier von fünf Reaktoren, Delta stirbt zwischen Sekunde 65 und 76, die Lucifer erreicht Sol — Teilerfolg | v401 |
 | F164 | **v400: Delta trifft die Reaktoren wirklich** (Silvios Befund zu v399, Abschnitt F164). Vier Dinge standen im Weg: eine Bombe zündete dort, wo sie den Rumpf **zuerst** berührte statt am angeflogenen Reaktor (jetzt wie bei Subsystemen seit v253); die **KI-Bewaffnung des Rumpfes hatte Vorrang** vor der Harbinger der Mission, also flogen Cyclops mit 80 Schaden gegen Reaktoren mit 1500 — gemessen: 52 Bomben trafen sie, die stärkste mit 53 Schaden; `n` in einer Einheit zählt **Staffeln**, nicht Schiffe, also war Delta nicht vier Ursa sondern **zwölf bis sechzehn** mit je zwei Harbingern und die Lucifer starb in fünf Sekunden; und eine Harbinger (3200) erledigte einen Reaktor im Alleingang. Reaktoren im Subraum halten jetzt 4000, also zwei Harbinger: Deltas acht Bomben sind vier Reaktoren wert, der fünfte ist die Aufgabe des Spielers. Gemessen mit untätigem Spieler: drei von fünf Reaktoren, Teilerfolg | v400 |
 | F164 | **v399: Delta nimmt die Reaktoren ins Ziel** (Silvios Befund zu v398, Abschnitt F164). Ist das Ziel `reactorOnly`, ist der Anflugpunkt ein Reaktor statt einer zufälligen Stelle am Rumpf, die Geschütze halten denselben und die Bombe trägt ihn mit. Jedes der vier Schiffe nimmt sich einen anderen; fällt einer, wird weitergegeben. Gilt für jedes eigene Kleinschiff, nicht nur für M34 | v399 |
 | F164 | **M34 „Good Luck", die Schlussmission von FS1** — der Subraumtunnel nach Sol. Die Lucifer faehrt auf der Missionsuhr von der linken in die rechte Bildhaelfte, kompletter Rumpf immer sichtbar, und warpt am rechten Rand heraus; die Uhr steht als eigener roter Knopf in der Leiste, die Reaktoren als zweiter. Vierzehn Shivaner gleichzeitig mit durchlaufendem Nachschub. **Dafuer neu:** Zeitfahrt nach rechts fuer ein feindliches Grosskampfschiff, ein Reaktorzaehler fuer die Auftragsknoepfe, und eine eigene Bomberstaffel kann die echte Bombe ihrer Mission tragen (`bomb:'harbinger'`). **Dabei gefunden und behoben:** eine eigene Bombe trug einen festen Schaden von 80 und bekam gar kein Ziel mitgegeben — sie flog also dem naechsten Jaeger nach statt dem Rumpf, auf den ihr Bomber seinen Anflug flog. **Noch nicht beurteilbar:** ob Deltas Bomben die Reaktoren wirklich ausschalten — `fieldsim` rendert graue Platzhalter, deshalb meldet die Rumpfmaske fast jedes Geschoss auf ihrem 2-km-Rumpf als Treffer ins Leere. Im echten Spiel ansehen | v398 |
@@ -135,6 +136,16 @@ strikes that subsystem, not whatever part of the hull it touched first",
 Silvio). In v400 gilt diese Regel auch für Reaktoren: ein Geschoss, das an
 einen bestimmten Reaktor geschickt wurde, schlägt dort ein und nicht dort, wo
 es den Rumpf zuerst berührt hat. Gilt für Bomben und für Geschütze.
+
+**Silvios Befund vom 2.12.2026 zu v400:** „Delta killt die ersten 4 Reaktoren,
+bevor sie von der Lucifer und den Shivanischen Jägern ausgeschaltet werden,
+daher würde ich vorschlagen, dass wir die Gegnerzahl doch lieber halbieren,
+denn ich habe keine Chance durchzukommen, wenn Delta einmal weg ist."
+
+Also in v401 **sieben** Gegner gleichzeitig statt vierzehn. Die vier
+shivanischen Staffeln und der durchlaufende Nachschub bleiben, nur die Zahl
+im Feld ist halbiert. Deltas acht Bomben bleiben vier Reaktoren wert, der
+fünfte bleibt die Aufgabe des Spielers.
 
 **Was dafür neu gebaut wurde:** eine Zeitfahrt für ein **feindliches**
 Großkampfschiff von links nach rechts, die am Ende der Uhr im eigenen Wirbel

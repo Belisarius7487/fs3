@@ -5709,9 +5709,15 @@ const SCRIPT_WAVES = {
       // way M33 does, and the endless supply names it too.
       fac:'hol', o:'clear', mod:'subspace',
       // Silvio, 2.12.2026: "Die Anzahl gegnerischer Jaeger ist uebrigens ein
-      // Witz. Wir sind hier im Finale." 14 is the hard cap for small ships
-      // (LIVE_SMALL_MAX) - there is no higher number in the game.
-      live:14,
+      // Witz. Wir sind hier im Finale." - so it went to 14, the hard cap for
+      // small ships (LIVE_SMALL_MAX). Measured in the game it was too much
+      // the other way: "Delta killt die ersten 4 Reaktoren, bevor sie von der
+      // Lucifer und den Shivanischen Jaegern ausgeschaltet werden, daher
+      // wuerde ich vorschlagen, dass wir die Gegnerzahl doch lieber
+      // halbieren, denn ich habe keine Chance durchzukommen, wenn Delta
+      // einmal weg ist." Halved, and the four wings and the running supply
+      // stay as they are - only how many stand in the field at once changes.
+      live:7,
       // They go for everything, not only the bombers (Silvio, as above).
       // A share is still held on Delta: measured for M33 with no order at
       // all, all four bombers came through untouched, which is no mission.

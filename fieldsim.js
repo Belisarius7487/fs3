@@ -9307,7 +9307,9 @@ scenario('F164 M34: with the player sitting out - the mission still ends', 'm=34
     FS.step(1);
   }
   r.mostEnemiesAtOnce = maxEnemies;
-  r.fourteenEnemiesAtOnce = maxEnemies >= 14;
+  // Silvio halved it from 14 after playing v400: "ich habe keine Chance
+  // durchzukommen, wenn Delta einmal weg ist."
+  r.sevenEnemiesAtOnce = maxEnemies >= 7;
   r.reactorsDown = down + ' of 5 (headless, see note above)';
   r.deltaLostAtSec = JSON.stringify(lost);
   r.missionEndedAtSec = endAt;
