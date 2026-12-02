@@ -187,6 +187,18 @@ Huelle in jedem Schritt zurueck und `lives` auf 3, er ist dort also
 unsterblich. Ob es reicht, sagt nur das echte Spiel. Naechste Stellschraube,
 falls nicht: die Zahl der gleichzeitigen Gegner von sieben auf fuenf.
 
+**Silvios Lauf mit v403** (Übungsprotokoll, 2.12.2026): „heilige Scheiße war
+das ne knappe Nummer jetzt, aber ich bin ohne Practice Mode durchgekommen."
+Lucifer bei 1:18 zerstört, Auftrag erfüllt. **Die Eskorte auf Originalstärke
+hat also doch gegriffen — im echten Spiel, nicht in der Messung:** acht Tode
+statt zehn, 949 Rumpfschaden statt 1180, und **sechs von fünfzehn
+Verbündeten überlebten**, wo vorher zehn von zehn starben; Alpha, Beta und
+Delta 3 sprangen am Missionsende ab. Headless war von diesem Effekt nichts
+zu sehen (dort sterben weiter alle) — ein Fall dafür, dass der Prüfstand mit
+grauen Platzhaltern und unsterblichem Spieler über Schwierigkeit nichts sagen
+kann. Weiter verschoss er nur fünf Phoenix: Delta erledigt die Reaktoren, der
+Spieler beschützt, so wie gewollt.
+
 **Was dafür neu gebaut wurde:** eine Zeitfahrt für ein **feindliches**
 Großkampfschiff von links nach rechts, die am Ende der Uhr im eigenen Wirbel
 endet. Eigene Schiffe können das seit M32 (`crossSecs`/`crossDir`), Gegner
