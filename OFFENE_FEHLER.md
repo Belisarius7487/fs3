@@ -55,9 +55,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
-
-| Punkt | Worum es geht |
-|---|---|
+| F165 | **M34: bei den Trümmern der Lucifer fehlen Texturen** (Silvio, 2.12.2026, mit Bild). Ursache nachgewiesen: ihre Trümmerteile tragen zwei Texturen, `Lucifer-HTL_Debris` (liegt auf dem Server) und `DocTile6A` (**fehlt**, `models/sdlucifer/doctile6a_c1024.webp` gibt 404). `DocTile6A` ist eine FS2-Originaltextur und in den MediaVPs 5.0.2 nirgends enthalten, also kam sie beim Modellbau nie mit. Flächen ohne Textur werden grau gezeichnet. Abschnitt F165 |
 | — | Eine Prüfung, die eine doppelt belegte Missionsnummer von selbst meldet (siehe Nachtrag v333 unter F129). Angeboten am 19.11.2026, Silvios Entscheidung fehlt noch |
 | F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **28.11.2026 (v391):** in M32 melden dieselbe Prüfung drei Fälle des Musters aus M19 (Tempo fällt beim Aussprung auf null) — ein Ulysses-Flügelmann, die Ursa und ein Medusa-Bomber. Die Bastion und die Gladiator, beide auf Zeitfahrt, melden nichts; der neue Absprung im Knoten (F160) ist also sauber. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. **1.12.2026 (v394):** in M33 meldet dieselbe Prüfung fünf Fälle, alle aus denselben zwei Mustern — die Lucifer (still, Absprung in den Sol-Knoten), ein Thoth und der Flügelmann mit dem Muster aus M26 (das Bild fährt mit Anlauf in den Wirbel), zwei von der Bastion aufgestellte Kleinschiffe mit dem Muster aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu. **2.12.2026 (v398):** in M34 meldet dieselbe Prüfung drei
 Fälle, alle aus dem Muster von M19 (Tempo fällt beim Aussprung schlagartig) —
@@ -8053,3 +8051,44 @@ Mission mit Zeitfahrt, läuft nach dem Umbau am Wirbel sauber durch.
 Spieler gar nicht eingreift, kann es passieren, dass die Bastion draufgeht."
 Angeboten war, die Bomber auf zwei je Welle zurückzunehmen, falls es zu hart
 ist; das war nicht nötig. **Die Werte bleiben, wie sie sind.**
+
+## F165 — M34: bei den Trümmern der Lucifer fehlen Texturen (gemeldet 2.12.2026, offen)
+
+**Silvios Befund:** „In M34 wird die Lucifer im Subraum zerstört und bei
+ihren Trümmern scheinen einige Texturen zu fehlen." Dazu ein Bild: an den
+Trümmerteilen sind große Flächen hellgrau und unbemalt, dazwischen liegen
+richtig texturierte Stellen.
+
+**Ursache, nachgewiesen (nicht vermutet):**
+
+1. Das Lucifer-Modell (`MV_Assets_S/data/models/Capital02.pof`) hat 20
+   Trümmerobjekte. Ihre Flächen tragen zwei Texturen: `Lucifer-HTL_Debris`
+   (2643 Flächen) und `DocTile6A` (661 Flächen). Der Rumpf selbst trägt
+   `Lucifer-HTL`.
+2. Auf dem Dev-Server liegen `models/sdlucifer/lucifer-htl_c1024.webp` und
+   `models/sdlucifer/lucifer-htl_debris_c1024.webp`.
+   **`models/sdlucifer/doctile6a_c1024.webp` gibt 404.**
+3. `DocTile6A` liegt in den MediaVPs 5.0.2 in **keinem** `*/data/maps/`
+   (alle vierzehn Ordner geprüft). Sie ist eine FS2-Originaltextur, die die
+   MediaVPs nicht ersetzen. `buildmodels.py` nimmt nur Texturen auf, die in
+   `maps` stehen (`if tl in maps and kind_of(t) == 'tex'`), also ist sie nie
+   exportiert worden.
+4. Ein Teil ohne geladene Textur wird im Feld flach gezeichnet
+   (`59_field3d.js`: `kind = p.kind === 'tex' && tx.c ? 0 : …`, sonst `1`) —
+   das sind die grauen Flächen.
+
+**Nicht die Ursache:** `builddebtex.py` und die Debris-Erkennung arbeiten
+richtig. `Lucifer-HTL_Debris` endet auf `_debris`, nicht auf `-debris`, fällt
+also gar nicht unter `SKIP` und wurde ganz normal exportiert.
+
+**Offen ist nur, woher `DocTile6A` kommt.** Zwei Wege, Silvios Entscheidung:
+
+- **A:** die Textur aus einer FreeSpace-2-Installation holen (sie liegt dort
+  in `root_fs2.vp`) und das Lucifer-Modell damit neu bauen.
+- **B:** ohne neue Datei — fehlt einem Trümmerteil seine Textur, bekommt es
+  die Trümmertextur, die das Modell hat (hier `Lucifer-HTL_Debris`). Gilt
+  allgemein, nicht nur für die Lucifer.
+
+**Noch nicht geprüft:** ob andere Rümpfe dasselbe Problem haben. Es fällt
+erst auf, wenn ein Schiff zerbricht, und die Lucifer ist das erste, das in
+einer gebauten Mission wirklich zerstört wird.
