@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 2.12.2026, v398, M1 bis M33 abgenommen,
+## Lage — als Erstes lesen (Stand 2.12.2026, v399, M1 bis M33 abgenommen,
 M34 gebaut und auf Silvios Urteil wartend; Besprechungen und Auftragsknöpfe
 in allen Missionen abgenommen; offen an Urteilen: F159 und F164. **Damit ist
 der FS1-Strang gebaut** — nach M34 kommt der STR-Strang, es sei denn Silvio
@@ -30,6 +30,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F164 | **v399: Delta nimmt die Reaktoren ins Ziel** (Silvios Befund zu v398, Abschnitt F164). Ist das Ziel `reactorOnly`, ist der Anflugpunkt ein Reaktor statt einer zufälligen Stelle am Rumpf, die Geschütze halten denselben und die Bombe trägt ihn mit. Jedes der vier Schiffe nimmt sich einen anderen; fällt einer, wird weitergegeben. Gilt für jedes eigene Kleinschiff, nicht nur für M34 | v399 |
 | F164 | **M34 „Good Luck", die Schlussmission von FS1** — der Subraumtunnel nach Sol. Die Lucifer faehrt auf der Missionsuhr von der linken in die rechte Bildhaelfte, kompletter Rumpf immer sichtbar, und warpt am rechten Rand heraus; die Uhr steht als eigener roter Knopf in der Leiste, die Reaktoren als zweiter. Vierzehn Shivaner gleichzeitig mit durchlaufendem Nachschub. **Dafuer neu:** Zeitfahrt nach rechts fuer ein feindliches Grosskampfschiff, ein Reaktorzaehler fuer die Auftragsknoepfe, und eine eigene Bomberstaffel kann die echte Bombe ihrer Mission tragen (`bomb:'harbinger'`). **Dabei gefunden und behoben:** eine eigene Bombe trug einen festen Schaden von 80 und bekam gar kein Ziel mitgegeben — sie flog also dem naechsten Jaeger nach statt dem Rumpf, auf den ihr Bomber seinen Anflug flog. **Noch nicht beurteilbar:** ob Deltas Bomben die Reaktoren wirklich ausschalten — `fieldsim` rendert graue Platzhalter, deshalb meldet die Rumpfmaske fast jedes Geschoss auf ihrem 2-km-Rumpf als Treffer ins Leere. Im echten Spiel ansehen | v398 |
 | F159 | **Verstärkung rufen und die Reaktionsschiffe** (Silvios zwei Regeln vom 28.11.2026). Enthält eine Mission einen verbündeten Kreuzer, eine Korvette, einen Zerstörer oder einen Juggernaut, ist das Rufen **von der ersten Sekunde an** gesperrt - auch wenn das Schiff erst später kommt und auch, wenn es eines ist, das der Spieler beschützt. Betrifft M1, M5, M6, M14, M15, M16, M17, M19, M24, M27, M28, M30. Wo gerufen werden kann, springen die Reaktionsbomber ab, sobald das gerufene Schiff nicht mehr im Feld ist (gemessen: nach 2 s statt nach gut 20 s). M7 und M8 bleiben offen - Silvio: „M7 und M8 müssen nicht dicht gemacht werden“ | v390 |
 | F152 | **M25: eine Sonne lag vor Vasuda Prime** (Silvio, 27.11.2026, mit Bild). Ursache: die Himmelskörper wurden nach Größe sortiert gezeichnet, eine breite Sonne landete vor dem Planeten. Der Planet einer Mission wird jetzt als Letztes gezeichnet, und eine Sonne auf seiner Scheibe weicht zur Seite | v380 |
@@ -103,6 +104,22 @@ verloren.
   Nachschub und **14 Gegner gleichzeitig im Feld** — die harte Obergrenze
   `LIVE_SMALL_MAX`. Die eigene Seite wächst mit: Delta mit vier Ursa als
   Schützlinge, zwei weitere Hercules in Alpha, zwei Ulysses, zwei Thoth.
+
+**Silvios Befund vom 2.12.2026 zu v398:** „Delta schießt zwar auf die
+Lucifer, aber nicht auf die Reaktoren. Und ich alleine sterbe ohne Schilde so
+oft, dass ich es nicht schaffe in 120 Sekunden. Delta muss die Reaktoren ins
+Ziel nehmen".
+
+Ursache, im Code nachgelesen: `runPoint()` legt den Anflugpunkt auf ein
+großes Ziel an einer **zufälligen Stelle entlang des Rumpfes** ab
+(`e.runU * L`), und `smallFire()` zielt auf die **Mitte** des Ziels. Auf der
+Lucifer im Subraum ist beides wirkungslos, weil dort nur ein Treffer auf
+einem Reaktor überhaupt Schaden macht (`reactorAt`, Radius 22 für Geschütze
+und 44 für Sekundärwaffen). Delta hat sie also die ganze Mission über
+getroffen und nichts angerichtet. Behoben in v399: ist das Ziel
+`reactorOnly`, ist der Anflugpunkt ein Reaktor, jedes Schiff nimmt sich einen
+und bleibt dabei, bis er fällt; seine Geschütze und seine Bomben gehen auf
+denselben.
 
 **Was dafür neu gebaut wurde:** eine Zeitfahrt für ein **feindliches**
 Großkampfschiff von links nach rechts, die am Ende der Uhr im eigenen Wirbel

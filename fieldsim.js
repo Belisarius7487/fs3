@@ -9283,9 +9283,11 @@ scenario('F164 M34 v398: the Lucifer crosses to the right, whole hull in the pic
 // get a full success out of it. NOTE for a later session: reactorsDown comes
 // out at 0 here and that is the headless test, not the game - FS.fakeImages()
 // gives every hull a grey placeholder, so bulletOnHull() reports nearly every
-// round that overlaps her 2 km hull as landing on empty space. Whether Delta's
-// bombs take her reactors out can only be judged in the real game. The pieces
-// of that chain are each proved in the scenario below.
+// round that overlaps her 2 km hull as landing on empty space (measured in
+// v398: 700 of 711 overlapping frames). Whether Delta's rounds take her
+// reactors out can only be judged in the real game. What CAN be judged here
+// is the warhead, the loadout and where Delta aims - the two scenarios
+// below - and those were the three things actually wrong.
 scenario('F164 M34: with the player sitting out - the mission still ends', 'm=34', `
   const r = {};
   const bb = (draw(), window._briefBtnRect);
@@ -9344,5 +9346,63 @@ scenario('F164 v398: Delta carries a Harbinger warhead, and her bomb holds her t
     const hp0 = q.hp;
     damageEnemy(lu, 3200, p.x, p.y, false, 'sec', 'bomb');
     r.oneHarbingerTakesAReactor = q.dead || q.hp <= 0 || hp0 - q.hp >= 1500;
+  }
+  return r;`);
+
+// F164 (v399) Silvio, 2.12.2026, from the real game: "Delta schiesst zwar auf
+// die Lucifer, aber nicht auf die Reaktoren. [...] Delta muss die Reaktoren
+// ins Ziel nehmen." Whether a round lands cannot be judged headless (the grey
+// placeholders have no hull shape), but where Delta AIMS can - and that is
+// what was wrong. Against v398 every one of these fails: runPoint() put the
+// run at a random offset along her side and smallFire() held on her middle.
+scenario('F164 M34 v399: Delta aims at the reactors, one each', 'm=34', `
+  const r = {};
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(300);
+  const lu = byId('LU')[0];
+  if(!lu) return {luciferInField:false};
+  const ids = ['D1','D2','D3','D4'];
+  let onReactor = 0, gunOnReactor = 0, alive = 0;
+  const picked = [];
+  for(const id of ids){
+    const d = byId(id)[0];
+    if(!d) continue;
+    alive++;
+    const rr = aimReactor(d, lu);
+    if(rr && !rr.dead){
+      picked.push(lu.reactors.indexOf(rr));
+      const p = reactorPos(lu, rr);
+      const rp = runPoint(d, lu);
+      // The run goes at that reactor and not at a point along her side.
+      if(Math.round(Math.hypot(rp.x-p.x, rp.y-p.y)) === 0) onReactor++;
+      // And the guns hold the same point.
+      const ap = aimPointOn(d, lu);
+      if(Math.round(Math.hypot(ap.x-p.x, ap.y-p.y)) === 0) gunOnReactor++;
+    }
+  }
+  r.deltaAlive = alive;
+  r.everyOneHasAReactor = alive > 0 && picked.length === alive;
+  r.everyRunGoesAtIt = onReactor === alive;
+  r.everyGunHoldsIt = gunOnReactor === alive;
+  r.reactorsPicked = JSON.stringify(picked);
+  r.spreadOverDifferentReactors = new Set(picked).size === picked.length;
+  // A reactor that falls is handed over, not held onto.
+  const d0 = byId('D1')[0];
+  if(d0 && d0.aimReactor){
+    const was = d0.aimReactor;
+    was.dead = true; was.hp = 0;
+    const now = aimReactor(d0, lu);
+    r.aDeadReactorIsHandedOver = !!now && now !== was && !now.dead;
+    was.dead = false; was.hp = was.maxHp;
+  }
+  // And her bomb carries that same reactor, so the two never work different ones.
+  const d1 = byId('D2')[0];
+  if(d1 && d1.secCfg){
+    d1.focusOn = lu;
+    aimReactor(d1, lu);
+    aSecondary(d1.x, d1.y, d1.faction, d1.secCfg.sec, d1);
+    const b = pBullets[pBullets.length-1];
+    r.theBombCarriesHerReactor = !!b && b.aimR === d1.aimReactor;
   }
   return r;`);

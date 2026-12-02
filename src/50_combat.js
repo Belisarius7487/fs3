@@ -1299,7 +1299,41 @@ function bigClear(t){ const img = IMGS[t.img]; return (img ? img.width*t.sc*0.5 
 function bigTarget(t){
   return !!t && t!==player && !t.pseudo && !isSmallShip(t) && t.type!=='asteroid' && !!IMGS[t.img];
 }
+// F164 (v399, Silvio 2.12.2026: "Delta schiesst zwar auf die Lucifer, aber
+// nicht auf die Reaktoren. [...] Delta muss die Reaktoren ins Ziel nehmen").
+// On a hull where only a reactor can be hurt, the run goes AT a reactor and
+// not at a random point along her side: a ship takes one and stays with it
+// until it falls, so its guns and its bomb work the same one instead of
+// spreading over five. Kept on the ship, so a wing of four spreads itself
+// over the reactors rather than piling onto the same one.
+function aimReactor(e, t){
+  if(!t || !t.reactorOnly || !t.reactors) return null;
+  if(e.aimReactor && !e.aimReactor.dead && t.reactors.indexOf(e.aimReactor) >= 0)
+    return e.aimReactor;
+  const live = t.reactors.filter(function(q){ return !q.dead; });
+  if(!live.length){ e.aimReactor = null; return null; }
+  // The one fewest of ours are already working, nearest first among those.
+  let best = null, bn = Infinity, bd = Infinity;
+  for(const q of live){
+    let n = 0;
+    for(const a of allies) if(a !== e && a.aimReactor === q) n++;
+    const p = reactorPos(t, q);
+    const d = (p.x-e.x)*(p.x-e.x) + (p.y-e.y)*(p.y-e.y);
+    if(n < bn || (n === bn && d < bd)){ best = q; bn = n; bd = d; }
+  }
+  e.aimReactor = best;
+  return best;
+}
+// Where a small ship aims on its target: a reactor where that is the only
+// thing that can be hurt, the hull's middle everywhere else.
+function aimPointOn(e, t){
+  const r = aimReactor(e, t);
+  return r ? reactorPos(t, r) : t;
+}
 function runPoint(e, t){
+  // A reactor is the run's own point - no offset along her side.
+  const rr = aimReactor(e, t);
+  if(rr) return reactorPos(t, rr);
   const img = IMGS[t.img], L = img.width*t.sc, a = t.ang || 0;
   const u = e.runU * L;
   return {x: t.x + Math.cos(a)*u, y: t.y + Math.sin(a)*u};
@@ -1523,13 +1557,18 @@ function smallFire(e, t){
   // No target: smallTarget() then hands back the ship itself, and a
   // lead angle onto its own position reads as dead ahead.
   if(!t || t===e || t.pseudo){ e.fT=12; return; }
-  const d=Math.hypot(t.x-e.x, t.y-e.y);
+  // F164: on a reactorOnly hull the guns hold on the same reactor the run
+  // goes at - a bolt into her middle does nothing at all there.
+  const ap = aimPointOn(e, t);
+  const d=Math.hypot(ap.x-e.x, ap.y-e.y);
   if(d>fireRange()){ e.fT=12; return; }
-  const onHull = noseOnHull(e, t, fireRange());
+  const onHull = (ap === t) && noseOnHull(e, t, fireRange());
   // On a large hull the guns fire a stream: three times as often, a third
   // of the damage each, the same weight of fire as before (v179).
   const rk = onHull ? HULL_BURST : 1;
-  const aim = onHull ? e.head : leadAngle(e.x, e.y, t, EBULLET_SPD);
+  const aim = onHull ? e.head
+            : ((ap === t) ? leadAngle(e.x, e.y, t, EBULLET_SPD)
+                          : Math.atan2(ap.y-e.y, ap.x-e.x));
   if(!onHull){
     let off=aim-e.head;
     while(off> Math.PI) off-=Math.PI*2;
@@ -2562,6 +2601,11 @@ function fireSecondaries(e, cfg){
 function aSecondary(x, y, fac, s, from){
   const foc = (from && from.focusOn && !from.focusOn.dead &&
                enemies.indexOf(from.focusOn) >= 0) ? from.focusOn : null;
+  // F164 (v399): and the reactor its bomber is working, so the bomb does not
+  // pick a different one on the way in.
+  const far = (foc && from && from.aimReactor && !from.aimReactor.dead &&
+               foc.reactors && foc.reactors.indexOf(from.aimReactor) >= 0)
+            ? from.aimReactor : null;
   const tg = foc || nearestEnemy(x, y);
   const ang = tg ? Math.atan2(tg.y-y, tg.x-x) : 0;
   const isBomb = (s.type === 'bomb');
@@ -2571,7 +2615,7 @@ function aSecondary(x, y, fac, s, from){
     vx:Math.cos(ang)*pSpd(s.spd)*TEMPO_K, vy:Math.sin(ang)*pSpd(s.spd)*TEMPO_K,
     w:isBomb?16:18, h:isBomb?16:6,
     sec:true, type:s.type, homing:true, life:isBomb?300:220,
-    target:foc,
+    target:foc, aimR:far,
     // F164 (M34): a wing with a loadout of its own carries its own warhead
     // (aDmg, from the weapon's line in 56_banks.js - a Harbinger is 3200,
     // this generic round 80). Without aDmg nothing changes for any wing
