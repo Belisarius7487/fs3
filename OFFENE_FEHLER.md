@@ -15,11 +15,13 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 2.12.2026, v407, M1 bis M33 abgenommen,
-M34 gebaut und auf Silvios Urteil wartend; Besprechungen und Auftragsknöpfe
-in allen Missionen abgenommen; offen an Urteilen: F159. **Damit ist
-der FS1-Strang gebaut** — nach M34 kommt der STR-Strang, es sei denn Silvio
-will „The End" (`fs1/sm3-10a.fs2`) noch als M35)
+## Lage — als Erstes lesen (Stand 2.12.2026, v407, **M1 bis M34 abgenommen**;
+Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
+Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
+(`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
+eine Cutscene in Freespace 1 ohne Handlung, nur Erzählung und darum ist der
+FS1 Strang mit M34 abgeschlossen". **Die nächste Mission ist M35, die erste
+des STR-Strangs.**)
 
 **Diese Übersicht wird bei jeder Änderung mitgeführt** (Silvio,
 16.11.2026: „Bitte Änderungen in Zukunft immer so hinterlegen, dass sie in
