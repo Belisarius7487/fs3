@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 2.12.2026, v406, M1 bis M33 abgenommen,
+## Lage — als Erstes lesen (Stand 2.12.2026, v407, M1 bis M33 abgenommen,
 M34 gebaut und auf Silvios Urteil wartend; Besprechungen und Auftragsknöpfe
 in allen Missionen abgenommen; offen an Urteilen: F159. **Damit ist
 der FS1-Strang gebaut** — nach M34 kommt der STR-Strang, es sei denn Silvio
@@ -8168,12 +8168,16 @@ Ein neues Logo dazuzunehmen ist **eine Zeile** in `BRIEF_LOGO_DATA` mit dem
 das **GTI**-Logo (Phönix über dem Globus) für Silent Threat: Reborn und das
 **GTVA**-Logo für FS2 nachgereicht. Zwei Dinge dabei:
 
-- **Der Schlüssel ist der Strang, nicht die Spielregel.** Eine Mission nennt
-  ihren Strang mit `arc:'str'`; fehlt das Feld, zählt ihre `era` (`'fs1'`,
-  sonst FS2). Beides ist mit Absicht getrennt: eine STR-Mission wird
-  voraussichtlich unter den FS1-Regeln und mit FS1-Waffen laufen, soll aber
-  das GTI-Emblem tragen. **Jede STR-Mission bekommt also `arc:'str'`** —
-  ohne das zeigt sie das GTA-Logo.
+- **Der Schlüssel ist die `era` der Mission — und die kennt alle drei
+  Stränge schon.** `ERA_RULES` in `30_waves.js` hat `fs1`, `str` und `fs2`;
+  eine STR-Mission trägt also `era:'str'` und bekommt ihr Emblem, ohne dass
+  etwas dazukommt. Am 2.12.2026 wurde Silvio zunächst das Gegenteil gesagt
+  (STR laufe unter FS1-Regeln und brauche ein Extrafeld) — **das war nicht
+  im Code nachgelesen und ist falsch.** STR hat eigene Regeln: keine
+  Strahlen außer auf der Hades, und **keine** FS1-Schildregel. Das Feld
+  `arc:'<Schlüssel>'` bleibt als Ausweichweg für eine Mission, die unter den
+  Regeln des einen Strangs läuft und zum anderen gehört; gebraucht wird es
+  im Regelfall nicht.
 - **Das Emblem wird jetzt in Breite und Höhe eingepasst** (`BRIEF_LOGO_WIDE`
   und neu `BRIEF_LOGO_HIGH`). GTA 2,2:1, GTI 1,9:1, GTVA 1,8:1 — auf die
   Breite allein gerechnet wären die beiden neuen oben und unten
