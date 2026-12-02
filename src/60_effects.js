@@ -306,6 +306,16 @@ function updateSecBullets(){
         if(b.sub && b.target===e && !b.sub.dead && e.subs && e.subs.indexOf(b.sub)>=0){
           const _sp=subPos(e, b.sub); hx=_sp.x; hy=_sp.y;
         }
+        // F164 (v400, Silvio 2.12.2026: "Delta feuert seine Bomben zwar ab,
+        // aber trifft immer noch keine Reaktoren, bzw. wenn, dann zufaellig").
+        // The same rule as the line above, for a reactor: a round sent at one
+        // strikes it, not whatever part of the hull it touched first. On a
+        // 2203-unit hull that first touch is almost never the reactor the
+        // bomber flew its run at - only a run straight down onto one at her
+        // edge ever landed, which is what "by chance" was.
+        if(b.aimR && b.target===e && !b.aimR.dead && e.reactors && e.reactors.indexOf(b.aimR)>=0){
+          const _rp=reactorPos(e, b.aimR); hx=_rp.x; hy=_rp.y;
+        }
         // A subsystem warhead spends itself inside and leaves only the
         // bleed for the hull. On a ship with nothing to wreck it behaves
         // like any other bomb rather than being wasted.
@@ -1491,7 +1501,12 @@ function update(){
         const _hf=(typeof hullFxBegin==='function')?hullFxBegin(e):null;
         try{
         laserHit(b.x,b.y,b.col);   // v209: on her model (v210: the shot is on it)
-        STATS.hits++;plogHit(b);e.shotAt=true;DMG_F=b.f||null;damageEnemy(e,(b.dmg||22),_hp.x,_hp.y,!b.ally,'bolt',(b.cap||b.flak)?'capgun':(b.shard?'shard':'gun'));DMG_F=null;
+        // F164 (v400): a bolt aimed at a reactor strikes it, as a bomb does.
+        let _bx=_hp.x, _by=_hp.y;
+        if(b.aimR && !b.aimR.dead && e.reactors && e.reactors.indexOf(b.aimR)>=0){
+          const _rb=reactorPos(e, b.aimR); _bx=_rb.x; _by=_rb.y;
+        }
+        STATS.hits++;plogHit(b);e.shotAt=true;DMG_F=b.f||null;damageEnemy(e,(b.dmg||22),_bx,_by,!b.ally,'bolt',(b.cap||b.flak)?'capgun':(b.shard?'shard':'gun'));DMG_F=null;
         } finally { if(_hf) hullFxEnd(_hf); }
         if(b.flak){
           flakBurst(b.x, b.y, true, b.fac, b.fmul);

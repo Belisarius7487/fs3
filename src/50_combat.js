@@ -1580,9 +1580,13 @@ function smallFire(e, t){
   const spread=ESPREAD_NEAR+(ESPREAD_FAR-ESPREAD_NEAR)*Math.min(1,d/fireRange());
   // Escort bolts go into the player's list so they hit enemies, enemy
   // bolts into theirs. Otherwise the geometry is identical.
+  // F164 (v400): the reactor this ship is holding travels with its bolts, so
+  // the hit lands on that reactor and not where the bolt first touched a hull
+  // two kilometres long - the same rule v253 gave a round sent at a subsystem.
+  const aimR = (ap !== t) ? e.aimReactor : null;
   const shot = e.side==='ally'
     ? function(x,y,a,d){ pBullets.push({x:x,y:y,vx:Math.cos(a)*EBULLET_SPD,vy:Math.sin(a)*EBULLET_SPD,
-        w:11,h:4,dmg:d*2,ally:true,fac:e.faction}); }
+        w:11,h:4,dmg:d*2,ally:true,fac:e.faction,aimR:aimR}); }
     : function(x,y,a,d){
         // Ohne uebergebenen Winkel auf das naechste Ziel halten statt
         // stur nach links.
@@ -2119,7 +2123,13 @@ function beamDmg(e, b){
 }
 const LUCI_REACTORS = 5;
 const LUCI_REACTOR_HP = 500;
-const LUCI_REACTOR_HP_SUB = 1500;   // in subspace they are the whole fight (v170)
+// F164 (v400): in subspace the reactors are the whole fight (v170), and since
+// M34 they are fought with real Harbingers. One carries 3200, so at the old
+// 1500 a single bomb took a reactor and Delta's first salvo of four ended the
+// mission in four seconds (measured). At 4000 a reactor takes two Harbingers:
+// Delta's eight bombs are worth four reactors, the fifth is the player's own
+// job - which is what an idle player reaching at most a partial success means.
+const LUCI_REACTOR_HP_SUB = 4000;
 const LUCI_REACTOR_CUT = 0.20;      // share of the pool each one takes with it
 const LUCI_REACTOR_R = 22;          // hit radius around a reactor, in screen px
 // Which mount positions carry a reactor. Spread across the hull so they
@@ -2578,7 +2588,13 @@ function fireSecondaries(e, cfg){
         e.secAmmo--;
       }
       const lo = aiLoadout(e);
-      if(lo && lo.s){
+      // F164 (v400): a loadout the mission handed this wing beats the one its
+      // hull carries by default. Without this the Ursas of M34 fired the AI
+      // table's Cyclops at 80 damage instead of the Harbinger their mission
+      // gave them, and the round carried neither the warhead nor the reactor
+      // its bomber was flying its run at - measured against her: 52 bombs
+      // landed, the heaviest of them 53 damage against a reactor of 1500.
+      if(lo && lo.s && !e.secCfg){
         // A launcher with nothing worth its load in sight waits.
         if(!aiSecondary(e, pts[i].x, pts[i].y, lo, _cs)){ e.secT[i] = 60; if(e.secAmmo!=null) e.secAmmo++; continue; }
         e.secT[i] = (e.secT[i]*(AI_SEC_RATE[lo.s]||1))|0;

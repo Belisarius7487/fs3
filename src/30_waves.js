@@ -5741,18 +5741,22 @@ const SCRIPT_WAVES = {
         y:277, label:'SD Lucifer'},
        // Delta wing, the four Ursa of the original, "armed with Harbinger
        // bombs" as the original's own briefing puts it (F164): two each, and
+       // size:1 because n counts WINGS and not ships - without it each of the
+       // four was a wing of three or four Ursa, so Delta came to twelve to
+       // sixteen bombers with two Harbingers each and she died in five
+       // seconds (measured in v400).
        // one Harbinger takes a reactor with it. Five reactors and eight
        // bombs, so losing a bomber costs margin and not the mission - which
        // is what the player is in the field for. Each one its own id so
        // the button can read 4/4 and fall as they go (F151: a counter counts
        // ids, so one id with four ships could only ever show 0/1).
-       {id:'D1', mark:'protect', c:'bo', n:1, spr:'boursa', side:'ally',
+       {id:'D1', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
         bomb:'harbinger', bombs:2, x:90, y:180, label:'GTB Delta 1'},
-       {id:'D2', mark:'protect', c:'bo', n:1, spr:'boursa', side:'ally',
+       {id:'D2', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
         bomb:'harbinger', bombs:2, x:90, y:250, label:'GTB Delta 2'},
-       {id:'D3', mark:'protect', c:'bo', n:1, spr:'boursa', side:'ally',
+       {id:'D3', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
         bomb:'harbinger', bombs:2, x:90, y:320, label:'GTB Delta 3'},
-       {id:'D4', mark:'protect', c:'bo', n:1, spr:'boursa', side:'ally',
+       {id:'D4', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
         bomb:'harbinger', bombs:2, x:90, y:390, label:'GTB Delta 4'},
        // The rest of the escort. Silvio, 2.12.2026: the allied side grows
        // with the Shivan side, or Delta is dead in ten seconds.

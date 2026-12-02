@@ -9341,11 +9341,15 @@ scenario('F164 v398: Delta carries a Harbinger warhead, and her bomb holds her t
     r.aBombWasLaunched = pBullets.length === n0 + 1;
     r.itCarriesTheWarhead = !!b && b.dmg === 3200;
     r.itHoldsTheLucifer = !!b && b.target === lu;
+    // A reactor holds 4000 in subspace, a Harbinger carries 3200: one bomb
+    // does not finish it, two do. That is what makes Delta's eight bombs
+    // worth four reactors and leaves the fifth to the player.
     const q = lu.reactors.filter(x=>!x.dead)[0];
     const p = reactorPos(lu, q);
-    const hp0 = q.hp;
     damageEnemy(lu, 3200, p.x, p.y, false, 'sec', 'bomb');
-    r.oneHarbingerTakesAReactor = q.dead || q.hp <= 0 || hp0 - q.hp >= 1500;
+    r.oneHarbingerIsNotEnough = !q.dead && q.hp > 0;
+    damageEnemy(lu, 3200, p.x, p.y, false, 'sec', 'bomb');
+    r.twoTakeAReactor = q.dead || q.hp <= 0;
   }
   return r;`);
 
