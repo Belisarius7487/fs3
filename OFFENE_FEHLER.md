@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 2.12.2026, v401, M1 bis M33 abgenommen,
+## Lage — als Erstes lesen (Stand 2.12.2026, v402, M1 bis M33 abgenommen,
 M34 gebaut und auf Silvios Urteil wartend; Besprechungen und Auftragsknöpfe
 in allen Missionen abgenommen; offen an Urteilen: F159 und F164. **Damit ist
 der FS1-Strang gebaut** — nach M34 kommt der STR-Strang, es sei denn Silvio
@@ -30,6 +30,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F164 | **v402: die Reaktoren sind aufschaltbare Ziele, RCT 1 bis 5** (Silvios Wunsch zu v401, Abschnitt F164). Die Subsystemliste der Lucifer **ist** ihre Reaktorliste — dieselben Objekte, nicht Kopien, also wird überall dieselbe Hülle gelesen und beschädigt. Mit der Subsystemtaste durchschaltbar, in der Leiste als Namen mit Hüllenfarbe, durchgestrichen wenn hin, der aufgeschaltete in Klammern; eine aufgeschaltete Rakete fliegt auf **diesen** Reaktor und nicht auf den nächstgelegenen. Ihre Geschütze und ihr Antrieb bleiben davon unberührt, weil `subOK` für eine Kennung, die ein Rumpf nicht trägt, „in Ordnung" meldet. Dazu: Delta trägt vier Harbinger je Ursa, aber nur eine **alle 35 Sekunden** (`bombCd`), damit entscheidet ihre Lebensdauer, wie viele Reaktoren fallen, und der Spieler bekommt die Phoenix V. Gemessen mit untätigem Spieler: Delta stirbt zwischen Sekunde 42 und 65, bekommt zwei Bomben je Schiff heraus und nimmt vier von fünf Reaktoren — Teilerfolg. Der fünfte kommt nur, wenn der Spieler Delta über Sekunde 70 hinaus durchbringt oder ihn selbst nimmt (zwölf Phoenix-Treffer, er trägt zwanzig) | v402 |
 | F164 | **v401: sieben Gegner gleichzeitig statt vierzehn** (Silvios Befund zu v400, Abschnitt F164). Die vier shivanischen Staffeln und der durchlaufende Nachschub bleiben, nur die Zahl im Feld ist halbiert. Gemessen mit untätigem Spieler: vier von fünf Reaktoren, Delta stirbt zwischen Sekunde 65 und 76, die Lucifer erreicht Sol — Teilerfolg | v401 |
 | F164 | **v400: Delta trifft die Reaktoren wirklich** (Silvios Befund zu v399, Abschnitt F164). Vier Dinge standen im Weg: eine Bombe zündete dort, wo sie den Rumpf **zuerst** berührte statt am angeflogenen Reaktor (jetzt wie bei Subsystemen seit v253); die **KI-Bewaffnung des Rumpfes hatte Vorrang** vor der Harbinger der Mission, also flogen Cyclops mit 80 Schaden gegen Reaktoren mit 1500 — gemessen: 52 Bomben trafen sie, die stärkste mit 53 Schaden; `n` in einer Einheit zählt **Staffeln**, nicht Schiffe, also war Delta nicht vier Ursa sondern **zwölf bis sechzehn** mit je zwei Harbingern und die Lucifer starb in fünf Sekunden; und eine Harbinger (3200) erledigte einen Reaktor im Alleingang. Reaktoren im Subraum halten jetzt 4000, also zwei Harbinger: Deltas acht Bomben sind vier Reaktoren wert, der fünfte ist die Aufgabe des Spielers. Gemessen mit untätigem Spieler: drei von fünf Reaktoren, Teilerfolg | v400 |
 | F164 | **v399: Delta nimmt die Reaktoren ins Ziel** (Silvios Befund zu v398, Abschnitt F164). Ist das Ziel `reactorOnly`, ist der Anflugpunkt ein Reaktor statt einer zufälligen Stelle am Rumpf, die Geschütze halten denselben und die Bombe trägt ihn mit. Jedes der vier Schiffe nimmt sich einen anderen; fällt einer, wird weitergegeben. Gilt für jedes eigene Kleinschiff, nicht nur für M34 | v399 |
@@ -146,6 +147,26 @@ Also in v401 **sieben** Gegner gleichzeitig statt vierzehn. Die vier
 shivanischen Staffeln und der durchlaufende Nachschub bleiben, nur die Zahl
 im Feld ist halbiert. Deltas acht Bomben bleiben vier Reaktoren wert, der
 fünfte bleibt die Aufgabe des Spielers.
+
+**Silvios Befund vom 2.12.2026 zu v401** (mit Übungsprotokoll): „selbst mit
+den Änderungen keine Chance". Gemessen in seinem Lauf: **16 Tode in zwei
+Minuten**, einer alle sechs bis zehn Sekunden, 1895 Rumpfschaden bei 0
+Schildschaden, 58 abgeschossene Jäger, 10 verlorene Verbündete, 120
+verschossene Sekundärwaffen und **kein einzelner Reaktor zu Fall gebracht**.
+Er flog Fury (30 Schaden) und Interceptor (150) gegen Reaktoren mit 4000.
+Nachladen und Verstärkung gibt es im Subraum nicht.
+
+Seine Entscheidung dazu: Weg 1 — „Delta nimmt alle fünf Reaktoren, du
+beschützt nur noch" — plus: „Phoenix V Raketen nützen mir nichts, da ich die
+Reaktoren nicht aufschalten kann, denn sie sind keine Subsysteme. Wenn du das
+noch mit einbauen kannst, dass ich sie auch aufschalten und sie oben in der
+Leiste als RCT 1 bis 5 anzeigst, dann kann ich vielleicht auch was
+ausrichten."
+
+Gebaut in v402: die Reaktoren sind aufschaltbare Ziele wie Subsysteme, in der
+Leiste als RCT 1 bis 5; Delta trägt vier Harbinger je Ursa, aber nur eine
+alle 35 Sekunden, damit entscheidet, wie lange sie leben, wie viele Reaktoren
+fallen; und der Spieler bekommt die Phoenix V.
 
 **Was dafür neu gebaut wurde:** eine Zeitfahrt für ein **feindliches**
 Großkampfschiff von links nach rechts, die am Ende der Uhr im eigenen Wirbel

@@ -587,6 +587,12 @@ const SUB_SHORT_H = 8;           // the line the icons give up to it
 function drawBarSubIcons(e, x, y, w, h){
   window._barSubIcons = [];
   if(!e || e.kind === 'bomb' || !e.subs || !e.subs.length || w < 12) return;
+  // F164 (v402, Silvio 2.12.2026): "dass ich sie auch aufschalten und sie
+  // oben in der Leiste als RCT 1 bis 5 anzeigst". A reactor is not one of the
+  // five standard systems and has no icon of its own, so it stands here by
+  // name, in the health colour the icons use, struck through when it is gone
+  // and bracketed when it is the one locked.
+  if(e.reactorOnly){ drawBarReactors(e, x, y, w, h); return; }
   const cols = 3, cell = Math.min(w/cols, (h - SUB_SHORT_H)/2), sz = cell*0.86;
   let picked3 = '';
   let i = 0;
@@ -616,6 +622,35 @@ function drawBarSubIcons(e, x, y, w, h){
     ctx.fillText(thFit(picked3, w), x + w/2, y + 2*cell + SUB_SHORT_H*0.5);
     ctx.restore();
   }
+}
+// The reactors of a hull where they are the only thing that can be hurt:
+// five names in a column, the locked one bracketed. Picked with the same key
+// that steps through subsystems, because her subsystem list IS her reactors.
+function drawBarReactors(e, x, y, w, h){
+  const n = e.reactors.length;
+  const cell = Math.min(h/n, 11);
+  ctx.save();
+  ctx.font = thLabel(6.5);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for(let i=0;i<n;i++){
+    const r = e.reactors[i];
+    const cx = x + w/2, cy = y + (i + 0.5)*cell;
+    const dead = !!r.dead || !(r.hp > 0);
+    const col = dead ? SUB_DEAD_COL : hullCol(Math.max(0, r.hp/r.maxHp));
+    ctx.globalAlpha = dead ? 0.55 : 1;
+    ctx.fillStyle = col;
+    ctx.fillText(thFit(r.label || ('RCT '+(i+1)), w), cx, cy);
+    if(dead){
+      ctx.strokeStyle = SUB_DEAD_COL; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx - w*0.4, cy); ctx.lineTo(cx + w*0.4, cy); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    const picked = typeof TGT !== 'undefined' && TGT.e === e && TGT.sub === r;
+    if(picked) fsBrackets(cx - w*0.45, cy - cell*0.45, cx + w*0.45, cy + cell*0.45, '#ffffff', 1.1, 1);
+    window._barSubIcons.push({id:r.id, x:cx, y:cy, sz:cell, col:col, dead:dead, picked:picked});
+  }
+  ctx.restore();
+  window._barSubShort = '';
 }
 // called at the end of drawHUDHLP with the first free x after the ship and
 // weapon buttons; x1 is where the system buttons (sound, settings, pause)

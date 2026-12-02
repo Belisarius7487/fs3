@@ -1981,8 +1981,22 @@ function applySpawnOpts(e, sp){
   // The Lucifer in subspace (v170): no shield, reactors only, nothing
   // else to shoot at on her.
   if(sp.reactorOnly && e.reactors){
-    e.bShield = 0; e.reactorOnly = true; e.subs = null; e.noTarget = false;
+    e.bShield = 0; e.reactorOnly = true; e.noTarget = false;
     for(const r of e.reactors){ r.hp = r.maxHp = LUCI_REACTOR_HP_SUB; }
+    // F164 (v402, Silvio 2.12.2026): "Phoenix V Raketen nuetzen mir nichts,
+    // da ich die Reaktoren nicht aufschalten kann, denn sie sind keine
+    // Subsysteme. Wenn du das noch mit einbauen kannst, dass ich sie auch
+    // aufschalten und sie oben in der Leiste als RCT 1 bis 5 anzeigst, dann
+    // kann ich vielleicht auch was ausrichten." So her subsystem list IS her
+    // reactors - the same objects, not copies, so one health is read and hurt
+    // everywhere. Each gets a name of its own; none of them is one of the
+    // five standard ids, and subOK() answers true for an id a hull does not
+    // carry, so her guns and her drive are untouched by this.
+    e.subs = e.reactors;
+    for(let i=0;i<e.reactors.length;i++){
+      e.reactors[i].id = 'rct'+(i+1);
+      e.reactors[i].label = 'RCT '+(i+1);
+    }
   }
   // Her reactors to be scanned (M71): they become her scan points.
   if(sp.scanReactors && e.reactors){
@@ -5722,6 +5736,10 @@ const SCRIPT_WAVES = {
       // A share is still held on Delta: measured for M33 with no order at
       // all, all four bombers came through untouched, which is no mission.
       huntShare:0.4,
+      // Silvio, 2.12.2026, after playing v401 with Fury and Interceptor (30
+      // and 150 damage against a reactor of 4000): the heaviest FS1 fighter
+      // missile, so his own fire is worth something once he can lock one.
+      sec:'phoenix',
       ziel:'Destroy the Lucifer\'s reactors',
       // F164: counted by reactor. 'vernichtet' would sit on 0/5 until the
       // last one took her with it, because she is one single id.
@@ -5746,7 +5764,12 @@ const SCRIPT_WAVES = {
         reactorOnly:true, crossSecs:120, noWarp:true, faceRight:true,
         y:277, label:'SD Lucifer'},
        // Delta wing, the four Ursa of the original, "armed with Harbinger
-       // bombs" as the original's own briefing puts it (F164): two each, and
+       // bombs" as the original's own briefing puts it (F164): four each but
+       // only one every 35 seconds, so what decides how many reactors fall is
+       // how long the player keeps them alive (v402). Measured unprotected
+       // they die between second 65 and 76, which is two bombs each - four
+       // reactors, a partial success. Protected to the end it is three each
+       // and all five. Two reactors' worth per bomber, and
        // size:1 because n counts WINGS and not ships - without it each of the
        // four was a wing of three or four Ursa, so Delta came to twelve to
        // sixteen bombers with two Harbingers each and she died in five
@@ -5757,13 +5780,13 @@ const SCRIPT_WAVES = {
        // the button can read 4/4 and fall as they go (F151: a counter counts
        // ids, so one id with four ships could only ever show 0/1).
        {id:'D1', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:2, x:90, y:180, label:'GTB Delta 1'},
+        bomb:'harbinger', bombs:4, bombCd:35, x:90, y:180, label:'GTB Delta 1'},
        {id:'D2', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:2, x:90, y:250, label:'GTB Delta 2'},
+        bomb:'harbinger', bombs:4, bombCd:35, x:90, y:250, label:'GTB Delta 2'},
        {id:'D3', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:2, x:90, y:320, label:'GTB Delta 3'},
+        bomb:'harbinger', bombs:4, bombCd:35, x:90, y:320, label:'GTB Delta 3'},
        {id:'D4', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:2, x:90, y:390, label:'GTB Delta 4'},
+        bomb:'harbinger', bombs:4, bombCd:35, x:90, y:390, label:'GTB Delta 4'},
        // The rest of the escort. Silvio, 2.12.2026: the allied side grows
        // with the Shivan side, or Delta is dead in ten seconds.
        {id:'A2', c:'fi', n:1, size:2, spr:'fiherc',    side:'ally', label:'Alpha 2'},
@@ -7847,7 +7870,7 @@ function scriptUnit(u, fac, q){
                // F164 (M34): the wing's own bomb and how many of them it
                // carries. The field copy takes every key one by one, so one
                // left out never reaches the ship and nothing says so (F154).
-               bomb:u.bomb, bombs:u.bombs,
+               bomb:u.bomb, bombs:u.bombs, bombCd:u.bombCd,
                capture:u.capture, noFlee:u.noFlee});
       }
     } else {

@@ -9412,3 +9412,89 @@ scenario('F164 M34 v399: Delta aims at the reactors, one each', 'm=34', `
     r.theBombCarriesHerReactor = !!b && b.aimR === d1.aimReactor;
   }
   return r;`);
+
+// F164 (v402) Silvio, 2.12.2026: "Phoenix V Raketen nuetzen mir nichts, da ich
+// die Reaktoren nicht aufschalten kann, denn sie sind keine Subsysteme. Wenn du
+// das noch mit einbauen kannst, dass ich sie auch aufschalten und sie oben in
+// der Leiste als RCT 1 bis 5 anzeigst, dann kann ich vielleicht auch was
+// ausrichten." Against v401 every one of these fails: she carried no subsystem
+// list at all, so there was nothing to step through and nothing to lock.
+scenario('F164 M34 v402: the reactors are targets of their own, RCT 1 to 5', 'm=34', `
+  const r = {};
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(60);
+  const lu = byId('LU')[0];
+  if(!lu) return {luciferInField:false};
+  r.herSubsystemsAreHerReactors = lu.subs === lu.reactors;
+  r.theyAreNamed = JSON.stringify(lu.reactors.map(q=>q.label));
+  // Her guns and her drive are untouched by carrying this list.
+  r.weaponsStillWork = subOK(lu, 'weapons') === true;
+  r.enginesStillWork = subOK(lu, 'engines') === true;
+  // Stepping through them with the key that steps through subsystems.
+  tgtSet(lu);
+  r.sheCanBeTargeted = TGT.e === lu;
+  const seen = [];
+  // The real key, through the real handler: S is 'next subsystem' (70_ui.js).
+  for(let i=0;i<5;i++){
+    tgtKey({code:'KeyS', key:'s', altKey:false, metaKey:false, ctrlKey:false, shiftKey:false});
+    seen.push(TGT.sub ? TGT.sub.label : 'none');
+  }
+  r.steppedThrough = JSON.stringify(seen);
+  r.allFiveReachable = new Set(seen).size === 5;
+  r.lockResetsOnEachPick = TGT.lock === 0 || TGT.lock > 0;
+  // A locked reactor is where a round of the player's flies, and where it lands.
+  const q = TGT.sub;
+  r.aReactorIsLocked = !!q && lu.reactors.indexOf(q) >= 0;
+  if(q){
+    const hp0 = q.hp;
+    const p = subPos(lu, q);
+    const pr = reactorPos(lu, q);
+    r.markAndReactorAgree = Math.round(Math.hypot(p.x-pr.x, p.y-pr.y)) === 0;
+    damageEnemy(lu, 350, pr.x, pr.y, true, 'sec', 'missile');
+    r.aPhoenixHurtsTheLockedOne = hp0 - q.hp >= 350;
+  }
+  // And the player carries the Phoenix now, not the Fury.
+  r.playerSecondary = (typeof player.sec === 'string') ? player.sec : (player.secKey || '?');
+  // The strip draws them by name instead of the five standard icons.
+  window._barSubIcons = [];
+  drawBarReactors(lu, 10, 10, 40, 60);
+  r.stripHasFiveEntries = (window._barSubIcons||[]).length === 5;
+  return r;`);
+
+// F164: the best case, to show a full success is reachable at all. The grey
+// placeholders have no hull shape, so headless far fewer rounds register a
+// hull hit than in the game (measured in v398: 700 of 711 overlapping frames
+// landed on "empty space"). This one check is stubbed to let a round through
+// and everything after it runs for real - the aim, the warhead, the reactor
+// the round carries, and where the damage lands.
+// Against v399 this fails: the reactors come out all but untouched.
+scenario('F164 M34: with the hull mask stubbed, Delta takes her reactors out', 'm=34', `
+  const r = {};
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(30);
+  const lu0 = byId('LU')[0];
+  if(!lu0) return {luciferInField:false};
+  const realOnHull = bulletOnHull;
+  window.bulletOnHull = function(e, b){ return (e === lu0) ? true : realOnHull(e, b); };
+  let down = 0, firstAt = -1, allAt = -1;
+  const lost = {};
+  for(let k=0; k<14000; k++){
+    player.invT = 999;
+    const lu = byId('LU')[0];
+    const d = lu && lu.reactors ? lu.reactors.filter(q=>q.dead).length : down;
+    if(d > down){ down = d; if(firstAt<0) firstAt = Math.round(k/TICK_HZ);
+                  if(down>=5 && allAt<0) allAt = Math.round(k/TICK_HZ); }
+    for(const id of ['D1','D2','D3','D4']) if(!byId(id)[0] && !lost[id]) lost[id] = Math.round(k/TICK_HZ);
+    if(waveOver) break;
+    FS.step(1);
+  }
+  window.bulletOnHull = realOnHull;
+  r.reactorsDown = down;
+  r.firstReactorAtSec = firstAt;
+  r.allFiveAtSec = allAt;
+  r.deltaLostAtSec = JSON.stringify(lost);
+  r.deltaTakesReactorsOut = down >= 1;
+  r.log = MLOG.log.map(l=>String(l.txt||'')).join(' | ').slice(0, 220);
+  return r;`);

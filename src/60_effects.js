@@ -251,6 +251,10 @@ function updateSecBullets(){
         var aimX=dp.x, aimY=dp.y;
         if(b.sub && !b.sub.dead && nearest.subs && nearest.subs.indexOf(b.sub)>=0){ var sq=tgtSubPos(nearest, b.sub); aimX=sq.x; aimY=sq.y; }
         if(nearest.reactorOnly){
+          // F164 (v402): a reactor the player locked is a subsystem of hers
+          // now, so the round flies at THAT one and not at whichever happens
+          // to be nearest.
+          if(b.sub && !b.sub.dead && nearest.reactors && nearest.reactors.indexOf(b.sub) >= 0) b.aimR = b.sub;
           if(!b.aimR || b.aimR.dead) b.aimR = nearestReactor(nearest, b.x, b.y);
           if(b.aimR){ var rp=reactorPos(nearest, b.aimR); if(typeof hullPt==='function') rp=hullPt(nearest, rp.x, rp.y); aimX=rp.x; aimY=rp.y; }
         }
@@ -1209,7 +1213,7 @@ function update(){
         if(_a && _sp.disguised) _a.disguised = true;
         // F164 (M34): Delta wing carries Harbingers, as the original says.
         if(_a && _sp.bomb && typeof allyBombCfg === 'function'){
-          const _bc = allyBombCfg(_sp.bomb);
+          const _bc = allyBombCfg(_sp.bomb, _sp.bombCd);
           if(_bc){ _a.secCfg = _bc; _a.secAmmo = (_sp.bombs != null) ? _sp.bombs : 2; }
         }
         if(_a){ _a.uid=_sp.uid;if(_sp.lbl){_a.label=_sp.lbl;_a._lbl=true;} if(_sp.uid) EV_SEEN[_sp.uid]=true;

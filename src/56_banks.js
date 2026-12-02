@@ -264,11 +264,15 @@ function fs1Def(key){
 // The damage comes out of the weapon's own line above, never a second number
 // written somewhere else. Flight and beat stay the generic bomb's, so a
 // heavier warhead changes what a hit does and nothing else.
-function allyBombCfg(key){
+// cd: seconds between two of them, where the mission sets a pace of its own.
+// F164 (v402): with the generic 5 to 9 seconds a wing of four emptied itself
+// in the first half minute, so how long it lived made no difference at all.
+function allyBombCfg(key, cd){
   const w = fs1Def(key);
   if(!w || !w.fs || typeof WPN === 'undefined' || !WPN.bomber) return null;
   const base = WPN.bomber.sec;
-  return {sec:{type:'bomb', rate:base.rate, dmg:w.fs.d, aDmg:w.fs.d,
+  const r = cd ? [cd*TICK_HZ, cd*TICK_HZ] : base.rate;
+  return {sec:{type:'bomb', rate:r, dmg:w.fs.d, aDmg:w.fs.d,
                spd:base.spd, turn:base.turn}};
 }
 // Is this FS1 weapon out yet, for the player (who 'p') or the computer
