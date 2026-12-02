@@ -9306,6 +9306,7 @@ scenario('F164 M34: with the player sitting out - the mission still ends', 'm=34
     if(waveOver){ endAt = Math.round(k/TICK_HZ); break; }
     FS.step(1);
   }
+  r.alliesLeft = allies.length;
   r.mostEnemiesAtOnce = maxEnemies;
   // Silvio halved it from 14 after playing v400: "ich habe keine Chance
   // durchzukommen, wenn Delta einmal weg ist."

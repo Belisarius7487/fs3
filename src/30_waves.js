@@ -5787,11 +5787,17 @@ const SCRIPT_WAVES = {
         bomb:'harbinger', bombs:4, bombCd:35, x:90, y:320, label:'GTB Delta 3'},
        {id:'D4', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
         bomb:'harbinger', bombs:4, bombCd:35, x:90, y:390, label:'GTB Delta 4'},
-       // The rest of the escort. Silvio, 2.12.2026: the allied side grows
-       // with the Shivan side, or Delta is dead in ten seconds.
-       {id:'A2', c:'fi', n:1, size:2, spr:'fiherc',    side:'ally', label:'Alpha 2'},
-       {id:'B1', c:'fi', n:1, size:2, spr:'fiulysses', side:'ally', label:'Beta 1'},
-       {id:'E1', c:'fi', n:1, size:2, spr:'fitoth',    side:'ally', label:'Epsilon 1'},
+       // The rest of the escort, at the original's own strength: Alpha, Beta
+       // and Epsilon fly four apiece there, and with half of each every
+       // allied ship was dead in every run (measured in v402: ten of ten,
+       // every time) while Silvio went down ten times - which only the
+       // practice mode forgives, the campaign ends at four. Fifteen friendly
+       // craft against seven at a time spread the fire the way the original
+       // does, and the escort lasting longer is what keeps Delta alive long
+       // enough for its third bomb.
+       {id:'A2', c:'fi', n:1, size:3, spr:'fiherc',    side:'ally', label:'Alpha 2'},
+       {id:'B1', c:'fi', n:1, size:4, spr:'fiulysses', side:'ally', label:'Beta 1'},
+       {id:'E1', c:'fi', n:1, size:4, spr:'fitoth',    side:'ally', label:'Epsilon 1'},
        // Four Shivan wings of four out of her fighter bay instead of two of
        // three, each one replaced when it falls, and endless supply on top -
        // the original sends Deva in 99 waves.

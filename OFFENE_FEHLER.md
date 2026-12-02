@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 2.12.2026, v402, M1 bis M33 abgenommen,
+## Lage — als Erstes lesen (Stand 2.12.2026, v403, M1 bis M33 abgenommen,
 M34 gebaut und auf Silvios Urteil wartend; Besprechungen und Auftragsknöpfe
 in allen Missionen abgenommen; offen an Urteilen: F159 und F164. **Damit ist
 der FS1-Strang gebaut** — nach M34 kommt der STR-Strang, es sei denn Silvio
@@ -30,6 +30,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F164 | **v403: die Eskorte auf Originalstärke** — Alpha, Beta und Epsilon fliegen zu vier statt zu zwei, also 15 eigene Kleinschiffe statt 10 (Silvios Befund zu v402: in der Kampagne wäre er nach dem vierten von zehn Toden weg). **Der Effekt ist nicht nachgewiesen** und headless auch nicht nachweisbar, weil der Spieler im Prüfstand unsterblich ist; die Missionswerte bleiben unverändert (vier von fünf Reaktoren mit untätigem Spieler, Teilerfolg). Nächste Stellschraube, falls es nicht reicht: sieben gleichzeitige Gegner auf fünf | v403 |
 | F164 | **v402: die Reaktoren sind aufschaltbare Ziele, RCT 1 bis 5** (Silvios Wunsch zu v401, Abschnitt F164). Die Subsystemliste der Lucifer **ist** ihre Reaktorliste — dieselben Objekte, nicht Kopien, also wird überall dieselbe Hülle gelesen und beschädigt. Mit der Subsystemtaste durchschaltbar, in der Leiste als Namen mit Hüllenfarbe, durchgestrichen wenn hin, der aufgeschaltete in Klammern; eine aufgeschaltete Rakete fliegt auf **diesen** Reaktor und nicht auf den nächstgelegenen. Ihre Geschütze und ihr Antrieb bleiben davon unberührt, weil `subOK` für eine Kennung, die ein Rumpf nicht trägt, „in Ordnung" meldet. Dazu: Delta trägt vier Harbinger je Ursa, aber nur eine **alle 35 Sekunden** (`bombCd`), damit entscheidet ihre Lebensdauer, wie viele Reaktoren fallen, und der Spieler bekommt die Phoenix V. Gemessen mit untätigem Spieler: Delta stirbt zwischen Sekunde 42 und 65, bekommt zwei Bomben je Schiff heraus und nimmt vier von fünf Reaktoren — Teilerfolg. Der fünfte kommt nur, wenn der Spieler Delta über Sekunde 70 hinaus durchbringt oder ihn selbst nimmt (zwölf Phoenix-Treffer, er trägt zwanzig) | v402 |
 | F164 | **v401: sieben Gegner gleichzeitig statt vierzehn** (Silvios Befund zu v400, Abschnitt F164). Die vier shivanischen Staffeln und der durchlaufende Nachschub bleiben, nur die Zahl im Feld ist halbiert. Gemessen mit untätigem Spieler: vier von fünf Reaktoren, Delta stirbt zwischen Sekunde 65 und 76, die Lucifer erreicht Sol — Teilerfolg | v401 |
 | F164 | **v400: Delta trifft die Reaktoren wirklich** (Silvios Befund zu v399, Abschnitt F164). Vier Dinge standen im Weg: eine Bombe zündete dort, wo sie den Rumpf **zuerst** berührte statt am angeflogenen Reaktor (jetzt wie bei Subsystemen seit v253); die **KI-Bewaffnung des Rumpfes hatte Vorrang** vor der Harbinger der Mission, also flogen Cyclops mit 80 Schaden gegen Reaktoren mit 1500 — gemessen: 52 Bomben trafen sie, die stärkste mit 53 Schaden; `n` in einer Einheit zählt **Staffeln**, nicht Schiffe, also war Delta nicht vier Ursa sondern **zwölf bis sechzehn** mit je zwei Harbingern und die Lucifer starb in fünf Sekunden; und eine Harbinger (3200) erledigte einen Reaktor im Alleingang. Reaktoren im Subraum halten jetzt 4000, also zwei Harbinger: Deltas acht Bomben sind vier Reaktoren wert, der fünfte ist die Aufgabe des Spielers. Gemessen mit untätigem Spieler: drei von fünf Reaktoren, Teilerfolg | v400 |
@@ -167,6 +168,24 @@ Gebaut in v402: die Reaktoren sind aufschaltbare Ziele wie Subsysteme, in der
 Leiste als RCT 1 bis 5; Delta trägt vier Harbinger je Ursa, aber nur eine
 alle 35 Sekunden, damit entscheidet, wie lange sie leben, wie viele Reaktoren
 fallen; und der Spieler bekommt die Phoenix V.
+
+**Silvios Befund vom 2.12.2026 zu v402** (mit Übungsprotokoll): „Es war knapp,
+aber machbar. Allerdings auch nur im Practice Mode". Sein Lauf: Lucifer bei
+1:24 zerstoert, Auftrag erfuellt, **zehn Tode**, 1180 Rumpfschaden bei 0
+Schildschaden, 45 abgeschossene Jaeger, nur **sechs** verschossene Phoenix —
+Delta hat also die Reaktoren erledigt, wie gewollt. Im Uebungsmodus kostet
+der Tod nichts (`practiceMode`, `60_effects.js`); in der Kampagne ist bei
+`lives<=0` Schluss, also waere der Lauf nach dem vierten Tod vorbei gewesen.
+
+v403 hebt die Eskorte auf die Staerke des Originals (Alpha, Beta und Epsilon
+fliegen dort vier, bei uns waren es zwei), also 15 eigene Kleinschiffe statt
+10. **Dieser Effekt ist nicht nachgewiesen:** gemessen sterben weiter alle
+Verbuendeten, und Deltas Lebensdauer (35 bis 71 Sekunden gegen 51 bis 80 in
+v402) liegt innerhalb der Streuung zweier Laeufe. Die Tode des Spielers
+selbst **sind headless nicht messbar** — `FS.step` in `fieldsim` setzt seine
+Huelle in jedem Schritt zurueck und `lives` auf 3, er ist dort also
+unsterblich. Ob es reicht, sagt nur das echte Spiel. Naechste Stellschraube,
+falls nicht: die Zahl der gleichzeitigen Gegner von sieben auf fuenf.
 
 **Was dafür neu gebaut wurde:** eine Zeitfahrt für ein **feindliches**
 Großkampfschiff von links nach rechts, die am Ende der Uhr im eigenen Wirbel
