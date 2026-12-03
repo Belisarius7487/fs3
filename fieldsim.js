@@ -8201,7 +8201,9 @@ scenario('F173 M36: below a quarter she sends her pods', 'm=36', `
   const p = byId('P1').concat(byId('P2'));
   r.twoPodsBesideHer = p.length===2 && p.every(q=>Math.hypot(q.x-ei.x, q.y-ei.y) < 120*FIELD_K);
   let k = 0;
-  for(; k<30000 && !waveOver; k+=20){ keep(['P1','P2','CH','T1','T2','I1','I2']); FS.killSmall(); FS.step(20); }
+  // v417: the end now waits for her end, which the Shivans bring - so they
+  // are not swept away here, only the pods and the convoy kept whole.
+  for(; k<30000 && !waveOver; k+=20){ keep(['P1','P2','CH','T1','T2','I1','I2']); FS.step(20); }
   r.ends = waveOver;
   r.podsThrough = countLeft('P1+P2');
   r.convoyWhole = !!main() && main().st==='done';
@@ -9788,9 +9790,9 @@ scenario('F173 M36: the Dragons bring the Einstein down to her pods', 'm=36', `
   // hat abgeschossen, bevor sie ihre Escape Pods ueberhaupt losschicken
   // konnte." So a player who shoots one of her attackers down every second.
   const podBtn = ()=>MLOG.objs.find(o=>o.kurz==='Einstein pods');
-  const shootOne = ()=>{ let b=null, bd=1e18;
+  const shootOne = ()=>{ let b=null, bd=1e18; const ex = ei.x, ey = ei.y;
     for(const e of enemies){ if(e.dead || !(e.type==='fighter'||e.type==='bomber') || e.warp>0) continue;
-      const d=Math.hypot(e.x-ei.x, e.y-ei.y); if(d<bd){ bd=d; b=e; } }
+      const d=Math.hypot(e.x-ex, e.y-ey); if(d<bd){ bd=d; b=e; } }
     if(b) b.hp = 0; };
   let j = 0, early = false, podsAt = -1;
   for(; j<30000 && !ei.dead && byId('EI').length; j+=20){
@@ -9810,7 +9812,18 @@ scenario('F173 M36: the Dragons bring the Einstein down to her pods', 'm=36', `
   for(; q<3000 && (byId('P1').length || byId('P2').length); q+=20){ FS.killSmall(); FS.step(20); }
   r.podsThrough = countLeft('P1+P2');
   r.noMoreShivansAfterHer = !evReinf;
-  r.ends = FS.until(()=>{ FS.killSmall(); return waveOver; }, 8000) >= 0;
+  // Silvio, 3.12.2026: "wenn die Einstein gefallen ist und beide Kapseln
+  // entkommen sind, warpen trotzdem bestaendig neue Gegner nach". Counted
+  // with a player who keeps shooting, so the queue would have room.
+  const seen = new Set(enemies); let fresh = 0, t = 0;
+  for(; t<6000 && !waveOver; t+=20){ if(t%100===0) shootOne(); FS.step(20);
+    for(const e of enemies) if(!seen.has(e)){ seen.add(e); fresh++; } }
+  r.newEnemiesAfterHer = fresh;
+  r.nothingNewJumpsIn = fresh === 0;
+  r.queueEmpty = spawnQ.length === 0;
+  r.endsAfterSec = waveOver ? Math.round(t/TICK_HZ) : -1;
+  r.convoy = main() ? main().st : 'none';
+  r.ends = waveOver;
   return r;`);
 
 // Silvio, 3.12.2026: "die Chensit wird angegriffen also soll sie sich
@@ -9824,4 +9837,24 @@ scenario('F173 M36: the Chensit fires back', 'm=36', `
   capGunShot = of;
   r.shots = shots;
   r.shoots = shots > 0;
+  return r;`);
+
+// Silvio, 3.12.2026 (v416): "wenn die Einstein gefallen ist und beide
+// Kapseln entkommen sind, warpen trotzdem bestaendig neue Gegner nach".
+// The player leaves her attackers alone until she falls, so the queue is
+// full then; afterwards he shoots one down every second.
+scenario('F173 M36: nothing new jumps in once the Einstein is gone', 'm=36', `
+  ${STR_MAIN}
+  const r = {}; let k = 0;
+  for(; k<40000 && !EV_SEEN['BR']; k+=20){ player.invT=999; FS.killSmall(); FS.step(20); }
+  for(; k<80000 && byId('EI').length; k+=20){ player.invT=999; FS.step(20); }
+  r.sheIsGone = !byId('EI').length;
+  const shootOne = ()=>{ const e = enemies.find(o=>!o.dead && (o.type==='fighter'||o.type==='bomber') && !(o.warp>0) && !(o.warpOut>0)); if(e) e.hp = 0; };
+  const seen = new Set(enemies); let fresh = 0, t = 0;
+  for(; t<6000 && !waveOver; t+=20){ player.invT=999; if(t%100===0) shootOne(); FS.step(20);
+    for(const e of enemies) if(!seen.has(e)){ seen.add(e); fresh++; } }
+  r.newEnemiesAfterHer = fresh;
+  r.nothingNewJumpsIn = fresh === 0;
+  r.endsAfterSec = waveOver ? Math.round(t/TICK_HZ) : -1;
+  r.ends = waveOver;
   return r;`);

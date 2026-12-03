@@ -6042,7 +6042,10 @@ const SCRIPT_WAVES = {
        // Dragons on, Shivan wings keep jumping in, every one hunting her,
        // until she is destroyed.
        {t:'da', a:'BR', w:'nachschub', a2:'shivan'},
-       {t:'vernichtet', a:'EI', w:'nachschub', a2:'aus'},
+       // ... and more of them at once: measured, a player shooting one down
+       // every second kept her alive for over five minutes with six.
+       {t:'da', a:'BR', w:'mehr', a2:'4'},
+       {t:'vernichtet', a:'EI', w:'nachschub', a2:'ende'},
        // The pods' button comes with the pods, not before (Silvio,
        // 3.12.2026: "taucht schon lange vor ihrem Erscheinen im Feld auf").
        {t:'da', a:'P1', w:'nebenziel', a2:'Protect the Einstein\'s escape pods',
@@ -6062,17 +6065,21 @@ const SCRIPT_WAVES = {
        {t:'rumpfUnter', a:'EI', b:25, w:'einwarpen', a2:'P2'},
        {t:'vernichtet', a:'EI', w:'einwarpen', a2:'P1'},
        {t:'vernichtet', a:'EI', w:'einwarpen', a2:'P2'},
-       // The end: the Einstein destroyed and no Dragon or bomber left. Her
-       // pods jump ten seconds after they come out, so twelve seconds is
-       // enough for them to be through before they are judged. The button
-       // judges the convoy.
-       {t:'alleZerstoert', a:'BR+SU+SH+NE', wenn:{t:'vernichtet', a:'EI'}, d:12, w:'zielEnde', a2:'The Shivan attack is over'},
-       {t:'alleZerstoert', a:'BR+SU+SH+NE', wenn:{t:'vernichtet', a:'EI'}, d:12, w:'nebenEnde', a2:''},
-       {t:'alleZerstoert', a:'BR+SU+SH+NE', wenn:{t:'vernichtet', a:'EI'}, d:15, w:'abzug', a2:'', hold:true},
+       // The end comes with her end (Silvio, 3.12.2026: "wenn die Einstein
+       // gefallen ist und beide Kapseln entkommen sind, warpen trotzdem
+       // bestaendig neue Gegner nach"). Nothing more jumps in; her pods jump
+       // ten seconds after they come out, so fourteen seconds later they are
+       // through and judged, and the Shivans still here withdraw. Nothing
+       // waiting jumps in after her ('nachschub ende'). The button judges
+       // the convoy.
+       {t:'vernichtet', a:'EI', d:14, w:'zielEnde', a2:'The Shivan attack is over'},
+       {t:'vernichtet', a:'EI', d:14, w:'nebenEnde', a2:''},
+       {t:'vernichtet', a:'EI', d:17, w:'abzug', a2:'', hold:true},
        // The whole convoy lost: over at once.
        {t:'vernichtet', a:'CH+T1+T2+I1+I2', w:'zielverfehlt', a2:'The convoy was destroyed'},
        {t:'vernichtet', a:'CH+T1+T2+I1+I2', d:3, w:'abzug', a2:''},
-       {t:'sek', a:400, w:'abzug', a2:''}
+       // The net only: her fight can run long (measured up to five minutes).
+       {t:'sek', a:600, w:'abzug', a2:''}
      ]},
 
   // Ghosts (str/str03). The Einstein's two pods are stranded at a remote
@@ -7762,10 +7769,23 @@ function evFire(ev){
         if(o.type==='fighter'||o.type==='bomber') o.hunter = Math.random()<waveHuntShare;
       break;
     case 'nachschub':
-      evReinf = (arg !== 'aus');
+      evReinf = (arg !== 'aus' && arg !== 'ende');
       // v257 (Tombaugh): a faction instead of 'an' - the Lucifer's Shivans
       // in an FS1 mission that runs in the Hammer of Light cycle.
       evReinfFac = FAC_TAG[arg] ? arg : '';
+      // F173 (M36, Silvio, 3.12.2026: "wenn die Einstein gefallen ist ...
+      // warpen trotzdem bestaendig neue Gegner nach"): 'ende' also drops
+      // every hostile still waiting to jump in, queued or held back. 'aus'
+      // only stops new wings, and what was queued kept coming as the
+      // player made room. Ours (escape pods and the like) still come.
+      if(arg === 'ende'){
+        const ours = q=>q.type==='ally' || q.type==='protect' || q.type==='allyfi' || q.type==='allybo';
+        for(let i=spawnQ.length-1;i>=0;i--) if(!ours(spawnQ[i])) spawnQ.splice(i,1);
+        for(const k in EV_HELD){
+          EV_HELD[k] = EV_HELD[k].filter(ours);
+          if(!EV_HELD[k].length) delete EV_HELD[k];
+        }
+      }
       break;
     case 'meldung':
       // {saved}: how many protected ships are through so far. "Second
