@@ -8289,6 +8289,13 @@ scenario('F173 M38: the freighters set their cargo down at the Rosetta', 'm=38',
   FS.step(100);
   r.strand = currentEra==='str' && missionOrig===4;
   r.cargoRides = byId('C1')[0] && byId('C1')[0].rideId==='I1';
+  // Silvio (3.12.2026, v418 'ich sehe keine Besserung'): the TAC 1 must lie
+  // in the Chronos' bay, not on her blocks - the scale the game really draws
+  // her at, measured against the bay (big:0.6 never reached our cargo).
+  { const c = byId('C1')[0], ic = IMGS['fctac1'];
+    const b = c && ic ? c.sc/(hullWidth('fctac1')/ic.width) : 0;
+    r.cargoScale = Math.round(b*100)/100;
+    r.cargoInTheBay = b > 0 && dkPairInfo('frchronos', 'fctac1', b).gap < 2; }
   let k = 0;
   for(; k<40000 && !(EV_DOCK['I1'] && EV_DOCK['I2']); k+=20){ keep(['AD','I1','I2','C1','C2']); FS.killSmall(); FS.step(20); }
   r.bothAtTheRosettaAtSec = (EV_DOCK['I1'] && EV_DOCK['I2']) ? Math.round((k+100)/TICK_HZ) : -1;
@@ -8361,6 +8368,10 @@ scenario('F173 M39: five alike Chronos, told apart by the scan', 'm=39', `
   r.scannedPirateTurnsRed = EV_MARK['CU']==='destroy' && !cu.noTarget;
   const i1 = byId('I1')[0]; if(i1){ i1.scanned = true; FS.step(20); }
   r.scannedFreighterOurs = EV_MARK['I1']==='protect';
+  // Silvio (3.12.2026): the TAC 1 fits the Chronos' bay here too.
+  r.cargoInTheBay = ['C1','C2','C3','C4'].every(id=>{ const c = byId(id)[0], ic = IMGS['fctac1'];
+    const b = c && ic ? c.sc/(hullWidth('fctac1')/ic.width) : 0;
+    return b > 0 && dkPairInfo('frchronos', 'fctac1', b).gap < 2; });
   return r;`);
 
 scenario('F173 M39: ours carry the cargo off, the pirates steal it', 'm=39', `

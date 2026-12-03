@@ -622,6 +622,9 @@ function spawnProtected(sp){
   if(sp.dockSpd) a.dockSpd = sp.dockSpd;
   // v253: cargo riding on a freighter of ours from the start (tickRiders)
   if(sp.ride){ a.rideId = sp.ride; a.rideSlot = sp.slot || 0; }
+  // F173 (v419): drawn smaller (or larger) in this mission - our cargo
+  // came this way and lost it, so the TAC 1 sat on the Chronos' blocks.
+  if(sp.big) a.sc *= sp.big;
   // F136 (M26): she is running for this jump node and leaves inside it.
   // Her height must be free for that - spawnProtected pins minY/maxY to
   // the spawn height, and updateAllies clamps her back to it every step,
@@ -8448,6 +8451,7 @@ function scriptUnit(u, fac, q){
            pickup:u.pickup?1:0, ride:u.ride, slot:u.slot, land:u.land, bay:u.bay,
            from:u.from, toNode:u.toNode,          // F136 (M26)
            dockSpd:u.dockSpd,                     // F173: a slower approach
+           big:u.big,                             // F173 (v419): drawn smaller to fit a bay
            repair:u.repair, repPct:u.repPct});   // v275 (F89): Phidias drones
     else
       put({time:t0+i*stagger, type:fix, spr:u.spr||'', fac:u.fac||fac, noWarp:(fix!=='ast' && !u.warpIn)?1:0,   // F93 (v277): warpIn - a late one jumps in   // v253: u.fac, Shivan cargo in an HoL mission
