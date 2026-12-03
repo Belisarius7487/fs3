@@ -8310,7 +8310,11 @@ scenario('F173 M38: the freighters set their cargo down at the Rosetta', 'm=38',
   r.sinksStraightDown = sinkSteps > 30 && f1.y > fy + 10 && sideways < 1;
   r.cargoDidNotMove = Math.hypot(c1.x-cx, c1.y-cy) < 0.5;
   const x1 = f1.x; FS.step(100);
-  r.thenGoesOn = f1.x > x1 + 50;
+  r.thenGoesOn = f1.x > x1 + 2*FIELD_K;
+  // Silvio (3.12.2026, v419): "fliegen sie mit Ultraspeed" - she goes on
+  // at a freighter's pace (the field-scaled step of an unset cross, 0.38).
+  r.paceAfter = Math.round(f1.crossing/FIELD_K*100)/100;
+  r.freighterPace = Math.abs(f1.crossing) <= 0.5*FIELD_K && Math.abs(f1.crossing) >= 0.03*FIELD_K;
   for(k=0; k<3000 && !(EV_LEFT['I1'] && EV_LEFT['I2']); k+=20){ keep(['AD','I1','I2']); FS.killSmall(); FS.step(20); }
   r.freightersGone = !!EV_LEFT['I1'] && !!EV_LEFT['I2'];
   r.freightersGoneAfterSec = Math.round(k/TICK_HZ);
@@ -8321,10 +8325,16 @@ scenario('F173 M38: the freighters set their cargo down at the Rosetta', 'm=38',
   r.adamantJumpsAfterSec = EV_LEFT['AD'] ? Math.round(k/TICK_HZ) : -1;
   r.adamantNoWait = r.adamantJumpsAfterSec >= 0 && r.adamantJumpsAfterSec <= 30;
   for(k=0; k<40000 && !waveOver; k+=20){ keep(['AD']); FS.killSmall(); FS.step(20); }
+  // Silvio (3.12.2026): the Rosetta "sollte gar nicht rauswarpen", and the
+  // cargo set down for her stays with her.
   r.ends = waveOver;
   r.convoyThrough = countLeft('AD+I1+I2');
   r.success = !!main() && main().st==='done';
   r.hostilesTallied = side('neben').some(o=>o.kurz==='Hostiles' && o.soll===16);
+  // checked while the field is still up (the jump-out takes some 3 s)
+  for(let j=0;j<300;j++){ FS.step(1); if(byId('RO')[0] && byId('RO')[0].warpOut) break; }
+  r.rosettaStays = byId('RO').length===1 && !byId('RO')[0].warpOut && !EV_LEFT['RO'];
+  r.cargoStaysAtTheEnd = byId('C1').length===1 && byId('C2').length===1 && !byId('C1')[0].warpOut;
   return r;`);
 
 scenario('F173 M38: the new bomber can be scanned for the bonus', 'm=38', `
@@ -8378,10 +8388,26 @@ scenario('F173 M39: ours carry the cargo off, the pirates steal it', 'm=39', `
   ${STR_MAIN}
   const r = {};
   let k = 0;
-  for(; k<40000 && !waveOver; k+=20){
-    keep(['I1','I2','K1','KF','CU','C1','C2','C3','C4']);
-    FS.killSmall(); FS.step(20);
+  // Silvio (3.12.2026): "Drehung beider Dinge sollte immer einheitlich
+  // sein" - when a Chronos turns round with her container, both yaw the
+  // same way: the container's long axis stays along hers (mod a half turn,
+  // a container looks the same from both ends).
+  const L = {head:{size:[1,1,1], ext:1}};
+  const yawOf = e=>{ const m = f3dMat(e, 0, 0, L); return Math.atan2(-m[2], m[0]); };
+  let turnOff = -1, turnSeen = 0;
+  for(; k<40000 && !waveOver; k+=1){
+    if(k%20===0){ keep(['I1','I2','K1','KF','CU','C1','C2','C3','C4']); FS.killSmall(); }
+    if(k%20===0) FS.step(1); else { player.hp = player.maxHp; player.sh = player.maxSh; update(); }
+    for(const f of allies.concat(enemies)){
+      const c = f.dockedTo;
+      if(!c || f.turnP == null || f.turnP < 0.15 || f.turnP > 0.85) continue;
+      let d = Math.abs(yawOf(c) - yawOf(f)) % Math.PI; d = Math.min(d, Math.PI - d);
+      turnOff = Math.max(turnOff, d); turnSeen++;
+    }
   }
+  r.turnsSeen = turnSeen;
+  r.cargoTurnsWithHerDeg = Math.round(turnOff*180/Math.PI);
+  r.cargoTurnsWithHer = turnSeen > 0 && turnOff < 0.05;
   r.ends = waveOver;
   r.secured = countSecured('C1+C2+C3+C4');
   r.stolen = ['C1','C2','C3','C4'].filter(id=>EV_FLAG['stolen:'+id]).join('+');

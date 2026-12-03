@@ -6172,15 +6172,18 @@ const SCRIPT_WAVES = {
         y:400, label:'GTC Adamant'},
        // The freighters come up beside the Rosetta, one above and one below
        // her end, and hold there until they have set their cargo down; then
-       // they go on to the right edge at a freighter's pace (cross).
+       // they go on to the right edge at a freighter's pace (the usual 0.38;
+       // cross:2.5 in v418 was scaled with the field and flew off, Silvio).
        {id:'I1', mark:'protect', c:'fr', n:1, spr:'frchronos', side:'ally', x:60, y:180,
-        dockTo:'RO', dockBeside:-40, dockStay:true, dockSpd:0.05, cross:2.5, label:'GTFr Iota 1'},
+        dockTo:'RO', dockBeside:-40, dockStay:true, dockSpd:0.05, label:'GTFr Iota 1'},
        {id:'I2', mark:'protect', c:'fr', n:1, spr:'frchronos', side:'ally', x:60, y:280,
-        dockTo:'RO', dockBeside:40, dockStay:true, dockSpd:0.05, cross:2.5, label:'GTFr Iota 2'},
+        dockTo:'RO', dockBeside:40, dockStay:true, dockSpd:0.05, label:'GTFr Iota 2'},
        {id:'C1', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', ride:'I1', label:'Cargo'},
        {id:'C2', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', ride:'I2', label:'Cargo'},
        // Without a bracket: she is the meeting point, not a charge.
-       {id:'RO', c:'cr', n:1, spr:'scfaustus', side:'ally', still:true, noWarp:true, noWings:true,
+       // stay: she does not jump out at the end (Silvio, 3.12.2026: "sollte gar
+       // nicht rauswarpen" - the supplies were set down for her).
+       {id:'RO', c:'cr', n:1, spr:'scfaustus', side:'ally', still:true, stay:true, noWarp:true, noWings:true,
         x:650, y:170, label:'GTSC Rosetta'},
        {id:'A2', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Alpha'},
        {id:'B1', c:'fi', n:1, size:4, spr:'fiulysses', side:'ally', label:'Beta'},
@@ -6213,6 +6216,10 @@ const SCRIPT_WAVES = {
        // and goes on to the edge of the field ('absetzen').
        {t:'angedockt', a:'I1', w:'absetzen', a2:'I1'},
        {t:'angedockt', a:'I2', w:'absetzen', a2:'I2'},
+       // Under way again she jumps out soon, as the pods do (Silvio,
+       // 3.12.2026: nothing crawls minutes long to the edge).
+       {t:'angedockt', a:'I1', w:'raus', a2:'I1', d:7},
+       {t:'angedockt', a:'I2', w:'raus', a2:'I2', d:7},
        // Silvio, 3.12.2026 (card): once both freighters are done and no
        // Shivan is left, the Adamant jumps at once instead of crossing on.
        {t:'alleZerstoert', a:'V1+AS+AR+IN+RA', wenn:{t:'alleZerstoert', a:'I1+I2'}, w:'raus', a2:'AD'},
@@ -8073,6 +8080,9 @@ function evFire(ev){
           c.warpOut = 0; c.warpX = c.x; c.warpY = c.y;
           if(c.uid) EV_FLAG['abgesetzt:'+c.uid] = true;
           c._setBy = f;
+          // Silvio (3.12.2026): the cargo stays with the ship it was set
+          // down for - it does not jump out at the end of the wave.
+          c.stay = true;
           SUB_MSGS.push({x:c.x, y:c.y-24, txt:'CARGO DELIVERED', life:170, ml:170,
                          ally:true, tone:'good'});
         }
@@ -8090,7 +8100,9 @@ function evFire(ev){
               h = Math.max(h, (dkHas(c) ? dkDepthOf(c, 0) : (IMGS[c.img] ? IMGS[c.img].height*c.sc : 30)));
           f.dockStay = false; f.dockedOn = null; f.dockTo = null; f.dockRes = null;
           f.vx = 0; f.vy = 0;
-          f.crossing = f.crossAfter || 0.38;
+          // v420 (Silvio: "fliegen sie mit Ultraspeed"): she goes on at the
+          // pace she came in at (dockSpd, scaled with the field as there).
+          f.crossing = f.dockSpd ? f.dockSpd*FIELD_K : (f.crossAfter || 0.38);
           f._dkOut = {vx: 0, vy: 1, left: h*1.15 + 4};
         }
       }

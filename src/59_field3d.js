@@ -727,7 +727,23 @@ function f3dMat(e, x, y, L){
   let yaw = (right ? Math.PI/2 : -Math.PI/2) - (right ? vw : -vw);
   // v211: a capital ship in her turn (capTurnStep) yaws from her heading
   // to the other one, bow on half way
-  if(e.turnP){ const yTo = (!right ? Math.PI/2 : -Math.PI/2) - (!right ? vw : -vw); yaw += (yTo - yaw)*e.turnP; }
+  if(e.turnP){
+    const yTo = (!right ? Math.PI/2 : -Math.PI/2) - (!right ? vw : -vw);
+    let d = yTo - yaw;
+    // F173 (Silvio, 3.12.2026, M39: "drehen sich die Frachtkisten in der
+    // entgegengesetzten Richtung um ... Drehung beider Dinge sollte immer
+    // einheitlich sein"). Cargo on a freighter turns on her clock
+    // (tickFaceTurns), but it may face the other way than she does - the
+    // Chronos takes a container facing right while she faces left - so its
+    // own half turn ran the other way round. It goes round the way she does.
+    const h = e.type === 'container' ? f3dCargoHost(e) : null;
+    if(h && h.turnP != null){
+      const hr = (spriteFacing(h.img) === 'right') !== !!h.flip, hv = F3D_VIEW[h.img] || 0;
+      const hd = ((!hr ? Math.PI/2 : -Math.PI/2) - (!hr ? hv : -hv)) - ((hr ? Math.PI/2 : -Math.PI/2) - (hr ? hv : -hv));
+      if(d && hd && Math.sign(hd) !== Math.sign(d)) d -= Math.sign(d)*2*Math.PI;
+    }
+    yaw += d*e.turnP;
+  }
   const img = IMGS[e.img], w = img ? img.width*e.sc : 100;
   // the hull's width across the picture: her length from the side, her
   // beam face on (F3D_VIEW)
