@@ -40,6 +40,7 @@ const names = ['priDef','secDef','curPri','curSec','hullSecCls','weaponName','we
                'liveBurstRound','burstRound','volleyDmg','volleyTotal','primaryCount',
                'flakHas','flakBurst','flakReach','flakFire',
                'swarmTargets','swarmRetarget','swarmHolds','updateSecBullets',
+               'swarmWeave','swarmSeat',
                'secHoldTick','shardSpread',
                // v210: the player's target, the aspect lock, the heat cone
                'tgtLocked','heatSees','heatAcquire','tgtDrawn','tgtSubPos','tgtSet',
@@ -57,6 +58,8 @@ const consts = [
   })(),
   // F169 (v408): the Leech Cannon's two numbers, past empBurst in the file.
   decl(/const LEECH_UP = \d+, LEECH_SH = \d+;/),
+  // F171 (v410): the swarm weave.
+  decl(/const SWARM_WEAVE = [\d.]+, SWARM_WEAVE_STEP = [^,]+, SWARM_SPREAD = \d+;/),
   decl(/const SUB_WARHEAD_MUL = [^;]*;/),
   decl(/const VOLLEY_BASE\s*=\s*[\d.]+;/),
   decl(/const VOLLEY_PER_EXTRA\s*=\s*[\d.]+;/),
@@ -495,6 +498,53 @@ console.log('\nF169: a weapon is only out in its own strand');
   ok('the Cluster Bomb still is not, her date is 7', run("fs1Out('cluster1','p')")===false);
   run("currentEra='fs2'; missionOrig=0;");
   ok('outside a written mission no strand arsenal is flown', run('fs1Arms()')===false);
+}
+
+console.log('\nF171: four of a swarm fly four courses, not one');
+{
+  const mk = (x,y)=>({x:x, y:y, hp:100, dead:false});
+  fitShip('fiherc', ['subach','promr'], ['harpoon','tornado']);
+  run("player.sSel=1; syncLegacyWeapons(); player.secTimer=0");
+  set('enemies', [mk(600,250)]);
+  ctxObj.enemies = run('enemies'); clear();
+  lockOn(run('enemies')[0]);
+  run('fireSecondary()');
+  const out = bullets().filter(x=>x.sec);
+  ok('four leave', out.length===4);
+  ok('each one starts at its own point of the weave',
+     new Set(out.map(x=>Math.round(x.wv*1000))).size===4);
+  ok('and they do not all leave from one spot',
+     new Set(out.map(x=>Math.round(x.x*10)+':'+Math.round(x.y*10))).size===4);
+  // Fly them and see whether they are still four distinguishable courses.
+  const spread = ()=>{ const ys=bullets().filter(x=>x.sec).map(x=>x.y);
+                       return Math.max(...ys)-Math.min(...ys); };
+  for(let t=0;t<30;t++) run('updateSecBullets()');
+  const s30 = spread();
+  if(process.env.FS3_MEASURE) console.log('    [messung] Streuung nach 30 Schritten: '+s30.toFixed(1));
+  // Measured: 93 with the weave, 43 with the fan alone - and 43 is what
+  // Silvio saw as one big missile. The bar sits above the fan.
+  ok('after 30 steps they are apart, not stacked on one line', s30 > 70);
+  ok('the spread is a weave, not a scatter - they stay within reach of each other', s30 < 260);
+  ok('all four are still on the target they were locked on',
+     bullets().filter(x=>x.sec).every(x=>x.target===run('enemies')[0]));
+  // The weave must not stop them arriving: they close on the target.
+  const dist = ()=>bullets().filter(x=>x.sec)
+                  .map(x=>Math.hypot(x.x-600, x.y-250)).sort((a,b)=>a-b)[0];
+  const d1 = dist();
+  for(let t=0;t<30;t++) run('updateSecBullets()');
+  ok('and they keep closing on it', dist() < d1);
+  ok('a round that is not part of a swarm does not weave',
+     run("var NW={vx:3,vy:0}; swarmWeave(NW); NW.vy") === 0);
+  // The computer's rail is the one Silvio saw in M33 (the Basilisk's
+  // Hornets), so it has to weave too - the launch seats it and the homing
+  // block weaves it, both after the steering has had its say.
+  ok("the computer's swarm is seated the same way",
+     /const st = w\.swarm \? swarmSeat\(k, n, base\) : null;/.test(src));
+  ok('and both of its rails carry the swing out to the round',
+     (src.match(/wv:\(st \? st\.wv : undefined\)/g) || []).length === 2);
+  ok("the computer's missiles weave after their steering",
+     /b\.vx=Math\.cos\(cur\)\*b\.spd; b\.vy=Math\.sin\(cur\)\*b\.spd;\s*\}\s*swarmWeave\(b\);/.test(src));
+  lockOff(); clear();
 }
 
 console.log('\nF169: what the Leech Cannon does instead of draining power');

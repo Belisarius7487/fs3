@@ -233,12 +233,16 @@ function aiSecondary(e, x, y, lo, sec){
     // A pair drops side by side; a swarm leaves in a fan.
     const off = n===1 ? 0 : (k/(n-1) - 0.5);
     const a = base + (w.swarm ? off*w.fan : 0);
-    const px = x + (lo.pair && bomb ? -Math.sin(base)*off*16 : 0);
-    const py = y + (lo.pair && bomb ? Math.cos(base)*off*16 : 0);
+    // F171 (v410): a swarm leaves side by side and each round starts at its
+    // own point of the weave, so the four read as four (60_effects.js).
+    const st = w.swarm ? swarmSeat(k, n, base) : null;
+    const px = x + (lo.pair && bomb ? -Math.sin(base)*off*16 : 0) + (st ? st.dx : 0);
+    const py = y + (lo.pair && bomb ?  Math.cos(base)*off*16 : 0) + (st ? st.dy : 0);
     if(ally){
       pBullets.push({x:px, y:py, vx:Math.cos(a)*w.spd*TEMPO_K, vy:Math.sin(a)*w.spd*TEMPO_K,
         w:bomb?16:(w.swarm?12:18), h:bomb?16:(w.swarm?4:6), sec:true, type:bomb?'bomb':'missile',
         homing:!!w.homing, life:w.life, target:tgt, swarm:!!w.swarm, ally:true, fac:e.faction,
+        wv:(st ? st.wv : undefined),
         dmg:w.dmg, wpn:key, burst:!!w.burst, auto:!!w.burst, salvo:salvo});
     } else {
       // The enemy's own scale: its old launcher damage, weighted like the
@@ -248,7 +252,8 @@ function aiSecondary(e, x, y, lo, sec){
       const b = {x:px, y:py, vx:Math.cos(a)*spd, vy:Math.sin(a)*spd,
         w:bomb?15:(w.swarm?8:11), h:bomb?15:(w.swarm?4:6), big:false, faction:e.faction||'ntf',
         kind:bomb?'bomb':'missile', dmg:d, hom:!!w.homing, turn:sec.turn*(w.swarm?1.4:1), spd:spd,
-        life:bomb?560:440, hp:bomb?1:0, tgt:tgt, wpn:key, subs:!!w.subs};
+        life:bomb?560:440, hp:bomb?1:0, tgt:tgt, wpn:key, subs:!!w.subs,
+        wv:(st ? st.wv : undefined)};
       if(w.burst){
         b.hom = false; b.bst = {n:w.shards, dmg:sec.dmg*0.5, spd:w.shardSpd, range:w.shardRange};
         // Straight, with lead onto the target.

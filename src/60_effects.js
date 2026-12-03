@@ -106,6 +106,35 @@ function swarmRetarget(b){
 function swarmHolds(t){
   return !!t && !t.dead && enemies.indexOf(t)>=0 && canLockOn(t);
 }
+// ── SWARM WEAVE (F171, v410) ─────────────────────────────────
+// Silvio, 3.12.2026, on the Hornet in M33: "Leider fliegen alle 4 Raketen
+// exakt denselben Kurs ohne jede Abweichung sodass es aussieht wie eine
+// grosse Rakete anstatt 4." The fan only spreads the launch heading, and
+// the steering pulls all four back onto the same line within a few steps.
+// So a swarm round weaves: its heading swings about the course it is
+// steered on, and the four of a salvo start at different points of that
+// swing, which is what makes them read as four. The amplitude is an angle,
+// so the weave holds its shape whatever the round's speed.
+// Both rails call this, the player's and the computer's, right after the
+// steering has had its say - never instead of it, or the round would stop
+// following its target.
+const SWARM_WEAVE = 0.40, SWARM_WEAVE_STEP = Math.PI*2/55, SWARM_SPREAD = 11;
+function swarmWeave(b){
+  if(b.wv === undefined || b.wv === null) return;
+  b.wv += SWARM_WEAVE_STEP;
+  const s = Math.hypot(b.vx, b.vy);
+  if(!s) return;
+  const a = Math.atan2(b.vy, b.vx) + Math.sin(b.wv)*SWARM_WEAVE;
+  b.vx = Math.cos(a)*s; b.vy = Math.sin(a)*s;
+}
+// Where the k-th round of a swarm of n leaves the rail, and at which point
+// of its swing: side by side across the line of fire, so they do not all
+// come out of one spot.
+function swarmSeat(k, n, ang){
+  const off = (n > 1) ? (k/(n-1) - 0.5) : 0;
+  return {dx:-Math.sin(ang)*off*SWARM_SPREAD, dy:Math.cos(ang)*off*SWARM_SPREAD,
+          wv:(k/n)*Math.PI*2};
+}
 let swarmSalvo = 0;
 // What an Infyrno releases: no warhead tricks of its own.
 const CLUSTER_CHILD = {key:'cluster_child', name:'Infyrno', cls:'missile'};
@@ -161,10 +190,11 @@ function fireSecondary(){
     const id=++swarmSalvo;
     for(let k=0;k<wp.swarm;k++){
       const a=sa+(wp.swarm>1 ? (k/(wp.swarm-1)-0.5)*wp.fan : 0);
-      pBullets.push({x:sp.x, y:sp.y,
+      const st=swarmSeat(k, wp.swarm, sa);     // F171: its seat on the rail and its swing
+      pBullets.push({x:sp.x+st.dx, y:sp.y+st.dy,
         vx:Math.cos(a)*wp.spd*TEMPO_K, vy:Math.sin(a)*wp.spd*TEMPO_K,
         w:12, h:4, sec:true, type:'missile', homing:true, life:wp.life,
-        maxSpd:wp.spd, turn:wp.turn, f:wp.f, wd:wp, aspect:true,
+        maxSpd:wp.spd, turn:wp.turn, f:wp.f, wd:wp, aspect:true, wv:st.wv,
         target:lockOn, sub:lockSub, swarm:true, salvo:id, dmg:wp.dmg, wpn:wp.key, burst:false});
     }
     return;
@@ -267,6 +297,7 @@ function updateSecBullets(){
         var spd=Math.hypot(b.vx,b.vy);
         if(spd>maxSpd){b.vx=b.vx/spd*maxSpd;b.vy=b.vy/spd*maxSpd;}
       }
+      swarmWeave(b);        // F171: after the steering, never instead of it
     }
     b.x+=b.vx; b.y+=b.vy;
     // Trail-Partikel
@@ -1355,6 +1386,7 @@ function update(){
         cur += Math.max(-b.turn, Math.min(b.turn, d));
         b.vx=Math.cos(cur)*b.spd; b.vy=Math.sin(cur)*b.spd;
       }
+      swarmWeave(b);        // F171: the computer's swarm weaves as ours does
       if(fc%3===0) spawnSmoke(b.x,b.y,1);
     }
     b.x+=b.vx;b.y+=b.vy;

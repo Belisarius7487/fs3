@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 3.12.2026, v409, **M1 bis M34 abgenommen**;
+## Lage — als Erstes lesen (Stand 3.12.2026, v410, **M1 bis M34 abgenommen**;
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F171 | **Die vier Hornets fliegen deckungsgleich** (Silvio, 3.12.2026, in M33 gesehen: „Leider fliegen alle 4 Raketen exakt denselben Kurs ohne jede Abweichung sodass es aussieht wie eine große Rakete anstatt 4"). Im Code nachgelesen: der Fächer `fan` streut nur den **Startwinkel**. Danach starten alle vier aus demselben Punkt und ziehen auf dasselbe Ziel, und die Lenkung frisst den Fächer in wenigen Schritten auf — beim Spieler addiert sie jeden Schritt `turnRate` Richtung Ziel (`updateSecBullets`), beim Rechner dreht sie den Kurswinkel direkt dorthin (`b.hom`-Block). Betrifft die Tornado genauso. **Behoben:** ein Schwarmgeschoss schlingert jetzt um den Kurs, auf den es gelenkt wird (`swarmWeave`), und die vier einer Salve starten nebeneinander und an verschiedenen Punkten dieses Schwingens (`swarmSeat`). Beide Bahnen rufen das auf, die des Spielers und die des Rechners, **nach** der Lenkung — nie an ihrer Stelle, sonst folgt das Geschoss seinem Ziel nicht mehr. **Gemessen** (vier Hornets, dreißig Schritte): Streuung quer zur Flugrichtung 93 Rasterpunkte statt 43. Die 43 des bloßen Fächers sind das, was Silvio als eine große Rakete gesehen hat | v410 |
 | F170 | **Der Basilisk feuert die Hornet statt der Phoenix** (Silvio, 3.12.2026: „Was mir aber wichtig wäre, ist dass die Basilisk der Shivaner die Hornet statt der Phoenix abfeuern, denn Basilisken sind Raketenspammer und für ihren Hornet-Spam bekannt"). In den Originalen nachgelesen: ein Basilisk trägt dort Hornet (ab `sm3-01a`, Original 22), Fury, MX-50 und Interceptor — und **nie eine Phoenix**. In `FS1_FITS` steht die Hornet jetzt vor der Phoenix. **Gemessen:** M33 mit untätigem Spieler wird härter — die vier Bomber kommen weiter alle durch, aber die beiden Nebenerfolge (Prophecy entwaffnet, Funk aus) fallen weg, der schwächste Bomber geht von 59 % auf 24 % Rumpf und die Bastion von 49 % auf 43 %. M15 (Aftermath) unverändert. **Nebenwirkung in den elf Basilisk-Missionen vor Original 21:** dort ist die Hornet für den Rechner noch nicht frei, also greift der Ersatz und er trägt die MX-50 statt wie bisher die Phoenix | v409 |
 | F169 | **Die sechs Waffen, die der STR-Strang braucht** (Silvio, 3.12.2026: „Ich würde nur die Waffen nehmen, die eine Mission auch wirklich braucht" und „Gerne alle auf einmal einbauen statt in 3 verschiedenen Bauzyklen"). Aus den Waffenvorräten der 18 STR-Missionen ausgelesen; alles andere, was der Spieler dort fliegt, hat FS3 schon aus dem FS1-Strang. Waffen, die nur Gegner oder Geschütztürme tragen (Unknown Bomb, Barracuda, Fang, Serkr, UD-1 Volz, VLL-9, Fusion Mortar), fallen weg. **Leech Cannon:** im Original saugt sie Energie ab, bei uns haben Gegner keine Energieverwaltung — Silvio, 3.12.2026: Möglichkeit A („Ich würde auch A empfehlen"), also der Getroffene setzt mit dem Feuern aus, **und** zusätzlich „dann darf sie gerne auch Schilde unten halten" | v408 |
 | F168 | **Die Hornet feuert nur eine Rakete statt vier** (Silvio, 3.12.2026: „Bei der Hornet fällt mir noch etwas ein, dass wir noch nicht angegangen sind. Sie ist eine Schwarmrakete, heißt es fliegen immer gleich 4 Stück auf einmal auf ein Ziel zu. Bisher feuert sie nur eine Rakete."). Im Code nachgelesen: `hornet1` in `ARSENAL_P` (`src/56_banks.js`) hat kein `swarm`-Feld, die Tornado dagegen `swarm:4, fan:0.6`. Die Schwarmmechanik selbst ist fertig (`fireSecondary` in `src/60_effects.js`), eine Salve kostet **einen** Schuss aus dem Vorrat. Die Originaltabelle (`fs1/tables/tables/weapons.tbl`, Zeile 1673) hat `$Swarm: 4` und `+Title: GTM-4 Hornet Swarm Missile`. **Entschieden** (Silvio, 3.12.2026, auf die Frage, ob Medusa und Basilisk ebenfalls vier auf einmal feuern): „ja." Gilt also für Spieler und Gegner gleichermaßen | v408 |
@@ -8326,3 +8327,20 @@ steht, `c` die erste, in der ein Schiff des Rechners sie trägt.
   (Medusa) und „F162 M33: with the player sitting out" (Basilisk, misst die
   Schwierigkeit bei untätigem Spieler) — alle grün und mit unveränderten
   Werten, die Balance der abgenommenen Missionen steht also.
+
+
+## F171 — Nachtrag v410: was das Schlingern an M33 ändert
+
+Dreimal dieselbe Messung, M33 mit **untätigem Spieler** (er steht in der Ecke und feuert nicht),
+Rumpf der vier Bomber in Prozent und Rumpf der Bastion:
+
+| Stand | Bomber | Bastion | Nebenerfolge |
+|---|---|---|---|
+| v408, Basilisk mit Phoenix | 59 / 68 / 42 / 83 | 49 % | beide erreicht |
+| v409, Hornet deckungsgleich | 24 / 89 / 78 / 42 | 43 % | keiner |
+| v410, Hornet schlingernd | 87 / 70 / 81 / 90 | 45 % | keiner |
+
+In allen drei Ständen kommen alle vier Bomber durch. Das Schlingern macht die Hornets
+**ungenauer** — sie fliegen Umwege —, also ist v410 für die Bomber milder als v408 mit der
+Phoenix. Silvios Urteil dazu fehlt noch: Er wollte den Basilisk als Raketenspammer, und
+getroffen wird jetzt seltener als vorher.
