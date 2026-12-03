@@ -8519,6 +8519,18 @@ Hält der Spieler die Angreifer gut ab, kommen keine Kapseln — dann bleibt der
 Kapselknopf weg. **Regel daraus:** kein gescripteter Untergang; ein Schiff
 mit Waffen wehrt sich, und ein Ausgang entsteht im Kampf.
 
+**Silvios Befund zu v415 (3.12.2026), noch nicht gebaut:** „Mission 37 sagt
+eindeutig, wie es in STR auch ist, dass die Einstein Escape Pods entkommen
+sind und entsprechend MUSS in M36 die Einstein so sehr in Bedrängnis geraten,
+dass sie ihre Escape Pods losschicken muss. Sie darf nicht überleben. Ich habe
+soeben alles was sie angegriffen hat abgeschossen, bevor sie ihre Escape Pods
+überhaupt losschicken konnte. Ebenso habe ich gesagt, dass es keinen Sinn
+macht, dass angegriffene Schiffe, die Waffenaufbauten besitzen, ruhig
+verharren und nicht zurück schießen. Das galt nicht nur für die Einstein. Im
+Feld stehen ein Haufen Schiffe, die einfach gar nicht zurück schießen.“ Und:
+„Könntest du also bitte aufhören meine Aussagen interpretieren zu versuchen
+und einfach nachfragen?“ — Rückfragen gestellt, Antwort steht aus.
+
 **Gemessen im Spielnachbau (`fieldsim`, Spieler tut nichts):**
 
 - M35: endet nach 44 Sekunden **als Erfolg** — die Alpha- und Beta-Jäger
