@@ -118,22 +118,48 @@ function swarmHolds(t){
 // Both rails call this, the player's and the computer's, right after the
 // steering has had its say - never instead of it, or the round would stop
 // following its target.
-const SWARM_WEAVE = 0.40, SWARM_WEAVE_STEP = Math.PI*2/55, SWARM_SPREAD = 11;
-function swarmWeave(b){
+// F172 (v411, Silvio 3.12.2026 on the first attempt): "Das sieht einfach
+// furchtbar aus ... Ja, die Raketen schlingern in FreeSpace, verlieren aber
+// nicht ihre Treffergenauigkeit, sondern sollten einfach nur etwas zufaellig
+// wirkende Kurven fliegen, die aber nicht nach Spasmen aussehen." So three
+// things changed against v410:
+//   - the swing is well under half of what it was (0.25 rad, measured at
+//     68 degrees a second of course change against the first attempt's 650)
+//   - two swings of different length run at once and every round of a salvo
+//     runs them a little faster or slower than its neighbours, so the course
+//     reads as a drift and not as a metronome
+//   - the swing fades out over the last stretch to the target, so the round
+//     comes in straight and hits what it was aimed at
+const SWARM_WEAVE = 0.25, SWARM_WEAVE_STEP = Math.PI*2/90, SWARM_SPREAD = 11;
+const SWARM_CALM = 110;            // within this of its target it flies straight
+function swarmWeave(b, tx, ty){
   if(b.wv === undefined || b.wv === null) return;
-  b.wv += SWARM_WEAVE_STEP;
+  b.wv += SWARM_WEAVE_STEP*(b.wvR || 1);
   const s = Math.hypot(b.vx, b.vy);
   if(!s) return;
-  const a = Math.atan2(b.vy, b.vx) + Math.sin(b.wv)*SWARM_WEAVE;
+  let amp = SWARM_WEAVE;
+  if(tx !== undefined && tx !== null){
+    const d = Math.hypot(tx-b.x, ty-b.y);
+    if(d < SWARM_CALM) amp *= d/SWARM_CALM;
+  }
+  // What goes onto the heading is the CHANGE of the swing since the last
+  // step, not the swing itself. The first attempt added the whole swing
+  // every step, onto a heading that already carried the step before - so
+  // it piled up instead of swinging, the round spun off its course and
+  // turned some 650 degrees a second. That is what Silvio saw as spasms.
+  const w = Math.sin(b.wv)*0.7 + Math.sin(b.wv*0.41 + 1.7)*0.3;
+  const d = (w - (b.wvL === undefined ? w : b.wvL))*amp;
+  b.wvL = w;
+  const a = Math.atan2(b.vy, b.vx) + d;
   b.vx = Math.cos(a)*s; b.vy = Math.sin(a)*s;
 }
-// Where the k-th round of a swarm of n leaves the rail, and at which point
-// of its swing: side by side across the line of fire, so they do not all
-// come out of one spot.
+// Where the k-th round of a swarm of n leaves the rail, at which point of
+// the swing it starts and how fast it runs it: side by side across the line
+// of fire, so they do not all come out of one spot and do not swing as one.
 function swarmSeat(k, n, ang){
   const off = (n > 1) ? (k/(n-1) - 0.5) : 0;
   return {dx:-Math.sin(ang)*off*SWARM_SPREAD, dy:Math.cos(ang)*off*SWARM_SPREAD,
-          wv:(k/n)*Math.PI*2};
+          wv:(k/n)*Math.PI*2, wvR:0.82 + k*0.12};
 }
 let swarmSalvo = 0;
 // What an Infyrno releases: no warhead tricks of its own.
@@ -194,7 +220,7 @@ function fireSecondary(){
       pBullets.push({x:sp.x+st.dx, y:sp.y+st.dy,
         vx:Math.cos(a)*wp.spd*TEMPO_K, vy:Math.sin(a)*wp.spd*TEMPO_K,
         w:12, h:4, sec:true, type:'missile', homing:true, life:wp.life,
-        maxSpd:wp.spd, turn:wp.turn, f:wp.f, wd:wp, aspect:true, wv:st.wv,
+        maxSpd:wp.spd, turn:wp.turn, f:wp.f, wd:wp, aspect:true, wv:st.wv, wvR:st.wvR,
         target:lockOn, sub:lockSub, swarm:true, salvo:id, dmg:wp.dmg, wpn:wp.key, burst:false});
     }
     return;
@@ -296,8 +322,10 @@ function updateSecBullets(){
         b.vy+=(Math.sin(ang)*turnRate);
         var spd=Math.hypot(b.vx,b.vy);
         if(spd>maxSpd){b.vx=b.vx/spd*maxSpd;b.vy=b.vy/spd*maxSpd;}
+        b.wvX=aimX; b.wvY=aimY;    // F172: where the weave has to calm down
       }
-      swarmWeave(b);        // F171: after the steering, never instead of it
+      // F171: after the steering, never instead of it.
+      swarmWeave(b, b.wvX, b.wvY);
     }
     b.x+=b.vx; b.y+=b.vy;
     // Trail-Partikel
@@ -1386,7 +1414,9 @@ function update(){
         cur += Math.max(-b.turn, Math.min(b.turn, d));
         b.vx=Math.cos(cur)*b.spd; b.vy=Math.sin(cur)*b.spd;
       }
-      swarmWeave(b);        // F171: the computer's swarm weaves as ours does
+      // F171/F172: the computer's swarm weaves as ours does, and calms down
+      // on the run in to whatever it was steered at.
+      swarmWeave(b, (bd<Infinity ? tx : undefined), (bd<Infinity ? ty : undefined));
       if(fc%3===0) spawnSmoke(b.x,b.y,1);
     }
     b.x+=b.vx;b.y+=b.vy;

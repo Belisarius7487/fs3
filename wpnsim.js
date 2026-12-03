@@ -60,6 +60,7 @@ const consts = [
   decl(/const LEECH_UP = \d+, LEECH_SH = \d+;/),
   // F171 (v410): the swarm weave.
   decl(/const SWARM_WEAVE = [\d.]+, SWARM_WEAVE_STEP = [^,]+, SWARM_SPREAD = \d+;/),
+  decl(/const SWARM_CALM = \d+;/),
   decl(/const SUB_WARHEAD_MUL = [^;]*;/),
   decl(/const VOLLEY_BASE\s*=\s*[\d.]+;/),
   decl(/const VOLLEY_PER_EXTRA\s*=\s*[\d.]+;/),
@@ -500,50 +501,80 @@ console.log('\nF169: a weapon is only out in its own strand');
   ok('outside a written mission no strand arsenal is flown', run('fs1Arms()')===false);
 }
 
-console.log('\nF171: four of a swarm fly four courses, not one');
+console.log('\nF171/F172: four of a swarm fly four courses, and curve rather than twitch');
 {
   const mk = (x,y)=>({x:x, y:y, hp:100, dead:false});
-  fitShip('fiherc', ['subach','promr'], ['harpoon','tornado']);
-  run("player.sSel=1; syncLegacyWeapons(); player.secTimer=0");
-  set('enemies', [mk(600,250)]);
-  ctxObj.enemies = run('enemies'); clear();
-  lockOn(run('enemies')[0]);
-  run('fireSecondary()');
-  const out = bullets().filter(x=>x.sec);
+  // One salvo, fired fresh, flown for a fixed stretch while the target is
+  // still far off - that is the free flight, where the weave is all there
+  // is to see. Close to the target the steering dominates and the weave
+  // fades out by design (SWARM_CALM), so it is not measured there.
+  function salvo(){
+    fitShip('fiherc', ['subach','promr'], ['harpoon','tornado']);
+    run("player.sSel=1; syncLegacyWeapons(); player.secTimer=0");
+    set('enemies', [mk(760,250)]);
+    ctxObj.enemies = run('enemies'); clear();
+    lockOn(run('enemies')[0]);
+    run('fireSecondary()');
+    return bullets().filter(x=>x.sec);
+  }
+  let out = salvo();
   ok('four leave', out.length===4);
   ok('each one starts at its own point of the weave',
      new Set(out.map(x=>Math.round(x.wv*1000))).size===4);
-  ok('and they do not all leave from one spot',
+  ok('and each runs its swing at its own rate, so they never swing as one',
+     new Set(out.map(x=>Math.round((x.wvR||0)*1000))).size===4);
+  ok('they do not all leave from one spot',
      new Set(out.map(x=>Math.round(x.x*10)+':'+Math.round(x.y*10))).size===4);
-  // Fly them and see whether they are still four distinguishable courses.
-  const spread = ()=>{ const ys=bullets().filter(x=>x.sec).map(x=>x.y);
-                       return Math.max(...ys)-Math.min(...ys); };
-  for(let t=0;t<30;t++) run('updateSecBullets()');
-  const s30 = spread();
-  if(process.env.FS3_MEASURE) console.log('    [messung] Streuung nach 30 Schritten: '+s30.toFixed(1));
-  // Measured: 93 with the weave, 43 with the fan alone - and 43 is what
-  // Silvio saw as one big missile. The bar sits above the fan.
-  ok('after 30 steps they are apart, not stacked on one line', s30 > 70);
-  ok('the spread is a weave, not a scatter - they stay within reach of each other', s30 < 260);
-  ok('all four are still on the target they were locked on',
+
+  // Fly the salvo and watch one round: how far it wanders off the straight
+  // line to its target, and the sharpest turn it makes in one step.
+  const one = out[0], x0 = one.x, y0 = one.y;
+  const len = Math.hypot(760-x0, 250-y0), ux = (760-x0)/len, uy = (250-y0)/len;
+  let wander = 0, worst = 0, prev = Math.atan2(one.vy, one.vx);
+  for(let t=0;t<60;t++){
+    run('updateSecBullets()');
+    if(bullets().indexOf(one) < 0) break;
+    wander = Math.max(wander, Math.abs((one.x-x0)*uy - (one.y-y0)*ux));
+    let d = Math.atan2(one.vy, one.vx) - prev;
+    // The first steps are the round swinging off its launch fan onto the
+    // target - that is the steering, not the weave. Measure after it.
+    if(t < 12){ prev += d; continue; }
+    while(d> Math.PI) d-=Math.PI*2; while(d<-Math.PI) d+=Math.PI*2;
+    worst = Math.max(worst, Math.abs(d)); prev += d;
+  }
+  const degPerSec = worst*180/Math.PI*100;   // the game runs 100 steps a second
+  if(process.env.FS3_MEASURE)
+    console.log('    [messung] seitlich '+wander.toFixed(0)+' Rasterpunkte, schaerfste Kursaenderung '+degPerSec.toFixed(0)+' Grad/s');
+  ok('one round visibly snakes off the straight line', wander > 10);
+  // Silvio, 3.12.2026: "nicht nach Spasmen aussehen". The first attempt
+  // reached some 650 degrees a second because it added the whole swing
+  // onto an already swung heading every step.
+  ok('it curves rather than twitches - under 120 degrees a second', degPerSec < 120);
+  ok('all four still hold the target they were locked on',
      bullets().filter(x=>x.sec).every(x=>x.target===run('enemies')[0]));
-  // The weave must not stop them arriving: they close on the target.
-  const dist = ()=>bullets().filter(x=>x.sec)
-                  .map(x=>Math.hypot(x.x-600, x.y-250)).sort((a,b)=>a-b)[0];
-  const d1 = dist();
-  for(let t=0;t<30;t++) run('updateSecBullets()');
-  ok('and they keep closing on it', dist() < d1);
+
+  // Accuracy: Silvio, 3.12.2026 - "verlieren aber nicht ihre
+  // Treffergenauigkeit". Flown to the end, the round has to arrive.
+  out = salvo();
+  const r = out[0];
+  let best = Infinity;
+  for(let t=0;t<400 && bullets().indexOf(r)>=0;t++){
+    run('updateSecBullets()');
+    best = Math.min(best, Math.hypot(r.x-760, r.y-250));
+  }
+  if(process.env.FS3_MEASURE) console.log('    [messung] dichteste Annaeherung ans Ziel: '+best.toFixed(0));
+  ok('and it still arrives on its target', best < 20);
+
   ok('a round that is not part of a swarm does not weave',
      run("var NW={vx:3,vy:0}; swarmWeave(NW); NW.vy") === 0);
   // The computer's rail is the one Silvio saw in M33 (the Basilisk's
-  // Hornets), so it has to weave too - the launch seats it and the homing
-  // block weaves it, both after the steering has had its say.
+  // Hornets), so it has to be seated and weave in the same way.
   ok("the computer's swarm is seated the same way",
      /const st = w\.swarm \? swarmSeat\(k, n, base\) : null;/.test(src));
   ok('and both of its rails carry the swing out to the round',
-     (src.match(/wv:\(st \? st\.wv : undefined\)/g) || []).length === 2);
-  ok("the computer's missiles weave after their steering",
-     /b\.vx=Math\.cos\(cur\)\*b\.spd; b\.vy=Math\.sin\(cur\)\*b\.spd;\s*\}\s*swarmWeave\(b\);/.test(src));
+     (src.match(/wv:\(st \? st\.wv : undefined\), wvR:\(st \? st\.wvR : undefined\)/g) || []).length === 2);
+  ok("the computer's missiles weave after their steering, with their aim point",
+     /b\.vx=Math\.cos\(cur\)\*b\.spd; b\.vy=Math\.sin\(cur\)\*b\.spd;[\s\S]{0,220}?swarmWeave\(b, \(bd<Infinity/.test(src));
   lockOff(); clear();
 }
 

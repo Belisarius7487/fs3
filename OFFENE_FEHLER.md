@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 3.12.2026, v410, **M1 bis M34 abgenommen**;
+## Lage — als Erstes lesen (Stand 3.12.2026, v411, **M1 bis M34 abgenommen**;
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F172 | **Das Schlingern aus v410 sieht falsch aus** (Silvio, 3.12.2026: „Das sieht einfach furchtbar aus und hat absolut nichts mit dem Hornetverhalten aus Freespace zu tun. Ja, die Raketen schlingern in FreeSpace, verlieren aber nicht ihre Treffergenauigkeit, sondern sollten einfach nur etwas zufällig wirkende Kurven fliegen, die aber nicht nach Spasmen aussehen"). Der Ausschlag in v410 war 0,40 Bogenmaß, rund 23 Grad, auf einer einzigen gleichmäßigen Schwingung — das wirkt mechanisch, und in M33 fiel die Treffergenauigkeit sichtbar ab (Bomber bei 87/70/81/90 statt 59/68/42/83 mit der alten Phoenix) . **Ursache gefunden:** `swarmWeave` addierte den **ganzen** Ausschlag in jedem Schritt auf einen Kurs, der den Ausschlag des Schritts davor schon trug — er summierte sich also auf, statt zu schwingen. Gemessen: 1519 Grad Kursänderung je Sekunde, und das Geschoss kam seinem Ziel nur bis auf 438 Rasterpunkte nahe. **Behoben:** auf den Kurs kommt jetzt die **Änderung** des Ausschlags seit dem letzten Schritt. Dazu kleinerer Ausschlag (0,25 statt 0,40), zwei überlagerte Schwingungen verschiedener Länge, je Geschoss ein eigenes Tempo, und der Ausschlag klingt auf den letzten 110 Rasterpunkten vor dem Ziel aus. **Gemessen:** 68 Grad je Sekunde statt 1519, seitliche Abweichung 25 Rasterpunkte, dichteste Annäherung ans Ziel 18 statt 438 | v411 |
 | F171 | **Die vier Hornets fliegen deckungsgleich** (Silvio, 3.12.2026, in M33 gesehen: „Leider fliegen alle 4 Raketen exakt denselben Kurs ohne jede Abweichung sodass es aussieht wie eine große Rakete anstatt 4"). Im Code nachgelesen: der Fächer `fan` streut nur den **Startwinkel**. Danach starten alle vier aus demselben Punkt und ziehen auf dasselbe Ziel, und die Lenkung frisst den Fächer in wenigen Schritten auf — beim Spieler addiert sie jeden Schritt `turnRate` Richtung Ziel (`updateSecBullets`), beim Rechner dreht sie den Kurswinkel direkt dorthin (`b.hom`-Block). Betrifft die Tornado genauso. **Behoben:** ein Schwarmgeschoss schlingert jetzt um den Kurs, auf den es gelenkt wird (`swarmWeave`), und die vier einer Salve starten nebeneinander und an verschiedenen Punkten dieses Schwingens (`swarmSeat`). Beide Bahnen rufen das auf, die des Spielers und die des Rechners, **nach** der Lenkung — nie an ihrer Stelle, sonst folgt das Geschoss seinem Ziel nicht mehr. **Gemessen** (vier Hornets, dreißig Schritte): Streuung quer zur Flugrichtung 93 Rasterpunkte statt 43. Die 43 des bloßen Fächers sind das, was Silvio als eine große Rakete gesehen hat | v410 |
 | F170 | **Der Basilisk feuert die Hornet statt der Phoenix** (Silvio, 3.12.2026: „Was mir aber wichtig wäre, ist dass die Basilisk der Shivaner die Hornet statt der Phoenix abfeuern, denn Basilisken sind Raketenspammer und für ihren Hornet-Spam bekannt"). In den Originalen nachgelesen: ein Basilisk trägt dort Hornet (ab `sm3-01a`, Original 22), Fury, MX-50 und Interceptor — und **nie eine Phoenix**. In `FS1_FITS` steht die Hornet jetzt vor der Phoenix. **Gemessen:** M33 mit untätigem Spieler wird härter — die vier Bomber kommen weiter alle durch, aber die beiden Nebenerfolge (Prophecy entwaffnet, Funk aus) fallen weg, der schwächste Bomber geht von 59 % auf 24 % Rumpf und die Bastion von 49 % auf 43 %. M15 (Aftermath) unverändert. **Nebenwirkung in den elf Basilisk-Missionen vor Original 21:** dort ist die Hornet für den Rechner noch nicht frei, also greift der Ersatz und er trägt die MX-50 statt wie bisher die Phoenix | v409 |
 | F169 | **Die sechs Waffen, die der STR-Strang braucht** (Silvio, 3.12.2026: „Ich würde nur die Waffen nehmen, die eine Mission auch wirklich braucht" und „Gerne alle auf einmal einbauen statt in 3 verschiedenen Bauzyklen"). Aus den Waffenvorräten der 18 STR-Missionen ausgelesen; alles andere, was der Spieler dort fliegt, hat FS3 schon aus dem FS1-Strang. Waffen, die nur Gegner oder Geschütztürme tragen (Unknown Bomb, Barracuda, Fang, Serkr, UD-1 Volz, VLL-9, Fusion Mortar), fallen weg. **Leech Cannon:** im Original saugt sie Energie ab, bei uns haben Gegner keine Energieverwaltung — Silvio, 3.12.2026: Möglichkeit A („Ich würde auch A empfehlen"), also der Getroffene setzt mit dem Feuern aus, **und** zusätzlich „dann darf sie gerne auch Schilde unten halten" | v408 |
@@ -8344,3 +8345,20 @@ In allen drei Ständen kommen alle vier Bomber durch. Das Schlingern macht die H
 **ungenauer** — sie fliegen Umwege —, also ist v410 für die Bomber milder als v408 mit der
 Phoenix. Silvios Urteil dazu fehlt noch: Er wollte den Basilisk als Raketenspammer, und
 getroffen wird jetzt seltener als vorher.
+
+
+## F172 — Nachtrag v411: M33 wird deutlich härter
+
+Dieselbe Messung wie unter F171, M33 mit **untätigem Spieler**:
+
+| Stand | Bomber durch | Rumpf der vier | Bastion |
+|---|---|---|---|
+| v408, Basilisk mit Phoenix | 4 von 4 | 59 / 68 / 42 / 83 | 49 % |
+| v409, Hornet deckungsgleich | 4 von 4 | 24 / 89 / 78 / 42 | 43 % |
+| v410, Hornet mit Spasmen | 4 von 4 | 87 / 70 / 81 / 90 | 45 % |
+| **v411, Hornet schlingernd und treffend** | **2 von 4** | 24 / 73 / tot / tot | 44 % |
+
+Die Hornets treffen jetzt, und der Hornet-Spam der Basilisken kostet zwei der vier Bomber,
+ohne dass der Spieler einen Schuss abgibt. Nach der Richtmarke aus F161 (ein untätiger
+Spieler soll höchstens einen Teilerfolg erreichen) ist das richtiger als vorher — es ist
+aber eine spürbare Verschärfung einer abgenommenen Mission. **Silvios Urteil fehlt.**

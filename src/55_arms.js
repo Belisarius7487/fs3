@@ -242,7 +242,7 @@ function aiSecondary(e, x, y, lo, sec){
       pBullets.push({x:px, y:py, vx:Math.cos(a)*w.spd*TEMPO_K, vy:Math.sin(a)*w.spd*TEMPO_K,
         w:bomb?16:(w.swarm?12:18), h:bomb?16:(w.swarm?4:6), sec:true, type:bomb?'bomb':'missile',
         homing:!!w.homing, life:w.life, target:tgt, swarm:!!w.swarm, ally:true, fac:e.faction,
-        wv:(st ? st.wv : undefined),
+        wv:(st ? st.wv : undefined), wvR:(st ? st.wvR : undefined),
         dmg:w.dmg, wpn:key, burst:!!w.burst, auto:!!w.burst, salvo:salvo});
     } else {
       // The enemy's own scale: its old launcher damage, weighted like the
@@ -253,7 +253,7 @@ function aiSecondary(e, x, y, lo, sec){
         w:bomb?15:(w.swarm?8:11), h:bomb?15:(w.swarm?4:6), big:false, faction:e.faction||'ntf',
         kind:bomb?'bomb':'missile', dmg:d, hom:!!w.homing, turn:sec.turn*(w.swarm?1.4:1), spd:spd,
         life:bomb?560:440, hp:bomb?1:0, tgt:tgt, wpn:key, subs:!!w.subs,
-        wv:(st ? st.wv : undefined)};
+        wv:(st ? st.wv : undefined), wvR:(st ? st.wvR : undefined)};
       if(w.burst){
         b.hom = false; b.bst = {n:w.shards, dmg:sec.dmg*0.5, spd:w.shardSpd, range:w.shardRange};
         // Straight, with lead onto the target.
