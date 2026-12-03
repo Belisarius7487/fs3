@@ -57,6 +57,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
+| F173 | **STR-Runde 1: M35 bis M39** nach `str01` bis `str05`, von Silvio am 3.12.2026 freigegeben („Ja, passt soweit“). Entwurf mit allen Festlegungen im Abschnitt F173. Wird gebaut |
 | — | Eine Prüfung, die eine doppelt belegte Missionsnummer von selbst meldet (siehe Nachtrag v333 unter F129). Angeboten am 19.11.2026, Silvios Entscheidung fehlt noch |
 | F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **28.11.2026 (v391):** in M32 melden dieselbe Prüfung drei Fälle des Musters aus M19 (Tempo fällt beim Aussprung auf null) — ein Ulysses-Flügelmann, die Ursa und ein Medusa-Bomber. Die Bastion und die Gladiator, beide auf Zeitfahrt, melden nichts; der neue Absprung im Knoten (F160) ist also sauber. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. **1.12.2026 (v394):** in M33 meldet dieselbe Prüfung fünf Fälle, alle aus denselben zwei Mustern — die Lucifer (still, Absprung in den Sol-Knoten), ein Thoth und der Flügelmann mit dem Muster aus M26 (das Bild fährt mit Anlauf in den Wirbel), zwei von der Bastion aufgestellte Kleinschiffe mit dem Muster aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu. **2.12.2026 (v398):** in M34 meldet dieselbe Prüfung drei
 Fälle, alle aus dem Muster von M19 (Tempo fällt beim Aussprung schlagartig) —
@@ -8382,3 +8383,58 @@ Zuckungen. Beim Messen solcher Bahnen gilt außerdem: die ersten rund zwölf Sch
 das Einschwenken aus dem Startfächer und gehören nicht in die Messung, und das richtige
 Maß ist die **Kursänderung in Grad je Sekunde**, nicht die Streuung der Gruppe — die
 misst fast nur den Startfächer.
+
+## F173 — STR-Runde 1: M35 bis M39 (3.12.2026, freigegeben, im Bau)
+
+**Ark-Plan** (Silvio, 3.12.2026): die 18 STR-Missionen `str01` bis `str18`
+werden eins zu eins M35 bis M52, keine wird geteilt. Gebaut wird in Runden zu
+fünf (M35–M39, M40–M44, M45–M49, M50–M52); jede Runde wird erst als Entwurf mit
+Ablauf, Besprechung und allen Knöpfen gezeigt und nach Freigabe in einem Bau
+umgesetzt. Die Missionen ab M40 bespricht Silvio erst nach Runde 1. Kein Funk;
+was FS3 nicht kann, wird als Vereinfachung benannt.
+
+**Silvios Festlegungen zu Runde 1:**
+
+- **Der Spieler fliegt nie allein** („außer in absoluten Ausnahmefällen“):
+  die Alpha-Flügelmänner des Originals kommen immer mit (M35: drei Hercules,
+  M36/M37: zwei Valkyrie, M38/M39: drei Valkyrie).
+- **M35 Silence All Voices:** keine Uhr („Braucht keinen Timer“). Leo und
+  Gemini (Vasudaner) kämpfen gegen Zeta und Theta (abtrünnige Terraner) und
+  umgekehrt. Die zwei Isis-Transporter (Aries zur Fermi-Station, Pisces zum
+  Sprungknoten) fliegen so langsam, dass der Spieler sie rechtzeitig
+  abschießen kann. Besprechung: "During the Shivan attack on Outpost Fermi,
+  Terran pilots fired on their Vasudan allies. If the Vasudan Empire learns of
+  it, the fragile alliance will collapse. Destroy every ship in the area. No
+  ship may report the incident or leave the system. The Fermi communications
+  terminal is to remain intact." Auftrag: "Eliminate all witnesses".
+  Knöpfe: `Witnesses (0/19)` rot, `Aries` rot, `Pisces` rot.
+- **M36 More Than Meets the Eye:** die Einstein steht versteckt im Feld,
+  unverwundbar und nicht anvisierbar, bis die Dragons (Brahma) einspringen;
+  dann wird sie aufgedeckt (neue Wirkung). Der Spieler kann sie als
+  verbündetes Schiff nie treffen. Knöpfe `Convoy (5/5)` und
+  `Einstein pods (0/2)` abgenommen.
+- **M37 Ghosts:** Repulse und Krios springen kurz nacheinander ein, **je eine
+  Kapsel landet auf einem der beiden**, nicht beide auf demselben. Besprechung:
+  "The Einstein's escape pods have jumped to a remote point in Deneb. Their
+  drives were single use, so they cannot leave on their own. Guard the pods
+  until a recovery craft arrives. Defend the recovery ship." Aufträge: "Defend
+  the escape pods" · "Defend the recovery craft". Repulse und Krios nehmen
+  echten Schaden (im Original unzerstörbar).
+- **M38 Field of Destruction:** die Chronos **setzen ihre Container bei der
+  Rosetta ab** (Silvio: „Warum können die Chronos ihre Frachtcontainer nicht
+  bei der Rosetta abstoßen? Aufnehmen können sie sie ja schon.“) — neue
+  Funktion.
+- **M39 Cloak and Dagger:** **alle fünf Chronos müssen gescannt werden** —
+  Iota 1 und 2, zwei Kappa (einer davon falsch) und der Cutlass (Schleppdrohne
+  der Piraten, GTDr Amazon Advanced, gleiches Modell wie die Chronos). Sie
+  springen weit genug von den Containern ein, dass der Spieler sie
+  rechtzeitig scannen und die falschen abschießen kann („nicht super weit
+  weg“). Knopf `Scan freighters (0/5)`.
+
+**Modelle:** die Imhotep liegt laut Silvio in
+`C:\Users\belis\Desktop\fs3-claude-export\fsport-mediavps-4.7.2\mv_fsport_47x\data\models`,
+die Asteroidenbasen vermutlich ebenda.
+
+Der vollständige Entwurf liegt im Projektordner (`str/Runde1-Entwurf.md`).
+Beim Bau: die alten Missionen 35 bis 39 entfernen und die NTF-Grenze in
+`CYCLES` mitschieben.
