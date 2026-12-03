@@ -6037,6 +6037,12 @@ const SCRIPT_WAVES = {
        {t:'da', a:'BR', w:'aufdecken', a2:'EI'},
        {t:'da', a:'BR', w:'markieren', a2:'EI:protect'},
        {t:'da', a:'BR', w:'jagd', a2:'EI'},
+       // Silvio, 3.12.2026: she must send her pods and must not survive, and
+       // no scripted end ("Shivaner kommen, bis sie faellt"). From the
+       // Dragons on, Shivan wings keep jumping in, every one hunting her,
+       // until she is destroyed.
+       {t:'da', a:'BR', w:'nachschub', a2:'shivan'},
+       {t:'vernichtet', a:'EI', w:'nachschub', a2:'aus'},
        // The pods' button comes with the pods, not before (Silvio,
        // 3.12.2026: "taucht schon lange vor ihrem Erscheinen im Feld auf").
        {t:'da', a:'P1', w:'nebenziel', a2:'Protect the Einstein\'s escape pods',
@@ -6049,20 +6055,20 @@ const SCRIPT_WAVES = {
        {t:'da', a:'SU', d:10, w:'einwarpen', a2:'SH'},
        {t:'da', a:'BR', d:5, w:'einwarpen', a2:'NE'},
        // Below a quarter of her hull the pods go; killed outright, they come
-       // out of her wreck. Whether she then dies is left to the fight - no
-       // scripted end (Silvio, 3.12.2026: "es macht doch keinen Sinn eine
-       // Explosion zu scripten").
+       // out of her wreck. Her end comes from the fight, never a script
+       // (Silvio, 3.12.2026: "es macht doch keinen Sinn eine Explosion zu
+       // scripten").
        {t:'rumpfUnter', a:'EI', b:25, w:'einwarpen', a2:'P1'},
        {t:'rumpfUnter', a:'EI', b:25, w:'einwarpen', a2:'P2'},
        {t:'vernichtet', a:'EI', w:'einwarpen', a2:'P1'},
        {t:'vernichtet', a:'EI', w:'einwarpen', a2:'P2'},
-       // The end: no Dragon left, whether the Einstein lives or not. Pods
-       // can only have gone while the Dragons were there, and they jump ten
-       // seconds after they come out, so twelve seconds is enough for them
-       // to be through before they are judged. The button judges the convoy.
-       {t:'alleZerstoert', a:'BR+SU+SH+NE', d:12, w:'zielEnde', a2:'The Shivan attack is over'},
-       {t:'alleZerstoert', a:'BR+SU+SH+NE', d:12, w:'nebenEnde', a2:''},
-       {t:'alleZerstoert', a:'BR+SU+SH+NE', d:15, w:'abzug', a2:'', hold:true},
+       // The end: the Einstein destroyed and no Dragon or bomber left. Her
+       // pods jump ten seconds after they come out, so twelve seconds is
+       // enough for them to be through before they are judged. The button
+       // judges the convoy.
+       {t:'alleZerstoert', a:'BR+SU+SH+NE', wenn:{t:'vernichtet', a:'EI'}, d:12, w:'zielEnde', a2:'The Shivan attack is over'},
+       {t:'alleZerstoert', a:'BR+SU+SH+NE', wenn:{t:'vernichtet', a:'EI'}, d:12, w:'nebenEnde', a2:''},
+       {t:'alleZerstoert', a:'BR+SU+SH+NE', wenn:{t:'vernichtet', a:'EI'}, d:15, w:'abzug', a2:'', hold:true},
        // The whole convoy lost: over at once.
        {t:'vernichtet', a:'CH+T1+T2+I1+I2', w:'zielverfehlt', a2:'The convoy was destroyed'},
        {t:'vernichtet', a:'CH+T1+T2+I1+I2', d:3, w:'abzug', a2:''},

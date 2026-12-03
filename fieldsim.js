@@ -9784,24 +9784,44 @@ scenario('F173 M36: the Dragons bring the Einstein down to her pods', 'm=36', `
   // she fights back and the Dragons have to win it.
   r.fullHull = !!ei && ei.hp >= ei.maxHp*0.99;
   r.firesBack = !!ei && !ei.noFire;
+  // ... and she must not survive: "Ich habe soeben alles was sie angegriffen
+  // hat abgeschossen, bevor sie ihre Escape Pods ueberhaupt losschicken
+  // konnte." So a player who shoots one of her attackers down every second.
   const podBtn = ()=>MLOG.objs.find(o=>o.kurz==='Einstein pods');
-  let j = 0, early = false;
-  for(; j<6000 && !(EV_SEEN['P1'] && EV_SEEN['P2']); j+=20){
-    player.invT=999; FS.step(20);
-    if(podBtn() && !EV_SEEN['P1']) early = true; }
-  r.podsAfterSec = (EV_SEEN['P1'] && EV_SEEN['P2']) ? Math.round(j/TICK_HZ) : -1;
-  r.podsGo = r.podsAfterSec >= 0;
-  r.hullWhenPodsGo = ei.dead ? 'destroyed' : Math.round(ei.hp/ei.maxHp*100)+' %';
-  // Silvio, 3.12.2026: the button came long before the pods.
+  const shootOne = ()=>{ let b=null, bd=1e18;
+    for(const e of enemies){ if(e.dead || !(e.type==='fighter'||e.type==='bomber') || e.warp>0) continue;
+      const d=Math.hypot(e.x-ei.x, e.y-ei.y); if(d<bd){ bd=d; b=e; } }
+    if(b) b.hp = 0; };
+  let j = 0, early = false, podsAt = -1;
+  for(; j<30000 && !ei.dead && byId('EI').length; j+=20){
+    player.invT=999; if(j%100===0) shootOne(); FS.step(20);
+    if(podBtn() && !EV_SEEN['P1']) early = true;
+    if(podsAt<0 && EV_SEEN['P1'] && EV_SEEN['P2']) podsAt = j; }
+  r.podsAfterSec = podsAt>=0 ? Math.round(podsAt/TICK_HZ) : -1;
+  r.podsGo = podsAt >= 0;
+  r.diedAfterSec = byId('EI').length ? -1 : Math.round(j/TICK_HZ);
+  r.sheDies = !byId('EI').length;
+  r.podsBeforeHerEnd = podsAt >= 0 && podsAt <= j;
   FS.step(20);
   r.noButtonBefore = !early;
   r.buttonWithThePods = !!podBtn();
-  // ... and the pods crawled to the edge: now a short run, then they jump.
+  // The pods: a short run, then they jump.
   let q = 0;
   for(; q<3000 && (byId('P1').length || byId('P2').length); q+=20){ FS.killSmall(); FS.step(20); }
-  r.podsGoneAfterSec = Math.round(q/TICK_HZ);
-  r.podsQuick = r.podsGoneAfterSec <= 15;
   r.podsThrough = countLeft('P1+P2');
+  r.noMoreShivansAfterHer = !evReinf;
   r.ends = FS.until(()=>{ FS.killSmall(); return waveOver; }, 8000) >= 0;
-  r.einsteinAtTheEnd = byId('EI').length ? 'alive' : 'destroyed';
+  return r;`);
+
+// Silvio, 3.12.2026: "die Chensit wird angegriffen also soll sie sich
+// verdammt noch mal auch wehren".
+scenario('F173 M36: the Chensit fires back', 'm=36', `
+  const r = {}; FS.until(()=>byId('CH').length>0, 1000); const ch = byId('CH')[0];
+  r.noHoldFire = !!ch && !ch.noFire;
+  const of = capGunShot; let shots = 0;
+  capGunShot = function(a){ if(a===ch) shots++; return of.apply(this, arguments); };
+  FS.step(3000);
+  capGunShot = of;
+  r.shots = shots;
+  r.shoots = shots > 0;
   return r;`);

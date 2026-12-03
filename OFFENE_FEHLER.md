@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 3.12.2026, v415, **M1 bis M34 abgenommen**, M35 bis M39 gebaut (F173), Urteil fehlt;
+## Lage — als Erstes lesen (Stand 3.12.2026, v416, **M1 bis M34 abgenommen**, M35 bis M39 gebaut (F173), Urteil fehlt;
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F173 | **STR-Runde 1: M35 bis M39** nach `str01` bis `str05`, wie am 3.12.2026 freigegeben („Ja, passt soweit“). Die alten Missionen 35 bis 39 sind ersetzt. Neu im Spiel: Schiffe, die versteckt im Feld stehen und erst aufgedeckt werden (Einstein, Cheops, Talus), Frachter, die ihren Container absetzen (M38), und Piratenfrachter, die einen Container stehlen und ihn fallen lassen, wenn sie abgeschossen werden (M39). Neue Modelle Imhotep, Cheops, Talus und Angel liegen als ZIP bei. Vereinfachungen und Messwerte im Abschnitt F173 Silvios Befund zu v412: in M35 wurden Aries und Pisces nie grün, M36 blieb hängen, weil die Einstein nie genug Schaden nahm. Beides in v413 behoben Silvios Befund zu v413: in M36 kam der Kapsel-Knopf zu früh, die Einstein wehrte die Angreifer selbst ab, die Kapseln krochen zum Rand. In v414 behoben Silvios Befund zu v414: keine gescriptete Explosion, mehr Angreifer, die Einstein soll sich wehren. In v415 so gebaut | v415 |
+| F173 | **STR-Runde 1: M35 bis M39** nach `str01` bis `str05`, wie am 3.12.2026 freigegeben („Ja, passt soweit“). Die alten Missionen 35 bis 39 sind ersetzt. Neu im Spiel: Schiffe, die versteckt im Feld stehen und erst aufgedeckt werden (Einstein, Cheops, Talus), Frachter, die ihren Container absetzen (M38), und Piratenfrachter, die einen Container stehlen und ihn fallen lassen, wenn sie abgeschossen werden (M39). Neue Modelle Imhotep, Cheops, Talus und Angel liegen als ZIP bei. Vereinfachungen und Messwerte im Abschnitt F173 Silvios Befund zu v412: in M35 wurden Aries und Pisces nie grün, M36 blieb hängen, weil die Einstein nie genug Schaden nahm. Beides in v413 behoben Silvios Befund zu v413: in M36 kam der Kapsel-Knopf zu früh, die Einstein wehrte die Angreifer selbst ab, die Kapseln krochen zum Rand. In v414 behoben Silvios Befund zu v414: keine gescriptete Explosion, mehr Angreifer, die Einstein soll sich wehren. In v415 so gebaut Silvios Befund zu v415: die Einstein muss fallen, die Chensit muss zurückschießen. In v416: Shivaner kommen nach, bis die Einstein fällt; die Chensit hat ihre Geschütze | v416 |
 | F172 | **ABGENOMMEN** (Silvio, 3.12.2026: „jetzt bin ich zufrieden"). **Das Schlingern aus v410 sieht falsch aus** (Silvio, 3.12.2026: „Das sieht einfach furchtbar aus und hat absolut nichts mit dem Hornetverhalten aus Freespace zu tun. Ja, die Raketen schlingern in FreeSpace, verlieren aber nicht ihre Treffergenauigkeit, sondern sollten einfach nur etwas zufällig wirkende Kurven fliegen, die aber nicht nach Spasmen aussehen"). Der Ausschlag in v410 war 0,40 Bogenmaß, rund 23 Grad, auf einer einzigen gleichmäßigen Schwingung — das wirkt mechanisch, und in M33 fiel die Treffergenauigkeit sichtbar ab (Bomber bei 87/70/81/90 statt 59/68/42/83 mit der alten Phoenix) . **Ursache gefunden:** `swarmWeave` addierte den **ganzen** Ausschlag in jedem Schritt auf einen Kurs, der den Ausschlag des Schritts davor schon trug — er summierte sich also auf, statt zu schwingen. Gemessen: 1519 Grad Kursänderung je Sekunde, und das Geschoss kam seinem Ziel nur bis auf 438 Rasterpunkte nahe. **Behoben:** auf den Kurs kommt jetzt die **Änderung** des Ausschlags seit dem letzten Schritt. Dazu kleinerer Ausschlag (0,25 statt 0,40), zwei überlagerte Schwingungen verschiedener Länge, je Geschoss ein eigenes Tempo, und der Ausschlag klingt auf den letzten 110 Rasterpunkten vor dem Ziel aus. **Gemessen:** 68 Grad je Sekunde statt 1519, seitliche Abweichung 25 Rasterpunkte, dichteste Annäherung ans Ziel 18 statt 438 | v411 |
 | F171 | **ABGENOMMEN mit F172** (Silvio, 3.12.2026). **Die vier Hornets fliegen deckungsgleich** (Silvio, 3.12.2026, in M33 gesehen: „Leider fliegen alle 4 Raketen exakt denselben Kurs ohne jede Abweichung sodass es aussieht wie eine große Rakete anstatt 4"). Im Code nachgelesen: der Fächer `fan` streut nur den **Startwinkel**. Danach starten alle vier aus demselben Punkt und ziehen auf dasselbe Ziel, und die Lenkung frisst den Fächer in wenigen Schritten auf — beim Spieler addiert sie jeden Schritt `turnRate` Richtung Ziel (`updateSecBullets`), beim Rechner dreht sie den Kurswinkel direkt dorthin (`b.hom`-Block). Betrifft die Tornado genauso. **Behoben:** ein Schwarmgeschoss schlingert jetzt um den Kurs, auf den es gelenkt wird (`swarmWeave`), und die vier einer Salve starten nebeneinander und an verschiedenen Punkten dieses Schwingens (`swarmSeat`). Beide Bahnen rufen das auf, die des Spielers und die des Rechners, **nach** der Lenkung — nie an ihrer Stelle, sonst folgt das Geschoss seinem Ziel nicht mehr. **Gemessen** (vier Hornets, dreißig Schritte): Streuung quer zur Flugrichtung 93 Rasterpunkte statt 43. Die 43 des bloßen Fächers sind das, was Silvio als eine große Rakete gesehen hat | v410 |
 | F170 | **ABGENOMMEN** (Silvio, 3.12.2026). **Der Basilisk feuert die Hornet statt der Phoenix** (Silvio, 3.12.2026: „Was mir aber wichtig wäre, ist dass die Basilisk der Shivaner die Hornet statt der Phoenix abfeuern, denn Basilisken sind Raketenspammer und für ihren Hornet-Spam bekannt"). In den Originalen nachgelesen: ein Basilisk trägt dort Hornet (ab `sm3-01a`, Original 22), Fury, MX-50 und Interceptor — und **nie eine Phoenix**. In `FS1_FITS` steht die Hornet jetzt vor der Phoenix. **Gemessen:** M33 mit untätigem Spieler wird härter — die vier Bomber kommen weiter alle durch, aber die beiden Nebenerfolge (Prophecy entwaffnet, Funk aus) fallen weg, der schwächste Bomber geht von 59 % auf 24 % Rumpf und die Bastion von 49 % auf 43 %. M15 (Aftermath) unverändert. **Nebenwirkung in den elf Basilisk-Missionen vor Original 21:** dort ist die Hornet für den Rechner noch nicht frei, also greift der Ersatz und er trägt die MX-50 statt wie bisher die Phoenix | v409 |
@@ -8384,7 +8384,7 @@ das Einschwenken aus dem Startfächer und gehören nicht in die Messung, und das
 Maß ist die **Kursänderung in Grad je Sekunde**, nicht die Streuung der Gruppe — die
 misst fast nur den Startfächer.
 
-## F173 — STR-Runde 1: M35 bis M39 (3.12.2026, gebaut in v412, nachgebessert in v413 bis v415, Urteil fehlt)
+## F173 — STR-Runde 1: M35 bis M39 (3.12.2026, gebaut in v412, nachgebessert in v413 bis v416, Urteil fehlt)
 
 **Ark-Plan** (Silvio, 3.12.2026): die 18 STR-Missionen `str01` bis `str18`
 werden eins zu eins M35 bis M52, keine wird geteilt. Gebaut wird in Runden zu
@@ -8519,7 +8519,7 @@ Hält der Spieler die Angreifer gut ab, kommen keine Kapseln — dann bleibt der
 Kapselknopf weg. **Regel daraus:** kein gescripteter Untergang; ein Schiff
 mit Waffen wehrt sich, und ein Ausgang entsteht im Kampf.
 
-**Silvios Befund zu v415 (3.12.2026), noch nicht gebaut:** „Mission 37 sagt
+**Silvios Befund zu v415 (3.12.2026):** „Mission 37 sagt
 eindeutig, wie es in STR auch ist, dass die Einstein Escape Pods entkommen
 sind und entsprechend MUSS in M36 die Einstein so sehr in Bedrängnis geraten,
 dass sie ihre Escape Pods losschicken muss. Sie darf nicht überleben. Ich habe
@@ -8529,7 +8529,20 @@ macht, dass angegriffene Schiffe, die Waffenaufbauten besitzen, ruhig
 verharren und nicht zurück schießen. Das galt nicht nur für die Einstein. Im
 Feld stehen ein Haufen Schiffe, die einfach gar nicht zurück schießen.“ Und:
 „Könntest du also bitte aufhören meine Aussagen interpretieren zu versuchen
-und einfach nachfragen?“ — Rückfragen gestellt, Antwort steht aus.
+und einfach nachfragen?“ — Silvios Antworten (3.12.2026): Einstein: „Shivaner kommen, bis sie fällt“.
+Schiffe: „Die Station braucht nicht zurück zu feuern, bzw. wenn dann nur
+leicht, aber die Chensit wird angegriffen also soll sie sich verdammt noch
+mal auch wehren!“ Dazu: unter einer Auswahlkarte keine zweite Frage stellen.
+
+**Gebaut in v416 (3.12.2026):** Ab den Dragons springen laufend Shivaner-
+Staffeln nach (`nachschub`), alle jagen die Einstein, bis sie vernichtet ist;
+erst dann endet der Nachschub. Gemessen mit einem Spieler, der jede Sekunde
+einen ihrer Angreifer abschießt: Kapseln nach 33 bis 90 Sekunden, ihr
+Untergang nach zweieinhalb bis drei Minuten. Die Mission endet erst nach ihrem
+Untergang. Die Chensit schießt zurück: ihr fehlten die Geschützdaten ganz,
+jetzt stehen ihre fünf Türme aus `imhotep.pof` in `F3D_GUNS` (alle als
+„Vasudan Turret“, weil die FSPort-Tabelle nicht vorliegt). Die Cheops bleibt
+still.
 
 **Gemessen im Spielnachbau (`fieldsim`, Spieler tut nichts):**
 

@@ -10473,5 +10473,23 @@
         10.47
       ]
     }
+  },
+  "scimhotep": {
+    "facing": "right",
+    "eras": [
+      "str"
+    ],
+    "tags": [
+      "PVSC Imhotep"
+    ],
+    "notes": "Vasudan science cruiser (FSPort model), five turrets",
+    "m3d": {
+      "len": 201.2,
+      "size": [
+        201.2,
+        82.92,
+        81.74
+      ]
+    }
   }
 }

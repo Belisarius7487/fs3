@@ -1651,7 +1651,9 @@ const ALLY_DEFS = {
   // (M36) and the wrecked Terran Talus complex (M39). The bases are scenery
   // the missions keep hidden from every sensor, so neither side fights over
   // them; they stay put and do not jump.
-  vas_imhotep:    {cls:'cruiser',   fac:'vasudan', spr:'scimhotep',    label:'PVSC Imhotep', noFire:true},
+  // Silvio, 3.12.2026: "die Chensit wird angegriffen also soll sie sich
+  // verdammt noch mal auch wehren" - she fires back.
+  vas_imhotep:    {cls:'cruiser',   fac:'vasudan', spr:'scimhotep',    label:'PVSC Imhotep'},
   vas_cheops:     {cls:'destroyer', fac:'vasudan', spr:'incheops',     label:'PVI Cheops',
                    stay:true, noFire:true},
   ter_talus:      {cls:'destroyer', fac:'terran',  spr:'inastbase',    label:'Talus',
