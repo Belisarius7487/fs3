@@ -8185,7 +8185,8 @@ scenario('F173 M36: the Einstein hidden until the Dragons find her', 'm=36', `
   FS.step(20);
   r.dragonsComeAtSec = t>=0 ? Math.round((t+300)/TICK_HZ) : -1;
   r.sheComesUp = !ei.hidden && canLockOn(ei) && EV_MARK['EI']==='protect';
-  r.podButton = side('neben').some(o=>o.kurz==='Einstein pods' && o.soll===2);
+  // v414 (Silvio, 3.12.2026): the pods' button waits for the pods.
+  r.noPodButtonYet = !side('neben').some(o=>o.kurz==='Einstein pods');
   r.dragonsHuntHer = waveHunt==='EI';
   return r;`);
 
@@ -9781,10 +9782,25 @@ scenario('F173 M36: the Einstein falls without help and sends her pods', 'm=36',
   for(; k<40000 && !EV_SEEN['BR']; k+=20){ player.invT=999; FS.killSmall(); FS.step(20); }
   const ei = byId('EI')[0];
   r.startsCrippled = !!ei && ei.hp <= ei.maxHp*0.41;
-  let j = 0;
-  for(; j<6000 && !(EV_SEEN['P1'] && EV_SEEN['P2']); j+=20){ player.invT=999; FS.step(20); }
+  r.holdsHerFire = !!ei && ei.noFire === true;
+  const podBtn = ()=>MLOG.objs.find(o=>o.kurz==='Einstein pods');
+  let j = 0, early = false;
+  for(; j<6000 && !(EV_SEEN['P1'] && EV_SEEN['P2']); j+=20){
+    player.invT=999; FS.step(20);
+    if(podBtn() && !EV_SEEN['P1']) early = true; }
   r.podsAfterSec = (EV_SEEN['P1'] && EV_SEEN['P2']) ? Math.round(j/TICK_HZ) : -1;
+  // Under 30 the Dragons did it, at 30 the clock (measured, it varies).
   r.podsGo = r.podsAfterSec >= 0 && r.podsAfterSec <= 32;
+  // Silvio, 3.12.2026: the button came long before the pods.
+  FS.step(20);
+  r.noButtonBefore = !early;
+  r.buttonWithThePods = !!podBtn();
   r.sheDies = FS.until(()=>!byId('EI').length, 1500) >= 0;
+  // ... and the pods crawled to the edge: now a short run, then they jump.
+  let q = 0;
+  for(; q<3000 && (byId('P1').length || byId('P2').length); q+=20){ FS.killSmall(); FS.step(20); }
+  r.podsGoneAfterSec = Math.round(q/TICK_HZ);   // counted from her end
+  r.podsQuick = r.podsGoneAfterSec <= 15;
+  r.podsThrough = countLeft('P1+P2');
   r.ends = FS.until(()=>{ FS.killSmall(); return waveOver; }, 8000) >= 0;
   return r;`);

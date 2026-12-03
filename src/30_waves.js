@@ -5997,9 +5997,11 @@ const SCRIPT_WAVES = {
        {id:'K3', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'I1', label:'Cargo VAC4'},
        {id:'K4', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'I2', label:'Cargo VAC4'},
        // Hidden from every sensor until the Dragons come for her (F173).
-       // She has been hiding crippled: she starts at 40 % of her hull.
+       // She has been hiding crippled: she starts at 40 % of her hull, and
+       // her guns are silent (Silvio, 3.12.2026: "die paar Schiffe, die sie
+       // angreifen, wehrt sie beinahe alleine ab").
        {id:'EI', c:'cr', n:1, spr:'scfaustus', side:'ally', hidden:true, still:true, noWarp:true,
-        noWings:true, hurt:0.4, x:630, y:130, label:'GTSC Einstein'},
+        noWings:true, noFire:true, hurt:0.4, x:630, y:130, label:'GTSC Einstein'},
        // Her two pods, released beside her below a quarter of her hull.
        {id:'P1', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'EI', cross:0.45,
         label:'Einstein Pod 1'},
@@ -6024,15 +6026,21 @@ const SCRIPT_WAVES = {
        {t:'alleZerstoert', a:'D1+RA', w:'einwarpen', a2:'AJ'},
        {t:'da', a:'RA', d:35, w:'einwarpen', a2:'IN'},
        {t:'da', a:'RA', d:35, w:'einwarpen', a2:'AJ'},
-       // The Dragons find the Einstein: she comes up on the sensors, gets
-       // her bracket, and the button for her pods appears.
+       // The Dragons find the Einstein: she comes up on the sensors and
+       // gets her bracket.
        {t:'alleZerstoert', a:'IN+AJ', w:'einwarpen', a2:'BR'},
        {t:'da', a:'IN+AJ', d:40, w:'einwarpen', a2:'BR'},
        {t:'da', a:'BR', w:'aufdecken', a2:'EI'},
        {t:'da', a:'BR', w:'markieren', a2:'EI:protect'},
        {t:'da', a:'BR', w:'jagd', a2:'EI'},
-       {t:'da', a:'BR', w:'nebenziel', a2:'Protect the Einstein\'s escape pods',
+       // The pods' button comes with the pods, not before (Silvio,
+       // 3.12.2026: "taucht schon lange vor ihrem Erscheinen im Feld auf").
+       {t:'da', a:'P1', w:'nebenziel', a2:'Protect the Einstein\'s escape pods',
         kurz:'Einstein pods', zu:'P1+P2', soll:2, zaehl:'durch', col:'protect'},
+       // A short run clear of her, then they jump: a few seconds to cover
+       // them, no long crawl to the edge (Silvio: "im Schneckentempo").
+       {t:'da', a:'P1', d:10, w:'raus', a2:'P1'},
+       {t:'da', a:'P2', d:10, w:'raus', a2:'P2'},
        {t:'da', a:'BR', d:10, w:'einwarpen', a2:'SU'},
        {t:'da', a:'SU', d:10, w:'einwarpen', a2:'SH'},
        // Below a quarter of her hull the pods go, and she dies in any case,
@@ -8293,7 +8301,10 @@ function scriptUnit(u, fac, q){
              x:u.x, y:u.y, callsOk:u.callsOk, beamDelay:u.beamDelay, guard:u.guard,
              noKill:u.noKill, noWarp:u.noWarp, home:u.home, hurt:u.hurt, bigBang:u.bigBang,
              // F173 (M36): off every sensor until 'aufdecken'
-             hidden:u.hidden}
+             hidden:u.hidden,
+             // F173 (Silvio, 3.12.2026): the Einstein held off the Dragons
+             // on her own; a science cruiser of ours may hold her fire.
+             noFire:u.noFire}
           : {time:t0+i*140, type:ty, spr:u.spr||'', y:(u.c==='in'?(u.y!=null?u.y:H*0.5):yy),
              x:u.x, escape:u.escape, invuln:u.invuln, edge:u.edge, capRam:u.capRam,
              escWarp:u.escWarp, capture:u.capture, flee:u.flee, scanSubs:u.scanSubs,

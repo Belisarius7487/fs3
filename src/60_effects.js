@@ -1252,6 +1252,8 @@ function update(){
         if(_a && _sp.hidden) _a.hidden = true;
         // F173: no wings of her own (a science cruiser, a station).
         if(_a && _sp.noWings) _a.noWings = true;
+        // F173 (M36): her guns silent - the Einstein is to fall, not to win.
+        if(_a && _sp.noFire) _a.noFire = true;
         // guard: a ship of ours the mission is about. Her loss costs
         // GUARD_PENALTY like any escort job (M61, the Aeolus).
         if(_a && _sp.guard){ _a.guard = true; guardWanted = true; guardSpawned = true; }
