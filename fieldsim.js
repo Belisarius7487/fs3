@@ -8292,13 +8292,27 @@ scenario('F173 M38: the freighters set their cargo down at the Rosetta', 'm=38',
   let k = 0;
   for(; k<40000 && !(EV_DOCK['I1'] && EV_DOCK['I2']); k+=20){ keep(['AD','I1','I2','C1','C2']); FS.killSmall(); FS.step(20); }
   r.bothAtTheRosettaAtSec = (EV_DOCK['I1'] && EV_DOCK['I2']) ? Math.round((k+100)/TICK_HZ) : -1;
-  FS.step(30);
-  const ro = byId('RO')[0], c1 = byId('C1')[0], c2 = byId('C2')[0];
+  const ro = byId('RO')[0], c1 = byId('C1')[0], c2 = byId('C2')[0], f1 = byId('I1')[0];
   r.cargoSetDown = !!c1 && !!c2 && !c1.rideId && !c2.rideId && c1.still && c2.still;
   r.cargoBesideHer = !!ro && !!c1 && Math.hypot(c1.x-ro.x, c1.y-ro.y) < 260*FIELD_K;
-  FS.step(500);
+  // Silvio, 3.12.2026: she stops, sinks clear of the cargo, then goes on.
+  const cx = c1.x, cy = c1.y, fx = f1.x, fy = f1.y;
+  let sinkSteps = 0, sideways = 0;
+  for(let j=0; j<2000 && f1._dkOut; j++){ FS.step(1); sinkSteps++; sideways = Math.max(sideways, Math.abs(f1.x-fx)); }
+  r.sankBy = Math.round(f1.y - fy);
+  r.sinksStraightDown = sinkSteps > 30 && f1.y > fy + 10 && sideways < 1;
+  r.cargoDidNotMove = Math.hypot(c1.x-cx, c1.y-cy) < 0.5;
+  const x1 = f1.x; FS.step(100);
+  r.thenGoesOn = f1.x > x1 + 50;
+  for(k=0; k<3000 && !(EV_LEFT['I1'] && EV_LEFT['I2']); k+=20){ keep(['AD','I1','I2']); FS.killSmall(); FS.step(20); }
   r.freightersGone = !!EV_LEFT['I1'] && !!EV_LEFT['I2'];
+  r.freightersGoneAfterSec = Math.round(k/TICK_HZ);
   r.cargoStays = byId('C1').length===1 && byId('C2').length===1 && !EV_LEFT['C1'];
+  // Silvio's card (3.12.2026): no Shivan left and both freighters done -
+  // the Adamant jumps at once instead of crossing on.
+  for(k=0; k<6000 && !EV_LEFT['AD']; k+=20){ keep(['AD']); FS.killSmall(); FS.step(20); }
+  r.adamantJumpsAfterSec = EV_LEFT['AD'] ? Math.round(k/TICK_HZ) : -1;
+  r.adamantNoWait = r.adamantJumpsAfterSec >= 0 && r.adamantJumpsAfterSec <= 30;
   for(k=0; k<40000 && !waveOver; k+=20){ keep(['AD']); FS.killSmall(); FS.step(20); }
   r.ends = waveOver;
   r.convoyThrough = countLeft('AD+I1+I2');
@@ -8314,6 +8328,10 @@ scenario('F173 M38: the new bomber can be scanned for the bonus', 'm=38', `
   r.seraphim = !!s && s.img==='boseraphim' && s.scan===true;
   r.bonusButton = side('bonus').some(o=>o.kurz==='Scan Seraphim' && o.col==='none');
   if(s){ s.scanned = true; FS.step(20); }
+  // Silvio, 3.12.2026: scanned, then shot down - the log said she was lost
+  // unscanned.
+  if(s){ s.hp = 0; FS.step(300); }
+  r.noLostUnscannedLine = !MLOG.log.some(l=>/LOST UNSCANNED/.test(l.txt));
   r.bonusOk = side('bonus').some(o=>o.st==='done');
   return r;`);
 

@@ -6168,13 +6168,14 @@ const SCRIPT_WAVES = {
        {id:'AD', mark:'protect', c:'cr', n:1, spr:'crfenris', side:'ally', crossSecs:110, noWings:true,
         y:400, label:'GTC Adamant'},
        // The freighters come up beside the Rosetta, one above and one below
-       // her end, and hold there until they have set their cargo down.
+       // her end, and hold there until they have set their cargo down; then
+       // they go on to the right edge at a freighter's pace (cross).
        {id:'I1', mark:'protect', c:'fr', n:1, spr:'frchronos', side:'ally', x:60, y:180,
-        dockTo:'RO', dockBeside:-40, dockStay:true, dockSpd:0.05, label:'GTFr Iota 1'},
+        dockTo:'RO', dockBeside:-40, dockStay:true, dockSpd:0.05, cross:2.5, label:'GTFr Iota 1'},
        {id:'I2', mark:'protect', c:'fr', n:1, spr:'frchronos', side:'ally', x:60, y:280,
-        dockTo:'RO', dockBeside:40, dockStay:true, dockSpd:0.05, label:'GTFr Iota 2'},
-       {id:'C1', c:'fc', n:1, spr:'fctac1', side:'ally', ride:'I1', label:'Cargo'},
-       {id:'C2', c:'fc', n:1, spr:'fctac1', side:'ally', ride:'I2', label:'Cargo'},
+        dockTo:'RO', dockBeside:40, dockStay:true, dockSpd:0.05, cross:2.5, label:'GTFr Iota 2'},
+       {id:'C1', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', ride:'I1', label:'Cargo'},
+       {id:'C2', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', ride:'I2', label:'Cargo'},
        // Without a bracket: she is the meeting point, not a charge.
        {id:'RO', c:'cr', n:1, spr:'scfaustus', side:'ally', still:true, noWarp:true, noWings:true,
         x:650, y:170, label:'GTSC Rosetta'},
@@ -6193,7 +6194,11 @@ const SCRIPT_WAVES = {
         kurz:'Hostiles', zu:'V1+AS+AR+IN+RA', soll:16, zaehl:'abschuss', col:'destroy'},
        {t:'da', a:'AS', w:'bonus', a2:'Scan the new Shivan bomber', kurz:'Scan Seraphim', zu:'AS', col:'none'},
        {t:'gescannt', a:'AS', w:'bonusOk', a2:'The Seraphim is scanned'},
-       {t:'vernichtet', a:'AS', solange:{t:'gescannt', a:'AS'}, w:'bonusFail', a2:'The Seraphim was lost unscanned'},
+       // The scan is noted: 'gescannt' asks the living ship, so once she was
+       // shot down after her scan she read as unscanned and the log said she
+       // was lost unscanned (Silvio, 3.12.2026).
+       {t:'gescannt', a:'AS', w:'merken', a2:'seraphim scanned'},
+       {t:'vernichtet', a:'AS', solange:{t:'gemerkt', a:'seraphim scanned'}, w:'bonusFail', a2:'The Seraphim was lost unscanned'},
        // The second wave, at the latest forty seconds after the first.
        {t:'alleZerstoert', a:'V1+AS+AR', w:'einwarpen', a2:'IN'},
        {t:'alleZerstoert', a:'V1+AS+AR', w:'einwarpen', a2:'RA'},
@@ -6201,11 +6206,13 @@ const SCRIPT_WAVES = {
        {t:'da', a:'V1+AS+AR', d:40, w:'einwarpen', a2:'RA'},
        // The Adamant badly hit: Epsilon jumps in.
        {t:'rumpfUnter', a:'AD', b:50, w:'einwarpen', a2:'E1'},
-       // At the Rosetta: the cargo set down, and away.
+       // At the Rosetta: the cargo set down - she stops, sinks clear of it
+       // and goes on to the edge of the field ('absetzen').
        {t:'angedockt', a:'I1', w:'absetzen', a2:'I1'},
-       {t:'angedockt', a:'I1', d:3, w:'raus', a2:'I1'},
        {t:'angedockt', a:'I2', w:'absetzen', a2:'I2'},
-       {t:'angedockt', a:'I2', d:3, w:'raus', a2:'I2'},
+       // Silvio, 3.12.2026 (card): once both freighters are done and no
+       // Shivan is left, the Adamant jumps at once instead of crossing on.
+       {t:'alleZerstoert', a:'V1+AS+AR+IN+RA', wenn:{t:'alleZerstoert', a:'I1+I2'}, w:'raus', a2:'AD'},
        // The end: all three through or lost, and no Shivan left.
        {t:'alleZerstoert', a:'AD+I1+I2', wenn:{t:'alleZerstoert', a:'V1+AS+AR+IN+RA'},
         w:'zielEnde', a2:'The convoy reached the transfer point'},
@@ -6244,10 +6251,10 @@ const SCRIPT_WAVES = {
        {id:'A2', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Alpha'},
        {id:'LE', c:'cr', n:1, spr:'crleviathan', side:'ally', still:true, noWarp:true, noWings:true,
         hurt:0.35, x:330, y:450, label:'GTC Leto'},
-       {id:'C1', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', x:280, y:140, label:'Cargo 01'},
-       {id:'C2', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', x:330, y:220, label:'Cargo 02'},
-       {id:'C3', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', x:280, y:300, label:'Cargo 03'},
-       {id:'C4', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', x:330, y:370, label:'Cargo 04'},
+       {id:'C1', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', x:280, y:140, label:'Cargo 01'},
+       {id:'C2', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', x:330, y:220, label:'Cargo 02'},
+       {id:'C3', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', x:280, y:300, label:'Cargo 03'},
+       {id:'C4', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', x:330, y:370, label:'Cargo 04'},
        {id:'RY', c:'fi', n:1, size:3, spr:'fiapollo', fac:'ntf', t:4,  x:700, y:180, label:'Ryu'},
        {id:'ZN', c:'fi', n:1, size:3, spr:'fiangel',  fac:'ntf', t:10, x:700, y:360, label:'Zen'},
        // The five Chronos, alike until scanned. Ours carry their container
@@ -8062,10 +8069,27 @@ function evFire(ev){
           c.guard = false; c.scenery = true; c.lostCounted = true;
           c.warpOut = 0; c.warpX = c.x; c.warpY = c.y;
           if(c.uid) EV_FLAG['abgesetzt:'+c.uid] = true;
+          c._setBy = f;
           SUB_MSGS.push({x:c.x, y:c.y-24, txt:'CARGO DELIVERED', life:170, ml:170,
                          ally:true, tone:'good'});
         }
         if(f.dockedTo){ f.dockedTo = null; f.hasCargo = false; }
+        // Silvio, 3.12.2026: "Hier waere es schoen, wenn die Frachter
+        // anhalten und nach unten schweben, sodass die Kiste stehen bleibt wo
+        // sie ist und der Frachter seine Fahrt nach Beendigung des Schwebens
+        // nach unten wieder aufnimmt." She lets go where she stands, sinks
+        // clear of it on the cast-off path (dkCastOffStep, straight down) and
+        // only then goes on her way (crossAfter) to the edge of the field.
+        if(f.side === 'ally' || allies.indexOf(f) >= 0){
+          let h = 0;
+          for(const c of enemies.concat(allies))
+            if(c.uid && EV_FLAG['abgesetzt:'+c.uid] && c._setBy === f)
+              h = Math.max(h, (dkHas(c) ? dkDepthOf(c, 0) : (IMGS[c.img] ? IMGS[c.img].height*c.sc : 30)));
+          f.dockStay = false; f.dockedOn = null; f.dockTo = null; f.dockRes = null;
+          f.vx = 0; f.vy = 0;
+          f.crossing = f.crossAfter || 0.38;
+          f._dkOut = {vx: 0, vy: 1, left: h*1.15 + 4};
+        }
       }
       break;
     case 'sichern':

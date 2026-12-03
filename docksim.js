@@ -320,7 +320,7 @@ const SIZE = new Function('hullClass', [
 const realWidth = SIZE(api.hullClassFn);
 function realSized(k){ if(!api.IMGS[k] || !api.IMGS[k]._real) api.IMGS[k] = {width: realWidth(k), height: realWidth(k)/3, _real: true}; }
 const pairs = new Map();
-for(let m = 1; m <= 20; m++){
+for(let m = 1; m <= 99; m++){   // every written mission (was 1-20; the STR arc reaches 52)
   const d = api.SCRIPT_WAVES[m]; if(!d) continue;
   for(const u of d.u){
     if(!u.dockTo || u.dockBeside != null || !u.spr) continue;
