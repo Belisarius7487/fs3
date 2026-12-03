@@ -8190,7 +8190,7 @@ scenario('F173 M36: the Einstein hidden until the Dragons find her', 'm=36', `
   r.dragonsHuntHer = waveHunt==='EI';
   return r;`);
 
-scenario('F173 M36: below a quarter she sends her pods and dies', 'm=36', `
+scenario('F173 M36: below a quarter she sends her pods', 'm=36', `
   ${STR_MAIN}
   const r = {};
   FS.until(()=>byId('BR').length>0, 20000, true);
@@ -8200,7 +8200,6 @@ scenario('F173 M36: below a quarter she sends her pods and dies', 'm=36', `
   FS.step(30);
   const p = byId('P1').concat(byId('P2'));
   r.twoPodsBesideHer = p.length===2 && p.every(q=>Math.hypot(q.x-ei.x, q.y-ei.y) < 120*FIELD_K);
-  r.sheDiesAnyway = FS.until(()=>!byId('EI').length, 3000) >= 0;
   let k = 0;
   for(; k<30000 && !waveOver; k+=20){ keep(['P1','P2','CH','T1','T2','I1','I2']); FS.killSmall(); FS.step(20); }
   r.ends = waveOver;
@@ -9776,31 +9775,33 @@ scenario('F164 M34 v404: the player comes back beside the Lucifer', 'm=34', `
 // Silvio, 3.12.2026: "Kritischer Gameblocker. Die Einstein nimmt nie
 // genuegend Schaden, um ihre Escape Pods loszuschicken." Nothing forced on
 // her hull here: the Dragons have to bring her down, or the clock does.
-scenario('F173 M36: the Einstein falls without help and sends her pods', 'm=36', `
+scenario('F173 M36: the Dragons bring the Einstein down to her pods', 'm=36', `
   ${STR_MAIN}
   const r = {}; let k = 0;
   for(; k<40000 && !EV_SEEN['BR']; k+=20){ player.invT=999; FS.killSmall(); FS.step(20); }
   const ei = byId('EI')[0];
-  r.startsCrippled = !!ei && ei.hp <= ei.maxHp*0.41;
-  r.holdsHerFire = !!ei && ei.noFire === true;
+  // Silvio, 3.12.2026: no scripted end, no crippled start, no silent guns -
+  // she fights back and the Dragons have to win it.
+  r.fullHull = !!ei && ei.hp >= ei.maxHp*0.99;
+  r.firesBack = !!ei && !ei.noFire;
   const podBtn = ()=>MLOG.objs.find(o=>o.kurz==='Einstein pods');
   let j = 0, early = false;
   for(; j<6000 && !(EV_SEEN['P1'] && EV_SEEN['P2']); j+=20){
     player.invT=999; FS.step(20);
     if(podBtn() && !EV_SEEN['P1']) early = true; }
   r.podsAfterSec = (EV_SEEN['P1'] && EV_SEEN['P2']) ? Math.round(j/TICK_HZ) : -1;
-  // Under 30 the Dragons did it, at 30 the clock (measured, it varies).
-  r.podsGo = r.podsAfterSec >= 0 && r.podsAfterSec <= 32;
+  r.podsGo = r.podsAfterSec >= 0;
+  r.hullWhenPodsGo = ei.dead ? 'destroyed' : Math.round(ei.hp/ei.maxHp*100)+' %';
   // Silvio, 3.12.2026: the button came long before the pods.
   FS.step(20);
   r.noButtonBefore = !early;
   r.buttonWithThePods = !!podBtn();
-  r.sheDies = FS.until(()=>!byId('EI').length, 1500) >= 0;
   // ... and the pods crawled to the edge: now a short run, then they jump.
   let q = 0;
   for(; q<3000 && (byId('P1').length || byId('P2').length); q+=20){ FS.killSmall(); FS.step(20); }
-  r.podsGoneAfterSec = Math.round(q/TICK_HZ);   // counted from her end
+  r.podsGoneAfterSec = Math.round(q/TICK_HZ);
   r.podsQuick = r.podsGoneAfterSec <= 15;
   r.podsThrough = countLeft('P1+P2');
   r.ends = FS.until(()=>{ FS.killSmall(); return waveOver; }, 8000) >= 0;
+  r.einsteinAtTheEnd = byId('EI').length ? 'alive' : 'destroyed';
   return r;`);

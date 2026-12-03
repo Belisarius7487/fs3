@@ -5973,7 +5973,8 @@ const SCRIPT_WAVES = {
       sec:'interceptor', fac:'hol', o:'clear', live:6, stillRocks:true,
       // Silvio, 3.12.2026: "Die Einstein nimmt nie genuegend Schaden, um ihre
       // Escape Pods loszuschicken" - the Dragons flew past her. Once she is
-      // up (jagd EI) every fighter in the field goes for her.
+      // up (jagd EI) every fighter in the field goes for her, twelve Dragons
+      // among them ("Erhoehe doch einfach die Gegnerzahl").
       huntShare:1,
       ziel:'Defend the Vasudan science convoy',
       zielKurz:'Convoy', zielZu:'CH+T1+T2+I1+I2', zielSoll:5, zielZaehl:'uebrig', zielCol:'protect',
@@ -5997,11 +5998,11 @@ const SCRIPT_WAVES = {
        {id:'K3', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'I1', label:'Cargo VAC4'},
        {id:'K4', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'I2', label:'Cargo VAC4'},
        // Hidden from every sensor until the Dragons come for her (F173).
-       // She has been hiding crippled: she starts at 40 % of her hull, and
-       // her guns are silent (Silvio, 3.12.2026: "die paar Schiffe, die sie
-       // angreifen, wehrt sie beinahe alleine ab").
+       // She fights back like any armed ship (Silvio, 3.12.2026: "Kein Schiff
+       // bleibt reglos stehen, wenn es angegriffen wird"); it takes the
+       // Dragons in numbers to bring her down.
        {id:'EI', c:'cr', n:1, spr:'scfaustus', side:'ally', hidden:true, still:true, noWarp:true,
-        noWings:true, noFire:true, hurt:0.4, x:630, y:130, label:'GTSC Einstein'},
+        noWings:true, x:630, y:130, label:'GTSC Einstein'},
        // Her two pods, released beside her below a quarter of her hull.
        {id:'P1', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'EI', cross:0.45,
         label:'Einstein Pod 1'},
@@ -6013,9 +6014,12 @@ const SCRIPT_WAVES = {
        {id:'RA', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', wait:true, label:'Rama'},
        {id:'IN', c:'bo', n:1, size:3, spr:'boshaitan',   fac:'shivan', wait:true, label:'Indra'},
        {id:'AJ', c:'fi', n:1, size:3, spr:'fiscorpion',  fac:'shivan', wait:true, label:'Arjuna'},
-       {id:'BR', c:'fi', n:1, size:2, spr:'fidragon',    fac:'shivan', wait:true, x:720, y:120, label:'Brahma'},
-       {id:'SU', c:'fi', n:1, size:2, spr:'fidragon',    fac:'shivan', wait:true, x:720, y:200, label:'Surya'},
-       {id:'SH', c:'fi', n:1, size:2, spr:'fidragon',    fac:'shivan', wait:true, x:720, y:280, label:'Shiva'}
+       {id:'BR', c:'fi', n:1, size:4, spr:'fidragon',    fac:'shivan', wait:true, x:720, y:120, label:'Brahma'},
+       {id:'SU', c:'fi', n:1, size:4, spr:'fidragon',    fac:'shivan', wait:true, x:720, y:200, label:'Surya'},
+       {id:'SH', c:'fi', n:1, size:4, spr:'fidragon',    fac:'shivan', wait:true, x:720, y:280, label:'Shiva'},
+       // Bombers with the Dragons: fighter guns alone could not bring her
+       // down while she fought back (measured: 44 % left).
+       {id:'NE', c:'bo', n:1, size:3, spr:'boshaitan',   fac:'shivan', wait:true, x:720, y:90, label:'Nergal'}
      ], ev:[
        // Three waves on the convoy, each at the latest half a minute after
        // the one before.
@@ -6043,28 +6047,22 @@ const SCRIPT_WAVES = {
        {t:'da', a:'P2', d:10, w:'raus', a2:'P2'},
        {t:'da', a:'BR', d:10, w:'einwarpen', a2:'SU'},
        {t:'da', a:'SU', d:10, w:'einwarpen', a2:'SH'},
-       // Below a quarter of her hull the pods go, and she dies in any case,
-       // as in the original. Killed outright, the pods come out of her wreck.
+       {t:'da', a:'BR', d:5, w:'einwarpen', a2:'NE'},
+       // Below a quarter of her hull the pods go; killed outright, they come
+       // out of her wreck. Whether she then dies is left to the fight - no
+       // scripted end (Silvio, 3.12.2026: "es macht doch keinen Sinn eine
+       // Explosion zu scripten").
        {t:'rumpfUnter', a:'EI', b:25, w:'einwarpen', a2:'P1'},
        {t:'rumpfUnter', a:'EI', b:25, w:'einwarpen', a2:'P2'},
-       {t:'rumpfUnter', a:'EI', b:25, d:4, w:'zerstoeren', a2:'EI'},
        {t:'vernichtet', a:'EI', w:'einwarpen', a2:'P1'},
        {t:'vernichtet', a:'EI', w:'einwarpen', a2:'P2'},
-       // She cannot be saved: half a minute after the Dragons find her the
-       // pods go and she dies, however well the player holds them off.
-       // Without this the mission could not end (Silvio, 3.12.2026: "Kritischer
-       // Gameblocker").
-       {t:'da', a:'BR', d:30, w:'einwarpen', a2:'P1'},
-       {t:'da', a:'BR', d:30, w:'einwarpen', a2:'P2'},
-       {t:'da', a:'BR', d:34, w:'zerstoeren', a2:'EI'},
-       // The end: the Einstein gone, both pods gone (through or lost) and no
-       // Shivan left. The button judges the convoy.
-       {t:'alleZerstoert', a:'BR+SU+SH', wenn:[{t:'alleZerstoert', a:'EI'}, {t:'alleZerstoert', a:'P1+P2'}],
-        w:'zielEnde', a2:'The Shivan attack is over'},
-       {t:'alleZerstoert', a:'BR+SU+SH', wenn:[{t:'alleZerstoert', a:'EI'}, {t:'alleZerstoert', a:'P1+P2'}],
-        w:'nebenEnde', a2:''},
-       {t:'alleZerstoert', a:'BR+SU+SH', wenn:[{t:'alleZerstoert', a:'EI'}, {t:'alleZerstoert', a:'P1+P2'}],
-        d:3, w:'abzug', a2:'', hold:true},
+       // The end: no Dragon left, whether the Einstein lives or not. Pods
+       // can only have gone while the Dragons were there, and they jump ten
+       // seconds after they come out, so twelve seconds is enough for them
+       // to be through before they are judged. The button judges the convoy.
+       {t:'alleZerstoert', a:'BR+SU+SH+NE', d:12, w:'zielEnde', a2:'The Shivan attack is over'},
+       {t:'alleZerstoert', a:'BR+SU+SH+NE', d:12, w:'nebenEnde', a2:''},
+       {t:'alleZerstoert', a:'BR+SU+SH+NE', d:15, w:'abzug', a2:'', hold:true},
        // The whole convoy lost: over at once.
        {t:'vernichtet', a:'CH+T1+T2+I1+I2', w:'zielverfehlt', a2:'The convoy was destroyed'},
        {t:'vernichtet', a:'CH+T1+T2+I1+I2', d:3, w:'abzug', a2:''},
