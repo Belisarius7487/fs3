@@ -8101,7 +8101,8 @@ scenario('F173 M35: the witnesses, the Krios and the runners', 'm=35', `
   r.terranCallsOnly = allyFacOn('terran') && !allyFacOn('vasudan');
   r.wingmen = allies.filter(a=>a.uid==='A2').length === 3;
   r.witnessButton = !!main() && main().kurz==='Witnesses' && main().soll===19;
-  r.twoPointers = side('tipp').length === 2;
+  // v413: buttons of their own, not pointers - a pointer never turns green.
+  r.twoRunnerButtons = side('neben').filter(o=>o.kurz==='Aries'||o.kurz==='Pisces').length === 2;
   const ar = byId('AR')[0], fe = byId('FE')[0], pi = byId('PI')[0];
   const d0 = Math.hypot(ar.x-fe.x, ar.y-fe.y), x0 = pi.x;
   FS.step(500); keep(['AR','PI']);
@@ -8119,6 +8120,11 @@ scenario('F173 M35: every witness down - success', 'm=35', `
   r.ends = t >= 0;
   r.success = !!main() && main().st==='done';
   r.noDestroyers = !byId('IN').length && !EV_SEEN['IN'];
+  // Silvio, 3.12.2026: "Pisces und Aries werden nie gruen, wenn sie
+  // zerstoert wurden" - both buttons green once they are down.
+  const b = k=>MLOG.objs.find(o=>o.kurz===k);
+  r.ariesGreen = !!b('Aries') && b('Aries').st==='done';
+  r.piscesGreen = !!b('Pisces') && b('Pisces').st==='done';
   return r;`);
 
 scenario('F173 M35: the Aries reports - failure', 'm=35', `
@@ -8133,6 +8139,7 @@ scenario('F173 M35: the Aries reports - failure', 'm=35', `
   r.ariesDockedAtSec = EV_DOCK['AR'] ? Math.round(k/TICK_HZ) : -1;
   r.givesTheFieldTime = r.ariesDockedAtSec >= 40;
   r.failure = !!main() && main().st==='fail';
+  r.ariesRed = (MLOG.objs.find(o=>o.kurz==='Aries')||{}).st==='fail';
   FS.step(400);
   r.destroyersAnswer = !!EV_SEEN['IN'] && !!EV_SEEN['VG'];
   r.ends = FS.until(()=>waveOver, 3000) >= 0;
@@ -9763,4 +9770,21 @@ scenario('F164 M34 v404: the player comes back beside the Lucifer', 'm=34', `
   // far across she has come.
   r.neverDumpedAtTheEdge = far.length > 1 && far.every(q=>q.gapToHull >= 1000);
   r.sampledTwice = far.length > 1;
+  return r;`);
+
+// Silvio, 3.12.2026: "Kritischer Gameblocker. Die Einstein nimmt nie
+// genuegend Schaden, um ihre Escape Pods loszuschicken." Nothing forced on
+// her hull here: the Dragons have to bring her down, or the clock does.
+scenario('F173 M36: the Einstein falls without help and sends her pods', 'm=36', `
+  ${STR_MAIN}
+  const r = {}; let k = 0;
+  for(; k<40000 && !EV_SEEN['BR']; k+=20){ player.invT=999; FS.killSmall(); FS.step(20); }
+  const ei = byId('EI')[0];
+  r.startsCrippled = !!ei && ei.hp <= ei.maxHp*0.41;
+  let j = 0;
+  for(; j<6000 && !(EV_SEEN['P1'] && EV_SEEN['P2']); j+=20){ player.invT=999; FS.step(20); }
+  r.podsAfterSec = (EV_SEEN['P1'] && EV_SEEN['P2']) ? Math.round(j/TICK_HZ) : -1;
+  r.podsGo = r.podsAfterSec >= 0 && r.podsAfterSec <= 32;
+  r.sheDies = FS.until(()=>!byId('EI').length, 1500) >= 0;
+  r.ends = FS.until(()=>{ FS.killSmall(); return waveOver; }, 8000) >= 0;
   return r;`);

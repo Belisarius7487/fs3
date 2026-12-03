@@ -5937,9 +5937,15 @@ const SCRIPT_WAVES = {
        {id:'IN', c:'de', n:1, spr:'detyphon', wait:true, noFire:true, x:620, y:150, label:'PVD Intrepid'},
        {id:'VG', c:'de', n:1, spr:'detyphon', wait:true, noFire:true, x:620, y:410, label:'PVD Vanguard'}
      ], ev:[
-       // Red pointers on the two runners, not orders of their own.
-       {t:'sek', a:1, w:'hinweis', a2:'Aries', kurz:'Aries', zu:'AR', col:'destroy'},
-       {t:'sek', a:1, w:'hinweis', a2:'Pisces', kurz:'Pisces', zu:'PI', col:'destroy'},
+       // The two runners, each a button of her own that turns green once
+       // she is shot down (Silvio, 3.12.2026: "Pisces und Aries werden nie
+       // gruen, wenn sie zerstoert wurden" - as pointers they never could).
+       {t:'sek', a:1, w:'nebenziel', a2:'Destroy the Aries', kurz:'Aries', zu:'AR', col:'destroy'},
+       {t:'sek', a:1, w:'nebenziel', a2:'Destroy the Pisces', kurz:'Pisces', zu:'PI', col:'destroy'},
+       {t:'vernichtet', a:'AR', w:'nebenOk', a2:'', fuer:'Aries'},
+       {t:'vernichtet', a:'PI', w:'nebenOk', a2:'', fuer:'Pisces'},
+       {t:'angedockt', a:'AR', w:'nebenFail', a2:'', fuer:'Aries'},
+       {t:'verlaesst', a:'PI', w:'nebenFail', a2:'', fuer:'Pisces'},
        // Every witness down. A runner that got away left the field, so it
        // can never read as destroyed and this cannot fire after a report.
        {t:'vernichtet', a:'AM+PS+PH+AR+PI+LE+GE+ZE+TH', w:'zielerfuellt', a2:'No witness is left'},
@@ -5965,6 +5971,10 @@ const SCRIPT_WAVES = {
   // two pods away and dies. She has no hangar, so the pods start beside her.
   36:{name:'More Than Meets the Eye', era:'str', orig:2, ship:'fivalyrie', pri:['prom1','banshee'],
       sec:'interceptor', fac:'hol', o:'clear', live:6, stillRocks:true,
+      // Silvio, 3.12.2026: "Die Einstein nimmt nie genuegend Schaden, um ihre
+      // Escape Pods loszuschicken" - the Dragons flew past her. Once she is
+      // up (jagd EI) every fighter in the field goes for her.
+      huntShare:1,
       ziel:'Defend the Vasudan science convoy',
       zielKurz:'Convoy', zielZu:'CH+T1+T2+I1+I2', zielSoll:5, zielZaehl:'uebrig', zielCol:'protect',
       brief:{text:'Shivan fighters have attacked a Vasudan science convoy in the Deneb asteroid '+
@@ -5987,8 +5997,9 @@ const SCRIPT_WAVES = {
        {id:'K3', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'I1', label:'Cargo VAC4'},
        {id:'K4', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'I2', label:'Cargo VAC4'},
        // Hidden from every sensor until the Dragons come for her (F173).
+       // She has been hiding crippled: she starts at 40 % of her hull.
        {id:'EI', c:'cr', n:1, spr:'scfaustus', side:'ally', hidden:true, still:true, noWarp:true,
-        noWings:true, x:630, y:130, label:'GTSC Einstein'},
+        noWings:true, hurt:0.4, x:630, y:130, label:'GTSC Einstein'},
        // Her two pods, released beside her below a quarter of her hull.
        {id:'P1', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'EI', cross:0.45,
         label:'Einstein Pod 1'},
@@ -6031,6 +6042,13 @@ const SCRIPT_WAVES = {
        {t:'rumpfUnter', a:'EI', b:25, d:4, w:'zerstoeren', a2:'EI'},
        {t:'vernichtet', a:'EI', w:'einwarpen', a2:'P1'},
        {t:'vernichtet', a:'EI', w:'einwarpen', a2:'P2'},
+       // She cannot be saved: half a minute after the Dragons find her the
+       // pods go and she dies, however well the player holds them off.
+       // Without this the mission could not end (Silvio, 3.12.2026: "Kritischer
+       // Gameblocker").
+       {t:'da', a:'BR', d:30, w:'einwarpen', a2:'P1'},
+       {t:'da', a:'BR', d:30, w:'einwarpen', a2:'P2'},
+       {t:'da', a:'BR', d:34, w:'zerstoeren', a2:'EI'},
        // The end: the Einstein gone, both pods gone (through or lost) and no
        // Shivan left. The button judges the convoy.
        {t:'alleZerstoert', a:'BR+SU+SH', wenn:[{t:'alleZerstoert', a:'EI'}, {t:'alleZerstoert', a:'P1+P2'}],
