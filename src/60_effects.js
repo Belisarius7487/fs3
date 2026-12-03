@@ -1246,6 +1246,12 @@ function update(){
         if(_a && _sp.bigBang) _a.bigBang = true;
         // Already there when the wave opens (the Iceni in 70): no jump in.
         if(_a && _sp.noWarp){ _a.warp = 0; }
+        // F173 (M36): hidden from every sensor until 'aufdecken' - nobody
+        // locks on, aims at or hits her; she shows no marker. Also the
+        // asteroid bases, which are scenery for the whole mission.
+        if(_a && _sp.hidden) _a.hidden = true;
+        // F173: no wings of her own (a science cruiser, a station).
+        if(_a && _sp.noWings) _a.noWings = true;
         // guard: a ship of ours the mission is about. Her loss costs
         // GUARD_PENALTY like any escort job (M61, the Aeolus).
         if(_a && _sp.guard){ _a.guard = true; guardWanted = true; guardSpawned = true; }
@@ -1298,7 +1304,7 @@ function update(){
       if(_sp.type==='allyfi' || _sp.type==='allybo'){
         const _bo = (_sp.type==='allybo');
         const _a = mkAllySmall(_bo ? 'bomber' : 'fighter', allyRace(),
-                               _sp.spr || rnd(allySmallPool(_bo, !_bo && (currentEra!=='fs1' || allyRace()==='vasudan'))), _sp.y);
+                               _sp.spr || rnd(allySmallPool(_bo, !_bo && ((currentEra!=='fs1' && currentEra!=='str') || allyRace()==='vasudan'))), _sp.y);
         // Nobody carries a shield in subspace, ours neither (v171).
         if(_a && waveMod==='subspace'){ _a.maxSh = 0; _a.sh = 0; }
         if(_a && _sp.disguised) _a.disguised = true;
@@ -1489,7 +1495,9 @@ function update(){
       let consumed=false;
       for(let ai=allies.length-1;ai>=0;ai--){
         const a=allies[ai];
-        if(a.dead || a.warp>0 || a.warpOut>0) continue;
+        // F173: a hidden ship (the Einstein, M36) is not there for the
+        // Shivans yet - their stray fire passes her by.
+        if(a.dead || a.warp>0 || a.warpOut>0 || a.hidden) continue;
         const _ab=eBox(a), ax=_ab[0], ay=_ab[1], aw=_ab[2], ah=_ab[3];
         if(!overlap(b.x-b.w/2,b.y-b.h/2,b.w,b.h,ax,ay,aw,ah)) continue;
         if(!bulletOnHull(a,b)) continue;      // impact landed on empty space

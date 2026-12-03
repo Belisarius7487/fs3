@@ -1593,7 +1593,7 @@ function drawItems(){
 // before it - the same rule shipName() uses for what flies on the field
 // (v192, Silvio: why PVD?).
 function allyLabel(d){
-  return (typeof currentEra !== 'undefined' && currentEra === 'fs1') ? String(d.label).replace(/^GV/, 'PV') : d.label;
+  return (typeof currentEra !== 'undefined' && (currentEra === 'fs1' || currentEra === 'str')) ? String(d.label).replace(/^GV/, 'PV') : d.label;
 }
 const ALLY_DEFS = {
   ter_fenris:     {cls:'cruiser',   fac:'terran',  spr:'crfenris',     label:'GTC Fenris', era:['fs1','str','fs2']},
@@ -1646,6 +1646,16 @@ const ALLY_DEFS = {
   // while all four pods get away.
   ter_aquilae:    {cls:'destroyer', fac:'terran',  spr:'inarcadia',    label:'Aquilae Installation',
                    stay:true, hullMul:1.35},
+  // F173 (STR round 1), mission use only: the Vasudan science cruiser of
+  // the Deneb convoy (M36), and the two asteroid bases - the Vasudan Cheops
+  // (M36) and the wrecked Terran Talus complex (M39). The bases are scenery
+  // the missions keep hidden from every sensor, so neither side fights over
+  // them; they stay put and do not jump.
+  vas_imhotep:    {cls:'cruiser',   fac:'vasudan', spr:'scimhotep',    label:'PVSC Imhotep', noFire:true},
+  vas_cheops:     {cls:'destroyer', fac:'vasudan', spr:'incheops',     label:'PVI Cheops',
+                   stay:true, noFire:true},
+  ter_talus:      {cls:'destroyer', fac:'terran',  spr:'inastbase',    label:'Talus',
+                   stay:true, noFire:true},
   // Mission use only: the Iceni on our side of a fight (M70).
   ntf_iceni:      {cls:'corvette',  fac:'terran',  spr:'coiceni',      label:'NTF Iceni'}
 };
@@ -1669,7 +1679,7 @@ function allyFacOn(fac){
   // F55 (v256): the whole FS1 strand calls only Terran support, whatever
   // cycle the mission number falls into (missions 4+ still sit in the old
   // Hammer of Light cycle, whose call columns are Vasudan).
-  if(typeof currentEra !== 'undefined' && currentEra === 'fs1') return fac === 'terran';
+  if(typeof currentEra !== 'undefined' && (currentEra === 'fs1' || currentEra === 'str')) return fac === 'terran';
   return ALLY_FAC_ON[fac] !== false;
 }
 // v237, Silvio: "Im FS1-Block kommen auch nur FS1-Aera Schiffe vor. Die

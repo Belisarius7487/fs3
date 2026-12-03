@@ -402,8 +402,13 @@ function dkApproach(e, t){
       // lengthwise over the target, but not yet at her height: height
       // first, so she never sweeps through it
       const over = Math.abs(e.x - t.x) < dkHalf(e) + dkHalf(t) + DK_MARGIN;
-      let mx = Math.max(-DOCK_SPD*1.6, Math.min(DOCK_SPD*1.6, dx));
-      const my = Math.max(-DOCK_SPD, Math.min(DOCK_SPD, dy));
+      // F173: dockSpd - an approach on the mission's own pace (M35: the
+      // Aries must give the player time to catch her on her way in). In
+      // mission units per step like a runner's escape, so it scales with the
+      // field and the trip takes the same time in any of them.
+      const _ds = e.dockSpd ? e.dockSpd*FIELD_K : DOCK_SPD;
+      let mx = Math.max(-_ds*1.6, Math.min(_ds*1.6, dx));
+      const my = Math.max(-_ds, Math.min(_ds, dy));
       if(over && Math.abs(dy) > 2) mx = 0;
       if(k.fly && (mx || my)) dkFly(e, Math.atan2(my, mx));
       e.x += mx; e.y += my;

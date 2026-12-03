@@ -1097,6 +1097,7 @@ function nearestOf(list, e, want){
   if(coverHolds() && list===enemies && e.side==='ally') return null;
   for(const o of list){
     if(o.dead || o.warp>0 || o.warpOut>0 || o.type==='asteroid') continue;
+    if(o.hidden) continue;                       // F173: nobody sees her
     if(o.disguised && coverHolds()) continue;
     if(want==='large' && !isLargeShip(o)) continue;
     if(want==='small' && !isSmallShip(o)) continue;
@@ -1653,6 +1654,8 @@ function targetRadius(o){
 const STEALTH_HULL = 'fipegasus';
 function canLockOn(o){
   if(!o) return false;
+  // F173 (M36, the Einstein): hidden from every sensor until revealed.
+  if(o.hidden) return false;
   // Eine unverwundbare Station ist Kulisse. Auf sie zu halten sieht aus
   // wie ein Fehler und ist einer.
   if(o.invuln && !o.shieldShow) return false;
@@ -2510,6 +2513,9 @@ const WPN = {
 // Does a freighter carry any guns at all (model turrets or mount lists)?
 // One without stays a target only the player may shoot (playerOnly).
 function freighterArmed(e){
+  // F173 (M39): a freighter the mission keeps neutral, guns or not - until
+  // a scan unmasks her ('aufdecken' takes the flag off).
+  if(e && e.unarmed) return false;
   // F33 (v250): until her model is drawn, mountsFor() hands back the
   // sprite's list, which can be empty - the Ma'at read unarmed for a second
   // after she warped in, then armed. The model's own gun table decides.
@@ -2659,7 +2665,7 @@ function capGunTarget(e){
   // (v169): a capital across the field is out of their sight.
   const fog = nebulaOn() ? CAP_NEBULA_SIGHT*CAP_NEBULA_SIGHT : Infinity;
   for(const a of allies){
-    if(a.dead || a.small) continue;
+    if(a.dead || a.small || a.hidden) continue;  // F173: hidden
     if(focusBlocks(e, a)) continue;              // F142: not on her list
     const d=(a.x-e.x)*(a.x-e.x)+(a.y-e.y)*(a.y-e.y);
     if(d > fog && !tagged(a)) continue;
@@ -3033,7 +3039,7 @@ const ATTACK_QUOTA = 3;      // how many may run in at the same time
 function ramsOnContact(e){
   // v240: the Vasudans of the FS1 strand are no Hammer of Light; their
   // bombers carry the faction tag 'hol' only for their hulls and colours.
-  const holDoctrine = !(typeof missionOrig !== 'undefined' && missionOrig && currentEra === 'fs1');
+  const holDoctrine = !(typeof missionOrig !== 'undefined' && missionOrig && (currentEra === 'fs1' || currentEra === 'str'));
   return !!e.rammer || (e.type==='bomber' && e.faction==='hol' && holDoctrine);
 }
 const RAM_PCT_CAPITAL = 0.34;

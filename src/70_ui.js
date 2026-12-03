@@ -1081,7 +1081,7 @@ function objMetaFields(m){
   // coloured like a destroy order.
   // F163: the node a hint button counts the distance down to.
   return {kurz:m.kurz||'', zu:m.zu||'', sub:m.sub||'', soll:m.soll||0,
-          zaehl:m.zaehl||'', col:m.col||'', knoten:m.knoten||'', stT:fc};
+          zaehl:m.zaehl||'', col:m.col||'', knoten:m.knoten||'', teil:m.teil||0, stT:fc};
 }
 // The counters a button may show. Both tallies are the ones the triggers
 // 'gerettet' and 'entkommen' already read; nothing new is counted here.
@@ -1110,6 +1110,8 @@ function objTally(o){
   // Her hull bar already reads the reactors still standing, so a plain
   // 'vernichtet' would stay on 0/5 until the very last one took her with it.
   else if(o.zaehl === 'reaktoren' && typeof countReactorsDown === 'function') n = countReactorsDown(o.zu);
+  // F173 (M39): containers safe from the pirates.
+  else if(o.zaehl === 'gesichert' && typeof countSecured === 'function') n = countSecured(o.zu);
   else return null;
   return {n:Math.min(n|0, o.soll), soll:o.soll};
 }
@@ -1150,7 +1152,9 @@ function mlogSideEnd(kind, txt){
 function mainTallyState(){
   const o = mlogOpen(); if(!o) return 'done';
   const c = objTally(o); if(!c) return 'done';
-  return (c.n >= c.soll) ? 'done' : (c.n > 0 ? 'part' : 'fail');
+  // F173: teil - the count a partial success needs (M39: more than half
+  // of the cargo lost is a failure). Without it one is enough, as before.
+  return (c.n >= c.soll) ? 'done' : (c.n >= Math.max(1, o.teil||0) ? 'part' : 'fail');
 }
 // F153 (Silvio, 27.11.2026): "Hier und da kommt es noch vor, dass Ziele
 // einfach nicht gezaehlt werden oder einfach nur keine farbige Rueckmeldung
@@ -1160,7 +1164,7 @@ function mainTallyState(){
 // every order still open when the mission ends is judged here instead.
 function objEndState(o){
   const c = objTally(o);
-  if(c) return (c.n >= c.soll) ? 'done' : (c.n > 0 ? 'part' : 'fail');
+  if(c) return (c.n >= c.soll) ? 'done' : (c.n >= Math.max(1, o.teil||0) ? 'part' : 'fail');
   const ids = String(o.zu||'').split('+').filter(Boolean);
   if(!ids.length) return 'done';
   let good = 0;
@@ -1326,7 +1330,7 @@ const OFF_TRI_B = 7, OFF_TRI_H = 6; // triangle base and height, screen px
 const OFF_COL = {friend:'#3ce06a', enemy:'#ff4a33', neutral:'#ff8cd0', tagged:'#ffe040'};
 function offShows(e, ally){
   if(!e || e.dead || e.type==='asteroid' || !e.img) return false;
-  if(e.warp>0) return false;
+  if(e.warp>0 || e.hidden) return false;
   // v210: with a target only hers (as in FS)
   if(typeof TGT !== 'undefined' && TGT.e) return e === TGT.e;
   // small: fighters, bombers and whatever is no longer than one (sentry
@@ -2645,7 +2649,7 @@ function forceShip(key, sec){
   if(sec) missionSec(arsenalKey(sec), false);
   // F27: the FS1 strand assigns the original's hull silently (no extra
   // overlays in that strand).
-  if(typeof currentEra === 'undefined' || currentEra !== 'fs1') notice(shipStats(key).name.toUpperCase()+' ASSIGNED', 'info');
+  if(typeof currentEra === 'undefined' || (currentEra !== 'fs1' && currentEra !== 'str')) notice(shipStats(key).name.toUpperCase()+' ASSIGNED', 'info');
 }
 // The next wave hands the player's own hull back, refitted with its own
 // banks.
@@ -3007,7 +3011,8 @@ function weaponOpen(w){
   // v240 (F21): each strand its own arsenal. In the FS1 strand an FS1
   // weapon is out from the mission its original first offered it in;
   // everywhere else the FS1 weapons do not exist.
-  if(fs1Arms()) return w.era==='fs1' && (UI_WEAPONS || fs1Out(w.key, 'p'));
+  // F173: armsHas - the STR strand flies the FS1 guns and its own.
+  if(fs1Arms()) return armsHas(w) && (UI_WEAPONS || fs1Out(w.key, 'p'));
   if(w.era==='fs1') return false;
   if(FS1_MODE || UI_WEAPONS) return true;
   // fromWave: a weapon handed out with a mission rather than earned with

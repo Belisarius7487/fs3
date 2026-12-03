@@ -15,13 +15,13 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 3.12.2026, v411, **M1 bis M34 abgenommen**;
+## Lage — als Erstes lesen (Stand 3.12.2026, v412, **M1 bis M34 abgenommen**, M35 bis M39 gebaut (F173), Urteil fehlt;
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
 eine Cutscene in Freespace 1 ohne Handlung, nur Erzählung und darum ist der
-FS1 Strang mit M34 abgeschlossen". **Die nächste Mission ist M35, die erste
-des STR-Strangs.**)
+FS1 Strang mit M34 abgeschlossen". **Der STR-Strang läuft: M35 bis M39 in v412, die
+nächste Runde ist M40 bis M44.**)
 
 **Diese Übersicht wird bei jeder Änderung mitgeführt** (Silvio,
 16.11.2026: „Bitte Änderungen in Zukunft immer so hinterlegen, dass sie in
@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F173 | **STR-Runde 1: M35 bis M39** nach `str01` bis `str05`, wie am 3.12.2026 freigegeben („Ja, passt soweit“). Die alten Missionen 35 bis 39 sind ersetzt. Neu im Spiel: Schiffe, die versteckt im Feld stehen und erst aufgedeckt werden (Einstein, Cheops, Talus), Frachter, die ihren Container absetzen (M38), und Piratenfrachter, die einen Container stehlen und ihn fallen lassen, wenn sie abgeschossen werden (M39). Neue Modelle Imhotep, Cheops, Talus und Angel liegen als ZIP bei. Vereinfachungen und Messwerte im Abschnitt F173 | v412 |
 | F172 | **ABGENOMMEN** (Silvio, 3.12.2026: „jetzt bin ich zufrieden"). **Das Schlingern aus v410 sieht falsch aus** (Silvio, 3.12.2026: „Das sieht einfach furchtbar aus und hat absolut nichts mit dem Hornetverhalten aus Freespace zu tun. Ja, die Raketen schlingern in FreeSpace, verlieren aber nicht ihre Treffergenauigkeit, sondern sollten einfach nur etwas zufällig wirkende Kurven fliegen, die aber nicht nach Spasmen aussehen"). Der Ausschlag in v410 war 0,40 Bogenmaß, rund 23 Grad, auf einer einzigen gleichmäßigen Schwingung — das wirkt mechanisch, und in M33 fiel die Treffergenauigkeit sichtbar ab (Bomber bei 87/70/81/90 statt 59/68/42/83 mit der alten Phoenix) . **Ursache gefunden:** `swarmWeave` addierte den **ganzen** Ausschlag in jedem Schritt auf einen Kurs, der den Ausschlag des Schritts davor schon trug — er summierte sich also auf, statt zu schwingen. Gemessen: 1519 Grad Kursänderung je Sekunde, und das Geschoss kam seinem Ziel nur bis auf 438 Rasterpunkte nahe. **Behoben:** auf den Kurs kommt jetzt die **Änderung** des Ausschlags seit dem letzten Schritt. Dazu kleinerer Ausschlag (0,25 statt 0,40), zwei überlagerte Schwingungen verschiedener Länge, je Geschoss ein eigenes Tempo, und der Ausschlag klingt auf den letzten 110 Rasterpunkten vor dem Ziel aus. **Gemessen:** 68 Grad je Sekunde statt 1519, seitliche Abweichung 25 Rasterpunkte, dichteste Annäherung ans Ziel 18 statt 438 | v411 |
 | F171 | **ABGENOMMEN mit F172** (Silvio, 3.12.2026). **Die vier Hornets fliegen deckungsgleich** (Silvio, 3.12.2026, in M33 gesehen: „Leider fliegen alle 4 Raketen exakt denselben Kurs ohne jede Abweichung sodass es aussieht wie eine große Rakete anstatt 4"). Im Code nachgelesen: der Fächer `fan` streut nur den **Startwinkel**. Danach starten alle vier aus demselben Punkt und ziehen auf dasselbe Ziel, und die Lenkung frisst den Fächer in wenigen Schritten auf — beim Spieler addiert sie jeden Schritt `turnRate` Richtung Ziel (`updateSecBullets`), beim Rechner dreht sie den Kurswinkel direkt dorthin (`b.hom`-Block). Betrifft die Tornado genauso. **Behoben:** ein Schwarmgeschoss schlingert jetzt um den Kurs, auf den es gelenkt wird (`swarmWeave`), und die vier einer Salve starten nebeneinander und an verschiedenen Punkten dieses Schwingens (`swarmSeat`). Beide Bahnen rufen das auf, die des Spielers und die des Rechners, **nach** der Lenkung — nie an ihrer Stelle, sonst folgt das Geschoss seinem Ziel nicht mehr. **Gemessen** (vier Hornets, dreißig Schritte): Streuung quer zur Flugrichtung 93 Rasterpunkte statt 43. Die 43 des bloßen Fächers sind das, was Silvio als eine große Rakete gesehen hat | v410 |
 | F170 | **ABGENOMMEN** (Silvio, 3.12.2026). **Der Basilisk feuert die Hornet statt der Phoenix** (Silvio, 3.12.2026: „Was mir aber wichtig wäre, ist dass die Basilisk der Shivaner die Hornet statt der Phoenix abfeuern, denn Basilisken sind Raketenspammer und für ihren Hornet-Spam bekannt"). In den Originalen nachgelesen: ein Basilisk trägt dort Hornet (ab `sm3-01a`, Original 22), Fury, MX-50 und Interceptor — und **nie eine Phoenix**. In `FS1_FITS` steht die Hornet jetzt vor der Phoenix. **Gemessen:** M33 mit untätigem Spieler wird härter — die vier Bomber kommen weiter alle durch, aber die beiden Nebenerfolge (Prophecy entwaffnet, Funk aus) fallen weg, der schwächste Bomber geht von 59 % auf 24 % Rumpf und die Bastion von 49 % auf 43 %. M15 (Aftermath) unverändert. **Nebenwirkung in den elf Basilisk-Missionen vor Original 21:** dort ist die Hornet für den Rechner noch nicht frei, also greift der Ersatz und er trägt die MX-50 statt wie bisher die Phoenix | v409 |
@@ -57,7 +58,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
-| F173 | **STR-Runde 1: M35 bis M39** nach `str01` bis `str05`, von Silvio am 3.12.2026 freigegeben („Ja, passt soweit“). Entwurf mit allen Festlegungen im Abschnitt F173. Wird gebaut |
 | — | Eine Prüfung, die eine doppelt belegte Missionsnummer von selbst meldet (siehe Nachtrag v333 unter F129). Angeboten am 19.11.2026, Silvios Entscheidung fehlt noch |
 | F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **28.11.2026 (v391):** in M32 melden dieselbe Prüfung drei Fälle des Musters aus M19 (Tempo fällt beim Aussprung auf null) — ein Ulysses-Flügelmann, die Ursa und ein Medusa-Bomber. Die Bastion und die Gladiator, beide auf Zeitfahrt, melden nichts; der neue Absprung im Knoten (F160) ist also sauber. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. **1.12.2026 (v394):** in M33 meldet dieselbe Prüfung fünf Fälle, alle aus denselben zwei Mustern — die Lucifer (still, Absprung in den Sol-Knoten), ein Thoth und der Flügelmann mit dem Muster aus M26 (das Bild fährt mit Anlauf in den Wirbel), zwei von der Bastion aufgestellte Kleinschiffe mit dem Muster aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu. **2.12.2026 (v398):** in M34 meldet dieselbe Prüfung drei
 Fälle, alle aus dem Muster von M19 (Tempo fällt beim Aussprung schlagartig) —
@@ -8384,7 +8384,7 @@ das Einschwenken aus dem Startfächer und gehören nicht in die Messung, und das
 Maß ist die **Kursänderung in Grad je Sekunde**, nicht die Streuung der Gruppe — die
 misst fast nur den Startfächer.
 
-## F173 — STR-Runde 1: M35 bis M39 (3.12.2026, freigegeben, im Bau)
+## F173 — STR-Runde 1: M35 bis M39 (3.12.2026, gebaut in v412, Urteil fehlt)
 
 **Ark-Plan** (Silvio, 3.12.2026): die 18 STR-Missionen `str01` bis `str18`
 werden eins zu eins M35 bis M52, keine wird geteilt. Gebaut wird in Runden zu
@@ -8438,3 +8438,49 @@ die Asteroidenbasen vermutlich ebenda.
 Der vollständige Entwurf liegt im Projektordner (`str/Runde1-Entwurf.md`).
 Beim Bau: die alten Missionen 35 bis 39 entfernen und die NTF-Grenze in
 `CYCLES` mitschieben.
+
+**Gebaut in v412 (3.12.2026).** Die alten Missionen 35 bis 39 sind entfernt,
+die NTF-Grenze in `CYCLES` steht auf 40. Neu im Code:
+
+- `hidden:true` an einem verbündeten Schiff: es steht im Feld, kann weder
+  getroffen noch anvisiert werden und zählt für niemanden als Ziel. Die
+  Wirkung `aufdecken` macht es zu einem normalen Schiff (M36 Einstein; die
+  Cheops in M36 und die Talus in M39 bleiben Kulisse).
+- Die Wirkung `absetzen`: ein Frachter lässt seinen Container stehen
+  (M38 an der Rosetta; „CARGO DELIVERED“).
+- `thief:true` an einem Frachter: was er wegträgt, gilt als gestohlen; wird
+  er mit dem Container abgeschossen, bleibt der Container stehen (M39).
+- Die Wirkung `sichern` und die Zählart `gesichert`, dazu `zielTeil`: ab
+  wie vielen ein Teilerfolg gilt (M39: 2 von 4).
+- `dockSpd`: ein eigenes, langsameres Andocktempo (Aries in M35, Chronos in
+  M38 und M39).
+
+**Vereinfachungen gegenüber dem Entwurf, für Silvios Urteil:**
+
+- M38: die Watchdog-Wachen aus dem Original fehlen; FS3 hat keine
+  verbündeten Wachposten.
+- M39: der Zähler `Cargo (0/4)` zählt Container, die einer unserer Frachter
+  weggetragen hat oder die noch stehen, wenn Iapetus und Python ankommen.
+  Zwei von vier sind ein Teilerfolg, weniger ist ein Fehlschlag. Der echte
+  Kappa kommt zuletzt und nimmt Container 03; hat der falsche Kappa ihn schon,
+  zieht der echte leer ab („NO CARGO“).
+- M36: die Kapseln der Einstein sind ein Nebenauftrag (`Einstein pods`);
+  M37: Repulse und Krios sind zwei Nebenaufträge; M39: der Scan-Knopf ist
+  ein Hinweis ohne Ergebnis.
+
+**Gemessen im Spielnachbau (`fieldsim`, Spieler tut nichts):**
+
+- M35: endet nach 44 Sekunden **als Erfolg** — die Alpha- und Beta-Jäger
+  schießen beide Transporter selbst ab (Aries nach 29, Pisces nach 45
+  Sekunden). Ohne Jäger dockt die Aries nach 57 Sekunden, die Pisces springt
+  nach 51 Sekunden. Silvio fragen, ob die Mission so zu leicht ist.
+- M37: endet nach 83 Sekunden als Teilerfolg, eine Kapsel landet.
+- M38: endet nach 114 Sekunden als Teilerfolg, zwei der drei Frachter
+  kommen durch.
+- M36: endet nicht von selbst — die ersten Shivaner bleiben stehen, bis der
+  Spieler sie abschießt; der Konvoi lebt nach fünf Minuten noch.
+- M39: endet nach rund sieben Minuten als Teilerfolg (2 von 4 Containern
+  gesichert, alle vier Kapseln durch).
+- `warpsim` über M35 bis M39: nur die bekannten Meldungen beim Absprung
+  (F132) und das Abbremsen der Chronos nach dem Einsprung, wenn sie zum
+  Container fahren.

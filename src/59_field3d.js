@@ -26,7 +26,10 @@ const F3D_KEYS = ['crcain', 'crlilith', 'crrakshasa', 'comoloch', 'dedemon', 'de
   'inarcadia', 'incommnode', 'inknossos', 'gmanuket', 'gmrahu', 'gmzephyrus',
   // v204 (Silvio): the GTNB Pharos is the MediaVPs' nav buoy (navbuoy.pof),
   // a mast with solar panels - the sprite shows her from the side
-  'inpharos'];
+  'inpharos',
+  // F173 (STR round 1): the Vasudan science cruiser and the two asteroid
+  // bases, Vasudan (Cheops) and Terran (Talus)
+  'scimhotep', 'incheops', 'inastbase'];
 // v203 (the 2.5D plan, step 2): the small craft as well - fighters and
 // bombers of every side, the player's hull, sentries, support ships,
 // escape pods and containers. They load their maps at 512 pixels (they are
@@ -306,7 +309,7 @@ function f3dMounts(key, m){
   }
   // F40 (v252): in FS1 a turret carries the gun FS1 gave her, not the FS2
   // one of the MediaVP model (fs1Gun below).
-  const fs1 = typeof currentEra !== 'undefined' && currentEra === 'fs1';
+  const fs1 = typeof currentEra !== 'undefined' && (currentEra === 'fs1' || currentEra === 'str');
   const gunOf = function(q, name){
     const w = F3D_WPN[name];
     const g = {rate: w.rate, spd: w.spd, dmg: w.dmg, aspd: w.aspd, admg: w.admg, w: w.w, h: w.h,

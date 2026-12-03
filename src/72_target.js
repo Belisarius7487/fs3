@@ -18,6 +18,7 @@ function tgtCan(o){
   if(!o) return false;
   if(o.kind === 'bomb') return tgtIsBomb(o);
   if(o.dead || o.type === 'asteroid' || o.scenery || o.ghost || o.invuln && o.scenery) return false;
+  if(o.hidden) return false;                                // F173: off the sensors
   if(o.warp > 0) return false;                              // still in her vortex
   const ally = allies.indexOf(o) >= 0;
   if(!ally && enemies.indexOf(o) < 0) return false;
