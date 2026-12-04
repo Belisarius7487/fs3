@@ -8655,6 +8655,14 @@ Schiffe, ein abgeschossener oder abgesprungener gescannter Frachter fiel
 heraus. Ein Scan bleibt jetzt gezählt (`noteScanned`, gilt für alle
 Scan-Zähler). `fieldsim` prüft es; gegen v420 schlägt es an.
 
+**Silvios Befund zu v421 (4.12.2026, M39, mit Bild vom Pausenlog):** „Was
+heißt Iota 1 und 2 escaped? Warum ist das als rot markiert? Und warum warpt
+die Verstärkung bei Missionsende direkt wieder raus statt im Feld zu
+bleiben?“ — Ursache: unsere Chronos laufen bis zum Scan als fremde
+Fluchtfrachter und werden am Rand als entkommene Gegner gezählt; Iapetus,
+Python und Leto haben kein `stay`. Rückfrage an Silvio, ob beides geändert
+werden soll, steht aus.
+
 **Gemessen im Spielnachbau (`fieldsim`, Spieler tut nichts):**
 
 - M35: endet nach 44 Sekunden **als Erfolg** — die Alpha- und Beta-Jäger
