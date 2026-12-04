@@ -8387,6 +8387,31 @@ das Einschwenken aus dem Startfächer und gehören nicht in die Messung, und das
 Maß ist die **Kursänderung in Grad je Sekunde**, nicht die Streuung der Gruppe — die
 misst fast nur den Startfächer.
 
+## F176 — M41 umbauen; Größe und Flug der Frachter (4.12.2026, offen)
+
+Silvios Worte stehen in der Lage-Tabelle. **Im echten Spiel nachgesehen
+(v424, Dev-Server, 4.12.2026):**
+
+1. **Größe:** gezeichnete Bildpunkte je Meter Originallänge, aus
+   `hullWidth()` im laufenden Spiel: Transporter 3,4 bis 3,75 (Isis,
+   Elysium, Azrael), kleine Container 2,6 (SC 5, TAC 1 …), Mephisto 2,1,
+   Poseidon 1,8, Asmodeus 1,2, Chronos 1,0, Triton und Dis 0,8. Ursache: die
+   Zwei-Stufen-Regel (bis 40 m volle Länge, darüber zählt nur ein Fünftel,
+   `CAP_L0`/`CAP_K`) und der Faktor 0,7 nur für Frachter und Container
+   (`SIZE_DRAW_CLASS_MUL`), nicht für Transporter. Ein Schiff wird also
+   umso kleiner gezeichnet, je größer es im Original ist — die Größen
+   untereinander stimmen nicht.
+2. **Chronos an der Ratna (M40):** schaut nach links und gleitet 60
+   Messschritte lang senkrecht nach unten, ohne sich zu drehen. Ursache:
+   beim Andocken dreht und fliegt nur, was kürzer als 30 m ist
+   (`dkFlies`, `DK_FLY_LEN`). F140 (Art statt Länge) ist dort nie
+   angekommen.
+3. **Frachter fliegen starr (M41):** Mephisto und Azrael der Konvois fahren
+   auf gleicher Höhe schnurgerade, Winkel 0, kein Kurven. F140 wirkt auf
+   diesen Wegen (Flucht, Querfahrt) nicht.
+
+Diese drei betreffen jede Mission mit Frachtern, nicht nur Runde 2.
+
 ## F175 — Fracht aus der falschen Ära (4.12.2026, gebaut in v424)
 
 **Silvio, 4.12.2026**, mit Bild der SFr Lalitha in M41: „Wieso hat die SFR
