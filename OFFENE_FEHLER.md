@@ -8669,6 +8669,9 @@ als entkommene Gegner. Die Piraten bleiben rot. Iapetus, Python und Leto
 haben `stay` und bleiben am Ende im Feld. `fieldsim` prüft beides; gegen
 v421 schlägt es an.
 
+**Silvios Befund zu v422 (4.12.2026):** „Die Kreuzer sind nicht im Feld geblieben, sondern wieder abgesprungen.“
+Im echten Spiel (v422) nachgestellt: Iapetus und Python bekommen keinen Absprung, sie sind beim Wechsel zur nächsten Mission (rund 4 s nach Missionsende) noch da, treiben aber mit 1,45 Bildpunkten je Schritt nach rechts. Silvio um sein Übungslog gebeten.
+
 **Gemessen im Spielnachbau (`fieldsim`, Spieler tut nichts):**
 
 - M35: endet nach 44 Sekunden **als Erfolg** — die Alpha- und Beta-Jäger
