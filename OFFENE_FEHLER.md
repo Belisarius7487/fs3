@@ -20,8 +20,8 @@ Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
 eine Cutscene in Freespace 1 ohne Handlung, nur Erzählung und darum ist der
-FS1 Strang mit M34 abgeschlossen". **Der STR-Strang läuft: M35 bis M39 abgenommen (v422), die
-nächste Runde ist M40 bis M44. Vor jedem Entwurf die Prüfliste in CLAUDE.md, Abschnitt 8, lesen.**)
+FS1 Strang mit M34 abgeschlossen". **Der STR-Strang läuft: M35 bis M39 abgenommen (v422), Runde 2
+(M40 bis M44, F174) ist freigegeben und im Bau. Vor jedem Entwurf die Prüfliste in CLAUDE.md, Abschnitt 8, lesen.**)
 
 **Diese Übersicht wird bei jeder Änderung mitgeführt** (Silvio,
 16.11.2026: „Bitte Änderungen in Zukunft immer so hinterlegen, dass sie in
@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F174 | **STR-Runde 2: M40 bis M44** nach `str06` bis `str10`. Entwurf `/mnt/project-files/str/Runde2-Entwurf.md`, von Silvio am 4.12.2026 freigegeben („dann können wir denke ich bauen“). Seine Vorgaben wörtlich im Abschnitt F174. **Im Bau** | — |
 | F173 | **ABGENOMMEN** (Silvio, 4.12.2026: „Ok, dann lass uns das nicht weiter aufhalten. Ich würde gerne mit der Kampagne weitermachen“). **STR-Runde 1: M35 bis M39** nach `str01` bis `str05`, elf Bauzyklen. Die Lehren daraus als Prüfliste in CLAUDE.md, Abschnitt 8. Alle Befunde und Behebungen im Abschnitt F173 | v412–v422 |
 | F172 | **ABGENOMMEN** (Silvio, 3.12.2026: „jetzt bin ich zufrieden"). **Das Schlingern aus v410 sieht falsch aus** (Silvio, 3.12.2026: „Das sieht einfach furchtbar aus und hat absolut nichts mit dem Hornetverhalten aus Freespace zu tun. Ja, die Raketen schlingern in FreeSpace, verlieren aber nicht ihre Treffergenauigkeit, sondern sollten einfach nur etwas zufällig wirkende Kurven fliegen, die aber nicht nach Spasmen aussehen"). Der Ausschlag in v410 war 0,40 Bogenmaß, rund 23 Grad, auf einer einzigen gleichmäßigen Schwingung — das wirkt mechanisch, und in M33 fiel die Treffergenauigkeit sichtbar ab (Bomber bei 87/70/81/90 statt 59/68/42/83 mit der alten Phoenix) . **Ursache gefunden:** `swarmWeave` addierte den **ganzen** Ausschlag in jedem Schritt auf einen Kurs, der den Ausschlag des Schritts davor schon trug — er summierte sich also auf, statt zu schwingen. Gemessen: 1519 Grad Kursänderung je Sekunde, und das Geschoss kam seinem Ziel nur bis auf 438 Rasterpunkte nahe. **Behoben:** auf den Kurs kommt jetzt die **Änderung** des Ausschlags seit dem letzten Schritt. Dazu kleinerer Ausschlag (0,25 statt 0,40), zwei überlagerte Schwingungen verschiedener Länge, je Geschoss ein eigenes Tempo, und der Ausschlag klingt auf den letzten 110 Rasterpunkten vor dem Ziel aus. **Gemessen:** 68 Grad je Sekunde statt 1519, seitliche Abweichung 25 Rasterpunkte, dichteste Annäherung ans Ziel 18 statt 438 | v411 |
 | F171 | **ABGENOMMEN mit F172** (Silvio, 3.12.2026). **Die vier Hornets fliegen deckungsgleich** (Silvio, 3.12.2026, in M33 gesehen: „Leider fliegen alle 4 Raketen exakt denselben Kurs ohne jede Abweichung sodass es aussieht wie eine große Rakete anstatt 4"). Im Code nachgelesen: der Fächer `fan` streut nur den **Startwinkel**. Danach starten alle vier aus demselben Punkt und ziehen auf dasselbe Ziel, und die Lenkung frisst den Fächer in wenigen Schritten auf — beim Spieler addiert sie jeden Schritt `turnRate` Richtung Ziel (`updateSecBullets`), beim Rechner dreht sie den Kurswinkel direkt dorthin (`b.hom`-Block). Betrifft die Tornado genauso. **Behoben:** ein Schwarmgeschoss schlingert jetzt um den Kurs, auf den es gelenkt wird (`swarmWeave`), und die vier einer Salve starten nebeneinander und an verschiedenen Punkten dieses Schwingens (`swarmSeat`). Beide Bahnen rufen das auf, die des Spielers und die des Rechners, **nach** der Lenkung — nie an ihrer Stelle, sonst folgt das Geschoss seinem Ziel nicht mehr. **Gemessen** (vier Hornets, dreißig Schritte): Streuung quer zur Flugrichtung 93 Rasterpunkte statt 43. Die 43 des bloßen Fächers sind das, was Silvio als eine große Rakete gesehen hat | v410 |
@@ -8383,6 +8384,62 @@ Zuckungen. Beim Messen solcher Bahnen gilt außerdem: die ersten rund zwölf Sch
 das Einschwenken aus dem Startfächer und gehören nicht in die Messung, und das richtige
 Maß ist die **Kursänderung in Grad je Sekunde**, nicht die Streuung der Gruppe — die
 misst fast nur den Startfächer.
+
+## F174 — STR-Runde 2: M40 bis M44 (4.12.2026, im Bau)
+
+Entwurf: `/mnt/project-files/str/Runde2-Entwurf.md` (Projektordner, nicht im
+Repo). Freigegeben von Silvio am 4.12.2026: „dann jönnen wir denke ich bauen“.
+Die alten NTF-Missionen 40 bis 44 („The Sensor Storm“, „The Hospital Ship“,
+„The Hecate“, „The NTF Convoy“ und die 44) weichen dem STR-Strang, wie in
+Runde 1 die alten 35 bis 39.
+
+**Silvios Vorgaben zum Entwurf, wörtlich (4.12.2026):**
+
+M40: „SD Abaddon: Muss die Ratna komplett ignorieren. Sie darf alle andere
+angreifen, aber ihre Geschütze dürfen der Ratna nichts anhaben, weil die Ratna
+das Schlüsselelement dieser Mission ist.“ — „GTSC Ratna: Muss von allen
+Schiffen ignoriert werden. Niemand darf sie angreifen. Sie wird vermutlich eh
+einige Querschläger abbekommen, aber hoffentlich überlebt sie dies.“ —
+„Azrael-Transporter: Nur wenn einer abgeschossen wird, bevor er seine
+Boarding-Operation der Ratna beenden konnte, darf der nächste reinwarpen.
+Diese müssen wie kleine Jäger fliegen und nicht einfach starr nur nach links
+oder rechts schauen. So wie es Vasudanische Transporter bereits tun. Wichtig,
+sie dürfen nicht unmittelbar bei der Ratna hineinwarpen, sonst hat der
+Spieler keine Zeit zu reagieren, sie dürfen aber auch nicht zu weit weg
+reinwarpen.“ — „Ratna-Boarding: [...] Bei der Ratna muss es umgekehrt laufen.
+Schafft es ein Azrael-Transporter abzudocken, ändern sich die Klammern nach
+und nach von grün zu rot und sind alle rot, warpt der angedockte Azrael mit
+der ratna raus. Bitte drauf achten, dass beide gleich ausgerichtet sind.“ —
+„Lambda-Transporter: Nur wenn Lambda 1 abgeschossen wurde, kommt Lambda 2
+herein. Achte bitte auch darauf, dass Schiffe, die plottechnisch gar nicht
+mehr auftauchen sollten, gegen Ende der Mission doch nochmal kurz rein- und
+wieder raus warpen. Das hatten wir leider schon zu häufig.“ — „Repulse: Sie
+darf nicht erst gegen Ende einspringen, sondern sollte einspringen, sobald
+Moreau und Idun gefallen sind.“ — „Damit Moreau und Idun wirklich fallen, das
+muss passieren, müssen genügend Kräfte auf sie einwirken. [...] Es darf zu
+keinem Zeitpunkt zu Wartezeiten kommen.“ — „Wenn Beta fällt, springt Epsilon
+mit 4 Apollos rein.“ — Knöpfe: „Shivan Transports rot, je Azrael ein neuer
+Button, sonst weiß der Spieler ja gleich wie viele er abwehren muss“; „Lambda
+2 blau [...] (wenn Lambda 2 nicht gebraucht wird, taucht dieser Button auch nie
+auf und erfährt keine Wertung)“. — „Die 3 Science Cruiser in M40 müssen aber
+auch irgendwann stehen bleiben und dürfen nicht einfach weiterfahren. Dafür
+könnten wir deren Engine-Subsysteme gescriptet ausfallen lassen, aber nach
+und nach, nicht jedes gleichzeitig.“ — „Du könntest sie auch einfach ausfallen
+lassen, sobald die ersten Schüsse auf ihnen landen.“
+
+M41: „Theta sollte erst einspringen, wenn die jeweiligen Shivanischen
+Frachter erledigt sind. Lass nach den ersten 4 Scorpions noch eine weitere
+Welle Scorpions reinwarpen, sobald die erste vernichtet wurde.“ — Aufträge
+„Destroy the Shivan convoys“ und „Recover the cargo“: „Das sollten 2 Aufträge
+sein.“ — Knöpfe Convoy 1 bis 3, Maus, Cargo (0/8), Genma (0/4), Theta je
+Konvoi.
+
+M42: „Passt soweit alles, außer dass es selbstverständlich ein Fehlschlag
+ist, wenn die Monitor fällt.“ — M43: „Ich glaube das passt soweit alles.“
+
+M44: der Verrat als letzter Kampf (Auswahlkarte, 4.12.2026: „Verrat als
+letzter Kampf“). Verborgene Schiffe sind sichtbar, aber ohne Klammer und
+nicht erfassbar, bis ihre Stufe aufgedeckt wird.
 
 ## F173 — STR-Runde 1: M35 bis M39 (3.12.2026, gebaut in v412, nachgebessert in v413 bis v422, ABGENOMMEN 4.12.2026)
 
