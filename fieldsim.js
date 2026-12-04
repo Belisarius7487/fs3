@@ -8378,6 +8378,13 @@ scenario('F173 M39: five alike Chronos, told apart by the scan', 'm=39', `
   r.scannedPirateTurnsRed = EV_MARK['CU']==='destroy' && !cu.noTarget;
   const i1 = byId('I1')[0]; if(i1){ i1.scanned = true; FS.step(20); }
   r.scannedFreighterOurs = EV_MARK['I1']==='protect';
+  // Silvio (4.12.2026): a scanned freighter stays counted when it is shot
+  // down - the button read one short ("ich scheine immer einen zu
+  // uebersehen").
+  r.countAfterScans = countScanned('I1+CU+I2+KF+K1');
+  if(cu){ cu.hp = 0; FS.step(60); }
+  r.countAfterTheKill = countScanned('I1+CU+I2+KF+K1');
+  r.scanStaysCounted = r.countAfterScans === 2 && r.countAfterTheKill === 2;
   // Silvio (3.12.2026): the TAC 1 fits the Chronos' bay here too.
   r.cargoInTheBay = ['C1','C2','C3','C4'].every(id=>{ const c = byId(id)[0], ic = IMGS['fctac1'];
     const b = c && ic ? c.sc/(hullWidth('fctac1')/ic.width) : 0;

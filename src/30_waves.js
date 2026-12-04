@@ -451,6 +451,7 @@ function tickScan(){
       if(e.scanT>=SCAN_TIME){
         e.scanned = true;
         score += 200;
+        if(e.uid && typeof noteScanned === 'function') noteScanned(e.uid);   // F173: stays counted
         sndScanStep(e, 0, 0, false);
         sndPlay('scan_done', e.x, 1, e.y);
         if(STATS.scans==null) STATS.scans=0;
@@ -506,6 +507,7 @@ function tickSubScan(){
     }
     if(e.subs.every(function(s){ return s.scanned; })){
       e.scanned = true; score += 500;
+      if(e.uid && typeof noteScanned === 'function') noteScanned(e.uid);   // F173: stays counted
       if(STATS.scans==null) STATS.scans = 0;
       STATS.scans++;
     }
@@ -7575,10 +7577,22 @@ function countScanned(ids){
   let n = 0;
   for(const id of String(ids||'').split('+')){
     if(!id || !evSeen(id)) continue;
-    const us = byId(id);
-    if(us.length > 0 && us.every(function(u){ return u.scanned; })) n++;
+    if(noteScanned(id)) n++;
   }
   return n;
+}
+// F173 (Silvio, 4.12.2026, M39: "ich scheine immer einen zu uebersehen" -
+// "ja, sonst machts ja keinen Sinn"): a scan once done stays counted. The
+// count asked the living ships only, so a scanned pirate shot down or one
+// of ours gone at the edge fell out of it and the button read one short.
+// noteScanned keeps the scan in EV_FLAG (cleared with each wave) the
+// moment every ship of the id is read; tickScan notes it as it finishes.
+function noteScanned(id){
+  if(!id) return false;
+  if(EV_FLAG['scanned:'+id]) return true;
+  const us = byId(id);
+  if(us.length > 0 && us.every(function(u){ return u.scanned; })){ EV_FLAG['scanned:'+id] = true; return true; }
+  return false;
 }
 // F149 round 5: how many scan points of these ids are read. A hull that is
 // read system by system (scanSubs) is done when all five of its points are
