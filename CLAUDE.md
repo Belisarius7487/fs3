@@ -343,6 +343,68 @@ beurteilt alles in einem Zug.
   ein Scan bleibt farblos und behält sein Verb. Der Name ist nur das Ziel,
   weil die Farbe das Verb trägt (F151).
 
+### Prüfliste für jede neue Mission — aus der STR-Runde 1 (v412 bis v422)
+
+Fünf Missionen (M35 bis M39) haben elf Bauzyklen gebraucht. Silvio,
+4.12.2026: „Es waren immerhin sehr viele Bauzyklen für lediglich 5
+Missionen.“ Jeder Punkt unten hat mindestens einen Zyklus gekostet. **Vor
+dem Hochladen jeden Punkt für jede geänderte Mission abhaken.**
+
+**Spielregeln (Silvio)**
+1. Kein Ausgang per Skript: keine gescriptete Explosion, keine Uhr, die
+   einen Untergang erzwingt. Soll ein Schiff fallen, kommen mehr oder
+   stärkere Angreifer, und der Nachbau misst, dass der Kampf es schafft.
+2. Jedes bewaffnete Schiff, das angegriffen wird, schießt zurück — kein
+   `noFire` als Abkürzung. Nur Stationen dürfen still bleiben oder leicht
+   feuern.
+3. Was das Original für spätere Missionen festlegt, ist Pflicht (Einstein
+   muss in M36 ihre Kapseln schicken und untergehen, weil M37 darauf baut).
+4. Kein Warten ohne Grund: Kapseln und Frachter, die fertig sind, springen
+   bald ab statt minutenlang zum Rand zu kriechen; Begleitschiffe springen
+   ab, sobald nichts mehr zu tun ist.
+5. Ein Knopf erscheint erst, wenn sein Ziel im Feld ist.
+6. Schiffe, die am Ende im Feld bleiben sollen (Empfänger einer Lieferung,
+   Verstärkung, beschädigte Kreuzer), brauchen `stay` — sonst springen alle
+   unsere Schiffe am Missionsende ab.
+
+**Technische Fallen**
+7. **Kommt die Einstellung beim Schiff an?** Unsere Schiffe entstehen über
+   eigene Wege (`spawnProtected`, die Verbündeten-Zeile in `scriptUnit`),
+   die Felder einzeln weiterreichen. `big`, `stay`, `noFire` fielen dort
+   unbemerkt weg. Jedes neue Feld an einer verbündeten Einheit im Spiel
+   nachprüfen (`byId('X')[0].feld`), nicht annehmen.
+8. **Tempowerte sind klein.** `cross`, `dockSpd` werden mit der Feldgröße
+   (×8,5) malgenommen. Frachter fahren 0,05 bis 0,4; `cross:2.5` war
+   „Ultraspeed“. Vergleichswert aus bestehenden Missionen nehmen.
+9. **`gescannt` fragt nur lebende Schiffe.** Was nach dem Abschuss noch
+   gelten soll, mit `merken`/`gemerkt` festhalten. Zähler `gescannt` merkt
+   sich den Scan seit v421 selbst.
+10. **Nachschub nach dem Schlüsselereignis.** Gegner warten in einer
+    Schlange hinter der Höchstzahl im Feld und kommen nach, wenn Platz
+    wird — auch nach dem Untergang, der die Mission beenden soll. Mit
+    `nachschub ende` und `abzug` abschließen.
+11. **Getarnte eigene Schiffe** (sehen bis zum Scan fremd aus) laufen als
+    Gegner: am Rand zählten sie als entkommen und standen rot im Log.
+    `friend:true` setzen.
+12. **Neuer Rumpf** braucht Geschützdaten (`F3D_GUNS` in `59_field3d.js`)
+    und einen Eintrag in `hlp_mounts_final.json`, sonst schießt er nicht.
+    Fehlt eine Waffentabelle (FSPort), **Silvio fragen**, nicht raten.
+13. **Fracht:** Größe und Sitz im echten Spiel ansehen (Kiste in der Bucht,
+    nicht auf den Aufbauten); beim Wenden dreht sie mit dem Frachter.
+
+**Prüfen**
+14. Im Nachbau **bis zum Missionsende** spielen, auch was nach dem
+    Schlüsselereignis kommt, mit einem realistisch starken Spieler (nicht
+    nur `FS.killSmall`) und mehrmals, weil der Zufall mitspielt.
+15. Eine Prüfung misst, **was das Spiel wirklich tut** (Werte am lebenden
+    Schiff), nicht eine Nachrechnung daneben — `docksim` rechnete die Kiste
+    richtig, das Spiel zeichnete sie trotzdem falsch. Jede neue Prüfung
+    gegen die kaputte Fassung stellen.
+16. Sichtbares im echten Spiel auf dem Dev-Server mit Bild prüfen, bevor
+    „fertig“ gesagt wird (Abschnitt 1).
+17. Bei unklarer Aussage **nachfragen statt deuten**, immer nur eine Frage,
+    und unter einer Auswahlkarte keine zweite Frage im Text.
+
 Was seit v240 an Einheiten, Auslösern und Wirkungen dazukam (`escHit`,
 `ride`, `mark`, `wenn` …) und wie das Andocken seit v283 läuft:
 `CLAUDE_DETAILS.md`, Abschnitt B.
