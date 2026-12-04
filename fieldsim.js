@@ -8422,6 +8422,14 @@ scenario('F173 M39: ours carry the cargo off, the pirates steal it', 'm=39', `
   r.reinforcements = !!EV_SEEN['IA'] && !!EV_SEEN['PY'];
   r.partial = !!main() && main().st==='part';
   r.endedAtSec = Math.round(k/TICK_HZ);
+  // Silvio (4.12.2026): "Was heisst Iota 1 und 2 escaped? Warum ist das als
+  // rot markiert?" - ours leave with their cargo in green, not as enemies
+  // that got away; "warum warpt die Verstaerkung ... raus statt im Feld zu
+  // bleiben?" - Iapetus, Python and Leto stay.
+  r.oursNotEscaped = !MLOG.log.some(l=>/IOTA.*ESCAPED/.test(l.txt||''));
+  r.oursLeftInGreen = MLOG.log.some(l=>/IOTA 1 JUMPED OUT WITH HER CARGO/.test(l.txt||'') && l.tone!=='bad');
+  for(let j=0;j<300;j++){ FS.step(1); if(['IA','PY','LE'].some(id=>byId(id)[0] && byId(id)[0].warpOut)) break; }
+  r.reinforcementsStay = ['IA','PY','LE'].every(id=>byId(id).length===1 && !byId(id)[0].warpOut && !EV_LEFT[id]);
   return r;`);
 
 scenario('F173 M39: a pirate shot down lets go of the container', 'm=39', `

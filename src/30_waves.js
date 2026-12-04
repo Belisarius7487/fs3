@@ -1424,6 +1424,20 @@ function tickEscapers(){
       if(_atJump) e.escF = 1;
     }
     if(e.escWarp && _atJump){
+      // F173 (Silvio, 4.12.2026, M39: "Was heisst Iota 1 und 2 escaped? Warum
+      // ist das als rot markiert?"): a freighter of ours that only looks like
+      // a stranger until her scan (friend) leaves with her cargo - that is
+      // good news, and she is no enemy that got away.
+      if(e.friend){
+        plogEvent(plogName(e)+' jumped out with her cargo', 'good');
+        e.escaping = 0;
+        EV_LEFT[e.uid] = true;
+        e.warpMax = e.warpMax > 1 ? e.warpMax : 160; e.warpOut = e.warpMax;
+        e.warpX = e.x; e.warpY = e.y;
+        SUB_MSGS.push({x:e.x, y:e.y, txt:'CARGO SAFE', logTxt: plogName(e)+' JUMPED OUT WITH HER CARGO',
+                       life:170, ml:170, ally:true, tone:'good'});
+        continue;
+      }
       plogEvent(plogName(e)+(portalOn ? ' reached the portal' : ' reached the edge'), 'bad');
       if(portalOn){ e.portalWarp = true; e.portalOut = true; }
       e.escaping = 0;
@@ -2129,6 +2143,7 @@ function applySpawnOpts(e, sp){
   if(sp.shock) e.shockDeath = true;
   // v253: our wingmen leave her alone until somebody fires on her.
   if(sp.spare) e.spare = true;
+  if(sp.friend) e.friend = true;   // F173 (M39): one of ours until scanned
   // F173: a slower approach to her dock (M35); a pirate freighter (M39).
   if(sp.dockSpd) e.dockSpd = sp.dockSpd;
   if(sp.thief) e.thief = true;
@@ -6261,7 +6276,7 @@ const SCRIPT_WAVES = {
        {id:'TA', c:'in', n:1, spr:'inastbase', side:'ally', hidden:true, still:true, noWarp:true,
         noWings:true, x:120, y:250, label:'Talus'},
        {id:'A2', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Alpha'},
-       {id:'LE', c:'cr', n:1, spr:'crleviathan', side:'ally', still:true, noWarp:true, noWings:true,
+       {id:'LE', c:'cr', n:1, spr:'crleviathan', side:'ally', still:true, stay:true, noWarp:true, noWings:true,
         hurt:0.35, x:330, y:450, label:'GTC Leto'},
        {id:'C1', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', x:280, y:140, label:'Cargo 01'},
        {id:'C2', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', x:330, y:220, label:'Cargo 02'},
@@ -6273,15 +6288,15 @@ const SCRIPT_WAVES = {
        // off and jump at the right edge; the pirates do the same with ours.
        // Each comes out of her jump at the right, well away from the cargo.
        {id:'I1', c:'fr', n:1, spr:'frchronos', fac:'ntf', t:18, warpIn:true, x:730, y:130, scan:true, noFire:true, unarmed:true,
-        spare:true, fleeFree:true, dockTo:'C1', dockSpd:0.1, escape:0.35, escWarp:true, label:'GTFr Iota 1'},
+        spare:true, friend:true, fleeFree:true, dockTo:'C1', dockSpd:0.1, escape:0.35, escWarp:true, label:'GTFr Iota 1'},
        {id:'CU', c:'fr', n:1, spr:'frchronos', fac:'ntf', t:26, warpIn:true, x:730, y:400, scan:true, noFire:true, unarmed:true,
         scanFirst:true, thief:true, dockTo:'C4', dockSpd:0.1, escape:0.3, escWarp:true, label:'Cutlass 1'},
        {id:'I2', c:'fr', n:1, spr:'frchronos', fac:'ntf', t:34, warpIn:true, x:730, y:200, scan:true, noFire:true, unarmed:true,
-        spare:true, fleeFree:true, dockTo:'C2', dockSpd:0.1, escape:0.35, escWarp:true, label:'GTFr Iota 2'},
+        spare:true, friend:true, fleeFree:true, dockTo:'C2', dockSpd:0.1, escape:0.35, escWarp:true, label:'GTFr Iota 2'},
        {id:'KF', c:'fr', n:1, spr:'frchronos', fac:'ntf', t:42, warpIn:true, x:730, y:300, scan:true, noFire:true, unarmed:true,
         scanFirst:true, thief:true, dockTo:'C3', dockSpd:0.1, escape:0.3, escWarp:true, label:'GTFr Kappa'},
        {id:'K1', c:'fr', n:1, spr:'frchronos', fac:'ntf', t:54, warpIn:true, x:730, y:250, scan:true, noFire:true, unarmed:true,
-        spare:true, fleeFree:true, dockTo:'C3', dockSpd:0.1, escape:0.35, escWarp:true, label:'GTFr Kappa'},
+        spare:true, friend:true, fleeFree:true, dockTo:'C3', dockSpd:0.1, escape:0.35, escWarp:true, label:'GTFr Kappa'},
        {id:'AJ', c:'fi', n:1, size:3, spr:'fiscorpion', fac:'shivan', t:30, x:720, y:450, label:'Arjuna'},
        {id:'BH', c:'bo', n:1, size:2, spr:'boseraphim', fac:'shivan', t:36, x:720, y:90, label:'Bheema'},
        // The pods leave the station for the right edge.
@@ -6289,8 +6304,8 @@ const SCRIPT_WAVES = {
        {id:'E2', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', t:33, x:200, y:230, cross:0.4, label:'Escape Pod 02'},
        {id:'E3', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', t:36, x:200, y:290, cross:0.4, label:'Escape Pod 03'},
        {id:'E4', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', t:39, x:200, y:350, cross:0.4, label:'Escape Pod 04'},
-       {id:'IA', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, noWings:true, x:520, y:150, label:'GTC Iapetus'},
-       {id:'PY', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, noWings:true, x:520, y:390, label:'GTC Python'}
+       {id:'IA', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, stay:true, noWings:true, x:520, y:150, label:'GTC Iapetus'},
+       {id:'PY', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, stay:true, noWings:true, x:520, y:390, label:'GTC Python'}
      ], ev:[
        // The scan button: no order of its own, no colour (F151).
        {t:'da', a:'I1', w:'hinweis', a2:'Scan the freighters', kurz:'Scan freighters',
@@ -8487,7 +8502,7 @@ function scriptUnit(u, fac, q){
            scenery:(fix==='ast')?1:0, spread:(fix==='ast')?u.spread:undefined, pickup:u.pickup?1:0,
            capture:u.capture, noFlee:u.noFlee, subs:u.subs, escHit:u.escHit,
            repair:u.repair, repPct:u.repPct,   // v275 (F89): Phidias drones
-           ride:u.ride, slot:u.slot, shock:u.shock, subsDown:u.subsDown, spare:u.spare, big:u.big,
+           ride:u.ride, slot:u.slot, shock:u.shock, subsDown:u.subsDown, spare:u.spare, friend:u.friend, big:u.big,
            // F173: a slower approach (M35, the Aries); a pirate posing as
            // one of our freighters - cargo she carries off is stolen (M39).
            dockSpd:u.dockSpd, thief:u.thief,
