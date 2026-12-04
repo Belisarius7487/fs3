@@ -8671,6 +8671,7 @@ v421 schlägt es an.
 
 **Silvios Befund zu v422 (4.12.2026):** „Die Kreuzer sind nicht im Feld geblieben, sondern wieder abgesprungen.“
 Im echten Spiel (v422) nachgestellt: Iapetus und Python bekommen keinen Absprung, sie sind beim Wechsel zur nächsten Mission (rund 4 s nach Missionsende) noch da, treiben aber mit 1,45 Bildpunkten je Schritt nach rechts. Silvio um sein Übungslog gebeten.
+Silvio darauf (4.12.2026): „Hä? Im zweiten Test mit 422 sind sie nicht abgesprungen. Hab ich vielleicht nicht lang genug gewartet nach dem Build?“ — der erste Test lief vermutlich noch auf der alten Fassung; in v422 erledigt.
 
 **Gemessen im Spielnachbau (`fieldsim`, Spieler tut nichts):**
 
