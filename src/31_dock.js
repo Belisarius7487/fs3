@@ -360,7 +360,12 @@ function dkApproach(e, t){
     const mt = dkMeet(e, k.iA, k.rEnd, k.flip, t, k.iB, null, toC);
     k.gap = mt.gap + (toC ? 0 : DK_AIR + DK_PERSP*(dkOut(e) + dkOut(t))); k.thin = mt.thin;
     k.stand = Math.max(k.gap, dkClear(e, k.iA) + dkClear(t, k.iB)) + DK_MARGIN;
-    k.fly = dkFlies(e);
+    // F176 (Silvio, 4.12.2026: "Der chronos, der an der ratna andocken
+    // soll, fliegt, obwohl seine Schnauze nach links ausgerichtet ist,
+    // senkrecht nach unten"): on her way to a SHIP the kind decides (F140),
+    // not the length - she turns into her course. To a container the old
+    // rule stays (docksim 13, 14).
+    k.fly = dkFlies(e) || (!toC && flyLikeFighter(e));
     // F125 (v327): docked she lies the way the target lies - same angle,
     // nose the same way. Her standoff is worked out from that pose, not
     // from the one she is turning through, so it does not wander while

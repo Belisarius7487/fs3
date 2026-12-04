@@ -86,6 +86,25 @@ function hullClass(key){
 function hullWidth(key, raw){
   const L = HULL_LEN[key];
   if(!L) return 100;                       // unknown: a cruiser of old
+  // F176 (Silvio, 4.12.2026: "Größe der Frachter ist nicht einheitlich ...
+  // weil die Frachter unterschiedlich groß gezeichnet werden, statt sich
+  // immer am Originalmodell zu orientieren"; card: "Ja, ein Maßstab für
+  // diese drei"): freighters, transports and cargo containers share one
+  // scale, true to their models' lengths among themselves. The two-scale
+  // rule below drew a 27 m transport at 3.75 px a metre and a 313 m Triton
+  // at 0.8, so a container fitted one freighter and not the next. 1.8 px a
+  // metre of model length puts the Chronos (134 m model) at 241 px, the
+  // size the Faustus is drawn at (242), a ship of her length in the tables.
+  // Fighters and warships keep their scale.
+  // raw (the mission area) keeps the old reckoning, so no layout moves.
+  // The length is the model's own (m3d.len, what the game draws), not the
+  // table value: the two differ by up to a half (SC 5: 13.5 m model, 20 in
+  // the table, which is its depth).
+  if(!raw && FREIGHT_SCALE[hullClass(key)]){
+    const _m = (typeof MOUNTS !== 'undefined' && MOUNTS) ? MOUNTS[key] : null;
+    const _L = (_m && _m.m3d && _m.m3d.len) || L;
+    return _L*FREIGHT_PPM*(SIZE_KEY_MUL[key] || 1);
+  }
   // v209 preview: two scales - up to CAP_L0 metres true to fighters, the
   // rest of a hull counts CAP_K
   const Lc = L <= CAP_L0 ? L : CAP_L0 + (L - CAP_L0)*CAP_K;
@@ -96,7 +115,9 @@ function hullWidth(key, raw){
   const cm = raw ? 1 : (SIZE_DRAW_CLASS_MUL[hullClass(key)] || 1);
   return Lc*SIZE_UPM*(SIZE_KEY_MUL[key] || 1)*cm;
 }
-const SIZE_DRAW_CLASS_MUL = {fr: 0.7, fc: 0.7};
+const SIZE_DRAW_CLASS_MUL = {fr: 0.7, fc: 0.7};   // F176: no longer reached for fr, fc
+const FREIGHT_SCALE = {fr: 1, tr: 1, fc: 1};
+const FREIGHT_PPM = 1.8;
 const CAP_L0 = 40, CAP_K = 0.2;
 function hullWidthOld(key){
   if(SIZE_FIXED[key]!=null) return SIZE_FIXED[key];

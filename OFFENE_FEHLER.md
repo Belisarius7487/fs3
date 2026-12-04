@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 4.12.2026, v424, **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
+## Lage — als Erstes lesen (Stand 4.12.2026, v425, **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F176 | **M41 komplett umbauen; Container und Frachter verhalten sich falsch, auch in früheren Missionen** (Silvio, 4.12.2026, mit Bild vom Pausenfenster von M41 in v424: „M41 müssen wir komplett umbauen, denn die Mission ist viel zu kompliziert und verlangt dem Spieler viel zu viel ab für eine Mission. Zudem stimmen etliche Punkte nicht, wie bspw. das Verhalten der Shivanischen Frachtcontainer, das Flugverhalten der Frachter, was auch vorherige Missionen betrifft und ich bin drauf und dran den gesamten STR-Strang einzustampfen. Du hast so ziemlich alles ignoriert was ich mir gewünscht hatte.“). Auf die Rückfrage (4.12.2026): „Größe der Frachter ist nicht einheitlich. manche sind zu groß, manche zu klein. Shivanische Frachtkisten sind für Shivanische Frachter passend, aber für Terranische zu klein, weil die Frachter unterschiedlich groß gezeichnet werden, statt sich immer am Originalmodell zu orientieren. Frachter fliegen nicht wie Kleinschiffe, sondern einfach immer noch starr gerade aus. Der chronos, der an der ratna andocken soll, fliegt, obwohl seine Schnauze nach links ausgerichtet ist, senkrecht nach unten und so vieles mehr was wieder etliche Bauzyklen brauchen wird, um es zu fixen und ich kann einfach nicht mehr. Du sollst mir das Leben leichter machen und nicht massiv schwerer.“ **Offen** | — |
+| F176 | **M41 komplett umbauen; Container und Frachter verhalten sich falsch, auch in früheren Missionen** (Silvio, 4.12.2026, mit Bild vom Pausenfenster von M41 in v424: „M41 müssen wir komplett umbauen, denn die Mission ist viel zu kompliziert und verlangt dem Spieler viel zu viel ab für eine Mission. Zudem stimmen etliche Punkte nicht, wie bspw. das Verhalten der Shivanischen Frachtcontainer, das Flugverhalten der Frachter, was auch vorherige Missionen betrifft und ich bin drauf und dran den gesamten STR-Strang einzustampfen. Du hast so ziemlich alles ignoriert was ich mir gewünscht hatte.“). Auf die Rückfrage (4.12.2026): „Größe der Frachter ist nicht einheitlich. manche sind zu groß, manche zu klein. Shivanische Frachtkisten sind für Shivanische Frachter passend, aber für Terranische zu klein, weil die Frachter unterschiedlich groß gezeichnet werden, statt sich immer am Originalmodell zu orientieren. Frachter fliegen nicht wie Kleinschiffe, sondern einfach immer noch starr gerade aus. Der chronos, der an der ratna andocken soll, fliegt, obwohl seine Schnauze nach links ausgerichtet ist, senkrecht nach unten und so vieles mehr was wieder etliche Bauzyklen brauchen wird, um es zu fixen und ich kann einfach nicht mehr. Du sollst mir das Leben leichter machen und nicht massiv schwerer.“ **Gebaut in v425: ein Maßstab für Frachter, Transporter und Container (Silvios Wahl), Drehen beim Andocken, Flucht zum Sprungknoten, Einspringen mit der Nase voran. Offen: Umbau von M41 (Plan folgt) und die SC-5-Kiste, die in der Poseidon verschwindet** | v425 |
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
 | F174 | **STR-Runde 2: M40 bis M44** nach `str06` bis `str10`. Entwurf `/mnt/project-files/str/Runde2-Entwurf.md`, von Silvio am 4.12.2026 freigegeben („dann können wir denke ich bauen“). Seine Vorgaben wörtlich im Abschnitt F174. Gebaut, im Nachbau bis zum Ende gespielt; was dabei angepasst wurde und was gemessen ist, steht im Abschnitt F174 | v423 |
 | F173 | **ABGENOMMEN** (Silvio, 4.12.2026: „Ok, dann lass uns das nicht weiter aufhalten. Ich würde gerne mit der Kampagne weitermachen“). **STR-Runde 1: M35 bis M39** nach `str01` bis `str05`, elf Bauzyklen. Die Lehren daraus als Prüfliste in CLAUDE.md, Abschnitt 8. Alle Befunde und Behebungen im Abschnitt F173 | v412–v422 |
@@ -8411,6 +8411,44 @@ Silvios Worte stehen in der Lage-Tabelle. **Im echten Spiel nachgesehen
    diesen Wegen (Flucht, Querfahrt) nicht.
 
 Diese drei betreffen jede Mission mit Frachtern, nicht nur Runde 2.
+
+**Silvios Entscheidung (Auswahlkarte, 4.12.2026):** „Ja, ein Maßstab für
+diese drei" — Frachter, Transporter und Container bekommen einen
+gemeinsamen Maßstab nach der Länge des Originalmodells; Jäger und
+Kriegsschiffe bleiben, wie sie sind.
+
+**Gebaut in v425 (Teil 1: Größe, Andocken, Flug; der Umbau von M41 kommt
+erst nach Silvios Freigabe des Plans):**
+
+- **Ein Maßstab:** `hullWidth()` (`src/40_world.js`) zeichnet Frachter,
+  Transporter und Container mit 1,8 Bildpunkten je Meter der
+  Modelllänge (`MOUNTS[..].m3d.len`, sonst `HULL_LEN`), Schalter
+  `FREIGHT_SCALE`/`FREIGHT_PPM`. Bei 1,8 ist die Chronos (134 m) 241
+  Bildpunkte lang, so lang wie die Faustus. Beispiele: Mephisto 88,
+  Poseidon 90, Asmodeus 201, SC 5 24, TAC 1 104, Azrael 83.
+- **Andocken:** wer wie ein kleines Schiff fliegt (F140), dreht sich auch
+  beim Anflug zum Andockpunkt (`dkApproach`, `src/31_dock.js`). Im echten
+  Spiel nachgemessen (M40, Dev-Server mit eingespieltem Code): die Chronos
+  kommt mit der Nase nach links, dreht auf Kurs, fliegt mit der Nase voran
+  hinunter zur Ratna und dreht dort in die Andocklage.
+- **Flucht zum Sprungknoten:** Frachter und Transporter, die fliehen,
+  steuern den Sprungknoten der Mission an und drehen dabei wie ein
+  kleines Schiff (`tickEscapers`, `src/30_waves.js`), statt auf gleicher
+  Höhe nach rechts zu schieben.
+- **Aus dem Sprung:** feindliche Frachter rutschten beim Einspringen
+  immer nach links, auch wenn ihre Nase nach rechts zeigte — sie kamen
+  rückwärts aus dem Wirbel (im echten Spiel gesehen, `warpsim` meldete es
+  für alle Mephistos von M41). Jetzt entlang der Nase (`60_effects.js`).
+- Angepasst, damit alles passt: M41 F5 und F8 Mephisto statt Asmodeus
+  (SC 5 passte maßstabsgetreu nicht in die Asmodeus-Bucht); TAC 1 auf der
+  Chronos in M38/M39 `big:0.85`; M18-Container `fcvc3` und `fcvac4` mit
+  `big`, damit sie so groß bleiben wie vorher.
+
+**Noch offen, im echten Spiel gesehen:** an der Poseidon verschwindet die
+shivanische Kiste SC 5 ganz im Rumpf. Maßstabsgetreu ist sie 13,5 m lang,
+die Poseidon 50 m; ihr Frachtanker liegt mitten im Rumpf. Bild:
+`/mnt/project-files/str/bilder_v425/m41_poseidon_kiste_verdeckt.jpg`.
+Gehört in den Plan für die neue M41.
 
 ## F175 — Fracht aus der falschen Ära (4.12.2026, gebaut in v424)
 

@@ -1451,16 +1451,43 @@ function tickEscapers(){
     if(e.dockTo) continue;
     // Kein Antrieb, keine Fahrt. Das war der Sinn des Subsystems.
     if(hasSubsystems(e) && !subOK(e,'engines')) continue;
-    e.x += e.escaping;
+    // F176 (Silvio, 4.12.2026: "Frachter fliegen nicht wie Kleinschiffe,
+    // sondern einfach immer noch starr gerade aus"): a runner that flies
+    // like a small ship (F140) and has a jump node in her mission makes for
+    // the node the way a fighter would - she turns into her course a step
+    // at a time (dkFly) and flies along her nose. Before, every runner slid
+    // to the right edge at one height, whatever she was.
+    const _en = (!portalOn && typeof flyLikeFighter === 'function' && flyLikeFighter(e) &&
+                 typeof MISSION_NODES !== 'undefined' && MISSION_NODES && MISSION_NODES.length)
+                ? ((e.toNode && jnById(e.toNode)) || MISSION_NODES[0]) : null;
+    if(_en){
+      if(e.escD0 == null){
+        e.escD0 = Math.hypot(_en.x*FIELD_K - e.x, _en.y*FIELD_K - e.y);
+        // her heading read back out of the pose she is drawn in (F156), and
+        // no mirror turn on top - dkFly is the one hand on the wheel
+        e._face = null; e.head = (e.ang || 0) + (e.flip ? Math.PI : 0);
+      }
+      e._face = null;
+      dkFly(e, Math.atan2(_en.y*FIELD_K - e.y, _en.x*FIELD_K - e.x));
+      const _sp = Math.abs(e.escaping);
+      e.x += Math.cos(e.head)*_sp; e.y += Math.sin(e.head)*_sp;
+      e.minY = e.y; e.maxY = e.y; e.vy = 0;     // nothing else moves her height
+    } else e.x += e.escaping;
     // Erst weg, wenn der Rumpf ganz draussen ist - nicht wenn die Mitte
     // den Rand erreicht und das Heck noch im Bild steht.
     const _ei = IMGS[e.img];
     const _ew = _ei ? _ei.width*e.sc : 120;
     // With the Knossos on the field they jump at the portal, through its
-    // own vortex, instead of at the edge.
-    const _atJump = portalOn ? (e.x >= PORTAL_X*FIELD_K) : (e.x + _ew*0.5 >= MW - TRANS_EDGE_PAD);
+    // own vortex, instead of at the edge. F176: one bound for a node jumps
+    // inside it.
+    const _atJump = _en ? !!jnAt(e.x, e.y, _en.id, JN_IN)
+                  : portalOn ? (e.x >= PORTAL_X*FIELD_K) : (e.x + _ew*0.5 >= MW - TRANS_EDGE_PAD);
     // F89: how far a runner has come towards her jump, for her corners
-    if(e.escWarp){
+    if(e.escWarp && _en){
+      const _d = Math.hypot(_en.x*FIELD_K - e.x, _en.y*FIELD_K - e.y);
+      e.escF = e.escD0 > 0 ? Math.max(0, Math.min(1, 1 - _d/e.escD0)) : 1;
+      if(_atJump) e.escF = 1;
+    } else if(e.escWarp){
       if(e.escX0 == null) e.escX0 = e.x - e.escaping;
       const _jx = portalOn ? PORTAL_X*FIELD_K : MW - TRANS_EDGE_PAD - _ew*0.5;
       e.escF = (_jx > e.escX0) ? Math.max(0, Math.min(1, (e.x - e.escX0)/(_jx - e.escX0))) : 1;
@@ -4128,13 +4155,14 @@ const SCRIPT_WAVES = {
        // them, else two would find none and jump out empty at once
        // F99 (v283): as large as still fits the Chronos' deck between her
        // end blocks (docksim 12) - any of them may be hers. Was VC3 x3 and
-       // VAC4 x1.4 (F94); those rested on her end blocks.
-       {id:'K', c:'fc', n:1, spr:'fcvc3', big:2.2, x:252, y:220},
-       {id:'K', c:'fc', n:1, spr:'fcvac4', big:0.95, x:283, y:243},
-       {id:'K', c:'fc', n:1, spr:'fcvc3', big:2.2, x:260, y:266},
-       {id:'K', c:'fc', n:1, spr:'fcvac4', big:0.95, x:283, y:286},
-       {id:'K', c:'fc', n:1, spr:'fcvc3', big:2.2, x:260, y:309},
-       {id:'K', c:'fc', n:1, spr:'fcvac4', big:0.95, x:283, y:329},
+       // VAC4 x1.4 (F94); those rested on her end blocks. F176: the factors
+       // scaled so each is drawn as large as before the common freight scale.
+       {id:'K', c:'fc', n:1, spr:'fcvc3', big:3.85, x:252, y:220},
+       {id:'K', c:'fc', n:1, spr:'fcvac4', big:1.67, x:283, y:243},
+       {id:'K', c:'fc', n:1, spr:'fcvc3', big:3.85, x:260, y:266},
+       {id:'K', c:'fc', n:1, spr:'fcvac4', big:1.67, x:283, y:286},
+       {id:'K', c:'fc', n:1, spr:'fcvc3', big:3.85, x:260, y:309},
+       {id:'K', c:'fc', n:1, spr:'fcvac4', big:1.67, x:283, y:329},
        {id:'G1', c:'sg', n:1, spr:'sgankh', x:233, y:266},
        {id:'G1', c:'sg', n:1, spr:'sgankh', x:307, y:216},
        {id:'G1', c:'sg', n:1, spr:'sgankh', x:307, y:329},
@@ -6245,8 +6273,11 @@ const SCRIPT_WAVES = {
         dockTo:'RO', dockBeside:-40, dockStay:true, dockSpd:0.05, label:'GTFr Iota 1'},
        {id:'I2', mark:'protect', c:'fr', n:1, spr:'frchronos', side:'ally', x:60, y:280,
         dockTo:'RO', dockBeside:40, dockStay:true, dockSpd:0.05, label:'GTFr Iota 2'},
-       {id:'C1', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', ride:'I1', label:'Cargo'},
-       {id:'C2', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', ride:'I2', label:'Cargo'},
+       // F176: at the common freight scale a TAC 1 of full length rests on
+       // the Chronos' end blocks (docksim 12); 0.85 is the largest that
+       // sits in her bay with a margin (0.9 passes, 0.95 does not).
+       {id:'C1', c:'fc', n:1, spr:'fctac1', big:0.85, side:'ally', ride:'I1', label:'Cargo'},
+       {id:'C2', c:'fc', n:1, spr:'fctac1', big:0.85, side:'ally', ride:'I2', label:'Cargo'},
        // Without a bracket: she is the meeting point, not a charge.
        // stay: she does not jump out at the end (Silvio, 3.12.2026: "sollte gar
        // nicht rauswarpen" - the supplies were set down for her).
@@ -6328,10 +6359,10 @@ const SCRIPT_WAVES = {
        {id:'A2', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Alpha'},
        {id:'LE', c:'cr', n:1, spr:'crleviathan', side:'ally', still:true, stay:true, noWarp:true, noWings:true,
         hurt:0.35, x:330, y:450, label:'GTC Leto'},
-       {id:'C1', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', x:280, y:140, label:'Cargo 01'},
-       {id:'C2', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', x:330, y:220, label:'Cargo 02'},
-       {id:'C3', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', x:280, y:300, label:'Cargo 03'},
-       {id:'C4', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.6, side:'ally', x:330, y:370, label:'Cargo 04'},
+       {id:'C1', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.85, side:'ally', x:280, y:140, label:'Cargo 01'},
+       {id:'C2', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.85, side:'ally', x:330, y:220, label:'Cargo 02'},
+       {id:'C3', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.85, side:'ally', x:280, y:300, label:'Cargo 03'},
+       {id:'C4', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.85, side:'ally', x:330, y:370, label:'Cargo 04'},
        {id:'RY', c:'fi', n:1, size:3, spr:'fiapollo', fac:'ntf', t:4,  x:700, y:180, label:'Ryu'},
        {id:'ZN', c:'fi', n:1, size:3, spr:'fiangel',  fac:'ntf', t:10, x:700, y:360, label:'Zen'},
        // The five Chronos, alike until scanned. Ours carry their container
@@ -6579,12 +6610,14 @@ const SCRIPT_WAVES = {
        {id:'Y2', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, x:110, y:300,
         escape:0.15, escWarp:true, label:'ST Samoud'},
        {id:'E1', c:'fi', n:1, size:2, spr:'fiscorpion', fac:'shivan', wait:true, label:'Krishna'},
-       // Convoy 2: three freighters, three transports.
+       // Convoy 2: three freighters, three transports. F176: Mephistos only -
+       // at the common freight scale an SC 5 is too small for the
+       // Asmodeus' dock (docksim 12); the mission is to be rebuilt anyway.
        {id:'F3', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:160,
         escape:0.12, escWarp:true, loose:true, label:'SFr Carnifex'},
        {id:'F4', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:270,
         escape:0.12, escWarp:true, loose:true, label:'SFr Ephael'},
-       {id:'F5', c:'fr', n:1, spr:'frasmodeus', fac:'shivan', wait:true, warpIn:true, x:130, y:390,
+       {id:'F5', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:390,
         escape:0.12, escWarp:true, loose:true, label:'SFr Lalitha'},
        {id:'C3', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F3', loose:true, label:'Carnifex Cargo'},
        {id:'C4', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F4', loose:true, label:'Ephael Cargo'},
@@ -6601,7 +6634,7 @@ const SCRIPT_WAVES = {
         escape:0.12, escWarp:true, loose:true, label:'SFr Artix'},
        {id:'F7', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:270,
         escape:0.12, escWarp:true, loose:true, label:'SFr Malecas'},
-       {id:'F8', c:'fr', n:1, spr:'frasmodeus', fac:'shivan', wait:true, warpIn:true, x:130, y:390,
+       {id:'F8', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:390,
         escape:0.12, escWarp:true, loose:true, label:'SFr Schuldig'},
        {id:'C6', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F6', loose:true, label:'Artix Cargo'},
        {id:'C7', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F7', loose:true, label:'Malecas Cargo'},

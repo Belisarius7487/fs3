@@ -1670,7 +1670,15 @@ function update(){
       // No exit to the left any more. They stay until they are destroyed.
     }
     else if(e.type==='freighter'){
-      if(e.warp>0){ e.warp--; e.x-=0.3; continue; }
+      // F176 (v425): out of the vortex along her nose. The old drift was
+      // always to the left, so a freighter facing right came out backwards.
+      if(e.warp>0){
+        e.warp--;
+        const _nl = !!e.flip !== (spriteFacing(e.img) === 'left');
+        const _na = (e.ang || 0) + (_nl ? Math.PI : 0);
+        e.x += Math.cos(_na)*0.3; e.y += Math.sin(_na)*0.3;
+        continue;
+      }
       // Leaving after a dock: through the vortex, then gone.
       if(e.warpOut>0){ e.warpOut--; if(e.warpOut<=0) enemies.splice(i,1); continue; }
       // v203: armed as in FreeSpace (also on her way to a dock) - turrets, beams, flak, launchers

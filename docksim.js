@@ -313,11 +313,13 @@ function rider(uid, ride, slot, side){
 // them: what keeps it off her dock (dkMeet, from both hulls' height maps)
 // may be at most half its own height. Sizes as the game draws them.
 begin('12 F99: every container fits its freighter (missions 1-20)');
-const SIZE = new Function('hullClass', [
+const SIZE = new Function('hullClass', 'MOUNTS', [
   (src.match(/^const HULL_LEN = .*$/m) || [''])[0], (src.match(/^const SIZE_KEY_MUL = .*$/m) || [''])[0],
   (src.match(/^const SIZE_DRAW_CLASS_MUL = .*$/m) || [''])[0], (src.match(/^const CAP_L0 = .*$/m) || [''])[0],
+  // F176: the common scale of freighters, transports and containers
+  (src.match(/^const FREIGHT_SCALE = .*$/m) || [''])[0], (src.match(/^const FREIGHT_PPM = .*$/m) || [''])[0],
   'const SIZE_UPM = 3.75;', fn('hullWidth'), 'return hullWidth;'].join('\n'));
-const realWidth = SIZE(api.hullClassFn);
+const realWidth = SIZE(api.hullClassFn, MOUNTS);
 function realSized(k){ if(!api.IMGS[k] || !api.IMGS[k]._real) api.IMGS[k] = {width: realWidth(k), height: realWidth(k)/3, _real: true}; }
 const pairs = new Map();
 for(let m = 1; m <= 99; m++){   // every written mission (was 1-20; the STR arc reaches 52)
@@ -420,11 +422,20 @@ function shipDock(dkey, tkey, fromLeft, tRight){
   f.flip = api.needsFlip(dkey, !fromLeft); f.warpMax = 160; f.dockHold = 300; f.holdT = null;
   const turnFirst = facesRight(f) !== tRight;
   let phases = [], back = 0, turned = false, inFace = null, last = null;
+  // F176: a ship that flies like a small ship (F140) turns by her heading
+  // (dkFly), not by the mirror turn - visibly, if it is spread over many
+  // steps and none of them snaps.
+  let headTurn = 0, headSnap = false, h0 = null;
   for(let s = 0; s < 12000; s++){
     const k = f._dk, ph = k ? k.ph : '-';
     if(phases[phases.length-1] !== ph) phases.push(ph);
     if(ph === 'on') break;
     if(f.turnP != null && f.turnP > 0 && f.turnP < 1) turned = true;
+    if(f.head != null){
+      if(h0 != null){ let d = f.head - h0; while(d > Math.PI) d -= 2*Math.PI; while(d < -Math.PI) d += 2*Math.PI;
+                      if(Math.abs(d) > 0.5) headSnap = true; headTurn += Math.abs(d); }
+      h0 = f.head;
+    }
     // a step along her length against the way she faces (not mid-turn)
     if(last && f.turnP == null && Math.abs(f.x - last.x) > 0.01 && (f.x > last.x) !== facesRight(f)) back++;
     if(ph === 'in' && inFace == null) inFace = facesRight(f);
@@ -437,7 +448,8 @@ function shipDock(dkey, tkey, fromLeft, tRight){
   check('docked, both face the same way', facesRight(f) === facesRight(t));
   check('a little air is left between the two hulls', !!f._dk && f._dk.gap >= 2 - 1e-9,
         'gap ' + (f._dk ? f._dk.gap.toFixed(2) : '-'));
-  if(turnFirst) check('she turns round visibly before she slides in', turned);
+  if(turnFirst) check('she turns round visibly before she slides in', turned || (headTurn > 2.5 && !headSnap),
+                      turned ? 'mirror turn' : ('heading turned ' + headTurn.toFixed(2) + (headSnap ? ', snapped' : '')));
 }
 for(const fromLeft of [true, false]) for(const tRight of [false, true]) shipDock('trelysium', 'craten', fromLeft, tRight);
 
