@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 4.12.2026, v423, **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
+## Lage — als Erstes lesen (Stand 4.12.2026, v424, **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
 | F174 | **STR-Runde 2: M40 bis M44** nach `str06` bis `str10`. Entwurf `/mnt/project-files/str/Runde2-Entwurf.md`, von Silvio am 4.12.2026 freigegeben („dann können wir denke ich bauen“). Seine Vorgaben wörtlich im Abschnitt F174. Gebaut, im Nachbau bis zum Ende gespielt; was dabei angepasst wurde und was gemessen ist, steht im Abschnitt F174 | v423 |
 | F173 | **ABGENOMMEN** (Silvio, 4.12.2026: „Ok, dann lass uns das nicht weiter aufhalten. Ich würde gerne mit der Kampagne weitermachen“). **STR-Runde 1: M35 bis M39** nach `str01` bis `str05`, elf Bauzyklen. Die Lehren daraus als Prüfliste in CLAUDE.md, Abschnitt 8. Alle Befunde und Behebungen im Abschnitt F173 | v412–v422 |
 | F172 | **ABGENOMMEN** (Silvio, 3.12.2026: „jetzt bin ich zufrieden"). **Das Schlingern aus v410 sieht falsch aus** (Silvio, 3.12.2026: „Das sieht einfach furchtbar aus und hat absolut nichts mit dem Hornetverhalten aus Freespace zu tun. Ja, die Raketen schlingern in FreeSpace, verlieren aber nicht ihre Treffergenauigkeit, sondern sollten einfach nur etwas zufällig wirkende Kurven fliegen, die aber nicht nach Spasmen aussehen"). Der Ausschlag in v410 war 0,40 Bogenmaß, rund 23 Grad, auf einer einzigen gleichmäßigen Schwingung — das wirkt mechanisch, und in M33 fiel die Treffergenauigkeit sichtbar ab (Bomber bei 87/70/81/90 statt 59/68/42/83 mit der alten Phoenix) . **Ursache gefunden:** `swarmWeave` addierte den **ganzen** Ausschlag in jedem Schritt auf einen Kurs, der den Ausschlag des Schritts davor schon trug — er summierte sich also auf, statt zu schwingen. Gemessen: 1519 Grad Kursänderung je Sekunde, und das Geschoss kam seinem Ziel nur bis auf 438 Rasterpunkte nahe. **Behoben:** auf den Kurs kommt jetzt die **Änderung** des Ausschlags seit dem letzten Schritt. Dazu kleinerer Ausschlag (0,25 statt 0,40), zwei überlagerte Schwingungen verschiedener Länge, je Geschoss ein eigenes Tempo, und der Ausschlag klingt auf den letzten 110 Rasterpunkten vor dem Ziel aus. **Gemessen:** 68 Grad je Sekunde statt 1519, seitliche Abweichung 25 Rasterpunkte, dichteste Annäherung ans Ziel 18 statt 438 | v411 |
@@ -8384,6 +8385,32 @@ Zuckungen. Beim Messen solcher Bahnen gilt außerdem: die ersten rund zwölf Sch
 das Einschwenken aus dem Startfächer und gehören nicht in die Messung, und das richtige
 Maß ist die **Kursänderung in Grad je Sekunde**, nicht die Streuung der Gruppe — die
 misst fast nur den Startfächer.
+
+## F175 — Fracht aus der falschen Ära (4.12.2026, gebaut in v424)
+
+**Silvio, 4.12.2026**, mit Bild der SFr Lalitha in M41: „Wieso hat die SFR
+Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür
+habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie
+einfach überall wo es nur geht ignorierst?“
+
+**Nachgesehen:** M41 (C5, C8 auf den Asmodeus) und M43 (X1 bis X3) nutzten
+`fcsac3`, in `hlp_mounts_final.json` nur für `fs2` eingetragen. Ursache: in
+`missions_read.py` steht für die SAC 2 des Originals die SAC 3 als Ersatz,
+und das ist ohne Blick auf die Ära übernommen worden. Genau so war es schon
+in M21 (F124, v324); die damals vorgeschlagene Prüfung wurde nie gebaut.
+
+**Gebaut (v424):** alle fünf Container sind `fcsc5` (SC 5, für fs1, fs2 und
+str eingetragen, im Original str07 selbst als Shivaner-Fracht). `swtest`
+prüft jetzt jede Einheit mit eigenem Rumpf gegen die Ära ihrer Mission; die
+Prüfung schlägt gegen v423 mit genau diesen fünf Containern fehl. Sie gilt
+für Missionen mit eigener Ära (fs1, str). Die alten FS2-Wellen ohne Ära
+nutzen an sieben Stellen Rümpfe ohne fs2-Flag (Cerberus in M50 und M58,
+Lucifer in M69, M71, M72, M74, M75); sie werden ohnehin ersetzt.
+
+**Anubis in M35:** M35 nutzt die PVF Anubis (`fianubis`), eingetragen war
+sie nur für `fs1`. Das Original `str/str01.fs2` setzt selbst drei PVF Anubis
+ein. Silvio, 4.12.2026 (Auswahlkarte): „Anubis bekommt das STR-Flag“ — in
+v424 eingetragen.
 
 ## F174 — STR-Runde 2: M40 bis M44 (4.12.2026, gebaut in v423, Silvios Urteil fehlt)
 

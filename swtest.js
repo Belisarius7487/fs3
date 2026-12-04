@@ -53,6 +53,8 @@ const cycFirst = (roster) => {
 const NTF_FIRST    = cycFirst('ROSTER_NTF,');
 const SHIVAN_FIRST = cycFirst('ROSTER_NTF\\.concat');
 const CYCLE_FAC = n => n < NTF_FIRST ? 'hol' : n < SHIVAN_FIRST ? 'ntf' : 'shivan';
+// F175: the era flags of every hull (Silvio set them by hand).
+const MOUNTS = (function(){ try { return JSON.parse(fs.readFileSync(require('path').join(__dirname, 'hlp_mounts_final.json'), 'utf8')); } catch(e){ return {}; } })();
 const SCRIPT_WAVES = eval('(' + body('const SCRIPT_WAVES =').replace(/^const SCRIPT_WAVES =\s*/, '') + ')');
 
 // Triggers without a unit as target, and effects whose argument is a unit.
@@ -87,6 +89,20 @@ for(const key of Object.keys(SCRIPT_WAVES).sort((a, b) => a - b)){
     if(u.mark && !MARKS.has(u.mark)) bad.push(u.id + ': unknown mark "' + u.mark + '"');
   for(const u of units)
     if(u.spr && !HULL_KEYS.has(u.spr)) bad.push(u.id + ': unknown hull "' + u.spr + '"');
+  // F175 (Silvio, 4.12.2026: "Wofuer habe ich den Objekten vor MONATEN schon
+  // Aera-Flags gegeben, wenn du sie einfach ueberall wo es nur geht
+  // ignorierst?"): a hull named in a mission must carry the mission's era in
+  // hlp_mounts_final.json. Proposed after F124 (v324) and never built.
+  // Only the strands that carry an era of their own (fs1, str): the old
+  // FS2 waves without one are placeholders that will be replaced, and seven
+  // of them use FS1/STR hulls (Cerberus, Lucifer) - reported to Silvio,
+  // not judged here.
+  const era = m.era;
+  if(era) for(const u of units){
+    const md = u.spr && MOUNTS[u.spr];
+    if(md && Array.isArray(md.eras) && md.eras.indexOf(era) < 0)
+      bad.push(u.id + ': hull "' + u.spr + '" is ' + md.eras.join('/') + ' only, the mission is ' + era);
+  }
   // F163: a jump node named by a unit or an event has to exist in the
   // mission's own nodes list - a misspelt id steers nobody and says nothing.
   const nodeIds = new Set((m.nodes || []).map(n => n.id));

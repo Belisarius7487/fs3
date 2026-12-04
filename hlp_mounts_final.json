@@ -5300,7 +5300,8 @@
   "fianubis": {
     "facing": "right",
     "eras": [
-      "fs1"
+      "fs1",
+      "str"
     ],
     "tags": [
       "PVF Anubis"
