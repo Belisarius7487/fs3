@@ -15,13 +15,13 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 4.12.2026, v422, **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
+## Lage — als Erstes lesen (Stand 4.12.2026, v423, **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
 eine Cutscene in Freespace 1 ohne Handlung, nur Erzählung und darum ist der
 FS1 Strang mit M34 abgeschlossen". **Der STR-Strang läuft: M35 bis M39 abgenommen (v422), Runde 2
-(M40 bis M44, F174) ist freigegeben und im Bau. Vor jedem Entwurf die Prüfliste in CLAUDE.md, Abschnitt 8, lesen.**)
+(M40 bis M44, F174) ist in v423 gebaut und wartet auf Silvios Urteil. Vor jedem Entwurf die Prüfliste in CLAUDE.md, Abschnitt 8, lesen.**)
 
 **Diese Übersicht wird bei jeder Änderung mitgeführt** (Silvio,
 16.11.2026: „Bitte Änderungen in Zukunft immer so hinterlegen, dass sie in
@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F174 | **STR-Runde 2: M40 bis M44** nach `str06` bis `str10`. Entwurf `/mnt/project-files/str/Runde2-Entwurf.md`, von Silvio am 4.12.2026 freigegeben („dann können wir denke ich bauen“). Seine Vorgaben wörtlich im Abschnitt F174. **Im Bau** | — |
+| F174 | **STR-Runde 2: M40 bis M44** nach `str06` bis `str10`. Entwurf `/mnt/project-files/str/Runde2-Entwurf.md`, von Silvio am 4.12.2026 freigegeben („dann können wir denke ich bauen“). Seine Vorgaben wörtlich im Abschnitt F174. Gebaut, im Nachbau bis zum Ende gespielt; was dabei angepasst wurde und was gemessen ist, steht im Abschnitt F174 | v423 |
 | F173 | **ABGENOMMEN** (Silvio, 4.12.2026: „Ok, dann lass uns das nicht weiter aufhalten. Ich würde gerne mit der Kampagne weitermachen“). **STR-Runde 1: M35 bis M39** nach `str01` bis `str05`, elf Bauzyklen. Die Lehren daraus als Prüfliste in CLAUDE.md, Abschnitt 8. Alle Befunde und Behebungen im Abschnitt F173 | v412–v422 |
 | F172 | **ABGENOMMEN** (Silvio, 3.12.2026: „jetzt bin ich zufrieden"). **Das Schlingern aus v410 sieht falsch aus** (Silvio, 3.12.2026: „Das sieht einfach furchtbar aus und hat absolut nichts mit dem Hornetverhalten aus Freespace zu tun. Ja, die Raketen schlingern in FreeSpace, verlieren aber nicht ihre Treffergenauigkeit, sondern sollten einfach nur etwas zufällig wirkende Kurven fliegen, die aber nicht nach Spasmen aussehen"). Der Ausschlag in v410 war 0,40 Bogenmaß, rund 23 Grad, auf einer einzigen gleichmäßigen Schwingung — das wirkt mechanisch, und in M33 fiel die Treffergenauigkeit sichtbar ab (Bomber bei 87/70/81/90 statt 59/68/42/83 mit der alten Phoenix) . **Ursache gefunden:** `swarmWeave` addierte den **ganzen** Ausschlag in jedem Schritt auf einen Kurs, der den Ausschlag des Schritts davor schon trug — er summierte sich also auf, statt zu schwingen. Gemessen: 1519 Grad Kursänderung je Sekunde, und das Geschoss kam seinem Ziel nur bis auf 438 Rasterpunkte nahe. **Behoben:** auf den Kurs kommt jetzt die **Änderung** des Ausschlags seit dem letzten Schritt. Dazu kleinerer Ausschlag (0,25 statt 0,40), zwei überlagerte Schwingungen verschiedener Länge, je Geschoss ein eigenes Tempo, und der Ausschlag klingt auf den letzten 110 Rasterpunkten vor dem Ziel aus. **Gemessen:** 68 Grad je Sekunde statt 1519, seitliche Abweichung 25 Rasterpunkte, dichteste Annäherung ans Ziel 18 statt 438 | v411 |
 | F171 | **ABGENOMMEN mit F172** (Silvio, 3.12.2026). **Die vier Hornets fliegen deckungsgleich** (Silvio, 3.12.2026, in M33 gesehen: „Leider fliegen alle 4 Raketen exakt denselben Kurs ohne jede Abweichung sodass es aussieht wie eine große Rakete anstatt 4"). Im Code nachgelesen: der Fächer `fan` streut nur den **Startwinkel**. Danach starten alle vier aus demselben Punkt und ziehen auf dasselbe Ziel, und die Lenkung frisst den Fächer in wenigen Schritten auf — beim Spieler addiert sie jeden Schritt `turnRate` Richtung Ziel (`updateSecBullets`), beim Rechner dreht sie den Kurswinkel direkt dorthin (`b.hom`-Block). Betrifft die Tornado genauso. **Behoben:** ein Schwarmgeschoss schlingert jetzt um den Kurs, auf den es gelenkt wird (`swarmWeave`), und die vier einer Salve starten nebeneinander und an verschiedenen Punkten dieses Schwingens (`swarmSeat`). Beide Bahnen rufen das auf, die des Spielers und die des Rechners, **nach** der Lenkung — nie an ihrer Stelle, sonst folgt das Geschoss seinem Ziel nicht mehr. **Gemessen** (vier Hornets, dreißig Schritte): Streuung quer zur Flugrichtung 93 Rasterpunkte statt 43. Die 43 des bloßen Fächers sind das, was Silvio als eine große Rakete gesehen hat | v410 |
@@ -8385,7 +8385,7 @@ das Einschwenken aus dem Startfächer und gehören nicht in die Messung, und das
 Maß ist die **Kursänderung in Grad je Sekunde**, nicht die Streuung der Gruppe — die
 misst fast nur den Startfächer.
 
-## F174 — STR-Runde 2: M40 bis M44 (4.12.2026, im Bau)
+## F174 — STR-Runde 2: M40 bis M44 (4.12.2026, gebaut in v423, Silvios Urteil fehlt)
 
 Entwurf: `/mnt/project-files/str/Runde2-Entwurf.md` (Projektordner, nicht im
 Repo). Freigegeben von Silvio am 4.12.2026: „dann jönnen wir denke ich bauen“.
@@ -8440,6 +8440,58 @@ ist, wenn die Monitor fällt.“ — M43: „Ich glaube das passt soweit alles.�
 M44: der Verrat als letzter Kampf (Auswahlkarte, 4.12.2026: „Verrat als
 letzter Kampf“). Verborgene Schiffe sind sichtbar, aber ohne Klammer und
 nicht erfassbar, bis ihre Stufe aufgedeckt wird.
+
+**Gebaut in v423.** Neu im Code (alles für alle Missionen nutzbar):
+- `ignored` an einer Einheit: niemand zielt auf sie, keine Geschütze, keine
+  Strahlen (M40 Ratna). Querschläger treffen sie trotzdem.
+- Auslöser `beschossen` gilt jetzt auch für unsere Schiffe; Wirkung
+  `antriebAus` schießt den Antrieb ab. Mehrere Schiffe verlieren ihn
+  nacheinander, mindestens 6 Sekunden auseinander (`DRIVE_GAP`, Silvio:
+  „nach und nach, nicht jedes gleichzeitig").
+- `dockTake`: wer fertig angedockt hat, springt mit dem Schiff ab, an dem er
+  hängt. Beim Entern durch den Gegner laufen die Klammern von grün nach rot.
+  Während des Enterns dreht sich der Transporter in die Richtung des
+  Geenterten, damit beide gleich ausgerichtet abspringen.
+- `loose`: Fracht bleibt stehen, wenn ihr Frachter fällt („CARGO ADRIFT"),
+  und kann von unseren Frachtern geholt werden. Springt der Frachter mit ihr
+  ab, zählt sie nicht als gesichert.
+- `hidden` an Gegnern: sichtbar, aber ohne Klammer und still, bis
+  `aufdecken` (M44). `coverNeutral`: unbekannte Schiffe wirken neutral, bis
+  die Tarnung auffliegt (M43).
+- Mephisto: Andockdaten aus dem Modell neu erzeugt (vier Frachtplätze),
+  gilt für jede Mission mit Mephisto.
+
+**Im Nachbau angepasst (nicht im Entwurf, bitte beurteilen):**
+- M40: die Azrael-Transporter haben das Dreifache ihres Rumpfes. Mit 196
+  Rumpfpunkten fielen sie anderthalb Sekunden nach dem ersten Treffer, bevor
+  der Spieler etwas tun konnte.
+- M41: die Theta-Frachter springen links ein, wo die Konvois hereinkommen
+  und meist fallen. Vom Knoten aus brauchten sie über eine Minute bis zur
+  Fracht. Die Mission endet, wenn alle Thetas weg sind (mit Fracht oder
+  zerstört) und die Liliths gefallen sind; vorher hielt eine Fracht ohne
+  Theta die Mission für immer offen.
+- M42: Beta und Delta (je 2 statt 4 Bomber) springen nach 20 und 50
+  Sekunden ein. Acht Bomber von Beginn an hatten alle vier Kreuzer nach 18
+  Sekunden versenkt. Die Monitor hat das 2,5-Fache ihres Rumpfes: sie fiel
+  sonst nach 42 Sekunden, und ihr Verlust ist ein Fehlschlag.
+- M43: der Auftrag ist mit dem zweiten Scan erfüllt, die Mission läuft aber
+  weiter, bis die Jäger (Scald, Geri, Tyr, Hrid) gefallen sind — Zeit für die
+  Bonus-Scans. Vorher endete sie sofort und beide Boni waren verfehlt. Die
+  Kreuzer stehen jetzt still (`still`), sie trieben nach rechts.
+
+- M41: die Konvois springen bei x 110 bis 130 ein statt am Rand (x 40 bis
+  60); `warpsim` sah sie dort nach dem Sprung ruckartig wachsen.
+
+**Gemessen im Nachbau (v423):** M40 ohne Spieler endet nach 191 bis 209 s
+als Erfolg (Moreau und Idun fallen von selbst, Repulse kommt, Lambda 1
+dockt) — ein untätiger Spieler gewinnt also, Silvio möge die Schwierigkeit
+im Spiel beurteilen. M41 mit Spieler: 102 bis 116 s, Fracht je nach Lauf
+6/8 bis 8/8 (Thetas fallen im Kampf). M42 mit Spieler: 53 bis 56 s, alle
+vier Kreuzer versenkt, Monitor überlebt. M44 mit Spieler: 137 bis 143 s bis
+zum Ende des Verrats. `warpsim` 40–44: nur Fälle der Art „stop" beim
+Absprung, wie in Runde 1 (13 Stück bei 35–39). Zwei alte Szenarien
+(„Hull band" und „Beams run under the hulls") schlugen schon in v422 fehl
+und tun es unverändert; sie liegen jetzt auf M47.
 
 ## F173 — STR-Runde 1: M35 bis M39 (3.12.2026, gebaut in v412, nachgebessert in v413 bis v422, ABGENOMMEN 4.12.2026)
 

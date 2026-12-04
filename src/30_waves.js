@@ -615,6 +615,7 @@ function spawnProtected(sp){
     if(sp.dockLabel) a.dockLabel = sp.dockLabel;    // 'REPAIRING' (v178)
     if(sp.dockStay) a.dockStay = true;              // v257: held until 'abdocken'
     if(sp.dockBeside != null) a.dockBeside = sp.dockBeside;   // v262, see tickDocking
+    if(sp.dockTake) a.dockTake = true;              // F174: takes her ship along
     a.crossAfter = sp.cross || 0.38;
     // Die Hoehe darf nicht gepinnt sein, sonst kommt er nie zum
     // Andockpunkt hoch.
@@ -1053,6 +1054,16 @@ function tickRiders(){
           // jumped out or taken: the cargo went with her - left, not lost
           c.dead = true; c.lostCounted = true; list.splice(i,1);
           if(c.uid) EV_LEFT[c.uid] = true;
+          // F174 (M41): Shivan cargo that got away is not recovered.
+          if(c.uid && c.loose) EV_FLAG['stolen:'+c.uid] = true;
+        } else if(c.loose){
+          // F174 (M41, Silvio: "Destroy every freighter and transport, but
+          // leave the cargo intact"): her cargo stays standing where she
+          // died, for our freighters to pick up.
+          c.rideId = null; c.vx = 0; c.vy = 0; c.warpOut = 0;
+          c.warpX = c.x; c.warpY = c.y; c.minY = c.y; c.maxY = c.y;
+          c.still = true; c.scenery = false;
+          SUB_MSGS.push({x:c.x, y:c.y-24, txt:'CARGO ADRIFT', life:170, ml:170, ally:true, tone:'good'});
         } else dropCargo(c);                 // destroyed: the cargo with her
         continue;
       }
@@ -1074,7 +1085,10 @@ function tickRiders(){
         if(c._rideUp == null){ c._rideUp = dkNeedsUpsideDown(f.img, c.img); if(c._rideUp){ c.rollV = 1; c.rollC = -1; } }
         const st = dkSeat(f, c, dkRideIndex(f, c.rideSlot));
         c.x = st.x; c.y = st.y; c.vx = 0; c.vy = 0;
-        if(f.warpOut > 0){ c.warpMax = f.warpMax; c.warpOut = f.warpOut; }
+        if(f.warpOut > 0){ c.warpMax = f.warpMax; c.warpOut = f.warpOut;
+          // F174 (M41): it leaves with her - not recovered, even though
+          // its own jump ends in EV_LEFT like a container carried home.
+          if(c.uid && c.loose) EV_FLAG['stolen:'+c.uid] = true; }
         c.warpX = c.x; c.warpY = c.y;
         continue;
       }
@@ -1085,7 +1099,8 @@ function tickRiders(){
       const up = (p.ang === 270) || (p.ang !== 90 && p.y < f.y);   // the way the dock faces
       c.x = p.x; c.y = p.y + (up ? -hc : hc);
       c.vx = 0; c.vy = 0;
-      if(f.warpOut > 0){ c.warpMax = f.warpMax; c.warpOut = f.warpOut; }
+      if(f.warpOut > 0){ c.warpMax = f.warpMax; c.warpOut = f.warpOut;
+        if(c.uid && c.loose) EV_FLAG['stolen:'+c.uid] = true; }   // F174, as above
       c.warpX = c.x; c.warpY = c.y;
     }
   }
@@ -1251,6 +1266,14 @@ function tickDocking(){
     // dock counts. Lost in that time, nothing was taken.
     if(e.dockHold>0){
       t._boardBy = e;          // F89: her corners turn green while this holds
+      // F174 (M40, Silvio: "Bitte drauf achten, dass beide gleich
+      // ausgerichtet sind"): one that will take her ship along turns, while
+      // she holds on, to face the way that ship faces - they jump as one.
+      if(e.dockTake && t.type !== 'container'){
+        const _left = !dkRight(t);
+        if(dkFlies(e)) dkFly(e, (t.ang || 0) + (_left ? Math.PI : 0));
+        else if(!e._face && needsFlip(e.img, _left) !== !!e.flip) faceTurn(e, _left);
+      }
       if(e.holdT==null){
         e.holdT = e.dockHold;
         SUB_MSGS.push({x:e.x, y:e.y-28, txt:e.dockLabel||'BOARDING', life:e.dockHold, ml:e.dockHold,
@@ -1272,6 +1295,26 @@ function tickDocking(){
     e.dockTo = null; e.dockRes = null;
     // A boarding party leaves with its prize: a jump, not a drive on.
     if(e.dockHold){
+      // F174 (M40): dockTake - the ship she holds on goes with her, both
+      // through one vortex (tickDockWarp pairs them) and facing the same
+      // way, as she came up alongside (F101). A Shivan transport makes off
+      // with the Ratna, or one of our freighters takes her out (Silvio,
+      // 4.12.2026: "warpt der angedockte Azrael mit der Ratna raus").
+      if(e.dockTake && t.type !== 'container' && !t.dead){
+        e.dockedOn = t;
+        t.warpOut = t.warpMax = 160; t.warpX = t.x; t.warpY = t.y;
+        t.still = true; t.vx = 0; t.vy = 0;
+        const _ours = allies.indexOf(t) >= 0, _byFoe = allies.indexOf(e) < 0;
+        if(t.uid){
+          // Taken by the enemy she is lost to us, not through.
+          if(_ours && _byFoe) EV_TAKEN[t.uid] = true;
+          else EV_LEFT[t.uid] = true;
+        }
+        t.jumpLogged = true;     // said here, not again when she is through
+        if(typeof plogEvent === 'function')
+          plogEvent(plogName(t) + (_ours && _byFoe ? ' was taken by ' : ' jumped out with ') + plogName(e),
+                    (_ours === _byFoe) ? 'bad' : 'good');
+      }
       e.warpOut = e.warpMax = 160; e.warpX = e.x; e.warpY = e.y;
       // Left, not lost: 'vernichtet' must not read the jump as a kill.
       if(e.uid) EV_LEFT[e.uid] = true;
@@ -1934,6 +1977,12 @@ function applySpawnOpts(e, sp){
   }
   if(sp.dockTo) e.dockTo = sp.dockTo;
   if(sp.dockHold) e.dockHold = Math.round(sp.dockHold*TICK_HZ);
+  if(sp.dockTake) e.dockTake = true;   // F174 (M40): makes off with her prize
+  // F174 (M41): her cargo stays standing where she dies (tickRiders).
+  if(sp.loose) e.loose = true;
+  // F174 (M44): in the EMP field - seen, but on no sensor and silent
+  // until her stage is revealed ('aufdecken').
+  if(sp.hidden) e.hidden = true;
   if(sp.pickup) e.pickup = true;
   // Kein Auf und Ab: ein Rammstoss auf ein schwebendes Ziel ist Zufall.
   // still gilt dem Ziel, nicht dem Angreifer - und stand bisher unter der
@@ -2542,7 +2591,8 @@ const CYCLES = [
   // further.
   // F173: STR round 1 holds 35 to 39 now; it plays on the FS1 rail, so the
   // boundary moves on past it to 40.
-  {first:40, roster:ROSTER_NTF, call:{terran:true,  vasudan:false}},
+  // F174: STR round 2 holds 40 to 44, so it moves on to 45.
+  {first:45, roster:ROSTER_NTF, call:{terran:true,  vasudan:false}},
   {first:61, roster:ROSTER_NTF.concat(ROSTER_HOL), call:{terran:true, vasudan:true}, tabs:true}
 ];
 let cycleNow  = null;   // the CYCLES entry the run is in
@@ -6333,8 +6383,598 @@ const SCRIPT_WAVES = {
        {t:'sek', a:420, w:'abzug', a2:''}
      ]},
 
+  // ── SILENT THREAT: REBORN, ROUND 2 (F174) ─────────────────
+  // str06 to str10 one to one as missions 40 to 44 (draft approved by
+  // Silvio, 4.12.2026: /mnt/project-files/str/Runde2-Entwurf.md). The same
+  // rules as round 1: no radio, no scripted outcome, every armed ship fights
+  // back, the player never flies alone, nothing waits without a reason.
+
+  // He Who Rides the Tiger (str/str06). A routine GTI escort: three science
+  // vessels carry the research of a classified project to the node. The
+  // Shivans break loose, the Moreau and the Idun are lost, the Ratna is left
+  // without her drive. The Abaddon sends transports to take her; one of our
+  // freighters takes her out instead.
+  40:{name:'He Who Rides the Tiger', era:'str', orig:6, ship:'fivalyrie', pri:['prom1','banshee'],
+      sec:'hornet1', fac:'hol', o:'clear', live:8, huntShare:0.7,
+      ziel:'Escort science convoy',
+      zielKurz:'Ratna', zielZu:'RA', zielCol:'protect',
+      // Silvio's own words, 4.12.2026.
+      brief:{text:'The GTI is escorting three science vessels carrying the research of a classified '+
+                  'project to the jump node. Shivan resistance in this system is scattered and weak. '+
+                  'This should be a routine escort. The research aboard these ships must be '+
+                  'protected at all costs.',
+             ziele:['Escort science convoy']}, u:[
+       // The convoy crosses on the clock; each loses her engines to the
+       // first shot that lands on her (Silvio, 4.12.2026).
+       {id:'MO', mark:'protect', c:'cr', n:1, spr:'scfaustus', side:'ally', crossSecs:300, noWings:true,
+        y:170, label:'GTSC Moreau'},
+       {id:'ID', mark:'protect', c:'cr', n:1, spr:'scfaustus', side:'ally', crossSecs:300, noWings:true,
+        y:270, label:'GTSC Idun'},
+       // Silvio, 4.12.2026: "Muss von allen Schiffen ignoriert werden.
+       // Niemand darf sie angreifen." Stray fire may still find her.
+       {id:'RA', mark:'protect', c:'cr', n:1, spr:'scfaustus', side:'ally', crossSecs:300, noWings:true,
+        ignored:true, y:370, label:'GTSC Ratna'},
+       {id:'A2', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Alpha'},
+       {id:'B1', c:'fi', n:1, size:3, spr:'fiherc', side:'ally', label:'Beta'},
+       // Silvio: "Wenn Beta faellt, springt Epsilon mit 4 Apollos rein."
+       {id:'E1', c:'fi', n:1, size:4, spr:'fiapollo', side:'ally', wait:true, label:'Epsilon'},
+       // The freed Shivans, wave after wave without a pause.
+       {id:'S1', c:'fi', n:1, size:3, spr:'fiscorpion',  fac:'shivan', t:4, x:700, y:190, label:'Krishna'},
+       {id:'S2', c:'fi', n:1, size:3, spr:'fibasilisk',  fac:'shivan', t:4, x:700, y:330, label:'Vishnu'},
+       {id:'S3', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', wait:true, label:'Rama'},
+       {id:'S4', c:'bo', n:1, size:3, spr:'boshaitan',   fac:'shivan', wait:true, label:'Indra'},
+       {id:'S5', c:'fi', n:1, size:3, spr:'fiscorpion',  fac:'shivan', wait:true, label:'Durga'},
+       {id:'S6', c:'bo', n:1, size:3, spr:'boshaitan',   fac:'shivan', wait:true, label:'Arjuna'},
+       // She attacks everybody but the Ratna (Silvio: "ihre Geschuetze
+       // duerfen der Ratna nichts anhaben").
+       {id:'AB', c:'de', n:1, spr:'dedemon', fac:'shivan', wait:true, still:true, noFlee:true,
+        x:690, y:260, label:'SD Abaddon'},
+       // One at a time, the next only once one is shot down before she is
+       // done (Silvio). hp:3 - at 196 she went down in a second and a
+       // half to the first gun that found her, before the player could. They come out of their jump well off the Ratna, not
+       // on top of her. Each makes off with her when her boarding is done.
+       {id:'Z1', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, hp:3, x:470, y:120,
+        dockTo:'RA', dockHold:15, dockTake:true, dockLabel:'BOARDING', noFlee:true, label:'ST Aedax'},
+       {id:'Z2', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, hp:3, x:470, y:440,
+        dockTo:'RA', dockHold:15, dockTake:true, dockLabel:'BOARDING', noFlee:true, label:'ST Samoud'},
+       {id:'Z3', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, hp:3, x:500, y:160,
+        dockTo:'RA', dockHold:15, dockTake:true, dockLabel:'BOARDING', noFlee:true, label:'ST Onorab'},
+       {id:'Z4', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, hp:3, x:500, y:400,
+        dockTo:'RA', dockHold:15, dockTake:true, dockLabel:'BOARDING', noFlee:true, label:'ST Parvati'},
+       // Silvio: the Repulse comes once the Moreau and the Idun are lost.
+       {id:'RE', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, stay:true, noWings:true,
+        x:150, y:440, label:'GTD Repulse'},
+       {id:'KA', c:'bo', n:1, size:4, spr:'boursa', side:'ally', wait:true, label:'Kappa'},
+       // Lambda 2 only if Lambda 1 is shot down (Silvio).
+       {id:'L1', mark:'protect', c:'fr', n:1, spr:'frchronos', side:'ally', wait:true, warpIn:true,
+        x:110, y:110, dockTo:'RA', dockHold:12, dockTake:true, dockLabel:'DOCKING', label:'GTFr Lambda 1'},
+       {id:'L2', mark:'protect', c:'fr', n:1, spr:'frchronos', side:'ally', wait:true, warpIn:true,
+        x:110, y:110, dockTo:'RA', dockHold:12, dockTake:true, dockLabel:'DOCKING', label:'GTFr Lambda 2'}
+     ], ev:[
+       {t:'sek', a:1, w:'nebenziel', a2:'Protect the Idun', kurz:'Idun', zu:'ID', col:'protect'},
+       {t:'sek', a:1, w:'nebenziel', a2:'Protect the Moreau', kurz:'Moreau', zu:'MO', col:'protect'},
+       {t:'vernichtet', a:'ID', w:'nebenFail', a2:'The Idun was destroyed', fuer:'Idun'},
+       {t:'vernichtet', a:'MO', w:'nebenFail', a2:'The Moreau was destroyed', fuer:'Moreau'},
+       // The drives go one by one, with the first shot that lands. The
+       // Ratna, whom nobody aims at, at the latest when the Abaddon comes.
+       {t:'beschossen', a:'MO', w:'antriebAus', a2:'MO'},
+       {t:'beschossen', a:'ID', w:'antriebAus', a2:'ID'},
+       {t:'beschossen', a:'RA', w:'antriebAus', a2:'RA'},
+       {t:'da', a:'AB', w:'antriebAus', a2:'RA'},
+       // The Shivans go for the Moreau first, then the Idun.
+       {t:'sek', a:1, w:'jagd', a2:'MO'},
+       {t:'vernichtet', a:'MO', w:'jagd', a2:'ID'},
+       // Waves without a pause: the next when the last is down, at the
+       // latest half a minute after it came.
+       {t:'alleZerstoert', a:'S1+S2', w:'einwarpen', a2:'S3'},
+       {t:'alleZerstoert', a:'S1+S2', w:'einwarpen', a2:'S4'},
+       {t:'da', a:'S1+S2', d:30, w:'einwarpen', a2:'S3'},
+       {t:'da', a:'S1+S2', d:30, w:'einwarpen', a2:'S4'},
+       {t:'alleZerstoert', a:'S3+S4', w:'einwarpen', a2:'S5'},
+       {t:'alleZerstoert', a:'S3+S4', w:'einwarpen', a2:'S6'},
+       {t:'da', a:'S3+S4', d:30, w:'einwarpen', a2:'S5'},
+       {t:'da', a:'S3+S4', d:30, w:'einwarpen', a2:'S6'},
+       // The Abaddon early, and the Shivans keep coming from then on.
+       {t:'da', a:'S1', d:20, w:'einwarpen', a2:'AB'},
+       {t:'da', a:'AB', w:'bonus', a2:'Destroy the Abaddon', kurz:'Abaddon', zu:'AB', col:'destroy'},
+       {t:'vernichtet', a:'AB', w:'bonusOk', a2:'The Abaddon is destroyed'},
+       {t:'da', a:'AB', d:10, w:'nachschub', a2:'shivan'},
+       {t:'vernichtet', a:'B1', w:'einwarpen', a2:'E1'},
+       // Both lost: the Repulse and Kappa, and the first boarding party.
+       {t:'vernichtet', a:'MO+ID', w:'einwarpen', a2:'RE'},
+       {t:'vernichtet', a:'MO+ID', w:'einwarpen', a2:'KA'},
+       {t:'vernichtet', a:'MO+ID', d:3, w:'einwarpen', a2:'Z1'},
+       {t:'vernichtet', a:'MO+ID', w:'jagd', a2:''},
+       // A button for each transport as she comes (Silvio: "sonst weiss der
+       // Spieler ja gleich wie viele er abwehren muss").
+       {t:'da', a:'Z1', w:'nebenziel', a2:'Destroy Shivan transport 1', kurz:'Shivan Transport', zu:'Z1', col:'destroy'},
+       {t:'da', a:'Z2', w:'nebenziel', a2:'Destroy Shivan transport 2', kurz:'Shivan Transport', zu:'Z2', col:'destroy'},
+       {t:'da', a:'Z3', w:'nebenziel', a2:'Destroy Shivan transport 3', kurz:'Shivan Transport', zu:'Z3', col:'destroy'},
+       {t:'da', a:'Z4', w:'nebenziel', a2:'Destroy Shivan transport 4', kurz:'Shivan Transport', zu:'Z4', col:'destroy'},
+       {t:'vernichtet', a:'Z1', w:'nebenOk', a2:'', fuer:'TRANSPORT 1'},
+       {t:'vernichtet', a:'Z2', w:'nebenOk', a2:'', fuer:'TRANSPORT 2'},
+       {t:'vernichtet', a:'Z3', w:'nebenOk', a2:'', fuer:'TRANSPORT 3'},
+       {t:'vernichtet', a:'Z4', w:'nebenOk', a2:'', fuer:'TRANSPORT 4'},
+       // The next one only once this one is shot down before she is done.
+       {t:'vernichtet', a:'Z1', w:'einwarpen', a2:'Z2'},
+       {t:'vernichtet', a:'Z2', w:'einwarpen', a2:'Z3'},
+       {t:'vernichtet', a:'Z3', w:'einwarpen', a2:'Z4'},
+       // With the second transport comes Lambda 1.
+       {t:'vernichtet', a:'Z1', w:'einwarpen', a2:'L1'},
+       {t:'da', a:'L1', w:'nebenziel', a2:'Protect Lambda 1', kurz:'Lambda 1', zu:'L1', col:'protect'},
+       {t:'angedockt', a:'L1', w:'nebenOk', a2:'', fuer:'Lambda 1'},
+       {t:'vernichtet', a:'L1', w:'nebenFail', a2:'Lambda 1 was destroyed', fuer:'Lambda 1'},
+       {t:'vernichtet', a:'L1', w:'einwarpen', a2:'L2'},
+       {t:'da', a:'L2', w:'nebenziel', a2:'Protect Lambda 2', kurz:'Lambda 2', zu:'L2', col:'protect'},
+       {t:'angedockt', a:'L2', w:'nebenOk', a2:'', fuer:'Lambda 2'},
+       {t:'vernichtet', a:'L2', w:'nebenFail', a2:'Lambda 2 was destroyed', fuer:'Lambda 2'},
+       // The Ratna out with a Lambda: success. Nothing comes after it -
+       // abzug drops every ship still held back, so neither a transport nor
+       // Lambda 2 jumps in at the end (Silvio, 4.12.2026).
+       {t:'angedockt', a:'L1', w:'zielerfuellt', a2:'The Ratna is safe'},
+       {t:'angedockt', a:'L2', w:'zielerfuellt', a2:'The Ratna is safe'},
+       {t:'angedockt', a:'L1', w:'nachschub', a2:'ende'},
+       {t:'angedockt', a:'L2', w:'nachschub', a2:'ende'},
+       {t:'angedockt', a:'L1', d:4, w:'abzug', a2:'', hold:true},
+       {t:'angedockt', a:'L2', d:4, w:'abzug', a2:'', hold:true},
+       // Taken or lost: failure.
+       {t:'angedockt', a:'Z1', w:'zielverfehlt', a2:'The Shivans took the Ratna'},
+       {t:'angedockt', a:'Z2', w:'zielverfehlt', a2:'The Shivans took the Ratna'},
+       {t:'angedockt', a:'Z3', w:'zielverfehlt', a2:'The Shivans took the Ratna'},
+       {t:'angedockt', a:'Z4', w:'zielverfehlt', a2:'The Shivans took the Ratna'},
+       {t:'angedockt', a:'Z1', w:'nachschub', a2:'ende'},
+       {t:'angedockt', a:'Z2', w:'nachschub', a2:'ende'},
+       {t:'angedockt', a:'Z3', w:'nachschub', a2:'ende'},
+       {t:'angedockt', a:'Z4', w:'nachschub', a2:'ende'},
+       {t:'angedockt', a:'Z1', d:4, w:'abzug', a2:''},
+       {t:'angedockt', a:'Z2', d:4, w:'abzug', a2:''},
+       {t:'angedockt', a:'Z3', d:4, w:'abzug', a2:''},
+       {t:'angedockt', a:'Z4', d:4, w:'abzug', a2:''},
+       {t:'vernichtet', a:'RA', w:'zielverfehlt', a2:'The Ratna was destroyed'},
+       {t:'vernichtet', a:'RA', w:'nachschub', a2:'ende'},
+       {t:'vernichtet', a:'RA', d:4, w:'abzug', a2:''},
+       // The net only.
+       {t:'sek', a:900, w:'abzug', a2:''}
+     ]},
+
+  // The Wait (str/str07). The Shivans run supply convoys from Ribos to
+  // Ikeya; the GTI lies in wait at the Ikeya node. Three convoys, one after
+  // the other: freighters and transports are to die, their cargo to stay
+  // whole, and our Poseidons pick it up. Then Shivan cruisers, and the
+  // Monitor and the Leto with Delta's bombers.
+  41:{name:'The Wait', era:'str', orig:7, ship:'bozeus', pri:['prom1','banshee'],
+      sec:'tsunami', fac:'hol', o:'clear', live:8,
+      nodes:[{id:'IK', x:783, y:277, label:'Ikeya Jump Node'}],
+      // Silvio, 4.12.2026: two orders. The convoys are counted on their
+      // own buttons, the cargo on its own.
+      ziel:'Destroy the Shivan convoys',
+      brief:{text:'The Shivans have fallen back to Ikeya and Ross 128 and are running supply convoys '+
+                  'to their fleet.\n'+
+                  'We will lie in wait at the jump node and cut that supply line.\n'+
+                  'Destroy every freighter and transport, but leave the cargo intact. Our own '+
+                  'freighters will recover it for analysis.',
+             ziele:['Destroy the Shivan convoys', 'Recover the cargo']}, u:[
+       {id:'A2', c:'fi', n:1, size:3, spr:'bozeus', side:'ally', label:'Alpha'},
+       {id:'B1', c:'fi', n:1, size:4, spr:'fiherc', side:'ally', label:'Beta'},
+       // The sentry guns at the node.
+       {id:'SG', c:'sg', n:1, spr:'sgcerberus', side:'ally', x:690, y:180, label:'Cerberus'},
+       {id:'SG', c:'sg', n:1, spr:'sgcerberus', side:'ally', x:720, y:240, label:'Cerberus'},
+       {id:'SG', c:'sg', n:1, spr:'sgcerberus', side:'ally', x:720, y:310, label:'Cerberus'},
+       {id:'SG', c:'sg', n:1, spr:'sgcerberus', side:'ally', x:690, y:370, label:'Cerberus'},
+       // Silvio: "Lass nach den ersten 4 Scorpions noch eine weitere Welle
+       // Scorpions reinwarpen, sobald die erste vernichtet wurde."
+       {id:'W1', c:'fi', n:1, size:4, spr:'fiscorpion', fac:'shivan', t:3, x:600, y:270, label:'Scorpion'},
+       {id:'W2', c:'fi', n:1, size:4, spr:'fiscorpion', fac:'shivan', wait:true, label:'Scorpion'},
+       // Convoy 1: two freighters with cargo, two transports. They come in
+       // on the left and run for the node; the cargo stays where its
+       // freighter dies (loose).
+       {id:'F1', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:190,
+        escape:0.12, escWarp:true, loose:true, label:'SFr Faust'},
+       {id:'F2', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:350,
+        escape:0.12, escWarp:true, loose:true, label:'SFr Jazera'},
+       {id:'C1', c:'fc', n:1, spr:'fcsc5', fac:'shivan', wait:true, ride:'F1', loose:true, label:'Faust Cargo'},
+       {id:'C2', c:'fc', n:1, spr:'fcsc5', fac:'shivan', wait:true, ride:'F2', loose:true, label:'Jazera Cargo'},
+       {id:'Y1', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, x:110, y:250,
+        escape:0.15, escWarp:true, label:'ST Aedax'},
+       {id:'Y2', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, x:110, y:300,
+        escape:0.15, escWarp:true, label:'ST Samoud'},
+       {id:'E1', c:'fi', n:1, size:2, spr:'fiscorpion', fac:'shivan', wait:true, label:'Krishna'},
+       // Convoy 2: three freighters, three transports.
+       {id:'F3', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:160,
+        escape:0.12, escWarp:true, loose:true, label:'SFr Carnifex'},
+       {id:'F4', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:270,
+        escape:0.12, escWarp:true, loose:true, label:'SFr Ephael'},
+       {id:'F5', c:'fr', n:1, spr:'frasmodeus', fac:'shivan', wait:true, warpIn:true, x:130, y:390,
+        escape:0.12, escWarp:true, loose:true, label:'SFr Lalitha'},
+       {id:'C3', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F3', loose:true, label:'Carnifex Cargo'},
+       {id:'C4', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F4', loose:true, label:'Ephael Cargo'},
+       {id:'C5', c:'fc', n:1, spr:'fcsac3', fac:'shivan', wait:true, ride:'F5', loose:true, label:'Lalitha Cargo'},
+       {id:'Y3', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, x:110, y:210,
+        escape:0.15, escWarp:true, label:'ST Apauruseya'},
+       {id:'Y4', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, x:110, y:330,
+        escape:0.15, escWarp:true, label:'ST Onorab'},
+       {id:'Y5', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, x:110, y:440,
+        escape:0.15, escWarp:true, label:'ST Parvati'},
+       {id:'E2', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan', wait:true, label:'Bheema'},
+       // Convoy 3: three freighters, the cruiser Maus, Dragons.
+       {id:'F6', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:160,
+        escape:0.12, escWarp:true, loose:true, label:'SFr Artix'},
+       {id:'F7', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:270,
+        escape:0.12, escWarp:true, loose:true, label:'SFr Malecas'},
+       {id:'F8', c:'fr', n:1, spr:'frasmodeus', fac:'shivan', wait:true, warpIn:true, x:130, y:390,
+        escape:0.12, escWarp:true, loose:true, label:'SFr Schuldig'},
+       {id:'C6', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F6', loose:true, label:'Artix Cargo'},
+       {id:'C7', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F7', loose:true, label:'Malecas Cargo'},
+       {id:'C8', c:'fc', n:1, spr:'fcsac3', fac:'shivan', wait:true, ride:'F8', loose:true, label:'Schuldig Cargo'},
+       {id:'MA', c:'cr', n:1, spr:'crcain', fac:'shivan', wait:true, x:120, y:440, escape:0.3, escWarp:true,
+        label:'SC Maus'},
+       {id:'E3', c:'fi', n:1, size:3, spr:'fidragon', fac:'shivan', wait:true, label:'Surya'},
+       // Our freighters, two or three for each convoy, one per container.
+       // Each comes once her convoy's freighters are done (Silvio). They
+       // jump in on the left, where the convoys come in and mostly die:
+       // from the node side the run took a minute.
+       {id:'T1', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:260, y:140,
+        dockTo:'C1', jumpIfEmpty:true, label:'GTFr Theta 1'},
+       {id:'T2', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:260, y:420,
+        dockTo:'C2', jumpIfEmpty:true, label:'GTFr Theta 2'},
+       {id:'T3', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:260, y:130,
+        dockTo:'C3', jumpIfEmpty:true, label:'GTFr Theta 3'},
+       {id:'T4', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:280, y:280,
+        dockTo:'C4', jumpIfEmpty:true, label:'GTFr Theta 4'},
+       {id:'T5', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:260, y:430,
+        dockTo:'C5', jumpIfEmpty:true, label:'GTFr Theta 5'},
+       {id:'T6', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:260, y:130,
+        dockTo:'C6', jumpIfEmpty:true, label:'GTFr Theta 6'},
+       {id:'T7', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:280, y:280,
+        dockTo:'C7', jumpIfEmpty:true, label:'GTFr Theta 7'},
+       {id:'T8', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:260, y:430,
+        dockTo:'C8', jumpIfEmpty:true, label:'GTFr Theta 8'},
+       {id:'LI', c:'cr', n:4, spr:'crlilith', fac:'shivan', wait:true, label:'SC Genma'},
+       {id:'MN', c:'cr', n:1, spr:'crleviathan', side:'ally', wait:true, stay:true, noWings:true,
+        x:200, y:150, label:'GTC Monitor'},
+       {id:'LE', c:'cr', n:1, spr:'crleviathan', side:'ally', wait:true, stay:true, noWings:true,
+        x:200, y:400, label:'GTC Leto'},
+       {id:'DE', c:'bo', n:1, size:4, spr:'bomedusa', side:'ally', wait:true, label:'Delta'}
+     ], ev:[
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'W2'},
+       // Convoy 1 once the Scorpions are down.
+       {t:'alleZerstoert', a:'W2', w:'einwarpen', a2:'F1'},
+       {t:'alleZerstoert', a:'W2', w:'einwarpen', a2:'F2'},
+       {t:'alleZerstoert', a:'W2', w:'einwarpen', a2:'C1'},
+       {t:'alleZerstoert', a:'W2', w:'einwarpen', a2:'C2'},
+       {t:'alleZerstoert', a:'W2', w:'einwarpen', a2:'Y1'},
+       {t:'alleZerstoert', a:'W2', w:'einwarpen', a2:'Y2'},
+       {t:'alleZerstoert', a:'W2', d:3, w:'einwarpen', a2:'E1'},
+       {t:'da', a:'F1', w:'nebenziel', a2:'Destroy convoy 1', kurz:'Convoy 1', zu:'F1+F2+Y1+Y2',
+        soll:4, zaehl:'abschuss', col:'destroy'},
+       // Theta for each convoy once its freighters are done (Silvio).
+       {t:'alleZerstoert', a:'F1+F2', w:'einwarpen', a2:'T1'},
+       {t:'alleZerstoert', a:'F1+F2', w:'einwarpen', a2:'T2'},
+       {t:'da', a:'T1', w:'nebenziel', a2:'Protect Theta 1 and 2', kurz:'Theta 1 & 2', zu:'T1+T2', col:'protect'},
+       // Convoy 2 once convoy 1 is through or down.
+       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'F3'},
+       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'F4'},
+       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'F5'},
+       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'C3'},
+       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'C4'},
+       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'C5'},
+       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'Y3'},
+       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'Y4'},
+       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'Y5'},
+       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', d:3, w:'einwarpen', a2:'E2'},
+       {t:'da', a:'F3', w:'nebenziel', a2:'Destroy convoy 2', kurz:'Convoy 2', zu:'F3+F4+F5+Y3+Y4+Y5',
+        soll:6, zaehl:'abschuss', col:'destroy'},
+       {t:'alleZerstoert', a:'F3+F4+F5', w:'einwarpen', a2:'T3'},
+       {t:'alleZerstoert', a:'F3+F4+F5', w:'einwarpen', a2:'T4'},
+       {t:'alleZerstoert', a:'F3+F4+F5', w:'einwarpen', a2:'T5'},
+       {t:'da', a:'T3', w:'nebenziel', a2:'Protect Theta 3 to 5', kurz:'Theta 3-5', zu:'T3+T4+T5', col:'protect'},
+       // Convoy 3 once convoy 2 is through or down.
+       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', w:'einwarpen', a2:'F6'},
+       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', w:'einwarpen', a2:'F7'},
+       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', w:'einwarpen', a2:'F8'},
+       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', w:'einwarpen', a2:'C6'},
+       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', w:'einwarpen', a2:'C7'},
+       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', w:'einwarpen', a2:'C8'},
+       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', w:'einwarpen', a2:'MA'},
+       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', d:3, w:'einwarpen', a2:'E3'},
+       {t:'da', a:'F6', w:'nebenziel', a2:'Destroy convoy 3', kurz:'Convoy 3', zu:'F6+F7+F8',
+        soll:3, zaehl:'abschuss', col:'destroy'},
+       {t:'da', a:'MA', w:'nebenziel', a2:'Destroy the Maus', kurz:'Maus', zu:'MA', col:'destroy'},
+       {t:'vernichtet', a:'MA', w:'nebenOk', a2:'The Maus is destroyed', fuer:'Maus'},
+       {t:'verlaesst', a:'MA', w:'nebenFail', a2:'The Maus escaped to Ikeya', fuer:'Maus'},
+       {t:'alleZerstoert', a:'F6+F7+F8', w:'einwarpen', a2:'T6'},
+       {t:'alleZerstoert', a:'F6+F7+F8', w:'einwarpen', a2:'T7'},
+       {t:'alleZerstoert', a:'F6+F7+F8', w:'einwarpen', a2:'T8'},
+       {t:'da', a:'T6', w:'nebenziel', a2:'Protect Theta 6 to 8', kurz:'Theta 6-8', zu:'T6+T7+T8', col:'protect'},
+       // The cargo button with the first container left standing.
+       {t:'vernichtet', a:'F1', w:'nebenziel', a2:'Recover the cargo', kurz:'Cargo',
+        zu:'C1+C2+C3+C4+C5+C6+C7+C8', soll:8, zaehl:'gesichert', col:'protect'},
+       {t:'vernichtet', a:'F2', w:'nebenziel', a2:'Recover the cargo', kurz:'Cargo',
+        zu:'C1+C2+C3+C4+C5+C6+C7+C8', soll:8, zaehl:'gesichert', col:'protect'},
+       // A Theta with her container aboard jumps soon (round 1, rule 4).
+       {t:'angedockt', a:'T1', d:6, w:'raus', a2:'T1'},
+       {t:'angedockt', a:'T2', d:6, w:'raus', a2:'T2'},
+       {t:'angedockt', a:'T3', d:6, w:'raus', a2:'T3'},
+       {t:'angedockt', a:'T4', d:6, w:'raus', a2:'T4'},
+       {t:'angedockt', a:'T5', d:6, w:'raus', a2:'T5'},
+       {t:'angedockt', a:'T6', d:6, w:'raus', a2:'T6'},
+       {t:'angedockt', a:'T7', d:6, w:'raus', a2:'T7'},
+       {t:'angedockt', a:'T8', d:6, w:'raus', a2:'T8'},
+       // Convoy 3 through or down: the Liliths, and ours with them.
+       {t:'alleZerstoert', a:'F6+F7+F8+MA', w:'einwarpen', a2:'LI'},
+       {t:'alleZerstoert', a:'F6+F7+F8+MA', d:4, w:'einwarpen', a2:'MN'},
+       {t:'alleZerstoert', a:'F6+F7+F8+MA', d:6, w:'einwarpen', a2:'LE'},
+       {t:'alleZerstoert', a:'F6+F7+F8+MA', d:8, w:'einwarpen', a2:'DE'},
+       {t:'da', a:'LI', w:'bonus', a2:'Destroy the Genma cruisers', kurz:'Genma', zu:'LI',
+        soll:4, zaehl:'abschuss', col:'destroy'},
+       // A convoy ship that got away spoils the order; it is noted, since
+       // the ship is gone by the time the mission is judged.
+       {t:'verlaesst', a:'F1', w:'merken', a2:'convoy escaped'},
+       {t:'verlaesst', a:'F2', w:'merken', a2:'convoy escaped'},
+       {t:'verlaesst', a:'F3', w:'merken', a2:'convoy escaped'},
+       {t:'verlaesst', a:'F4', w:'merken', a2:'convoy escaped'},
+       {t:'verlaesst', a:'F5', w:'merken', a2:'convoy escaped'},
+       {t:'verlaesst', a:'F6', w:'merken', a2:'convoy escaped'},
+       {t:'verlaesst', a:'F7', w:'merken', a2:'convoy escaped'},
+       {t:'verlaesst', a:'F8', w:'merken', a2:'convoy escaped'},
+       {t:'verlaesst', a:'Y1', w:'merken', a2:'convoy escaped'},
+       {t:'verlaesst', a:'Y2', w:'merken', a2:'convoy escaped'},
+       {t:'verlaesst', a:'Y3', w:'merken', a2:'convoy escaped'},
+       {t:'verlaesst', a:'Y4', w:'merken', a2:'convoy escaped'},
+       {t:'verlaesst', a:'Y5', w:'merken', a2:'convoy escaped'},
+       {t:'gemerkt', a:'convoy escaped', w:'zielteil', a2:'A convoy ship got away'},
+       // The end: every Theta gone (out with her container, or lost - a
+       // container whose Theta fell would otherwise hold the mission open
+       // for ever) and the Liliths down. The convoys judged by whether one got away.
+       {t:'alleZerstoert', a:'LI', wenn:{t:'alleZerstoert', a:'T1+T2+T3+T4+T5+T6+T7+T8'},
+        solange:{t:'gemerkt', a:'convoy escaped'}, w:'zielerfuellt', a2:'Every convoy was destroyed'},
+       {t:'alleZerstoert', a:'LI', wenn:{t:'alleZerstoert', a:'T1+T2+T3+T4+T5+T6+T7+T8'},
+        d:1, w:'nebenEnde', a2:''},
+       {t:'alleZerstoert', a:'LI', wenn:{t:'alleZerstoert', a:'T1+T2+T3+T4+T5+T6+T7+T8'},
+        d:3, w:'abzug', a2:'', hold:true},
+       {t:'sek', a:1200, w:'abzug', a2:''}
+     ]},
+
+  // Hellfire (str/str08). A Shivan cruiser group, Hellfire, makes for the
+  // Ikeya node to rejoin the main fleet. Beta and Delta bomb the cruisers,
+  // Alpha and Gamma keep the fighters off them. The Monitor is there from
+  // the start and is attacked; the Leto comes later.
+  42:{name:'Hellfire', era:'str', orig:8, ship:'fiherc', pri:['prom1','avenger'],
+      sec:'hornet1', fac:'hol', o:'clear', live:8,
+      nodes:[{id:'IK', x:783, y:277, label:'Ikeya Jump Node'}],
+      ziel:'Destroy Hellfire',
+      zielKurz:'Hellfire', zielZu:'H1+H2+H3+H4', zielSoll:4, zielZaehl:'vernichtet', zielCol:'destroy',
+      brief:{text:'A Shivan cruiser group designated Hellfire is heading to the Ikeya jump node to '+
+                  'rejoin the main Shivan fleet.\n'+
+                  'Our bombers will destroy as many of the cruisers as possible before they reach it.\n'+
+                  'Fighter wings will keep the Shivan fighters off the bombers.',
+             ziele:['Destroy Hellfire', 'Defend the Monitor']}, u:[
+       {id:'A2', c:'fi', n:1, size:3, spr:'fiherc', side:'ally', label:'Alpha'},
+       {id:'GA', c:'fi', n:1, size:4, spr:'fiulysses', side:'ally', label:'Gamma'},
+       // The bombers come in one wing after the other: eight of them from
+       // the first second took the four cruisers in eighteen seconds.
+       {id:'BE', c:'bo', n:1, size:2, spr:'bozeus', side:'ally', wait:true, label:'Beta'},
+       {id:'DE', c:'bo', n:1, size:2, spr:'bomedusa', side:'ally', wait:true, label:'Delta'},
+       // Silvio, 4.12.2026: "selbstverstaendlich ein Fehlschlag ..., wenn
+       // die Monitor faellt".
+       // hp:2.5 - at the plain Leviathan's hull the cruisers sank her in
+       // forty seconds, before the bombers had done their work.
+       {id:'MN', mark:'protect', c:'cr', n:1, spr:'crleviathan', side:'ally', still:true, stay:true,
+        noWarp:true, noWings:true, x:380, y:440, hp:2.5, label:'GTC Monitor'},
+       // The cruisers, under way to the node from the first second.
+       {id:'H1', c:'cr', n:1, spr:'crlilith', fac:'shivan', noWarp:true, x:150, y:150, escape:0.05,
+        escWarp:true, label:'SC Hellfire 1'},
+       {id:'H2', c:'cr', n:1, spr:'crcain', fac:'shivan', noWarp:true, x:110, y:240, escape:0.05,
+        escWarp:true, label:'SC Hellfire 2'},
+       {id:'H3', c:'cr', n:1, spr:'crcain', fac:'shivan', noWarp:true, x:150, y:330, escape:0.05,
+        escWarp:true, label:'SC Hellfire 3'},
+       {id:'H4', c:'cr', n:1, spr:'crcain', fac:'shivan', noWarp:true, x:90, y:410, escape:0.05,
+        escWarp:true, label:'SC Hellfire 4'},
+       {id:'W1', c:'fi', n:1, size:4, spr:'fiscorpion',  fac:'shivan', t:3, x:250, y:260, label:'Agni'},
+       {id:'W2', c:'fi', n:1, size:3, spr:'fibasilisk',  fac:'shivan', wait:true, label:'Varuna'},
+       {id:'W3', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', wait:true, label:'Yama'},
+       {id:'LE', c:'cr', n:1, spr:'crleviathan', side:'ally', wait:true, stay:true, noWings:true,
+        x:560, y:150, label:'GTC Leto'}
+     ], ev:[
+       {t:'sek', a:1, w:'nebenziel', a2:'Defend the Monitor', kurz:'Monitor', zu:'MN', col:'protect'},
+       {t:'sek', a:20, w:'einwarpen', a2:'BE'},
+       {t:'sek', a:50, w:'einwarpen', a2:'DE'},
+       {t:'da', a:'W1', w:'nebenziel', a2:'Destroy the Shivan fighters', kurz:'Fighters',
+        zu:'W1+W2+W3', soll:10, zaehl:'abschuss', col:'destroy'},
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'W2'},
+       {t:'da', a:'W1', d:40, w:'einwarpen', a2:'W2'},
+       {t:'alleZerstoert', a:'W2', w:'einwarpen', a2:'W3'},
+       {t:'da', a:'W2', d:40, w:'einwarpen', a2:'W3'},
+       // Two of the four gone: the Leto.
+       {t:'anzahlUnter', a:'H1+H2+H3+H4', b:3, w:'einwarpen', a2:'LE'},
+       {t:'vernichtet', a:'MN', w:'zielverfehlt', a2:'The Monitor was destroyed'},
+       {t:'vernichtet', a:'MN', w:'nebenEnde', a2:''},
+       {t:'vernichtet', a:'MN', d:3, w:'abzug', a2:''},
+       // Every cruiser down or through, and no more fighters coming: the
+       // order is judged by its tally.
+       {t:'alleZerstoert', a:'H1+H2+H3+H4', wenn:{t:'alleZerstoert', a:'W3'},
+        w:'zielEnde', a2:'Hellfire has been dealt with'},
+       {t:'alleZerstoert', a:'H1+H2+H3+H4', wenn:{t:'alleZerstoert', a:'W3'}, w:'nebenEnde', a2:''},
+       {t:'alleZerstoert', a:'H1+H2+H3+H4', wenn:{t:'alleZerstoert', a:'W3'}, d:3, w:'abzug', a2:'', hold:true},
+       {t:'sek', a:900, w:'abzug', a2:''}
+     ]},
+
+  // The Return to Ross 128 (str/str09). Lokis scout a nexus of Shivan
+  // activity, out of contact with Command. They find unknown Terran
+  // cruisers, a transport and Poseidons recovering Shivan cargo. FS3 has no
+  // stealth: the Lokis fly in the open, and the unknown ships read neutral
+  // and hold their fire (disguise, as in M78, the other way round) until
+  // the first cruiser is scanned or one of them is hit.
+  43:{name:'The Return to Ross 128', era:'str', orig:9, ship:'filoki', pri:['prom1','avenger'],
+      sec:'hornet1', fac:'hol', o:'clear', live:10, disguise:true, coverNeutral:true,
+      ziel:'Scan the targets of opportunity',
+      zielKurz:'Scan cruisers', zielZu:'C1+C2', zielSoll:2, zielZaehl:'gescannt', zielCol:'none',
+      brief:{text:'Our squadron is scouting ahead of the main thrust into Ross 128, near the site of '+
+                  'the original Shivan attack.\n'+
+                  'Our communications network there was destroyed. You will be on your own.\n'+
+                  'Scan everything you find and bring the data home.',
+             ziele:['Scan the targets of opportunity']}, u:[
+       {id:'A2', c:'fi', n:1, size:2, spr:'filoki', side:'ally', disguised:true, label:'Alpha'},
+       {id:'B1', c:'fi', n:1, size:3, spr:'filoki', side:'ally', disguised:true, label:'Beta'},
+       // The unknown ships. Neutral until the cover is blown; the cruisers
+       // fight back from then on like any armed ship.
+       {id:'C1', c:'cr', n:1, spr:'crleviathan', fac:'ntf', noWarp:true, noFlee:true, scan:true, still:true,
+        x:520, y:170, label:'Unknown Cruiser 1'},
+       {id:'C2', c:'cr', n:1, spr:'crleviathan', fac:'ntf', noWarp:true, noFlee:true, scan:true, still:true,
+        x:600, y:380, label:'Unknown Cruiser 2'},
+       {id:'TE', c:'tr', n:1, spr:'trazrael', fac:'ntf', still:true, noFlee:true, x:420, y:280,
+        label:'GTT Teloron'},
+       {id:'LA', c:'tr', n:1, spr:'trazrael', fac:'shivan', still:true, noFlee:true, scan:true,
+        x:680, y:270, label:'ST Lakshmi'},
+       {id:'K1', c:'fr', n:1, spr:'frposeidon', fac:'ntf', still:true, noFlee:true, x:640, y:150, label:'Kappa 1'},
+       {id:'K2', c:'fr', n:1, spr:'frposeidon', fac:'ntf', still:true, noFlee:true, x:700, y:200, label:'Kappa 2'},
+       {id:'K3', c:'fr', n:1, spr:'frposeidon', fac:'ntf', still:true, noFlee:true, x:700, y:340, label:'Kappa 3'},
+       {id:'X1', c:'fc', n:1, spr:'fcsac3', fac:'shivan', ride:'K1', scan:true, label:'Shivan Cargo 1'},
+       {id:'X2', c:'fc', n:1, spr:'fcsac3', fac:'shivan', ride:'K2', scan:true, label:'Shivan Cargo 2'},
+       {id:'X3', c:'fc', n:1, spr:'fcsac3', fac:'shivan', ride:'K3', scan:true, label:'Shivan Cargo 3'},
+       {id:'SC', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', x:460, y:130, label:'Scald'},
+       {id:'GE', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', x:480, y:420, label:'Geri'},
+       {id:'TY', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, label:'Tyr'},
+       {id:'HR', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, label:'Hrid'}
+     ], ev:[
+       {t:'sek', a:1, w:'bonus', a2:'Scan the Lakshmi', kurz:'Scan Lakshmi', zu:'LA', col:'none'},
+       {t:'sek', a:1, w:'bonus', a2:'Scan the cargo', kurz:'Scan cargo', zu:'X1+X2+X3',
+        soll:3, zaehl:'gescannt', col:'none'},
+       {t:'gescannt', a:'LA', w:'bonusOk', a2:'The Lakshmi is scanned', fuer:'Scan Lakshmi'},
+       // The first cruiser scanned gives the squadron away.
+       {t:'gescannt', a:'C1', w:'auffliegen', a2:''},
+       {t:'gescannt', a:'C2', w:'auffliegen', a2:''},
+       {t:'aufgeflogen', w:'aufdecken', a2:'C1', a:''},
+       {t:'aufgeflogen', w:'aufdecken', a2:'C2', a:''},
+       {t:'aufgeflogen', w:'aufdecken', a2:'TE', a:''},
+       {t:'aufgeflogen', d:2, w:'einwarpen', a2:'TY', a:''},
+       {t:'aufgeflogen', d:8, w:'einwarpen', a2:'HR', a:''},
+       // A scan counts even if the cruiser falls afterwards.
+       {t:'gescannt', a:'C1', w:'merken', a2:'c1 scanned'},
+       {t:'gescannt', a:'C2', w:'merken', a2:'c2 scanned'},
+       {t:'gemerkt', a:'c1 scanned', wenn:{t:'gemerkt', a:'c2 scanned'},
+        w:'zielerfuellt', a2:'Both cruisers are scanned'},
+       // The order is done with the second scan, but the mission goes on
+       // until the wings that answer the blown cover are down: time for
+       // the bonus scans, and a fight to get out of.
+       {t:'gemerkt', a:'c1 scanned', wenn:{t:'gemerkt', a:'c2 scanned'}, w:'merken', a2:'both scanned'},
+       {t:'alleZerstoert', a:'TY+HR+SC+GE', wenn:{t:'gemerkt', a:'both scanned'}, d:3, w:'abzug', a2:'', hold:true},
+       {t:'vernichtet', a:'C1', solange:{t:'gemerkt', a:'c1 scanned'}, w:'zielverfehlt',
+        a2:'A cruiser was lost unscanned'},
+       {t:'vernichtet', a:'C2', solange:{t:'gemerkt', a:'c2 scanned'}, w:'zielverfehlt',
+        a2:'A cruiser was lost unscanned'},
+       {t:'vernichtet', a:'C1', solange:{t:'gemerkt', a:'c1 scanned'}, d:3, w:'abzug', a2:''},
+       {t:'vernichtet', a:'C2', solange:{t:'gemerkt', a:'c2 scanned'}, d:3, w:'abzug', a2:''},
+       {t:'sek', a:900, w:'abzug', a2:''}
+     ]},
+
+  // The Last Hurrah (str/str10). The 122nd and the Giordano have saturated
+  // the Archon's hiding place with the new EMP missile. The Shivans stand
+  // there, seen but on no sensor (hidden), and are revealed stage by stage.
+  // Once the Archon and her cruisers are down, the 122nd comes back and
+  // turns on the squadron: the last fight (Silvio, 4.12.2026, card).
+  44:{name:'The Last Hurrah', era:'str', orig:10, ship:'fiherc', pri:['prom1','avenger'],
+      sec:'hornet1', fac:'hol', o:'clear', live:8,
+      ziel:'Destroy the Archon and her escort',
+      zielKurz:'Archon', zielZu:'AR', zielCol:'destroy',
+      brief:{text:'Allied forces have broken the Shivans across Ross 128. To finish them, we must '+
+                  'destroy their command ship, the SD Archon, and her escort.\n'+
+                  'The 122nd squadron has saturated the area with the new EMP missile. Enemy ships '+
+                  'will appear only as its effect wears off.\n'+
+                  'Destroy the Archon and every ship that guards her.',
+             ziele:['Destroy the Archon and her escort']}, u:[
+       {id:'A2', c:'fi', n:1, size:3, spr:'fiherc', side:'ally', label:'Alpha'},
+       {id:'BE', c:'fi', n:1, size:4, spr:'fiapollo', side:'ally', label:'Beta'},
+       {id:'GA', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Gamma'},
+       // The 122nd and the Giordano are finishing up as the squadron comes.
+       {id:'IO', c:'fi', n:1, size:4, spr:'fiherc', side:'ally', label:'Iota'},
+       {id:'KP', c:'fi', n:1, size:4, spr:'fiherc', side:'ally', label:'Kappa'},
+       {id:'GI', c:'cr', n:1, spr:'scfaustus', side:'ally', noWarp:true, noWings:true, x:200, y:420,
+        label:'GTSC Giordano'},
+       // Stage 1: the sentry guns, hidden in the EMP field, and fighters.
+       {id:'TR', c:'sg', n:1, spr:'sgtrident', fac:'shivan', hidden:true, still:true, x:430, y:170},
+       {id:'TR', c:'sg', n:1, spr:'sgtrident', fac:'shivan', hidden:true, still:true, x:470, y:380},
+       {id:'TR', c:'sg', n:1, spr:'sgtrident', fac:'shivan', hidden:true, still:true, x:520, y:240},
+       {id:'TR', c:'sg', n:1, spr:'sgtrident', fac:'shivan', hidden:true, still:true, x:520, y:320},
+       {id:'W1', c:'fi', n:1, size:4, spr:'fiscorpion', fac:'shivan', wait:true, label:'Brahma'},
+       // Stage 2: freighters and transports.
+       {id:'FR', c:'fr', n:1, spr:'frmephisto', fac:'shivan', hidden:true, still:true, x:600, y:130, label:'SFr Hiranya'},
+       {id:'FR', c:'fr', n:1, spr:'frasmodeus', fac:'shivan', hidden:true, still:true, x:640, y:430, label:'SFr Kali'},
+       {id:'TP', c:'tr', n:1, spr:'trazrael', fac:'shivan', hidden:true, still:true, x:580, y:210, label:'ST Ravana'},
+       {id:'TP', c:'tr', n:1, spr:'trazrael', fac:'shivan', hidden:true, still:true, x:580, y:350, label:'ST Kumbha'},
+       {id:'W2', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan', wait:true, label:'Durja'},
+       // Stage 3: the four cruisers.
+       {id:'GO', c:'cr', n:1, spr:'crcain',   fac:'shivan', hidden:true, still:true, noWarp:true, noFlee:true,
+        x:650, y:180, label:'SC Golem'},
+       {id:'CH', c:'cr', n:1, spr:'crcain',   fac:'shivan', hidden:true, still:true, noWarp:true, noFlee:true,
+        x:690, y:290, label:'SC Chimera'},
+       {id:'OG', c:'cr', n:1, spr:'crcain',   fac:'shivan', hidden:true, still:true, noWarp:true, noFlee:true,
+        x:650, y:400, label:'SC Ogre'},
+       {id:'KR', c:'cr', n:1, spr:'crlilith', fac:'shivan', hidden:true, still:true, noWarp:true, noFlee:true,
+        x:560, y:280, label:'SC Kraken'},
+       {id:'W3', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', wait:true, label:'Surya'},
+       // Stage 4: the Archon.
+       {id:'AR', c:'de', n:1, spr:'dedemon', fac:'shivan', hidden:true, still:true, noWarp:true, noFlee:true,
+        x:740, y:270, label:'SD Archon'},
+       // The bombers, with the cruisers; a wing shot down comes once more.
+       {id:'DE', c:'bo', n:1, size:4, spr:'bomedusa', side:'ally', wait:true, label:'Delta'},
+       {id:'EP', c:'bo', n:1, size:3, spr:'boursa', side:'ally', wait:true, label:'Epsilon'},
+       {id:'D2', c:'bo', n:1, size:4, spr:'bomedusa', side:'ally', wait:true, label:'Delta'},
+       {id:'P2', c:'bo', n:1, size:3, spr:'boursa', side:'ally', wait:true, label:'Epsilon'},
+       // The betrayal: the 122nd comes back and turns.
+       {id:'I2', c:'fi', n:1, size:4, spr:'fiherc', side:'ally', wait:true, label:'Iota'},
+       {id:'K2', c:'fi', n:1, size:4, spr:'fiherc', side:'ally', wait:true, label:'Kappa'},
+       {id:'G2', c:'cr', n:1, spr:'scfaustus', side:'ally', wait:true, noWings:true, x:200, y:420,
+        label:'GTSC Giordano'}
+     ], ev:[
+       // The 122nd and the Giordano leave as the squadron arrives.
+       {t:'sek', a:4, w:'raus', a2:'IO'},
+       {t:'sek', a:4, w:'raus', a2:'KP'},
+       {t:'sek', a:5, w:'raus', a2:'GI'},
+       // Stage 1: the EMP wears off on the small ships.
+       {t:'sek', a:10, w:'aufdecken', a2:'TR'},
+       {t:'sek', a:10, w:'einwarpen', a2:'W1'},
+       {t:'da', a:'W1', w:'nebenziel', a2:'Destroy the Shivan fighters', kurz:'Fighters',
+        zu:'W1+W2+W3', soll:10, zaehl:'abschuss', col:'destroy'},
+       // Stage 2 once the fighters of stage 1 are down.
+       {t:'alleZerstoert', a:'W1', w:'aufdecken', a2:'FR'},
+       {t:'alleZerstoert', a:'W1', w:'aufdecken', a2:'TP'},
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'W2'},
+       {t:'alleZerstoert', a:'W1', w:'nebenziel', a2:'Destroy the freighters and transports',
+        kurz:'Freighters', zu:'FR+TP', soll:4, zaehl:'abschuss', col:'destroy'},
+       // Stage 3 once those are down: the cruisers, and our bombers.
+       {t:'alleZerstoert', a:'FR+TP', w:'aufdecken', a2:'GO'},
+       {t:'alleZerstoert', a:'FR+TP', w:'aufdecken', a2:'CH'},
+       {t:'alleZerstoert', a:'FR+TP', w:'aufdecken', a2:'OG'},
+       {t:'alleZerstoert', a:'FR+TP', w:'aufdecken', a2:'KR'},
+       {t:'alleZerstoert', a:'FR+TP', w:'einwarpen', a2:'W3'},
+       {t:'alleZerstoert', a:'FR+TP', d:3, w:'einwarpen', a2:'DE'},
+       {t:'alleZerstoert', a:'FR+TP', d:5, w:'einwarpen', a2:'EP'},
+       {t:'alleZerstoert', a:'FR+TP', w:'nebenziel', a2:'Destroy the cruisers', kurz:'Cruisers',
+        zu:'GO+CH+OG+KR', soll:4, zaehl:'vernichtet', col:'destroy'},
+       {t:'vernichtet', a:'DE', w:'einwarpen', a2:'D2'},
+       {t:'vernichtet', a:'EP', w:'einwarpen', a2:'P2'},
+       // Stage 4 once two of the cruisers are down.
+       {t:'anzahlUnter', a:'GO+CH+OG+KR', b:3, w:'aufdecken', a2:'AR'},
+       // The Archon and her cruisers down: the betrayal.
+       {t:'alleZerstoert', a:'AR+GO+CH+OG+KR', w:'nachschub', a2:'ende'},
+       {t:'alleZerstoert', a:'AR+GO+CH+OG+KR', w:'zielerfuellt', a2:'The Archon and her escort are destroyed'},
+       {t:'alleZerstoert', a:'AR+GO+CH+OG+KR', d:4, w:'einwarpen', a2:'I2'},
+       {t:'alleZerstoert', a:'AR+GO+CH+OG+KR', d:4, w:'einwarpen', a2:'K2'},
+       {t:'alleZerstoert', a:'AR+GO+CH+OG+KR', d:4, w:'einwarpen', a2:'G2'},
+       {t:'da', a:'I2+K2', d:4, w:'seite', a2:'I2'},
+       {t:'da', a:'I2+K2', d:4, w:'seite', a2:'K2'},
+       {t:'da', a:'I2+K2', d:4, w:'nebenziel', a2:'Destroy the 122nd', kurz:'122nd', zu:'I2+K2',
+        soll:8, zaehl:'abschuss', col:'destroy'},
+       {t:'da', a:'G2', d:5, w:'raus', a2:'G2'},
+       // The last fight over: the end.
+       {t:'alleZerstoert', a:'I2+K2', w:'nebenEnde', a2:''},
+       {t:'alleZerstoert', a:'I2+K2', d:3, w:'abzug', a2:'', hold:true},
+       {t:'sek', a:1200, w:'abzug', a2:''}
+     ]},
+
   // ── NTF CYCLE ─────────────────────────────────────────────
-  // Waves 40 to 60 (F173: the STR strand holds 35 to 39 now). The player
+  // Waves 45 to 60 (F173/F174: the STR strand holds 35 to 44 now). The player
   // flies Terran hulls from here on, see CYCLES.
 
   // The old missions 31 to 34 are gone: Black Omega, Clash of the Titans,
@@ -6342,99 +6982,9 @@ const SCRIPT_WAVES = {
   // to 39 ("The Defector", "The Iceni", "The Unseen", "The Boarding", "The
   // Gas Harvest") are gone as well - the STR strand holds them (F173). Left
   // in the list behind the new entries they would have overwritten them
-  // without a word.
-
-  40:{name:'The Sensor Storm', fac:'ntf', o:'guard', live:5, mod:'emp', u:[
-       // An EMP storm, which is a nebula phenomenon: haze, and now and
-       // then no lock for anybody. Three rounds of Hercules Mk II and
-       // Ursa go for an Orion, with reinforcements until the last
-       // bombers are down.
-       {id:'A1', c:'de', n:1, spr:'deorionright', side:'ally', hp:1.2},
-       {id:'E1', c:'fi', n:2, spr:'fihercmk2'},
-       {id:'B1', c:'bo', n:1, spr:'boursa', wait:true},
-       {id:'E2', c:'fi', n:2, spr:'fihercmk2', wait:true},
-       {id:'B2', c:'bo', n:1, spr:'boursa', wait:true},
-       {id:'E3', c:'fi', n:2, spr:'fihercmk2', wait:true},
-       {id:'B3', c:'bo', n:2, spr:'boursa', wait:true}
-     ], ev:[
-       {t:'alleZerstoert', a:'E1', w:'einwarpen', a2:'B1'},
-       {t:'alleZerstoert', a:'E1', w:'einwarpen', a2:'E2'},
-       {t:'alleZerstoert', a:'E1', w:'nachschub', a2:'an'},
-       {t:'alleZerstoert', a:'B1', w:'einwarpen', a2:'B2'},
-       {t:'alleZerstoert', a:'E2', w:'einwarpen', a2:'E3'},
-       {t:'alleZerstoert', a:'B2', w:'einwarpen', a2:'B3'},
-       {t:'alleZerstoert', a:'B3', w:'nachschub', a2:'aus'}
-     ]},
-
-  41:{name:'The Hospital Ship', fac:'ntf', o:'protect', live:5, hunt:'H1', u:[
-       // The Hippocrates crosses slowly, and her hull is weak. Medusa
-       // and Ursa bombers go for her: the bombs have to be shot down.
-       {id:'H1', c:'fr', n:1, spr:'mehippocrates', side:'ally', cross:0.25, x:-80},
-       {id:'B1', c:'bo', n:1, spr:'bomedusa'},
-       {id:'E1', c:'fi', n:1},
-       {id:'B2', c:'bo', n:1, spr:'boursa', wait:true},
-       {id:'B3', c:'bo', n:1, spr:'bomedusa', wait:true}
-     ], ev:[
-       {t:'alleZerstoert', a:'B1', w:'einwarpen', a2:'B2'},
-       {t:'alleZerstoert', a:'B2', w:'einwarpen', a2:'B3'}
-     ]},
-
-  42:{name:'The Hecate', fac:'ntf', o:'guard', live:5,
-      ziel:'DISABLE HECATE WEAPONS', u:[
-       // An NTF Hecate against an Orion. Her beams would win that, so her
-       // weapons subsystem comes first. Disarmed, she withdraws after the
-       // usual deadline unless she is finished before.
-       {id:'A1', c:'de', n:1, spr:'deorionright', side:'ally', hp:1.2},
-       {id:'V1', c:'de', n:1, spr:'ntfdehecate'},
-       {id:'E1', c:'fi', n:2},
-       {id:'B1', c:'bo', n:1, spr:'bomedusa', wait:true}
-     ], ev:[
-       {t:'alleZerstoert', a:'E1', w:'einwarpen', a2:'B1'},
-       {t:'alleZerstoert', a:'E1', w:'nachschub', a2:'an'},
-       {t:'subsystem', a:'V1', b:'weapons', w:'ziel', a2:'DESTROY THE HECATE'},
-       {t:'vernichtet', a:'V1', w:'zielerfuellt', a2:'HECATE DESTROYED'},
-       {t:'verlaesst', a:'V1', w:'zielverfehlt', a2:'THE HECATE WITHDREW'},
-       {t:'zerstoert', a:'V1', w:'nachschub', a2:'aus'}
-     ]},
-
-  43:{name:'The NTF Convoy', fac:'ntf', o:'scan', live:5, scanUnderFire:true,
-      ziel:'SCAN THE TRITONS', u:[
-       // Three Tritons run for the right edge. They are to be scanned
-       // before anything else - until then they cannot be destroyed -
-       // and then the convoy is to be stopped for good.
-       {id:'T1', c:'fr', n:3, spr:'frtriton', escape:0.18, x:-60, scan:true,
-        scanFirst:true},
-       // One escort wing, one more once it is down. Being hit does not
-       // stop the scan here (scanUnderFire), staying close does.
-       {id:'E1', c:'fi', n:1},
-       {id:'E2', c:'fi', n:1, wait:true},
-       // The convoy calls for help once it knows it has been scanned.
-       {id:'K1', c:'cr', n:1, spr:'ntfcraeolus', wait:true}
-     ], ev:[
-       {t:'alleZerstoert', a:'E1', w:'einwarpen', a2:'E2'},
-       {t:'gescannt', a:'T1', w:'einwarpen', a2:'K1'},
-       {t:'gescannt', a:'T1', w:'ziel', a2:'DESTROY THE CONVOY'},
-       {t:'vernichtet', a:'T1', w:'zielerfuellt', a2:'CONVOY DESTROYED'},
-       {t:'verlaesst', a:'T1', w:'zielverfehlt', a2:'A TRITON GOT AWAY'}
-     ]},
-
-  44:{name:'The Swarm', fac:'ntf', o:'clear', live:7, u:[
-       // Wing after wing - the Tornado's hour. A Deimos to rearm at; one
-       // allied wing arrives once the first enemy wing is down.
-       // The Deimos launches no wings of her own here (noWings).
-       {id:'A1', c:'co', n:1, spr:'codeimos', side:'ally', still:true, hp:1.3,
-        noWings:true},
-       {id:'W2', c:'fi', n:1, side:'ally', wait:true},
-       {id:'E1', c:'fi', n:3},
-       {id:'E2', c:'fi', n:3, wait:true},
-       {id:'E3', c:'fi', n:3, wait:true},
-       {id:'B1', c:'bo', n:2, wait:true}
-     ], ev:[
-       {t:'alleZerstoert', a:'E1', w:'einwarpen', a2:'E2'},
-       {t:'alleZerstoert', a:'E1', w:'einwarpen', a2:'W2'},
-       {t:'alleZerstoert', a:'E2', w:'einwarpen', a2:'E3'},
-       {t:'alleZerstoert', a:'E2', w:'einwarpen', a2:'B1'}
-     ]},
+  // without a word. F174: so are 40 to 44 ("The Sensor Storm", "The
+  // Hospital Ship", "The Hecate", "The NTF Convoy", "The Swarm"), for STR
+  // round 2.
 
   45:{name:'The Bottleneck', fac:'ntf', o:'guard', live:5, crossEnds:true,
       noRocks:true,
@@ -7467,6 +8017,9 @@ let EV_REPAIRED = {}, EV_REPFAIL = {};
 // EV_TAKEN: captured ('kapern'). EV_FLED: jumped out on a deadline.
 // Neither is a kill, and 'vernichtet' asks for a kill.
 let EV_TAKEN = {}, EV_FLED = {};
+// F174 (M40): antriebAus one ship after the other, DRIVE_GAP seconds apart.
+let DRIVE_Q = [], DRIVE_NEXT = 0;
+const DRIVE_GAP = 6;
 // EV_HIT (v249): ships that have taken a hit - the 'beschossen' trigger.
 let EV_HIT = {};
 // Letzter bekannter Ort je Kennung. Wer nach dem Tod eines Schiffs
@@ -7512,6 +8065,7 @@ function evReset(){
   EV = []; EV_HELD = {}; EV_SEEN = {}; EV_LEFT = {}; EV_DOCK = {}; EV_EMPTY = {}; EV_POS = {};
   if(typeof DK_PLAN !== 'undefined') DK_PLAN = {wave: null, g: {}};   // F99: containers placed afresh
   EV_REPAIRED = {}; EV_REPFAIL = {};
+  DRIVE_Q = []; DRIVE_NEXT = 0;
   EV_TAKEN = {}; EV_FLED = {}; EV_REPL = {}; EV_HIT = {}; EV_LABEL = {}; EV_MARK = {}; EV_PLAN = {}; EV_FLAG = {}; EV_RAM = {}; PREY_ON = false;
   missionTimer = {end:0, label:''}; missedJumps = 0;
   evReinf = false; evReinfCd = 0; evReinfGap = EV_REINF_GAP; evReinfFac = '';
@@ -7791,6 +8345,34 @@ function evFire(ev){
     case 'raus':
       // a ship in her death roll does not jump any more (v199)
       for(const u of byId(arg)){ if(u.rollT != null) continue; u.warpMax = u.warpMax > 1 ? u.warpMax : 100; u.warpOut = u.warpMax; EV_LEFT[arg] = true; }
+      break;
+    case 'antriebAus':
+      // Silvio, 4.12.2026: "nach und nach, nicht jedes gleichzeitig" - a
+      // second ship hit within DRIVE_GAP seconds of the last loses hers
+      // when the gap is up (tickEvents works the queue).
+      if(spawnT < DRIVE_NEXT){ if(DRIVE_Q.indexOf(arg) < 0) DRIVE_Q.push(arg); break; }
+      DRIVE_NEXT = spawnT + DRIVE_GAP*TICK_HZ;
+      // F174 (M40, Silvio, 4.12.2026: "Dafuer koennten wir deren
+      // Engine-Subsysteme gescriptet ausfallen lassen" - "sobald die ersten
+      // Schuesse auf ihnen landen"): her engines are knocked out where she
+      // is. With an engine subsystem it goes the way a shot-out one goes
+      // (crater, fire, ENGINES DESTROYED); without one she is simply held.
+      for(const u of byId(arg)){
+        if(u.dead || u.warpOut > 0) continue;
+        let done = false;
+        if(u.subs) for(const sb of u.subs){
+          if(sb.id !== 'engines' || sb.dead) continue;
+          sb.hp = 0; sb.dead = true; done = true;
+          if(typeof dmgCrater === 'function') dmgCrater(u, sb);
+          const sp = subPos(u, sb);
+          spawnFireball(sp.x, sp.y, 34, 28);
+          SUB_MSGS.push({x:sp.x, y:sp.y, txt:sb.label+' DESTROYED', life:300, ml:300, ally:(u.side==='ally')});
+        }
+        if(!done) SUB_MSGS.push({x:u.x, y:u.y-40, txt:'ENGINES DOWN', life:300, ml:300, ally:(u.side==='ally')});
+        u.transit = false; u.crossing = 0; u.escaping = 0; u.vx = 0; u.vy = 0;
+        u.still = true; u.minY = u.y; u.maxY = u.y;
+        if(typeof plogEvent === 'function') plogEvent(plogName(u)+' lost her engines', 'bad');
+      }
       break;
     case 'heilen': {
       // Docking repair missions: each transport that makes it in sets the
@@ -8260,6 +8842,8 @@ function tickEvents(){
   for(const list of [enemies, allies]) for(const e of list)
     if(e.uid && !e._lbl && EV_LABEL[e.uid]){ e.label = EV_LABEL[e.uid]; e._lbl = true; }
   tickReplace();
+  // F174 (M40): drives held back by antriebAus go one at a time.
+  if(DRIVE_Q.length && spawnT >= DRIVE_NEXT) evFire({w:'antriebAus', a:DRIVE_Q.shift()});
   if(!EV.length && !evReinf) return;
   for(const ev of EV){
     if(ev.done) continue;
@@ -8394,6 +8978,8 @@ function scriptUnit(u, fac, q){
              noKill:u.noKill, noWarp:u.noWarp, home:u.home, hurt:u.hurt, bigBang:u.bigBang,
              // F173 (M36): off every sensor until 'aufdecken'
              hidden:u.hidden,
+             // F174 (M40): nobody's target - the Ratna
+             ignored:u.ignored,
              // F173 (Silvio, 3.12.2026): the Einstein held off the Dragons
              // on her own; a science cruiser of ours may hold her fire.
              noFire:u.noFire}
@@ -8419,6 +9005,8 @@ function scriptUnit(u, fac, q){
              hullMul:u.hullMul, beamFocus:u.beamFocus, fireOnly:u.fireOnly,
              // F162 (M33): faceRight, the mirror of faceLeft above.
              faceRight:u.faceRight,
+             // F174 (M44): standing in the EMP field until revealed.
+             hidden:u.hidden,
              subs:u.subs, subsDown:u.subsDown, escHit:u.escHit, escDelay:u.escDelay,
              capIndex:(n>1)? i : 0});
       }
@@ -8492,6 +9080,7 @@ function scriptUnit(u, fac, q){
            pickup:u.pickup?1:0, ride:u.ride, slot:u.slot, land:u.land, bay:u.bay,
            from:u.from, toNode:u.toNode,          // F136 (M26)
            dockSpd:u.dockSpd,                     // F173: a slower approach
+           dockTake:u.dockTake,                   // F174 (M40): takes the Ratna out
            big:u.big,                             // F173 (v419): drawn smaller to fit a bay
            repair:u.repair, repPct:u.repPct});   // v275 (F89): Phidias drones
     else
@@ -8506,6 +9095,10 @@ function scriptUnit(u, fac, q){
            // F173: a slower approach (M35, the Aries); a pirate posing as
            // one of our freighters - cargo she carries off is stolen (M39).
            dockSpd:u.dockSpd, thief:u.thief,
+           // F174 (M40, M41): the Azrael that makes off with the Ratna; cargo
+           // that stays where its freighter died; a Shivan ship standing in
+           // the EMP field, seen but not on any sensor (M44).
+           dockTake:u.dockTake, loose:u.loose, hidden:u.hidden,
            // F173 (M39): the Chronos hold their fire and read neutral until
            // a scan tells them apart.
            noFire:u.noFire, unarmed:u.unarmed});
@@ -8601,6 +9194,7 @@ function buildScripted(def){
   waveFs1 = !!def.fs1;
   waveNoMara = !!def.noMara;
   waveDisguise = !!def.disguise; disguiseBlown = false;
+  waveCoverNeutral = !!def.coverNeutral;   // F174 (M43)
   // F159 (Silvio, 28.11.2026): "wenn die Mission eh einen verbündeten
   // Kreuzer oder Zerstörer enthält, soll es von Anfang an der Mission schon
   // nicht möglich sein, ein Unterstützungsschiff zu rufen." allyReady()
@@ -8900,6 +9494,10 @@ function wingExtra(hull){ return (waveFs1 && hull==='fiscorpion') ? FS1_SWARM_EX
 // In a captured Mara the Shivans take the player for one of their own
 // until she hits one of them. noMara: and none of theirs is a Mara there.
 let waveDisguise = false, disguiseBlown = false, waveNoMara = false;
+// F174 (M43): while the cover holds, their ships read neutral - pink, no
+// red marks - the unknown Terran ships at Ross 128 have not shown what they
+// are yet.
+let waveCoverNeutral = false;
 let waveNoSupport = false;       // no support answers (M78, v178)
 // Still in disguise, ours included: nobody fires, nobody is shot at.
 function coverHolds(){ return waveDisguise && !disguiseBlown; }

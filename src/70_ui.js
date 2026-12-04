@@ -2626,6 +2626,15 @@ const EXTRA_SHIPS = {
   fivalyrie: {key:'fivalyrie', name:'GTF Valkyrie', fac:'terran', spd:85*3.4/75,   // FS 85 m/s
               turn:0.17,
               hp:69, sh:51, sec:13},
+  // F174 (STR round 2): the Zeus of str07 and the Loki of str09, lent the
+  // way the Valkyrie is. Hull and shield from SMALL_TBL, speed from the FS
+  // table (Zeus 55 m/s, Loki 75 m/s).
+  bozeus:    {key:'bozeus', name:'GTB Zeus', fac:'terran', spd:55*3.4/75,
+              turn:0.12,
+              hp:69, sh:115, sec:10},
+  filoki:    {key:'filoki', name:'GTF Loki', fac:'terran', spd:75*3.4/75,
+              turn:0.17,
+              hp:86, sh:103, sec:20},
   fimara:    {key:'fimara', name:'SF Mara', fac:'shivan', spd:3.4,   // v211: FS 75 m/s (terrans)
               turn:0.18,
               hp:164, sh:179, sec:20},

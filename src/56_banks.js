@@ -272,6 +272,8 @@ const FS1_FITS = {
   fiherc:{p:['avenger','dadv'], s:['interceptor','fury'], cap:[60,60]},
   filoki:{p:['avenger','dadv'], s:['interceptor'], cap:[20]},
   boathena:{p:['avenger','avenger'], s:['phoenix','stiletto1'], cap:[80,80]},
+  // F174: the Zeus of str07, from fs1/tables/tables/ships.tbl (Flail as the Avenger)
+  bozeus:{p:['avenger','avenger'], s:['phoenix','stiletto1','synaptic'], cap:[40,40,40]},
   bomedusa:{p:['avenger'], s:['hornet1','mx50','tsunami'], cap:[40,80,80]},
   boursa:{p:['avenger','avenger'], s:['mx50','synaptic','tsunami'], cap:[80,80,80]},
   fianubis:{p:['ml16'], s:['fury'], cap:[60]},

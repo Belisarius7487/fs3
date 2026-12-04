@@ -38,7 +38,7 @@ const names = ['priDef','secDef','curPri','curSec','hullSecCls','weaponName','we
                'applyLoadout','rearmFull','aspectTarget','pShootWith',
                'shardBurst','subStrike','subStrikeRaw','pShoot','fireSecondary',
                'liveBurstRound','burstRound','volleyDmg','volleyTotal','primaryCount',
-               'flakHas','flakBurst','flakReach','flakFire',
+               'flakHas','flakBurst','flakReach','flakFire','holdsFire',
                'swarmTargets','swarmRetarget','swarmHolds','updateSecBullets',
                'swarmWeave','swarmSeat',
                'secHoldTick','shardSpread',

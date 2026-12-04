@@ -1250,6 +1250,9 @@ function update(){
         // locks on, aims at or hits her; she shows no marker. Also the
         // asteroid bases, which are scenery for the whole mission.
         if(_a && _sp.hidden) _a.hidden = true;
+        // F174 (M40, Silvio: "Muss von allen Schiffen ignoriert werden"):
+        // no enemy picks her as a target; stray fire still lands.
+        if(_a && _sp.ignored) _a.ignored = true;
         // F173: no wings of her own (a science cruiser, a station).
         if(_a && _sp.noWings) _a.noWings = true;
         // F173 (M36): her guns silent - the Einstein is to fall, not to win.
@@ -1709,7 +1712,8 @@ function update(){
       // The platform cannot move, but it can turn. Facing the player is
       // what lets smallFire() clear its own bearing cone.
       e.head=Math.atan2(player.y-e.y, player.x-e.x);
-      if(--e.fT<=0) smallFire(e, player);
+      // F174 (M44): silent while hidden in the EMP field
+      if(--e.fT<=0 && !holdsFire(e)) smallFire(e, player);
     }
     else if(e.type==='asteroid'){
       e.x+=e.vx;e.y+=e.vy;e.rot+=e.rotS;

@@ -1098,6 +1098,9 @@ function nearestOf(list, e, want){
   for(const o of list){
     if(o.dead || o.warp>0 || o.warpOut>0 || o.type==='asteroid') continue;
     if(o.hidden) continue;                       // F173: nobody sees her
+    // F174 (M40, Silvio: "Muss von allen Schiffen ignoriert werden"): the
+    // Ratna is nobody's target - stray fire may still find her.
+    if(o.ignored) continue;
     if(o.disguised && coverHolds()) continue;
     if(want==='large' && !isLargeShip(o)) continue;
     if(want==='small' && !isSmallShip(o)) continue;
@@ -1751,7 +1754,7 @@ function beamTargets(e, wantLarge){
   } else {
     if(!wantLarge && GS==='playing' && player.hp>0 && (canLockOn(player) || shivanGasSight(player, e))) out.push(player);
     for(const o of allies){
-      if(o.dead || o.warp>0) continue;
+      if(o.dead || o.warp>0 || o.ignored) continue;     // F174: the Ratna (M40)
       if(!canLockOn(o) && !shivanGasSight(o, e)) continue;
       if(wantLarge ? isLargeShip(o) : isSmallShip(o)) out.push(o);
     }
@@ -2665,7 +2668,7 @@ function capGunTarget(e){
   // (v169): a capital across the field is out of their sight.
   const fog = nebulaOn() ? CAP_NEBULA_SIGHT*CAP_NEBULA_SIGHT : Infinity;
   for(const a of allies){
-    if(a.dead || a.small || a.hidden) continue;  // F173: hidden
+    if(a.dead || a.small || a.hidden || a.ignored) continue;  // F173: hidden; F174: ignored
     if(focusBlocks(e, a)) continue;              // F142: not on her list
     const d=(a.x-e.x)*(a.x-e.x)+(a.y-e.y)*(a.y-e.y);
     if(d > fog && !tagged(a)) continue;
@@ -2744,7 +2747,7 @@ function flakReach(px, py, ang, want){
 }
 function flakFire(e, ally){
   if(!flakHas(e) || e.dead || e.warp>0 || e.warpOut>0) return;
-  if(e.noFire || !subOK(e,'weapons')) return;
+  if(holdsFire(e) || !subOK(e,'weapons')) return;
   // F142 (M28): flak is thrown at small craft, and a ship bound to her
   // focus list has no business with them - the station is not a fighter.
   if(e.fireOnly) return;
@@ -2815,9 +2818,14 @@ function flakTurrets(e, ally, fl){
   }
 }
 
+// F174 (M44): a hostile ship standing hidden in the EMP field is silent
+// until her stage is revealed ('aufdecken'). Ours keep their old rule.
+function holdsFire(e){
+  return !!(e && (e.noFire || (e.hidden && e.side !== 'ally' && allies.indexOf(e) < 0)));
+}
 function capitalFire(e){
   hullTraitsOnce(e);
-  if(e.noFire) return;
+  if(holdsFire(e)) return;
   if(!subOK(e,'weapons')) return;          // guns are out
   const cfg = WPN[e.type] || WPN.cruiser;
   const pts = entMounts(e,'primary');
@@ -2934,7 +2942,7 @@ function turretTick(o, isPlayer){
 const FREIGHTER_GUNS = {gmzephyrus:1, gmanuket:1, gmrahu:1};
 const FREIGHTER_GUN_RATE = [150, 240];
 function freighterGuns(e){
-  if(e.dead || e.warp>0 || e.warpOut>0 || e.noFire) return;
+  if(e.dead || e.warp>0 || e.warpOut>0 || holdsFire(e)) return;
   if(!subOK(e,'weapons')) return;
   const m = mountsFor(e.img);
   if(!m || !m.primary || !m.primary.length) return;
@@ -3371,7 +3379,7 @@ function updateBeams(e) {
   // still lit their anti-fighter beams once the cover was blown).
   // A beam that was firing is put down, not left hanging (v183: a ship in
   // her death roll is told not to fire mid-shot).
-  if(e.noFire){
+  if(holdsFire(e)){
     for(const b of e.beams){
       if(b.state==='charging') sndBeam(e, b, 'abort');
       if(b.state!=='idle'){ b.state='idle'; b.timer=1e9; b.target=null; }

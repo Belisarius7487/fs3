@@ -250,12 +250,18 @@ function fsBrackets(x1, y1, x2, y2, col, lw, alpha, cc){
 // Corners off the screen are not pulled to its edge (Silvio: "Man muss
 // nicht alle Ecken sehen").
 const BRK_BOARD_COL = '#3ce06a', BRK_CLOCK_COL = '#9a9a9a';
+const BRK_LOST_COL = '#ff4a33';       // F174: one of ours being taken
 function bracketProgress(o){
   if(!o || o.dead) return null;
   // boarding: the transport holding on her (holdT counts down from dockHold)
   const b = o._boardBy;
-  if(b && !b.dead && b.dockHold > 0 && b.holdT != null)
-    return {kind: 'board', f: Math.max(0, Math.min(1, 1 - b.holdT/b.dockHold))};
+  if(b && !b.dead && b.dockHold > 0 && b.holdT != null){
+    // F174 (M40, Silvio: "Bei der Ratna muss es umgekehrt laufen"): one of
+    // ours boarded by the enemy - her corners start green and turn red one
+    // after another; all four red and she is gone.
+    const foe = allies.indexOf(o) >= 0 && allies.indexOf(b) < 0;
+    return {kind: foe ? 'lost' : 'board', f: Math.max(0, Math.min(1, 1 - b.holdT/b.dockHold))};
+  }
   // flight or a clock: whichever brings her jump closest counts
   if((o.fleeT0 > 0 || o.escF != null) && o.warpOut > 0) return {kind: 'clock', f: 1};
   let f = -1;
@@ -273,9 +279,9 @@ function bracketProgress(o){
 // the corner colours and the pulse for o's brackets; null when nothing runs
 function bracketState(o){
   const P = bracketProgress(o); if(!P) return null;
-  const col = P.kind === 'board' ? BRK_BOARD_COL : BRK_CLOCK_COL;
+  const col = P.kind === 'board' ? BRK_BOARD_COL : (P.kind === 'lost' ? BRK_LOST_COL : BRK_CLOCK_COL);
   const n = Math.floor(P.f*4 + 1e-6), cc = [];
-  for(let i = 0; i < 4; i++) cc.push(i < n ? col : null);
+  for(let i = 0; i < 4; i++) cc.push(i < n ? col : (P.kind === 'lost' ? BRK_BOARD_COL : null));
   let pulse = 1;
   if(P.kind === 'clock'){
     // faster the closer the jump: from a slow beat to about three a second

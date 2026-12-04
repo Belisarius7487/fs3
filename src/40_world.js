@@ -2154,6 +2154,9 @@ function playerOnly(o){
 // In the FS1 strand a freighter is the enemy: the Bast (no guns) was pink
 // and could not be picked with the hostile key (Silvio, v250).
 function neutralLike(o){
+  // F174 (M43): the unknown ships read neutral until the cover is blown.
+  if(typeof waveCoverNeutral !== 'undefined' && waveCoverNeutral && coverHolds() &&
+     enemies.indexOf(o) >= 0) return true;
   if(!playerOnly(o)) return false;
   return !(o.type === 'freighter' && typeof currentEra !== 'undefined' && currentEra === 'fs1');
 }
@@ -2175,6 +2178,7 @@ function nearestEnemy(x, y){
   let best=null, bd=Infinity;
   for(const o of enemies){
     if(o.dead || o.warp>0 || o.type==='asteroid') continue;
+    if(o.hidden) continue;          // F174 (M44): in the EMP field, on no sensor
     // Eine unverwundbare Station ist Kulisse: auf sie zu halten sieht aus
     // wie ein Fehler und haelt die Geschuetze von echten Zielen ab.
     // F66 (v258): except a shield that is there to be seen flaring.
@@ -2242,6 +2246,12 @@ function updateAllies(){
     }
     // Held above a sliver while the mission needs her (noKill, v169).
     if(a.keepAlive && a.hp < a.maxHp*0.05) a.hp = a.maxHp*0.05;
+    // F174 (M40): 'beschossen' for one of ours too. Enemy fire on allies
+    // never passes through damageEnemy(), where EV_HIT is set, so a hit is
+    // read off her hull here - the science cruisers lose their drive with
+    // the first shot that lands (Silvio, 4.12.2026).
+    if(a.uid && a._hpSeen != null && a.hp < a._hpSeen) EV_HIT[a.uid] = true;
+    a._hpSeen = a.hp;
     // In her death roll: adrift, nothing else (v183).
     if(a.rollT!=null){ a.hp = 1; continue; }
     if(a.hp<=0 && !a.dead && startDeathRoll(a)){
