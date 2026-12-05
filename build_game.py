@@ -335,7 +335,7 @@ def version_from(path):
     return ("v" + m.group(1)) if m else None
 
 
-# Mapping must match MIME_EXT in split_images.py.
+# Mapping must match MIME_EXT in archiv/patches/split_images.py.
 ASSET_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp"}
 
 

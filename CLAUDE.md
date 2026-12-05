@@ -22,12 +22,15 @@ direkt bemerkt werden"). Dort steht in drei Tabellen, was gebaut und noch
 nicht beurteilt ist, was offen ist und was zurückgestellt wurde. Wer einen
 Punkt baut, abschließt oder neu aufnimmt, ändert die Lage **und** den
 Abschnitt des Punktes, im selben Commit. Alles ohne Eintrag in der Lage ist
-Historie — die alten Abschnitte sind keine Arbeitsliste. **Meldet Silvio einen
+Historie — die alten Abschnitte sind keine Arbeitsliste. **Ist ein Punkt
+abgenommen, wandern seine Zeile und sein Abschnitt nach
+`archiv/OFFENE_FEHLER_ARCHIV.md`** (seit 5.12.2026), damit die Datei klein bleibt
+und jede Sitzung wenig einlesen muss. **Meldet Silvio einen
 Fehler, wird er dort eingetragen, bevor gebaut wird** — mit seinen eigenen
 Worten, nicht mit einer Deutung davon. Sonst ist er in der nächsten Sitzung
 verloren.
 
-`FS3_HANDOFF_v127.md` beschreibt Erfahrungen aus den Bauzyklen. Es ist von
+`docs/legacy/FS3_HANDOFF_v127.md` beschreibt Erfahrungen aus den Bauzyklen. Es ist von
 v127 und **vor der Umstellung von 2D-Sprites auf 3D-Modelle** geschrieben,
 also in Teilen überholt — **im Zweifel gilt der Code, nicht das Handoff.**
 
@@ -111,11 +114,13 @@ nie zurückgeführt wurde, und `main` stand drei Wochen lang auf v216.
 
 ### Die alten Patch-Skripte
 
-`patch_v82.py` bis `patch_v216.py` sind die Historie. Sie bleiben liegen,
+`patch_v82.py` bis `patch_v216.py` sind die Historie und liegen seit dem
+5.12.2026 in `archiv/patches/`. Sie bleiben dort liegen,
 werden **nicht mehr ausgeführt und nicht mehr geändert**. Was eine Version
 geändert hat, steht ab v217 im Commit.
 
-`split_source.py`, `split_assets.py`, `split_images.py` sind ebenfalls Reste
+`split_source.py`, `split_assets.py`, `split_images.py` (ebenfalls in
+`archiv/patches/`) sind ebenfalls Reste
 zur Nachvollziehbarkeit und werden nicht ausgeführt.
 
 `save.sh` und `build.sh` laufen **auf Silvios Server** und haben dessen Pfade
@@ -178,7 +183,7 @@ Index, den `codemap.py` aus der neuesten Logikdatei erzeugt. Der Index wird
 
 ```
 ./checks.sh              die neueste Logikdatei, alle Stufen
-./checks.sh 217          eine bestimmte Version
+./checks.sh 217          eine bestimmte Version (die Datei muss im Hauptordner liegen)
 ./checks.sh --fast       ohne die zwei Browserstufen (beim Zwischenstand)
 ```
 
@@ -455,11 +460,17 @@ Alles Weitere (Hilfsskripte, Tabelle `HULL`): `CLAUDE_DETAILS.md`, Abschnitt C.
   gehören in `src/`.
 - Der Bereich zwischen `<!-- AUTO:START -->` und `<!-- AUTO:END -->` in
   `CODEMAP.md` — erzeugt `codemap.py`.
-- `patch_v*.py`, `split_*.py` — Historie.
+- `archiv/` — Historie: alte Logikdateien (`archiv/logik/`), Patch-Skripte
+  (`archiv/patches/`), erledigte Abschnitte der Fehlerliste
+  (`archiv/OFFENE_FEHLER_ARCHIV.md`). Nur öffnen, wenn es ausdrücklich um die
+  Historie geht. Alte Übergaben und Startprompts liegen in `docs/legacy/`.
 - Bilddaten: `ICON_DATA`, `PLANET_DATA`, `SUN_DATA` bleiben in der
   Logikdatei **leer**. Der Packer `build_game.py` füllt sie beim Bauen aus
   den Ordnern auf dem Server. `SPR_DATA` ist seit v313 (F103 Etappe 4) nur
   noch die Stelle, an die der Packer `MOUNTS` und `OUTLINES` setzt — es gibt
   keine Schiffs-Sprites mehr, jedes Schiff kommt aus seinem Modell.
-- Logikdateien älterer Versionen — sie bleiben als Stand liegen. Beim Suchen
+- Logikdateien älterer Versionen — sie liegen seit dem 5.12.2026 als Stand in
+  `archiv/logik/`; im Hauptordner liegt nur die neueste. Wer einen alten Stand
+  prüfen will, legt ihn vorübergehend zurück oder baut ihn mit
+  `git checkout <commit> -- src/` und `assemble.py` neu. Beim Suchen
   im Code also `src/` durchsuchen, nicht das Verzeichnis: `grep -rn "x" src/`.
