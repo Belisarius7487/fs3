@@ -313,6 +313,9 @@ export FS3_MVPS=/pfad/zu/MVPS-473
 python3 -I tools/pof/buildmodels.py models fimyrmidon,codeimos
 ```
 
+**Das Spielfeld lädt nur `full.bin.gz`** (`f3dLevel`, seit v201). `buildmodels.py` schreibt `lo.bin`/`hi.bin`; danach für jeden neuen Rumpf auch
+`python3 tools/pof/buildfull201.py models <schluessel>` laufen lassen, sonst bleibt das Modell im Feld ohne Textur (SAC 2 in v426, F177).
+
 **Die Modelle gehören nicht ins Repo** (`models/` ist gesperrt). Sie gehen
 als ZIP mit Pfaden `models/<schluessel>/…` auf Silvios Server, wo `build.sh`
 sie ins Web-Verzeichnis kopiert.
