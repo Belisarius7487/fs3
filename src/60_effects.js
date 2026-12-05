@@ -1022,6 +1022,7 @@ function update(){
   tickDeathRoll();
   tickEscapers();
   tickCrossGuards();
+  tickLoops();                 // F177: the round of the test bench &m=92
   tickComms();
   tickRamming();
   tickEvents();
@@ -1697,7 +1698,13 @@ function update(){
       // bolted every time it clipped a rock. shotAt is set only where a
       // bullet actually strikes.
       if(!e.fleeing && e.shotAt && !e.escaping && !e.still){ e.fleeing=true; e.vx=-1.9; }
-      e.x+=e.vx;
+      // F177: she turns towards the way she drifts or runs and flies along
+      // her nose, like a fighter, instead of sliding backwards.
+      if(e.vx && typeof frFlies === 'function' && frFlies(e)){
+        if(e.frY0 == null){ e.frY0 = e.y; e.head = (e.ang || 0) + (e.flip ? Math.PI : 0); e._face = null; }
+        frSteer(e, e.vx < 0 ? WX0 - 400 : WX1 + 400, e.frY0, Math.abs(e.vx));
+        e.minY = e.y; e.maxY = e.y;
+      } else e.x+=e.vx;
       if(e.x<WX0-140 || (e.x<-140*FIELD_K && !camSees(e.x, e.y, 300))){
         // It got away. The briefing for Small Deadly Space is explicit
         // that this is a defeat, so it is charged like one.

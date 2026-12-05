@@ -637,6 +637,14 @@ function spawnProtected(sp){
     a.minY = HUD_H+20*FIELD_K; a.maxY = MH-20*FIELD_K;
   }
   if(sp.still){ a.vy = 0; a.minY = a.y; a.maxY = a.y; }
+  // F177 (v426): a round flown for ever, corner to corner (tickLoops) -
+  // the test bench &m=92, where Silvio watches freighters turn with
+  // their cargo. In mission units like x and y.
+  if(sp.loop){
+    a.loopPts = sp.loop.map(function(p){ return [p[0]*FIELD_K, p[1]*FIELD_K]; });
+    a.loopI = 0; a.loopSpd = sp.loopSpd || 0.15;
+    a.minY = HUD_H; a.maxY = MH;
+  }
   // v275 (F89): a transport that sends Phidias drones to repair a ship.
   if(sp.repair && typeof repairSetup === 'function') repairSetup(a, sp);
   // An installation does not jump out at the end of the wave; it stays
@@ -656,7 +664,10 @@ function spawnProtected(sp){
   // snap (tickDocking sets her heading there without a turn).
   if(sp.warpIn && sp.dockTo){
     const _t = byId(sp.dockTo)[0];
-    if(_t){ a.flip = needsFlip(a.img, _t.x < a.x); a._dockFaced = true; }
+    if(_t){ a.flip = needsFlip(a.img, _t.x < a.x); a._dockFaced = true;
+      // F177: her heading goes with the way she faces - left at pi, she
+      // was mirrored round the moment her vortex closed (M13, the Halkins)
+      a.ang = 0; a.head = (spriteFacing(a.img) === 'right') !== a.flip ? 0 : Math.PI; }
   }
   // F89 (v268): an escape pod that flies into the hangar of a ship with a
   // bay (land:'GA'), with a fighter's curves instead of a straight line.
@@ -951,6 +962,15 @@ function carryCargo(e){
     cargoLost(c, e);
     return;
   }
+  // F177: it turns and rolls with her as one body - the way it lay to her
+  // when she took it (same angle, mirrored or not) is kept
+  if(c._carryRel == null) c._carryRel = {flip: !!c.flip !== !!e.flip, dAng: (c.ang || 0) - (e.ang || 0)};
+  c.flip = c._carryRel.flip ? !e.flip : !!e.flip;
+  c.ang = (e.ang || 0) + c._carryRel.dAng;
+  // lying the other way round on her, it rolls the other way about its own
+  // length to roll with her
+  c.frRollP = (c._carryRel.flip ? -1 : 1)*(e.frRollP || 0);
+  rollSync(c);
   const st = cargoSeat(e, c);
   c.x = st.x; c.y = st.y;
   c.vx = 0; c.vy = 0; c.warpX = c.x; c.warpY = c.y;
@@ -1081,8 +1101,10 @@ function tickRiders(){
       // backwards, because both are measured along the nose.
       c.ang = f.ang || 0;
       c.flip = !!f.flip;
+      c.frRollP = f.frRollP || 0;   // F177: rolls with her (frPose)
       if(dkHas(f) && dkHas(c)){
         if(c._rideUp == null){ c._rideUp = dkNeedsUpsideDown(f.img, c.img); if(c._rideUp){ c.rollV = 1; c.rollC = -1; } }
+        rollSync(c);
         const st = dkSeat(f, c, dkRideIndex(f, c.rideSlot));
         c.x = st.x; c.y = st.y; c.vx = 0; c.vy = 0;
         if(f.warpOut > 0){ c.warpMax = f.warpMax; c.warpOut = f.warpOut;
@@ -1106,6 +1128,8 @@ function tickRiders(){
   }
 }
 function tickCarry(){
+  for(const e of enemies) if(e.frRollP) frRollStep(e);   // F177 (frPose)
+  for(const e of allies) if(e.frRollP) frRollStep(e);
   tickRiders();
   for(const e of enemies.concat(allies)) if(e.dockedTo) carryCargo(e);
   for(const c of enemies.concat(allies)){
@@ -1468,10 +1492,17 @@ function tickEscapers(){
         e._face = null; e.head = (e.ang || 0) + (e.flip ? Math.PI : 0);
       }
       e._face = null;
-      dkFly(e, Math.atan2(_en.y*FIELD_K - e.y, _en.x*FIELD_K - e.x));
-      const _sp = Math.abs(e.escaping);
-      e.x += Math.cos(e.head)*_sp; e.y += Math.sin(e.head)*_sp;
+      frSteer(e, _en.x*FIELD_K, _en.y*FIELD_K, Math.abs(e.escaping));   // F177: along her nose
       e.minY = e.y; e.maxY = e.y; e.vy = 0;     // nothing else moves her height
+    } else if(typeof frFlies === 'function' && frFlies(e)){
+      // F177: no node - she still turns towards her way out and flies along
+      // her nose (to the portal or the right edge, at the height she had)
+      if(e.escY0 == null){ e.escY0 = e.y; e._face = null; e.head = (e.ang || 0) + (e.flip ? Math.PI : 0); }
+      const _ex = portalOn ? PORTAL_X*FIELD_K + 400 : WX1 + 400;
+      const _x0 = e.x;
+      frSteer(e, _ex, e.escY0, Math.abs(e.escaping));
+      if(e.escX0 == null) e.escX0 = _x0;
+      e.minY = e.y; e.maxY = e.y; e.vy = 0;
     } else e.x += e.escaping;
     // Erst weg, wenn der Rumpf ganz draussen ist - nicht wenn die Mitte
     // den Rand erreicht und das Heck noch im Bild steht.
@@ -1809,6 +1840,22 @@ function _n_label(id){
   const n = (typeof jnById === 'function') ? jnById(id) : null;
   return (n && n.label) ? n.label : 'jump node';
 }
+// F177 (v426, Silvio, 5.12.2026: freighters fly "wie die Jaeger im Spiel
+// (Nase immer in Flugrichtung, Kurven in jede Richtung, auch nach oben und
+// unten, nur langsamer und mit weiteren Boegen"): a ship with loopPts flies
+// her round for ever, on frSteer like every freighter - at her own turn
+// rate, along her nose. She makes for the next corner once she is within
+// her turning circle of this one, so she takes it in a curve.
+function tickLoops(){
+  for(const a of allies){
+    if(!a.loopPts || a.dead || a.warp > 0 || a.warpOut > 0 || a.rollT != null) continue;
+    a.vx = 0; a.vy = 0;
+    const p = a.loopPts[a.loopI % a.loopPts.length];
+    const spd = a.loopSpd*FIELD_K, rate = frFlies(a) ? frTurn(a) : DK_TURN;
+    const d = frSteer(a, p[0], p[1], spd);
+    if(d < Math.max(spd/rate, 6*FIELD_K)) a.loopI = (a.loopI + 1) % a.loopPts.length;
+  }
+}
 function tickCrossGuards(){
   for(const a of allies.slice()){
     if(!a.crossing || a.dead || allies.indexOf(a)<0) continue;
@@ -1826,42 +1873,52 @@ function tickCrossGuards(){
     // run): no standing start in the portal and no jump in her speed when
     // it closes, which is what warpsim watches for.
     const wk = (a.warp > 0 && a.warpMax > 1) ? Math.max(0, 1 - a.warp/a.warpMax) : 1;
-    // F136 (M26): a ship bound for a jump node angles towards it while she
-    // runs. The climb is held well under her forward step, so she is never
-    // seen sliding sideways - she looks where she flies (F24).
-    if(a.toNode && typeof jnById === 'function'){
-      const _n = jnById(a.toNode);
-      if(_n){
-        const _step = Math.abs(a.crossing)*wk;
-        const _dy = _n.y*FIELD_K - a.y;
-        // F162 (Silvio, 1.12.2026: "Delta springt nicht heraus, sondern
-        // verlaesst das Spielfeld einfach indem es rechts unten aus dem
-        // Bildrand fliegt statt im Jumppoint rauszuwarpen"). The cap used to
-        // be half the forward step for everyone, which is at most 45 degrees
-        // halved: the Ursas of M33 start at height 139 and their node sits
-        // at 430, so over the 470 raster points of their run they could gain
-        // 236 of the 291 they need and passed above it. The cap is there so
-        // a ship is never seen sliding sideways - and one that flies like a
-        // fighter (F139/F140) turns into its course with dkFly, so it does
-        // not slide. Those may climb the full step, 45 degrees; a larger
-        // hull that keeps its heading (F24/F101) stays at half.
-        const _lim = _step * ((typeof flyLikeFighter === 'function' && flyLikeFighter(a)) ? 1 : 0.5);
-        const _vy = Math.max(-_lim, Math.min(_lim, _dy*0.03));
-        a.y += _vy;
-        // F139: a hull smaller than a cruiser flies this leg like a fighter -
-        // she looks where she is going and turns into her course, with the
-        // same steering the dock approach uses (dkFly, 31_dock.js). A larger
-        // one keeps the heading she had (F24, F101).
-        if(typeof flyLikeFighter === 'function' && flyLikeFighter(a) && typeof dkFly === 'function'){
-          dkFly(a, Math.atan2(_vy, a.crossing));
-        } else if(typeof poseFor === 'function'){
-          a.head = Math.atan2(_vy, a.crossing);
-          const _ps = poseFor(a.head, a.flip);
-          a.ang = _ps.ang; a.flip = _ps.flip;
+    // F177 (Silvio, 5.12.2026): a freighter or transport flies like a
+    // fighter - nose first towards her node (or straight on to her edge),
+    // turning at her FreeSpace rate and moving only along her nose.
+    if(typeof frFlies === 'function' && frFlies(a) && !(a.warp > 0)){
+      const _fn = (a.toNode && typeof jnById === 'function') ? jnById(a.toNode) : null;
+      if(a.crY0 == null) a.crY0 = a.y;
+      frSteer(a, _fn ? _fn.x*FIELD_K : (a.crossing < 0 ? WX0 - 400 : WX1 + 400),
+                 _fn ? _fn.y*FIELD_K : a.crY0, Math.abs(a.crossing)*wk);
+    } else {
+      // F136 (M26): a ship bound for a jump node angles towards it while she
+      // runs. The climb is held well under her forward step, so she is never
+      // seen sliding sideways - she looks where she flies (F24).
+      if(a.toNode && typeof jnById === 'function'){
+        const _n = jnById(a.toNode);
+        if(_n){
+          const _step = Math.abs(a.crossing)*wk;
+          const _dy = _n.y*FIELD_K - a.y;
+          // F162 (Silvio, 1.12.2026: "Delta springt nicht heraus, sondern
+          // verlaesst das Spielfeld einfach indem es rechts unten aus dem
+          // Bildrand fliegt statt im Jumppoint rauszuwarpen"). The cap used to
+          // be half the forward step for everyone, which is at most 45 degrees
+          // halved: the Ursas of M33 start at height 139 and their node sits
+          // at 430, so over the 470 raster points of their run they could gain
+          // 236 of the 291 they need and passed above it. The cap is there so
+          // a ship is never seen sliding sideways - and one that flies like a
+          // fighter (F139/F140) turns into its course with dkFly, so it does
+          // not slide. Those may climb the full step, 45 degrees; a larger
+          // hull that keeps its heading (F24/F101) stays at half.
+          const _lim = _step * ((typeof flyLikeFighter === 'function' && flyLikeFighter(a)) ? 1 : 0.5);
+          const _vy = Math.max(-_lim, Math.min(_lim, _dy*0.03));
+          a.y += _vy;
+          // F139: a hull smaller than a cruiser flies this leg like a fighter -
+          // she looks where she is going and turns into her course, with the
+          // same steering the dock approach uses (dkFly, 31_dock.js). A larger
+          // one keeps the heading she had (F24, F101).
+          if(typeof flyLikeFighter === 'function' && flyLikeFighter(a) && typeof dkFly === 'function'){
+            dkFly(a, Math.atan2(_vy, a.crossing));
+          } else if(typeof poseFor === 'function'){
+            a.head = Math.atan2(_vy, a.crossing);
+            const _ps = poseFor(a.head, a.flip);
+            a.ang = _ps.ang; a.flip = _ps.flip;
+          }
         }
       }
+      a.x += a.crossing * wk;
     }
-    a.x += a.crossing * wk;
     // Inside the sphere is enough, she need not meet its middle (Silvio,
     // 23.11.2026). She opens her vortex there; the ordinary allied tick
     // runs it down and takes her off the field, and her cargo goes with
@@ -2990,6 +3047,89 @@ const SCRIPT_WAVES = {
        // a few seconds for her drones to make for the edge
        {t:'vernichtet', a:'T1', d:6, w:'abzug', a2:'', hold:true},
        {t:'verlaesst', a:'T1', w:'abzug', a2:'', hold:true}
+     ]},
+  // F177 (v426, Silvio, 5.12.2026: "Zur Not muessen wir eben alle
+  // Kleinschiffe und Container ingame nebeneinanderstellen"): test bench
+  // only, reached with &m=92. Every freighter, transport and container of
+  // the FS1 and STR strands at its true size (the model's length, 1.8 px a
+  // metre, no factor): one row of freighters, one of transports and loose
+  // containers, two rows of every pair the missions dock (cargo riding on
+  // its freighter), and a round flown for ever by freighters with their
+  // cargo (tickLoops). No enemies, nothing to win.
+  // era 'str': our ships with an id call no Shivan bombers down on
+  // themselves there (capResponseHost), so the bench stays quiet.
+  92:{name:'Test: Freighters and Cargo', era:'str', orig:18, ship:'filoki', pri:['prom1','avenger'],
+      sec:'hornet1', fac:'shivan', o:'clear', live:6,
+      ziel:'Look them over', u:[
+       {id:'S1', c:'fr', n:1, spr:'frposeidon', side:'ally', x:115.3, y:195, label:"GTFr Poseidon"},
+       {id:'S2', c:'fr', n:1, spr:'frchronos', side:'ally', x:138.7, y:195, label:"GTFr Chronos"},
+       {id:'S3', c:'fr', n:1, spr:'frbast', side:'ally', x:159.9, y:195, label:"PVFr Bast"},
+       {id:'S4', c:'fr', n:1, spr:'frmaat', side:'ally', x:173.3, y:195, label:"PVFr Ma'at"},
+       {id:'S5', c:'fr', n:1, spr:'frsatis', side:'ally', x:193.8, y:195, label:"PVFr Satis"},
+       {id:'S6', c:'fr', n:1, spr:'frmephisto', side:'ally', x:213.3, y:195, label:"SFr Mephisto"},
+       {id:'S7', c:'fr', n:1, spr:'frasmodeus', side:'ally', x:234.2, y:195, label:"SFr Asmodeus"},
+       {id:'S8', c:'tr', n:1, spr:'trelysium', side:'ally', x:112.2, y:222, label:"GTT Elysium"},
+       {id:'S9', c:'tr', n:1, spr:'trisis', side:'ally', x:120.6, y:222, label:"PVT Isis"},
+       {id:'S10', c:'tr', n:1, spr:'trazrael', side:'ally', x:131.5, y:222, label:"ST Azrael"},
+       {id:'S11', c:'fc', n:1, spr:'fcsc5', side:'ally', x:141.8, y:222, label:"SC 5"},
+       {id:'S12', c:'fc', n:1, spr:'fcvc3', side:'ally', x:148.5, y:222, label:"VC 3"},
+       {id:'S13', c:'fc', n:1, spr:'fcvac4', side:'ally', x:156.4, y:222, label:"VAC 4"},
+       {id:'S14', c:'fc', n:1, spr:'fcsac2', side:'ally', x:166.0, y:222, label:"SAC 2"},
+       {id:'S15', c:'fc', n:1, spr:'fctc2', side:'ally', x:176.5, y:222, label:"TC 2"},
+       {id:'S16', c:'fc', n:1, spr:'fctsc2', side:'ally', x:187.8, y:222, label:"TSC 2"},
+       {id:'S17', c:'fc', n:1, spr:'fctac1', side:'ally', x:201.5, y:222, label:"TAC 1"},
+       {id:'D18', c:'fr', n:1, spr:'frposeidon', side:'ally', x:115.3, y:250, label:"GTFr Poseidon"},
+       {id:'D18K', c:'fc', n:1, spr:'fcsac2', side:'ally', ride:'D18', label:"SAC 2"},
+       {id:'D19', c:'fr', n:1, spr:'frposeidon', side:'ally', x:131.9, y:250, label:"GTFr Poseidon"},
+       {id:'D19K', c:'fc', n:1, spr:'fcsc5', side:'ally', ride:'D19', label:"SC 5"},
+       {id:'D20', c:'fr', n:1, spr:'frposeidon', side:'ally', x:148.4, y:250, label:"GTFr Poseidon"},
+       {id:'D20K', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'D20', label:"VC 3"},
+       {id:'D21', c:'fr', n:1, spr:'frposeidon', side:'ally', x:165.0, y:250, label:"GTFr Poseidon"},
+       {id:'D21K', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'D21', label:"VAC 4"},
+       {id:'D22', c:'fr', n:1, spr:'frposeidon', side:'ally', x:181.6, y:250, label:"GTFr Poseidon"},
+       {id:'D22K', c:'fc', n:1, spr:'fctsc2', side:'ally', ride:'D22', label:"TSC 2"},
+       {id:'D23', c:'fr', n:1, spr:'frchronos', side:'ally', x:207.0, y:250, label:"GTFr Chronos"},
+       {id:'D23K', c:'fc', n:1, spr:'fctac1', side:'ally', ride:'D23', label:"TAC 1"},
+       {id:'D24', c:'fr', n:1, spr:'frchronos', side:'ally', x:241.2, y:250, label:"GTFr Chronos"},
+       {id:'D24K', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'D24', label:"VC 3"},
+       {id:'D25', c:'fr', n:1, spr:'frchronos', side:'ally', x:275.5, y:250, label:"GTFr Chronos"},
+       {id:'D25K', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'D25', label:"VAC 4"},
+       {id:'D26', c:'fr', n:1, spr:'frmaat', side:'ally', x:116.3, y:275, label:"PVFr Ma'at"},
+       {id:'D26K', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'D26', label:"VAC 4"},
+       {id:'D27', c:'fr', n:1, spr:'frmaat', side:'ally', x:134.8, y:275, label:"PVFr Ma'at"},
+       {id:'D27K', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'D27', label:"VC 3"},
+       {id:'D28', c:'fr', n:1, spr:'frbast', side:'ally', x:150.2, y:275, label:"PVFr Bast"},
+       {id:'D28K', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'D28', label:"VC 3"},
+       {id:'D29', c:'fr', n:1, spr:'frmephisto', side:'ally', x:164.5, y:275, label:"SFr Mephisto"},
+       {id:'D29K', c:'fc', n:1, spr:'fcsc5', side:'ally', ride:'D29', label:"SC 5"},
+       {id:'D30', c:'fr', n:1, spr:'frasmodeus', side:'ally', x:187.4, y:275, label:"SFr Asmodeus"},
+       {id:'D30K', c:'fc', n:1, spr:'fcsc5', side:'ally', ride:'D30', label:"SC 5"},
+       {id:'D31', c:'tr', n:1, spr:'trelysium', side:'ally', x:207.4, y:275, label:"GTT Elysium"},
+       {id:'D31K', c:'fc', n:1, spr:'fcsc5', side:'ally', ride:'D31', label:"SC 5"},
+       {id:'D32', c:'tr', n:1, spr:'trelysium', side:'ally', x:217.8, y:275, label:"GTT Elysium"},
+       {id:'D32K', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'D32', label:"VC 3"},
+       {id:'L33', c:'fr', n:1, spr:'frposeidon', side:'ally', x:110.0, y:300.0, loop:[[330,300],[330,380],[110,380],[110,300]], label:"GTFr Poseidon"},
+       {id:'L33K', c:'fc', n:1, spr:'fcsac2', side:'ally', ride:'L33', label:"SAC 2"},
+       {id:'L34', c:'fr', n:1, spr:'frchronos', side:'ally', x:164.5, y:300.0, loop:[[330,300],[330,380],[110,380],[110,300]], label:"GTFr Chronos"},
+       {id:'L34K', c:'fc', n:1, spr:'fctac1', side:'ally', ride:'L34', label:"TAC 1"},
+       {id:'L35', c:'fr', n:1, spr:'frmaat', side:'ally', x:219.1, y:300.0, loop:[[330,300],[330,380],[110,380],[110,300]], label:"PVFr Ma'at"},
+       {id:'L35K', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'L35', label:"VAC 4"},
+       {id:'L36', c:'fr', n:1, spr:'frbast', side:'ally', x:273.6, y:300.0, loop:[[330,300],[330,380],[110,380],[110,300]], label:"PVFr Bast"},
+       {id:'L36K', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'L36', label:"VC 3"},
+       {id:'L37', c:'fr', n:1, spr:'frmephisto', side:'ally', x:328.2, y:300.0, loop:[[330,300],[330,380],[110,380],[110,300]], label:"SFr Mephisto"},
+       {id:'L37K', c:'fc', n:1, spr:'fcsc5', side:'ally', ride:'L37', label:"SC 5"},
+       {id:'L38', c:'fr', n:1, spr:'frasmodeus', side:'ally', x:330.0, y:352.7, loop:[[330,380],[110,380],[110,300],[330,300]], label:"SFr Asmodeus"},
+       {id:'L38K', c:'fc', n:1, spr:'fcsc5', side:'ally', ride:'L38', label:"SC 5"},
+       {id:'L39', c:'fr', n:1, spr:'frchronos', side:'ally', x:302.7, y:380.0, loop:[[110,380],[110,300],[330,300],[330,380]], label:"GTFr Chronos"},
+       {id:'L39K', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'L39', label:"VAC 4"},
+       {id:'L40', c:'tr', n:1, spr:'trelysium', side:'ally', x:248.2, y:380.0, loop:[[110,380],[110,300],[330,300],[330,380]], label:"GTT Elysium"},
+       {id:'L40K', c:'fc', n:1, spr:'fcsc5', side:'ally', ride:'L40', label:"SC 5"},
+       {id:'L41', c:'fr', n:1, spr:'frsatis', side:'ally', x:193.6, y:380.0, loop:[[110,380],[110,300],[330,300],[330,380]], label:"PVFr Satis"},
+       {id:'L42', c:'tr', n:1, spr:'trazrael', side:'ally', x:139.1, y:380.0, loop:[[110,380],[110,300],[330,300],[330,380]], label:"ST Azrael"},
+       {id:'L43', c:'tr', n:1, spr:'trisis', side:'ally', x:110.0, y:354.5, loop:[[110,300],[330,300],[330,380],[110,380]], label:"PVT Isis"}
+     ], ev:[
+       // held open for as long as Silvio looks: nothing here ever falls
+       {t:'vernichtet', a:'S1', w:'abzug', a2:'', hold:true}
      ]},
   // ── FS1 STRAND (v240) ──────────────────────────────────────
   // The FS1 campaign, as drafted with Silvio (FS1_MISSIONEN.md). era: the
@@ -4153,16 +4293,15 @@ const SCRIPT_WAVES = {
        {id:'W2', c:'bo', n:1, size:3, spr:'boathena', side:'ally'},
        // six containers: one for each of the six freighters that come for
        // them, else two would find none and jump out empty at once
-       // F99 (v283): as large as still fits the Chronos' deck between her
-       // end blocks (docksim 12) - any of them may be hers. Was VC3 x3 and
-       // VAC4 x1.4 (F94); those rested on her end blocks. F176: the factors
-       // scaled so each is drawn as large as before the common freight scale.
-       {id:'K', c:'fc', n:1, spr:'fcvc3', big:3.85, x:252, y:220},
-       {id:'K', c:'fc', n:1, spr:'fcvac4', big:1.67, x:283, y:243},
-       {id:'K', c:'fc', n:1, spr:'fcvc3', big:3.85, x:260, y:266},
-       {id:'K', c:'fc', n:1, spr:'fcvac4', big:1.67, x:283, y:286},
-       {id:'K', c:'fc', n:1, spr:'fcvc3', big:3.85, x:260, y:309},
-       {id:'K', c:'fc', n:1, spr:'fcvac4', big:1.67, x:283, y:329},
+       // F177 (Silvio, 5.12.2026: "Ich moechte nicht, dass Frachtkisten
+       // kuenstlich ihre Groesse geaendert bekommen, um in die Ankerpunkte zu
+       // passen. In Freespace passen sie ja auch."): true size, no factor.
+       {id:'K', c:'fc', n:1, spr:'fcvc3', x:252, y:220},
+       {id:'K', c:'fc', n:1, spr:'fcvac4', x:283, y:243},
+       {id:'K', c:'fc', n:1, spr:'fcvc3', x:260, y:266},
+       {id:'K', c:'fc', n:1, spr:'fcvac4', x:283, y:286},
+       {id:'K', c:'fc', n:1, spr:'fcvc3', x:260, y:309},
+       {id:'K', c:'fc', n:1, spr:'fcvac4', x:283, y:329},
        {id:'G1', c:'sg', n:1, spr:'sgankh', x:233, y:266},
        {id:'G1', c:'sg', n:1, spr:'sgankh', x:307, y:216},
        {id:'G1', c:'sg', n:1, spr:'sgankh', x:307, y:329},
@@ -6273,11 +6412,9 @@ const SCRIPT_WAVES = {
         dockTo:'RO', dockBeside:-40, dockStay:true, dockSpd:0.05, label:'GTFr Iota 1'},
        {id:'I2', mark:'protect', c:'fr', n:1, spr:'frchronos', side:'ally', x:60, y:280,
         dockTo:'RO', dockBeside:40, dockStay:true, dockSpd:0.05, label:'GTFr Iota 2'},
-       // F176: at the common freight scale a TAC 1 of full length rests on
-       // the Chronos' end blocks (docksim 12); 0.85 is the largest that
-       // sits in her bay with a margin (0.9 passes, 0.95 does not).
-       {id:'C1', c:'fc', n:1, spr:'fctac1', big:0.85, side:'ally', ride:'I1', label:'Cargo'},
-       {id:'C2', c:'fc', n:1, spr:'fctac1', big:0.85, side:'ally', ride:'I2', label:'Cargo'},
+       // F177: true size, no factor (Silvio, 5.12.2026).
+       {id:'C1', c:'fc', n:1, spr:'fctac1', side:'ally', ride:'I1', label:'Cargo'},
+       {id:'C2', c:'fc', n:1, spr:'fctac1', side:'ally', ride:'I2', label:'Cargo'},
        // Without a bracket: she is the meeting point, not a charge.
        // stay: she does not jump out at the end (Silvio, 3.12.2026: "sollte gar
        // nicht rauswarpen" - the supplies were set down for her).
@@ -6359,10 +6496,10 @@ const SCRIPT_WAVES = {
        {id:'A2', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Alpha'},
        {id:'LE', c:'cr', n:1, spr:'crleviathan', side:'ally', still:true, stay:true, noWarp:true, noWings:true,
         hurt:0.35, x:330, y:450, label:'GTC Leto'},
-       {id:'C1', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.85, side:'ally', x:280, y:140, label:'Cargo 01'},
-       {id:'C2', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.85, side:'ally', x:330, y:220, label:'Cargo 02'},
-       {id:'C3', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.85, side:'ally', x:280, y:300, label:'Cargo 03'},
-       {id:'C4', mark:'protect', c:'fc', n:1, spr:'fctac1', big:0.85, side:'ally', x:330, y:370, label:'Cargo 04'},
+       {id:'C1', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', x:280, y:140, label:'Cargo 01'},
+       {id:'C2', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', x:330, y:220, label:'Cargo 02'},
+       {id:'C3', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', x:280, y:300, label:'Cargo 03'},
+       {id:'C4', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', x:330, y:370, label:'Cargo 04'},
        {id:'RY', c:'fi', n:1, size:3, spr:'fiapollo', fac:'ntf', t:4,  x:700, y:180, label:'Ryu'},
        {id:'ZN', c:'fi', n:1, size:3, spr:'fiangel',  fac:'ntf', t:10, x:700, y:360, label:'Zen'},
        // The five Chronos, alike until scanned. Ours carry their container
@@ -9115,6 +9252,7 @@ function scriptUnit(u, fac, q){
            dockSpd:u.dockSpd,                     // F173: a slower approach
            dockTake:u.dockTake,                   // F174 (M40): takes the Ratna out
            big:u.big,                             // F173 (v419): drawn smaller to fit a bay
+           loop:u.loop, loopSpd:u.loopSpd,        // F177: the round of &m=92
            repair:u.repair, repPct:u.repPct});   // v275 (F89): Phidias drones
     else
       put({time:t0+i*stagger, type:fix, spr:u.spr||'', fac:u.fac||fac, noWarp:(fix!=='ast' && !u.warpIn)?1:0,   // F93 (v277): warpIn - a late one jumps in   // v253: u.fac, Shivan cargo in an HoL mission

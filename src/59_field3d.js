@@ -37,7 +37,7 @@ const F3D_KEYS = ['crcain', 'crlilith', 'crrakshasa', 'comoloch', 'dedemon', 'de
 // where the sprite was mirrored the hull rolls half round her length, and
 // she banks into her turns (f3dTurnRoll).
 const F3D_SMALL = ['boamun', 'boartemisdh', 'boboanerges', 'bonahema', 'bonephilim', 'boseraphim', 'boshaitan', 'botaurvi', 'bozeus',
-  'ephermes', 'epra', 'fcmeson', 'fcsac3', 'fcsc5', 'fctac1', 'fctc2', 'fctctri', 'fctsc2', 'fcttc1', 'fcvac4', 'fcvac5', 'fcvc3',
+  'ephermes', 'epra', 'fcmeson', 'fcsac2', 'fcsac3', 'fcsc5', 'fctac1', 'fctc2', 'fctctri', 'fctsc2', 'fcttc1', 'fcvac4', 'fcvac5', 'fcvc3',
   'fiaeshma', 'fianubis', 'fiastaroth', 'fibasilisk', 'fidragon', 'filoki', 'fimanticore', 'fiscorpion',
   // F103 stage 4 (v312): the Angel was the one hull that could still turn
   // up in the field (the old random waves, ter_fighters) and was drawn
@@ -750,8 +750,9 @@ function f3dMat(e, x, y, L){
   const sz = L.head.size, span = sz[2]*Math.abs(Math.cos(vw)) + sz[0]*Math.abs(Math.sin(vw));
   const s = w/Math.max(0.01, span/L.head.ext);
   const a = -(e.ang||0), ca = Math.cos(a), sa = Math.sin(a), cy = Math.cos(yaw), sy = Math.sin(yaw);
-  const rl = (F3D_ROLL[e.img] || 0) + (f3dSmall(F3D_ALIAS[e.img] || e.img) ? f3dTurnRoll(e) : 0)
-           + (e.rollV ? Math.PI*e.rollV : 0);      // v254 (F51): a half roll about her length
+  const rl = (F3D_ROLL[e.img] || 0) + f3dOwnRoll(e)
+           + (e.rollV ? Math.PI*e.rollV : 0)       // v254 (F51): a half roll about her length
+           + (e.frRollP ? Math.PI*e.frRollP : 0);  // F177: rolling out of a mirrored pose (frPose)
   const tz = f3dSmall(F3D_ALIAS[e.img] || e.img) ? f3dCargoZ(e) : -s*(sz[0]*Math.abs(Math.cos(vw)) + sz[2]*Math.abs(Math.sin(vw)))/2/L.head.ext;
   // F97 (v281): a held container is drawn no deeper (towards the camera)
   // than fits between her arms - its length and height, all a side view
@@ -775,6 +776,14 @@ function f3dMat(e, x, y, L){
     -s*sa,   s*ca,    0,     0,
     s*ca*sy, s*sa*sy, s*cy,  0,
     x,       -y,      tz,    1]);
+}
+// The roll a hull takes on her own as she turns (f3dTurnRoll) - a small
+// craft only. F177: a container on a freighter takes none; it rolls with
+// her (frRollP, frPose in 31_dock.js), as one body.
+function f3dOwnRoll(e){
+  if(!f3dSmall(F3D_ALIAS[e.img] || e.img)) return 0;
+  if(e.type === 'container' && f3dCargoHost(e)) return 0;
+  return f3dTurnRoll(e);
 }
 // v203: how far a small craft is rolled about her length. The sprite was
 // mirrored when her nose came round past the vertical (poseFor, KEEP_UPRIGHT);

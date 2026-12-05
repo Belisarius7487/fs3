@@ -45,9 +45,11 @@ const NAMES = ['dockPoint','dockPointN','tickRiders','dockOffset','unitAlive','i
   // F156 (v386): what she does with her nose when she leaves a dock
   'dkSteersHerself','dkCastOffTurn',
   // F140 (v350): the kind of ship decides who flies like a small one
-  'flyCrLen','flyLikeFighter'];
+  'flyCrLen','flyLikeFighter',
+  // F177: freighters steer like fighters
+  'frTurn','frFlies','frSteer','frPose','rollSync','frRollStep'];
 // their constants, as the game has them
-const DK_CONSTS = (src.match(/^(?:const|let) (?:DK_\w+|FLY_\w+|DOCK_ROLL_STEPS|FACE_TURN_STEPS|KEEP_UPRIGHT|FLIP_HYST)\b.*$/mg) || []).join('\n');
+const DK_CONSTS = (src.match(/^(?:const|let) (?:DK_\w+|FLY_\w+|FR_\w+|AI_TURN_ANCHOR|DOCK_ROLL_STEPS|FACE_TURN_STEPS|KEEP_UPRIGHT|FLIP_HYST)\b.*$/mg) || []).join('\n');
 
 const world = `
 let wave=0, enemies=[], allies=[], SUB_MSGS=[], EV_DOCK={}, EV_SEEN={}, EV_HELD={}, EV_LEFT={}, EV_TAKEN={}, EV_EMPTY={}, spawnQ=[];

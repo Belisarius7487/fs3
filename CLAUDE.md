@@ -249,6 +249,7 @@ An die URL anhängen. Geprüft gegen den Code in v216:
 | `&practice=1` | Übungsmodus |
 | `&warp=oval\|rund\|alt` | Form des Sprungtors |
 | `&warm=0` | ohne das Vorwärmen beim Missionsbeginn (F104, v307), zum Vergleichen |
+| `&m=92` | Vergleichsbank (F177, v426): alle Frachter, Transporter und Kisten in wahrer Größe nebeneinander, angedockte Paare und eine Runde mit Kisten im Flug — keine Mission, keine Gegner |
 
 Übliche Testadresse:
 `https://dev.hard-light.org/fs3/?v=217&ui=1&ships=9&wpn=1`

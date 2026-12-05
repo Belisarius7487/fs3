@@ -378,7 +378,8 @@ function capHolds(o){
   // back and forth instead of warping out to the right, and could not be
   // protected (Silvio, v216). A crossing is the drive itself, not something
   // added to another drive.
-  return !!(o.still || o.capRam || o.crossing || o.transit || o.dockTo || o.fleeing || o.escaping || o.platform
+  // loopPts: she flies a round of her own (tickLoops, F177 test bench)
+  return !!(o.still || o.loopPts || o.capRam || o.crossing || o.transit || o.dockTo || o.fleeing || o.escaping || o.platform
             || o.colossus || (o.minY != null && o.maxY != null && o.maxY - o.minY < 1));
 }
 function capMovers(){

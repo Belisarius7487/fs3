@@ -168,10 +168,79 @@ function dkCastOffTurn(o){
 function dkFly(o, want){
   if(o.head == null) o.head = (o.ang || 0) + (o.flip ? Math.PI : 0);
   const off = dkAngDiff(want, o.head);
-  o.head += (Math.abs(off) <= DK_TURN ? off : (off > 0 ? DK_TURN : -DK_TURN));
-  const ps = poseFor(o.head, o.flip);
-  o.ang = ps.ang; o.flip = ps.flip;
+  const rate = (typeof frFlies === 'function' && frFlies(o)) ? frTurn(o) : DK_TURN;   // F177
+  o.head += (Math.abs(off) <= rate ? off : (off > 0 ? rate : -rate));
+  frPose(o);
   return Math.abs(dkAngDiff(want, o.head)) <= 1e-3;
+}
+// F177 (Silvio, 5.12.2026): freighters and transports fly "wie die Jaeger im
+// Spiel (Nase immer in Flugrichtung, Kurven in jede Richtung, auch nach oben
+// und unten, nur langsamer und mit weiteren Boegen - genau so". Their turn
+// rate comes from FreeSpace as the fighters' does (aiTurn): ships.tbl
+// $Rotation time, first value, seconds (FS1/FSPort table; Argo, Triton and
+// Dis are not in our tables and take the value of their kind).
+const FR_ROT = {frposeidon: 15, frchronos: 25, frbast: 25, frmaat: 25, frsatis: 25, frmephisto: 25, frasmodeus: 25, trelysium: 4, trazrael: 4, trisis: 4};
+const FR_ROT_KIND = {fr: 25, tr: 4};
+const FR_MIN_FWD = 0.4;
+function frTurn(o){
+  const r = FR_ROT[o.img] || FR_ROT_KIND[hullClass(o.img)];
+  return r ? AI_TURN_ANCHOR*4.0/r : DK_TURN;
+}
+function frFlies(o){ return !!o && !!FR_ROT_KIND[hullClass(o.img)]; }
+// Draw her from her heading. Past the vertical poseFor mirrors her, so her
+// belly stays down - for a fighter (f3dTurnRoll rolls the picture) and for
+// a freighter. A mirrored side view is the hull rolled half round her
+// length, so a freighter (and the cargo on her, carryCargo) takes that half
+// roll as frRollP and rolls back out of it at her own rate: no snap of her
+// hull or of the container on her dock (F177, M3: 16 px at the flip).
+function frPose(o){
+  const was = !!o.flip, ps = poseFor(o.head, o.flip);
+  o.ang = ps.ang; o.flip = ps.flip;
+  if(frFlies(o) && o.flip !== was){
+    let p = (o.frRollP || 0) + 1;
+    if(p > 1) p -= 2;
+    o.frRollP = p;
+  }
+  rollSync(o);
+}
+// Once a step for every ship (tickCarry): the roll out of a mirrored pose
+// goes on at her own rate whatever she is doing - flying, sliding in to
+// dock or lying docked.
+function frRollStep(o){
+  if(!o.frRollP) return;
+  const st = (frFlies(o) ? frTurn(o) : DK_TURN)/Math.PI;
+  o.frRollP = Math.abs(o.frRollP) <= st ? 0 : o.frRollP - Math.sign(o.frRollP)*st;
+  rollSync(o);
+}
+// rollC from both rolls: the half roll of a dock (rollV, F51) and the one
+// out of a mirrored pose (frRollP)
+function rollSync(o){
+  if(o.rollV == null && !o.frRollP) return;
+  o.rollC = Math.cos(Math.PI*((o.rollV || 0) + (o.frRollP || 0)));
+}
+// One step towards (tx, ty): turn the nose at her own rate, then move along
+// the nose - never sideways. Off her course she slows down, but never below
+// FR_MIN_FWD of her speed: like a fighter she keeps going and comes round
+// in a wide curve (Silvio, F177: "nur langsamer und mit weiteren Boegen").
+// Close to the point she slows enough that her curve still reaches it
+// instead of circling it. Returns the distance left.
+function frSteer(o, tx, ty, spd){
+  const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy);
+  if(d < 0.5){ o.x = tx; o.y = ty; return 0; }
+  const want = Math.atan2(dy, dx);
+  if(o.head == null) o.head = (o.ang || 0) + (o.flip ? Math.PI : 0);
+  const rate = frFlies(o) ? frTurn(o) : DK_TURN;
+  const off0 = dkAngDiff(want, o.head);
+  o.head += (Math.abs(off0) <= rate ? off0 : (off0 > 0 ? rate : -rate));
+  frPose(o);
+  const off = Math.abs(dkAngDiff(want, o.head));
+  let v = Math.min(d, spd*Math.max(FR_MIN_FWD, Math.cos(Math.min(off, Math.PI/2))));
+  // her circle through the point (chord d = 2 R sin off): slower if it
+  // would be too wide to reach it
+  const sn = Math.sin(off);
+  if(sn > 1e-3) v = Math.min(v, rate*d/(2*sn));
+  o.x += Math.cos(o.head)*v; o.y += Math.sin(o.head)*v;
+  return Math.hypot(tx - o.x, ty - o.y);
 }
 function dkPose(o, i, r, flip, noAng, angAt){
   const d = dkList(o)[i], H = dkHalf(o);
@@ -215,6 +284,7 @@ function dkClear(o, i){ const d = dkList(o)[i]; return (d && d.clear || 0)*dkHal
 // measured on her model. A wall is a row of her hull reaching out beyond
 // DK_WALL of the container's height, inside its length; low bumps on a
 // deck (the Bast) are no walls, the container rests on them.
+const DK_CLIP_M = 2;     // F177: metres of a container's ends that may lie in her hull
 const DK_WALL = 0.3;
 function dkMeet(A, iA, rA, fA, B, iB, rB, thinOk){
   const PA = dkPose(A, iA, rA, fA, true), PB = dkPose(B, iB, rB, null, true);
@@ -250,6 +320,18 @@ function dkMeet(A, iA, rA, fA, B, iB, rB, thinOk){
     }
     if(!mid && near < half) thin = Math.max(0.05, near/half);
   }
+  // F177 (Silvio, 5.12.2026: "In Freespace passen sie ja auch"; the TAC 1
+  // lies lengthwise on the Chronos): FreeSpace puts the two dock points on
+  // each other and keeps nothing apart. The TAC 1 is 58 m, the Chronos'
+  // deck between her end blocks 55 m - its ends lie a metre or two in her
+  // blocks there. So at a container the last DK_CLIP_M metres of each of
+  // its ends may lie in her hull; anything more still holds it off.
+  let e0 = -1e9, e1 = 1e9;
+  if(thinOk && s1 > s0){
+    const mb = mountsFor(B.img), Lb = mb && mb.m3d && mb.m3d.len;
+    const cl = Lb ? DK_CLIP_M*dkHalf(B)/(Lb/2) : 0;
+    if(cl > 0 && s1 - s0 > 4*cl){ e0 = s0 + cl; e1 = s1 - cl; }
+  }
   let gap = -1e9;
   for(let r = 0; r < ga.nw; r++){
     const dep = (r + ga.w0)*ca*wa;                    // depth of this row
@@ -259,6 +341,7 @@ function dkMeet(A, iA, rA, fA, B, iB, rB, thinOk){
       const ha = ga._g[r*ga.nu + c];
       if(ha == null) continue;
       const sv = (c + ga.u0)*ca*ka;                    // along the line
+      if(sv < e0 || sv > e1) continue;                 // its ends (F177)
       const ib = Math.round(sv/(cb*kb)) - gb.u0;
       if(ib < 0 || ib >= gb.nu) continue;
       const hb = gb._g[jb*gb.nu + ib];
@@ -365,14 +448,16 @@ function dkApproach(e, t){
     // senkrecht nach unten"): on her way to a SHIP the kind decides (F140),
     // not the length - she turns into her course. To a container the old
     // rule stays (docksim 13, 14).
-    k.fly = dkFlies(e) || (!toC && flyLikeFighter(e));
+    k.fly = dkFlies(e) || flyLikeFighter(e);   // F177: to cargo as well
     // F125 (v327): docked she lies the way the target lies - same angle,
     // nose the same way. Her standoff is worked out from that pose, not
     // from the one she is turning through, so it does not wander while
     // she turns.
     k.ang = t.ang || 0;
     if(k.fly){
-      k.flip = !!t.flip;
+      // to a container she keeps the way she came (k.wantLeft), so her
+      // last leg runs along her nose and she needs no turn at the end
+      if(!toC) k.flip = !!t.flip;
       if(e.head == null) e.head = (e.ang || 0) + (e.flip ? Math.PI : 0);
     } else {
       const goFlip = needsFlip(e.img, k.left);
@@ -388,7 +473,7 @@ function dkApproach(e, t){
   if(k.roll && (e.rollV == null || e.rollV < 1)){
     if(e.rollV == null) e.rollV = 0;
     e.rollV = Math.min(1, e.rollV + 1/DOCK_ROLL_STEPS);
-    e.rollC = Math.cos(Math.PI*e.rollV);
+    rollSync(e);
   }
   // F125 (v325/v326, Silvio, 18.11.2026): the target lies where it was left
   // and is never turned; the ship coming for it turns into its angle, a
@@ -415,7 +500,28 @@ function dkApproach(e, t){
       let mx = Math.max(-_ds*1.6, Math.min(_ds*1.6, dx));
       const my = Math.max(-_ds, Math.min(_ds, dy));
       if(over && Math.abs(dy) > 2) mx = 0;
-      if(k.fly && (mx || my)) dkFly(e, Math.atan2(my, mx));
+      // F177: one that flies like a fighter moves along her nose, never
+      // sideways - the Chronos of M40 slid down while her nose turned.
+      // Not yet at her standoff height, she first makes for a point at that
+      // height beside the target, so her curve never cuts across it; from
+      // there she follows the line at that height to her standoff. Over
+      // it already (set there at the start), she rises straight as before.
+      if(k.fly && !(over && Math.abs(dy) > 2 && !k.wDone)){
+        if(k.wDone == null) k.wDone = Math.abs(dy) <= 2;
+        let tx = hx, ty = hy;
+        if(!k.wDone){
+          const side = (e.x < t.x) ? -1 : 1, reach = dkHalf(e) + dkHalf(t) + DK_MARGIN*3;
+          tx = t.x + side*reach;
+          if(Math.hypot(tx - e.x, ty - e.y) < 8) k.wDone = true;
+        }
+        if(k.wDone){
+          // a point a little ahead on the line, so she settles onto it
+          const ahead = 30;
+          if(Math.abs(hx - e.x) > ahead) tx = e.x + Math.sign(hx - e.x)*ahead;
+        }
+        frSteer(e, tx, ty, _ds*1.6);
+        return false;
+      }
       e.x += mx; e.y += my;
       return false;
     }

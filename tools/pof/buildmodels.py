@@ -57,6 +57,8 @@ HULLS.update({
  'boshaitan': ('MV_Assets_S', 'Shaitan'), 'botaurvi': ('MV_Assets_S', 'Taurvi'), 'bozeus': ('MV_Assets_T_1', 'Zeus'),
  'ephermes': ('MV_Assets_T_1', 'Hermes'), 'epra': ('MV_Assets_V', 'ra'),
  'fcmeson': ('MV_Assets_T_1', 'TC-Meson'), 'fcsac3': ('MV_Assets_S', 'SAC3'), 'fcsc5': ('MV_Assets_S', 'SC5'),
+ # F177 (Silvio, 5.12.2026): the SAC 2, the Shivan container a Poseidon carries
+ 'fcsac2': ('MV_Assets_S', 'SAC2'),
  'fctac1': ('MV_Assets_T_1', 'TAC1'), 'fctc2': ('MV_Assets_T_1', 'tc2'), 'fctctri': ('MV_Assets_T_1', 'TC-TRI'),
  'fctsc2': ('MV_Assets_T_1', 'tc2x'), 'fcttc1': ('MV_Assets_T_1', 'ttc1'), 'fcvac4': ('MV_Assets_V', 'vac4'),
  'fcvac5': ('MV_Assets_V', 'vac5'), 'fcvc3': ('MV_Assets_V', 'VC3'),
@@ -89,7 +91,7 @@ HULLS.update({
 # model it goes to the server as a ZIP, never into the repo.
 HULLS.update({'suphidias': ('bp', 'phidias')})
 SMALL_NEW = ['boamun', 'boartemisdh', 'boboanerges', 'bonahema', 'bonephilim', 'boseraphim', 'boshaitan', 'botaurvi', 'bozeus',
- 'ephermes', 'epra', 'fcmeson', 'fcsac3', 'fcsc5', 'fctac1', 'fctc2', 'fctctri', 'fctsc2', 'fcttc1', 'fcvac4', 'fcvac5', 'fcvc3',
+ 'ephermes', 'epra', 'fcmeson', 'fcsac2', 'fcsac3', 'fcsc5', 'fctac1', 'fctc2', 'fctctri', 'fctsc2', 'fcttc1', 'fcvac4', 'fcvac5', 'fcvc3',
  'fiaeshma', 'fianubis', 'fiastaroth', 'fibasilisk', 'fidragon', 'filoki', 'fimanticore', 'fiscorpion',
  'sgalastor', 'sgankh', 'sgbelial', 'sgcerberus', 'sgtrident', 'sgwatchdog', 'sucentaur', 'suhygeia', 'sunephthys', 'suscarab']
 PLAYER = ['fitoth', 'fihorus', 'boosiris', 'fiserapis', 'fiseth', 'bobakha', 'fitauret', 'bosekhmet', 'fiptah', 'fimyrmidon',

@@ -136,7 +136,7 @@ HULL = {
   'Terran Asteroid Base':'inastbase',   # v235: Base2R-01.pof, FS2 MediaVPs
   'Vasudan Asteroid Base':'incheops',   # v235: cheops.pof, FSPort MediaVPs
   'TAC 1':'fctac1', 'TC 2':'fctc2', 'TSC 2':'fctsc2', 'TTC 1':'fcttc1',
-  'TC-TRI':'fctctri', 'TC-Meson Bomb':'fcmeson', 'SC 5':'fcsc5',
+  'TC-TRI':'fctctri', 'TC-Meson Bomb':'fcmeson', 'SC 5':'fcsc5', 'SAC 2':'fcsac2',
   'SAC 2':'fcsac3',                     # the SAC 3 stands in (Silvio)
   'SAC 3':'fcsac3', 'VC 3':'fcvc3', 'VAC 4':'fcvac4',
   'VAC 5':'fcvac5',

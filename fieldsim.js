@@ -4218,7 +4218,13 @@ scenario('FS1 M3 Small Deadly Space: runners, the McCarthy, then FS2 again', 'm=
   // v244: the container stays on the deck through the turn - it moves with
   // the dock point step by step, it does not slide off and snap back
   const runners = byId('F1').concat(byId('F2'));
-  let slip = 0;
+  // F177 (v426, Silvio, 5.12.2026: freighters fly like fighters - "Nase
+  // immer in Flugrichtung, Kurven in jede Richtung, auch nach oben und
+  // unten, nur langsamer und mit weiteren Boegen"): she no longer turns
+  // round on the spot about her height axis (turnP, v243) but comes round
+  // in a curve, her nose leading - up or down through the vertical.
+  const h0 = runners.map(f=>f.head != null ? f.head : (f.ang||0) + (f.flip ? Math.PI : 0));
+  let slip = 0, upright = false;
   for(let i=0;i<60;i++){
     FS.step(1);
     for(const f of runners){
@@ -4229,24 +4235,38 @@ scenario('FS1 M3 Small Deadly Space: runners, the McCarthy, then FS2 again', 'm=
       slip = Math.max(slip, Math.hypot(c.x - q.x, c.y - q.y));
     }
   }
-  r.containerTurnsWithHer = runners.some(f=>f.dockedTo && f.dockedTo.turnP===f.turnP && f.turnP>0)
+  r.containerTurnsWithHer = runners.some((f, i)=>f.dockedTo && f.head != null && Math.abs(dkAngDiff(f.head, h0[i])) > 0.05)
                           && slip < 2;
-  r.runnerTurnsRound = runners.some(f=>f.turnP > 0 && f.turnP < 1 && f.flip===needsFlip(f.img, true));
+  // half way round her nose points up or down, and the container is still
+  // in its seat on her
+  for(let i=0;i<1500 && !upright;i++){
+    FS.step(1);
+    for(const f of runners){
+      if(f.dead || !f.dockedTo || f.head == null) continue;
+      const c = f.dockedTo, q = cargoSeat(f, c);
+      slip = Math.max(slip, Math.hypot(c.x - q.x, c.y - q.y));
+      if(Math.abs(Math.cos(f.head)) < 0.3) upright = true;
+    }
+  }
+  r.runnerTurnsRound = upright && slip < 2;
   // no snap at the end of the turn either
   let jump = 0, roll = 0;
   for(let i=0;i<160;i++){
     const before = runners.filter(f=>f.dockedTo && !f.dead).map(f=>[f, f.dockedTo.x - f.x]);
     // what the 3D view asks every frame: how far the container is rolled
-    for(const f of runners) if(f.dockedTo) roll = Math.max(roll, Math.abs(f3dTurnRoll(f.dockedTo)));
+    // F177: what f3dMat draws - a held container takes no roll of its own
+    for(const f of runners) if(f.dockedTo) roll = Math.max(roll, Math.abs(f3dOwnRoll(f.dockedTo)));
     FS.step(1);
     for(const [f, d0] of before) if(f.dockedTo) jump = Math.max(jump, Math.abs((f.dockedTo.x - f.x) - d0));
   }
   r.noSnapAtTheEnd = jump < 3;
   // v245: and no extra roll about its length once the turn is done
-  for(const f of runners) if(f.dockedTo) roll = Math.max(roll, Math.abs(f3dTurnRoll(f.dockedTo)));
+  for(const f of runners) if(f.dockedTo) roll = Math.max(roll, Math.abs(f3dOwnRoll(f.dockedTo)));
   r.containerDoesNotRollAfter = roll < 0.7;
+  // and she comes out of it facing the way out
+  FS.until(()=>runners.filter(f=>!f.dead).every(f=>f.head != null && Math.cos(f.head) > 0.9), 3000, false);
   r.runnerFacesTheWayOut = runners.length>0 && runners.filter(f=>!f.dead)
-                             .every(f=>f.flip===needsFlip(f.img, false) && f.turnP==null);
+                             .every(f=>f.flip===needsFlip(f.img, false) && f.turnP==null && f.head != null && Math.cos(f.head) > 0.9);
   // Our wingmen may stop one; either way both are gone in the end.
   const g = FS.until(()=>!byId('F1').length && !byId('F2').length, 30000, true);
   r.freightersGone = g>=0;
@@ -5096,7 +5116,13 @@ scenario('FS1 M13 F53: the Chronos jumps in already facing the Taranis', 'm=13',
   FS.until(()=>h.warp<=0, 2000, false);
   FS.step(3);
   r.noSnap = !!h.flip === f0 && !h._face;
-  r.facesLeft = (spriteFacing(h.img)==='right') === !!h.flip;
+  // F177 (v426): she flies like a fighter, nose first - so she comes out of
+  // her vortex facing her way to the Taranis (to the right), not already
+  // the way she will lie docked (left, v254); she turns into that at her
+  // standoff (F51 below checks how she lies docked)
+  const t = byId(h.dockTo)[0];
+  r.facesHerWay = !!t && ((spriteFacing(h.img)==='right') !== !!h.flip) === (t.x > h.x)
+                  && Math.cos(h.head)*(t.x - h.x) > 0;
   return r;`);
 scenario('FS1 M13 F51: the Halkins faces the Taranis way and rolls under her', 'm=13', `
   const r = {};
@@ -6627,14 +6653,16 @@ scenario('FS1 M18 v277 F93: the Taurus freighters jump in', 'm=18', `
   const want = (SCRIPT_WAVES[18].u.filter(function(u){ return /^TA/.test(u.id); })[0].x)*FIELD_K;
   r.nearPlace = byId('TA1').concat(byId('TA2'),byId('TA3')).every(function(t){ return Math.abs(t.x - want) < 60*FIELD_K; });
   return r;`);
-scenario('FS1 M18 v278 F94 F95: containers drawn larger, no Satis comes for one', 'm=18', `
+scenario('FS1 M18 v278 F94 F95: containers at true size (F177), no Satis comes for one', 'm=18', `
   const r = {};
   FS.step(20);
   const K = byId('K');
   const w = function(e){ const im = IMGS[e.img]; return im ? im.width*e.sc : 0; };
-  // F99 (v283): as large as still fits the Chronos' deck (VC3 x2.2, VAC4
-  // x0.95 instead of x3 and x1.4) - docksim 12 checks that they fit
-  r.containersLarger = K.length===6 && K.every(function(c){ return w(c) >= 0.99*hullWidth(c.img)*(c.img==='fcvc3' ? 2.2 : 0.95); });
+  // F177 (v426, Silvio, 5.12.2026: "Ich möchte nicht, dass Frachtkisten
+  // künstlich ihre Größe geändert bekommen, um in die Ankerpunkte zu
+  // passen"): true size, no factor (v278 drew them larger, v283 at x2.2 and
+  // x0.95) - docksim 12 checks that they fit
+  r.containersTrueSize = K.length===6 && K.every(function(c){ return Math.abs(w(c) - hullWidth(c.img)) < 0.01*hullWidth(c.img); });
   r.noSatisTaurus = (SCRIPT_WAVES[18].u||[]).filter(function(u){ return /^TA/.test(u.id); }).every(function(u){ return u.spr!=='frsatis'; });
   return r;`);
 scenario('FS1 M18 v279 F96: the Taurus never snap round, they turn', 'm=18', `
@@ -8215,8 +8243,13 @@ scenario('F173 M38: the freighters set their cargo down at the Rosetta', 'm=38',
   r.sankBy = Math.round(f1.y - fy);
   r.sinksStraightDown = sinkSteps > 30 && f1.y > fy + 10 && sideways < 1;
   r.cargoDidNotMove = Math.hypot(c1.x-cx, c1.y-cy) < 0.5;
-  const x1 = f1.x; FS.step(100);
-  r.thenGoesOn = f1.x > x1 + 2*FIELD_K;
+  // F177 (v426): she flies like a fighter - lying the Rosetta's way
+  // (left), she comes round in a curve, nose first, towards the right
+  // ('raus' 7 s after she docked jumps her out); no longer sliding right
+  // with her nose to the left
+  const x1 = f1.x, y1 = f1.y;
+  FS.until(()=>f1.warpOut > 0 || f1.x > x1 + 2*FIELD_K, 1500, false);
+  r.thenGoesOn = Math.cos(f1.head) > 0 && Math.hypot(f1.x - x1, f1.y - y1) > FIELD_K;
   // Silvio (3.12.2026, v419): "fliegen sie mit Ultraspeed" - she goes on
   // at a freighter's pace (the field-scaled step of an unset cross, 0.38).
   r.paceAfter = Math.round(f1.crossing/FIELD_K*100)/100;
@@ -8307,15 +8340,25 @@ scenario('F173 M39: ours carry the cargo off, the pirates steal it', 'm=39', `
   // a container looks the same from both ends).
   const L = {head:{size:[1,1,1], ext:1}};
   const yawOf = e=>{ const m = f3dMat(e, 0, 0, L); return Math.atan2(-m[2], m[0]); };
+  // F177 (v426): she no longer turns round on the spot (turnP) but in a
+  // curve, nose first, and rolls out of the mirrored pose (frRollP). The
+  // container keeps the lie it had on her the whole way: the angle between
+  // the two long axes (mod a half turn) stays what it was when she took it.
+  const axisOf = e=>{ const m = f3dMat(e, 0, 0, L), n = Math.hypot(m[0], m[1], m[2]) || 1; return [m[0]/n, m[1]/n, m[2]/n]; };
+  const lie = new Map(), hd = new Map();
   let turnOff = -1, turnSeen = 0;
   for(; k<40000 && !waveOver; k+=1){
     if(k%20===0){ keep(['I1','I2','K1','KF','CU','C1','C2','C3','C4']); FS.killSmall(); }
     if(k%20===0) FS.step(1); else { player.hp = player.maxHp; player.sh = player.maxSh; update(); }
     for(const f of allies.concat(enemies)){
       const c = f.dockedTo;
-      if(!c || f.turnP == null || f.turnP < 0.15 || f.turnP > 0.85) continue;
-      let d = Math.abs(yawOf(c) - yawOf(f)) % Math.PI; d = Math.min(d, Math.PI - d);
-      turnOff = Math.max(turnOff, d); turnSeen++;
+      if(!c || f.head == null){ lie.delete(f); continue; }
+      const a = axisOf(f), b = axisOf(c);
+      const d = Math.acos(Math.min(1, Math.abs(a[0]*b[0] + a[1]*b[1] + a[2]*b[2])));
+      if(!lie.has(f)) lie.set(f, d);
+      const h0 = hd.get(f); hd.set(f, f.head);
+      if(h0 == null || Math.abs(f.head - h0) < 1e-4) continue;   // only while she turns
+      turnOff = Math.max(turnOff, Math.abs(d - lie.get(f))); turnSeen++;
     }
   }
   r.turnsSeen = turnSeen;
