@@ -22,6 +22,7 @@ Browserspiel FS3 für die HLP-Community. Silvio Walther ist kreativer Leiter, ke
 10. **Test-URLs immer vollständig und mit `https://`** (Versions- und Modusparameter), z. B. `https://dev.hard-light.org/fs3/?v=NNN&ui=1&ships=9&wpn=1`.
 11. Englische Texte im Spiel: **kein Komma vor „and“**. Einsatzbefehle (Briefing) **nüchtern**. Kein Funk. Missionsentwürfe nennen von Anfang an Besprechungstext und alle Knöpfe (CLAUDE.md Abschnitt 8, F148).
 12. Sichtbares im **echten Spiel** (Dev-Server) mit Bild prüfen, bevor „fertig“ gesagt wird. Befehle für Silvio immer fertig zum Kopieren mit erwarteter Ausgabe und Abbruchpunkt. Keine HTML-Vorschauen.
+14. **Sobald Silvio einen Punkt abgenommen hat, wandern seine Zeile in der Lage und sein Abschnitt ins Archiv** (`archiv/OFFENE_FEHLER_ARCHIV.md`), im selben Commit (Silvio, 6.12.2026). Ohne seine Abnahme bleibt der Punkt stehen.
 13. Fehler, die Silvio meldet, werden **zuerst in `OFFENE_FEHLER.md` eingetragen** (mit seinen Worten), dann gebaut.
 
 ## Ablauf einer Änderung (Kurzfassung)
