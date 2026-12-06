@@ -1083,6 +1083,7 @@ function tickRiders(){
           c.rideId = null; c.vx = 0; c.vy = 0; c.warpOut = 0;
           c.warpX = c.x; c.warpY = c.y; c.minY = c.y; c.maxY = c.y;
           c.still = true; c.scenery = false;
+          if(c._pickRoll != null){ c.rollV = c._pickRoll; rollSync(c); }   // F177: now the way up the fetcher needs
           SUB_MSGS.push({x:c.x, y:c.y-24, txt:'CARGO ADRIFT', life:170, ml:170, ally:true, tone:'good'});
         } else dropCargo(c);                 // destroyed: the cargo with her
         continue;
@@ -1103,7 +1104,12 @@ function tickRiders(){
       c.flip = !!f.flip;
       c.frRollP = f.frRollP || 0;   // F177: rolls with her (frPose)
       if(dkHas(f) && dkHas(c)){
-        if(c._rideUp == null){ c._rideUp = dkNeedsUpsideDown(f.img, c.img); if(c._rideUp){ c.rollV = 1; c.rollC = -1; } }
+        // F177 (v433, Silvio, 6.12.2026, M41: the SAC 2 on the Asmodeus lay
+        // through her hull): while it rides, the container lies the way up
+        // ITS CARRIER needs - not the way the freighter that will fetch it
+        // later needs (dkPlaceCargo had turned it for her).
+        if(c._rideUp == null) c._rideUp = dkNeedsUpsideDown(f.img, c.img);
+        c.rollV = c._rideUp ? 1 : 0;
         rollSync(c);
         const st = dkSeat(f, c, dkRideIndex(f, c.rideSlot, c));
         c.x = st.x; c.y = st.y; c.vx = 0; c.vy = 0;

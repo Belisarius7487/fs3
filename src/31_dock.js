@@ -410,6 +410,7 @@ function dkPlanFor(gid){
 function dkPlaceCargo(e, uid){
   if(!e || e.type !== 'container' || !uid || !dkHas(e)) return;
   const plan = dkPlanFor(uid), j = plan.n++;
+  e._pickRoll = plan.flip[j] ? 1 : 0;   // F177 (v433): the way up the freighter that fetches it needs
   if(plan.flip[j]){ e.rollV = 1; e.rollC = -1; }
 }
 // Where carried cargo sits: its dock on hers, as far off as their two

@@ -10007,6 +10007,12 @@ scenario('F174 M41: Scorpions, then the convoy; Omega and Theta after their frei
   FS.until(()=>byId('C1').length && byId('C5').length, 300);
   r.cargoAboard = ['C1','C2','C3','C4','C5'].every(id=>byId(id).length===1);
   r.shipsMatchOriginal = byId('F1')[0].img==='frmephisto' && byId('F4')[0].img==='frasmodeus' && byId('C1')[0].img==='fcsc5' && byId('C4')[0].img==='fcsac2';
+  // F177 (v433): a container lies the way up ITS CARRIER needs while it rides,
+  // measured on the living ships (v432 had it turned for the Poseidon, so the
+  // SAC 2 lay through the Asmodeus' hull).
+  FS.step(30);
+  r.sac2OnAsmodeusNotTurned = byId('C4')[0].rollC === 1 && byId('C5')[0].rollC === 1;
+  r.sac2AboveHerDeck = byId('C4')[0].y < byId('F4')[0].y;
   r.noRescuerYet = !EV_SEEN['O1'] && !EV_SEEN['T1'];
   r.buttonPerShip = ['SFr Jazera','SFr Carnifex','SFr Ephael','SFr Faust','SFr Lalitha','ST Aedax','ST Samoud'].every(n=>MLOG.objs.some(o=>o.kurz===n));
   FS.until(()=>byId('F1').concat(byId('F2'),byId('F3'),byId('F4'),byId('F5')).every(f=>!(f.warp>0)), 600);
@@ -10014,6 +10020,7 @@ scenario('F174 M41: Scorpions, then the convoy; Omega and Theta after their frei
   r.omegaComes = FS.until(()=>byId('O1').length && byId('O2').length && byId('O3').length, 900) >= 0;
   r.noThetaYet = !EV_SEEN['T1'];
   kill(['F4','F5']); FS.step(20);
+  r.sac2TurnedForPoseidonOnceLoose = byId('C4')[0].rollC === -1;
   r.thetaComes = FS.until(()=>byId('T1').length && byId('T2').length, 900) >= 0;
   r.cargoButton = (MLOG.objs.find(o=>o.kurz==='Cargo')||{}).soll===5;
   let k = 0;
