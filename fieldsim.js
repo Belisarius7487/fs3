@@ -9993,7 +9993,7 @@ scenario('F174 M40: an idle player (measured)', 'm=40', `
   r.ends = waveOver;
   return r;`);
 
-scenario('F174 M41: Scorpions twice, then the convoys; Theta after the freighters', 'm=41', `
+scenario('F174 M41: Scorpions, then the convoy; Omega and Theta after their freighters', 'm=41', `
   ${STR_MAIN}
   ${F174_SEEN}
   const r = {};
@@ -10001,29 +10001,29 @@ scenario('F174 M41: Scorpions twice, then the convoys; Theta after the freighter
   r.zeus = player.ship==='bozeus';
   r.sentries = byId('SG').length===4 && byId('SG').every(s=>allies.indexOf(s)>=0);
   r.firstScorpions = FS.until(()=>byId('W1').length===4, 300) >= 0;
-  FS.until(()=>{ kill(['W1']); return !byId('W1').length; }, 300);
-  r.secondScorpions = FS.until(()=>byId('W2').length>0, 600) >= 0;
   r.noConvoyYet = !EV_SEEN['F1'];
-  FS.until(()=>{ kill(['W2']); return !byId('W2').length && EV_SEEN['W2']; }, 600);
-  r.convoyComes = FS.until(()=>byId('F1').length===1 && byId('F2').length===1, 900) >= 0;
-  FS.until(()=>byId('C1').length && byId('C2').length, 300);
-  r.cargoAboard = byId('C1').length===1 && byId('C2').length===1;
-  r.convoyButton = (MLOG.objs.find(o=>o.kurz==='Convoy 1')||{}).soll===4;
+  FS.until(()=>{ kill(['W1']); return !byId('W1').length && EV_SEEN['W1']; }, 600);
+  r.convoyComes = FS.until(()=>byId('F1').length===1 && byId('F5').length===1 && byId('Y2').length===1, 900) >= 0;
+  FS.until(()=>byId('C1').length && byId('C5').length, 300);
+  r.cargoAboard = ['C1','C2','C3','C4','C5'].every(id=>byId(id).length===1);
+  r.shipsMatchOriginal = byId('F1')[0].img==='frmephisto' && byId('F4')[0].img==='frasmodeus' && byId('C1')[0].img==='fcsc5' && byId('C4')[0].img==='fcsac2';
+  r.noRescuerYet = !EV_SEEN['O1'] && !EV_SEEN['T1'];
+  r.buttonPerShip = ['SFr Jazera','SFr Carnifex','SFr Ephael','SFr Faust','SFr Lalitha','ST Aedax','ST Samoud'].every(n=>MLOG.objs.some(o=>o.kurz===n));
+  FS.until(()=>byId('F1').concat(byId('F2'),byId('F3'),byId('F4'),byId('F5')).every(f=>!(f.warp>0)), 600);
+  kill(['F1','F2','F3']); FS.step(20);
+  r.omegaComes = FS.until(()=>byId('O1').length && byId('O2').length && byId('O3').length, 900) >= 0;
   r.noThetaYet = !EV_SEEN['T1'];
-  FS.until(()=>byId('F1').concat(byId('F2')).every(f=>!(f.warp>0)), 600);
-  kill(['F1','F2']); FS.step(20);
-  r.cargoStaysLoose = byId('C1').length===1 && byId('C2').length===1;
-  r.cargoButton = (MLOG.objs.find(o=>o.kurz==='Cargo')||{}).soll===8;
+  kill(['F4','F5']); FS.step(20);
   r.thetaComes = FS.until(()=>byId('T1').length && byId('T2').length, 900) >= 0;
-  // Theta picks up both containers and jumps out.
+  r.cargoButton = (MLOG.objs.find(o=>o.kurz==='Cargo')||{}).soll===5;
   let k = 0;
-  for(; k<30000 && !(EV_LEFT['T1'] && EV_LEFT['T2']); k+=10){ keep(['T1','T2','C1','C2']); FS.killSmall(); FS.step(10); }
-  r.thetaOutAtSec = (EV_LEFT['T1'] && EV_LEFT['T2']) ? Math.round(k/TICK_HZ) : -1;
-  FS.step(300);      // their vortex closes behind them, the cargo inside
+  const R = ['O1','O2','O3','T1','T2'], C = ['C1','C2','C3','C4','C5'];
+  for(; k<30000 && !R.every(id=>EV_LEFT[id]); k+=10){ keep(R.concat(C)); FS.killSmall(); FS.step(10); }
+  r.rescuersOutAtSec = R.every(id=>EV_LEFT[id]) ? Math.round(k/TICK_HZ) : -1;
+  FS.step(300);
   const cb = MLOG.objs.find(o=>o.kurz==='Cargo');
   r.secured = cb ? objTally(cb).n : -1;
-  r.cargo = ['C1','C2'].map(id=>id+(EV_LEFT[id]?' left':'')+(EV_FLAG['stolen:'+id]?' stolen':'')+(EV_FLAG['secured:'+id]?' secured':'')).join(', ');
-  r.twoSecured = !!cb && objTally(cb).n===2;
+  r.fiveSecured = !!cb && objTally(cb).n===5;
   return r;`);
 
 scenario('F174 M41: a realistic player (measured, to the end)', 'm=41', `
@@ -10034,13 +10034,10 @@ scenario('F174 M41: a realistic player (measured, to the end)', 'm=41', `
   let k = 0;
   for(; k<80000 && !waveOver; k+=10){ FS.step(10);
     if(k%200===0) FS.killSmall();
-    // Freighters and transports shot down a few seconds after they come.
     for(const e of enemies){ if(!e.uid || e.warp>0) continue;
       const key = e.uid; if(born[key]===undefined) born[key] = fc;
-      if(/^[FY]\\d$|^MA$/.test(e.uid) && fc-born[key] > 12*TICK_HZ) e.hp = 0; }
-    if(byId('LI').length) note('Liliths in');
-    if(EV_SEEN['LI'] && !byId('LI').length) note('Liliths down');
-    for(let i=1;i<=8;i++) if(EV_LEFT['T'+i]) note('T'+i+' out');
+      if(/^[FY]\\d$/.test(e.uid) && fc-born[key] > 12*TICK_HZ) e.hp = 0; }
+    for(const id of ['O1','O2','O3','T1','T2']) if(EV_LEFT[id]) note(id+' out');
   }
   r.log = log;
   r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;

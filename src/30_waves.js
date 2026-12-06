@@ -6714,202 +6714,126 @@ const SCRIPT_WAVES = {
        {t:'sek', a:900, w:'abzug', a2:''}
      ]},
 
-  // The Wait (str/str07). The Shivans run supply convoys from Ribos to
-  // Ikeya; the GTI lies in wait at the Ikeya node. Three convoys, one after
-  // the other: freighters and transports are to die, their cargo to stay
-  // whole, and our Poseidons pick it up. Then Shivan cruisers, and the
-  // Monitor and the Leto with Delta's bombers.
+  // The Wait (str/str07). The Shivans run a supply convoy to their fleet
+  // through the Ikeya node; the GTI lies in wait. One convoy (Silvio,
+  // 6.12.2026, /mnt/project-files/str/M41-neu-Entwurf-v2.md): as in the
+  // original the SC 5 of the Mephistos are fetched by Elysiums (Omega), the
+  // SAC 2 of the Asmodeus by Poseidons (Theta).
   41:{name:'The Wait', era:'str', orig:7, ship:'bozeus', pri:['prom1','banshee'],
       sec:'tsunami', fac:'hol', o:'clear', live:8,
       nodes:[{id:'IK', x:783, y:277, label:'Ikeya Jump Node'}],
-      // Silvio, 4.12.2026: two orders. The convoys are counted on their
-      // own buttons, the cargo on its own.
-      ziel:'Destroy the Shivan convoys',
-      brief:{text:'The Shivans have fallen back to Ikeya and Ross 128 and are running supply convoys '+
-                  'to their fleet.\n'+
-                  'We will lie in wait at the jump node and cut that supply line.\n'+
-                  'Destroy every freighter and transport, but leave the cargo intact. Our own '+
-                  'freighters will recover it for analysis.',
-             ziele:['Destroy the Shivan convoys', 'Recover the cargo']}, u:[
+      ziel:'Destroy the Shivan convoy',
+      brief:{text:'The Shivans are running a supply convoy to their fleet through this jump node.\n'+
+                  'Destroy the freighters and transports but leave their cargo intact.\n'+
+                  'Our freighters will recover the cargo for analysis.',
+             ziele:['Destroy the Shivan convoy', 'Recover the cargo']}, u:[
        {id:'A2', c:'fi', n:1, size:3, spr:'bozeus', side:'ally', label:'Alpha'},
        {id:'B1', c:'fi', n:1, size:4, spr:'fiherc', side:'ally', label:'Beta'},
-       // The sentry guns at the node.
        {id:'SG', c:'sg', n:1, spr:'sgcerberus', side:'ally', x:690, y:180, label:'Cerberus'},
        {id:'SG', c:'sg', n:1, spr:'sgcerberus', side:'ally', x:720, y:240, label:'Cerberus'},
        {id:'SG', c:'sg', n:1, spr:'sgcerberus', side:'ally', x:720, y:310, label:'Cerberus'},
        {id:'SG', c:'sg', n:1, spr:'sgcerberus', side:'ally', x:690, y:370, label:'Cerberus'},
-       // Silvio: "Lass nach den ersten 4 Scorpions noch eine weitere Welle
-       // Scorpions reinwarpen, sobald die erste vernichtet wurde."
        {id:'W1', c:'fi', n:1, size:4, spr:'fiscorpion', fac:'shivan', t:3, x:600, y:270, label:'Scorpion'},
-       {id:'W2', c:'fi', n:1, size:4, spr:'fiscorpion', fac:'shivan', wait:true, label:'Scorpion'},
-       // Convoy 1: two freighters with cargo, two transports. They come in
-       // on the left and run for the node; the cargo stays where its
-       // freighter dies (loose).
+       // The convoy: three Mephistos with an SC 5 each, two Asmodeus with a
+       // SAC 2 each, two Azrael. The cargo stays where its freighter dies.
        {id:'F1', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:190,
-        escape:0.12, escWarp:true, loose:true, label:'SFr Faust'},
-       {id:'F2', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:350,
         escape:0.12, escWarp:true, loose:true, label:'SFr Jazera'},
-       {id:'C1', c:'fc', n:1, spr:'fcsc5', fac:'shivan', wait:true, ride:'F1', loose:true, label:'Faust Cargo'},
-       {id:'C2', c:'fc', n:1, spr:'fcsc5', fac:'shivan', wait:true, ride:'F2', loose:true, label:'Jazera Cargo'},
-       {id:'Y1', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, x:110, y:250,
-        escape:0.15, escWarp:true, label:'ST Aedax'},
-       {id:'Y2', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, x:110, y:300,
-        escape:0.15, escWarp:true, label:'ST Samoud'},
-       {id:'E1', c:'fi', n:1, size:2, spr:'fiscorpion', fac:'shivan', wait:true, label:'Krishna'},
-       // Convoy 2: three freighters, three transports. F176: Mephistos only -
-       // at the common freight scale an SC 5 is too small for the
-       // Asmodeus' dock (docksim 12); the mission is to be rebuilt anyway.
-       {id:'F3', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:160,
+       {id:'F2', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:270,
         escape:0.12, escWarp:true, loose:true, label:'SFr Carnifex'},
-       {id:'F4', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:270,
+       {id:'F3', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:350,
         escape:0.12, escWarp:true, loose:true, label:'SFr Ephael'},
-       {id:'F5', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:390,
+       {id:'F4', c:'fr', n:1, spr:'frasmodeus', fac:'shivan', wait:true, warpIn:true, x:130, y:230,
+        escape:0.12, escWarp:true, loose:true, label:'SFr Faust'},
+       {id:'F5', c:'fr', n:1, spr:'frasmodeus', fac:'shivan', wait:true, warpIn:true, x:130, y:310,
         escape:0.12, escWarp:true, loose:true, label:'SFr Lalitha'},
-       {id:'C3', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F3', loose:true, label:'Carnifex Cargo'},
-       {id:'C4', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F4', loose:true, label:'Ephael Cargo'},
-       {id:'C5', c:'fc', n:1, spr:'fcsc5', fac:'shivan', wait:true, ride:'F5', loose:true, label:'Lalitha Cargo'},
-       {id:'Y3', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, x:110, y:210,
-        escape:0.15, escWarp:true, label:'ST Apauruseya'},
-       {id:'Y4', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, x:110, y:330,
-        escape:0.15, escWarp:true, label:'ST Onorab'},
-       {id:'Y5', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, x:110, y:440,
-        escape:0.15, escWarp:true, label:'ST Parvati'},
-       {id:'E2', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan', wait:true, label:'Bheema'},
-       // Convoy 3: three freighters, the cruiser Maus, Dragons.
-       {id:'F6', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:160,
-        escape:0.12, escWarp:true, loose:true, label:'SFr Artix'},
-       {id:'F7', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:270,
-        escape:0.12, escWarp:true, loose:true, label:'SFr Malecas'},
-       {id:'F8', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, x:130, y:390,
-        escape:0.12, escWarp:true, loose:true, label:'SFr Schuldig'},
-       {id:'C6', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F6', loose:true, label:'Artix Cargo'},
-       {id:'C7', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F7', loose:true, label:'Malecas Cargo'},
-       {id:'C8', c:'fc', n:1, spr:'fcsc5', fac:'shivan', wait:true, ride:'F8', loose:true, label:'Schuldig Cargo'},
-       {id:'MA', c:'cr', n:1, spr:'crcain', fac:'shivan', wait:true, x:120, y:440, escape:0.3, escWarp:true,
-        label:'SC Maus'},
-       {id:'E3', c:'fi', n:1, size:3, spr:'fidragon', fac:'shivan', wait:true, label:'Surya'},
-       // Our freighters, two or three for each convoy, one per container.
-       // Each comes once her convoy's freighters are done (Silvio). They
-       // jump in on the left, where the convoys come in and mostly die:
-       // from the node side the run took a minute.
-       {id:'T1', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:260, y:140,
-        dockTo:'C1', jumpIfEmpty:true, label:'GTFr Theta 1'},
-       {id:'T2', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:260, y:420,
-        dockTo:'C2', jumpIfEmpty:true, label:'GTFr Theta 2'},
-       {id:'T3', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:260, y:130,
-        dockTo:'C3', jumpIfEmpty:true, label:'GTFr Theta 3'},
-       {id:'T4', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:280, y:280,
-        dockTo:'C4', jumpIfEmpty:true, label:'GTFr Theta 4'},
-       {id:'T5', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:260, y:430,
-        dockTo:'C5', jumpIfEmpty:true, label:'GTFr Theta 5'},
-       {id:'T6', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:260, y:130,
-        dockTo:'C6', jumpIfEmpty:true, label:'GTFr Theta 6'},
-       {id:'T7', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:280, y:280,
-        dockTo:'C7', jumpIfEmpty:true, label:'GTFr Theta 7'},
-       {id:'T8', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:260, y:430,
-        dockTo:'C8', jumpIfEmpty:true, label:'GTFr Theta 8'},
-       {id:'LI', c:'cr', n:4, spr:'crlilith', fac:'shivan', wait:true, label:'SC Genma'},
-       {id:'MN', c:'cr', n:1, spr:'crleviathan', side:'ally', wait:true, stay:true, noWings:true,
-        x:200, y:150, label:'GTC Monitor'},
-       {id:'LE', c:'cr', n:1, spr:'crleviathan', side:'ally', wait:true, stay:true, noWings:true,
-        x:200, y:400, label:'GTC Leto'},
-       {id:'DE', c:'bo', n:1, size:4, spr:'bomedusa', side:'ally', wait:true, label:'Delta'}
+       {id:'C1', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F1', loose:true, label:'Jazera Cargo'},
+       {id:'C2', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F2', loose:true, label:'Carnifex Cargo'},
+       {id:'C3', c:'fc', n:1, spr:'fcsc5',  fac:'shivan', wait:true, ride:'F3', loose:true, label:'Ephael Cargo'},
+       {id:'C4', c:'fc', n:1, spr:'fcsac2', fac:'shivan', wait:true, ride:'F4', loose:true, label:'Faust Cargo'},
+       {id:'C5', c:'fc', n:1, spr:'fcsac2', fac:'shivan', wait:true, ride:'F5', loose:true, label:'Lalitha Cargo'},
+       {id:'Y1', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, x:110, y:210,
+        escape:0.15, escWarp:true, label:'ST Aedax'},
+       {id:'Y2', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, x:110, y:330,
+        escape:0.15, escWarp:true, label:'ST Samoud'},
+       {id:'E1', c:'fi', n:1, size:4, spr:'fimanticore', fac:'shivan', wait:true, label:'Manticore'},
+       // Our recovery ships: Elysiums for the SC 5, Poseidons for the SAC 2.
+       {id:'O1', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, warpIn:true, x:260, y:140,
+        dockTo:'C1', jumpIfEmpty:true, label:'GTT Omega 1'},
+       {id:'O2', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, warpIn:true, x:270, y:280,
+        dockTo:'C2', jumpIfEmpty:true, label:'GTT Omega 2'},
+       {id:'O3', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, warpIn:true, x:260, y:420,
+        dockTo:'C3', jumpIfEmpty:true, label:'GTT Omega 3'},
+       {id:'T1', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:250, y:200,
+        dockTo:'C4', jumpIfEmpty:true, label:'GTFr Theta 1'},
+       {id:'T2', mark:'protect', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:250, y:360,
+        dockTo:'C5', jumpIfEmpty:true, label:'GTFr Theta 2'}
      ], ev:[
-       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'W2'},
-       // Convoy 1 once the Scorpions are down.
-       {t:'alleZerstoert', a:'W2', w:'einwarpen', a2:'F1'},
-       {t:'alleZerstoert', a:'W2', w:'einwarpen', a2:'F2'},
-       {t:'alleZerstoert', a:'W2', w:'einwarpen', a2:'C1'},
-       {t:'alleZerstoert', a:'W2', w:'einwarpen', a2:'C2'},
-       {t:'alleZerstoert', a:'W2', w:'einwarpen', a2:'Y1'},
-       {t:'alleZerstoert', a:'W2', w:'einwarpen', a2:'Y2'},
-       {t:'alleZerstoert', a:'W2', d:3, w:'einwarpen', a2:'E1'},
-       {t:'da', a:'F1', w:'nebenziel', a2:'Destroy convoy 1', kurz:'Convoy 1', zu:'F1+F2+Y1+Y2',
-        soll:4, zaehl:'abschuss', col:'destroy'},
-       // Theta for each convoy once its freighters are done (Silvio).
-       {t:'alleZerstoert', a:'F1+F2', w:'einwarpen', a2:'T1'},
-       {t:'alleZerstoert', a:'F1+F2', w:'einwarpen', a2:'T2'},
-       {t:'da', a:'T1', w:'nebenziel', a2:'Protect Theta 1 and 2', kurz:'Theta 1 & 2', zu:'T1+T2', col:'protect'},
-       // Convoy 2 once convoy 1 is through or down.
-       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'F3'},
-       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'F4'},
-       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'F5'},
-       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'C3'},
-       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'C4'},
-       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'C5'},
-       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'Y3'},
-       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'Y4'},
-       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', w:'einwarpen', a2:'Y5'},
-       {t:'alleZerstoert', a:'F1+F2+Y1+Y2', d:3, w:'einwarpen', a2:'E2'},
-       {t:'da', a:'F3', w:'nebenziel', a2:'Destroy convoy 2', kurz:'Convoy 2', zu:'F3+F4+F5+Y3+Y4+Y5',
-        soll:6, zaehl:'abschuss', col:'destroy'},
-       {t:'alleZerstoert', a:'F3+F4+F5', w:'einwarpen', a2:'T3'},
-       {t:'alleZerstoert', a:'F3+F4+F5', w:'einwarpen', a2:'T4'},
-       {t:'alleZerstoert', a:'F3+F4+F5', w:'einwarpen', a2:'T5'},
-       {t:'da', a:'T3', w:'nebenziel', a2:'Protect Theta 3 to 5', kurz:'Theta 3-5', zu:'T3+T4+T5', col:'protect'},
-       // Convoy 3 once convoy 2 is through or down.
-       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', w:'einwarpen', a2:'F6'},
-       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', w:'einwarpen', a2:'F7'},
-       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', w:'einwarpen', a2:'F8'},
-       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', w:'einwarpen', a2:'C6'},
-       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', w:'einwarpen', a2:'C7'},
-       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', w:'einwarpen', a2:'C8'},
-       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', w:'einwarpen', a2:'MA'},
-       {t:'alleZerstoert', a:'F3+F4+F5+Y3+Y4+Y5', d:3, w:'einwarpen', a2:'E3'},
-       {t:'da', a:'F6', w:'nebenziel', a2:'Destroy convoy 3', kurz:'Convoy 3', zu:'F6+F7+F8',
-        soll:3, zaehl:'abschuss', col:'destroy'},
-       {t:'da', a:'MA', w:'nebenziel', a2:'Destroy the Maus', kurz:'Maus', zu:'MA', col:'destroy'},
-       {t:'vernichtet', a:'MA', w:'nebenOk', a2:'The Maus is destroyed', fuer:'Maus'},
-       {t:'verlaesst', a:'MA', w:'nebenFail', a2:'The Maus escaped to Ikeya', fuer:'Maus'},
-       {t:'alleZerstoert', a:'F6+F7+F8', w:'einwarpen', a2:'T6'},
-       {t:'alleZerstoert', a:'F6+F7+F8', w:'einwarpen', a2:'T7'},
-       {t:'alleZerstoert', a:'F6+F7+F8', w:'einwarpen', a2:'T8'},
-       {t:'da', a:'T6', w:'nebenziel', a2:'Protect Theta 6 to 8', kurz:'Theta 6-8', zu:'T6+T7+T8', col:'protect'},
+       // The convoy once the Scorpions are down.
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'F1'},
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'F2'},
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'F3'},
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'F4'},
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'F5'},
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'C1'},
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'C2'},
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'C3'},
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'C4'},
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'C5'},
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'Y1'},
+       {t:'alleZerstoert', a:'W1', w:'einwarpen', a2:'Y2'},
+       {t:'alleZerstoert', a:'W1', d:3, w:'einwarpen', a2:'E1'},
+       // One button per ship, each when it is in the field.
+       {t:'da', a:'F1', w:'nebenziel', a2:'Destroy SFr Jazera', kurz:'SFr Jazera', zu:'F1', col:'destroy'},
+       {t:'da', a:'F2', w:'nebenziel', a2:'Destroy SFr Carnifex', kurz:'SFr Carnifex', zu:'F2', col:'destroy'},
+       {t:'da', a:'F3', w:'nebenziel', a2:'Destroy SFr Ephael', kurz:'SFr Ephael', zu:'F3', col:'destroy'},
+       {t:'da', a:'F4', w:'nebenziel', a2:'Destroy SFr Faust', kurz:'SFr Faust', zu:'F4', col:'destroy'},
+       {t:'da', a:'F5', w:'nebenziel', a2:'Destroy SFr Lalitha', kurz:'SFr Lalitha', zu:'F5', col:'destroy'},
+       {t:'da', a:'Y1', w:'nebenziel', a2:'Destroy ST Aedax', kurz:'ST Aedax', zu:'Y1', col:'destroy'},
+       {t:'da', a:'Y2', w:'nebenziel', a2:'Destroy ST Samoud', kurz:'ST Samoud', zu:'Y2', col:'destroy'},
+       // Our recovery ships once their freighters are done.
+       {t:'alleZerstoert', a:'F1+F2+F3', w:'einwarpen', a2:'O1'},
+       {t:'alleZerstoert', a:'F1+F2+F3', w:'einwarpen', a2:'O2'},
+       {t:'alleZerstoert', a:'F1+F2+F3', w:'einwarpen', a2:'O3'},
+       {t:'alleZerstoert', a:'F4+F5', w:'einwarpen', a2:'T1'},
+       {t:'alleZerstoert', a:'F4+F5', w:'einwarpen', a2:'T2'},
+       {t:'da', a:'O1', w:'nebenziel', a2:'Protect Omega 1', kurz:'Omega 1', zu:'O1', col:'protect'},
+       {t:'da', a:'O2', w:'nebenziel', a2:'Protect Omega 2', kurz:'Omega 2', zu:'O2', col:'protect'},
+       {t:'da', a:'O3', w:'nebenziel', a2:'Protect Omega 3', kurz:'Omega 3', zu:'O3', col:'protect'},
+       {t:'da', a:'T1', w:'nebenziel', a2:'Protect Theta 1', kurz:'Theta 1', zu:'T1', col:'protect'},
+       {t:'da', a:'T2', w:'nebenziel', a2:'Protect Theta 2', kurz:'Theta 2', zu:'T2', col:'protect'},
        // The cargo button with the first container left standing.
        {t:'vernichtet', a:'F1', w:'nebenziel', a2:'Recover the cargo', kurz:'Cargo',
-        zu:'C1+C2+C3+C4+C5+C6+C7+C8', soll:8, zaehl:'gesichert', col:'protect'},
+        zu:'C1+C2+C3+C4+C5', soll:5, zaehl:'gesichert', col:'protect'},
        {t:'vernichtet', a:'F2', w:'nebenziel', a2:'Recover the cargo', kurz:'Cargo',
-        zu:'C1+C2+C3+C4+C5+C6+C7+C8', soll:8, zaehl:'gesichert', col:'protect'},
-       // A Theta with her container aboard jumps soon (round 1, rule 4).
+        zu:'C1+C2+C3+C4+C5', soll:5, zaehl:'gesichert', col:'protect'},
+       {t:'vernichtet', a:'F3', w:'nebenziel', a2:'Recover the cargo', kurz:'Cargo',
+        zu:'C1+C2+C3+C4+C5', soll:5, zaehl:'gesichert', col:'protect'},
+       {t:'vernichtet', a:'F4', w:'nebenziel', a2:'Recover the cargo', kurz:'Cargo',
+        zu:'C1+C2+C3+C4+C5', soll:5, zaehl:'gesichert', col:'protect'},
+       {t:'vernichtet', a:'F5', w:'nebenziel', a2:'Recover the cargo', kurz:'Cargo',
+        zu:'C1+C2+C3+C4+C5', soll:5, zaehl:'gesichert', col:'protect'},
+       // A recovery ship with her container aboard jumps soon.
+       {t:'angedockt', a:'O1', d:6, w:'raus', a2:'O1'},
+       {t:'angedockt', a:'O2', d:6, w:'raus', a2:'O2'},
+       {t:'angedockt', a:'O3', d:6, w:'raus', a2:'O3'},
        {t:'angedockt', a:'T1', d:6, w:'raus', a2:'T1'},
        {t:'angedockt', a:'T2', d:6, w:'raus', a2:'T2'},
-       {t:'angedockt', a:'T3', d:6, w:'raus', a2:'T3'},
-       {t:'angedockt', a:'T4', d:6, w:'raus', a2:'T4'},
-       {t:'angedockt', a:'T5', d:6, w:'raus', a2:'T5'},
-       {t:'angedockt', a:'T6', d:6, w:'raus', a2:'T6'},
-       {t:'angedockt', a:'T7', d:6, w:'raus', a2:'T7'},
-       {t:'angedockt', a:'T8', d:6, w:'raus', a2:'T8'},
-       // Convoy 3 through or down: the Liliths, and ours with them.
-       {t:'alleZerstoert', a:'F6+F7+F8+MA', w:'einwarpen', a2:'LI'},
-       {t:'alleZerstoert', a:'F6+F7+F8+MA', d:4, w:'einwarpen', a2:'MN'},
-       {t:'alleZerstoert', a:'F6+F7+F8+MA', d:6, w:'einwarpen', a2:'LE'},
-       {t:'alleZerstoert', a:'F6+F7+F8+MA', d:8, w:'einwarpen', a2:'DE'},
-       {t:'da', a:'LI', w:'bonus', a2:'Destroy the Genma cruisers', kurz:'Genma', zu:'LI',
-        soll:4, zaehl:'abschuss', col:'destroy'},
-       // A convoy ship that got away spoils the order; it is noted, since
-       // the ship is gone by the time the mission is judged.
+       // A convoy ship that got away spoils the order.
        {t:'verlaesst', a:'F1', w:'merken', a2:'convoy escaped'},
        {t:'verlaesst', a:'F2', w:'merken', a2:'convoy escaped'},
        {t:'verlaesst', a:'F3', w:'merken', a2:'convoy escaped'},
        {t:'verlaesst', a:'F4', w:'merken', a2:'convoy escaped'},
        {t:'verlaesst', a:'F5', w:'merken', a2:'convoy escaped'},
-       {t:'verlaesst', a:'F6', w:'merken', a2:'convoy escaped'},
-       {t:'verlaesst', a:'F7', w:'merken', a2:'convoy escaped'},
-       {t:'verlaesst', a:'F8', w:'merken', a2:'convoy escaped'},
        {t:'verlaesst', a:'Y1', w:'merken', a2:'convoy escaped'},
        {t:'verlaesst', a:'Y2', w:'merken', a2:'convoy escaped'},
-       {t:'verlaesst', a:'Y3', w:'merken', a2:'convoy escaped'},
-       {t:'verlaesst', a:'Y4', w:'merken', a2:'convoy escaped'},
-       {t:'verlaesst', a:'Y5', w:'merken', a2:'convoy escaped'},
        {t:'gemerkt', a:'convoy escaped', w:'zielteil', a2:'A convoy ship got away'},
-       // The end: every Theta gone (out with her container, or lost - a
-       // container whose Theta fell would otherwise hold the mission open
-       // for ever) and the Liliths down. The convoys judged by whether one got away.
-       {t:'alleZerstoert', a:'LI', wenn:{t:'alleZerstoert', a:'T1+T2+T3+T4+T5+T6+T7+T8'},
-        solange:{t:'gemerkt', a:'convoy escaped'}, w:'zielerfuellt', a2:'Every convoy was destroyed'},
-       {t:'alleZerstoert', a:'LI', wenn:{t:'alleZerstoert', a:'T1+T2+T3+T4+T5+T6+T7+T8'},
+       // The end: every convoy ship down or gone, every recovery ship out
+       // with her container or lost.
+       {t:'alleZerstoert', a:'F1+F2+F3+F4+F5+Y1+Y2', wenn:{t:'alleZerstoert', a:'O1+O2+O3+T1+T2'},
+        solange:{t:'gemerkt', a:'convoy escaped'}, w:'zielerfuellt', a2:'The convoy was destroyed'},
+       {t:'alleZerstoert', a:'F1+F2+F3+F4+F5+Y1+Y2', wenn:{t:'alleZerstoert', a:'O1+O2+O3+T1+T2'},
         d:1, w:'nebenEnde', a2:''},
-       {t:'alleZerstoert', a:'LI', wenn:{t:'alleZerstoert', a:'T1+T2+T3+T4+T5+T6+T7+T8'},
+       {t:'alleZerstoert', a:'F1+F2+F3+F4+F5+Y1+Y2', wenn:{t:'alleZerstoert', a:'O1+O2+O3+T1+T2'},
         d:3, w:'abzug', a2:'', hold:true},
        {t:'sek', a:1200, w:'abzug', a2:''}
      ]},
