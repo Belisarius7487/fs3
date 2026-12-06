@@ -1295,7 +1295,7 @@ function tickDocking(){
       // she holds on, to face the way that ship faces - they jump as one.
       if(e.dockTake && t.type !== 'container'){
         const _left = !dkRight(t);
-        if(dkFlies(e)) dkFly(e, (t.ang || 0) + (_left ? Math.PI : 0));
+        if(flyLikeFighter(e)) dkFly(e, (t.ang || 0) + (_left ? Math.PI : 0));   // F177: by kind (F140), not the 30 m mark - Azrael, Chronos, Elysium
         else if(!e._face && needsFlip(e.img, _left) !== !!e.flip) faceTurn(e, _left);
       }
       if(e.holdT==null){
