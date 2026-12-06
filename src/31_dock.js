@@ -506,7 +506,7 @@ function dkApproach(e, t){
       // height beside the target, so her curve never cuts across it; from
       // there she follows the line at that height to her standoff. Over
       // it already (set there at the start), she rises straight as before.
-      if(k.fly && !(over && Math.abs(dy) > 2 && !k.wDone)){
+      if(k.fly){   // v428: also from over the target - she curves out beside it, never rises straight (Silvio, 6.12.2026, Azrael M40)
         if(k.wDone == null) k.wDone = Math.abs(dy) <= 2;
         let tx = hx, ty = hy;
         if(!k.wDone){
