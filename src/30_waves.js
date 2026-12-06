@@ -1272,7 +1272,7 @@ function tickDocking(){
         // FreeSpace flies backwards. A runner was turned to her escape before
         // she had loaded, and came at her container tail first. On her first
         // step she is simply set that way; after that she turns (v243).
-        if(Math.abs(dx) > 2){
+        if(Math.abs(dx) > 2 && !(typeof frFlies === 'function' && frFlies(e) && e.dockBeside == null)){
           // F96 (v279): set without a turn only for a ship there from the
           // start (no jump); one that was seen arriving turns.
           if(!e._dockFaced && !(e.warpMax > 1)){ e.flip = needsFlip(e.img, dx < 0); e._dockFaced = true; }
@@ -1280,6 +1280,15 @@ function tickDocking(){
         }
         // F173: dockSpd, as in dkApproach (31_dock.js)
         const _ds = e.dockSpd ? e.dockSpd*FIELD_K : DOCK_SPD;
+        // v429 (F177, Silvio, 6.12.2026: in M40 the Azrael's "nose stays
+        // stubbornly left" even flying from top right to bottom left): the
+        // Azrael has no model dock data, so she docks on this old path,
+        // which only mirrors left/right and slides. One that flies like a
+        // fighter steers here too: nose first, at her own turn rate.
+        if(typeof frFlies === 'function' && frFlies(e) && e.dockBeside == null){
+          frSteer(e, p.x - o.x, p.y - o.y, _ds*1.6);
+          continue;
+        }
         const sx = _ds*1.6, sy = _ds;
         e.x += Math.max(-sx, Math.min(sx, dx));
         e.y += Math.max(-sy, Math.min(sy, dy));
