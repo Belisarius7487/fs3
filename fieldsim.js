@@ -10006,6 +10006,9 @@ scenario('F174 M41: Scorpions, then the convoy; Omega and Theta after their frei
   r.noConvoyYet = !EV_SEEN['F1'];
   FS.until(()=>{ kill(['W1']); return !byId('W1').length && EV_SEEN['W1']; }, 600);
   r.convoyComes = FS.until(()=>byId('F1').length===1 && byId('F5').length===1 && byId('Y2').length===1, 900) >= 0;
+  // F177 (v435): a rider warps in on its carrier's clock
+  FS.until(()=>byId('F4').length && byId('C4').length && byId('F4')[0].warp > 0 && byId('C4')[0].warp > 0, 300, false);
+  r.riderWarpsOnHerClock = byId('F4')[0].warp > 0 && byId('C4')[0].warp === byId('F4')[0].warp && byId('C4')[0].warpMax === byId('F4')[0].warpMax;
   FS.until(()=>byId('C1').length && byId('C5').length, 300);
   r.cargoAboard = ['C1','C2','C3','C4','C5'].every(id=>byId(id).length===1);
   r.shipsMatchOriginal = byId('F1')[0].img==='frmephisto' && byId('F4')[0].img==='frasmodeus' && byId('C1')[0].img==='fcsc5' && byId('C4')[0].img==='fcsac2';

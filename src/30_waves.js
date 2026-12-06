@@ -1112,6 +1112,9 @@ function tickRiders(){
         rollSync(c);
         const st = dkSeat(f, c, dkRideIndex(f, c.rideSlot, c));
         c.x = st.x; c.y = st.y; c.vx = 0; c.vy = 0;
+        // F177 (v435, Silvio, 6.12.2026: the SAC 2 on the Asmodeus warped in at
+        // another speed than she did): it comes in on HER clock.
+        if(f.warp > 0){ c.warpMax = f.warpMax; c.warp = f.warp; c.warpDrift = f.warpDrift; }
         if(f.warpOut > 0){ c.warpMax = f.warpMax; c.warpOut = f.warpOut;
           // F174 (M41): it leaves with her - not recovered, even though
           // its own jump ends in EV_LEFT like a container carried home.
