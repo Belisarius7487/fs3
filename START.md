@@ -1,0 +1,44 @@
+# FS3 — START (zuerst lesen, nur das; höchstens 10 KB)
+
+Browserspiel FS3 für die HLP-Community. Silvio Walther ist kreativer Leiter, kein Programmierer, Antworten auf Deutsch in einfacher Sprache. **Sein wichtigstes Ziel: so wenig Nutzungsguthaben wie möglich verbrauchen.** Kurze Sitzungen, kurze Antworten, nichts Großes einlesen, Simulationen nur für die geänderten Missionen und nicht wiederholt. Standardmodell neuer Threads: Sonnet; Opus nur für schwere Missionslogik.
+
+## Stand (6.12.2026)
+
+- Version v426. FS1 (M1–M34) abgeschlossen und abgenommen. STR: M35–M39 abgenommen (v422); Runde 2 (M40–M44, F174) in v423 gebaut, Urteil offen.
+- **STOPP (Silvio, 5.12.2026, F177): am STR-Strang wird nichts mehr gebaut**, bis Maßstab und Flug der kleinen Schiffe, Frachter, Transporter und Container im Spiel überprüfbar geklärt sind. Vergleichsbank `&m=92` (v426) ist gebaut, noch nicht abgenommen. Seine Zuordnungsliste Frachter↔Container steht in `OFFENE_FEHLER.md` (F177). Keine künstliche Größenänderung an Kisten. Frühere Missionen (M8, M18, M43 …) müssen später auf den neuen Flug und die Paarungen umgestellt werden. Der Plan für die neue M41 (`str/M41-neu-Entwurf.md` in den Projektdateien) ruht.
+- Nichts bauen, bevor Silvio es ausdrücklich sagt.
+
+## Regeln von Silvio (gelten immer)
+
+1. **Nichts annehmen, nichts deuten.** Bei unklarer Aussage nachfragen. „X geht nicht“ ist der Befund, nicht umdeuten. Fehlende Daten (z. B. Waffentabellen) nicht raten, fragen.
+2. **Nur eine Frage auf einmal.** Unter einer Auswahlkarte keine zweite Frage im Text.
+3. Der Spieler fliegt **nie allein**: Alpha-Flügelmänner wie im Original (seltene Ausnahmen).
+4. **Keine geskripteten Explosionen oder Untergänge, keine Uhr, die einen Ausgang erzwingt.** Soll ein Schiff fallen, kommen mehr oder stärkere Angreifer. Was das Original für spätere Missionen festlegt (z. B. Einstein stirbt in M36), ist Pflicht.
+5. **Jedes bewaffnete Schiff unter Beschuss schießt zurück** (kein `noFire` als Abkürzung); nur Stationen dürfen still bleiben.
+6. **Objective-Knöpfe erscheinen erst, wenn ihr Schiff im Feld ist.** Je Gegner ein eigener Knopf statt Zähler, Ersatzschiffe nur wenn das erste fällt. Farbe: blau beschützen, gelb lahmlegen, rot zerstören, Scan farblos.
+7. Kein erzwungenes Warten; Schiffe, die fertig sind, springen bald ab. Schiffe, die am Ende bleiben sollen, brauchen `stay`; nach dem Missionsende dürfen keine Schiffe kurz rein- und rausspringen.
+8. **Vor der Lieferung die ganze Mission im Nachbau bis zum Ende durchspielen**, auch was nach dem Schlüsselereignis kommt (Nachschub stoppen), mit realistisch starkem Spieler. Prüfliste: `CLAUDE.md` Abschnitt 8.
+9. **Nur geänderte Missionen testen** (`./checks.sh --fast` plus `fieldsim`/`warpsim` nur für die geänderten). Nie über den ganzen Strang.
+10. **Test-URLs immer vollständig und mit `https://`** (Versions- und Modusparameter), z. B. `https://dev.hard-light.org/fs3/?v=NNN&ui=1&ships=9&wpn=1`.
+11. Englische Texte im Spiel: **kein Komma vor „and“**. Einsatzbefehle (Briefing) **nüchtern**. Kein Funk. Missionsentwürfe nennen von Anfang an Besprechungstext und alle Knöpfe (CLAUDE.md Abschnitt 8, F148).
+12. Sichtbares im **echten Spiel** (Dev-Server) mit Bild prüfen, bevor „fertig“ gesagt wird. Befehle für Silvio immer fertig zum Kopieren mit erwarteter Ausgabe und Abbruchpunkt. Keine HTML-Vorschauen.
+13. Fehler, die Silvio meldet, werden **zuerst in `OFFENE_FEHLER.md` eingetragen** (mit seinen Worten), dann gebaut.
+
+## Ablauf einer Änderung (Kurzfassung)
+
+Quellcode **nur unter `src/` suchen und ändern** (`grep -rn "name" src/`), nie die `hlp_shooter_v*_logic.html`. Dann `python3 assemble.py NNN`, `python3 codemap.py`, `./checks.sh --fast`, nur bei grün commit und push auf `main`. Silvio führt auf dem Server `git pull` und `sudo ./build.sh` aus. Ausnahme für Quellcode-Suche: Das Durchsuchen ganzer Quellstellen im Repo übernimmt auf Silvios Wunsch GitHub Copilot, siehe Projektanweisung.
+
+## Was wo steht (nur bei Bedarf lesen)
+
+| Datei | Wann |
+|---|---|
+| `CLAUDE.md` (24 KB) | Arbeitsregeln, Aufbau von `src/`, Prüfstufen, Schalter, Missionsprüfliste (Abschnitt 8). Vor dem Bauen einer Mission Abschnitte 1, 2, 8 lesen |
+| `OFFENE_FEHLER.md` | Nur der Abschnitt „Lage“ (Zeile 18–70) und der Abschnitt des Punktes, an dem man arbeitet |
+| `archiv/OFFENE_FEHLER_ARCHIV.md` (großes Archiv, abgenommene und alte Punkte) | nur wenn ein Punkt ausdrücklich darauf verweist |
+| `CLAUDE_DETAILS.md` | nur für `endsim`/`warpsim`/`mechsim`, neue Einheiten und Auslöser (B), Hilfsskripte (C) |
+| `CODEMAP.md` (96 KB) | nie ganz lesen; gezielt nach Funktionsnamen suchen |
+| `ANLEITUNG.md` | Silvios Ablauf, nur bei Änderung des Ablaufs |
+| `FS1_MISSIONEN.md` | nur bei Arbeit an FS1-Missionen |
+| `archiv/logik/`, `archiv/patches/`, `docs/legacy/` | Historie, nur auf ausdrücklichen Wunsch |
+| Projektdateien `knowledge/archiv/*` (außerhalb des Repos) | alte Notizen aus Sep/Okt 2026 (v127–v216): Balance-Messungen, Kleinschiffe-Werte, NTF-Zyklus, Shivaner-Arc, Sounds, alte Offene-Punkte und Handoff. **Im Zweifel gilt der Code.** Nur lesen, wenn die Frage genau dorthin gehört (z. B. Sounds, Kleinschiffe-Werte) |
+| Projektdateien `str/` | STR-Entwürfe (Runde1, Runde2, M41-neu) und Modell-ZIPs, nur bei STR-Arbeit |

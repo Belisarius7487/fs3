@@ -2,6 +2,8 @@
 
 Browserspiel für die HLP-Community. Silvio ist kreativer Leiter, Claude baut.
 
+**Neue Sitzungen lesen zuerst `START.md` (kurz) und alles andere nur bei Bedarf.**
+
 Diese Datei liest Claude Code am Anfang jeder Sitzung. Sie steht auf Deutsch,
 damit Silvio sie lesen und ändern kann. **Kommentare in den Quelldateien
 bleiben auf Englisch**, damit englischsprachige Kollegen sie lesen können.

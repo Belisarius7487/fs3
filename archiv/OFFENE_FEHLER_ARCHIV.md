@@ -7268,3 +7268,444 @@ Silvio darauf (4.12.2026): „Hä? Im zweiten Test mit 422 sind sie nicht abgesp
 - `warpsim` über M35 bis M39: nur die bekannten Meldungen beim Absprung
   (F132) und das Abbremsen der Chronos nach dem Einsprung, wenn sie zum
   Container fahren.
+
+
+---
+
+# Aus OFFENE_FEHLER.md verschoben am 6.12.2026 (Abschnitte ohne Eintrag in der Lage; wortgleich)
+
+## Wichtig für die Reihenfolge (Silvio, v225)
+
+**Alle Missionen müssen ohnehin von Grund auf neu gebaut werden.** Nach der
+Erweiterung des Spielfelds wurden sie nur **hochskaliert**. Dadurch gibt es
+Missionen mit langen Wartezeiten, weil Eskortziele jetzt viel weiter fliegen
+müssen.
+
+**Folge für die Arbeit:** Fehler in Missionen und Auftragsauswertung zu
+beheben bringt derzeit wenig — diese Missionen verschwinden ohnehin. Vorrang
+haben Fehler in der **Mechanik und Darstellung**, die den Neubau überleben.
+
+Der Neubau selbst ist ein eigener, großer Punkt und noch nicht geplant.
+Dabei zu bedenken: Flugzeiten und Wartezeiten gehören nicht hochskaliert,
+sondern neu bemessen.
+
+---
+
+### FS1-Bewaffnung: Railguns statt Beams (gebaut in v237)
+
+**Silvio, v237:** „Was wir jetzt erstmal brauchen sind die Waffendaten für die
+Schiffe, die alle in FS1 und STR vorkommen, denn diese sollen, mit kleineren
+Ausnahmen, auch die FS1 Waffen bekommen. Strahlenwaffen waren in FS1 bei den
+Terranern und Vasudanern meistens nur Terran (Huge) Turrets, bei den
+Vasudanern halt nur gelb eingefärbt. Viele Mods für FS1 machen es aber so,
+dass sie diese Mounts stattdessen mit Railguns ersetzen, damit die großen
+Schiffe ihren Punch nicht verlieren und immer noch ordentlich austeilen
+können." — „Antijägerbeams brauchen einen Ersatz, der gut gegen Jäger/Bomber
+geeignet ist."
+
+**Was schon da war:** `CAP_GUNS` ist aus den FS1-Zahlen gebaut, die Takte
+stimmen genau (Terran Turret 1,0 s, Huge Turret 3,0 s, Shivan Turret Laser
+1,2 s, Megafunk 3,4 s). Dazu gibt es in `59_field3d.js` eine Tabelle
+(`F3D_WPN`, 41 Einträge), die **FreeSpace-Waffennamen** auf FS3-Werte
+abbildet, und die Mount-Daten jedes Rumpfes nennen pro Geschütz den
+Waffennamen. „Terran Huge Turret" und „Vasudan Huge Turret" haben identische
+Werte — nur die Farbe trennt sie (`RACE_COL`, Vasudaner gelb), genau wie
+Silvio sagt.
+
+**Nachgemessen, was ein Mount austeilt** (Schaden je Sekunde):
+
+| | |
+|---|---|
+| großer Beam BGreen | 9,9 |
+| Terran Huge Turret | 5,9 |
+| Terran Turret | 6,2 |
+| Antijägerbeam AAAf | 2,8 |
+| Standard Flak | ~15, als Wand aus 8 Splittern |
+
+Ein Huge Turret statt eines Beams verliert also **40 %** der Wirkung dieses
+Mounts — Silvios „Punch"-Einwand ist damit belegt.
+
+**Seine Entscheidungen:** Railgun-Schaden **26**, Geschoss sichtbar und eher
+etwas langsamer („wenn es etwas langsamer fliegt, wird der Nachteil gegenüber
+späteren Beams auch deutlich, weshalb diese später dann auf Großkampfschiffe
+gemountet wurden"), Streuung **1,5** als Mitte zwischen Huge Turret (3) und
+der Präzision einer Railgun.
+
+**Was ich dabei gefunden habe und was es geändert hat:** Die Beams sind nicht
+**eine** Waffe. Über die Tabelle gemessen reichen sie von **1,0** Schaden je
+Sekunde (LTerSlash) bis **35,8** (BFred) — Faktor 36. Eine einzige Railgun für
+alle hätte ein schwaches Streichbeam-Mount auf das Vierfache gehoben und ein
+schweres auf ein Viertel gesenkt. Silvios 26 sind deshalb der **Anker** (sie
+waren am BGreen gemessen), und jedes Mount behält seinen **eigenen** Wert: der
+Schaden skaliert mit dem Schaden je Sekunde des Beams, den die Railgun
+ersetzt. Grösste Abweichung über alle Mounts: **1,2 %**.
+
+**Gebaut:**
+
+- `F3D_WPN.Railgun`: Takt 2,0 s (der Fire Wait der FS1-Railgun), Schaden 26
+  am Anker, Geschosstempo **5,5** (schneller als jeder FS1-Turm mit 4,5,
+  deutlich langsamer als das Bordgeschütz des Spielers mit 8, mit sichtbarer
+  Flugzeit), Streuung 1,5, schweres Geschoss.
+- In einer Ära ohne Beams wird jedes **große** Beam-Mount zu einer Railgun und
+  jedes **Antijäger**-Beam-Mount zu Standard Flak — der FS1-Antwort auf Jäger.
+- `ERA_BEAM_KEEP = {fs1: ['sdlucifer'], str: ['sdhades']}` und
+  `eraKeepsBeams()`. Damit greift die Ausnahme wirklich: `keepBeams` wurde in
+  `initBeams()` gelesen und **nirgends gesetzt**.
+- Der Mount-Zwischenspeicher trägt jetzt die Ära im Schlüssel, sonst würden
+  die Listen der ersten Mission für alle späteren ausgegeben.
+
+**Prüfung:** `fieldsim`-Szenario „Without beams a ship gets railguns and flak,
+not silent mounts". Gegen eine Kopie ohne die Ersetzung vier rote
+Zusicherungen, gegen eine Kopie mit der alten toten Flag-Prüfung meldet es,
+dass die Lucifer in FS1 ohne Beams dastünde.
+
+**Offen, bewusst nicht entschieden:** Standard Flak teilt etwa **fünfmal** so
+viel aus wie der Antijägerbeam, den sie ersetzt — aber als Splitterwand, die
+treffen muss, nicht als sicher treffender Strahl. Ob das sich richtig
+anfühlt, ist eine Frage für den Browser, nicht für eine Zahl. Silvio sieht es
+sich an.
+
+### Nur Schiffe der Ära — auch im rufbaren Support (gebaut in v238)
+
+**Silvio, v238:** „Im FS1-Block kommen auch nur FS1-Ära Schiffe vor. Die
+Sathanas und Hecate zum Beispiel existieren da noch gar nicht. Das ist auch
+wichtig für den rufbaren Support dann."
+
+**Nachgelesen, Stand v237:** `ALLY_DEFS` hatte **kein** Ära-Feld. In einer
+FS1-Mission hätte das Rufmenü Hecate, Aeolus, Deimos, Sobek, Hatshepsut und
+die Colossus angeboten — alle FS2. Dazu: `eraPool()` war definiert und wurde
+**nirgends aufgerufen**; `ERA_POOLS.fs1` lag seit seiner Entstehung brach,
+weil `ROLES` nach Fraktion benannt ist (`ntf_fighters`) und `ERA_POOLS` nach
+Rasse (`ter_fighters`) — die zwei Benennungen trafen nie aufeinander. Dasselbe
+Muster wie bei `keepBeams`.
+
+**Aus den Originalmissionen gemessen**, Zahl der Schiffe in den Missionen des
+Strangs (Klassennamen ohne `#Name`-Zusatz, PV- und GV-Schreibweise
+zusammengeführt):
+
+| rufbar | FS1 | ST:R | FS2 |
+|---|---|---|---|
+| GTC Fenris | 4 | 15 | 7 |
+| GTC Leviathan | 1 | 17 | 8 |
+| GTD Orion | 7 | 13 | 6 |
+| PVC/GVC Aten | 8 | 11 | – |
+| PVD/GVD Typhon | 6 | 3 | 1 |
+| GTC Aeolus | – | – | 16 |
+| GTCv Deimos | – | – | 18 |
+| GTD Hecate | – | – | 4 |
+| GVC Mentu | – | – | 5 |
+| GVCv Sobek | – | – | 11 |
+| GVD Hatshepsut | – | – | 3 |
+| GTVA Colossus | – | – | 6 |
+
+Silvios Beispiele bestätigt: **Sathanas 44 Schiffe in FS2, keines in FS1 oder
+ST:R. Hecate 4 in FS2, keines davor. Die Hades nur in ST:R** (6 Schiffe).
+
+**Zwei Vorbehalte, die benannt sein müssen:**
+
+1. Die Liste sagt, **was die Missionen eines Strangs benutzen**, nicht was in
+   der Ära existiert. Für FS1 ist das dasselbe — was es nicht gibt, kann nicht
+   vorkommen. Für FS2 nicht: die **Aten** kommt in FS2-Missionen **gar nicht**
+   vor, existiert dort aber. Deshalb filtert FS2 nichts.
+2. Die **GVC Mentu** ist ein Entwurf der FS1-Zeit, kommt aber nur in
+   FS2-Missionen vor. Sie steht daher auf `fs2`. Wenn sie in FS1 rufbar sein
+   soll, ist das eine Entscheidung für Silvio, keine Messung.
+
+**Gebaut:**
+
+- `ALLY_DEFS` trägt je Eintrag ein `era`-Feld, `eraAllows()` prüft es. Kein
+  Feld heißt jede Ära. Der Filter greift im Rufmenü (`callCols`) **und** bei
+  der Platzreservierung der Welt — sonst hielte eine FS1-Mission Platz für
+  eine Colossus frei, die es nicht gibt.
+- `eraPool()` ist angeschlossen: `poolFor()` fragt zuerst die Ära.
+  `ERA_POOL_FAC` bildet die Fraktionsnamen auf die Rassennamen ab. In FS1 und
+  ST:R ist der terranisch markierte Gegner die GTI-Rebellion in terranischen
+  Rümpfen, also zeigt der NTF-Pool auf den terranischen.
+- `ERA_POOLS.fs1` um die **GTF Loki** ergänzt (sie kommt in FS1 vor und
+  fehlte), Zerstörer- und Super-Listen dazu, und ein **neuer `str`-Pool**:
+  Seraphim, Zeus und die GTF Angel kommen dort dazu. **Die str-Listen sind
+  nicht die fs1-Listen plus Zusätze** — die Lucifer ist am Ende von FS1
+  zerstört und steht deshalb nicht darin.
+
+**Prüfung:** `callsim`, Abschnitt „Support per era". Gegen eine Kopie ohne den
+Filter drei rote Zusicherungen. Dabei kam heraus, dass `callsim` in einem
+Überlauftest das Etikett der Aten überschrieb und danach den **falschen** Wert
+zurückschrieb (`PVC Aten` statt `GVC Aten`) — behoben, und die neue Prüfung
+hängt an den Kennungen, nicht an Etiketten.
+### Die drei Familien der `warpsim`-Befunde
+
+`warpsim` war **nie** ganz sauber. Auf v232 waren es 84 Befunde über alle 60
+Missionen, und sie zerfielen in genau drei Familien. Silvio hat auf Vorlage
+hin **alle drei** zur Behebung freigegeben (v232).
+
+**Familie 1 — „pop" nach dem Sprung (23 Befunde, nur Jäger).** Ein Messfehler
+der Prüfung, nicht des Spiels. `pop` verglich die Änderung des sichtbaren
+Rumpfes mit der Geschwindigkeit **entlang der Nase** — und rechnete damit
+weder die **Drehung** noch den **Bildrand** mit. Ein Jäger dreht sofort nach
+der Ankunft, und am Bildrand ändert seitliches Ziehen sehr schnell, wie viel
+von ihm im Bild liegt.
+
+**Behoben in v233** (in `warpsim.js`, also ohne Spieländerung): gemessen wird
+jetzt nur noch, **was der Trichterschnitt verdeckt** (`visCut`), gegen die
+**eigene Bewegung des Schiffes quer zum Schnitt**. Der Bildrand spielt keine
+Rolle mehr.
+
+Dabei zwei Dinge gelernt, die festgehalten gehören:
+
+- Meine erste Fassung berechnete die Toleranz aus dem **Abstand zum
+  Schnitt** — und der springt mit, wenn der Schnitt springt. Die Prüfung
+  hätte sich selbst entschuldigt. Aufgefallen nur, weil sie gegen eine
+  absichtlich kaputte Kopie gestellt wurde (Schnitt springt 60 Punkte).
+- **Nach** dem Sprung gibt es überhaupt keinen Schnitt: `fsPostClip()`
+  existiert im Spiel nicht, `warpsim` hat nur vorsichtshalber danach
+  gefragt. Alle 23 Befunde „after jump in" waren also ausnahmslos Bildrand
+  und Drehung — nichts.
+
+**Familie 3 — „stop" aus dem Stand (13 Befunde, Großkampfschiffe).** Ein
+echter Fehler: keine Beschleunigung. Die Zahlen waren genau ihre
+Marschgeschwindigkeit (`craten` 1,81 = 25 × `SMALL_SPD_ANCHOR` × `TEMPO_K`,
+`cosobek` 2,18, `dehatshepsut` 1,09). Dazu passt, dass `fsExitSpeed()` für
+einen Verbündeten **0** zurückgibt: das Bild bringt sie stehend aus dem
+Strudel, und die Fahrt setzte sie im nächsten Bild auf voll.
+
+**Behoben in v233:** neu `capAcc(o, want)` in `57_turrets.js`, 2,5 Sekunden
+von 0 auf Marsch und ebenso zurück. **Alles**, womit ein Großkampfschiff
+fährt, geht dadurch — die Fahrt zur Station, die Bahn, das Nachlaufen in der
+Kehre —, damit nicht zwei Stellen verschiedene Geschwindigkeiten haben. Der
+Schritt ist ihre eigene Marschgeschwindigkeit geteilt durch die Zeit, also
+beschleunigt ein langsamer Rumpf sanft und ein schneller zügig, und beide
+brauchen dieselben Sekunden.
+
+Gemessen: erster Schritt 0,003 statt 0,725 (volle Marschgeschwindigkeit),
+größte Änderung je Schritt 0,003 gegen die Grenze 0,35 von `warpsim`.
+
+**Familie 4 — „pop" am Weltrand (1 Befund, v233) — geklärt, kein Spielfehler.**
+Nach der kleineren Welt aus v233 meldete `warpsim` in M22:
+
+```
+pop  detyphon/V1  +524px of hull at once (1211 -> 1735) (after jump in)
+```
+
+**Nachgemessen, nicht vermutet** (`probe_world.js`, beide Fassungen, dieselbe
+Mission):
+
+| | v232 | v233 |
+|---|---|---|
+| `WX0` (linker Weltrand) | −1797 | **−660** |
+| Typhon landet bei x | −181 | −181 |
+| ihre Länge | 1735 | 1735 |
+
+Ihr Trichter steht **0,6 ihrer Länge hinter ihr**, also bei −1222. Und
+`fsWarp()` klemmt ihn in die Welt:
+
+```js
+const px = Math.max(WX0, Math.min(WX1, at.x + sg*f.x*G));
+```
+
+Auf v232 lag −1222 noch innerhalb der Welt — **und zwar nur zufällig**, weil
+die Welt damals Platz für den Colossus freihielt. Auf v233 wird der Trichter
+auf −660 gezogen, der Schnitt liegt 562 Einheiten zu nah an ihr, und so viel
+Rumpf bleibt bis zum Ende des Sprungs dahinter liegen. Das sind die 524.
+
+**Es ist aber nichts, was ein Spieler sehen kann, und das ist beweisbar:**
+Der Schnitt wird höchstens auf den **Weltrand** gezogen. Der Rumpf, den er
+dadurch zusätzlich verdeckt, liegt damit immer **jenseits des Weltrandes** —
+und `camClamp()` hält `CAM.x` mindestens `WX0 + camHalfW`, der linkeste je
+sichtbare Punkt ist also genau `WX0`. Die Klemmung kann nur Rumpf verstecken,
+der ohnehin außer Sicht ist.
+
+**Folge für die Prüfung, nicht für das Spiel:** `warpsim` meldet keinen „pop"
+mehr, wenn der Schnitt am Weltrand hängt — mit der Begründung oben im
+Quelltext. Das ist bewusst eine **enge, begründete Ausnahme** und keine
+angehobene Schwelle. Gegengeprüft an der kaputten Kopie (Schnitt springt 60
+Punkte mitten im Feld): die fällt weiter durch.
+
+**Nebenbefund für den Missionsneubau:** Die Typhon in M22 landet **außerhalb
+des Missionsgebiets** (x = −181) und ragt mit 1735 Einheiten weit über den
+Weltrand hinaus. Das ist einer der hochskalierten Platzwerte — in einem Feld
+von 800 Breite hieß x = −40 „gleich links draußen", bei vierfachem Feld sind
+es −181. Beim Neubau gehört sie ins Feld.
+
+**Familie 5 — der eine Befund, der auf v233 übrig blieb (M53) — behoben.**
+`warpsim` meldete über alle 60 Missionen genau einen:
+
+```
+stop  codeimos/A2   speed 2.18 -> 0.44 px/tick (jump out)
+      [0 0 0 0 2.18 0.44]  {lane, capV 2.18}
+```
+
+**Zwei Reproduktionsversuche von Hand waren glatt** — die Deimos auf
+Marschfahrt (2,176 → 2,177 → 2,178 → … → 2,22) und stehend (0 → 0 → 0,01 →
+0,02) —, also musste die Prüfung selbst sagen, was vorher war. Sie schreibt
+jetzt den **Anlauf** (die letzten sechs Geschwindigkeiten) und bei
+Großkampfschiffen **womit das Schiff beschäftigt war** neben den Befund. Das
+gab die Antwort in einem Lauf: vier Takte still, ein Takt mit genau ihrer
+Marschgeschwindigkeit, und dabei `{lane, capV 2.18}`.
+
+**Ursache, und sie war in dem, was ich gerade gebaut hatte:** Bei einem
+Halt rief `capLane()` `capAcc(o, 0)` — die Geschwindigkeit sollte
+auslaufen. Der Schritt des Beschleunigers ist aber ihre Marschgeschwindigkeit
+geteilt durch 2,5 Sekunden, also 0,0087 je Takt. Über einen Halt von vier
+Takten bewegt das **nichts**: `capV` stand noch bei 2,17, und in dem Moment,
+in dem die Bahn frei wurde, fuhr sie in **einem** Takt mit fast voller
+Marschgeschwindigkeit los. Danach begann ihr Sprung hinaus, und dessen
+Verlauf startet bei der **geglätteten** Geschwindigkeit (`_fvx`), die nach
+vier Takten Stillstand noch bei 0,44 lag — das ist der gemeldete Sprung.
+
+**Behoben in v233:** neu `capHalt(o)`. Steht ein Großkampfschiff, hält es
+oder hat es keine Bahn, dann ist seine Geschwindigkeit **null** — nicht „läuft
+langsam aus". Es ist die ehrliche Buchführung: Das Spiel bewegt es in diesen
+Takten gar nicht. Beim Losfahren beschleunigt es dann aus dem Stand.
+
+Gegengeprüft an einer Kopie mit dem alten Auslaufen: dort hält sie 2,167 und
+fährt mit 2,176 in einem Takt los — der Befund. Mit `capHalt`: 0 und 0,009.
+
+**Der abrupte Halt selbst bleibt**, wie das Spiel ihn immer gemacht hat: ein
+Halt setzt ein Großkampfschiff auf der Stelle still, statt es zu bremsen. Das
+ist eine eigene Sache und keine, die man beim Richtigstellen der Buchführung
+mitändert.
+
+**Familie 2 — „stop" beim Übergang (48 Befunde, nur Jäger) — offen, und auf
+v233 nicht mehr zu sehen.** Auf v233 melden alle 60 Missionen keinen einzigen
+davon mehr, **obwohl ich sie nicht angefasst habe.** Vermutlich hat die
+Beschleunigungsrampe der Großkampfschiffe auch die Jäger beruhigt, die hinter
+ihnen aus dem Strudel kommen — **sicher ist das nicht**, und deshalb bleibt
+der Punkt offen, bis er gemessen ist. Eine Zahl, die besser aussieht, ist
+keine Erklärung.
+
+Der alte Text dazu, weil er die Lage beschreibt:
+Beim Verlassen des Strudels geht der Jäger vom Bremsverlauf des Sprungs auf
+das Flugmodell über, und dabei gibt es einen Knick: erlaubt sind 0,6
+Bildpunkte je Takt Änderung, gemessen werden **0,71**.
+
+**Warum nicht in v233 mitgebaut:** Es ist ein Zehntel Bildpunkt je Takt, und
+die Ursache sitzt in einer Kurve, die sich **absichtlich in jedem Takt neu
+anpasst** — `fsWarp()` rechnet `drift` aus der bisher geflogenen Strecke und
+leitet daraus `v`, `Dk` und `c` ab, damit das Schiff am Ende des Sprungs
+„ohne Halt weiterfliegt". Daran zu drehen, ohne vorher gemessen zu haben,
+wie der Verlauf wirklich aussieht, riskiert das Aussehen jedes Einsprungs im
+Spiel für ein Zehntel Bildpunkt. **Deshalb zuerst messen, dann bauen** — und
+die Schwelle wird dabei nicht angehoben, das wäre das Anpassen einer
+Erwartung an ein kaputtes Ergebnis.
+
+**Und der eigentliche Schutz fehlt noch:** eine **Grundlinie** der
+akzeptierten Befunde, je Eintrag mit Begründung, gegen die `warpsim` selbst
+vergleicht. Solange die nicht steht, muss ein Mensch nach jedem Lauf
+entscheiden, ob ein Befund neu ist — und genau so rutscht einer durch. Sie
+wird erst angelegt, **wenn Familie 2 behoben ist**: eine Grundlinie, die
+Rauschen festschreibt, das gleich darauf verschwindet, wäre schon beim
+Anlegen veraltet.
+
+---
+
+### `warpsim`-Befunde in FS1 M1 bis M4 (gefunden v250, schon in v249)
+
+Mit dem schnelleren `warpsim` erstmals gesehen, auf v249 und v250 dieselben:
+- M1, M2, M3: der Flügelmann W1 bremst im Moment des Aussprungs ab.
+- M3: die Omega steht nach dem Einsprung still, bevor sie anfährt.
+- M14 (v257): ebenso der Transporter Ptolemy nach dem Einsprung, bevor er
+  zum Andocken anfährt. Dieselbe Art wie bei der Omega, nicht neu.
+- M14 (v258): die verbündeten Jäger (Valkyrie, Apollo) bremsen im Moment
+  des Aussprungs am Missionsende — dieselbe Art wie W1 in M1 bis M3. In
+  v257 sah `warpsim` das nicht, weil die Welle dort in seinem Lauf nicht
+  endete.
+- M4: Comet und Intelligence 1 stehen nach dem Einsprung still, bevor sie
+  zum Andocken anfahren; dazu „wave did not end" (die Prüfung schießt die
+  Subsysteme anders ab als ein Spieler — noch nicht untersucht).
+
+Nicht von v250 verursacht. Silvio hat keinen davon gemeldet.
+- Status: offen, zu prüfen
+
+## Rümpfe, die FS3 für die Originalmissionen noch fehlen
+
+Beim Lesen der Originalmissionen (`missions_read.py --klassen`): von den
+**3844 Schiffen** in den 83 Missionen der drei Stränge sind **99 %** von
+einer Klasse, die FS3 schon zeichnet. Silvio hat die zwölf offenen Klassen
+alle entschieden (v233). Drei brauchen gar kein Modell, eine brauchen wir
+nicht:
+
+| Klasse | Entscheidung |
+|---|---|
+| SAC 2 | die SAC 3 steht dafür ein |
+| SSG Rahu | „Das ist die SG Rahu. Volition hat hierbei einen Klassifizierungsfehler begangen und nie behoben. Das hab ich für FS3 gemacht, weil es ein Gasminer ist und keine Sentry Gun." → `gmrahu` |
+| GTDr Amazon Advanced | „Ist das gleiche Modell wie die GTFr Chronos." |
+| Karnak Reactor | liegt **innen** in der PVI Karnak, und in Stationen fliegen wir nicht hinein. **Mission str16 wird umgestaltet** statt der Rumpf gebaut. |
+
+**Acht Rümpfe fehlen wirklich.** Silvio zieht die Modelle; bis sie da sind,
+können die betroffenen Missionen nicht nachgebaut werden:
+
+| Rumpf | Schiffe | gebraucht für | Quelle |
+|---|---|---|---|
+| GTI Polaris Extension | 23 | str13, str15 | ST:R |
+| GTF Angel | 4 | str05 | ST:R |
+| GTI Polaris Pylon | 3 | str13, str15 | ST:R |
+| PVSC Imhotep | 1 | str02 | ST:R |
+| PVI Karnak | 1 | str16 | ST:R |
+| Terran Asteroid Base | 1 | str05 | ST:R |
+| Vasudan Asteroid Base | 1 | str02 | ST:R |
+| NTF Boadicea | 1 | FS2 SM1-02 | FS2 |
+
+Die Boadicea ist der **Asteroid, in dem sich die Iceni versteckt** (zweite
+FS2-Mission). Silvio: „Das Modell heißt Boadicea, wobei der Name ingame nie
+fällt."
+
+**Betroffen sind damit sechs Missionen** — str02, str05, str13, str15, str16
+und FS2 SM1-02. Alle anderen 77 können aus dem heutigen Bestand gebaut
+werden.
+
+### Die Modelldateien der acht Rümpfe — aufgelöst (v234)
+
+Silvio hat die FSPort-Grundtabelle nachgeliefert (`fs1/tables/tables/ships.tbl`,
+128 Einträge). Damit sind **sieben der acht** Rümpfe auf eine Modelldatei
+zurückgeführt — nicht geraten, sondern aus der Zeile `$POF file:` des
+jeweiligen Eintrags gelesen:
+
+| Rumpf | Modelldatei | Paket |
+|---|---|---|
+| GTF Angel | `Angel.pof` | `fsport-mediavps-4.7.2/mv_fsport_47x/data/models` |
+| PVSC Imhotep | `imhotep.pof` | dasselbe |
+| PVI Karnak | `karnak.pof` | dasselbe |
+| GTI Polaris Extension | `dock01-terran.pof` | dasselbe |
+| GTI Polaris Pylon | `dock02-terran.pof` | dasselbe |
+| Vasudan Asteroid Base | `cheops.pof` | dasselbe |
+| Terran Asteroid Base | `Base2R-01.pof` | **`MVPS-473/MV_Assets_T_2/data/models`** |
+| NTF Boadicea | noch offen | braucht die FS2-Grundtabelle |
+
+**Zwei Berichtigungen meiner früheren Aussagen:**
+
+- Die fünf FS1-Rümpfe kommen **nicht aus ST:R**, wie oben in der Quellenspalte
+  steht, sondern aus **FSPort**. Der entpackte ST:R-Ordner enthält nur Wracks,
+  die Shivaner-Leiche und einen unsichtbaren Marker — keine Stationen. ST:R
+  benutzt FSPorts Modelle mit.
+- Die Terran Asteroid Base ist ein **FS2**-Modell (`Base2R-01`), nicht ein
+  FS1-Modell. Ich hatte sie vorher fälschlich `navbuoy-terran.pof` zugeordnet;
+  das war ein Lesefehler — jene Zeile gehört zum Terran NavBuoy.
+
+**Ein Widerspruch, der Silvios Entscheidung braucht:** Die Tabelle gibt der
+**GTDr Amazon Advanced** das Modell `Drone02.pof`. Silvio hatte gesagt, sie
+sei „das gleiche Modell wie die GTFr Chronos" (das wäre `Chronos.pof`
+beziehungsweise `freighter03`). Da sie eine *Drohne* ist (GTDr), passt
+`Drone02.pof` zur Tabelle. Ein Modell wird für sie so oder so nicht neu
+gebaut — es geht nur darum, welches Aussehen sie bekommt.
+
+**Mechanismus, der vorher nicht festgehalten war:** MediaVPs ersetzen
+Modelle **unter demselben Dateinamen**. Die Grundtabelle liefert also nur den
+Namen; welche Fassung man bekommt, entscheidet der Ordner, in dem gesucht
+wird. Belegt an den 118 vorhandenen Rümpfen: `HULLS` in `buildmodels.py`
+nennt Retail-Namen (`Capital2V-01`, `Capital02`, `Corvette2R-01`,
+`Fighter2V-03`) und holt sie aus `MV_Assets_V` beziehungsweise
+`MV_Assets_S`. Silvios Sorge, über die Retail-Tabelle Retail-Modelle zu
+bekommen, trifft daher nicht zu.
+
+**Für neue Rümpfe bleibt es bei MVPS 4.7.3.** Silvio hat inzwischen auch
+MVPS 5.0.2, davon ist aber nur `MV_Effects_1` entpackt — und die 118
+vorhandenen Rümpfe stammen aus 4.7.3. Mischen würde heißen, dass die neuen
+anders aussehen als die alten.
+
+Die Zuordnung steht in der Tabelle `HULL` in `missions_read.py`, mit Silvios
+Begründung je Zeile. Das Skript prüft **jeden** Rumpfnamen gegen `HULL_LEN`
+im Spiel und schlägt an, wenn einer fehlt — die Tabelle kann also nicht
+veralten, und ein neu dazukommender Rumpf wird dort eingetragen, nicht
+geraten.
+
+---
