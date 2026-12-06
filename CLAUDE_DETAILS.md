@@ -368,3 +368,247 @@ kürzt Namen ab und trägt einen alten Schreibfehler), und wird gegen
   verschwindet dann auch aus der Auswahl.
 - Raketenaufschaltung: solange das Ziel im sichtbaren Ausschnitt ist; Klänge
   `lock_seek` (Schleife) und `lock_on` (`sndLock`).
+
+---
+
+# Aus CLAUDE.md verschoben (6.12.2026, wortgleich: Abschnitte 3–7 und 9–11)
+
+## 3. Aufbau der Quelle
+
+Die Quelle liegt in `src/`. `assemble.py NNN` setzt die Teile in der
+Reihenfolge ihrer Namen zu `hlp_shooter_vNNN_logic.html` zusammen — einer
+Datei mit einem Skriptblock, wie alles flussabwärts sie erwartet.
+
+| Datei | Zeilen | Inhalt |
+|---|---|---|
+| `00_head.html` | 44 | HTML-Hülle, CSS |
+| `10_core.js` | 363 | Canvas, Kamera, Welt, Auflösung, Palette, Schriften |
+| `12_audio.js` | 576 | Klang: Dateien, Mischung, Entfernung, Stummschaltung |
+| `20_render.js` | 2543 | Formenvorrat, Sprites, Masken, Nebel, Planeten, Sterne, Partikel |
+| `30_waves.js` | 4417 | Ären, Kampagne, Spawn, Wellenplan, geschriebene Wellen, Spielerschiffe |
+| `40_world.js` | 2687 | Gegnerfabrik, Schaden, Schilde, Tickets, Eskorten, `playerOnly` |
+| `50_combat.js` | 3377 | Asteroiden, Flug, Zielerfassung, Subsysteme, Beams, Mounts |
+| `55_arms.js` | 342 | Bewaffnung |
+| `56_banks.js` | 405 | Waffenbänke, Sprengköpfe |
+| `57_turrets.js` | 387 | Geschütztürme |
+| `58_model3d.js` | 291 | Modelldaten |
+| `59_field3d.js` | 1775 | 3D-Darstellung der Schiffe im Feld |
+| `60_effects.js` | 1626 | Treffer, Explosionen, Kollision, `update()` |
+| `61_glow.js` | 232 | Leuchten |
+| `62_perf.js` | 66 | Leistungsmessung |
+| `63_fxanim.js` | 222 | Effektbilder (FreeSpace-Animationen, base64) |
+| `64_repair.js` | 309 | Phidias-Reparaturdrohnen (v275) |
+| `65_fxgl.js` | 190 | Sammelzeichner: viele gleiche Effekte in einem WebGL-Befehl (F104, v304) |
+| `66_warm.js` | 109 | Vorwärmen beim Missionsbeginn: erstmalige Arbeit im dunklen Bild (F104, v307) |
+| `70_ui.js` | 4450 | `draw()`, Leiste, alle Fenster, Titel, Waffentabellen |
+| `71_radar_icons.js` | 30 | Radarsymbole |
+| `72_target.js` | 439 | Zielerfassung, Zielkasten |
+| `99_tail.html` | 2 | Abschluss der Hülle |
+
+**Die Datei war nie thematisch sortiert.** Geschnitten wurde an
+zusammenhängenden Zeilengrenzen, damit byteweise dasselbe herauskam wie
+vorher. Manches liegt deshalb in einem Teil, dessen Name nicht passt:
+
+- `syncPause()`, `panelOpen()`, `holdResume()`, `thFit()`, `thChamferPath()`
+  liegen in `20_render.js`, nicht in `70_ui.js`.
+- `shardBurst()` und die Waffentabelle `PRIMARIES` liegen in `70_ui.js`.
+- `PLAYER_SHIPS` liegt in `30_waves.js`.
+- `ramsOnContact()` liegt in `50_combat.js`.
+
+**Also vor dem Ändern suchen, nicht raten.**
+
+`CODEMAP.md` hat oben einen handgeschriebenen Wegweiser und darunter einen
+Index, den `codemap.py` aus der neuesten Logikdatei erzeugt. Der Index wird
+**nicht von Hand** geändert.
+
+---
+
+## 4. Die Prüfstufen
+
+```
+./checks.sh              die neueste Logikdatei, alle Stufen
+./checks.sh 217          eine bestimmte Version (die Datei muss im Hauptordner liegen)
+./checks.sh --fast       ohne die zwei Browserstufen (beim Zwischenstand)
+```
+
+**Nur prüfen, was geändert wurde (Silvio, 15.10.2026).** Die langen
+Browserläufe über alle 80 alten Missionen laufen nicht mehr bei jeder
+Lieferung. Gebaut und geprüft wird: `./checks.sh --fast` und dazu nur die
+`fieldsim`-Szenarien der geänderten Missionen oder Mechaniken
+(`node fieldsim.js <logik.html> hlp_mounts_final.json "<Name>"`), und
+`warpsim` **nur über die geänderten Missionen**
+(`node warpsim.js <logik.html> hlp_mounts_final.json 4-6`). Nie `fieldsim`
+oder `warpsim` über den ganzen Missionsstrang (Silvio, 15.10.2026). Die alten
+Missionen werden ohnehin ersetzt.
+
+`checks.sh` hält von selbst an, wenn die Logikdatei **nicht** das ist, was
+`src/` ergibt — sonst prüft man eine Fassung von vorher. Die ausführliche
+Ausgabe jeder Stufe steht danach in `checks.log` (nicht im Repo).
+
+| Stufe | prüft | Dauer |
+|---|---|---|
+| `syntax` | `node --check` auf dem Skript | Sekunden |
+| `loadtest` | jede Anweisung auf oberster Ebene läuft durch | Sekunden |
+| `swtest` | alle geschriebenen Missionen gegen Auslöser und Wirkungen | Sekunden |
+| `docksim` | Andockfälle | Sekunden |
+| `mechsim` | Mechanik — **siehe Warnung unten** | Sekunden |
+| `shipsim` | Hangar, Leiste, Rearm-Fenster, Titel, Tastatur, Pausenregeln | Sekunden |
+| `callsim` | Rufmenü, Textüberlauf | Sekunden |
+| `pausesim` | Pausenlogik | Sekunden |
+| `hudsim` | obere Leiste, Zeiger, Hover | Sekunden |
+| `ramsim` | Rammmechanik | Sekunden |
+| `wpnsim` | Waffen, Splitter, Subsystemtreffer, Flak | Sekunden |
+| `nctest` | Nichtkämpfer: verbündetes Feuer geht durch Fracht hindurch | Sekunden |
+| `endsim` | **kann jede Mission überhaupt enden?** — siehe unten | Sekunden |
+| `fieldsim` | **spielt echte Missionen** in einem Browser ohne Fenster | Minuten |
+| `warpsim` | jeden Ein- und Aussprung in jeder Mission | Minuten |
+
+`fieldsim` und `warpsim` brauchen Playwright mit Chromium. In der Cloud ist
+beides vorhanden; auf Silvios Server laufen sie nicht.
+
+Die meisten Stufen ziehen die **echten** Funktionen mit regulären Ausdrücken
+aus der Logikdatei und lassen sie gegen Attrappen laufen. **Ruft eine
+geprüfte Funktion eine neue auf, muss die neue in die Namensliste der
+betroffenen Stufe** — sonst bricht die Stufe mit „x is not defined" ab. Genau
+das war bei `nctest` passiert: `playerOnly()` rief seit v203 `freighterArmed()`
+auf, und die Stufe lief seitdem nicht mehr durch.
+
+### Details zu den Prüfstufen
+
+**Neue oder geänderte Prüfung immer gegen die kaputte Fassung stellen** —
+fällt sie dort nicht durch, prüft sie das Falsche. Die Einzelheiten zu
+`endsim`, `warpsim` (Umfang, Tempo, fester Würfel), `mechsim` und was
+Simulationen nicht können stehen in `CLAUDE_DETAILS.md`, Abschnitt A.
+Nur nachlesen, wenn man an diesen Stufen arbeitet.
+
+## 5. Ansichtsschalter für Tests
+
+An die URL anhängen. Geprüft gegen den Code in v216:
+
+| Schalter | Wirkung |
+|---|---|
+| `?v=NNN` | nur zum Umgehen des Browser-Zwischenspeichers |
+| `&ui=1` | ein Ticket jeder Klasse: Kreuzer, Korvette, Zerstörer, Colossus |
+| `&ships=N` | N Schiffe (1–9) sofort freigeschaltet |
+| `&wpn=1` | alle Waffen sofort verfügbar |
+| `&m=NN` | direkt in geschriebene Mission NN |
+| `&test=1..5` | Testwellen |
+| `&ship=name` | ein bestimmter Rumpf zum Testen |
+| `&fs1=N` | Übungsmodus (Rest der verworfenen FS1-Kampagne) |
+| `&practice=1` | Übungsmodus |
+| `&warp=oval\|rund\|alt` | Form des Sprungtors |
+| `&warm=0` | ohne das Vorwärmen beim Missionsbeginn (F104, v307), zum Vergleichen |
+| `&m=92` | Vergleichsbank (F177, v426): alle Frachter, Transporter und Kisten in wahrer Größe nebeneinander, angedockte Paare und eine Runde mit Kisten im Flug — keine Mission, keine Gegner |
+
+Übliche Testadresse:
+`https://dev.hard-light.org/fs3/?v=217&ui=1&ships=9&wpn=1`
+
+**Das Rearm-Fenster braucht das Trägerschiff der Mission** im Feld
+(Einheit mit `home:true`, F22, seit v240) — keine Korvette, nicht irgendein
+Großkampfschiff. Der Hangar braucht einen **Zerstörer**.
+
+---
+
+## 6. Oberfläche: ein gemeinsamer Formenvorrat
+
+Alle Bildschirme werden aus **einem** Satz Formen gebaut, in `20_render.js`
+(`thChamferPath`, `thPlate`, `thGloss`, `thCutGlint`, `thGlowPath`,
+`thBrackets`, `thScale`, `thFrame`, `thFit`, `thRGBA`). Ein Bildschirm nimmt
+daraus und erfindet nichts Eigenes.
+
+- Der **Leuchtring und die Winkel gehören dem aktiven Zustand.** Was bloß
+  verfügbar ist, bekommt nichts.
+- **Kein Courier** in neuen Bildschirmen. Tahoma (`thLabel`) für
+  Beschriftungen, Segoe UI (`thValue`) für Werte.
+- **Jeder Text durch `thFit`**, mit der Breite seiner Zelle. Sonst laufen
+  Beschriftungen aus Knöpfen heraus.
+- `UI()`, `uiLabel()`, `uiValue()`, `uiHLP()`, `thPanel()`, `thBevel()` sind
+  Reste und verschwinden mit dem Umbau der Bildschirme, die sie noch nutzen.
+
+### Pausen- und Fensterregeln
+
+- `panelOpen()` fragt, ob **irgendein** Fenster offen ist. Ein neues Fenster
+  trägt sich **dort** ein und sonst nirgends.
+- **Nach dem Schließen bleibt das Spiel stehen**, bis einmal getippt wird.
+  Dieser Tipp wird verbraucht und löst nichts anderes aus.
+- **Jedes Fenster meldet sein Rechteck** (`window._*PanelRect`) und schluckt
+  Klicks darauf. Nur außerhalb wird geschlossen.
+- `syncCursor()` entscheidet als **einzige** Stelle über den Mauszeiger.
+
+---
+
+## 7. Waffen
+
+Waffen sind **Daten**, keine Verzweigungen: `PRIMARIES` und die Sekundärliste
+in `70_ui.js`. Eine neue Waffe ist eine Zeile.
+
+- **Bomben nur für Bomber, Raketen nur für Jäger.**
+- Der Munitionsvorrat gehört zum **Rumpf** (`PLAYER_SHIPS.sec`), die Waffe
+  skaliert ihn mit `ammoMul`.
+- Der Wechsel **füllt auf**, auch auf dieselbe Waffe — daher der Name REARM.
+- `shardBurst()` ist **einmal** geschrieben; Dante, Infyrno und die Flak rufen
+  alle sie.
+- Die Prometheus trägt Schadens- und Ratenfaktor **1,0**; daran ist
+  nachweisbar, dass die Standardbewaffnung unverändert ist.
+
+---
+
+## 9. Rammmechanik — teuer erkämpfte Regeln
+
+1. **Berührung heißt Rumpf an Rumpf, nicht Mitte an Mitte.**
+2. **Gemessen wird am sichtbaren Rumpf** (`spriteBox()`), nicht am
+   Bildrechteck: Sprites haben durchsichtige Ränder, und die kollidierten.
+3. **Ein Rammkurs steuert sich selbst.** Die normale Stationsfahrt in
+   `tickEnemies()` muss für `capRam` übersprungen werden.
+4. **Wer `ramBlast()` ruft, nimmt das Schiff danach selbst aus `enemies`** —
+   sonst bleibt es als Geist stehen: nicht abschießbar, aber weiter fliegend
+   und feuernd.
+5. **Kamikaze ist die Doktrin des Hammer of Light**, geregelt an einer Stelle:
+   `ramsOnContact()`. Aufprallprüfung und gelber Doppelwinkel lesen sie beide,
+   damit Warnung und Verhalten nicht auseinanderlaufen.
+
+---
+
+## 10. Werkzeuge, die nicht im Spiel stecken
+
+- **`tools/pof/`** macht aus FreeSpace-Modellen (POF) die Dateien, die das
+  Spiel aus `models/<rumpf>/` lädt. Ein neuer Rumpf: eine Zeile in `HULLS` in
+  `buildmodels.py`, dann
+  `export FS3_MVPS=/pfad/zu/MVPS-473` und
+  `python3 -I tools/pof/buildmodels.py models <schluessel>`.
+  **Die Modelle gehören nicht ins Repo** (`models/` ist gesperrt); sie gehen
+  als ZIP mit Pfaden `models/<schluessel>/…` auf Silvios Server.
+- **`tools/pof/mkdocks.py`** (v283, F99) schreibt die Andockdaten der
+  Modelle in `hlp_mounts_final.json`. Ein neuer Rumpf, der andockt oder an
+  dem angedockt wird, braucht sie, sonst fährt er den alten Weg und
+  `docksim` meldet ihn.
+- **`tools/pof/mkoutline.py`** (F103, Etappe 2) schreibt je Bild Rahmen
+  (Länge, Höhe, Seitenverhältnis) und Umrisskarte aus dem Modell in
+  `hlp_outlines.json`. Ein neuer Rumpf bekommt dort seinen Eintrag, sobald
+  die Sprites wegfallen (Etappe 3).
+- **`missions_read.py`** liest die Originalmissionen in `fs1/`, `str/`,
+  `fs2/`. **Keine 1:1-Übersetzung** — genommen wird, was in einer Mission
+  passiert. `--klassen` zeigt Schiffsklassen und ihren FS3-Rumpf.
+
+Alles Weitere (Hilfsskripte, Tabelle `HULL`): `CLAUDE_DETAILS.md`, Abschnitt C.
+
+## 11. Was nicht angefasst wird
+
+- `hlp_shooter_v*_logic.html` — wird von `assemble.py` erzeugt. Änderungen
+  gehören in `src/`.
+- Der Bereich zwischen `<!-- AUTO:START -->` und `<!-- AUTO:END -->` in
+  `CODEMAP.md` — erzeugt `codemap.py`.
+- `archiv/` — Historie: alte Logikdateien (`archiv/logik/`), Patch-Skripte
+  (`archiv/patches/`), erledigte Abschnitte der Fehlerliste
+  (`archiv/OFFENE_FEHLER_ARCHIV.md`). Nur öffnen, wenn es ausdrücklich um die
+  Historie geht. Alte Übergaben und Startprompts liegen in `docs/legacy/`.
+- Bilddaten: `ICON_DATA`, `PLANET_DATA`, `SUN_DATA` bleiben in der
+  Logikdatei **leer**. Der Packer `build_game.py` füllt sie beim Bauen aus
+  den Ordnern auf dem Server. `SPR_DATA` ist seit v313 (F103 Etappe 4) nur
+  noch die Stelle, an die der Packer `MOUNTS` und `OUTLINES` setzt — es gibt
+  keine Schiffs-Sprites mehr, jedes Schiff kommt aus seinem Modell.
+- Logikdateien älterer Versionen — sie liegen seit dem 5.12.2026 als Stand in
+  `archiv/logik/`; im Hauptordner liegt nur die neueste. Wer einen alten Stand
+  prüfen will, legt ihn vorübergehend zurück oder baut ihn mit
+  `git checkout <commit> -- src/` und `assemble.py` neu. Beim Suchen
+  im Code also `src/` durchsuchen, nicht das Verzeichnis: `grep -rn "x" src/`.

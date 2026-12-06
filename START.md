@@ -33,10 +33,10 @@ Quellcode **nur unter `src/` suchen und ändern** (`grep -rn "name" src/`), nie 
 
 | Datei | Wann |
 |---|---|
-| `CLAUDE.md` (24 KB) | Arbeitsregeln, Aufbau von `src/`, Prüfstufen, Schalter, Missionsprüfliste (Abschnitt 8). Vor dem Bauen einer Mission Abschnitte 1, 2, 8 lesen |
+| `CLAUDE.md` (15 KB) | Arbeitsregeln, Ablauf, Missionsprüfliste (Abschnitt 8). Vor dem Bauen einer Mission Abschnitte 1, 2, 8 lesen |
 | `OFFENE_FEHLER.md` | Nur der Abschnitt „Lage“ (Zeile 18–70) und der Abschnitt des Punktes, an dem man arbeitet |
 | `archiv/OFFENE_FEHLER_ARCHIV.md` (großes Archiv, abgenommene und alte Punkte) | nur wenn ein Punkt ausdrücklich darauf verweist |
-| `CLAUDE_DETAILS.md` | nur für `endsim`/`warpsim`/`mechsim`, neue Einheiten und Auslöser (B), Hilfsskripte (C) |
+| `CLAUDE_DETAILS.md` | Quelldatei-Tabelle, alle Prüfstufen, URL-Schalter, Oberfläche, Waffen, Rammen, Werkzeuge (ganz hinten, „Aus CLAUDE.md verschoben“); außerdem `endsim`/`warpsim`/`mechsim`, neue Einheiten und Auslöser (B), Hilfsskripte (C) |
 | `CODEMAP.md` (96 KB) | nie ganz lesen; gezielt nach Funktionsnamen suchen |
 | `ANLEITUNG.md` | Silvios Ablauf, nur bei Änderung des Ablaufs |
 | `FS1_MISSIONEN.md` | nur bei Arbeit an FS1-Missionen |
