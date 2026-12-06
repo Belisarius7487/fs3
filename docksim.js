@@ -277,8 +277,8 @@ function rider(uid, ride, slot, side){
   // for its slot (dkRideIndex: those towards the viewer first), dock on
   // dock (dkSeat) - no longer on her first dock point of the old,
   // hand-placed list. Its own dock lies on hers, out the way hers faces.
-  const seatOk = (c, slot) => { const s = api.dkSeat(f, c, api.dkRideIndex(f, slot)); return Math.abs(c.x - s.x) < 0.01 && Math.abs(c.y - s.y) < 0.01; };
-  const onLine = (c, slot) => { const P = api.dkPose(f, api.dkRideIndex(f, slot)), q = api.dkPose(c, 0);
+  const seatOk = (c, slot) => { const s = api.dkSeat(f, c, api.dkRideIndex(f, slot, c)); return Math.abs(c.x - s.x) < 0.01 && Math.abs(c.y - s.y) < 0.01; };
+  const onLine = (c, slot) => { const P = api.dkPose(f, api.dkRideIndex(f, slot, c)), q = api.dkPose(c, 0);
     return Math.abs((q.x - P.x)*P.vy - (q.y - P.y)*P.vx) < 0.5; };
   check('first rider on her first cargo dock, above her', seatOk(a, 0) && onLine(a, 0) && a.y < f.y, a.x.toFixed(1) + ',' + a.y.toFixed(1));
   check('second rider on her second dock point', Math.abs(b.x - a.x) > 20, 'gap ' + Math.abs(b.x - a.x).toFixed(1));
@@ -304,7 +304,7 @@ function rider(uid, ride, slot, side){
   const f = freighter('T1', 300, 250, null, 'ally'); f.img = 'frasmodeus'; f.dockTo = null;
   const a = rider('K4', 'T1', 0, 'ally');
   run(1);
-  const s4 = api.dkSeat(f, a, api.dkRideIndex(f, 0));
+  const s4 = api.dkSeat(f, a, api.dkRideIndex(f, 0, a));
   check('a rider of ours sits on her too', Math.abs(a.x - s4.x) < 0.01 && Math.abs(a.y - s4.y) < 0.01);
 }
 

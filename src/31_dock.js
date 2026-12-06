@@ -70,9 +70,13 @@ function dkPick(o, toCargo){
 // Cargo riding from the start (ride/slot): slot n is her n-th cargo dock,
 // those on the side towards the viewer first (the Asmodeus has two on
 // each side; one behind the other would hide).
-function dkRideIndex(f, slot){
+function dkRideIndex(f, slot, c){
   const L = dkList(f), near = [], far = [];
-  L.forEach(function(d, i){ if(dkIsCargo(d) && dkInPlane(d)) (d.p[2] >= 0 ? near : far).push(i); });
+  // F177 (v432): the side the container's own dock lies on in the picture's
+  // depth decides which of her docks it meets (the SAC 2's dock lies at
+  // z -0.20, so on the Asmodeus it takes the docks at z -0.25, not +0.25).
+  const cd = c && dkList(c)[0], cz = (cd && cd.p && cd.p[2] < 0) ? -1 : 1;
+  L.forEach(function(d, i){ if(dkIsCargo(d) && dkInPlane(d)) (d.p[2]*cz >= 0 ? near : far).push(i); });
   const all = near.concat(far);
   return all.length ? all[Math.min(slot || 0, all.length - 1)] : dkPick(f, true);
 }

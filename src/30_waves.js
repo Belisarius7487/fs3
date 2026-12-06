@@ -1105,7 +1105,7 @@ function tickRiders(){
       if(dkHas(f) && dkHas(c)){
         if(c._rideUp == null){ c._rideUp = dkNeedsUpsideDown(f.img, c.img); if(c._rideUp){ c.rollV = 1; c.rollC = -1; } }
         rollSync(c);
-        const st = dkSeat(f, c, dkRideIndex(f, c.rideSlot));
+        const st = dkSeat(f, c, dkRideIndex(f, c.rideSlot, c));
         c.x = st.x; c.y = st.y; c.vx = 0; c.vy = 0;
         if(f.warpOut > 0){ c.warpMax = f.warpMax; c.warpOut = f.warpOut;
           // F174 (M41): it leaves with her - not recovered, even though
