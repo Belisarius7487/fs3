@@ -7942,6 +7942,8 @@ scenario('F149 v381 M18 Where Eagles Dare: four Gemini counted, then both freigh
   const lbl = objBarList().map(objBarLabel);
   r.kappaCounted = lbl.some(t => t.indexOf('KAPPA FREIGHTERS (0/3)') >= 0);
   r.taurusCounted = lbl.some(t => t.indexOf('TAURUS FREIGHTERS (0/3)') >= 0);
+  r.labelsSeen = lbl.join(' | ');
+  r.taStates = ['TA1','TA2','TA3','KA1','KA2','KA3'].map(id=>id+':'+byId(id).length+(EV_LEFT[id]?' left':'')+(byId(id)[0]&&byId(id)[0].dockedTo?' docked':'')).join(', ');
   r.kappaBlue = colOf('KAPPA') === MARK_COL.PROTECT;
   r.taurusRed = colOf('TAURUS') === MARK_COL.DESTROY;
   ${fitAll}
@@ -10020,7 +10022,7 @@ scenario('F174 M41: Scorpions, then the convoy; Omega and Theta after their frei
   r.omegaComes = FS.until(()=>byId('O1').length && byId('O2').length && byId('O3').length, 900) >= 0;
   r.noThetaYet = !EV_SEEN['T1'];
   kill(['F4','F5']); FS.step(20);
-  r.sac2TurnedForPoseidonOnceLoose = byId('C4')[0].rollC === -1;
+  r.sac2NotTurnedForPoseidonOnceLoose = byId('C4')[0].rollC === 1;
   r.thetaComes = FS.until(()=>byId('T1').length && byId('T2').length, 900) >= 0;
   r.cargoButton = (MLOG.objs.find(o=>o.kurz==='Cargo')||{}).soll===5;
   let k = 0;

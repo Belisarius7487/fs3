@@ -409,8 +409,10 @@ function dkPlanFor(gid){
 // A container as it is placed: upside down if its plan says so.
 function dkPlaceCargo(e, uid){
   if(!e || e.type !== 'container' || !uid || !dkHas(e)) return;
+  // F177 (v433): while a container rides, it lies the way its carrier needs
+  // (tickRiders); freed, it is NOT turned for the freighter that will fetch
+  // it - she rolls to meet it (Silvio, 6.12.2026, dkMustRoll).
   const plan = dkPlanFor(uid), j = plan.n++;
-  e._pickRoll = plan.flip[j] ? 1 : 0;   // F177 (v433): the way up the freighter that fetches it needs
   if(plan.flip[j]){ e.rollV = 1; e.rollC = -1; }
 }
 // Where carried cargo sits: its dock on hers, as far off as their two

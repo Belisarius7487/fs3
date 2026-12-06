@@ -1083,7 +1083,6 @@ function tickRiders(){
           c.rideId = null; c.vx = 0; c.vy = 0; c.warpOut = 0;
           c.warpX = c.x; c.warpY = c.y; c.minY = c.y; c.maxY = c.y;
           c.still = true; c.scenery = false;
-          if(c._pickRoll != null){ c.rollV = c._pickRoll; rollSync(c); }   // F177: now the way up the fetcher needs
           SUB_MSGS.push({x:c.x, y:c.y-24, txt:'CARGO ADRIFT', life:170, ml:170, ally:true, tone:'good'});
         } else dropCargo(c);                 // destroyed: the cargo with her
         continue;
