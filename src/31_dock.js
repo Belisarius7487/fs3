@@ -146,7 +146,10 @@ function flyLikeFighter(o){
 // squashed for 149 steps. A hull that does not fly like a fighter keeps
 // the mirror turn - nothing else steers her.
 function dkSteersHerself(o){
-  return !!o && !!o.toNode && flyLikeFighter(o);
+  // v430 (F177, Elysium M14): a freighter or transport that runs on frSteer
+  // (tickCrossGuards, escape) steers herself too, node or not - the mirror
+  // turn on top of frSteer turned her a second time.
+  return !!o && flyLikeFighter(o) && (!!o.toNode || (typeof frFlies === 'function' && frFlies(o)));
 }
 // What she is to do with her nose the moment she leaves a dock. One that
 // steers herself reads her heading back out of the pose she is drawn in

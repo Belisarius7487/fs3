@@ -939,7 +939,7 @@ function leaveEmpty(e, wasCargo){
                    ally:false, tone:(e.side==='ally' || allies.indexOf(e) >= 0) ? 'bad' : 'good'});
   }
   if(e.crossAfter){ e.crossing = e.crossAfter; dkCastOffTurn(e); }
-  if(e.escaping) faceTurn(e, false);
+  if(e.escaping && !(typeof frFlies === 'function' && frFlies(e))) faceTurn(e, false);   // v430: frSteer turns her
 }
 // Is anybody still able to come for this container? A living freighter
 // heading for its id without a claim on another one, or one still queued
@@ -1359,7 +1359,7 @@ function tickDocking(){
     // Load first, then leave - facing the way she leaves (F24), unless she
     // steers herself from here on (F156).
     if(e.crossAfter){ e.crossing = e.crossAfter; dkCastOffTurn(e); }
-    if(e.escaping) faceTurn(e, false);
+    if(e.escaping && !(typeof frFlies === 'function' && frFlies(e))) faceTurn(e, false);   // v430: frSteer turns her
   }
 }
 function tickCapRam(){
