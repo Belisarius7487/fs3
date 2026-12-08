@@ -10071,6 +10071,49 @@ scenario('F174 M41: Scorpions, then the convoy; Omega and Theta after their frei
   r.fiveSecured = !!cb && objTally(cb).n===5;
   return r;`);
 
+scenario('F180 M41: a container lost before pickup - her rescuer jumps out, the mission ends', 'm=41', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const r = {};
+  FS.step(30);
+  FS.until(()=>{ kill(['W1']); return !byId('W1').length && EV_SEEN['W1']; }, 600);
+  FS.until(()=>byId('F1').length===1 && byId('F5').length===1 && byId('Y2').length===1, 900);
+  FS.until(()=>byId('F1').concat(byId('F2'),byId('F3'),byId('F4'),byId('F5')).every(f=>!(f.warp>0)), 600);
+  kill(['F1','F2','F3','F4','F5']); FS.step(20);
+  FS.until(()=>byId('O1').length && byId('T1').length, 1200);
+  // Silvio, 8.12.2026: a container that should be fetched is destroyed, and the
+  // allied freighter drives from left to right for ever.
+  kill(['C1']); kill(['C4']);
+  let k = 0;
+  for(; k<9000 && !(EV_LEFT['O1'] && EV_LEFT['T1']); k+=10){ keep(['O2','O3','T2','C2','C3','C5']); FS.killSmall(); FS.step(10); }
+  r.omegaLeavesEmpty = !!EV_LEFT['O1'];
+  r.thetaLeavesEmpty = !!EV_LEFT['T1'];
+  r.leftAfterSec = Math.round(k/TICK_HZ);
+  return r;`);
+
+scenario('F180 M41: every button takes its own result as soon as it is settled', 'm=41', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const r = {};
+  const st = n => (MLOG.objs.find(o=>o.kurz===n)||{}).st;
+  FS.step(30);
+  FS.until(()=>{ kill(['W1']); return !byId('W1').length && EV_SEEN['W1']; }, 600);
+  FS.until(()=>byId('F1').length===1 && byId('F5').length===1 && byId('Y2').length===1, 900);
+  FS.until(()=>byId('F1').concat(byId('F2'),byId('F3'),byId('F4'),byId('F5')).every(f=>!(f.warp>0)), 600);
+  r.openBefore = st('SFr Jazera')==='open' && st('ST Aedax')==='open';
+  kill(['F1']); kill(['Y1']); FS.step(20);
+  r.destroyGreen = st('SFr Jazera')==='done' && st('ST Aedax')==='done';
+  kill(['F2','F3','F4','F5']); FS.step(20);
+  FS.until(()=>byId('O1').length && byId('T1').length, 1200);
+  kill(['C1']);
+  let k = 0;
+  for(; k<9000 && !(EV_LEFT['O1']); k+=10){ keep(['O2','O3','T1','T2','C2','C3','C4','C5']); FS.killSmall(); FS.step(10); }
+  r.omegaEmptyRed = st('Omega 1')==='fail';
+  for(; k<30000 && !(EV_LEFT['O2'] && EV_LEFT['T1']); k+=10){ keep(['O2','O3','T1','T2','C2','C3','C4','C5']); FS.killSmall(); FS.step(10); }
+  r.omegaLoadedGreen = st('Omega 2')==='done';
+  r.thetaLoadedGreen = st('Theta 1')==='done';
+  return r;`);
+
 scenario('F174 M41: a realistic player (measured, to the end)', 'm=41', `
   ${STR_MAIN}
   ${F174_SEEN}
