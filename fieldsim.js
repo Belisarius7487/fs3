@@ -105,6 +105,35 @@ function scenario(name, query, body, noLaunch){ scenarios.push({name, query, bod
 // 31 is Black Omega now, an FS1 mission, and the defecting Leviathan
 // they tested is gone from the list.
 
+// F178: in M3 the Omega comes only after the field is clear AND P1 is
+// scanned, and she loads P1 (not K1).
+scenario('F178 M3 Omega nimmt gescannte Kiste', 'm=3', `
+  const r = {};
+  FS.step(200);
+  FS.until(()=>!enemies.some(e=>e.uid==='E1'||e.uid==='E2'||e.uid==='E3'||e.uid==='F1'||e.uid==='F2') && !spawnQ.some(q=>['E1','E2','E3','F1','F2'].includes(q.uid)), 20000, true);
+  FS.step(1500);
+  r.omegaWaitsForScan = !allies.some(a=>a.uid==='T1') && !byId('P1').some(c=>c.scanned);
+  byId('P1').forEach(c=>{ c.scanned = true; });
+  FS.step(300);
+  const t = allies.find(a=>a.uid==='T1');
+  r.omegaComesAfterScan = !!t && t.dockTo==='P1';
+  let carried = null;
+  for(let i=0;i<300 && !carried;i++){ FS.step(100); carried = byId('P1').find(c=>c.carried); }
+  r.takesP1 = !!carried;
+  r.k1Untouched = byId('K1').every(c=>!c.carried);
+  r.ends = FS.until(()=>waveOver, 40000, true) >= 0;
+  return r;`);
+
+scenario('F178 M3 Kiste vor dem Scan zerstoert', 'm=3', `
+  const r = {};
+  FS.step(200);
+  byId('P1').forEach(c=>{ c.hp = 0; });
+  FS.step(200);
+  r.failShown = MLOG.objs.some(o=>o.st==='fail');
+  r.noOmega = !allies.some(a=>a.uid==='T1');
+  r.ends = FS.until(()=>waveOver, 20000, true) >= 0;
+  return r;`);
+
 scenario('M32 Die Frachtroute', 'm=32', `
   const r = {};
   FS.step(300);

@@ -3245,7 +3245,7 @@ const SCRIPT_WAVES = {
        {id:'E2', c:'fi', n:1, size:2, spr:'fianubis', t:4},
        {id:'E3', c:'fi', n:1, size:2, spr:'fianubis', wait:true},
        {id:'T1', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:112, y:268, warpIn:true,
-        dockTo:'K1', dockHold:20, dockLabel:'LOADING', wait:true, jumpIfEmpty:true, label:'GTT Omega'},
+        dockTo:'P1', dockHold:20, dockLabel:'LOADING', wait:true, jumpIfEmpty:true, label:'GTT Omega'},
        {id:'E4', c:'fi', n:1, size:3, spr:'fianubis', wait:true},
        {id:'E5', c:'fi', n:1, size:3, spr:'fianubis', wait:true}
      ], ev:[
@@ -3264,10 +3264,18 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'F1+F2', w:'zielerfuellt', a2:'Both freighters stopped'},
        {t:'alleZerstoert', a:'F1+F2', w:'ziel', a2:'Destroy the Vasudan fighters',
         kurz:'Fighters', zu:'E1+E2+E3', soll:7, zaehl:'abschuss'},
-       // the field clear: the Omega comes for the agreed container
-       {t:'alleZerstoert', a:'E1+E2+E3+F1+F2', w:'einwarpen', a2:'T1'},
-       {t:'alleZerstoert', a:'E1+E2+E3+F1+F2', w:'ziel', a2:'Cover the Omega',
+       // F178: the Omega takes the scanned container (P1) and only comes once
+       // the field is clear and P1 has been scanned
+       {t:'alleZerstoert', a:'E1+E2+E3+F1+F2', wenn:{t:'gescannt', a:'P1'}, w:'einwarpen', a2:'T1'},
+       {t:'alleZerstoert', a:'E1+E2+E3+F1+F2', wenn:{t:'gescannt', a:'P1'}, w:'ziel', a2:'Cover the Omega',
         kurz:'Omega', zu:'T1'},
+       // the scan target shot: nothing left to recover, so the Omega never comes
+       {t:'vernichtet', a:'P1', w:'zielverfehlt', a2:'Container lost'},
+       {t:'vernichtet', a:'P1', w:'kulisse', a2:'K1'},
+       {t:'vernichtet', a:'P1', w:'kulisse', a2:'X1'},
+       {t:'vernichtet', a:'P1', w:'kulisse', a2:'C1'},
+       {t:'vernichtet', a:'P1', w:'kulisse', a2:'C2'},
+       {t:'vernichtet', a:'P1', w:'abzug', a2:''},
        {t:'da', a:'T1', d:5,  w:'einwarpen', a2:'E4'},
        {t:'da', a:'T1', d:15, w:'einwarpen', a2:'E5'},
        // F56 (v256): the container shot before she has loaded - she jumps
@@ -3276,10 +3284,12 @@ const SCRIPT_WAVES = {
        {t:'verlaesst', a:'T1', wenn:{t:'angedockt', a:'T1'}, w:'zielerfuellt', a2:'The Omega is away'},
        {t:'verlaesst', a:'T1', w:'kulisse', a2:'P1'},
        {t:'verlaesst', a:'T1', w:'kulisse', a2:'X1'},
+       {t:'verlaesst', a:'T1', w:'kulisse', a2:'K1'},
        {t:'verlaesst', a:'T1', w:'abzug', a2:''},
        {t:'vernichtet', a:'T1', w:'zielverfehlt', a2:'GTT Omega destroyed'},
        {t:'vernichtet', a:'T1', w:'kulisse', a2:'P1'},
        {t:'vernichtet', a:'T1', w:'kulisse', a2:'X1'},
+       {t:'vernichtet', a:'T1', w:'kulisse', a2:'K1'},
        {t:'vernichtet', a:'T1', w:'abzug', a2:''}
      ]},
 
