@@ -7731,3 +7731,72 @@ Silvio: „Das passt.“ (Omega holt gescannte Kiste) und „Jetzt warpt sie ric
 |---|---|---|
 | F180 | **M41: Frachtkiste zerstört, der Abholer fährt ewig hin und her; Aufträge werden nicht grün** (Silvio, 8.12.2026: „M41 kann ich so nicht abnehmen, denn wenn eine der Frachtkisten, die abgeholt werden soll, zerstört wird, fährt der verbündete Frachter ewig von links nach rechts, während nichts weiter passiert“ und „zudem wird keins der Objectives wie es aussieht grün, wenn es erledigt wurde“). **v443:** Ursache 1: die Abholer (Omega 1–3, Theta 1–2) hatten kein `dockHold`, `leaveEmpty` springt aber nur mit `dockHold` ab (30_waves.js ~925); jetzt `dockHold:12, dockLabel:'LOADING'` wie in M3/M8/M18. Ursache 2: M41 gab den Einzelknöpfen kein eigenes Ergebnis (nur `nebenEnde` am Schluss); jetzt `nebenOk`/`nebenFail` je Knopf: Frachter und Azrael grün bei Zerstörung, rot bei Flucht; Abholer grün, wenn sie mit Kiste abspringen, rot bei Verlust oder leer. fieldsim M41 hat zwei neue Prüfungen (F180), beide fallen in v442 durch. Im Spiel noch nicht angesehen. M40 und M42 nicht geprüft, ob dort dasselbe fehlt. | v443 **Abgenommen (Silvio, 8.12.2026: Abholer-Fix, grüne Aufträge und Scroll-Leiste „in Ordnung“).** | v443, v444, v445 |
 | F181 | **Pausenfenster: Auftragsliste zu lang, Ende nicht sichtbar** (Silvio, 8.12.2026, M41 in v443, mit Bild: „Diese Liste ist so lang, dass man ihr Ende nicht sehen kann. Mein Vorschlag wäre sie scrollbar zu machen, genauso wie die zum Teil sichtbare Liste darunter.“). **v444:** Pausenfenster passt die Auftragsliste auf den Bildschirm; ist sie länger, scrollt das Mausrad sie, in der Kopfzeile steht „SCROLL 1-9 OF 14“ mit Pfeilen. Auf dem Handy gibt es noch kein Wischen (Tippen setzt fort). **v445 (Silvio: „funktioniert“, wollte aber eine sichtbare Scrollbar):** schmale Leiste rechts neben der Liste. Pausen-/Hud-Prüfungen grün, im Spiel noch nicht angesehen. | v444 **Abgenommen (Silvio, 8.12.2026: Abholer-Fix, grüne Aufträge und Scroll-Leiste „in Ordnung“).** | v443, v444, v445 |
+
+## F176 abgenommen (Silvio, 8.12.2026: M41 „so wie es ist“, v447; fordert den Spieler, überfordert ihn nicht)
+
+Lage-Zeile:
+
+| F176 | **M41 komplett umbauen; Container und Frachter verhalten sich falsch, auch in früheren Missionen** (Silvio, 4.12.2026, mit Bild vom Pausenfenster von M41 in v424: „M41 müssen wir komplett umbauen, denn die Mission ist viel zu kompliziert und verlangt dem Spieler viel zu viel ab für eine Mission. Zudem stimmen etliche Punkte nicht, wie bspw. das Verhalten der Shivanischen Frachtcontainer, das Flugverhalten der Frachter, was auch vorherige Missionen betrifft und ich bin drauf und dran den gesamten STR-Strang einzustampfen. Du hast so ziemlich alles ignoriert was ich mir gewünscht hatte.“). Auf die Rückfrage (4.12.2026): „Größe der Frachter ist nicht einheitlich. manche sind zu groß, manche zu klein. Shivanische Frachtkisten sind für Shivanische Frachter passend, aber für Terranische zu klein, weil die Frachter unterschiedlich groß gezeichnet werden, statt sich immer am Originalmodell zu orientieren. Frachter fliegen nicht wie Kleinschiffe, sondern einfach immer noch starr gerade aus. Der chronos, der an der ratna andocken soll, fliegt, obwohl seine Schnauze nach links ausgerichtet ist, senkrecht nach unten und so vieles mehr was wieder etliche Bauzyklen brauchen wird, um es zu fixen und ich kann einfach nicht mehr. Du sollst mir das Leben leichter machen und nicht massiv schwerer.“ **Gebaut in v425: ein Maßstab für Frachter, Transporter und Container (Silvios Wahl), Drehen beim Andocken, Flucht zum Sprungknoten, Einspringen mit der Nase voran. Offen: Umbau von M41 (Plan folgt) und die SC-5-Kiste, die in der Poseidon verschwindet** | v425 |
+
+## F176 — M41 umbauen; Größe und Flug der Frachter (4.12.2026, offen)
+
+Silvios Worte stehen in der Lage-Tabelle. **Im echten Spiel nachgesehen
+(v424, Dev-Server, 4.12.2026):**
+
+1. **Größe:** gezeichnete Bildpunkte je Meter Originallänge, aus
+   `hullWidth()` im laufenden Spiel: Transporter 3,4 bis 3,75 (Isis,
+   Elysium, Azrael), kleine Container 2,6 (SC 5, TAC 1 …), Mephisto 2,1,
+   Poseidon 1,8, Asmodeus 1,2, Chronos 1,0, Triton und Dis 0,8. Ursache: die
+   Zwei-Stufen-Regel (bis 40 m volle Länge, darüber zählt nur ein Fünftel,
+   `CAP_L0`/`CAP_K`) und der Faktor 0,7 nur für Frachter und Container
+   (`SIZE_DRAW_CLASS_MUL`), nicht für Transporter. Ein Schiff wird also
+   umso kleiner gezeichnet, je größer es im Original ist — die Größen
+   untereinander stimmen nicht.
+2. **Chronos an der Ratna (M40):** schaut nach links und gleitet 60
+   Messschritte lang senkrecht nach unten, ohne sich zu drehen. Ursache:
+   beim Andocken dreht und fliegt nur, was kürzer als 30 m ist
+   (`dkFlies`, `DK_FLY_LEN`). F140 (Art statt Länge) ist dort nie
+   angekommen.
+3. **Frachter fliegen starr (M41):** Mephisto und Azrael der Konvois fahren
+   auf gleicher Höhe schnurgerade, Winkel 0, kein Kurven. F140 wirkt auf
+   diesen Wegen (Flucht, Querfahrt) nicht.
+
+Diese drei betreffen jede Mission mit Frachtern, nicht nur Runde 2.
+
+**Silvios Entscheidung (Auswahlkarte, 4.12.2026):** „Ja, ein Maßstab für
+diese drei" — Frachter, Transporter und Container bekommen einen
+gemeinsamen Maßstab nach der Länge des Originalmodells; Jäger und
+Kriegsschiffe bleiben, wie sie sind.
+
+**Gebaut in v425 (Teil 1: Größe, Andocken, Flug; der Umbau von M41 kommt
+erst nach Silvios Freigabe des Plans):**
+
+- **Ein Maßstab:** `hullWidth()` (`src/40_world.js`) zeichnet Frachter,
+  Transporter und Container mit 1,8 Bildpunkten je Meter der
+  Modelllänge (`MOUNTS[..].m3d.len`, sonst `HULL_LEN`), Schalter
+  `FREIGHT_SCALE`/`FREIGHT_PPM`. Bei 1,8 ist die Chronos (134 m) 241
+  Bildpunkte lang, so lang wie die Faustus. Beispiele: Mephisto 88,
+  Poseidon 90, Asmodeus 201, SC 5 24, TAC 1 104, Azrael 83.
+- **Andocken:** wer wie ein kleines Schiff fliegt (F140), dreht sich auch
+  beim Anflug zum Andockpunkt (`dkApproach`, `src/31_dock.js`). Im echten
+  Spiel nachgemessen (M40, Dev-Server mit eingespieltem Code): die Chronos
+  kommt mit der Nase nach links, dreht auf Kurs, fliegt mit der Nase voran
+  hinunter zur Ratna und dreht dort in die Andocklage.
+- **Flucht zum Sprungknoten:** Frachter und Transporter, die fliehen,
+  steuern den Sprungknoten der Mission an und drehen dabei wie ein
+  kleines Schiff (`tickEscapers`, `src/30_waves.js`), statt auf gleicher
+  Höhe nach rechts zu schieben.
+- **Aus dem Sprung:** feindliche Frachter rutschten beim Einspringen
+  immer nach links, auch wenn ihre Nase nach rechts zeigte — sie kamen
+  rückwärts aus dem Wirbel (im echten Spiel gesehen, `warpsim` meldete es
+  für alle Mephistos von M41). Jetzt entlang der Nase (`60_effects.js`).
+- Angepasst, damit alles passt: M41 F5 und F8 Mephisto statt Asmodeus
+  (SC 5 passte maßstabsgetreu nicht in die Asmodeus-Bucht); TAC 1 auf der
+  Chronos in M38/M39 `big:0.85`; M18-Container `fcvc3` und `fcvac4` mit
+  `big`, damit sie so groß bleiben wie vorher.
+
+**Noch offen, im echten Spiel gesehen:** an der Poseidon verschwindet die
+shivanische Kiste SC 5 ganz im Rumpf. Maßstabsgetreu ist sie 13,5 m lang,
+die Poseidon 50 m; ihr Frachtanker liegt mitten im Rumpf. Bild:
+`/mnt/project-files/str/bilder_v425/m41_poseidon_kiste_verdeckt.jpg`.
+Gehört in den Plan für die neue M41.
