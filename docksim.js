@@ -319,7 +319,7 @@ const SIZE = new Function('hullClass', 'MOUNTS', [
   (src.match(/^const HULL_LEN = .*$/m) || [''])[0], (src.match(/^const SIZE_KEY_MUL = .*$/m) || [''])[0],
   (src.match(/^const SIZE_DRAW_CLASS_MUL = .*$/m) || [''])[0], (src.match(/^const CAP_L0 = .*$/m) || [''])[0],
   // F176: the common scale of freighters, transports and containers
-  (src.match(/^const FREIGHT_SCALE = .*$/m) || [''])[0], (src.match(/^const FREIGHT_PPM = .*$/m) || [''])[0],
+  (src.match(/^const FREIGHT_SCALE = .*$/m) || [''])[0], (src.match(/^const FREIGHT_PPM = .*$/m) || [''])[0], (src.match(/^const FREIGHT_KEY_MUL = .*$/m) || [''])[0],
   'const SIZE_UPM = 3.75;', fn('hullWidth'), 'return hullWidth;'].join('\n'));
 const realWidth = SIZE(api.hullClassFn, MOUNTS);
 function realSized(k){ if(!api.IMGS[k] || !api.IMGS[k]._real) api.IMGS[k] = {width: realWidth(k), height: realWidth(k)/3, _real: true}; }

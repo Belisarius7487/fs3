@@ -103,7 +103,7 @@ function hullWidth(key, raw){
   if(!raw && FREIGHT_SCALE[hullClass(key)]){
     const _m = (typeof MOUNTS !== 'undefined' && MOUNTS) ? MOUNTS[key] : null;
     const _L = (_m && _m.m3d && _m.m3d.len) || L;
-    return _L*FREIGHT_PPM*(SIZE_KEY_MUL[key] || 1);
+    return _L*FREIGHT_PPM*(SIZE_KEY_MUL[key] || 1)*(FREIGHT_KEY_MUL[key] || 1);
   }
   // v209 preview: two scales - up to CAP_L0 metres true to fighters, the
   // rest of a hull counts CAP_K
@@ -118,6 +118,15 @@ function hullWidth(key, raw){
 const SIZE_DRAW_CLASS_MUL = {fr: 0.7, fc: 0.7};   // F176: no longer reached for fr, fc
 const FREIGHT_SCALE = {fr: 1, tr: 1, fc: 1};
 const FREIGHT_PPM = 1.8;
+// F177 test (Silvio, 8.12.2026): Isis, Elysium, Bast, Mephisto, Ma'at were
+// too small to meet. The three crates they carry (SC 5, VC 3, VAC 4) grow
+// to the length of the TSC 2 (34.54 m, the measure); each carrier grows by
+// the mean factor of the crates it carries, so the fit stays as it is.
+// Ma'at (VC 3 and VAC 4) is the exception: 2.09 made docksim fail (3 steps over
+// the VAC 4 at touching height), 1.6 passes (1.8 fails).
+// 34.54 / model length: SC 5 13.51 -> 2.557, VC 3 12.32 -> 2.803,
+// VAC 4 24.95 -> 1.384. Applies to the drawn size only (not raw).
+const FREIGHT_KEY_MUL = {fcsc5: 2.557, fcvc3: 2.803, fcvac4: 1.384, frmephisto: 2.557, frbast: 2.68, trisis: 2.68, frmaat: 1.6, trelysium: 2.248};
 const CAP_L0 = 40, CAP_K = 0.2;
 function hullWidthOld(key){
   if(SIZE_FIXED[key]!=null) return SIZE_FIXED[key];
