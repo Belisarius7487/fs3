@@ -126,7 +126,7 @@ const FREIGHT_PPM = 1.8;
 // the VAC 4 at touching height), 1.6 passes (1.8 fails).
 // 34.54 / model length: SC 5 13.51 -> 2.557, VC 3 12.32 -> 2.803,
 // VAC 4 24.95 -> 1.384. Applies to the drawn size only (not raw).
-const FREIGHT_KEY_MUL = {fcsc5: 2.557, fcvc3: 2.803, fcvac4: 1.384, frmephisto: 2.557, frbast: 2.68, trisis: 2.68, frmaat: 1.6, trelysium: 2.248};
+const FREIGHT_KEY_MUL = {trazrael: 2, fcsc5: 2.557, fcvc3: 2.803, fcvac4: 1.384, frmephisto: 2.557, frbast: 2.68, trisis: 2.68, frmaat: 1.6, trelysium: 2.248};
 const CAP_L0 = 40, CAP_K = 0.2;
 function hullWidthOld(key){
   if(SIZE_FIXED[key]!=null) return SIZE_FIXED[key];
