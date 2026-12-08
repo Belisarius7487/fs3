@@ -7709,3 +7709,10 @@ veralten, und ein neu dazukommender Rumpf wird dort eingetragen, nicht
 geraten.
 
 ---
+
+## F178 / F179 (M3 Omega, abgenommen 8.12.2026, v440)
+
+Silvio: „Das passt.“ (Omega holt gescannte Kiste) und „Jetzt warpt sie richtig nach vorne raus.“
+
+| F178 | **M3 „Small Deadly Space“: die Omega soll die Kiste, die gescannt werden muss, aufnehmen, und zwar erst nachdem sie gescannt wurde** (Silvio, 8.12.2026: „Mission 3 hat noch einen Fehler und zwar soll die Omega eigentlich die Kiste, die gescannt werden muss, aufnehmen und zwar erst nachdem sie gescannt wurde.“). Ursache: die Omega hatte `dockTo:'K1'` statt der gescannten Kiste `P1` und kam nach dem Räumen des Feldes ohne Scan. Gebaut in v439, Urteil offen: Omega holt `P1`, kommt erst wenn das Feld leer **und** `P1` gescannt ist (Silvio: „Erst nach dem Scan kommen“); wird `P1` vorher zerstört, Fehlschlag und Abzug. Scannt der Spieler nie, kommt die Omega nie. | v439 |
+| F179 | **M3: die Omega warpt rückwärts raus** (Silvio, 8.12.2026: „Das passt. Nur ein Bug: Die Omega warpt rückwärts raus“; gemeint ist nach dem Aufnehmen der Kiste P1). Ursache: im gemeinsamen Absprung führte die breiter gezeichnete Kiste die Gruppe, ihr gespiegeltes Bild gab dem Wirbel die Richtung. Behoben in v440: eine getragene Kiste führt nie, der Träger bestimmt die Richtung. Urteil offen. | v440 |
