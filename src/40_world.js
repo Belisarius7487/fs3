@@ -220,7 +220,7 @@ function hullScale(key, fallback){
 // Der Faktor ist die Panzerung und haengt zu Recht an der Rolle: ein
 // Frachter und ein Kreuzer gleicher Laenge sind gleich gross, aber nicht
 // gleich gepanzert.
-const NC_K = 15.73, NC_E = 0.771, NC_ARMOR = 1.3;   // F182 (8.12.2026): was 0.65, doubled - freighters, transports and containers died too fast
+const NC_K = 15.73, NC_E = 0.771, NC_ARMOR = 2.6;   // F182 (8.12.2026): was 0.65, doubled twice - freighters, transports and containers died too fast
 function hullPoints(key, fallback){
   const L = HULL_LEN[key];
   if(!L) return fallback;
