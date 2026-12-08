@@ -814,6 +814,7 @@ function drawPaused(){
   y += 14;
   const wordW = 86;
   if(!objs.length){ ctx.fillStyle = TH('textDim'); ctx.font = thValue(12, false); ctx.fillText('NONE', x0 + 18, y + rowH/2); y += rowH; }
+  const listTop = y;
   for(const o of objs.slice(pauseScroll, pauseScroll + nVis)){
     const c = MLOG_COL[o.st] || TH('text'), cy = y + rowH/2;
     if(o.st === 'open'){ ctx.strokeStyle = TH('text'); ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, cy - 4.5, 9, 9); }
@@ -823,6 +824,13 @@ function drawPaused(){
     ctx.textAlign = 'right'; ctx.fillStyle = o.st === 'open' ? TH('textDim') : c; ctx.font = thLabel(10);
     ctx.fillText(MLOG_WORD[o.st] || '', x1, cy);
     y += rowH;
+  }
+  // F181: a scroll bar beside the list (track and thumb) when it scrolls
+  if(maxScroll > 0){
+    const trH = nVis*rowH, thH = Math.max(18, trH*nVis/objs.length);
+    const thY = listTop + (trH - thH) * (pauseScroll / maxScroll);
+    ctx.fillStyle = TH('edgeLight'); ctx.fillRect(x1 + 7, listTop, 3, trH);
+    ctx.fillStyle = TH('accentWarm'); ctx.fillRect(x1 + 6, thY, 5, thH);
   }
   if(tmr >= 0){
     const cy = y + rowH/2;
