@@ -764,6 +764,9 @@ function drawBriefing(){
   window._briefBtnRect = {x:bx, y:by, w:btnW, h:btnH};
 }
 
+// F181 (Silvio, 8.12.2026): the objectives list scrolls with the wheel when
+// it is longer than the screen allows.
+let pauseScroll = 0;
 function drawPaused(){
   // sizes for a phone too: the whole canvas shrinks there (Silvio)
   const pw = 560, pad = 18, rowH = 21, headH = 44;
@@ -772,9 +775,15 @@ function drawPaused(){
   const objs = MLOG.objs.filter(function(o){ return o.side !== 'ruf' && o.side !== 'tipp' && o.side !== 'uhr'; });
   if(!objs.length){ const c = currentObjective(); if(c) objs.push({txt:String(c.txt).toUpperCase(), st:'open'}); }
   const tmr = missionTimerLeft();
-  const nObj = Math.max(1, objs.length) + (tmr >= 0 ? 1 : 0);
   const LOG_ROWS = 6, log = MLOG.log.slice(-LOG_ROWS);
-  const ph = headH + 20 + nObj*rowH + 14 + 20 + Math.max(1, log.length)*rowH + 12 + 26;
+  // everything but the objective rows, to see how many fit on the screen
+  const phFixed = headH + 20 + (tmr >= 0 ? rowH : 0) + 14 + 20 + Math.max(1, log.length)*rowH + 12 + 26;
+  const maxRows = Math.max(3, Math.floor((H - (HUD_H + 4) - 8 - phFixed) / rowH));
+  const nVis = Math.max(1, Math.min(objs.length, maxRows));
+  const maxScroll = Math.max(0, objs.length - nVis);
+  pauseScroll = Math.max(0, Math.min(maxScroll, pauseScroll|0));
+  const nObj = nVis;
+  const ph = phFixed + nObj*rowH;
   const px = ((W-pw)/2)|0, py = Math.max(HUD_H + 4, ((H-ph)/2)|0);
   thFrame(px, py, pw, ph, headH);
   window._pausePanelRect = {x:px, y:py, w:pw, h:ph};
@@ -796,10 +805,16 @@ function drawPaused(){
   // objectives
   let y = py + headH + 12;
   ctx.textAlign = 'left'; ctx.fillStyle = TH('textDim'); ctx.font = thLabel(10);
-  ctx.fillText('OBJECTIVES', x0, y); y += 14;
+  ctx.fillText('OBJECTIVES', x0, y);
+  if(maxScroll > 0){
+    ctx.textAlign = 'right';
+    ctx.fillText((pauseScroll > 0 ? '\u25B2 ' : '') + 'SCROLL ' + (pauseScroll + 1) + '-' + (pauseScroll + nVis) + ' OF ' + objs.length + (pauseScroll < maxScroll ? ' \u25BC' : ''), x1, y);
+    ctx.textAlign = 'left';
+  }
+  y += 14;
   const wordW = 86;
   if(!objs.length){ ctx.fillStyle = TH('textDim'); ctx.font = thValue(12, false); ctx.fillText('NONE', x0 + 18, y + rowH/2); y += rowH; }
-  for(const o of objs){
+  for(const o of objs.slice(pauseScroll, pauseScroll + nVis)){
     const c = MLOG_COL[o.st] || TH('text'), cy = y + rowH/2;
     if(o.st === 'open'){ ctx.strokeStyle = TH('text'); ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, cy - 4.5, 9, 9); }
     else { ctx.fillStyle = c; ctx.fillRect(x0, cy - 5, 10, 10); }
@@ -4390,6 +4405,12 @@ CVS.addEventListener('mousedown',function(ev){
 // one change per 160 ms.
 let wheelT = 0;
 CVS.addEventListener('wheel',function(ev){
+  // F181: in the pause screen the wheel scrolls the objectives.
+  if(typeof paused !== 'undefined' && paused && !settingsOpen && !briefOpen){
+    ev.preventDefault();
+    if(ev.deltaY) pauseScroll += ev.deltaY > 0 ? 1 : -1;
+    return;
+  }
   // Over the ship in the rearm window the wheel zooms the model (v191).
   if(GS==='playing' && rearmMenu){
     ev.preventDefault();
