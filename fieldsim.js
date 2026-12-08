@@ -121,6 +121,10 @@ scenario('F178 M3 Omega nimmt gescannte Kiste', 'm=3', `
   for(let i=0;i<300 && !carried;i++){ FS.step(100); carried = byId('P1').find(c=>c.carried); }
   r.takesP1 = !!carried;
   r.k1Untouched = byId('K1').every(c=>!c.carried);
+  // F179: she jumps out nose first - the vortex opens ahead of her nose
+  { const T=allies.find(a=>a.uid==='T1'); let fw=null;
+    for(let i=0;i<3000 && T && !fw;i++){ FS.step(10); if(T.warpOut>0){ FS.step(60); const w=fsWarp(T); const n=fsNose(T); fw = w ? (w.fx*n.x + w.fy*n.y > 0) : null; } }
+    r.vortexAheadOfNose = fw === true; }
   r.ends = FS.until(()=>waveOver, 40000, true) >= 0;
   return r;`);
 

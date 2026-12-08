@@ -1041,7 +1041,10 @@ function tickDockWarp(){
     if(!out && !inn) continue;
     const im = IMGS[m.img], ip = IMGS[p.img];
     const sm = im ? im.width*m.sc : 0, sp = ip ? ip.width*p.sc : 0;
-    const lead = sp >= sm ? p : m, mem = lead === p ? m : p;
+    // F179: a carried container never leads, however wide she is drawn - the
+    // vortex must open ahead of the carrier's nose, not the box's.
+    const boxed = m.type==='container' && m.carrier===p;
+    const lead = (boxed || sp >= sm) ? p : m, mem = lead === p ? m : p;
     if(mem._wLead || lead._wLead) continue;          // pairs only
     mem._wLead = lead; (lead._wMem || (lead._wMem = [])).push(mem);
     // the same clock: both come out / go in together
