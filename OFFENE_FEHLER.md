@@ -1129,6 +1129,8 @@ nicht erfassbar, bis ihre Stufe aufgedeckt wird.
 
 - v449 (10.12.2026, Silvio): M44 Briefing: erster Satz „Allied forces hunted down the last remaining Shivan forces in Ross 128.“, EMP-Satz „Enemy ships won't be able to fire for some time, but will regain defensive capabilities over time.“ (nur Text).
 
+- **10.12.2026: Silvio hat M43 (v448) und M44 (v449) abgenommen** („So kann ich beide Missionen abnehmen“). M40 und M42 stehen noch ohne Urteil; F174 bleibt deshalb offen.
+
 **Gemessen im Nachbau (v423):** M40 ohne Spieler endet nach 191 bis 209 s
 als Erfolg (Moreau und Idun fallen von selbst, Repulse kommt, Lambda 1
 dockt) — ein untätiger Spieler gewinnt also, Silvio möge die Schwierigkeit
