@@ -21,7 +21,7 @@ Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
 eine Cutscene in Freespace 1 ohne Handlung, nur Erzählung und darum ist der
 FS1 Strang mit M34 abgeschlossen". **Der STR-Strang läuft: M35 bis M39 abgenommen (v422), Runde 2
-(M40 bis M44, F174) ist in v423 gebaut und wartet auf Silvios Urteil. Vor jedem Entwurf die Prüfliste in CLAUDE.md, Abschnitt 8, lesen.**)
+(M40 bis M44, F174) ist von Silvio abgenommen (10.12.2026, archiviert). Vor jedem Entwurf die Prüfliste in CLAUDE.md, Abschnitt 8, lesen.**)
 
 **Diese Übersicht wird bei jeder Änderung mitgeführt** (Silvio,
 16.11.2026: „Bitte Änderungen in Zukunft immer so hinterlegen, dass sie in
@@ -33,7 +33,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
-| F174 | **STR-Runde 2: M40 bis M44** nach `str06` bis `str10`. Entwurf `/mnt/project-files/str/Runde2-Entwurf.md`, von Silvio am 4.12.2026 freigegeben („dann können wir denke ich bauen“). Seine Vorgaben wörtlich im Abschnitt F174. Gebaut, im Nachbau bis zum Ende gespielt; was dabei angepasst wurde und was gemessen ist, steht im Abschnitt F174 | v423 |
 | F169 | **Die sechs Waffen, die der STR-Strang braucht** (Silvio, 3.12.2026: „Ich würde nur die Waffen nehmen, die eine Mission auch wirklich braucht" und „Gerne alle auf einmal einbauen statt in 3 verschiedenen Bauzyklen"). Aus den Waffenvorräten der 18 STR-Missionen ausgelesen; alles andere, was der Spieler dort fliegt, hat FS3 schon aus dem FS1-Strang. Waffen, die nur Gegner oder Geschütztürme tragen (Unknown Bomb, Barracuda, Fang, Serkr, UD-1 Volz, VLL-9, Fusion Mortar), fallen weg. **Leech Cannon:** im Original saugt sie Energie ab, bei uns haben Gegner keine Energieverwaltung — Silvio, 3.12.2026: Möglichkeit A („Ich würde auch A empfehlen"), also der Getroffene setzt mit dem Feuern aus, **und** zusätzlich „dann darf sie gerne auch Schilde unten halten" | v408 |
 | F167 | **GTI- und GTVA-Logo für die Stränge STR und FS2** (Silvio hat sie am 2.12.2026 nachgereicht). Das GTA-Logo für FS1 ist schon abgenommen. Neu ist außerdem, dass das Emblem in Breite **und** Höhe ins Fenster eingepasst wird — GTI und GTVA sind gedrungener als das GTA und wären sonst oben und unten angeschnitten | v406 |
 | F166 | **Dieselbe fehlende Bemalung bei elf weiteren Rümpfen** (Prüfung aller 126 Rümpfe am 2.12.2026 nach F165). Neun Jäger/Bomber zerfielen in graue Trümmer, und bei der **Iceni** (17 Geschützturm-Teile) und der **Hatshepsut** (6 Rumpfteile) betraf es den **lebenden Rumpf**. Die Texturen liegen alle in den MediaVPs 5.0.2 — beim ersten Modellbau waren sie nur nicht erreichbar. Elf Modelle neu gebaut, als ZIP geliefert (kein Codebau, Spielversion bleibt v404). Offen: die **Ares**, deren `Ares-debris` es in den MediaVPs nicht gibt | ZIP zu v404 |
@@ -1027,117 +1026,3 @@ Lucifer in M69, M71, M72, M74, M75); sie werden ohnehin ersetzt.
 sie nur für `fs1`. Das Original `str/str01.fs2` setzt selbst drei PVF Anubis
 ein. Silvio, 4.12.2026 (Auswahlkarte): „Anubis bekommt das STR-Flag“ — in
 v424 eingetragen.
-
-## F174 — STR-Runde 2: M40 bis M44 (4.12.2026, gebaut in v423, Silvios Urteil fehlt)
-
-Entwurf: `/mnt/project-files/str/Runde2-Entwurf.md` (Projektordner, nicht im
-Repo). Freigegeben von Silvio am 4.12.2026: „dann jönnen wir denke ich bauen“.
-Die alten NTF-Missionen 40 bis 44 („The Sensor Storm“, „The Hospital Ship“,
-„The Hecate“, „The NTF Convoy“ und die 44) weichen dem STR-Strang, wie in
-Runde 1 die alten 35 bis 39.
-
-**Silvios Vorgaben zum Entwurf, wörtlich (4.12.2026):**
-
-M40: „SD Abaddon: Muss die Ratna komplett ignorieren. Sie darf alle andere
-angreifen, aber ihre Geschütze dürfen der Ratna nichts anhaben, weil die Ratna
-das Schlüsselelement dieser Mission ist.“ — „GTSC Ratna: Muss von allen
-Schiffen ignoriert werden. Niemand darf sie angreifen. Sie wird vermutlich eh
-einige Querschläger abbekommen, aber hoffentlich überlebt sie dies.“ —
-„Azrael-Transporter: Nur wenn einer abgeschossen wird, bevor er seine
-Boarding-Operation der Ratna beenden konnte, darf der nächste reinwarpen.
-Diese müssen wie kleine Jäger fliegen und nicht einfach starr nur nach links
-oder rechts schauen. So wie es Vasudanische Transporter bereits tun. Wichtig,
-sie dürfen nicht unmittelbar bei der Ratna hineinwarpen, sonst hat der
-Spieler keine Zeit zu reagieren, sie dürfen aber auch nicht zu weit weg
-reinwarpen.“ — „Ratna-Boarding: [...] Bei der Ratna muss es umgekehrt laufen.
-Schafft es ein Azrael-Transporter abzudocken, ändern sich die Klammern nach
-und nach von grün zu rot und sind alle rot, warpt der angedockte Azrael mit
-der ratna raus. Bitte drauf achten, dass beide gleich ausgerichtet sind.“ —
-„Lambda-Transporter: Nur wenn Lambda 1 abgeschossen wurde, kommt Lambda 2
-herein. Achte bitte auch darauf, dass Schiffe, die plottechnisch gar nicht
-mehr auftauchen sollten, gegen Ende der Mission doch nochmal kurz rein- und
-wieder raus warpen. Das hatten wir leider schon zu häufig.“ — „Repulse: Sie
-darf nicht erst gegen Ende einspringen, sondern sollte einspringen, sobald
-Moreau und Idun gefallen sind.“ — „Damit Moreau und Idun wirklich fallen, das
-muss passieren, müssen genügend Kräfte auf sie einwirken. [...] Es darf zu
-keinem Zeitpunkt zu Wartezeiten kommen.“ — „Wenn Beta fällt, springt Epsilon
-mit 4 Apollos rein.“ — Knöpfe: „Shivan Transports rot, je Azrael ein neuer
-Button, sonst weiß der Spieler ja gleich wie viele er abwehren muss“; „Lambda
-2 blau [...] (wenn Lambda 2 nicht gebraucht wird, taucht dieser Button auch nie
-auf und erfährt keine Wertung)“. — „Die 3 Science Cruiser in M40 müssen aber
-auch irgendwann stehen bleiben und dürfen nicht einfach weiterfahren. Dafür
-könnten wir deren Engine-Subsysteme gescriptet ausfallen lassen, aber nach
-und nach, nicht jedes gleichzeitig.“ — „Du könntest sie auch einfach ausfallen
-lassen, sobald die ersten Schüsse auf ihnen landen.“
-
-M41: „Theta sollte erst einspringen, wenn die jeweiligen Shivanischen
-Frachter erledigt sind. Lass nach den ersten 4 Scorpions noch eine weitere
-Welle Scorpions reinwarpen, sobald die erste vernichtet wurde.“ — Aufträge
-„Destroy the Shivan convoys“ und „Recover the cargo“: „Das sollten 2 Aufträge
-sein.“ — Knöpfe Convoy 1 bis 3, Maus, Cargo (0/8), Genma (0/4), Theta je
-Konvoi.
-
-M42: „Passt soweit alles, außer dass es selbstverständlich ein Fehlschlag
-ist, wenn die Monitor fällt.“ — M43: „Ich glaube das passt soweit alles.“
-
-M44: der Verrat als letzter Kampf (Auswahlkarte, 4.12.2026: „Verrat als
-letzter Kampf“). Verborgene Schiffe sind sichtbar, aber ohne Klammer und
-nicht erfassbar, bis ihre Stufe aufgedeckt wird.
-
-**Gebaut in v423.** Neu im Code (alles für alle Missionen nutzbar):
-- `ignored` an einer Einheit: niemand zielt auf sie, keine Geschütze, keine
-  Strahlen (M40 Ratna). Querschläger treffen sie trotzdem.
-- Auslöser `beschossen` gilt jetzt auch für unsere Schiffe; Wirkung
-  `antriebAus` schießt den Antrieb ab. Mehrere Schiffe verlieren ihn
-  nacheinander, mindestens 6 Sekunden auseinander (`DRIVE_GAP`, Silvio:
-  „nach und nach, nicht jedes gleichzeitig").
-- `dockTake`: wer fertig angedockt hat, springt mit dem Schiff ab, an dem er
-  hängt. Beim Entern durch den Gegner laufen die Klammern von grün nach rot.
-  Während des Enterns dreht sich der Transporter in die Richtung des
-  Geenterten, damit beide gleich ausgerichtet abspringen.
-- `loose`: Fracht bleibt stehen, wenn ihr Frachter fällt („CARGO ADRIFT"),
-  und kann von unseren Frachtern geholt werden. Springt der Frachter mit ihr
-  ab, zählt sie nicht als gesichert.
-- `hidden` an Gegnern: sichtbar, aber ohne Klammer und still, bis
-  `aufdecken` (M44). `coverNeutral`: unbekannte Schiffe wirken neutral, bis
-  die Tarnung auffliegt (M43).
-- Mephisto: Andockdaten aus dem Modell neu erzeugt (vier Frachtplätze),
-  gilt für jede Mission mit Mephisto.
-
-**Im Nachbau angepasst (nicht im Entwurf, bitte beurteilen):**
-- M40: die Azrael-Transporter haben das Dreifache ihres Rumpfes. Mit 196
-  Rumpfpunkten fielen sie anderthalb Sekunden nach dem ersten Treffer, bevor
-  der Spieler etwas tun konnte.
-- M41: die Theta-Frachter springen links ein, wo die Konvois hereinkommen
-  und meist fallen. Vom Knoten aus brauchten sie über eine Minute bis zur
-  Fracht. Die Mission endet, wenn alle Thetas weg sind (mit Fracht oder
-  zerstört) und die Liliths gefallen sind; vorher hielt eine Fracht ohne
-  Theta die Mission für immer offen.
-- M42: Beta und Delta (je 2 statt 4 Bomber) springen nach 20 und 50
-  Sekunden ein. Acht Bomber von Beginn an hatten alle vier Kreuzer nach 18
-  Sekunden versenkt. Die Monitor hat das 2,5-Fache ihres Rumpfes: sie fiel
-  sonst nach 42 Sekunden, und ihr Verlust ist ein Fehlschlag.
-- M43: der Auftrag ist mit dem zweiten Scan erfüllt, die Mission läuft aber
-  weiter, bis die Jäger (Scald, Geri, Tyr, Hrid) gefallen sind — Zeit für die
-  Bonus-Scans. Vorher endete sie sofort und beide Boni waren verfehlt. Die
-  Kreuzer stehen jetzt still (`still`), sie trieben nach rechts.
-
-- M41: die Konvois springen bei x 110 bis 130 ein statt am Rand (x 40 bis
-  60); `warpsim` sah sie dort nach dem Sprung ruckartig wachsen.
-
-- v448 (9.12.2026, Silvio): M43 GTT Teloron war ein Azrael, im Original (str09) ein GTT Elysium; umgestellt.
-
-- v449 (10.12.2026, Silvio): M44 Briefing: erster Satz „Allied forces hunted down the last remaining Shivan forces in Ross 128.“, EMP-Satz „Enemy ships won't be able to fire for some time, but will regain defensive capabilities over time.“ (nur Text).
-
-- **10.12.2026: Silvio hat M43 (v448) und M44 (v449) abgenommen** („So kann ich beide Missionen abnehmen“). **M40 ebenfalls abgenommen (10.12.2026, „nehme ich so auch ab“).** Nur M42 steht noch ohne Urteil (Silvio testet); F174 bleibt deshalb offen.
-
-**Gemessen im Nachbau (v423):** M40 ohne Spieler endet nach 191 bis 209 s
-als Erfolg (Moreau und Idun fallen von selbst, Repulse kommt, Lambda 1
-dockt) — ein untätiger Spieler gewinnt also, Silvio möge die Schwierigkeit
-im Spiel beurteilen. M41 mit Spieler: 102 bis 116 s, Fracht je nach Lauf
-6/8 bis 8/8 (Thetas fallen im Kampf). M42 mit Spieler: 53 bis 56 s, alle
-vier Kreuzer versenkt, Monitor überlebt. M44 mit Spieler: 137 bis 143 s bis
-zum Ende des Verrats. `warpsim` 40–44: nur Fälle der Art „stop" beim
-Absprung, wie in Runde 1 (13 Stück bei 35–39). Zwei alte Szenarien
-(„Hull band" und „Beams run under the hulls") schlugen schon in v422 fehl
-und tun es unverändert; sie liegen jetzt auf M47.
