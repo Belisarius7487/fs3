@@ -7039,10 +7039,10 @@ const SCRIPT_WAVES = {
       sec:'hornet1', fac:'hol', o:'clear', live:8,
       ziel:'Destroy the Archon and her escort',
       zielKurz:'Archon', zielZu:'AR', zielCol:'destroy',
-      brief:{text:'Allied forces have broken the Shivans across Ross 128. To finish them, we must '+
+      brief:{text:'Allied forces hunted down the last remaining Shivan forces in Ross 128. To finish them, we must '+
                   'destroy their command ship, the SD Archon, and her escort.\n'+
                   'The 122nd squadron has saturated the area with the new EMP missile. Enemy ships '+
-                  'will appear only as its effect wears off.\n'+
+                  'won\'t be able to fire for some time, but will regain defensive capabilities over time.\n'+
                   'Destroy the Archon and every ship that guards her.',
              ziele:['Destroy the Archon and her escort']}, u:[
        {id:'A2', c:'fi', n:1, size:3, spr:'fiherc', side:'ally', label:'Alpha'},
