@@ -1125,6 +1125,8 @@ nicht erfassbar, bis ihre Stufe aufgedeckt wird.
 - M41: die Konvois springen bei x 110 bis 130 ein statt am Rand (x 40 bis
   60); `warpsim` sah sie dort nach dem Sprung ruckartig wachsen.
 
+- v448 (9.12.2026, Silvio): M43 GTT Teloron war ein Azrael, im Original (str09) ein GTT Elysium; umgestellt.
+
 **Gemessen im Nachbau (v423):** M40 ohne Spieler endet nach 191 bis 209 s
 als Erfolg (Moreau und Idun fallen von selbst, Repulse kommt, Lambda 1
 dockt) — ein untätiger Spieler gewinnt also, Silvio möge die Schwierigkeit

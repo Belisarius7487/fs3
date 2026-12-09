@@ -6984,7 +6984,7 @@ const SCRIPT_WAVES = {
         x:520, y:170, label:'Unknown Cruiser 1'},
        {id:'C2', c:'cr', n:1, spr:'crleviathan', fac:'ntf', noWarp:true, noFlee:true, scan:true, still:true,
         x:600, y:380, label:'Unknown Cruiser 2'},
-       {id:'TE', c:'tr', n:1, spr:'trazrael', fac:'ntf', still:true, noFlee:true, x:420, y:280,
+       {id:'TE', c:'tr', n:1, spr:'trelysium', fac:'ntf', still:true, noFlee:true, x:420, y:280,
         label:'GTT Teloron'},
        {id:'LA', c:'tr', n:1, spr:'trazrael', fac:'shivan', still:true, noFlee:true, scan:true,
         x:680, y:270, label:'ST Lakshmi'},
