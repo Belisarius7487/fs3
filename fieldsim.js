@@ -10382,3 +10382,15 @@ scenario('STR3 M48 Forced Hand: the Omega docks - she is away and the drydock bl
   const HOOK = ()=>{ if(seen['RE jumps']!==undefined){ for(const o of byId('OM')) o.invuln = false; return; } for(const id of ['L1','L2']) for(const l of byId(id)){ l.x = 150*FIELD_K; l.y = 250*FIELD_K; l.hp = l.maxHp; } const o = byId('OM')[0]; if(o){ o.hp = o.maxHp; o.invuln = true; } };
   FS.step(150);
   ${M48_RUN}`);
+
+// F184 (Silvio, 10.12.2026, card "Aufteilen"): about half of the enemy
+// fighters go for our wingmen and escorts, the rest for the player.
+scenario('F184: enemy fighters split between the player and our wingmen', 'm=45', `
+  ${STR_MAIN}
+  const r = {}; const al = new Set(), pl = new Set();
+  for(let k=0; k<6000; k+=50){ FS.step(50);
+    for(const e of enemies) if(!e.dead && !(e.warp>0) && e.type==='fighter'){ const t = smallTarget(e); if(t===player) pl.add(e); else if(t && t.side==='ally') al.add(e); } }
+  r.onAlly = al.size; r.onPlayer = pl.size;
+  r.someOnAllies = al.size >= 2;
+  r.someOnPlayer = pl.size >= 2;
+  return r;`);

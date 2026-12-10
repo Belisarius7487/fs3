@@ -1230,8 +1230,34 @@ function smallTarget(e){
     const h = byId(waveHunt)[0];
     if(h){ e.focusOn=null; return h; }
   }
+  // F184 (Silvio, 10.12.2026, card "Aufteilen"): about half of the enemy
+  // fighters go for our wingmen and escorts instead of the player, as in
+  // FreeSpace. Until then every enemy fighter went for the player, and
+  // with our wingmen gone the player stood alone against every wave. Each
+  // fighter chooses once; at most FOCUS_MAX on one of ours.
+  if(e.type==='fighter' && playerSeen()){
+    if(e.packAlly == null) e.packAlly = Math.random() < ALLY_TARGET_SHARE;
+    if(e.packAlly){
+      const cur = e.focusOn;
+      if(cur && cur.side==='ally' && allyTargetOk(cur) && allies.indexOf(cur) >= 0) return cur;
+      let best=null, bd=Infinity;
+      for(const o of allies){
+        if(!allyTargetOk(o) || focusCount(o, e.side, e) >= FOCUS_MAX) continue;
+        const d=(o.x-e.x)*(o.x-e.x)+(o.y-e.y)*(o.y-e.y);
+        if(d<bd){bd=d;best=o;}
+      }
+      if(best){ e.focusOn=best; return best; }
+    }
+  }
   e.focusOn=null;
   return unseenTarget(e);
+}
+const ALLY_TARGET_SHARE = 0.5;
+// One of ours an enemy fighter may pick (F184): in the field, out of her
+// vortex, not scenery, not untouchable, not hidden or ignored.
+function allyTargetOk(o){
+  return !!o && !o.dead && !(o.warp>0) && !(o.warpOut>0) && o.type!=='asteroid' &&
+         !o.hidden && !o.ignored && !o.invuln && !o.scenery && !o.noTarget && o.rollT == null;
 }
 
 // Hands out the attack slots. Whoever is closest to its target gets to go
