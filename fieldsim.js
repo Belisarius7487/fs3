@@ -10226,6 +10226,9 @@ scenario('STR3 M47 Exodus: a realistic player (measured, to the end)', 'm=47', `
     if(k%150===0){ const sm = enemies.filter(e=>!e.dead && !(e.warp>0) && (e.type==='fighter'||e.type==='bomber')); if(sm.length) sm[(Math.random()*sm.length)|0].hp = 0; }
     for(const id of conv){ if(byId(id).length) note(id+' in'); if(EV_LEFT[id]) note(id+' through'); if(EV_SEEN[id] && !byId(id).length && !EV_LEFT[id]) note(id+' LOST'); }
     for(const id of ['CL','BA','K1','O1','RH','S9','U9','U8']) if(byId(id).length) note(id+' in');
+    // F185: the Bastet faces the way the Challenger does; the convoy on half a hull, bar full
+    if(byId('BA').length && byId('CL').length) r.bastetLikeChallenger = byId('BA')[0].flip===byId('CL')[0].flip;
+    for(const u of byId('M1')) if(r.muHull===undefined) r.muHull = Math.round(u.hp)+'/'+Math.round(u.maxHp);
     // nobody jumps out short of the node
     for(const id of conv) for(const u of byId(id)) if(u.warpOut>0 && u.x < W*0.75) earlyJump = true;
   }
@@ -10339,7 +10342,13 @@ const M48_RUN = `
     if(re && re.captured) note('RE captured');
     if(re && re.warpOut>0) note('RE jumps');
     if(['Y1','Y2','Z4','Z5'].some(id=>EV_SEEN[id] && !byId(id).length)) note('drydock blows');
+    for(const id of ['S1','S2','T1','T2']){ if(byId(id).length) note(id+' in'); if(EV_LEFT[id]) note(id+' aboard'); }
   }
+  // F185 (Silvio, 10.12.2026): taken, the Repulse stays in the field as in
+  // the original; Sigma and Tau are left out.
+  const taken = seen['RE captured']!==undefined;
+  r.reStaysWhenTaken = !taken || (seen['RE jumps']===undefined && byId('RE').length===1);
+  r.noSigmaTau = ['S1','S2','T1','T2'].every(id=>seen[id+' in']===undefined);
   r.log = log;
   r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
   r.buttons = MLOG.objs.filter(o=>o.side!=='uhr').map(o=>(o.kurz||o.txt)+':'+o.st).join(', ');

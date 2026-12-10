@@ -56,7 +56,7 @@ git add CODEMAP.md
 ## Full index
 
 <!-- AUTO:START -->
-Generated from `hlp_shooter_v453_logic.html` by `codemap.py` — do not edit by hand.
+Generated from `hlp_shooter_v454_logic.html` by `codemap.py` — do not edit by hand.
 
 ### (file start) (line 1)
 - data: `SPR_DATA`, `NEB_DATA`, `ROLES`, `NEB_NAMES`, `CVS`, `ctx`, `W`
@@ -376,165 +376,165 @@ Generated from `hlp_shooter_v453_logic.html` by `codemap.py` — do not edit by 
 ### DEFECTORS (line 4611)
 - `protectType()` 4632 — Welcher Typzweig einen Schuetzling traegt. Frachtcontainer bleiben
 - `spawnProtected()` 4638
-- `spawnDefector()` 4754
-- `defect()` 4760
-- `defectCap()` 4780
-- `evPending()` 4831 — Steht noch ein Ereignis aus, das Schiffe ins Feld bringt oder die Sei…
-- `escPending()` 4871 — Ist noch ein Fluechtling unterwegs? Dann laeuft die Welle, auch wenn
-- `queueHolds()` 4878 — Is anything still queued that the wave has to wait for? Scenery that
-- `queueHolds()` 4884 — Is anything still queued that the wave has to wait for? Scenery that
-- `crossPending()` 4888
-- `dockPoint()` 4909 — Weltkoordinaten des ersten Andockpunkts eines Schiffs.
-- `dockOffset()` 4924 — Offset of a ship's first dock point from its centre.
-- `unitAlive()` 4929 — Still in one of the two lists and not dead.
-- `idPending()` 4933 — Are ships of this id still on their way into the field?
-- `cargoOurs()` 4943 — F107 (v292): only cargo meant for one of ours is a loss. A container…
-- `cargoLost()` 4947
-- `claimCargo()` 4958 — byId() alone always answered with the first ship, which is how two
-- `leaveEmpty()` 4974 — Decided: a freighter whose container is gone leaves empty. It does not
-- `cargoStillWanted()` 5002 — Is anybody still able to come for this container? A living freighter
-- `carryCargo()` 5011 — Moves carried cargo so that both dock points meet. Runs after all
-- `cargoDockUp()` 5045 — F97 (v281): where a held container sits - as in tickRiders, on the
-- `cargoSeat()` 5053
-- `dropCargo()` 5063 — Decided: cargo dies with its carrier. The carrier was already counted
-- `dockPartner()` 5076 — while both are in the same jump, the larger one leads - her vortex is
-- `tickDockWarp()` 5089
-- `dockPointN()` 5111 — v253: a dock point of a ship by its number (dockPoint is the first).
-- `tickRiders()` 5123 — v253: cargo riding on a freighter from the start (ride/slot). It stays
-- `tickCarry()` 5196
-- `faceTurn()` 5229
-- `tickFaceTurns()` 5235
-- `tickDocking()` 5261
-- `tickCapRam()` 5431
-- `tickDeathRoll()` 5473
-- `portalPoint()` 5500 — A point inside the visible half of the Knossos ring. Read off the
-- `portalMiddle()` 5511 — The middle of the ring, for a ship too large to come out anywhere else
-- `portalArrive()` 5517
-- `tickEscapers()` 5535
+- `spawnDefector()` 4757
+- `defect()` 4763
+- `defectCap()` 4783
+- `evPending()` 4834 — Steht noch ein Ereignis aus, das Schiffe ins Feld bringt oder die Sei…
+- `escPending()` 4874 — Ist noch ein Fluechtling unterwegs? Dann laeuft die Welle, auch wenn
+- `queueHolds()` 4881 — Is anything still queued that the wave has to wait for? Scenery that
+- `queueHolds()` 4887 — Is anything still queued that the wave has to wait for? Scenery that
+- `crossPending()` 4891
+- `dockPoint()` 4912 — Weltkoordinaten des ersten Andockpunkts eines Schiffs.
+- `dockOffset()` 4927 — Offset of a ship's first dock point from its centre.
+- `unitAlive()` 4932 — Still in one of the two lists and not dead.
+- `idPending()` 4936 — Are ships of this id still on their way into the field?
+- `cargoOurs()` 4946 — F107 (v292): only cargo meant for one of ours is a loss. A container…
+- `cargoLost()` 4950
+- `claimCargo()` 4961 — byId() alone always answered with the first ship, which is how two
+- `leaveEmpty()` 4977 — Decided: a freighter whose container is gone leaves empty. It does not
+- `cargoStillWanted()` 5005 — Is anybody still able to come for this container? A living freighter
+- `carryCargo()` 5014 — Moves carried cargo so that both dock points meet. Runs after all
+- `cargoDockUp()` 5048 — F97 (v281): where a held container sits - as in tickRiders, on the
+- `cargoSeat()` 5056
+- `dropCargo()` 5066 — Decided: cargo dies with its carrier. The carrier was already counted
+- `dockPartner()` 5079 — while both are in the same jump, the larger one leads - her vortex is
+- `tickDockWarp()` 5092
+- `dockPointN()` 5114 — v253: a dock point of a ship by its number (dockPoint is the first).
+- `tickRiders()` 5126 — v253: cargo riding on a freighter from the start (ride/slot). It stays
+- `tickCarry()` 5199
+- `faceTurn()` 5232
+- `tickFaceTurns()` 5238
+- `tickDocking()` 5264
+- `tickCapRam()` 5434
+- `tickDeathRoll()` 5476
+- `portalPoint()` 5503 — A point inside the visible half of the Knossos ring. Read off the
+- `portalMiddle()` 5514 — The middle of the ring, for a ship too large to come out anywhere else
+- `portalArrive()` 5520
+- `tickEscapers()` 5538
 - data: `DEFECT_MIN_HULL`, `crossDone`, `escTotal`, `FACE_TURN_STEPS`, `DOCK_ROLL_STEPS`, `portalOn`, `PORTAL_X`, `portalIn`, `PORTAL_Y`, `PORTAL_SPREAD`
 
-### ESCAPE PODS INTO A HANGAR (F89, v268, v269) (line 5647)
-- `podBayPt()` 5665 — A point of a bay path in world units, placed like dockPoint() places a
-- `podPaths()` 5671
-- `podBay()` 5676 — Fallback without bay paths: the middle of her belly.
-- `podAround()` 5683 — Where to steer to reach (gx, gy) without crossing her hull: round the
-- `podHangar()` 5699 — Before that the pod has no hangar and keeps crossing; if the ship is
-- `podLandAim()` 5707 — F142: turn a crossing pod onto her approach. Her crossing has to go,…
-- `podFly()` 5714 — Returns true when the pod is inside and has to leave the list.
+### ESCAPE PODS INTO A HANGAR (F89, v268, v269) (line 5650)
+- `podBayPt()` 5668 — A point of a bay path in world units, placed like dockPoint() places a
+- `podPaths()` 5674
+- `podBay()` 5679 — Fallback without bay paths: the middle of her belly.
+- `podAround()` 5686 — Where to steer to reach (gx, gy) without crossing her hull: round the
+- `podHangar()` 5702 — Before that the pod has no hangar and keeps crossing; if the ship is
+- `podLandAim()` 5710 — F142: turn a crossing pod onto her approach. Her crossing has to go,…
+- `podFly()` 5717 — Returns true when the pod is inside and has to leave the list.
 - data: `POD_SPEED`, `POD_TURN`, `POD_IN_T`, `POD_BAY`, `POD_BELOW`, `POD_TURN_IN`, `POD_CATCH`, `POD_IN_DEPTH`
 
-### ESCAPE PODS OUT OF A HANGAR (F130, M24) (line 5797)
-- `podLaunchSet()` 5804
-- `podFree()` 5831 — She is clear: hand her over to the ordinary crossing flight.
-- `podLaunch()` 5842
-- `nodeJumpPending()` 5900 — the field went clear, so the wave was over wherever he happened to be.
-- `nodeRunPoint()` 5905 — F163: where our own small craft go once nothing is left to fight (Sil…
-- `_n_label()` 5917
-- `tickLoops()` 5927 — F177 (v426, Silvio, 5.12.2026: freighters fly "wie die Jaeger im Spiel
-- `tickCrossGuards()` 5937
-- `enemyRadioAlive()` 6052
-- `enemyCapAlive()` 6063 — Lebt noch ein Grosskampfschiff? Ohne eines gibt es keinen Funkraum, d…
-- `tickComms()` 6068
-- `tickDefectors()` 6086
+### ESCAPE PODS OUT OF A HANGAR (F130, M24) (line 5800)
+- `podLaunchSet()` 5807
+- `podFree()` 5834 — She is clear: hand her over to the ordinary crossing flight.
+- `podLaunch()` 5845
+- `nodeJumpPending()` 5903 — the field went clear, so the wave was over wherever he happened to be.
+- `nodeRunPoint()` 5908 — F163: where our own small craft go once nothing is left to fight (Sil…
+- `_n_label()` 5920
+- `tickLoops()` 5930 — F177 (v426, Silvio, 5.12.2026: freighters fly "wie die Jaeger im Spiel
+- `tickCrossGuards()` 5940
+- `enemyRadioAlive()` 6055
+- `enemyCapAlive()` 6066 — Lebt noch ein Grosskampfschiff? Ohne eines gibt es keinen Funkraum, d…
+- `tickComms()` 6071
+- `tickDefectors()` 6089
 - data: `POD_OUT_T`, `JN_IN`, `playerJumpNode`, `commsCut`, `commsSeen`
 
-### STANDING ASTEROID FIELD (line 6097)
-- `seedStaticField()` 6102 — Rocks that turn but do not travel. Everything mkEnemy('ast') builds
+### STANDING ASTEROID FIELD (line 6100)
+- `seedStaticField()` 6105 — Rocks that turn but do not travel. Everything mkEnemy('ast') builds
 
-### SPAWN OPTIONS (line 6115)
-- `applySpawnOpts()` 6119 — Anything a queue entry wants to say about the ship it produces, appli…
+### SPAWN OPTIONS (line 6118)
+- `applySpawnOpts()` 6122 — Anything a queue entry wants to say about the ship it produces, appli…
 
-### TEST WAVES (line 6448)
-- `testShip()` 6466
-- `testWing()` 6484
-- `buildTestWave()` 6493
+### TEST WAVES (line 6454)
+- `testShip()` 6472
+- `testWing()` 6490
+- `buildTestWave()` 6499
 - data: `UI_SHIPS_MATCH`, `TEST_SHIP_MATCH`, `UI_SHIPS`, `UI_TICKETS`, `UI_START_PTS`, `UI_WEAPONS`, `TEST_MATCH`, `TEST_MODE`, `TEST_FIRST`, `bossAlive`
 
-### SMALL CRAFT VALUES (v185) (line 6613)
-- `aiSpd()` 6671
-- `aiTurn()` 6672
-- `smallSpd()` 6675 — Top speed of a small craft in points per step, TEMPO_K included; null
-- `smallStats()` 6684 — One small craft's starting values. kind is 'fighter' or 'bomber'; a h…
+### SMALL CRAFT VALUES (v185) (line 6619)
+- `aiSpd()` 6677
+- `aiTurn()` 6678
+- `smallSpd()` 6681 — Top speed of a small craft in points per step, TEMPO_K included; null
+- `smallStats()` 6690 — One small craft's starting values. kind is 'fighter' or 'bomber'; a h…
 - data: `SMALL_TBL`, `SMALL_VEL`, `SMALL_SPD_ANCHOR`, `AI_SPD_K`, `SMALL_ROT`, `AI_TURN_ANCHOR`, `SMALL_SH_RE`
 
-### PLAYER SHIPS (line 6689)
+### PLAYER SHIPS (line 6695)
 - data: `PLAYER_SHIPS`
 
-### CYCLES (line 6709)
-- `cycleTabs()` 6771
-- `facShips()` 6773 — Roster indices of one fleet, in its unlock order.
-- `shipIsOpen()` 6780 — Is this roster entry open? Without tabs the roster opens from the top;
-- `cycleAt()` 6785
-- `enterCycle()` 6792 — Puts the run into a cycle: its roster, its support columns, and its
+### CYCLES (line 6715)
+- `cycleTabs()` 6777
+- `facShips()` 6779 — Roster indices of one fleet, in its unlock order.
+- `shipIsOpen()` 6786 — Is this roster entry open? Without tabs the roster opens from the top;
+- `cycleAt()` 6791
+- `enterCycle()` 6798 — Puts the run into a cycle: its roster, its support columns, and its
 - data: `ROSTER_HOL`, `ROSTER_NTF`, `ROSTER_FS1`, `CYCLES`, `cycleNow`, `cycleBase`, `shipUnlockedFac`
 
-### WAVE ARCHETYPES (line 6809)
+### WAVE ARCHETYPES (line 6815)
 - data: `WAVE_LIVE_SHIVAN`, `WAVE_TIER_WINGS`, `WAVE_TIER_LIVE`, `waveLive`, `allyWingWanted`, `waveObj`, `LBL_TOT`, `waveHunt`, `astStill`, `objSeenOnce`, `HUNT_SHARE`, `waveHuntShare`, `waveRespawn`, `fleeTotal`
 
-### STATISTIK (line 6857)
-- `statsReset()` 6879
-- `statKill()` 6880
+### STATISTIK (line 6863)
+- `statsReset()` 6885
+- `statKill()` 6886
 - data: `STATS_ZERO`, `STATS`, `ICENI_HULL`, `ICENI_GROWTH`, `icenEscapes`, `WAVE_CYCLE`
 
-### ACHSE 1: KOMPOSITION — wer kommt, sonst nichts (line 6919)
+### ACHSE 1: KOMPOSITION — wer kommt, sonst nichts (line 6925)
 - data: `COMPOS`
 
-### ACHSE 2: AUFTRAG — was zu tun ist (line 6973)
+### ACHSE 2: AUFTRAG — was zu tun ist (line 6979)
 - data: `OBJ`
 
-### VERTRAEGLICHKEITSMATRIX (line 6988)
-- `objFits()` 7017
+### VERTRAEGLICHKEITSMATRIX (line 6994)
+- `objFits()` 7023
 - data: `ALL_K`, `OBJ_OK`
 
-### HANDGESETZTE FOLGE (line 7019)
+### HANDGESETZTE FOLGE (line 7025)
 - data: `WAVE_SEQ`, `SEQ_LEN`
 
-### BOSSFENSTER (line 7052)
-- `rollNextBoss()` 7058
-- `factionOf()` 7065 — Fraktion. Der Hammer of Light kommt mit v83; bis dahin faellt er auf…
-- `rollWave()` 7070
+### BOSSFENSTER (line 7058)
+- `rollNextBoss()` 7064
+- `factionOf()` 7071 — Fraktion. Der Hammer of Light kommt mit v83; bis dahin faellt er auf…
+- `rollWave()` 7076
 - data: `BOSS_GAP_MIN`, `lastBossWave`, `lastK`
 
-### HAMMER OF LIGHT (line 7083)
+### HAMMER OF LIGHT (line 7089)
 - data: `SCRIPT_WAVES`
 
-### GESCHRIEBENE WELLEN (line 12784)
+### GESCHRIEBENE WELLEN (line 12783)
 - data: `ALLY_ID`, `NTF_HULL`, `INSTALLATIONS`, `CAT_FIX`, `CAT_FAC`
 
-### Zustand der benannten Einheiten (line 12831)
-- `missionTimerLeft()` 12873
-- `evReset()` 12885
-- `byId()` 12894
-- `evTrigAll()` 12905 — wenn: every one of them has to hold. solange: any one of them holds t…
-- `evTrigAny()` 12910
-- `evSeen()` 12915
-- `countShipsDown()` 12920 — F153 (Silvio, 27.11.2026): how many ships of these ids are down,
-- `countDestroyed()` 12931 — F149: how many of these ids are destroyed - read exactly as the
-- `countAlive()` 12941 — F149: how many of the ids are still in the field, and how many of them
-- `countLeft()` 12949 — F149: how many of the ids made it out of the field in one piece - a
-- `countSecured()` 12958 — F173 (M39): how many containers are safe - carried off by one of our
-- `countScanned()` 12966
-- `noteScanned()` 12980 — noteScanned keeps the scan in EV_FLAG (cleared with each wave) the
-- `countSubScanned()` 12991 — F149 round 5: how many scan points of these ids are read. A hull that…
-- `countReactorsDown()` 13007 — F164 (M34): the reactors already shot out on a reactorOnly hull. Once…
-- `evIds()` 13021 — A trigger may name several ids joined with '+'.
-- `evWillDefect()` 13024 — Ist fuer diese Kennung ein Seitenwechsel vorgesehen? Dann bekommt sie
+### Zustand der benannten Einheiten (line 12830)
+- `missionTimerLeft()` 12872
+- `evReset()` 12884
+- `byId()` 12893
+- `evTrigAll()` 12904 — wenn: every one of them has to hold. solange: any one of them holds t…
+- `evTrigAny()` 12909
+- `evSeen()` 12914
+- `countShipsDown()` 12919 — F153 (Silvio, 27.11.2026): how many ships of these ids are down,
+- `countDestroyed()` 12930 — F149: how many of these ids are destroyed - read exactly as the
+- `countAlive()` 12940 — F149: how many of the ids are still in the field, and how many of them
+- `countLeft()` 12948 — F149: how many of the ids made it out of the field in one piece - a
+- `countSecured()` 12957 — F173 (M39): how many containers are safe - carried off by one of our
+- `countScanned()` 12965
+- `noteScanned()` 12979 — noteScanned keeps the scan in EV_FLAG (cleared with each wave) the
+- `countSubScanned()` 12990 — F149 round 5: how many scan points of these ids are read. A hull that…
+- `countReactorsDown()` 13006 — F164 (M34): the reactors already shot out on a reactorOnly hull. Once…
+- `evIds()` 13020 — A trigger may name several ids joined with '+'.
+- `evWillDefect()` 13023 — Ist fuer diese Kennung ein Seitenwechsel vorgesehen? Dann bekommt sie
 - data: `EV`, `EV_REPAIRED`, `EV_TAKEN`, `DRIVE_Q`, `DRIVE_GAP`, `EV_HIT`, `EV_POS`, `EV_LABEL`, `EV_MARK`, `EV_PLAN`, `EV_FLAG`, `EV_RAM`, `evReinf`, `evReinfFac`, `missionTimer`, `MISSED_JUMP_PENALTY`, `missedJumps`, `EV_REPL`, `EV_REINF_GAP`, `evReinfGap`, `EV_REINF_GAP_MIN`
 
-### Ausloeser (line 13030)
-- `evTrig()` 13031
+### Ausloeser (line 13029)
+- `evTrig()` 13030
 
-### Wirkungen (line 13127)
-- `evMeta()` 13132 — F148: the extra fields an objective may carry for its button in the b…
-- `evFire()` 13137
-- `tickRamming()` 13576 — Geprueft wird gegen das Ziel, das es sich gesucht hat - nicht gegen
-- `ramBlast()` 13616 — Eigene Explosion: da geht ein Schiff mit Bomben an Bord hoch. Groesser
-- `tickReplace()` 13634 — A replaced unit is sent in again once it has been destroyed - not whe…
-- `tickEvents()` 13652
+### Wirkungen (line 13126)
+- `evMeta()` 13131 — F148: the extra fields an objective may carry for its button in the b…
+- `evFire()` 13136
+- `tickRamming()` 13575 — Geprueft wird gegen das Ziel, das es sich gesucht hat - nicht gegen
+- `ramBlast()` 13615 — Eigene Explosion: da geht ein Schiff mit Bomben an Bord hoch. Groesser
+- `tickReplace()` 13633 — A replaced unit is sent in again once it has been destroyed - not whe…
+- `tickEvents()` 13651
 - data: `EV_LOST_GUARDS`
 
-### Aus einer geschriebenen Welle eine Warteschlange machen (line 13742)
-- `scriptUnit()` 13743
+### Aus einer geschriebenen Welle eine Warteschlange machen (line 13741)
+- `scriptUnit()` 13742
 - `scriptUnitsResolved()` 13959 — Containers someone is sent to fetch are marked as pickups, so one tha…
 - `missionHasCapitalAlly()` 13974
 - `buildScripted()` 13980

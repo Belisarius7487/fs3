@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 10.12.2026, v453, STR-Runde 3 Teil 1 gebaut (F183, Nachbesserung F184); **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
+## Lage — als Erstes lesen (Stand 10.12.2026, v454, STR-Runde 3 Teil 1 gebaut (F183, Nachbesserung F184); **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F185 | **Silvios Befunde zu v453**: Abydos-Trümmer grau, M47 Konvoi zu zäh und Bastet falsch herum, M48 Repulse springt nach dem Kapern ab, Sigma/Tau stehen herum. Wortlaut und Stand im Abschnitt F185 | v454 |
 | F184 | **Silvios Befunde zu v450 (STR-Runde 3, Teil 1)**: M45 Kapseln erst nach der Explosion, Flügelmänner weg, Soyakaze zu spät, nur im Übungsmodus machbar; M46 Station zu klein; M47 Kappa und Omicron stehen nutzlos herum, Challenger schaut nach rechts; M48 kleines Ding im Bild, alle Gegner gehen auf den Spieler. Wortlaut und Stand im Abschnitt F184 Alles gebaut: Zielwahl „Aufteilen“ und Trümmertexturen in v452, Kappa/Omicron aus M47 entfernt in v453 | v453 |
 | F183 | **STR-Runde 3, Teil 1: M45 Betrayed, M46 Bad Blood (neu), M47 Exodus, M48 Forced Hand** (Entwurf `/mnt/project-files/str/Runde3-Entwurf.md`, Silvio 10.12.2026: „Ok, dann bau mal los“). Die alten Missionen 45 bis 48 sind entfernt, die NTF-Runde beginnt bei 49. Neue Rümpfe GVI Abydos, Polaris Extension und Pylon (Modelle als ZIP, nicht im Repo). Abweichungen vom Entwurf und offene Punkte im Abschnitt F183. Teil 2 (A Friend in Need, Chasing Shadows, Secrets Reborn) wartet auf Silvios Urteil zu Teil 1 | v450 |
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
@@ -66,6 +67,43 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
+
+## F185 — Silvios Befunde zu v453 (10.12.2026, gebaut in v454, Urteil offen)
+
+Silvio, 10.12.2026, 11:33 Uhr, wörtlich:
+
+> 1. Die Trümmer der Abydos sind nach wie vor grau
+> 2. In M47 kommen mir die Konvoischiffe übertrieben zäh vor
+> 3. In derselben Mission schaut die PVC Bastet in die falsche Richtung
+> 4. In M48 warpt die Repulse raus, wenn sie von meiner Elysium geboarded wurde. Muss das so?
+> 5. Und was machen die 4 GTT Tau in der Mission? Die stehen nur rum.
+>
+> Du kostest mich Bauschritt um Bauschritt, fixt aber nicht alles.
+
+**Ursachen:**
+- 1: Das Abydos-Modell war gebaut, bevor die Textur `damage` vorlag; seine
+  Trümmerstücke waren deshalb im Modell selbst als „ohne Textur“ (grau)
+  eingetragen. Die nachgereichte Textur allein half nicht. `full.bin.gz`
+  der Abydos neu gebaut (`buildfull201.py`), jetzt in
+  `/mnt/project-files/str/runde3-truemmer.zip`.
+- 4: Im Original bleibt die gekaperte Repulse im Feld; sie springt nur ab,
+  wenn sie nicht rechtzeitig lahmgelegt oder von Omega repariert wird.
+- 5: Im Original springen Sigma 1/2 und Tau 1/2 (GTT Elysium) nach dem
+  Entern ein und fliegen gleich in den Hangar der Repulse.
+
+**Gebaut in v454:**
+- 1: `full.bin.gz` der Abydos neu, mit den Trümmertexturen in
+  `runde3-truemmer.zip`.
+- 2: Silvio per Karte, 10.12.2026: „Halb so viel“. Alle Konvoischiffe und
+  Kisten in M47 mit `hullMul:0.5` (neu auf dem Weg der eigenen Schutzschiffe,
+  `spawnProtected`; der Balken beginnt voll). Mu 1: 260 statt 519.
+- 3: Bastet mit `faceLeft` wie die Challenger (Szenario prüft gleiche
+  Blickrichtung, v453 rot).
+- 4: `capture:'stay'`: die gekaperte Repulse bleibt wie im Original im Feld
+  (wird Kulisse wie eine gekaperte Station). Szenarien M48 prüfen
+  `reStaysWhenTaken` (v453 rot).
+- 5: Silvio, 10.12.2026: „Lass die Tau Transporter doch einfach weg“ / „und
+  Sigma“. Beide entfernt, Mission endet 12 s nach dem Kapern.
 
 ## F184 — Silvios Befunde zu v450 (10.12.2026, gebaut in v451–v453, Urteil offen)
 

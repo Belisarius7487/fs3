@@ -657,6 +657,9 @@ function spawnProtected(sp){
   if(hullClass(a.img)==='in') a.stay = true;
   // hp on the unit: a tougher (or weaker) charge than its length gives.
   if(sp.hpMul){ a.hp = Math.max(1, Math.round(a.hp*sp.hpMul)); a.maxHp = Math.max(a.maxHp, a.hp); }
+  // F185 (Silvio, 10.12.2026, M47: "übertrieben zäh"): a lighter hull that
+  // is her whole hull - the bar starts full, unlike hpMul above.
+  if(sp.hullMul){ a.hp = Math.max(1, Math.round(a.hp*sp.hullMul)); a.maxHp = a.hp; }
   a.warp = 0; a.warpMax = 1;
   a.flip = needsFlip(a.img, false);
   if(sp.x != null) a.x = sp.x;
@@ -2291,7 +2294,10 @@ function applySpawnOpts(e, sp){
   // capture happens or is called off ('kapern', 'freigeben').
   // v253: and she does not jump away when her guns are shot out - that is
   // how she is taken (the Taranis, the Ramses).
-  if(sp.capture){ e.captureLock = true; e.noFlee = true; }
+  if(sp.capture){ e.captureLock = true; e.noFlee = true;
+    // F185 (M48): capture:'stay' - taken, she stays in the field as in the
+    // original (the Repulse) instead of jumping away with her captors.
+    if(sp.capture === 'stay') e.captureStay = true; }
   // Scanned before it may die: the scan is the point of it.
   if(sp.scanFirst) e.scanLock = true;
   // v253: cargo that rides on a freighter from the start (Shieldbreaker):
@@ -7340,34 +7346,34 @@ const SCRIPT_WAVES = {
        {id:'A2', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Alpha'},
        // The convoy, one ship after another from the left, each for the
        // node across the field.
-       {id:'KK', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', warpIn:true, t:3,
+       {id:'KK', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', hullMul:0.5, warpIn:true, t:3,
         x:40, y:250, cross:0.30, toNode:'JN', label:'PVFr Kauket'},
-       {id:'M1', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', warpIn:true, t:11,
+       {id:'M1', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', hullMul:0.5, warpIn:true, t:11,
         x:40, y:170, cross:0.30, toNode:'JN', label:'PVT Mu 1'},
-       {id:'I1', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', warpIn:true, t:19,
+       {id:'I1', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', hullMul:0.5, warpIn:true, t:19,
         x:40, y:380, cross:0.30, toNode:'JN', label:'GTT Iota 1'},
-       {id:'S1', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', warpIn:true, t:27,
+       {id:'S1', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', hullMul:0.5, warpIn:true, t:27,
         x:40, y:300, cross:0.30, toNode:'JN', label:'PVFr Sigma 1'},
-       {id:'C1', mark:'protect', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'S1',
+       {id:'C1', mark:'protect', c:'fc', n:1, spr:'fcvc3', side:'ally', hullMul:0.5, ride:'S1',
         warpIn:true, t:27, x:40, y:300, label:'Cargo VC3'},
-       {id:'M2', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', warpIn:true, t:35,
+       {id:'M2', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', hullMul:0.5, warpIn:true, t:35,
         x:40, y:200, cross:0.30, toNode:'JN', label:'PVT Mu 2'},
-       {id:'I2', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', warpIn:true, t:43,
+       {id:'I2', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', hullMul:0.5, warpIn:true, t:43,
         x:40, y:340, cross:0.30, toNode:'JN', label:'GTT Iota 2'},
-       {id:'S2', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', warpIn:true, t:51,
+       {id:'S2', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', hullMul:0.5, warpIn:true, t:51,
         x:40, y:240, cross:0.30, toNode:'JN', label:'PVFr Sigma 2'},
-       {id:'C2', mark:'protect', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'S2',
+       {id:'C2', mark:'protect', c:'fc', n:1, spr:'fcvc3', side:'ally', hullMul:0.5, ride:'S2',
         warpIn:true, t:51, x:40, y:240, label:'Cargo VC3'},
-       {id:'M3', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', warpIn:true, t:59,
+       {id:'M3', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', hullMul:0.5, warpIn:true, t:59,
         x:40, y:410, cross:0.30, toNode:'JN', label:'PVT Mu 3'},
-       {id:'S3', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', warpIn:true, t:67,
+       {id:'S3', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', hullMul:0.5, warpIn:true, t:67,
         x:40, y:160, cross:0.30, toNode:'JN', label:'PVFr Sigma 3'},
-       {id:'C3', mark:'protect', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'S3',
+       {id:'C3', mark:'protect', c:'fc', n:1, spr:'fcvc3', side:'ally', hullMul:0.5, ride:'S3',
         warpIn:true, t:67, x:40, y:160, label:'Cargo VC3'},
        // The relief at the node.
        {id:'CL', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, still:true, stay:true, noWings:true, faceLeft:true,
         x:690, y:150, label:'GTC Challenger'},
-       {id:'BA', c:'cr', n:1, spr:'craten', side:'ally', wait:true, still:true, stay:true, noWings:true,
+       {id:'BA', c:'cr', n:1, spr:'craten', side:'ally', wait:true, still:true, stay:true, noWings:true, faceLeft:true,
         x:690, y:410, label:'PVC Bastet'},
        // Kappa 1/2 and Omicron 1/2 of the original left out (Silvio, 10.12.2026).
        {id:'RH', c:'fi', n:1, size:3, spr:'fiseth', side:'ally', wait:true, label:'Rho'},
@@ -7663,7 +7669,7 @@ const SCRIPT_WAVES = {
        // The Repulse at the drydock: to be taken, so nothing of ours destroys
        // her (capture); she fights back until her weapons are out.
        {id:'RE', mark:'disable', c:'de', n:1, spr:'deorionright', fac:'ntf', still:true, noWarp:true, noFlee:true,
-        capture:true, subs:'engines+weapons', x:580, y:250, label:'GTD Repulse'},
+        capture:'stay', subs:'engines+weapons', x:580, y:250, label:'GTD Repulse'},
        // Her escort.
        {id:'UR', c:'cr', n:1, spr:'crfenris', fac:'ntf', still:true, noWarp:true, noFlee:true, x:390, y:130, label:'GTC Urd'},
        {id:'SK', c:'cr', n:1, spr:'crleviathan', fac:'ntf', still:true, noWarp:true, noFlee:true, x:350, y:250, label:'GTC Skuld'},
@@ -7692,10 +7698,7 @@ const SCRIPT_WAVES = {
        {id:'OM', mark:'destroy', c:'tr', n:1, spr:'trelysium', fac:'ntf', x:780, y:250, warpIn:true,
         dockTo:'RE', dockHold:4, dockLabel:'REPAIRING', wait:true, label:'GTT Omega'},
        // After the boarding.
-       {id:'S1', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, still:true, stay:true, x:420, y:200, label:'GTT Sigma 1'},
-       {id:'S2', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, still:true, stay:true, x:440, y:230, label:'GTT Sigma 2'},
-       {id:'T1', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, still:true, stay:true, x:420, y:300, label:'GTT Tau 1'},
-       {id:'T2', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, still:true, stay:true, x:440, y:270, label:'GTT Tau 2'},
+       // Sigma and Tau of the original left out (Silvio, 10.12.2026).
        {id:'LW', c:'cr', n:1, spr:'crleviathan', side:'ally', wait:true, still:true, stay:true, noWings:true,
         x:300, y:250, label:'GTC Lone Wolf'},
        // The drydock, ten modules in two rows of five (Silvio: instead of
@@ -7775,10 +7778,6 @@ const SCRIPT_WAVES = {
        // The Omega too late: she turns back, her order is met.
        {t:'genommen', a:'RE', wenn:{t:'da', a:'OM'}, solange:{t:'vernichtet', a:'OM'}, w:'nebenOk', a2:'The Omega came too late', fuer:'Omega'},
        {t:'genommen', a:'RE', d:1, w:'raus', a2:'OM'},
-       {t:'genommen', a:'RE', d:3, w:'einwarpen', a2:'S1'},
-       {t:'genommen', a:'RE', d:3, w:'einwarpen', a2:'S2'},
-       {t:'genommen', a:'RE', d:4, w:'einwarpen', a2:'T1'},
-       {t:'genommen', a:'RE', d:4, w:'einwarpen', a2:'T2'},
        {t:'genommen', a:'RE', d:5, w:'einwarpen', a2:'LW'},
        {t:'genommen', a:'RE', w:'nachschub', a2:'ende'},
        {t:'genommen', a:'RE', d:12, w:'abzug', a2:'', hold:true},
@@ -9209,7 +9208,7 @@ function evFire(ev){
         if(u.side==='ally') continue;
         // An installation does not jump. Taken, it stays where it is,
         // stops fighting and becomes part of the scenery.
-        if(u.type==='station'){
+        if(u.type==='station' || u.captureStay){
           u.captureLock = false; u.captured = true; u.noFire = true;
           u.invuln = true; u.scenery = true; u.noTarget = true;
           u.faction = 'terran';
@@ -9886,7 +9885,8 @@ function scriptUnit(u, fac, q){
            big:u.big,                             // F173 (v419): drawn smaller to fit a bay
            loop:u.loop, loopSpd:u.loopSpd,        // F177: the round of &m=92
            repair:u.repair, repPct:u.repPct,     // v275 (F89): Phidias drones
-           holdCross:u.holdCross});              // STR round 3 (Bad Blood): parked until 'losfahren'
+           holdCross:u.holdCross,                // STR round 3 (Bad Blood): parked until 'losfahren'
+           hullMul:u.hullMul});                  // F185 (M47): a lighter hull, the bar full
     else
       put({time:t0+i*stagger, type:fix, spr:u.spr||'', fac:u.fac||fac, noWarp:(fix!=='ast' && !u.warpIn)?1:0,   // F93 (v277): warpIn - a late one jumps in   // v253: u.fac, Shivan cargo in an HoL mission
            x:xx, y:yy, scan:u.scan?1:0, escape:u.escape, scanFirst:u.scanFirst,
