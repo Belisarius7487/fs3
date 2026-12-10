@@ -10264,10 +10264,13 @@ scenario('STR3 M46 Bad Blood: a realistic player (measured, to the end)', 'm=46'
     const a = byId('AB')[0]; if(!a) note('AB DOWN'); else { const pc = Math.round(100*a.hp/a.maxHp); if(pc<75) note('AB 75'); if(pc<50) note('AB 50'); if(pc<25) note('AB 25'); }
     const re = byId('RE')[0]; if(re && re.maxHp) reMinPct = Math.min(reMinPct, Math.round(100*re.hp/re.maxHp));
     for(const id of evac) for(const u of byId(id)) if(u.warpOut>0 && u.x < W*0.75) earlyJump = true;
+    if(evac.every(id=>EV_SEEN[id] && !byId(id).length)) note('last evac out');
   }
   r.log = log;
   r.earlyJump = earlyJump===false;
   r.reMinPct = reMinPct;
+  // F185 (Silvio, 10.12.2026): no long wait once the last ship is out - v455 took 8 s
+  r.quickEnd = waveOver && seen['last evac out']!==undefined && (fc/TICK_HZ - seen['last evac out']) <= 4;
   r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
   r.buttons = MLOG.objs.map(o=>o.kurz+':'+o.st+(o.n!==undefined?'('+o.n+')':'')).join(', ');
   r.ends = waveOver;

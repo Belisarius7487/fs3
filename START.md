@@ -4,7 +4,7 @@ Browserspiel FS3 für die HLP-Community. Silvio Walther ist kreativer Leiter, ke
 
 ## Stand (10.12.2026)
 
-- Version v455 (F184/F185: Nachbesserungen nach Silvios Tests von v450, v453 und v454). FS1 (M1–M34) abgeschlossen und abgenommen. STR: M35–M44 abgenommen (Runde 1 v422, Runde 2 v449). **Runde 3 Teil 1 (M45 Betrayed, M46 Bad Blood, M47 Exodus, M48 Forced Hand) gebaut in v450, Urteil offen (F183)**; Teil 2 (M49ff) erst nach Silvios Urteil.
+- Version v456 (F184/F185: Nachbesserungen nach Silvios Tests von v450 bis v455). FS1 (M1–M34) abgeschlossen und abgenommen. STR: M35–M44 abgenommen (Runde 1 v422, Runde 2 v449). **Runde 3 Teil 1 (M45 Betrayed, M46 Bad Blood, M47 Exodus, M48 Forced Hand) gebaut in v450, Urteil offen (F183)**; Teil 2 (M49ff) erst nach Silvios Urteil.
 - STR-Baustopp aufgehoben (Silvio, 10.12.2026: „Ok, dann bau mal los“ zum Entwurf Runde 3). F177 (Maßstab, Flug, Tragliste der Frachter) ist abgenommen und archiviert.
 - Nichts bauen, bevor Silvio es ausdrücklich sagt.
 

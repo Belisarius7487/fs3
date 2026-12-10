@@ -7618,7 +7618,9 @@ const SCRIPT_WAVES = {
        {t:'alleZerstoert', a:'E1+E2+E3+E4+E5+E6+E7+E8+E9+EA+EB+EC+ED+EE+EF+EG', w:'nebenEnde', a2:'', fuer:'Evacuation ships'},
        // The end: the station gone, the Repulse gone with her (she jumps two
        // seconds after the station) and no evacuation ship left under way.
-       {t:'vernichtet', a:'AB', wenn:{t:'alleZerstoert', a:'E1+E2+E3+E4+E5+E6+E7+E8+E9+EA+EB+EC+ED+EE+EF+EG'}, d:8,
+       // F185 (Silvio, 10.12.2026: the player's jump took long after the last
+       // ship was out): two seconds, not eight.
+       {t:'vernichtet', a:'AB', wenn:{t:'alleZerstoert', a:'E1+E2+E3+E4+E5+E6+E7+E8+E9+EA+EB+EC+ED+EE+EF+EG'}, d:2,
         w:'abzug', a2:'', hold:true},
        {t:'sek', a:900, w:'abzug', a2:''}
      ]},
