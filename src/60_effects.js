@@ -1199,7 +1199,7 @@ function update(){
       // clock, convoys, runners making for the edge or the portal) keep
       // their duration: their speed is scaled too.
       if(!_sp._k){ if(_sp.x!=null) _sp.x*=FIELD_K; if(_sp.y!=null) _sp.y*=FIELD_K;
-                   if(_sp.crossLeft) _sp.crossLeft*=FIELD_K; if(_sp.cross) _sp.cross*=FIELD_K;
+                   if(_sp.crossLeft) _sp.crossLeft*=FIELD_K; if(_sp.cross) _sp.cross*=FIELD_K; if(_sp.holdCross) _sp.holdCross*=FIELD_K;
                    if(_sp.escape) _sp.escape*=FIELD_K; if(_sp.stopX!=null) _sp.stopX*=FIELD_K; _sp._k=1;
                    // F32 (v250): spread:1 - a rock field as wide as the
                    // camera's view, not just the mission area, centred on it

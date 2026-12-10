@@ -1158,10 +1158,15 @@ function mlogSide(kind, txt, keep){
 // F148: the group is through - its tally decides. All of them is a full
 // success, some of them a partial one, none of them a failure. Without a
 // tally there is nothing to judge, so the objective is left as it stands.
-function mlogSideEnd(kind, txt){
+function mlogSideEnd(kind, txt, fuer){
+  // STR round 3: 'fuer' names the objective, as for mlogSideResult - with a
+  // later one open (the Ymir, M45) the latest is not the one through.
+  const want = String(fuer||'').trim().toUpperCase();
   for(let i=MLOG.objs.length-1;i>=0;i--){
     const o = MLOG.objs[i];
     if(o.side !== kind || o.st !== 'open') continue;
+    if(want && String(o.kurz||'').toUpperCase() !== want
+            && String(o.txt||'').toUpperCase().indexOf(want) < 0) continue;
     const c = objTally(o); if(!c) return;
     const st = (c.n >= c.soll) ? 'done' : (c.n > 0 ? 'part' : 'fail');
     o.st = st; o.stT = fc;

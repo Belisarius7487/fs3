@@ -637,6 +637,11 @@ function spawnProtected(sp){
     a.minY = HUD_H+20*FIELD_K; a.maxY = MH-20*FIELD_K;
   }
   if(sp.still){ a.vy = 0; a.minY = a.y; a.maxY = a.y; }
+  // STR round 3 (Bad Blood, Silvio 10.12.2026: "machen sich die
+  // Evakuierungsschiffe nach und nach auf den Weg zum Sprungknoten"): she
+  // lies at the station, held where she is, and sets off at this crossing
+  // speed when the mission says so ('losfahren').
+  if(sp.holdCross){ a.holdCross = sp.holdCross; a.vy = 0; a.minY = a.y; a.maxY = a.y; }
   // F177 (v426): a round flown for ever, corner to corner (tickLoops) -
   // the test bench &m=92, where Silvio watches freighters turn with
   // their cargo. In mission units like x and y.
@@ -7465,8 +7470,176 @@ const SCRIPT_WAVES = {
        {t:'sek', a:900, w:'abzug', a2:''}
      ]},
 
+  // Bad Blood (no original; Silvio, 10.12.2026). The STR campaign only
+  // tells it: the Repulse strikes the diplomatic installations at Delta
+  // Serpentis IV and the Vasudan embassy's orbital annex is destroyed.
+  // Silvio: the player tries to hold the station, fails and saves as many
+  // diplomatic ships as he can. A vanguard jumps in first and the
+  // evacuation ships set off one by one for the jump node. With the
+  // vanguard gone the Repulse comes and fires on the station alone; her
+  // fighters keep coming while the station lives. She cannot be destroyed:
+  // she has no subsystems to shoot out and jumps at a quarter of her hull,
+  // and then three cruisers carry on. The station is Black Wolf's GVI
+  // Abydos ("Don't care. Do what you want with it").
+  46:{name:'Bad Blood', era:'str', orig:11, ship:'fiherc', pri:['prom1','banshee'],
+      sec:'interceptor', fac:'hol', o:'clear', live:10,
+      nodes:[{id:'JN', x:783, y:277, label:'Jump Node'}],
+      ziel:'Defend the station',
+      zielKurz:'Abydos', zielZu:'AB', zielCol:'protect',
+      brief:{text:'The GTD Repulse has turned against the GTA and is closing on the Vasudan station Abydos '+
+                  'in Delta Serpentis.\n'+
+                  'Evacuation ships are leaving the station for the jump node. Defend the station and '+
+                  'protect the evacuation ships until they have jumped out.',
+             ziele:['Defend the station', 'Protect the evacuation ships']}, u:[
+       {id:'A2', c:'fi', n:1, size:2, spr:'fiherc', side:'ally', label:'Alpha'},
+       {id:'BE', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Beta'},
+       // The station: armed, she fights back; she falls at the end.
+       {id:'AB', c:'in', n:1, spr:'inabydos', side:'ally', still:true, noWarp:true, noWings:true,
+        stay:true, hullMul:0.35, x:170, y:280, label:'GVI Abydos'},
+       // Sixteen evacuation ships at the station, each set off on her own
+       // for the node. One Bast carries a VC 3, the other three fly empty.
+       {id:'E1', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:295, y:280, holdCross:0.30,
+        toNode:'JN', label:'PVT Isis 1'},
+       {id:'E2', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', x:288, y:234, holdCross:0.30,
+        toNode:'JN', label:'PVFr Satis 1'},
+       {id:'E3', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:288, y:326, holdCross:0.30,
+        toNode:'JN', label:'GTT Elysium 1'},
+       {id:'E4', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:267, y:195, holdCross:0.30,
+        toNode:'JN', label:'PVFr Bast 1'},
+       {id:'CV', mark:'protect', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'E4', label:'Cargo VC3'},
+       {id:'E5', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:267, y:365, holdCross:0.30,
+        toNode:'JN', label:'PVT Isis 2'},
+       {id:'E6', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:236, y:169, holdCross:0.30,
+        toNode:'JN', label:'GTT Elysium 2'},
+       {id:'E7', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:236, y:391, holdCross:0.30,
+        toNode:'JN', label:'PVFr Bast 2'},
+       {id:'E8', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', x:200, y:160, holdCross:0.30,
+        toNode:'JN', label:'PVFr Satis 2'},
+       {id:'E9', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:200, y:400, holdCross:0.30,
+        toNode:'JN', label:'PVT Isis 3'},
+       {id:'EA', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:164, y:391, holdCross:0.30,
+        toNode:'JN', label:'GTT Elysium 3'},
+       {id:'EB', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:164, y:169, holdCross:0.30,
+        toNode:'JN', label:'PVFr Bast 3'},
+       {id:'EC', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:133, y:365, holdCross:0.30,
+        toNode:'JN', label:'PVT Isis 4'},
+       {id:'ED', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', x:133, y:195, holdCross:0.30,
+        toNode:'JN', label:'PVFr Satis 3'},
+       {id:'EE', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:112, y:326, holdCross:0.30,
+        toNode:'JN', label:'GTT Elysium 4'},
+       {id:'EF', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:112, y:234, holdCross:0.30,
+        toNode:'JN', label:'PVFr Bast 4'},
+       {id:'EG', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:105, y:280, holdCross:0.30,
+        toNode:'JN', label:'PVT Isis 5'},
+       // The vanguard: Lokis for Alpha and Beta, bombers for the station.
+       {id:'LK', c:'fi', n:1, size:4, spr:'filoki',   fac:'ntf', t:3, x:560, y:170, label:'Loki'},
+       {id:'L2', c:'fi', n:1, size:4, spr:'filoki',   fac:'ntf', t:4, x:560, y:390, label:'Loki'},
+       {id:'MD', c:'bo', n:1, size:3, spr:'bomedusa', fac:'ntf', t:5, x:470, y:220, label:'Medusa'},
+       {id:'UR', c:'bo', n:1, size:3, spr:'boursa',   fac:'ntf', t:5, x:470, y:340, label:'Ursa'},
+       {id:'NJ', c:'cr', n:1, spr:'crfenris', fac:'ntf', t:4, still:true, noFlee:true, x:600, y:130,
+        label:'GTC Njord'},
+       // The Repulse: on the station alone, nothing to shoot out of her, and
+       // she jumps at a quarter of her hull.
+       {id:'RE', c:'de', n:1, spr:'deorionright', fac:'ntf', wait:true, still:true, noFlee:true,
+        subs:'none', beamFocus:'AB', fireOnly:true, hullMul:1.5,
+        x:430, y:300, label:'GTD Repulse'},
+       {id:'R1', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, x:480, y:180, label:'Hercules'},
+       {id:'R2', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', wait:true, x:510, y:240, label:'Ulysses'},
+       {id:'R3', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, x:540, y:300, label:'Hercules'},
+       {id:'R4', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', wait:true, x:480, y:360, label:'Ulysses'},
+       {id:'R5', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, x:510, y:180, label:'Hercules'},
+       {id:'R6', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', wait:true, x:540, y:240, label:'Ulysses'},
+       {id:'R7', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, x:480, y:300, label:'Hercules'},
+       {id:'R8', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', wait:true, x:510, y:360, label:'Ulysses'},
+       {id:'R9', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, x:540, y:180, label:'Hercules'},
+       {id:'RA', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', wait:true, x:480, y:240, label:'Ulysses'},
+       {id:'RB', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, x:510, y:300, label:'Hercules'},
+       {id:'RC', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', wait:true, x:540, y:360, label:'Ulysses'},
+       // With the Repulse gone and the station still up: three cruisers.
+       {id:'SL', c:'cr', n:1, spr:'crleviathan', fac:'ntf', wait:true, still:true, noFlee:true, beamFocus:'AB',
+        x:330, y:150, label:'GTC Sleipnir'},
+       {id:'MI', c:'cr', n:1, spr:'crleviathan', fac:'ntf', wait:true, still:true, noFlee:true, beamFocus:'AB',
+        x:370, y:280, label:'GTC Mimir'},
+       {id:'FO', c:'cr', n:1, spr:'crleviathan', fac:'ntf', wait:true, still:true, noFlee:true, beamFocus:'AB',
+        x:330, y:410, label:'GTC Forseti'},
+       // The cruisers alone cannot finish the station (measured): bombers
+       // come with them and keep coming while she lives (Silvio's rule:
+       // more attackers, as for the Krios in M45).
+       {id:'BM', c:'bo', n:1, size:3, spr:'bomedusa', fac:'ntf', wait:true, x:420, y:200, label:'Medusa'},
+       {id:'BU', c:'bo', n:1, size:3, spr:'boursa',   fac:'ntf', wait:true, x:420, y:360, label:'Ursa'}
+     ], ev:[
+       {t:'sek', a:1, w:'nebenziel', a2:'Protect the evacuation ships', kurz:'Evacuation ships',
+        zu:'E1+E2+E3+E4+E5+E6+E7+E8+E9+EA+EB+EC+ED+EE+EF+EG', soll:16, zaehl:'durch', col:'protect'},
+       // The vanguard is in: the evacuation ships set off one by one.
+       {t:'da', a:'LK', d:2, w:'losfahren', a2:'E1'},
+       {t:'da', a:'LK', d:6, w:'losfahren', a2:'E2'},
+       {t:'da', a:'LK', d:10, w:'losfahren', a2:'E3'},
+       {t:'da', a:'LK', d:14, w:'losfahren', a2:'E4'},
+       {t:'da', a:'LK', d:18, w:'losfahren', a2:'E5'},
+       {t:'da', a:'LK', d:22, w:'losfahren', a2:'E6'},
+       {t:'da', a:'LK', d:26, w:'losfahren', a2:'E7'},
+       {t:'da', a:'LK', d:30, w:'losfahren', a2:'E8'},
+       {t:'da', a:'LK', d:34, w:'losfahren', a2:'E9'},
+       {t:'da', a:'LK', d:38, w:'losfahren', a2:'EA'},
+       {t:'da', a:'LK', d:42, w:'losfahren', a2:'EB'},
+       {t:'da', a:'LK', d:46, w:'losfahren', a2:'EC'},
+       {t:'da', a:'LK', d:50, w:'losfahren', a2:'ED'},
+       {t:'da', a:'LK', d:54, w:'losfahren', a2:'EE'},
+       {t:'da', a:'LK', d:58, w:'losfahren', a2:'EF'},
+       {t:'da', a:'LK', d:62, w:'losfahren', a2:'EG'},
+       {t:'da', a:'NJ', w:'nebenziel', a2:'Destroy the Njord', kurz:'Njord', zu:'NJ', col:'destroy'},
+       {t:'vernichtet', a:'NJ', w:'nebenOk', a2:'The Njord is destroyed', fuer:'Njord'},
+       // The vanguard down: the Repulse and her first fighters.
+       {t:'alleZerstoert', a:'LK+L2+MD+UR+NJ', solange:{t:'vernichtet', a:'AB'}, w:'einwarpen', a2:'RE'},
+       {t:'alleZerstoert', a:'LK+L2+MD+UR+NJ', solange:{t:'vernichtet', a:'AB'}, d:3, w:'einwarpen', a2:'R1'},
+       // Her fighters, the next wing when the one before is down, while the
+       // station lives.
+       {t:'alleZerstoert', a:'R1', solange:{t:'vernichtet', a:'AB'}, w:'einwarpen', a2:'R2'},
+       {t:'alleZerstoert', a:'R2', solange:{t:'vernichtet', a:'AB'}, w:'einwarpen', a2:'R3'},
+       {t:'alleZerstoert', a:'R3', solange:{t:'vernichtet', a:'AB'}, w:'einwarpen', a2:'R4'},
+       {t:'alleZerstoert', a:'R4', solange:{t:'vernichtet', a:'AB'}, w:'einwarpen', a2:'R5'},
+       {t:'alleZerstoert', a:'R5', solange:{t:'vernichtet', a:'AB'}, w:'einwarpen', a2:'R6'},
+       {t:'alleZerstoert', a:'R6', solange:{t:'vernichtet', a:'AB'}, w:'einwarpen', a2:'R7'},
+       {t:'alleZerstoert', a:'R7', solange:{t:'vernichtet', a:'AB'}, w:'einwarpen', a2:'R8'},
+       {t:'alleZerstoert', a:'R8', solange:{t:'vernichtet', a:'AB'}, w:'einwarpen', a2:'R9'},
+       {t:'alleZerstoert', a:'R9', solange:{t:'vernichtet', a:'AB'}, w:'einwarpen', a2:'RA'},
+       {t:'alleZerstoert', a:'RA', solange:{t:'vernichtet', a:'AB'}, w:'einwarpen', a2:'RB'},
+       {t:'alleZerstoert', a:'RB', solange:{t:'vernichtet', a:'AB'}, w:'einwarpen', a2:'RC'},
+       // A quarter of her hull: she jumps. The station still up: the cruisers.
+       {t:'rumpfUnter', a:'RE', b:25, w:'raus', a2:'RE'},
+       {t:'verlaesst', a:'RE', solange:{t:'vernichtet', a:'AB'}, w:'einwarpen', a2:'SL'},
+       {t:'verlaesst', a:'RE', solange:{t:'vernichtet', a:'AB'}, d:1, w:'einwarpen', a2:'MI'},
+       {t:'verlaesst', a:'RE', solange:{t:'vernichtet', a:'AB'}, d:2, w:'einwarpen', a2:'FO'},
+       {t:'verlaesst', a:'RE', solange:{t:'vernichtet', a:'AB'}, d:2, w:'einwarpen', a2:'BM'},
+       {t:'verlaesst', a:'RE', solange:{t:'vernichtet', a:'AB'}, d:3, w:'einwarpen', a2:'BU'},
+       {t:'da', a:'BU', solange:{t:'vernichtet', a:'AB'}, w:'nachschub', a2:'ntf'},
+       {t:'da', a:'BU', solange:{t:'vernichtet', a:'AB'}, w:'jagd', a2:'AB'},
+       {t:'da', a:'SL', w:'nebenziel', a2:'Destroy the Sleipnir', kurz:'Sleipnir', zu:'SL', col:'destroy'},
+       {t:'da', a:'MI', w:'nebenziel', a2:'Destroy the Mimir', kurz:'Mimir', zu:'MI', col:'destroy'},
+       {t:'da', a:'FO', w:'nebenziel', a2:'Destroy the Forseti', kurz:'Forseti', zu:'FO', col:'destroy'},
+       {t:'vernichtet', a:'SL', w:'nebenOk', a2:'The Sleipnir is destroyed', fuer:'Sleipnir'},
+       {t:'vernichtet', a:'MI', w:'nebenOk', a2:'The Mimir is destroyed', fuer:'Mimir'},
+       {t:'vernichtet', a:'FO', w:'nebenOk', a2:'The Forseti is destroyed', fuer:'Forseti'},
+       // The station falls (not a failure, Silvio): nothing more comes, and
+       // the Repulse, still here, has done her work and jumps.
+       {t:'vernichtet', a:'AB', w:'zielteil', a2:'The Abydos was destroyed'},
+       {t:'vernichtet', a:'AB', w:'nachschub', a2:'ende'},
+       {t:'vernichtet', a:'AB', w:'jagd', a2:''},
+       {t:'vernichtet', a:'AB', d:2, w:'raus', a2:'RE'},
+       // So do the cruisers, if they came: their work is done.
+       {t:'vernichtet', a:'AB', d:2, w:'raus', a2:'SL'},
+       {t:'vernichtet', a:'AB', d:2, w:'raus', a2:'MI'},
+       {t:'vernichtet', a:'AB', d:2, w:'raus', a2:'FO'},
+       {t:'alleZerstoert', a:'E1+E2+E3+E4+E5+E6+E7+E8+E9+EA+EB+EC+ED+EE+EF+EG', w:'nebenEnde', a2:'', fuer:'Evacuation ships'},
+       // The end: the station gone, the Repulse gone with her (she jumps two
+       // seconds after the station) and no evacuation ship left under way.
+       {t:'vernichtet', a:'AB', wenn:{t:'alleZerstoert', a:'E1+E2+E3+E4+E5+E6+E7+E8+E9+EA+EB+EC+ED+EE+EF+EG'}, d:8,
+        w:'abzug', a2:'', hold:true},
+       {t:'sek', a:900, w:'abzug', a2:''}
+     ]},
+
   // ── NTF CYCLE ─────────────────────────────────────────────
-  // Waves 45 to 60 (F173/F174: the STR strand holds 35 to 44 now). The player
+  // Waves 49 to 60 (F173/F174 and STR round 3: the STR strand holds 35 to 48 now). The player
   // flies Terran hulls from here on, see CYCLES.
 
   // The old missions 31 to 34 are gone: Black Omega, Clash of the Titans,
@@ -7476,31 +7649,8 @@ const SCRIPT_WAVES = {
   // in the list behind the new entries they would have overwritten them
   // without a word. F174: so are 40 to 44 ("The Sensor Storm", "The
   // Hospital Ship", "The Hecate", "The NTF Convoy", "The Swarm"), for STR
-  // round 2.
-
-  46:{name:'The Scientists', fac:'ntf', o:'clear', live:5,
-      ziel:'DISABLE THE FAUSTUS - NAVIGATION AND WEAPONS', u:[
-       // A Faustus parked under guard. She jumps when her deadline runs
-       // out - unless her navigation is gone. With navigation and weapons
-       // down an Argo comes to take her; until the Argo is lost she
-       // cannot be destroyed.
-       {id:'F1', c:'cr', n:1, spr:'scfaustus', still:true, x:560, y:250,
-        noFlak:true, capture:true, flee:60},
-       {id:'K1', c:'cr', n:1, spr:'ntfcraeolus'},
-       {id:'E1', c:'fi', n:2},
-       {id:'E2', c:'fi', n:1, wait:true},
-       {id:'T1', c:'tr', n:1, spr:'trargo', side:'ally', x:-40,
-        dockTo:'F1', dockHold:6, wait:true}
-     ], ev:[
-       {t:'alleZerstoert', a:'E1', w:'einwarpen', a2:'E2'},
-       {t:'subsystem', a:'F1', b:'navigation+weapons', w:'einwarpen', a2:'T1'},
-       {t:'subsystem', a:'F1', b:'navigation+weapons', w:'ziel', a2:'COVER THE ARGO'},
-       {t:'angedockt', a:'T1', w:'kapern', a2:'F1'},
-       {t:'angedockt', a:'T1', w:'zielerfuellt', a2:'FAUSTUS CAPTURED'},
-       {t:'vernichtet', a:'T1', w:'freigeben', a2:'F1'},
-       {t:'vernichtet', a:'T1', w:'zielverfehlt', a2:'ARGO LOST'},
-       {t:'verlaesst', a:'F1', w:'zielverfehlt', a2:'THE FAUSTUS GOT AWAY'}
-     ]},
+  // round 2. STR round 3 holds 45 to 48 ("The Bottleneck", "The
+  // Scientists", "The Second Escape", "The Reconnaissance" are gone).
 
   48:{name:'The Reconnaissance', fac:'ntf', o:'clear', live:4, ship:'fipegasus',
       ziel:'SCAN THE NTD ORION - ALL FIVE SUBSYSTEMS', u:[
@@ -8445,7 +8595,9 @@ const ALLY_ID = {
   ntfcodeimos:'ntf_deimos', sgmjolnir:'ter_mjolnir', cacharybdis:'ter_charybdis',
   casetekh:'ter_setekh', coiceni:'ntf_iceni',
   // F173 (STR round 1)
-  scimhotep:'vas_imhotep', incheops:'vas_cheops', inastbase:'ter_talus'
+  scimhotep:'vas_imhotep', incheops:'vas_cheops', inastbase:'ter_talus',
+  // STR round 3 (Bad Blood)
+  inabydos:'vas_abydos'
 };
 // The NTF variant of a Terran capital hull. A ship that goes over to the
 // NTF flies on as this: same class, same size, NTF markings.
@@ -8942,7 +9094,7 @@ function evFire(ev){
     // F148 (Silvio, 25.11.2026): a counted objective is judged by its own
     // tally when the group is through - all of them green, some of them
     // yellow, none of them red. Written once here, for every mission.
-    case 'nebenEnde':  mlogSideEnd('neben', arg); break;
+    case 'nebenEnde':  mlogSideEnd('neben', arg, ev.fuer); break;
     // F149: the same for the main objective of a mission - full, partial or
     // failed by its own tally (the convoy missions).
     // F149: write a note for later ('gemerkt' reads it). For a state that
@@ -8978,6 +9130,15 @@ function evFire(ev){
       missionObj = '';
       missionObjUsed = true;
       objAnnounce('PARTIAL SUCCESS', String(arg || '').toUpperCase(), 'part');
+      break;
+    case 'losfahren':
+      // STR round 3 (Bad Blood): a parked ship of ours (holdCross) sets off
+      // for her node or her edge. Several ids with '+'.
+      for(const id of String(arg||'').split('+')) for(const u of byId(id)){
+        if(!u.holdCross || u.dead) continue;
+        u.crossing = u.holdCross; u.holdCross = 0;
+        if(u.toNode){ u.minY = HUD_H+20*FIELD_K; u.maxY = MH-20*FIELD_K; }
+      }
       break;
     case 'fliehen':
       // v253: these ships run now, as if fired on (all three freighters
@@ -9438,6 +9599,9 @@ function scriptUnit(u, fac, q){
              ignored:u.ignored,
              // STR round 3 (M45): the Krios with her weapons and engines out.
              subsDown:u.subsDown,
+             // STR round 3 (M46): a lighter build - the Abydos is a small
+             // station, not a destroyer, whatever her class says.
+             hullMul:u.hullMul,
              // F173 (Silvio, 3.12.2026): the Einstein held off the Dragons
              // on her own; a science cruiser of ours may hold her fire.
              noFire:u.noFire}
@@ -9544,7 +9708,8 @@ function scriptUnit(u, fac, q){
            dockTake:u.dockTake,                   // F174 (M40): takes the Ratna out
            big:u.big,                             // F173 (v419): drawn smaller to fit a bay
            loop:u.loop, loopSpd:u.loopSpd,        // F177: the round of &m=92
-           repair:u.repair, repPct:u.repPct});   // v275 (F89): Phidias drones
+           repair:u.repair, repPct:u.repPct,     // v275 (F89): Phidias drones
+           holdCross:u.holdCross});              // STR round 3 (Bad Blood): parked until 'losfahren'
     else
       put({time:t0+i*stagger, type:fix, spr:u.spr||'', fac:u.fac||fac, noWarp:(fix!=='ast' && !u.warpIn)?1:0,   // F93 (v277): warpIn - a late one jumps in   // v253: u.fac, Shivan cargo in an HoL mission
            x:xx, y:yy, scan:u.scan?1:0, escape:u.escape, scanFirst:u.scanFirst,

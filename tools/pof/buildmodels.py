@@ -84,6 +84,11 @@ HULLS.update({
  'inpolarispylon': ('mv_fsport_47x', 'dock02-terran'),
  'incheops': ('mv_fsport_47x', 'cheops'),
  'inastbase': ('MV_Assets_T_2', 'Base2R-01')})
+# STR round 3 (Bad Blood, Silvio 10.12.2026): Black Wolf's GVI Abydos, a
+# custom Vasudan station, not in the MediaVPs. Silvio asked him: "Don't care.
+# Do what you want with it". Point FS3_MVPS at a folder holding
+# Abydos/data/models/ZodOP.pof and Abydos/data/maps/ZodOP-*.dds.
+HULLS.update({'inabydos': ('Abydos', 'ZodOP')})
 # v275: the Phidias repair drone (F89), key 'su' (support class). Not from the Blue Planet team and
 # not in the MediaVPs - its maker (Mike) gave his OK. It lives in Silvio's
 # Blue Planet dev data: point FS3_MVPS at the folder that holds 'bp'
