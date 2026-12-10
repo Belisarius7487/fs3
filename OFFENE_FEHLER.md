@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 10.12.2026, v454, STR-Runde 3 Teil 1 gebaut (F183, Nachbesserung F184); **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
+## Lage — als Erstes lesen (Stand 10.12.2026, v455, STR-Runde 3 Teil 1 gebaut (F183, Nachbesserung F184); **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F185 | **Silvios Befunde zu v453**: Abydos-Trümmer grau, M47 Konvoi zu zäh und Bastet falsch herum, M48 Repulse springt nach dem Kapern ab, Sigma/Tau stehen herum. Wortlaut und Stand im Abschnitt F185 | v454 |
+| F185 | **Silvios Befunde zu v453**: Abydos-Trümmer grau, M47 Konvoi zu zäh und Bastet falsch herum, M48 Repulse springt nach dem Kapern ab, Sigma/Tau stehen herum; zu v454: Konvois in M46/M47 viel zu zäh, PVI statt GVI Abydos. Wortlaut und Stand im Abschnitt F185 | v455 |
 | F184 | **Silvios Befunde zu v450 (STR-Runde 3, Teil 1)**: M45 Kapseln erst nach der Explosion, Flügelmänner weg, Soyakaze zu spät, nur im Übungsmodus machbar; M46 Station zu klein; M47 Kappa und Omicron stehen nutzlos herum, Challenger schaut nach rechts; M48 kleines Ding im Bild, alle Gegner gehen auf den Spieler. Wortlaut und Stand im Abschnitt F184 Alles gebaut: Zielwahl „Aufteilen“ und Trümmertexturen in v452, Kappa/Omicron aus M47 entfernt in v453 | v453 |
 | F183 | **STR-Runde 3, Teil 1: M45 Betrayed, M46 Bad Blood (neu), M47 Exodus, M48 Forced Hand** (Entwurf `/mnt/project-files/str/Runde3-Entwurf.md`, Silvio 10.12.2026: „Ok, dann bau mal los“). Die alten Missionen 45 bis 48 sind entfernt, die NTF-Runde beginnt bei 49. Neue Rümpfe GVI Abydos, Polaris Extension und Pylon (Modelle als ZIP, nicht im Repo). Abweichungen vom Entwurf und offene Punkte im Abschnitt F183. Teil 2 (A Friend in Need, Chasing Shadows, Secrets Reborn) wartet auf Silvios Urteil zu Teil 1 | v450 |
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
@@ -68,7 +68,7 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
 
-## F185 — Silvios Befunde zu v453 (10.12.2026, gebaut in v454, Urteil offen)
+## F185 — Silvios Befunde zu v453 und v454 (10.12.2026, gebaut in v454/v455, Urteil offen)
 
 Silvio, 10.12.2026, 11:33 Uhr, wörtlich:
 
@@ -104,6 +104,33 @@ Silvio, 10.12.2026, 11:33 Uhr, wörtlich:
   `reStaysWhenTaken` (v453 rot).
 - 5: Silvio, 10.12.2026: „Lass die Tau Transporter doch einfach weg“ / „und
   Sigma“. Beide entfernt, Mission endet 12 s nach dem Kapern.
+
+**Silvio zu v454, 10.12.2026, 12:11 Uhr, wörtlich:**
+
+> Abydos Trümmer haben endlich Textur.
+> Fluchtkonvoischiffe sind nach wie vor zu tough. Die kommen problemlos ohne Schutz zum Sprungpunkt.
+> Auch in M47 haben die Konvoischiffe nichts zu befürchten. Viel zu tough.
+> Es muss PVI Abydos und nicht GVI Abydos heißen. Die GTVA gibts im STR Ark noch nicht.
+
+Ursache (Nachbau, Spieler untätig): kaum ein Gegner griff die Konvois an.
+In M46 gingen die Lokis auf die Jäger, die Bomber auf die Station; in M47
+jagte nur ein Teil der Jäger, und zwar immer nur das zuletzt eingesprungene
+Schiff, und es flog nur eine Staffel zugleich. v454: kein Schiff unter 53 %
+(M46) bzw. 74 % (M47).
+
+**Gebaut in v455:**
+- Eine Jagd darf mehrere Schiffe mit `+` nennen (`hunt`, `jagd`); jeder
+  Jäger nimmt das nächste davon, und bei einer solchen Liste jagen auch die
+  Bomber mit (`huntNearest`, `50_combat.js`). Missionen mit einer Kennung
+  bleiben wie bisher.
+- M46: alle 16 Fluchtschiffe gejagt (ab dem Bomberschub zusammen mit der
+  Station), halbe Hülle wie in M47.
+- M47: der ganze Konvoi gejagt (`huntShare` 0,9), zwei Staffeln zugleich
+  (jede folgt auf die vorletzte).
+- PVI Abydos statt GVI Abydos.
+- Szenarien „F185: M46/M47 with the player out of it“: v454 rot, v455 grün
+  (M46 15 von 16 verloren, M47 3 verloren); realistischer Spieler:
+  Teilerfolg bei den Konvois, alle Missionen enden.
 
 ## F184 — Silvios Befunde zu v450 (10.12.2026, gebaut in v451–v453, Urteil offen)
 

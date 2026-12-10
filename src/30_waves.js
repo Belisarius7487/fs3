@@ -7336,7 +7336,7 @@ const SCRIPT_WAVES = {
   // down. The original makes the Kauket and Alpha 2 to 4 invulnerable by
   // script when their hull runs low; that is left out (no script tricks).
   47:{name:'Exodus', era:'str', orig:12, ship:'fivalyrie', pri:['prom1','banshee'],
-      fac:'hol', o:'clear', live:8,
+      fac:'hol', o:'clear', live:8, hunt:'KK+M1+I1+S1+M2+I2+S2+M3+S3', huntShare:0.9,
       nodes:[{id:'JN', x:783, y:277, label:'Jump Node'}],
       brief:{text:'The GTD Repulse has destroyed the Vasudan diplomatic outpost Abydos. The surviving '+
                   'diplomats and refugees are moving to a secure rendezvous point in Delta Serpentis. '+
@@ -7381,7 +7381,7 @@ const SCRIPT_WAVES = {
        // for as long as convoy ships are in the field. Three times round the
        // six wings of the original.
        {id:'SC', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', t:5, x:260, y:200, label:'Scald'},
-       {id:'BR', c:'fi', n:1, size:3, spr:'fivalyrie', fac:'ntf', wait:true, x:300, y:330, label:'Bragi'},
+       {id:'BR', c:'fi', n:1, size:3, spr:'fivalyrie', fac:'ntf', t:9, x:300, y:330, label:'Bragi'},
        {id:'HR', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', wait:true, x:380, y:180, label:'Hrid'},
        {id:'GE', c:'fi', n:1, size:2, spr:'fivalyrie', fac:'ntf', wait:true, x:340, y:380, label:'Geri'},
        {id:'RO', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, x:420, y:260, label:'Roskva'},
@@ -7399,17 +7399,8 @@ const SCRIPT_WAVES = {
        {id:'O8', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, x:430, y:270, label:'Roskva'},
        {id:'U8', c:'bo', n:1, size:3, spr:'bozeus', fac:'ntf', wait:true, x:280, y:320, label:'Buri'}
      ], ev:[
-       // The hunters follow each convoy ship as it comes in; half of them
-       // go for Alpha.
-       {t:'da', a:'KK', w:'jagd', a2:'KK'},
-       {t:'da', a:'M1', w:'jagd', a2:'M1'},
-       {t:'da', a:'I1', w:'jagd', a2:'I1'},
-       {t:'da', a:'S1', w:'jagd', a2:'S1'},
-       {t:'da', a:'M2', w:'jagd', a2:'M2'},
-       {t:'da', a:'I2', w:'jagd', a2:'I2'},
-       {t:'da', a:'S2', w:'jagd', a2:'S2'},
-       {t:'da', a:'M3', w:'jagd', a2:'M3'},
-       {t:'da', a:'S3', w:'jagd', a2:'S3'},
+       // F185 (Silvio, 10.12.2026: "Viel zu tough"): the hunters (hunt at
+       // the top) go for the nearest convoy ship, not only the newest.
        {t:'da', a:'KK', w:'ziel', a2:'Escort the convoy', kurz:'Kauket', zu:'KK', col:'protect'},
        // A button for each, as it jumps in (Silvio: Kauket, Mu, Iota; Sigma
        // an order of its own).
@@ -7430,23 +7421,23 @@ const SCRIPT_WAVES = {
        {t:'da', a:'CL', d:3, w:'einwarpen', a2:'RH'},
        {t:'da', a:'CL', w:'nebenziel', a2:'Protect the Challenger', kurz:'Challenger', zu:'CL', col:'protect'},
        // The rebels, one wing after the other while the convoy is out.
-       {t:'alleZerstoert', a:'SC', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'BR'},
-       {t:'alleZerstoert', a:'BR', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'HR'},
-       {t:'alleZerstoert', a:'HR', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'GE'},
-       {t:'alleZerstoert', a:'GE', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'RO'},
-       {t:'alleZerstoert', a:'RO', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'BU'},
-       {t:'alleZerstoert', a:'BU', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'S9'},
-       {t:'alleZerstoert', a:'S9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'R9'},
-       {t:'alleZerstoert', a:'R9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'H9'},
-       {t:'alleZerstoert', a:'H9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'G9'},
-       {t:'alleZerstoert', a:'G9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'O9'},
-       {t:'alleZerstoert', a:'O9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'U9'},
-       {t:'alleZerstoert', a:'U9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'S8'},
-       {t:'alleZerstoert', a:'S8', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'R8'},
-       {t:'alleZerstoert', a:'R8', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'H8'},
-       {t:'alleZerstoert', a:'H8', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'G8'},
-       {t:'alleZerstoert', a:'G8', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'O8'},
-       {t:'alleZerstoert', a:'O8', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'U8'},
+       // F185: two wings in the field at a time, each the next but one.
+       {t:'alleZerstoert', a:'SC', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'HR'},
+       {t:'alleZerstoert', a:'BR', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'GE'},
+       {t:'alleZerstoert', a:'HR', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'RO'},
+       {t:'alleZerstoert', a:'GE', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'BU'},
+       {t:'alleZerstoert', a:'RO', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'S9'},
+       {t:'alleZerstoert', a:'BU', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'R9'},
+       {t:'alleZerstoert', a:'S9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'H9'},
+       {t:'alleZerstoert', a:'R9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'G9'},
+       {t:'alleZerstoert', a:'H9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'O9'},
+       {t:'alleZerstoert', a:'G9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'U9'},
+       {t:'alleZerstoert', a:'O9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'S8'},
+       {t:'alleZerstoert', a:'U9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'R8'},
+       {t:'alleZerstoert', a:'S8', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'H8'},
+       {t:'alleZerstoert', a:'R8', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'G8'},
+       {t:'alleZerstoert', a:'H8', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'O8'},
+       {t:'alleZerstoert', a:'G8', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'U8'},
        // One of Kauket, Mu or Iota lost: its button goes red.
        {t:'vernichtet', a:'KK', w:'zielverfehlt', a2:'The Kauket was destroyed'},
        {t:'vernichtet', a:'M1', w:'nebenFail', a2:'PVT Mu 1 was destroyed', fuer:'Mu'},
@@ -7476,7 +7467,7 @@ const SCRIPT_WAVES = {
   // and then three cruisers carry on. The station is Black Wolf's GVI
   // Abydos ("Don't care. Do what you want with it").
   46:{name:'Bad Blood', era:'str', orig:11, ship:'fiherc', pri:['prom1','banshee'],
-      sec:'interceptor', fac:'hol', o:'clear', live:10,
+      sec:'interceptor', fac:'hol', o:'clear', live:10, hunt:'E1+E2+E3+E4+E5+E6+E7+E8+E9+EA+EB+EC+ED+EE+EF+EG',
       nodes:[{id:'JN', x:783, y:277, label:'Jump Node'}],
       ziel:'Defend the station',
       zielKurz:'Abydos', zielZu:'AB', zielCol:'protect',
@@ -7489,41 +7480,41 @@ const SCRIPT_WAVES = {
        {id:'BE', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Beta'},
        // The station: armed, she fights back; she falls at the end.
        {id:'AB', c:'in', n:1, spr:'inabydos', side:'ally', still:true, noWarp:true, noWings:true,
-        stay:true, hullMul:0.35, x:200, y:280, label:'GVI Abydos'},
+        stay:true, hullMul:0.35, x:200, y:280, label:'PVI Abydos'},
        // Sixteen evacuation ships at the station, each set off on her own
        // for the node. One Bast carries a VC 3, the other three fly empty.
-       {id:'E1', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:360, y:280, holdCross:0.30,
+       {id:'E1', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', hullMul:0.5, x:360, y:280, holdCross:0.30,
         toNode:'JN', label:'PVT Isis 1'},
-       {id:'E2', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', x:350, y:320, holdCross:0.30,
+       {id:'E2', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', hullMul:0.5, x:350, y:320, holdCross:0.30,
         toNode:'JN', label:'PVFr Satis 1'},
-       {id:'E3', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:350, y:240, holdCross:0.30,
+       {id:'E3', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', hullMul:0.5, x:350, y:240, holdCross:0.30,
         toNode:'JN', label:'GTT Elysium 1'},
-       {id:'E4', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:323, y:356, holdCross:0.30,
+       {id:'E4', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', hullMul:0.5, x:323, y:356, holdCross:0.30,
         toNode:'JN', label:'PVFr Bast 1'},
        {id:'CV', mark:'protect', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'E4', label:'Cargo VC3'},
-       {id:'E5', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:323, y:204, holdCross:0.30,
+       {id:'E5', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', hullMul:0.5, x:323, y:204, holdCross:0.30,
         toNode:'JN', label:'PVT Isis 2'},
-       {id:'E6', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:280, y:382, holdCross:0.30,
+       {id:'E6', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', hullMul:0.5, x:280, y:382, holdCross:0.30,
         toNode:'JN', label:'GTT Elysium 2'},
-       {id:'E7', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:280, y:178, holdCross:0.30,
+       {id:'E7', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', hullMul:0.5, x:280, y:178, holdCross:0.30,
         toNode:'JN', label:'PVFr Bast 2'},
-       {id:'E8', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', x:228, y:164, holdCross:0.30,
+       {id:'E8', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', hullMul:0.5, x:228, y:164, holdCross:0.30,
         toNode:'JN', label:'PVFr Satis 2'},
-       {id:'E9', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:318, y:280, holdCross:0.30,
+       {id:'E9', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', hullMul:0.5, x:318, y:280, holdCross:0.30,
         toNode:'JN', label:'PVT Isis 3'},
-       {id:'EA', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:313, y:305, holdCross:0.30,
+       {id:'EA', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', hullMul:0.5, x:313, y:305, holdCross:0.30,
         toNode:'JN', label:'GTT Elysium 3'},
-       {id:'EB', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:313, y:255, holdCross:0.30,
+       {id:'EB', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', hullMul:0.5, x:313, y:255, holdCross:0.30,
         toNode:'JN', label:'PVFr Bast 3'},
-       {id:'EC', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:297, y:328, holdCross:0.30,
+       {id:'EC', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', hullMul:0.5, x:297, y:328, holdCross:0.30,
         toNode:'JN', label:'PVT Isis 4'},
-       {id:'ED', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', x:297, y:232, holdCross:0.30,
+       {id:'ED', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', hullMul:0.5, x:297, y:232, holdCross:0.30,
         toNode:'JN', label:'PVFr Satis 3'},
-       {id:'EE', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:272, y:347, holdCross:0.30,
+       {id:'EE', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', hullMul:0.5, x:272, y:347, holdCross:0.30,
         toNode:'JN', label:'GTT Elysium 4'},
-       {id:'EF', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:272, y:213, holdCross:0.30,
+       {id:'EF', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', hullMul:0.5, x:272, y:213, holdCross:0.30,
         toNode:'JN', label:'PVFr Bast 4'},
-       {id:'EG', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:240, y:201, holdCross:0.30,
+       {id:'EG', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', hullMul:0.5, x:240, y:201, holdCross:0.30,
         toNode:'JN', label:'PVT Isis 5'},
        // The vanguard: Lokis for Alpha and Beta, bombers for the station.
        {id:'LK', c:'fi', n:1, size:4, spr:'filoki',   fac:'ntf', t:3, x:560, y:170, label:'Loki'},
@@ -7607,7 +7598,7 @@ const SCRIPT_WAVES = {
        {t:'verlaesst', a:'RE', solange:{t:'vernichtet', a:'AB'}, d:2, w:'einwarpen', a2:'BM'},
        {t:'verlaesst', a:'RE', solange:{t:'vernichtet', a:'AB'}, d:3, w:'einwarpen', a2:'BU'},
        {t:'da', a:'BU', solange:{t:'vernichtet', a:'AB'}, w:'nachschub', a2:'ntf'},
-       {t:'da', a:'BU', solange:{t:'vernichtet', a:'AB'}, w:'jagd', a2:'AB'},
+       {t:'da', a:'BU', solange:{t:'vernichtet', a:'AB'}, w:'jagd', a2:'AB+E1+E2+E3+E4+E5+E6+E7+E8+E9+EA+EB+EC+ED+EE+EF+EG'},
        {t:'da', a:'SL', w:'nebenziel', a2:'Destroy the Sleipnir', kurz:'Sleipnir', zu:'SL', col:'destroy'},
        {t:'da', a:'MI', w:'nebenziel', a2:'Destroy the Mimir', kurz:'Mimir', zu:'MI', col:'destroy'},
        {t:'da', a:'FO', w:'nebenziel', a2:'Destroy the Forseti', kurz:'Forseti', zu:'FO', col:'destroy'},
@@ -7618,7 +7609,7 @@ const SCRIPT_WAVES = {
        // the Repulse, still here, has done her work and jumps.
        {t:'vernichtet', a:'AB', w:'zielteil', a2:'The Abydos was destroyed'},
        {t:'vernichtet', a:'AB', w:'nachschub', a2:'ende'},
-       {t:'vernichtet', a:'AB', w:'jagd', a2:''},
+       {t:'vernichtet', a:'AB', w:'jagd', a2:'E1+E2+E3+E4+E5+E6+E7+E8+E9+EA+EB+EC+ED+EE+EF+EG'},
        {t:'vernichtet', a:'AB', d:2, w:'raus', a2:'RE'},
        // So do the cruisers, if they came: their work is done.
        {t:'vernichtet', a:'AB', d:2, w:'raus', a2:'SL'},

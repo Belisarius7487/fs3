@@ -1692,7 +1692,7 @@ const ALLY_DEFS = {
                    stay:true, noFire:true},
   // STR round 3 (Bad Blood, Silvio 10.12.2026): Black Wolf's Vasudan station.
   // Armed, so she fights back; she has no fighter bay and does not jump.
-  vas_abydos:     {cls:'destroyer', fac:'vasudan', spr:'inabydos',     label:'GVI Abydos',
+  vas_abydos:     {cls:'destroyer', fac:'vasudan', spr:'inabydos',     label:'PVI Abydos',
                    stay:true},
   // Mission use only: the Iceni on our side of a fight (M70).
   ntf_iceni:      {cls:'corvette',  fac:'terran',  spr:'coiceni',      label:'NTF Iceni'}

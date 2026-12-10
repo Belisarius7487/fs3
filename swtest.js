@@ -138,7 +138,8 @@ for(const key of Object.keys(SCRIPT_WAVES).sort((a, b) => a - b)){
       bad.push(where + ': ' + e.a + ' has no dockTo, it can never dock');
     if(EFFECT_UNIT.has(e.w) && !ids.has(arg))
       bad.push(where + ': effect points at missing id ' + arg);
-    if(e.w === 'jagd' && arg && !ids.has(arg))
+    // F185: several ids with '+', each hunter takes the nearest of them
+    if(e.w === 'jagd' && arg && arg.split('+').some(function(x){ return !ids.has(x); }))
       bad.push(where + ': hunt target is a missing id ' + arg);
     if(e.w === 'einwarpen'){
       warpedIn.add(arg);
@@ -177,7 +178,7 @@ for(const key of Object.keys(SCRIPT_WAVES).sort((a, b) => a - b)){
   for(const u of units)
     if(u.wait && !warpedIn.has(u.id)) bad.push(u.id + ': waits, but no event ever warps it in');
   if(reinfOn && !reinfOff) bad.push('reinforcements switched on, never switched off');
-  if(m.hunt && !ids.has(m.hunt)) bad.push('hunt points at missing id ' + m.hunt);
+  if(m.hunt && m.hunt.split('+').some(function(x){ return !ids.has(x); })) bad.push('hunt points at missing id ' + m.hunt);
 
   const grouped = [...ids].filter(([, g]) => g.length > 1).map(([id, g]) => id + ' x' + g.length);
   if(grouped.length) groups.push(tag + ': ' + grouped.join(', '));

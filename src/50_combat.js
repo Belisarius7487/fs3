@@ -1208,6 +1208,14 @@ function smallTarget(e){
     const foe = nearestFoe(e);
     if(foe){ e.focusOn=null; return foe; }
   }
+  // F185 (Silvio, 10.12.2026: "Viel zu tough" - the convoys of M46 and M47
+  // got through untouched): a hunt naming several ships with '+' takes its
+  // bombers too, each hunter on the nearest of them. Missions with one id
+  // keep their bombers on our big ships, as before.
+  if(e.hunter && waveHunt && waveHunt.indexOf('+') >= 0){
+    const h = huntNearest(e);
+    if(h){ e.focusOn=null; return h; }
+  }
   if(e.type==='bomber' && allies.length){
     // F184 (M45, Silvio: the wingmen were shot down by bomber after bomber
     // while only two of them went for the Krios): a ship of ours marked
@@ -1227,7 +1235,7 @@ function smallTarget(e){
   }
   // Jaeger mit Auftrag gehen auf ihr Ziel, solange es lebt.
   if(waveHunt && e.hunter){
-    const h = byId(waveHunt)[0];
+    const h = waveHunt.indexOf('+') < 0 ? byId(waveHunt)[0] : huntNearest(e);
     if(h){ e.focusOn=null; return h; }
   }
   // F184 (Silvio, 10.12.2026, card "Aufteilen"): about half of the enemy
@@ -1253,6 +1261,16 @@ function smallTarget(e){
   return unseenTarget(e);
 }
 const ALLY_TARGET_SHARE = 0.5;
+// F185: the nearest ship of a hunt list ('A+B+C') still in the field.
+function huntNearest(e){
+  let h = null, bd = Infinity;
+  for(const id of waveHunt.split('+')) for(const o of byId(id)){
+    if(o.dead || o.warp>0 || o.warpOut>0 || o.invuln || o.scenery) continue;
+    const d=(o.x-e.x)*(o.x-e.x)+(o.y-e.y)*(o.y-e.y);
+    if(d<bd){ bd=d; h=o; }
+  }
+  return h;
+}
 // One of ours an enemy fighter may pick (F184): in the field, out of her
 // vortex, not scenery, not untouchable, not hidden or ignored.
 function allyTargetOk(o){

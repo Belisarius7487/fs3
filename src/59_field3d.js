@@ -30,7 +30,7 @@ const F3D_KEYS = ['crcain', 'crlilith', 'crrakshasa', 'comoloch', 'dedemon', 'de
   // F173 (STR round 1): the Vasudan science cruiser and the two asteroid
   // bases, Vasudan (Cheops) and Terran (Talus)
   'scimhotep', 'incheops', 'inastbase',
-  // STR round 3: Black Wolf's GVI Abydos (Bad Blood) and the GTI Polaris
+  // STR round 3: Black Wolf's PVI Abydos (Bad Blood) and the GTI Polaris
   // drydock modules (Forced Hand)
   'inabydos', 'inpolaris', 'inpolarispylon'];
 // v203 (the 2.5D plan, step 2): the small craft as well - fighters and
@@ -169,7 +169,7 @@ const F3D_WPN = {
   "Vasudan Turret Weak": {"k":"gun","rate":1.0,"spd":4.5,"dmg":8.0,"aspd":7.5,"admg":18.0,"w":8,"h":4,"scat":1,"shiv":0}
 };
 const F3D_GUNS = {
-  // STR round 3 (Bad Blood): the GVI Abydos from her table (Abydos-shp.tbm):
+  // STR round 3 (Bad Blood): the PVI Abydos from her table (Abydos-shp.tbm):
   // twelve turrets on the ring, one heavy gun under the core.
   inabydos:{"primary":[[-0.0,0.067,0.767,0.31,-0.95,0.0,"Terran Turret",0],[-0.0,0.067,-0.789,-0.31,-0.95,0.0,"Terran Turret",1],[0.674,0.067,-0.4,-0.26,-0.8,0.54,"Terran Turret",2],[0.674,0.067,0.378,0.26,-0.8,0.54,"Terran Turret",3],[-0.674,0.067,0.378,0.26,-0.8,-0.54,"Terran Turret",4],[-0.674,0.067,-0.4,-0.26,-0.8,-0.54,"Terran Turret",5],[-0.0,-0.121,-0.789,-0.31,0.95,0.0,"Terran Turret",6],[-0.0,-0.121,0.767,0.31,0.95,0.0,"Terran Turret",7],[0.674,-0.121,0.378,0.26,0.8,0.54,"Terran Turret",8],[0.674,-0.121,-0.4,-0.26,0.8,0.54,"Terran Turret",9],[-0.674,-0.121,-0.4,-0.26,0.8,-0.54,"Terran Turret",10],[-0.674,-0.121,0.378,0.26,0.8,-0.54,"Terran Turret",11]],"flak":[[0.012,0.472,0.001,0.0,-1.0,0.0,"Heavy Flak",12]]},
   crcain:{"beams":[[-0.939,0.124,-0.002,0.05,-0.94,0.32,"SAAA",0],[0.43,0.413,-0.001,0.02,-1.0,0.0,"SRed",6]],"primary":[[0.593,0.256,-0.38,-0.78,0.62,-0.01,"Shivan Light Laser",1],[-0.16,-0.173,-0.002,-0.0,0.59,-0.8,"Shivan Light Laser",2],[0.587,0.251,0.379,0.83,0.56,-0.05,"Shivan Light Laser",3],[0.815,0.371,0.356,0.09,-1.0,0.03,"Shivan Heavy Laser",4],[0.819,0.376,-0.357,0.02,-1.0,0.09,"Shivan Heavy Laser",5]],"secondary":[[-0.121,0.089,0.189,0.91,0.42,0.02,"FighterKiller",7],[-0.122,0.089,-0.191,-0.83,0.56,0.01,"FighterKiller",8]],"thr":[[-0.921,-0.013,0.0193],[-0.931,0.029,0.0193],[-0.997,-0.01,0.0329],[-0.993,0.035,0.0354],[-0.931,0.07,0.0193],[-0.993,0.087,0.0354]]},

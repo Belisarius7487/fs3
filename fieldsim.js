@@ -10394,6 +10394,26 @@ scenario('STR3 M48 Forced Hand: the Omega docks - she is away and the drydock bl
   FS.step(150);
   ${M48_RUN}`);
 
+// F185 (Silvio, 10.12.2026: "Die kommen problemlos ohne Schutz zum
+// Sprungpunkt" / "Viel zu tough"): with the player out of it, the hunters
+// must bring the convoy down hard - v454 left every ship above 70 %.
+const F185_IDLE = (ids)=>`
+  const r = {}; const ids = ${JSON.stringify(ids)};
+  player.invuln = true; let low = 100;
+  let k=0; for(; k<30000 && !waveOver; k+=10){ FS.step(10);
+    player.x = 30*FIELD_K; player.y = 480*FIELD_K;
+    for(const id of ids){ if(EV_SEEN[id] && !EV_LEFT[id] && !byId(id).length) low = Math.min(low, 0);
+      for(const u of byId(id)) low = Math.min(low, Math.round(100*u.hp/u.maxHp)); } }
+  r.lowestHull = low;
+  r.convoyHurt = low < 50;
+  r.lost = ids.filter(id=>EV_SEEN[id] && !EV_LEFT[id] && !byId(id).length).length;
+  r.ends = waveOver;
+  return r;`;
+scenario('F185: M46 with the player out of it - the evacuation ships are hit hard', 'm=46',
+  F185_IDLE(['E1','E2','E3','E4','E5','E6','E7','E8','E9','EA','EB','EC','ED','EE','EF','EG']));
+scenario('F185: M47 with the player out of it - the convoy is hit hard', 'm=47',
+  F185_IDLE(['KK','M1','I1','S1','M2','I2','S2','M3','S3']));
+
 // F184 (Silvio, 10.12.2026, card "Aufteilen"): about half of the enemy
 // fighters go for our wingmen and escorts, the rest for the player.
 scenario('F184: enemy fighters split between the player and our wingmen', 'm=45', `
