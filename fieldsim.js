@@ -10234,6 +10234,8 @@ scenario('STR3 M47 Exodus: a realistic player (measured, to the end)', 'm=47', `
   r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
   r.buttons = MLOG.objs.map(o=>o.kurz+':'+o.st).join(', ');
   r.reliefStays = byId('CL').length===1 && byId('BA').length===1;
+  // Silvio, 10.12.2026: Kappa and Omicron left out of M47
+  r.noKappaOmicron = !['K1','K2','O1','O2'].some(id=>EV_SEEN[id] || byId(id).length);
   r.ends = waveOver;
   return r;`);
 
