@@ -1209,6 +1209,10 @@ function smallTarget(e){
     if(foe){ e.focusOn=null; return foe; }
   }
   if(e.type==='bomber' && allies.length){
+    // F184 (M45, Silvio: the wingmen were shot down by bomber after bomber
+    // while only two of them went for the Krios): a ship of ours marked
+    // allBombers draws every enemy bomber, the way a boss draws ours.
+    for(const o of allies) if(o.allBombers && !o.dead && !(o.warp>0) && o.rollT == null){ e.focusOn = o; return o; }
     const best = nearestOf(allies, e, 'large');
     if(best){
       const got = claimTarget(e, best, allies, 'large');

@@ -1787,7 +1787,10 @@ function podLaunchSet(a, sp){
 function podFree(a){
   a.launchFrom = null; a.podHost = null; a.podD = 1;
   a.sc = a.sc0 || a.sc; a.invuln = false;
-  a.crossing = a.crossOut;
+  // F184 (M45): already aimed at her landing (the Soyakaze is there), she
+  // must not cross as well - the crossing pushed her one way and her
+  // approach the other, and she hung in front of the hangar for good.
+  a.crossing = (a.landOn && a.landAimed) ? 0 : a.crossOut;
   a.flip = needsFlip(a.img, a.crossOut < 0);
   const ps = poseFor(a.head, a.flip); a.ang = ps.ang;
   return false;
@@ -7176,7 +7179,7 @@ const SCRIPT_WAVES = {
        // Weapons and engines out (original): she cannot fight back, and her
        // end comes from the eight bombers alone, never a script.
        {id:'KR', c:'de', n:1, spr:'deorionright', side:'ally', still:true, noWarp:true, noWings:true,
-        stay:true, hurt:0.6, subsDown:'weapons+engines', x:250, y:300, label:'GTD Krios'},
+        stay:true, hurt:0.6, subsDown:'weapons+engines', allBombers:true, x:250, y:300, label:'GTD Krios'},
        {id:'GE', c:'bo', n:1, size:4, spr:'bomedusa', fac:'ntf', t:1, x:430, y:200, label:'Geri'},
        {id:'BU', c:'bo', n:1, size:4, spr:'boursa',   fac:'ntf', t:1, x:430, y:400, label:'Buri'},
        // Measured: eight bombers take a fifth of her hull before our wings
@@ -7205,16 +7208,16 @@ const SCRIPT_WAVES = {
        {id:'FK', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, label:'Freki'},
        {id:'F2', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, label:'Freki'},
        // Her eight pods, out of her wreck.
-       {id:'P1', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 1'},
-       {id:'P2', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 2'},
-       {id:'P3', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 3'},
-       {id:'P4', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 4'},
-       {id:'P5', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 5'},
-       {id:'P6', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 6'},
-       {id:'P7', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 7'},
-       {id:'P8', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 8'},
+       {id:'P1', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, from:'KR', cross:-2.9, land:'SO', label:'Krios Pod 1'},
+       {id:'P2', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, from:'KR', cross:-2.9, land:'SO', label:'Krios Pod 2'},
+       {id:'P3', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, from:'KR', cross:-2.9, land:'SO', label:'Krios Pod 3'},
+       {id:'P4', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, from:'KR', cross:-2.9, land:'SO', label:'Krios Pod 4'},
+       {id:'P5', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, from:'KR', cross:-2.9, land:'SO', label:'Krios Pod 5'},
+       {id:'P6', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, from:'KR', cross:-2.9, land:'SO', label:'Krios Pod 6'},
+       {id:'P7', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, from:'KR', cross:-2.9, land:'SO', label:'Krios Pod 7'},
+       {id:'P8', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, from:'KR', cross:-2.9, land:'SO', label:'Krios Pod 8'},
        // The call goes out once the jammer is down.
-       {id:'SO', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, stay:true, noWings:true,
+       {id:'SO', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, still:true, stay:true, noWings:true,
         x:170, y:150, label:'GTD Soyakaze'},
        {id:'SI', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', wait:true, label:'Sigma'},
        {id:'TA', c:'fi', n:1, size:4, spr:'fiherc', side:'ally', wait:true, label:'Tau'},
@@ -7257,14 +7260,6 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'KR', w:'jagd', a2:''},
        // The Krios falls: her pods go, the bombers leave.
        {t:'vernichtet', a:'KR', w:'zielteil', a2:'The Krios was lost'},
-       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P1'},
-       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P2'},
-       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P3'},
-       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P4'},
-       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P5'},
-       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P6'},
-       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P7'},
-       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P8'},
        {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'GE'},
        {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'BU'},
        {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'G2'},
@@ -7281,16 +7276,19 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'B7'},
        // The pods' button comes with the pods: all through green, some
        // yellow, none red.
+       // Silvio (F184): the pods leave her hangar before she blows, as in
+       // the original ("Krios hurt"), and the Soyakaze comes for them.
+       {t:'rumpfUnter', a:'KR', b:25, w:'einwarpen', a2:'SO'},
+       {t:'rumpfUnter', a:'KR', b:22, w:'einwarpen', a2:'P1'},
+       {t:'rumpfUnter', a:'KR', b:22, d:1.2, w:'einwarpen', a2:'P2'},
+       {t:'rumpfUnter', a:'KR', b:22, d:2.4, w:'einwarpen', a2:'P3'},
+       {t:'rumpfUnter', a:'KR', b:22, d:3.6, w:'einwarpen', a2:'P4'},
+       {t:'rumpfUnter', a:'KR', b:22, d:4.8, w:'einwarpen', a2:'P5'},
+       {t:'rumpfUnter', a:'KR', b:22, d:6, w:'einwarpen', a2:'P6'},
+       {t:'rumpfUnter', a:'KR', b:22, d:7.2, w:'einwarpen', a2:'P7'},
+       {t:'rumpfUnter', a:'KR', b:22, d:8.4, w:'einwarpen', a2:'P8'},
        {t:'da', a:'P1', w:'nebenziel', a2:'Protect the escape pods', kurz:'Escape pods',
-        zu:'P1+P2+P3+P4+P5+P6+P7+P8', soll:8, zaehl:'durch', col:'protect'},
-       {t:'da', a:'P1', d:10, w:'raus', a2:'P1'},
-       {t:'da', a:'P2', d:11, w:'raus', a2:'P2'},
-       {t:'da', a:'P3', d:12, w:'raus', a2:'P3'},
-       {t:'da', a:'P4', d:13, w:'raus', a2:'P4'},
-       {t:'da', a:'P5', d:14, w:'raus', a2:'P5'},
-       {t:'da', a:'P6', d:15, w:'raus', a2:'P6'},
-       {t:'da', a:'P7', d:16, w:'raus', a2:'P7'},
-       {t:'da', a:'P8', d:17, w:'raus', a2:'P8'},
+        zu:'P1+P2+P3+P4+P5+P6+P7+P8', soll:8, zaehl:'gerettet', col:'protect'},
        {t:'alleZerstoert', a:'P1+P2+P3+P4+P5+P6+P7+P8', w:'nebenEnde', a2:'', fuer:'Escape pods'},
        // Shortly after: the Ymir comes up, order and button at once.
        {t:'vernichtet', a:'KR', d:5, w:'aufdecken', a2:'YM'},
@@ -7304,7 +7302,6 @@ const SCRIPT_WAVES = {
        {t:'alleZerstoert', a:'FK', solange:{t:'vernichtet', a:'AE+VA'}, w:'einwarpen', a2:'F2'},
        // The jammer down: the call goes out.
        {t:'vernichtet', a:'YM', w:'nebenOk', a2:'The Ymir is destroyed', fuer:'Ymir'},
-       {t:'vernichtet', a:'YM', d:3, w:'einwarpen', a2:'SO'},
        {t:'vernichtet', a:'YM', d:4, w:'einwarpen', a2:'SI'},
        {t:'vernichtet', a:'YM', d:4, w:'einwarpen', a2:'TA'},
        {t:'vernichtet', a:'YM', d:10, w:'einwarpen', a2:'AE'},
@@ -7368,7 +7365,7 @@ const SCRIPT_WAVES = {
        {id:'C3', mark:'protect', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'S3',
         warpIn:true, t:67, x:40, y:160, label:'Cargo VC3'},
        // The relief at the node.
-       {id:'CL', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, still:true, stay:true, noWings:true,
+       {id:'CL', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, still:true, stay:true, noWings:true, faceLeft:true,
         x:690, y:150, label:'GTC Challenger'},
        {id:'BA', c:'cr', n:1, spr:'craten', side:'ally', wait:true, still:true, stay:true, noWings:true,
         x:690, y:410, label:'PVC Bastet'},
@@ -7501,41 +7498,41 @@ const SCRIPT_WAVES = {
        {id:'BE', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Beta'},
        // The station: armed, she fights back; she falls at the end.
        {id:'AB', c:'in', n:1, spr:'inabydos', side:'ally', still:true, noWarp:true, noWings:true,
-        stay:true, hullMul:0.35, x:170, y:280, label:'GVI Abydos'},
+        stay:true, hullMul:0.35, x:200, y:280, label:'GVI Abydos'},
        // Sixteen evacuation ships at the station, each set off on her own
        // for the node. One Bast carries a VC 3, the other three fly empty.
-       {id:'E1', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:295, y:280, holdCross:0.30,
+       {id:'E1', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:360, y:280, holdCross:0.30,
         toNode:'JN', label:'PVT Isis 1'},
-       {id:'E2', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', x:288, y:234, holdCross:0.30,
+       {id:'E2', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', x:350, y:320, holdCross:0.30,
         toNode:'JN', label:'PVFr Satis 1'},
-       {id:'E3', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:288, y:326, holdCross:0.30,
+       {id:'E3', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:350, y:240, holdCross:0.30,
         toNode:'JN', label:'GTT Elysium 1'},
-       {id:'E4', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:267, y:195, holdCross:0.30,
+       {id:'E4', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:323, y:356, holdCross:0.30,
         toNode:'JN', label:'PVFr Bast 1'},
        {id:'CV', mark:'protect', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'E4', label:'Cargo VC3'},
-       {id:'E5', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:267, y:365, holdCross:0.30,
+       {id:'E5', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:323, y:204, holdCross:0.30,
         toNode:'JN', label:'PVT Isis 2'},
-       {id:'E6', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:236, y:169, holdCross:0.30,
+       {id:'E6', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:280, y:382, holdCross:0.30,
         toNode:'JN', label:'GTT Elysium 2'},
-       {id:'E7', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:236, y:391, holdCross:0.30,
+       {id:'E7', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:280, y:178, holdCross:0.30,
         toNode:'JN', label:'PVFr Bast 2'},
-       {id:'E8', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', x:200, y:160, holdCross:0.30,
+       {id:'E8', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', x:228, y:164, holdCross:0.30,
         toNode:'JN', label:'PVFr Satis 2'},
-       {id:'E9', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:200, y:400, holdCross:0.30,
+       {id:'E9', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:318, y:280, holdCross:0.30,
         toNode:'JN', label:'PVT Isis 3'},
-       {id:'EA', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:164, y:391, holdCross:0.30,
+       {id:'EA', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:313, y:305, holdCross:0.30,
         toNode:'JN', label:'GTT Elysium 3'},
-       {id:'EB', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:164, y:169, holdCross:0.30,
+       {id:'EB', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:313, y:255, holdCross:0.30,
         toNode:'JN', label:'PVFr Bast 3'},
-       {id:'EC', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:133, y:365, holdCross:0.30,
+       {id:'EC', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:297, y:328, holdCross:0.30,
         toNode:'JN', label:'PVT Isis 4'},
-       {id:'ED', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', x:133, y:195, holdCross:0.30,
+       {id:'ED', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', x:297, y:232, holdCross:0.30,
         toNode:'JN', label:'PVFr Satis 3'},
-       {id:'EE', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:112, y:326, holdCross:0.30,
+       {id:'EE', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:272, y:347, holdCross:0.30,
         toNode:'JN', label:'GTT Elysium 4'},
-       {id:'EF', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:112, y:234, holdCross:0.30,
+       {id:'EF', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:272, y:213, holdCross:0.30,
         toNode:'JN', label:'PVFr Bast 4'},
-       {id:'EG', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:105, y:280, holdCross:0.30,
+       {id:'EG', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:240, y:201, holdCross:0.30,
         toNode:'JN', label:'PVT Isis 5'},
        // The vanguard: Lokis for Alpha and Beta, bombers for the station.
        {id:'LK', c:'fi', n:1, size:4, spr:'filoki',   fac:'ntf', t:3, x:560, y:170, label:'Loki'},
@@ -7548,7 +7545,7 @@ const SCRIPT_WAVES = {
        // she jumps at a quarter of her hull.
        {id:'RE', c:'de', n:1, spr:'deorionright', fac:'ntf', wait:true, still:true, noFlee:true,
         subs:'none', beamFocus:'AB', fireOnly:true, hullMul:1.5,
-        x:430, y:300, label:'GTD Repulse'},
+        x:480, y:290, label:'GTD Repulse'},
        {id:'R1', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, x:480, y:180, label:'Hercules'},
        {id:'R2', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', wait:true, x:510, y:240, label:'Ulysses'},
        {id:'R3', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, x:540, y:300, label:'Hercules'},
@@ -7563,11 +7560,11 @@ const SCRIPT_WAVES = {
        {id:'RC', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', wait:true, x:540, y:360, label:'Ulysses'},
        // With the Repulse gone and the station still up: three cruisers.
        {id:'SL', c:'cr', n:1, spr:'crleviathan', fac:'ntf', wait:true, still:true, noFlee:true, beamFocus:'AB',
-        x:330, y:150, label:'GTC Sleipnir'},
+        x:370, y:140, label:'GTC Sleipnir'},
        {id:'MI', c:'cr', n:1, spr:'crleviathan', fac:'ntf', wait:true, still:true, noFlee:true, beamFocus:'AB',
-        x:370, y:280, label:'GTC Mimir'},
+        x:410, y:280, label:'GTC Mimir'},
        {id:'FO', c:'cr', n:1, spr:'crleviathan', fac:'ntf', wait:true, still:true, noFlee:true, beamFocus:'AB',
-        x:330, y:410, label:'GTC Forseti'},
+        x:370, y:420, label:'GTC Forseti'},
        // The cruisers alone cannot finish the station (measured): bombers
        // come with them and keep coming while she lives (Silvio's rule:
        // more attackers, as for the Krios in M45).
@@ -7719,16 +7716,16 @@ const SCRIPT_WAVES = {
        // The drydock, ten modules in two rows of five (Silvio: instead of
        // twenty), one pylon at the end of each row as in the original. Pure
        // scenery (veil: no bracket, no radar, nobody's target, unhurt).
-       {id:'Y1', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:501.4, y:148, label:'GTI Drydock A-01'},
-       {id:'Y2', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:550.6, y:148, label:'GTI Drydock A-02'},
-       {id:'Y3', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:599.8, y:148, label:'GTI Drydock A-03'},
-       {id:'Y4', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:649, y:148, label:'GTI Drydock A-04'},
-       {id:'Y5', c:'in', n:1, spr:'inpolarispylon', fac:'ntf', veil:true, x:678.4, y:148, label:'GTI Drydock A-05'},
-       {id:'Z1', c:'in', n:1, spr:'inpolarispylon', fac:'ntf', veil:true, x:481.6, y:352, label:'GTI Drydock B-01'},
-       {id:'Z2', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:511, y:352, label:'GTI Drydock B-02'},
-       {id:'Z3', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:560.2, y:352, label:'GTI Drydock B-03'},
-       {id:'Z4', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:609.4, y:352, label:'GTI Drydock B-04'},
-       {id:'Z5', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:658.6, y:352, label:'GTI Drydock B-05'}
+       {id:'Y1', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:514.8, y:160, label:'GTI Drydock A-01'},
+       {id:'Y2', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:555.6, y:160, label:'GTI Drydock A-02'},
+       {id:'Y3', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:596.4, y:160, label:'GTI Drydock A-03'},
+       {id:'Y4', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:637.2, y:160, label:'GTI Drydock A-04'},
+       {id:'Y5', c:'in', n:1, spr:'inpolarispylon', fac:'ntf', veil:true, x:661.6, y:160, label:'GTI Drydock A-05'},
+       {id:'Z1', c:'in', n:1, spr:'inpolarispylon', fac:'ntf', veil:true, x:498.4, y:340, label:'GTI Drydock B-01'},
+       {id:'Z2', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:522.8, y:340, label:'GTI Drydock B-02'},
+       {id:'Z3', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:563.6, y:340, label:'GTI Drydock B-03'},
+       {id:'Z4', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:604.4, y:340, label:'GTI Drydock B-04'},
+       {id:'Z5', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:645.2, y:340, label:'GTI Drydock B-05'}
      ], ev:[
        // The clock from the start: Alpha is seen as she arrives (Silvio).
        {t:'sek', a:1, w:'timer', a2:'60|REPULSE JUMPS|RE'},
@@ -9681,6 +9678,10 @@ function tickEvents(){
       if(ev.solange && evTrigAny(ev.solange)) continue;
       if(ev.d){ ev.at = spawnT + ev.d*TICK_HZ; continue; }
     } else if(spawnT < ev.at) continue;
+    // F184 (M45, Silvio: bombers kept coming after the Krios had fallen):
+    // a call that was already on its way (d) is cancelled if what its
+    // solange guards against has happened in the meantime.
+    else if(ev.w==='einwarpen' && ev.solange && evTrigAny(ev.solange)){ ev.done = true; continue; }
     ev.done = true;
     evFire(ev);
     // again: the event can fire once more later (the Lucifer's next jump).
@@ -9791,6 +9792,8 @@ function scriptUnit(u, fac, q){
              // STR round 3 (M46): a lighter build - the Abydos is a small
              // station, not a destroyer, whatever her class says.
              hullMul:u.hullMul,
+             // F184 (M45): every enemy bomber goes for her, not two at a time
+             allBombers:u.allBombers,
              // F173 (Silvio, 3.12.2026): the Einstein held off the Dragons
              // on her own; a science cruiser of ours may hold her fire.
              noFire:u.noFire}

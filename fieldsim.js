@@ -10207,6 +10207,10 @@ scenario('STR3 M45: a realistic player (measured, to the end)', 'm=45', `
   r.log = log;
   r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
   r.buttons = MLOG.objs.map(o=>o.kurz+':'+o.st+(o.soll?' '+objTally(o).n+'/'+o.soll:'')).join(', ');
+  // F184: the pods leave her hangar before she blows, the Soyakaze is
+  // there for them, and every one of them gets aboard.
+  r.podsBeforeKriosDown = seen['P1 in']!==undefined && seen['P1 in'] < seen['Krios down'];
+  r.soyakazeWithPods = seen['SO in']!==undefined && seen['SO in'] <= seen['P1 in'];
   r.ends = waveOver;
   return r;`);
 

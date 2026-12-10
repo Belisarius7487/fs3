@@ -1255,6 +1255,8 @@ function update(){
         // no enemy picks her as a target; stray fire still lands.
         if(_a && _sp.ignored) _a.ignored = true;
         // STR round 3 (M45): the Krios with her weapons and engines shot out.
+        // F184 (M45): every enemy bomber goes for her (allBombers)
+        if(_a && _sp.allBombers) _a.allBombers = true;
         if(_a && _sp.subsDown && _a.subs){
           const _dn = String(_sp.subsDown).split('+');
           for(const _s of _a.subs) if(_dn.indexOf(_s.id) >= 0){ _s.hp = 0; _s.dead = true; }

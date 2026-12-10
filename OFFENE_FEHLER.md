@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 10.12.2026, v450, STR-Runde 3 Teil 1 gebaut (F183); **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
+## Lage — als Erstes lesen (Stand 10.12.2026, v451, STR-Runde 3 Teil 1 gebaut (F183, Nachbesserung F184); **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F184 | **Silvios Befunde zu v450 (STR-Runde 3, Teil 1)**: M45 Kapseln erst nach der Explosion, Flügelmänner weg, Soyakaze zu spät, nur im Übungsmodus machbar; M46 Station zu klein; M47 Kappa und Omicron stehen nutzlos herum, Challenger schaut nach rechts; M48 kleines Ding im Bild, alle Gegner gehen auf den Spieler. Wortlaut und Stand im Abschnitt F184 Gebaut außer M47 Kappa/Omicron und M48 Zielwahl der Gegner (beides Silvios Entscheidung offen) | v451 |
 | F183 | **STR-Runde 3, Teil 1: M45 Betrayed, M46 Bad Blood (neu), M47 Exodus, M48 Forced Hand** (Entwurf `/mnt/project-files/str/Runde3-Entwurf.md`, Silvio 10.12.2026: „Ok, dann bau mal los“). Die alten Missionen 45 bis 48 sind entfernt, die NTF-Runde beginnt bei 49. Neue Rümpfe GVI Abydos, Polaris Extension und Pylon (Modelle als ZIP, nicht im Repo). Abweichungen vom Entwurf und offene Punkte im Abschnitt F183. Teil 2 (A Friend in Need, Chasing Shadows, Secrets Reborn) wartet auf Silvios Urteil zu Teil 1 | v450 |
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
 | F169 | **Die sechs Waffen, die der STR-Strang braucht** (Silvio, 3.12.2026: „Ich würde nur die Waffen nehmen, die eine Mission auch wirklich braucht" und „Gerne alle auf einmal einbauen statt in 3 verschiedenen Bauzyklen"). Aus den Waffenvorräten der 18 STR-Missionen ausgelesen; alles andere, was der Spieler dort fliegt, hat FS3 schon aus dem FS1-Strang. Waffen, die nur Gegner oder Geschütztürme tragen (Unknown Bomb, Barracuda, Fang, Serkr, UD-1 Volz, VLL-9, Fusion Mortar), fallen weg. **Leech Cannon:** im Original saugt sie Energie ab, bei uns haben Gegner keine Energieverwaltung — Silvio, 3.12.2026: Möglichkeit A („Ich würde auch A empfehlen"), also der Getroffene setzt mit dem Feuern aus, **und** zusätzlich „dann darf sie gerne auch Schilde unten halten" | v408 |
@@ -65,6 +66,71 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
+
+## F184 — Silvios Befunde zu v450 (10.12.2026, gebaut in v451, Urteil offen)
+
+Silvio, 10.12.2026, 9:32 Uhr, mit Übungsprotokoll und Bild, wörtlich:
+
+> M45:
+> 1. Die Krios explodiert und dann tauchen erst die Escape Pods auf. Was soll das? Escape Pods ploppen nicht einfach auf, wenn das Schiff gerade explodiert. Da steckt null Logik dahinter und ist ein Bug, den man leicht hätte verhindern können, aber mich jetzt wieder Guthaben kostet.
+> 2. Wieso bin ich nach der Explosion der Krios mit den Escape Pods und den gegnerischen Bombern plötzlich allein auf dem Spielfeld? Hast du Lack gesoffen?
+> 3. Wieso kommt die Soyakaze erst, wenn die Escape Pods längst weg sind? Wo fliegen die hin?
+> 4. Ich musste den Practice Mode anmachen, weil die Mission sonst durch deine Planungsfehler unmachbar ist.
+>
+> M46:
+> 1. Wie mickrig hast du bitte die Station gemacht? Die muss mindestens 3 mal, wenn nicht sogar 4 mal so groß werden.
+>
+> M47:
+> 1. Wieso steht GTFR Kappa 1 einfach nutzlos am Sprungpunkt rum?
+> 2. Wieso steht PVT Omicron 1 einfach rum?
+> 3. Omicron 2 und GTFr Kappa 2 genauso.
+> 4. Warum schaut die Challenger nach rechts, die PVC Bastet aber nach links? Die Challenger muss nach links schauen.
+>
+> M48:
+> 1. Was ist das kleine Ding da im Bild?
+> 2. Wieso gehen alle Gegner fast ausschließlich auf mich los?
+
+**Ursachen (im Nachbau und im Code nachgewiesen):**
+- M45/2: Die Flügelmänner sterben nicht durch die Explosion, sondern nach
+  und nach durch die sieben Bomberpaare (Nachbau: 16 Flügelmänner, nach 72 s
+  keiner mehr). Gegnerische Bomber gehen höchstens zu zweit auf ein großes
+  Schiff (`FOCUS_MAX`, `claimTarget` in `50_combat.js`), die übrigen fliegen
+  auf den Spieler, unsere Jäger jagen sie und werden abgeschossen. Deshalb
+  brauchte die Krios so viele Bomber.
+- M45/1, 3: Im Original starten die Kapseln aus dem Hangar der Krios, wenn
+  sie fast zerstört ist („Krios hurt“), und fliegen in den Hangar der
+  Soyakaze.
+- M46/1: Die Abydos war nach ihrer Modellänge (313 m) gezeichnet.
+- M47/1–3: Im Original kommen Kappa und Omicron mit der Challenger und
+  warten bis zum Missionsende, ohne Auftrag.
+- M48/1: Das kleine Ding ist der Polaris-Pylon. Ein hohes Bild wird mit
+  seiner Höhe auf die Rumpflänge gesetzt; ich hatte die Breite eingetragen
+  (Extension 400 m, Pylon 78 m statt beide 1000 m).
+- M48/2: Seit jeher im Spiel: gegnerische Jäger gehen immer auf den
+  Spieler, nur Bomber auf Schiffe (`smallTarget` in `50_combat.js`). In M48
+  springen Iota und Kappa ab, sobald die Kreuzer fallen (Nachbau: nach etwa
+  25 s), danach bleibt nur Alpha.
+
+**Gebaut in v451:**
+- M45: Silvio per Karte, 10.12.2026: „Mit den Kapseln“. Bei 22 % Hülle der
+  Krios starten die acht Kapseln einzeln (alle 1,2 s, Silvio: „eine nach
+  einander“) aus ihrem Hangar und fliegen in den Hangar der Soyakaze, die bei
+  25 % einspringt. Neues Feld `allBombers`: jeder gegnerische Bomber geht auf
+  die Krios statt zu zweit. Ein schon gerufenes Bomberpaar kommt nicht mehr,
+  wenn die Krios inzwischen gefallen ist (`solange` wird bei `einwarpen` mit
+  `d` jetzt auch beim Auslösen geprüft). Eine Kapsel, die beim Verlassen des
+  Hangars schon auf ihr Ziel gerichtet war, fuhr zugleich quer und hing vor
+  dem Hangar fest (`podFree`), behoben. Nachbau: Krios fällt nach 37 bis
+  60 s, bei ihrem Fall leben noch 14 von 16 Flügelmännern (vorher 9).
+- M46: Abydos viermal so lang gezeichnet (`SIZE_KEY_MUL` 4), die
+  Fluchtschiffe stehen auf der Seite zum Sprungknoten. Nachbau: Station fällt
+  nach etwa 60 s, Mission endet nach etwa 95 s.
+- M47: Challenger schaut nach links (`faceLeft`).
+- M48: Extension und Pylon mit ihrer Höhe (1000 m) eingetragen, beide gleich
+  hoch, Werft neu angeordnet.
+
+**Offen (Silvios Entscheidung):** M47 Kappa und Omicron; M48/2 die Zielwahl
+gegnerischer Jäger (gilt für alle Missionen).
 
 ## F183 — STR-Runde 3, Teil 1: M45 bis M48 (v450, 10.12.2026, Urteil offen)
 
