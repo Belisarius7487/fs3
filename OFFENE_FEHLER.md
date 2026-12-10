@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F185 | **Silvios Befunde zu v453**: Abydos-Trümmer grau, M47 Konvoi zu zäh und Bastet falsch herum, M48 Repulse springt nach dem Kapern ab, Sigma/Tau stehen herum; zu v454: Konvois in M46/M47 viel zu zäh, PVI statt GVI Abydos; zu v455: M46 sonst fehlerfrei, Absprung am Ende zu spät. Wortlaut und Stand im Abschnitt F185 | v456 |
+| F185 | **Silvios Befunde zu v453**: Abydos-Trümmer grau, M47 Konvoi zu zäh und Bastet falsch herum, M48 Repulse springt nach dem Kapern ab, Sigma/Tau stehen herum; zu v454: Konvois in M46/M47 viel zu zäh, PVI statt GVI Abydos; zu v455: M46 sonst fehlerfrei, Absprung am Ende zu spät; M46 in v456 abgenommen. Wortlaut und Stand im Abschnitt F185 | v456 |
 | F184 | **Silvios Befunde zu v450 (STR-Runde 3, Teil 1)**: M45 Kapseln erst nach der Explosion, Flügelmänner weg, Soyakaze zu spät, nur im Übungsmodus machbar; M46 Station zu klein; M47 Kappa und Omicron stehen nutzlos herum, Challenger schaut nach rechts; M48 kleines Ding im Bild, alle Gegner gehen auf den Spieler. Wortlaut und Stand im Abschnitt F184 Alles gebaut: Zielwahl „Aufteilen“ und Trümmertexturen in v452, Kappa/Omicron aus M47 entfernt in v453 | v453 |
 | F183 | **STR-Runde 3, Teil 1: M45 Betrayed, M46 Bad Blood (neu), M47 Exodus, M48 Forced Hand** (Entwurf `/mnt/project-files/str/Runde3-Entwurf.md`, Silvio 10.12.2026: „Ok, dann bau mal los“). Die alten Missionen 45 bis 48 sind entfernt, die NTF-Runde beginnt bei 49. Neue Rümpfe GVI Abydos, Polaris Extension und Pylon (Modelle als ZIP, nicht im Repo). Abweichungen vom Entwurf und offene Punkte im Abschnitt F183. Teil 2 (A Friend in Need, Chasing Shadows, Secrets Reborn) wartet auf Silvios Urteil zu Teil 1 | v450 |
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
@@ -137,6 +137,8 @@ auf einen kleinen Fehler und zwar dauert der Absprung des Spielers, nachdem
 das letzte Konvoischiff entkommen ist, relativ lang. Sonst habe ich keinen
 Fehler gefunden.“ Ursache: das Missionsende lag 8 s nach dem letzten
 Fluchtschiff. **v456:** 2 s; Szenario M46 prüft `quickEnd` (v455 rot).
+
+**M46 abgenommen** (Silvio zu v456, 10.12.2026, 14:00 Uhr: „Passt“).
 
 ## F184 — Silvios Befunde zu v450 (10.12.2026, gebaut in v451–v453, Urteil offen)
 
