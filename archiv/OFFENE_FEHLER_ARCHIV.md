@@ -11,6 +11,241 @@ Historie aus `OFFENE_FEHLER.md`, ausgelagert am 5.12.2026. Was gerade gebaut ode
 | F171 | **ABGENOMMEN mit F172** (Silvio, 3.12.2026). **Die vier Hornets fliegen deckungsgleich** (Silvio, 3.12.2026, in M33 gesehen: „Leider fliegen alle 4 Raketen exakt denselben Kurs ohne jede Abweichung sodass es aussieht wie eine große Rakete anstatt 4"). Im Code nachgelesen: der Fächer `fan` streut nur den **Startwinkel**. Danach starten alle vier aus demselben Punkt und ziehen auf dasselbe Ziel, und die Lenkung frisst den Fächer in wenigen Schritten auf — beim Spieler addiert sie jeden Schritt `turnRate` Richtung Ziel (`updateSecBullets`), beim Rechner dreht sie den Kurswinkel direkt dorthin (`b.hom`-Block). Betrifft die Tornado genauso. **Behoben:** ein Schwarmgeschoss schlingert jetzt um den Kurs, auf den es gelenkt wird (`swarmWeave`), und die vier einer Salve starten nebeneinander und an verschiedenen Punkten dieses Schwingens (`swarmSeat`). Beide Bahnen rufen das auf, die des Spielers und die des Rechners, **nach** der Lenkung — nie an ihrer Stelle, sonst folgt das Geschoss seinem Ziel nicht mehr. **Gemessen** (vier Hornets, dreißig Schritte): Streuung quer zur Flugrichtung 93 Rasterpunkte statt 43. Die 43 des bloßen Fächers sind das, was Silvio als eine große Rakete gesehen hat | v410 |
 | F170 | **ABGENOMMEN** (Silvio, 3.12.2026). **Der Basilisk feuert die Hornet statt der Phoenix** (Silvio, 3.12.2026: „Was mir aber wichtig wäre, ist dass die Basilisk der Shivaner die Hornet statt der Phoenix abfeuern, denn Basilisken sind Raketenspammer und für ihren Hornet-Spam bekannt"). In den Originalen nachgelesen: ein Basilisk trägt dort Hornet (ab `sm3-01a`, Original 22), Fury, MX-50 und Interceptor — und **nie eine Phoenix**. In `FS1_FITS` steht die Hornet jetzt vor der Phoenix. **Gemessen:** M33 mit untätigem Spieler wird härter — die vier Bomber kommen weiter alle durch, aber die beiden Nebenerfolge (Prophecy entwaffnet, Funk aus) fallen weg, der schwächste Bomber geht von 59 % auf 24 % Rumpf und die Bastion von 49 % auf 43 %. M15 (Aftermath) unverändert. **Nebenwirkung in den elf Basilisk-Missionen vor Original 21:** dort ist die Hornet für den Rechner noch nicht frei, also greift der Ersatz und er trägt die MX-50 statt wie bisher die Phoenix | v409 |
 | F168 | **ABGENOMMEN** (Silvio, 3.12.2026). **Die Hornet feuert nur eine Rakete statt vier** (Silvio, 3.12.2026: „Bei der Hornet fällt mir noch etwas ein, dass wir noch nicht angegangen sind. Sie ist eine Schwarmrakete, heißt es fliegen immer gleich 4 Stück auf einmal auf ein Ziel zu. Bisher feuert sie nur eine Rakete."). Im Code nachgelesen: `hornet1` in `ARSENAL_P` (`src/56_banks.js`) hat kein `swarm`-Feld, die Tornado dagegen `swarm:4, fan:0.6`. Die Schwarmmechanik selbst ist fertig (`fireSecondary` in `src/60_effects.js`), eine Salve kostet **einen** Schuss aus dem Vorrat. Die Originaltabelle (`fs1/tables/tables/weapons.tbl`, Zeile 1673) hat `$Swarm: 4` und `+Title: GTM-4 Hornet Swarm Missile`. **Entschieden** (Silvio, 3.12.2026, auf die Frage, ob Medusa und Basilisk ebenfalls vier auf einmal feuern): „ja." Gilt also für Spieler und Gegner gleichermaßen | v408 |
+| F185 | **ABGENOMMEN** (10.12.2026, v456). **Silvios Befunde zu v453**: Abydos-Trümmer grau, M47 Konvoi zu zäh und Bastet falsch herum, M48 Repulse springt nach dem Kapern ab, Sigma/Tau stehen herum; zu v454: Konvois in M46/M47 viel zu zäh, PVI statt GVI Abydos; zu v455: M46 sonst fehlerfrei, Absprung am Ende zu spät; M46 in v456 abgenommen. Wortlaut und Stand im Abschnitt F185 | v456 |
+| F184 | **ABGENOMMEN** (10.12.2026, v456). **Silvios Befunde zu v450 (STR-Runde 3, Teil 1)**: M45 Kapseln erst nach der Explosion, Flügelmänner weg, Soyakaze zu spät, nur im Übungsmodus machbar; M46 Station zu klein; M47 Kappa und Omicron stehen nutzlos herum, Challenger schaut nach rechts; M48 kleines Ding im Bild, alle Gegner gehen auf den Spieler. Wortlaut und Stand im Abschnitt F184 Alles gebaut: Zielwahl „Aufteilen“ und Trümmertexturen in v452, Kappa/Omicron aus M47 entfernt in v453 | v453 |
+| F183 | **ABGENOMMEN** (10.12.2026, v456). **STR-Runde 3, Teil 1: M45 Betrayed, M46 Bad Blood (neu), M47 Exodus, M48 Forced Hand** (Entwurf `/mnt/project-files/str/Runde3-Entwurf.md`, Silvio 10.12.2026: „Ok, dann bau mal los“). Die alten Missionen 45 bis 48 sind entfernt, die NTF-Runde beginnt bei 49. Neue Rümpfe GVI Abydos, Polaris Extension und Pylon (Modelle als ZIP, nicht im Repo). Abweichungen vom Entwurf und offene Punkte im Abschnitt F183. Teil 2 (A Friend in Need, Chasing Shadows, Secrets Reborn) wartet auf Silvios Urteil zu Teil 1 | v450 |
+
+## F185 — Silvios Befunde zu v453 und v454 (10.12.2026, gebaut in v454–v456, abgenommen)
+
+Silvio, 10.12.2026, 11:33 Uhr, wörtlich:
+
+> 1. Die Trümmer der Abydos sind nach wie vor grau
+> 2. In M47 kommen mir die Konvoischiffe übertrieben zäh vor
+> 3. In derselben Mission schaut die PVC Bastet in die falsche Richtung
+> 4. In M48 warpt die Repulse raus, wenn sie von meiner Elysium geboarded wurde. Muss das so?
+> 5. Und was machen die 4 GTT Tau in der Mission? Die stehen nur rum.
+>
+> Du kostest mich Bauschritt um Bauschritt, fixt aber nicht alles.
+
+**Ursachen:**
+- 1: Das Abydos-Modell war gebaut, bevor die Textur `damage` vorlag; seine
+  Trümmerstücke waren deshalb im Modell selbst als „ohne Textur“ (grau)
+  eingetragen. Die nachgereichte Textur allein half nicht. `full.bin.gz`
+  der Abydos neu gebaut (`buildfull201.py`), jetzt in
+  `/mnt/project-files/str/runde3-truemmer.zip`.
+- 4: Im Original bleibt die gekaperte Repulse im Feld; sie springt nur ab,
+  wenn sie nicht rechtzeitig lahmgelegt oder von Omega repariert wird.
+- 5: Im Original springen Sigma 1/2 und Tau 1/2 (GTT Elysium) nach dem
+  Entern ein und fliegen gleich in den Hangar der Repulse.
+
+**Gebaut in v454:**
+- 1: `full.bin.gz` der Abydos neu, mit den Trümmertexturen in
+  `runde3-truemmer.zip`.
+- 2: Silvio per Karte, 10.12.2026: „Halb so viel“. Alle Konvoischiffe und
+  Kisten in M47 mit `hullMul:0.5` (neu auf dem Weg der eigenen Schutzschiffe,
+  `spawnProtected`; der Balken beginnt voll). Mu 1: 260 statt 519.
+- 3: Bastet mit `faceLeft` wie die Challenger (Szenario prüft gleiche
+  Blickrichtung, v453 rot).
+- 4: `capture:'stay'`: die gekaperte Repulse bleibt wie im Original im Feld
+  (wird Kulisse wie eine gekaperte Station). Szenarien M48 prüfen
+  `reStaysWhenTaken` (v453 rot).
+- 5: Silvio, 10.12.2026: „Lass die Tau Transporter doch einfach weg“ / „und
+  Sigma“. Beide entfernt, Mission endet 12 s nach dem Kapern.
+
+**Silvio zu v454, 10.12.2026, 12:11 Uhr, wörtlich:**
+
+> Abydos Trümmer haben endlich Textur.
+> Fluchtkonvoischiffe sind nach wie vor zu tough. Die kommen problemlos ohne Schutz zum Sprungpunkt.
+> Auch in M47 haben die Konvoischiffe nichts zu befürchten. Viel zu tough.
+> Es muss PVI Abydos und nicht GVI Abydos heißen. Die GTVA gibts im STR Ark noch nicht.
+
+Ursache (Nachbau, Spieler untätig): kaum ein Gegner griff die Konvois an.
+In M46 gingen die Lokis auf die Jäger, die Bomber auf die Station; in M47
+jagte nur ein Teil der Jäger, und zwar immer nur das zuletzt eingesprungene
+Schiff, und es flog nur eine Staffel zugleich. v454: kein Schiff unter 53 %
+(M46) bzw. 74 % (M47).
+
+**Gebaut in v455:**
+- Eine Jagd darf mehrere Schiffe mit `+` nennen (`hunt`, `jagd`); jeder
+  Jäger nimmt das nächste davon, und bei einer solchen Liste jagen auch die
+  Bomber mit (`huntNearest`, `50_combat.js`). Missionen mit einer Kennung
+  bleiben wie bisher.
+- M46: alle 16 Fluchtschiffe gejagt (ab dem Bomberschub zusammen mit der
+  Station), halbe Hülle wie in M47.
+- M47: der ganze Konvoi gejagt (`huntShare` 0,9), zwei Staffeln zugleich
+  (jede folgt auf die vorletzte).
+- PVI Abydos statt GVI Abydos.
+- Szenarien „F185: M46/M47 with the player out of it“: v454 rot, v455 grün
+  (M46 15 von 16 verloren, M47 3 verloren); realistischer Spieler:
+  Teilerfolg bei den Konvois, alle Missionen enden.
+
+**Silvio zu v455, 10.12.2026, 13:18 Uhr, wörtlich:** „M46: Alles perfekt bis
+auf einen kleinen Fehler und zwar dauert der Absprung des Spielers, nachdem
+das letzte Konvoischiff entkommen ist, relativ lang. Sonst habe ich keinen
+Fehler gefunden.“ Ursache: das Missionsende lag 8 s nach dem letzten
+Fluchtschiff. **v456:** 2 s; Szenario M46 prüft `quickEnd` (v455 rot).
+
+**M46 abgenommen** (Silvio zu v456, 10.12.2026, 14:00 Uhr: „Passt“).
+
+## F184 — Silvios Befunde zu v450 (10.12.2026, gebaut in v451–v453, abgenommen)
+
+Silvio, 10.12.2026, 9:32 Uhr, mit Übungsprotokoll und Bild, wörtlich:
+
+> M45:
+> 1. Die Krios explodiert und dann tauchen erst die Escape Pods auf. Was soll das? Escape Pods ploppen nicht einfach auf, wenn das Schiff gerade explodiert. Da steckt null Logik dahinter und ist ein Bug, den man leicht hätte verhindern können, aber mich jetzt wieder Guthaben kostet.
+> 2. Wieso bin ich nach der Explosion der Krios mit den Escape Pods und den gegnerischen Bombern plötzlich allein auf dem Spielfeld? Hast du Lack gesoffen?
+> 3. Wieso kommt die Soyakaze erst, wenn die Escape Pods längst weg sind? Wo fliegen die hin?
+> 4. Ich musste den Practice Mode anmachen, weil die Mission sonst durch deine Planungsfehler unmachbar ist.
+>
+> M46:
+> 1. Wie mickrig hast du bitte die Station gemacht? Die muss mindestens 3 mal, wenn nicht sogar 4 mal so groß werden.
+>
+> M47:
+> 1. Wieso steht GTFR Kappa 1 einfach nutzlos am Sprungpunkt rum?
+> 2. Wieso steht PVT Omicron 1 einfach rum?
+> 3. Omicron 2 und GTFr Kappa 2 genauso.
+> 4. Warum schaut die Challenger nach rechts, die PVC Bastet aber nach links? Die Challenger muss nach links schauen.
+>
+> M48:
+> 1. Was ist das kleine Ding da im Bild?
+> 2. Wieso gehen alle Gegner fast ausschließlich auf mich los?
+
+**Ursachen (im Nachbau und im Code nachgewiesen):**
+- M45/2: Die Flügelmänner sterben nicht durch die Explosion, sondern nach
+  und nach durch die sieben Bomberpaare (Nachbau: 16 Flügelmänner, nach 72 s
+  keiner mehr). Gegnerische Bomber gehen höchstens zu zweit auf ein großes
+  Schiff (`FOCUS_MAX`, `claimTarget` in `50_combat.js`), die übrigen fliegen
+  auf den Spieler, unsere Jäger jagen sie und werden abgeschossen. Deshalb
+  brauchte die Krios so viele Bomber.
+- M45/1, 3: Im Original starten die Kapseln aus dem Hangar der Krios, wenn
+  sie fast zerstört ist („Krios hurt“), und fliegen in den Hangar der
+  Soyakaze.
+- M46/1: Die Abydos war nach ihrer Modellänge (313 m) gezeichnet.
+- M47/1–3: Im Original kommen Kappa und Omicron mit der Challenger und
+  warten bis zum Missionsende, ohne Auftrag.
+- M48/1: Das kleine Ding ist der Polaris-Pylon. Ein hohes Bild wird mit
+  seiner Höhe auf die Rumpflänge gesetzt; ich hatte die Breite eingetragen
+  (Extension 400 m, Pylon 78 m statt beide 1000 m).
+- M48/2: Seit jeher im Spiel: gegnerische Jäger gehen immer auf den
+  Spieler, nur Bomber auf Schiffe (`smallTarget` in `50_combat.js`). In M48
+  springen Iota und Kappa ab, sobald die Kreuzer fallen (Nachbau: nach etwa
+  25 s), danach bleibt nur Alpha.
+
+**Gebaut in v451:**
+- M45: Silvio per Karte, 10.12.2026: „Mit den Kapseln“. Bei 22 % Hülle der
+  Krios starten die acht Kapseln einzeln (alle 1,2 s, Silvio: „eine nach
+  einander“) aus ihrem Hangar und fliegen in den Hangar der Soyakaze, die bei
+  25 % einspringt. Neues Feld `allBombers`: jeder gegnerische Bomber geht auf
+  die Krios statt zu zweit. Ein schon gerufenes Bomberpaar kommt nicht mehr,
+  wenn die Krios inzwischen gefallen ist (`solange` wird bei `einwarpen` mit
+  `d` jetzt auch beim Auslösen geprüft). Eine Kapsel, die beim Verlassen des
+  Hangars schon auf ihr Ziel gerichtet war, fuhr zugleich quer und hing vor
+  dem Hangar fest (`podFree`), behoben. Nachbau: Krios fällt nach 37 bis
+  60 s, bei ihrem Fall leben noch 14 von 16 Flügelmännern (vorher 9).
+- M46: Abydos viermal so lang gezeichnet (`SIZE_KEY_MUL` 4), die
+  Fluchtschiffe stehen auf der Seite zum Sprungknoten. Nachbau: Station fällt
+  nach etwa 60 s, Mission endet nach etwa 95 s.
+- M47: Challenger schaut nach links (`faceLeft`).
+- M48: Extension und Pylon mit ihrer Höhe (1000 m) eingetragen, beide gleich
+  hoch, Werft neu angeordnet.
+
+**Gebaut in v452:**
+- M48/2: Silvio per Karte, 10.12.2026: „Aufteilen“, gilt für alle
+  Missionen. Etwa die Hälfte der gegnerischen Jäger (`ALLY_TARGET_SHARE`
+  0,5 in `smallTarget`, `50_combat.js`) geht auf unsere Flügelmänner und
+  Begleitschiffe, höchstens zwei auf dasselbe Ziel (`FOCUS_MAX`), der Rest
+  auf den Spieler. Szenario „F184: enemy fighters split …“: v451 0 Jäger auf
+  Verbündeten, v452 10 auf Verbündeten, 10 auf den Spieler.
+- Silvio, 10.12.2026, 10:39 Uhr: „Die Trümmer der Abydos haben leider wieder
+  graue Flächen, weil offensichtlich Texturen fehlen“. Ursache: die
+  Trümmerstücke der Abydos tragen die Textur `damage`, die der Polaris
+  `gtipolaris-debris`; beide fehlten im Modellpaket. Nachgebaut mit
+  `builddebtex.py`, ZIP `/mnt/project-files/str/runde3-truemmer.zip`
+  (Pfade `models/<rumpf>/…`, im Ordner `fs3-build` auspacken).
+
+**Gebaut in v453:**
+- M47/1–3: Silvio per Karte, 10.12.2026: „Ganz weglassen“. Kappa 1/2 (mit
+  ihren Kisten) und Omicron 1/2 sind aus M47 entfernt; mit Challenger und
+  Bastet kommt nur noch Rho. Szenario „STR3 M47 … realistic“ prüft
+  `noKappaOmicron` (v452 rot, v453 grün); Mission endet nach 97 s.
+
+## F183 — STR-Runde 3, Teil 1: M45 bis M48 (v450, 10.12.2026, abgenommen 10.12.2026 nach v456)
+
+**ABGENOMMEN** (Silvio, 10.12.2026, nach v456: „Wie gesagt, sonst habe ich keine Fehler mehr gefunden, also ja“; M46: „Passt“).
+
+Silvio, 10.12.2026: „Ok, dann bau mal los“ zum Entwurf
+`/mnt/project-files/str/Runde3-Entwurf.md`. Die Ark hat jetzt 20 Missionen;
+im Spiel: **M45 Betrayed (str11), M46 Bad Blood (neu), M47 Exodus (str12),
+M48 Forced Hand (str13)**. Die alten 45 bis 48 („The Bottleneck“, „The
+Scientists“, „The Second Escape“, „The Reconnaissance“) sind entfernt, die
+NTF-Runde beginnt bei 49 (`CYCLES`). Teil 2 (M49ff: A Friend in Need,
+Chasing Shadows, Secrets Reborn) wird erst nach Silvios Urteil zu Teil 1
+gebaut.
+
+**Neu im Code:** `veil` (sichtbar, aber ohne Klammer, ohne Radar, von
+niemandem beschossen und unverwundbar, bis `aufdecken`) für die Ymir und die
+Werft; `losfahren` (ein wartendes Schiff mit `holdCross` fährt los, Bad
+Blood); `nebenEnde` mit `fuer`; `subsDown` und `hullMul` kommen jetzt auch
+bei verbündeten Großkampfschiffen an. Ein Frachter (Satis, Bast), der nach
+rechts quer übers Feld fährt, kam aus dem Sprung mit der Nase nach links und
+drehte auf der Stelle um (warpsim, M47). Jetzt zeigt seine Nase beim
+Erscheinen in Fahrtrichtung.
+
+**Neue Rümpfe:** GVI Abydos (Black Wolf, `ZodOP.pof`, 12 Geschütze laut
+Tabelle „Terran Turret“ plus 1 Heavy Flak), GTI Polaris Extension und Pylon
+(MVPS). Modelle als ZIP `/mnt/project-files/str/runde3-modelle.zip` mit
+Pfaden `models/<rumpf>/…`, im Ordner `fs3-build` auspacken, dann `build.sh`.
+Der Pylon wird so hoch gezeichnet wie die Extension daneben
+(`SIZE_KEY_MUL` 0,458), sonst wäre er mehr als doppelt so hoch.
+
+**M45 Betrayed:** Die Krios fällt nur durch Bomberwellen (sieben Paare,
+danach endloser Nachschub, der auf die Krios geht, wie bei der Einstein in
+M36). Annahme: ihr Knopf wird gelb, wenn sie fällt (Silvio sagte nur „kein
+Fehlschlag“). Im Nachbau fällt sie mit untätigem Spieler nach 52 s, mit
+starkem Spieler nach 72 s, die Mission endet nach gut 2 Minuten.
+
+**M46 Bad Blood:** Gemessen und nachgestellt:
+- Die Abydos hätte als Station die Hülle eines Zerstörers gehabt (mehr als
+  die Repulse). Sie hat jetzt 35 % davon, weil sie eine kleine Station ist.
+- Die Repulse steht näher (Feuer reicht sonst kaum hin) und hat 1,5-fache
+  Hülle. Sonst fiel sie unter dem Feuer der Station so schnell auf 25 %, dass
+  die Station fast nie durch sie fiel.
+- **Abweichung:** Die drei Kreuzer allein schaffen die Station nicht
+  (gemessen: zusammen 14 Schaden pro Sekunde, der Spieler schießt sie schnell
+  ab). Nach Silvios Regel „mehr Angreifer“ kommen mit ihnen 3 Medusa und
+  3 Ursa und danach endloser Nachschub, der auf die Station geht, bis sie
+  fällt. Fällt die Station, springen Repulse und Kreuzer ab.
+- Nachbau: Die Station fällt nach rund 90 s, die Repulse springt danach ab,
+  die Mission endet nach etwa 100 s. Wird die Repulse früh vertrieben, fällt
+  die Station nach etwa 105 s durch Kreuzer und Bomber.
+
+**M47 Exodus:** Konvoi alle 8 s, drei Runden zu je sechs Staffeln
+Nachschub. Nachbau endet nach etwa 100 s.
+
+**M48 Forced Hand:**
+- **Werft:** zehn Module, zwei Reihen zu je fünf, über und unter der
+  Repulse, je ein Pylon am Ende wie im Original. **Annahme**, weil die
+  Seitenansicht die zwei Wände des Originals (links und rechts der Repulse)
+  nicht zeigen kann.
+- Die Repulse ist ein Kaperziel: unsere Schiffe zerstören sie nicht. Das
+  Kapern geht nur mit Lambda.
+- Die Uhr läuft ab Missionsbeginn. Gemessen: ein Spieler am Antrieb braucht
+  etwa 25 s, die 60 s reichen.
+- Vier Ausgänge, alle bis zum Ende gespielt:
+  - gekapert (etwa 75 s);
+  - Lambda 1 fällt, Lambda 2 kapert;
+  - die Uhr läuft ab: die Repulse springt, die Werft explodiert;
+  - die Omega dockt an: die Repulse springt, die Werft explodiert.
+- **Annahme:** Kommt die Omega zu spät, weil die Repulse schon gekapert ist,
+  springt sie ab und ihr Knopf wird grün („came too late“). Sonst stünde er
+  rot da, obwohl die Mission gewonnen ist.
+- Die drei Kreuzer fallen im Nachbau schon durch die Kampfgruppe in etwa
+  25 bis 35 s.
+
+**Noch nicht im echten Spiel gesehen:** die drei neuen Modelle (Lage der
+Werft, Größe der Abydos) und alle vier Missionen. `fieldsim`-Szenarien
+„Hull band“ und „Beams run under the hulls“ waren schon in v449 rot (nicht
+durch Runde 3).
 
 ## F164 — M34 „Good Luck", die Schlussmission von FS1 (v398–v404, abgenommen 2.12.2026)
 
