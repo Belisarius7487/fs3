@@ -2,12 +2,10 @@
 
 Browserspiel FS3 für die HLP-Community. Silvio Walther ist kreativer Leiter, kein Programmierer, Antworten auf Deutsch in einfacher Sprache. **Sein wichtigstes Ziel: so wenig Nutzungsguthaben wie möglich verbrauchen.** Kurze Sitzungen, kurze Antworten, nichts Großes einlesen, Simulationen nur für die geänderten Missionen und nicht wiederholt. Standardmodell neuer Threads: Sonnet; Opus nur für schwere Missionslogik.
 
-## Stand (6.12.2026)
+## Stand (10.12.2026)
 
-- Version v435 (M41 neu nach Originalmission gebaut und von Silvio abgenommen). FS1 (M1–M34) abgeschlossen und abgenommen. STR: M35–M39 abgenommen (v422); Runde 2 (M40–M44, F174) von Silvio abgenommen (10.12.2026, v449).
-- **STOPP (Silvio, 5.12.2026, F177): am STR-Strang wird nichts mehr gebaut**, bis Maßstab und Flug der kleinen Schiffe, Frachter, Transporter und Container im Spiel überprüfbar geklärt sind. Vergleichsbank `&m=92` (v426) ist gebaut, noch nicht abgenommen. Seine Zuordnungsliste Frachter↔Container steht in `OFFENE_FEHLER.md` (F177). Keine künstliche Größenänderung an Kisten. Frühere Missionen (M8, M18, M43 …) müssen später auf den neuen Flug und die Paarungen umgestellt werden. Der Plan für die neue M41 (`str/M41-neu-Entwurf.md` in den Projektdateien) ruht.
-- **8.12.2026: F177 ist von Silvio abgenommen und archiviert** (v441 M8, v442 M43 Paarungen; Größen v436–v438; M18 bleibt). Ob der STR-Bau-Stopp damit aufgehoben ist, hat Silvio noch nicht gesagt: nachfragen.
-- **8.12.2026: M41 neu (STR „The Wait“, Stand v447) ist von Silvio abgenommen** („so wie es ist“); F176, F180 und F181 sind archiviert. STR-Bau-Stopp für M42ff gilt weiter.
+- Version v450. FS1 (M1–M34) abgeschlossen und abgenommen. STR: M35–M44 abgenommen (Runde 1 v422, Runde 2 v449). **Runde 3 Teil 1 (M45 Betrayed, M46 Bad Blood, M47 Exodus, M48 Forced Hand) gebaut in v450, Urteil offen (F183)**; Teil 2 (M49ff) erst nach Silvios Urteil.
+- STR-Baustopp aufgehoben (Silvio, 10.12.2026: „Ok, dann bau mal los“ zum Entwurf Runde 3). F177 (Maßstab, Flug, Tragliste der Frachter) ist abgenommen und archiviert.
 - Nichts bauen, bevor Silvio es ausdrücklich sagt.
 
 ## Regeln von Silvio (gelten immer)
@@ -44,4 +42,4 @@ Quellcode **nur unter `src/` suchen und ändern** (`grep -rn "name" src/`), nie 
 | `FS1_MISSIONEN.md` | nur bei Arbeit an FS1-Missionen |
 | `archiv/logik/`, `archiv/patches/`, `docs/legacy/` | Historie, nur auf ausdrücklichen Wunsch |
 | Projektdateien `knowledge/archiv/*` (außerhalb des Repos) | alte Notizen aus Sep/Okt 2026 (v127–v216): Balance-Messungen, Kleinschiffe-Werte, NTF-Zyklus, Shivaner-Arc, Sounds, alte Offene-Punkte und Handoff. **Im Zweifel gilt der Code.** Nur lesen, wenn die Frage genau dorthin gehört (z. B. Sounds, Kleinschiffe-Werte) |
-| Projektdateien `str/` | STR-Entwürfe (Runde1, Runde2, M41-neu) und Modell-ZIPs, nur bei STR-Arbeit |
+| Projektdateien `str/` | STR-Entwürfe (Runde1, Runde2, Runde3, M41-neu) und Modell-ZIPs (zuletzt `runde3-modelle.zip`), nur bei STR-Arbeit |

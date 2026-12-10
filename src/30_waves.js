@@ -696,6 +696,12 @@ function spawnProtected(sp){
     a.crossing = sp.cross;         // Bildpunkte je Schritt
     // Below zero she flies out to the left and faces that way.
     a.flip = needsFlip(a.img, sp.cross < 0);
+    // STR round 3 (M47, warpsim): her heading goes with the way she faces,
+    // as for a ship jumping in to dock (F177) - a Satis or a Bast running
+    // to the right came out of her vortex with her heading still to the
+    // left and turned round on the spot.
+    if(typeof frFlies === 'function' && frFlies(a)){
+      a.ang = 0; a.head = (spriteFacing(a.img) === 'right') !== a.flip ? 0 : Math.PI; }
     if(sp.x == null) a.x = (sp.cross < 0) ? MW+40*FIELD_K : -40*FIELD_K;
   }
   allies.push(a);
@@ -7638,6 +7644,204 @@ const SCRIPT_WAVES = {
        {t:'sek', a:900, w:'abzug', a2:''}
      ]},
 
+  // Forced Hand (str/str13). The Allies want the Repulse back. A strike
+  // force draws her three cruisers, Alpha (bombers) goes for her drive and
+  // her guns, and the marines of Lambda board her. An enemy transport
+  // (Omega) brings technicians: if she docks, the Repulse has her drive
+  // back and is away, and the drydock, rigged to blow, goes with her
+  // leaving. FS3 has no stealth: Alpha is seen as she arrives, so a clock
+  // runs from the start - sixty seconds, then the Repulse jumps unless her
+  // drive is out (Silvio, 10.12.2026).
+  48:{name:'Forced Hand', era:'str', orig:13, ship:'bozeus', pri:['prom1','disruptor'],
+      sec:'phoenix', fac:'hol', o:'clear', live:10,
+      ziel:'Disable the Repulse',
+      zielKurz:'Repulse', zielZu:'RE', zielCol:'disable',
+      brief:{text:'Intelligence has located the GTD Repulse guarding a drydock in a remote corner of '+
+                  'Delta Serpentis.\n'+
+                  'A strike force will draw the attention of the Repulse and her escort. Alpha wing will '+
+                  'arrive on the far side of the engagement zone and approach her directly.\n'+
+                  'Disable and disarm the Repulse so that transports can board and capture her. Also '+
+                  'destroy her escort.',
+             ziele:['Destroy the escort', 'Disable the Repulse', 'Disarm the Repulse',
+                    'Capture the Repulse']}, u:[
+       {id:'A2', c:'bo', n:1, size:3, spr:'bozeus', side:'ally', label:'Alpha'},
+       // The strike force: it draws the cruisers; Iota and Kappa go once the
+       // three are down.
+       {id:'IO', c:'fi', n:1, size:5, spr:'fiherc', side:'ally', label:'Iota'},
+       {id:'KA', c:'fi', n:1, size:5, spr:'fiseth', side:'ally', label:'Kappa'},
+       {id:'AD', c:'cr', n:1, spr:'crfenris', side:'ally', still:true, noWarp:true, noWings:true, stay:true,
+        x:170, y:120, label:'GTC Adamant'},
+       {id:'KD', c:'cr', n:1, spr:'craten', side:'ally', still:true, noWarp:true, noWings:true, stay:true,
+        x:170, y:380, label:'PVC Kadesh'},
+       // With the Repulse disabled: four more wings.
+       {id:'DE', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', wait:true, label:'Delta'},
+       {id:'EP', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', wait:true, label:'Epsilon'},
+       {id:'ZE', c:'bo', n:1, size:4, spr:'boathena', side:'ally', wait:true, label:'Zeta'},
+       {id:'TH', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', wait:true, label:'Theta'},
+       // The Repulse at the drydock: to be taken, so nothing of ours destroys
+       // her (capture); she fights back until her weapons are out.
+       {id:'RE', mark:'disable', c:'de', n:1, spr:'deorionright', fac:'ntf', still:true, noWarp:true, noFlee:true,
+        capture:true, subs:'engines+weapons', x:580, y:250, label:'GTD Repulse'},
+       // Her escort.
+       {id:'UR', c:'cr', n:1, spr:'crfenris', fac:'ntf', still:true, noWarp:true, noFlee:true, x:390, y:130, label:'GTC Urd'},
+       {id:'SK', c:'cr', n:1, spr:'crleviathan', fac:'ntf', still:true, noWarp:true, noFlee:true, x:350, y:250, label:'GTC Skuld'},
+       {id:'VE', c:'cr', n:1, spr:'crfenris', fac:'ntf', still:true, noWarp:true, noFlee:true, x:390, y:370, label:'GTC Verdandi'},
+       {id:'VH', c:'cr', n:1, spr:'scfaustus', fac:'ntf', still:true, noWarp:true, noFlee:true, x:740, y:250, label:'GTSC Valhalla'},
+       // Bragi and Skadi (stealth fighters in the original; FS3 has none).
+       {id:'BR', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', t:2, x:500, y:170, label:'Bragi'},
+       {id:'SA', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', t:2, x:500, y:330, label:'Skadi'},
+       // Alpha is seen as she arrives: Geri and Buri, three waves each.
+       {id:'G1', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', t:6, x:470, y:140, label:'Geri'},
+       {id:'G2', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', wait:true, x:470, y:140, label:'Geri'},
+       {id:'G3', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', wait:true, x:470, y:140, label:'Geri'},
+       {id:'B1', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', t:8, x:470, y:360, label:'Buri'},
+       {id:'B2', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', wait:true, x:470, y:360, label:'Buri'},
+       {id:'B3', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', wait:true, x:470, y:360, label:'Buri'},
+       {id:'HR', c:'fi', n:1, size:4, spr:'fiherc', fac:'ntf', wait:true, x:700, y:200, label:'Hrid'},
+       // Two transports with her crew leave at once.
+       {id:'H1', c:'tr', n:1, spr:'trelysium', fac:'ntf', x:700, y:200, label:'GTT Hauler 1'},
+       {id:'H2', c:'tr', n:1, spr:'trelysium', fac:'ntf', x:700, y:300, label:'GTT Hauler 2'},
+       // The marines. Lambda 2 only if Lambda 1 is lost.
+       {id:'L1', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:430, y:250, warpIn:true,
+        dockTo:'RE', dockHold:8, dockLabel:'BOARDING', wait:true, label:'GTT Lambda 1'},
+       {id:'L2', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:430, y:270, warpIn:true,
+        dockTo:'RE', dockHold:8, dockLabel:'BOARDING', wait:true, label:'GTT Lambda 2'},
+       // The technicians: docked, they get her drive back and she is away.
+       {id:'OM', mark:'destroy', c:'tr', n:1, spr:'trelysium', fac:'ntf', x:780, y:250, warpIn:true,
+        dockTo:'RE', dockHold:4, dockLabel:'REPAIRING', wait:true, label:'GTT Omega'},
+       // After the boarding.
+       {id:'S1', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, still:true, stay:true, x:420, y:200, label:'GTT Sigma 1'},
+       {id:'S2', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, still:true, stay:true, x:440, y:230, label:'GTT Sigma 2'},
+       {id:'T1', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, still:true, stay:true, x:420, y:300, label:'GTT Tau 1'},
+       {id:'T2', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, still:true, stay:true, x:440, y:270, label:'GTT Tau 2'},
+       {id:'LW', c:'cr', n:1, spr:'crleviathan', side:'ally', wait:true, still:true, stay:true, noWings:true,
+        x:300, y:250, label:'GTC Lone Wolf'},
+       // The drydock, ten modules in two rows of five (Silvio: instead of
+       // twenty), one pylon at the end of each row as in the original. Pure
+       // scenery (veil: no bracket, no radar, nobody's target, unhurt).
+       {id:'Y1', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:501.4, y:148, label:'GTI Drydock A-01'},
+       {id:'Y2', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:550.6, y:148, label:'GTI Drydock A-02'},
+       {id:'Y3', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:599.8, y:148, label:'GTI Drydock A-03'},
+       {id:'Y4', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:649, y:148, label:'GTI Drydock A-04'},
+       {id:'Y5', c:'in', n:1, spr:'inpolarispylon', fac:'ntf', veil:true, x:678.4, y:148, label:'GTI Drydock A-05'},
+       {id:'Z1', c:'in', n:1, spr:'inpolarispylon', fac:'ntf', veil:true, x:481.6, y:352, label:'GTI Drydock B-01'},
+       {id:'Z2', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:511, y:352, label:'GTI Drydock B-02'},
+       {id:'Z3', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:560.2, y:352, label:'GTI Drydock B-03'},
+       {id:'Z4', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:609.4, y:352, label:'GTI Drydock B-04'},
+       {id:'Z5', c:'in', n:1, spr:'inpolaris', fac:'ntf', veil:true, x:658.6, y:352, label:'GTI Drydock B-05'}
+     ], ev:[
+       // The clock from the start: Alpha is seen as she arrives (Silvio).
+       {t:'sek', a:1, w:'timer', a2:'60|REPULSE JUMPS|RE'},
+       {t:'sek', a:1, w:'uhrKnopf', a2:'Repulse jumps', col:'destroy'},
+       // The drydock is scenery: it holds nothing open at the end.
+       {t:'sek', a:1, w:'kulisse', a2:'Y1'},
+       {t:'sek', a:1, w:'kulisse', a2:'Y2'},
+       {t:'sek', a:1, w:'kulisse', a2:'Y3'},
+       {t:'sek', a:1, w:'kulisse', a2:'Y4'},
+       {t:'sek', a:1, w:'kulisse', a2:'Y5'},
+       {t:'sek', a:1, w:'kulisse', a2:'Z1'},
+       {t:'sek', a:1, w:'kulisse', a2:'Z2'},
+       {t:'sek', a:1, w:'kulisse', a2:'Z3'},
+       {t:'sek', a:1, w:'kulisse', a2:'Z4'},
+       {t:'sek', a:1, w:'kulisse', a2:'Z5'},
+       {t:'sek', a:1, w:'nebenziel', a2:'Destroy the Urd', kurz:'Urd', zu:'UR', col:'destroy'},
+       {t:'sek', a:1, w:'nebenziel', a2:'Destroy the Skuld', kurz:'Skuld', zu:'SK', col:'destroy'},
+       {t:'sek', a:1, w:'nebenziel', a2:'Destroy the Verdandi', kurz:'Verdandi', zu:'VE', col:'destroy'},
+       {t:'vernichtet', a:'UR', w:'nebenOk', a2:'The Urd is destroyed', fuer:'Urd'},
+       {t:'vernichtet', a:'SK', w:'nebenOk', a2:'The Skuld is destroyed', fuer:'Skuld'},
+       {t:'vernichtet', a:'VE', w:'nebenOk', a2:'The Verdandi is destroyed', fuer:'Verdandi'},
+       {t:'sek', a:3, w:'raus', a2:'H1'},
+       {t:'sek', a:4, w:'raus', a2:'H2'},
+       // Geri and Buri, the next wave when the one before is down.
+       {t:'alleZerstoert', a:'G1', w:'einwarpen', a2:'G2'},
+       {t:'alleZerstoert', a:'G2', w:'einwarpen', a2:'G3'},
+       {t:'alleZerstoert', a:'B1', w:'einwarpen', a2:'B2'},
+       {t:'alleZerstoert', a:'B2', w:'einwarpen', a2:'B3'},
+       // Her drive is out: the clock stops, the next order, and the wings.
+       {t:'subsystem', a:'RE', b:'engines', w:'timerStopp', a2:''},
+       {t:'subsystem', a:'RE', b:'engines', w:'zielerfuellt', a2:'The Repulse is disabled'},
+       {t:'subsystem', a:'RE', b:'engines', w:'ziel', a2:'Disarm the Repulse', kurz:'Repulse', zu:'RE', col:'disable'},
+       {t:'subsystem', a:'RE', b:'engines', d:2, w:'einwarpen', a2:'DE'},
+       {t:'subsystem', a:'RE', b:'engines', d:3, w:'einwarpen', a2:'EP'},
+       {t:'subsystem', a:'RE', b:'engines', d:4, w:'einwarpen', a2:'ZE'},
+       {t:'subsystem', a:'RE', b:'engines', d:5, w:'einwarpen', a2:'TH'},
+       {t:'subsystem', a:'RE', b:'engines+weapons', w:'zielerfuellt', a2:'The Repulse is disarmed'},
+       {t:'subsystem', a:'RE', b:'engines+weapons', w:'ziel', a2:'Capture the Repulse', kurz:'Repulse', zu:'RE', col:'protect'},
+       // Her escort down: Iota and Kappa go.
+       {t:'vernichtet', a:'UR+SK+VE', d:2, w:'raus', a2:'IO'},
+       {t:'vernichtet', a:'UR+SK+VE', d:3, w:'raus', a2:'KA'},
+       // Disabled, disarmed and her escort down: Lambda, and shortly after her
+       // the Omega with Hrid, unless the Repulse is already taken.
+       {t:'subsystem', a:'RE', b:'engines+weapons', wenn:{t:'vernichtet', a:'UR+SK+VE'}, w:'einwarpen', a2:'L1'},
+       {t:'da', a:'L1', w:'nebenziel', a2:'Protect Lambda 1', kurz:'Lambda 1', zu:'L1', col:'protect'},
+       {t:'da', a:'L1', d:8, solange:{t:'genommen', a:'RE'}, w:'einwarpen', a2:'OM'},
+       {t:'da', a:'L1', d:8, solange:{t:'genommen', a:'RE'}, w:'einwarpen', a2:'HR'},
+       {t:'da', a:'OM', w:'nebenziel', a2:'Destroy the Omega', kurz:'Omega', zu:'OM', col:'destroy'},
+       {t:'vernichtet', a:'OM', w:'nebenOk', a2:'The Omega is destroyed', fuer:'Omega'},
+       // Lambda 1 lost: Lambda 2.
+       {t:'vernichtet', a:'L1', w:'nebenFail', a2:'Lambda 1 is lost', fuer:'Lambda 1'},
+       {t:'vernichtet', a:'L1', solange:{t:'genommen', a:'RE'}, d:3, w:'einwarpen', a2:'L2'},
+       {t:'da', a:'L2', w:'nebenziel', a2:'Protect Lambda 2', kurz:'Lambda 2', zu:'L2', col:'protect'},
+       {t:'vernichtet', a:'L2', w:'nebenFail', a2:'Lambda 2 is lost', fuer:'Lambda 2'},
+       // Boarded: she is ours and away with her captors.
+       {t:'angedockt', a:'L1', solange:{t:'angedockt', a:'OM'}, w:'kapern', a2:'RE'},
+       {t:'angedockt', a:'L1', solange:{t:'angedockt', a:'OM'}, w:'nebenOk', a2:'Lambda 1 is through', fuer:'Lambda 1'},
+       {t:'angedockt', a:'L2', solange:{t:'angedockt', a:'OM'}, w:'kapern', a2:'RE'},
+       {t:'angedockt', a:'L2', solange:{t:'angedockt', a:'OM'}, w:'nebenOk', a2:'Lambda 2 is through', fuer:'Lambda 2'},
+       {t:'genommen', a:'RE', w:'timerStopp', a2:''},
+       {t:'genommen', a:'RE', w:'zielerfuellt', a2:'The Repulse is captured'},
+       // The Omega too late: she turns back, her order is met.
+       {t:'genommen', a:'RE', wenn:{t:'da', a:'OM'}, solange:{t:'vernichtet', a:'OM'}, w:'nebenOk', a2:'The Omega came too late', fuer:'Omega'},
+       {t:'genommen', a:'RE', d:1, w:'raus', a2:'OM'},
+       {t:'genommen', a:'RE', d:3, w:'einwarpen', a2:'S1'},
+       {t:'genommen', a:'RE', d:3, w:'einwarpen', a2:'S2'},
+       {t:'genommen', a:'RE', d:4, w:'einwarpen', a2:'T1'},
+       {t:'genommen', a:'RE', d:4, w:'einwarpen', a2:'T2'},
+       {t:'genommen', a:'RE', d:5, w:'einwarpen', a2:'LW'},
+       {t:'genommen', a:'RE', w:'nachschub', a2:'ende'},
+       {t:'genommen', a:'RE', d:12, w:'abzug', a2:'', hold:true},
+       // Both boarding parties lost: she cannot be taken.
+       {t:'vernichtet', a:'L1+L2', solange:{t:'genommen', a:'RE'}, w:'zielverfehlt', a2:'The boarding parties are lost'},
+       {t:'vernichtet', a:'L1+L2', solange:{t:'genommen', a:'RE'}, d:4, w:'abzug', a2:'', hold:true},
+       // She gets away - the clock runs out with her drive still up, or the
+       // Omega docks and gets it back. The drydock was rigged to blow if she
+       // escaped (Silvio, 10.12.2026: the lore, the one exception).
+       {t:'zeit', a:0, w:'zielverfehlt', a2:'The Repulse got away'},
+       {t:'zeit', a:0, d:1, w:'raus', a2:'RE'},
+       {t:'zeit', a:0, d:4, w:'zerstoeren', a2:'Y1'},
+       {t:'zeit', a:0, d:4, w:'zerstoeren', a2:'Y2'},
+       {t:'zeit', a:0, d:5, w:'zerstoeren', a2:'Y3'},
+       {t:'zeit', a:0, d:5, w:'zerstoeren', a2:'Y4'},
+       {t:'zeit', a:0, d:6, w:'zerstoeren', a2:'Y5'},
+       {t:'zeit', a:0, d:6, w:'zerstoeren', a2:'Z1'},
+       {t:'zeit', a:0, d:7, w:'zerstoeren', a2:'Z2'},
+       {t:'zeit', a:0, d:7, w:'zerstoeren', a2:'Z3'},
+       {t:'zeit', a:0, d:8, w:'zerstoeren', a2:'Z4'},
+       {t:'zeit', a:0, d:8, w:'zerstoeren', a2:'Z5'},
+       {t:'zeit', a:0, w:'nachschub', a2:'ende'},
+       {t:'zeit', a:0, d:12, w:'abzug', a2:'', hold:true},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, w:'zielverfehlt', a2:'The Repulse got away'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:1, w:'raus', a2:'RE'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, w:'nebenFail', a2:'The Omega docked', fuer:'Omega'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:2, w:'raus', a2:'OM'},
+       // Nothing left to board: the marines turn back.
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:3, w:'raus', a2:'L1'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:3, w:'raus', a2:'L2'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:4, w:'zerstoeren', a2:'Y1'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:4, w:'zerstoeren', a2:'Y2'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:5, w:'zerstoeren', a2:'Y3'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:5, w:'zerstoeren', a2:'Y4'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:6, w:'zerstoeren', a2:'Y5'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:6, w:'zerstoeren', a2:'Z1'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:7, w:'zerstoeren', a2:'Z2'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:7, w:'zerstoeren', a2:'Z3'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:8, w:'zerstoeren', a2:'Z4'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:8, w:'zerstoeren', a2:'Z5'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, w:'nachschub', a2:'ende'},
+       {t:'angedockt', a:'OM', solange:{t:'genommen', a:'RE'}, d:12, w:'abzug', a2:'', hold:true},
+       {t:'sek', a:900, w:'abzug', a2:''}
+     ]},
+
   // ── NTF CYCLE ─────────────────────────────────────────────
   // Waves 49 to 60 (F173/F174 and STR round 3: the STR strand holds 35 to 48 now). The player
   // flies Terran hulls from here on, see CYCLES.
@@ -7652,21 +7856,6 @@ const SCRIPT_WAVES = {
   // round 2. STR round 3 holds 45 to 48 ("The Bottleneck", "The
   // Scientists", "The Second Escape", "The Reconnaissance" are gone).
 
-  48:{name:'The Reconnaissance', fac:'ntf', o:'clear', live:4, ship:'fipegasus',
-      ziel:'SCAN THE NTD ORION - ALL FIVE SUBSYSTEMS', u:[
-       // The player flies a Pegasus for this one. Nothing can lock her -
-       // not the beams, not the missiles, not the destroyer's guns - but
-       // the fighters see her. Each subsystem of the Orion has to be
-       // held close until its ring fills. Then the Orion leaves.
-       {id:'V1', c:'de', n:1, spr:'ntfdeorion', still:true, x:520, y:260, scanSubs:true,
-        fleeFree:true},
-       {id:'E1', c:'fi', n:1},
-       {id:'E2', c:'fi', n:1, wait:true}
-     ], ev:[
-       {t:'alleZerstoert', a:'E1', w:'einwarpen', a2:'E2'},
-       {t:'gescannt', a:'V1', w:'zielerfuellt', a2:'ORION SCANNED'},
-       {t:'gescannt', a:'V1', w:'raus', a2:'V1'}
-     ]},
 
   49:{name:'The Repair Dock', fac:'ntf', o:'clear', live:5,
       ziel:'DESTROY THE DEIMOS BEFORE HER REPAIRS ARE DONE', u:[

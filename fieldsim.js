@@ -1996,70 +1996,8 @@ scenario('allied craft hold fire with nothing to shoot', 'm=44', `
 // F174: 'M44 Der Schwarm' retired - mission 44 is The Last Hurrah now (STR).
 
 // STR round 3: 'M45 Das Nadeloehr' retired - mission 45 is Betrayed now (STR).
-scenario('M46 Die Wissenschaftler', 'm=46', `
-  const r = {};
-  score = 1000;
-  FS.step(400);
-  const f = enemies.find(e=>e.uid==='F1');
-  r.faustusParked = !!f && Math.abs(f.y-250*FIELD_K) < 1;
-  r.onADeadline = !!f && f.fleeT>0;
-  // F89 (Silvio, 23.10.2026): no countdown row any more; her corners count
-  // down (until v273: a row at the right edge naming her)
-  r.herCornersCountDown = !!bracketState(f) && bracketState(f).kind === 'clock';
-  damageEnemy(f, f.maxHp*5, f.x, f.y, true, 'bolt'); FS.step(2);
-  r.cannotBeDestroyed = enemies.includes(f);
-  const kill = id=>{ for(const s of f.subs) if(s.id===id){ s.dead=true; s.hp=0; } };
-  kill('navigation'); FS.step(2);
-  const ft = f.fleeT; FS.step(200);
-  r.noNavigationNoJump = f.fleeT===ft;
-  r.noArgoYet = !allies.some(a=>a.uid==='T1') && !spawnQ.some(q=>q.uid==='T1');
-  kill('weapons'); FS.step(2);
-  r.coverTheArgo = missionObj==='COVER THE ARGO';
-  let argo = null;
-  const at = FS.until(()=>{ argo = allies.find(a=>a.uid==='T1'); return !!argo && argo.holdT!=null; }, 9000, true);
-  // Boarding takes its time: she stays on the Faustus, nothing is taken yet.
-  const ax = argo && argo.x;
-  FS.step(400);
-  r.boardingHolds = at>=0 && !EV_DOCK['T1'] && !f.captured && Math.abs(argo.x-ax) < 1 && enemies.includes(f);
-  const got = FS.until(()=>!!EV_DOCK['T1'], 9000, true);
-  FS.step(5);
-  r.docksAndTakes = got>=0 && f.captured===true;
-  // And then both jump - the Argo does not fly on to the right.
-  r.argoJumpsOut = !!argo && argo.warpOut>0 && !argo.crossing;
-  r.completeCard = !!objCard && objCard.txt==='FAUSTUS CAPTURED';
-  FS.step(300);
-  r.noFailureAfterwards = !allies.includes(argo) && !(objCard && objCard.tone==='fail');
-  return r;`);
-
-scenario('M46 left alone she jumps: failed', 'm=46', `
-  FS.step(300);
-  const f = enemies.find(e=>e.uid==='F1');
-  for(const s of f.subs) s.hp = s.maxHp = 1e7;
-  const t = FS.until(()=>!!objCard && objCard.tone==='fail', 9000, true);
-  return {failCard: t>=0 && objCard.txt==='THE FAUSTUS GOT AWAY'};`);
-
-// STR round 3: 'M47 Die zweite Flucht' retired - mission 47 is Exodus now (STR).
-scenario('M48 Die Aufklaerung', 'm=48', `
-  const r = {};
-  score = 2000;
-  r.announced = MLOG.log.some(n=>n.txt==='GTF PEGASUS ASSIGNED');
-  FS.step(400);
-  r.flyingAPegasus = player.ship==='fipegasus';
-  r.nothingLocksHer = !canLockOn(player);
-  const v = enemies.find(e=>e.uid==='V1');
-  r.gunsHoldFire = capGunTarget(v)===null;
-  r.noBeamOnHer = !beamTargets(v, false).includes(player);
-  r.noHangar = shipSwapReady()===false;
-  r.ringsShown = !!v && v.scanSubs===true && v.subs.every(s=>!s.scanned);
-  for(const s of v.subs){ const p = subPos(v, s); FS.hold(p.x, p.y, SUB_SCAN_TIME + 20); }
-  r.allFiveScanned = v.subs.every(s=>s.scanned) && v.scanned===true;
-  FS.step(3);
-  r.completeCard = !!objCard && objCard.txt==='ORION SCANNED';
-  const t = FS.until(()=>!enemies.includes(v), 1500, false);
-  r.orionLeavesWithoutPenalty = t>=0 && score >= 2000;
-  FS.until(()=>wave>48, 30000, true);
-  r.ownHullBackNextWave = wave===49 && player.ship==='fimyrmidon';
-  return r;`);
+// STR round 3: 'M46 Die Wissenschaftler', 'M46 left alone she jumps: failed' and
+// 'M48 Die Aufklaerung' retired - missions 46 and 48 are Bad Blood and Forced Hand now (STR).
 
 scenario('Colossus beams are Terran', '', `
   return {main: beamCol('gtva', true)==='#00ff55', antiFighter: beamCol('gtva', false)==='#4499ff'};`, true);
@@ -10362,3 +10300,81 @@ scenario('STR3 M47 Exodus: Mu 1 lost - Mu red, the rest still ends the mission',
   r.muStillRed = MLOG.objs.find(o=>o.kurz==='Mu').st==='fail';
   r.kauket = MLOG.objs.find(o=>o.kurz==='Kauket').st;
   return r;`);
+
+// STR round 3, M48 Forced Hand.
+const M48_RUN = `
+  const r = {};
+  const re0 = byId('RE')[0];
+  r.reSubs = (re0.subs||[]).map(s=>s.id+':'+Math.round(s.hp)).join(' ');
+  r.flight = 'player at '+Math.round(player.x)+','+Math.round(player.y)+' Repulse at '+Math.round(re0.x)+','+Math.round(re0.y)+' spd '+(player.spd*(typeof TEMPO_K!=='undefined'?TEMPO_K:1)*TICK_HZ).toFixed(0)+' px/s';
+  r.modulesVeiled = ['Y1','Y5','Z1','Z5'].every(id=>{ const m = byId(id)[0]; return m && m.veil && m.invuln; });
+  r.clockButton = MLOG.objs.some(o=>o.side==='uhr');
+  r.escortButtons = ['Urd','Skuld','Verdandi'].every(k=>MLOG.objs.some(o=>o.kurz===k));
+  r.noLambdaEarly = !MLOG.objs.some(o=>/Lambda|Omega/.test(o.kurz||''));
+  let k = 0;
+  for(; k<90000 && !waveOver; k+=10){ FS.step(10);
+    const sec = fc/TICK_HZ;
+    if(k%150===0){ const sm = enemies.filter(e=>!e.dead && !(e.warp>0) && (e.type==='fighter'||e.type==='bomber')); if(sm.length) sm[(Math.random()*sm.length)|0].hp = 0; }
+    if(typeof HOOK === 'function') HOOK();
+    const re = byId('RE')[0];
+    // the player: at the Repulse after TRAVEL seconds, her drive first,
+    // then her guns, at SUBDPS a second; then the cruisers at 27 a second
+    if(DO_RE && re && !re.captured && sec > TRAVEL && k%100===0){
+      const s = (re.subs||[]).find(s=>!s.dead && s.id==='engines') || (re.subs||[]).find(s=>!s.dead && s.id==='weapons');
+      if(s){ s.hp -= SUBDPS; if(s.hp<=0) s.dead = true; }
+      else for(const e of enemies) if(!(e.warp>0) && /^(UR|SK|VE)$/.test(e.uid)){ e.hp -= 27; break; }
+    }
+    if(KILL_OM && k%100===0){ const om = byId('OM')[0]; if(om && !(om.warp>0) && seen['OM in']!==undefined && sec > seen['OM in']+KILL_OM) om.hp = 0; }
+    if(re){ for(const s of (re.subs||[])) if(s.dead) note('RE '+s.id+' out'); }
+    for(const id of ['UR','SK','VE']) if(EV_SEEN[id] && !byId(id).length) note(id+' down');
+    for(const id of ['DE','L1','L2','OM','HR','LW','G3','B3']) if(byId(id).length) note(id+' in');
+    for(const id of ['L1','L2','OM']) if(EV_SEEN[id] && !byId(id).length && !EV_LEFT[id]) note(id+' down/left');
+    for(const id of ['L1','L2','OM']) if(byId(id).some(u=>u.docked||u.dockT>0)) note(id+' docked');
+    if(re && re.captured) note('RE captured');
+    if(re && re.warpOut>0) note('RE jumps');
+    if(['Y1','Y2','Z4','Z5'].some(id=>EV_SEEN[id] && !byId(id).length)) note('drydock blows');
+  }
+  r.log = log;
+  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
+  r.buttons = MLOG.objs.filter(o=>o.side!=='uhr').map(o=>(o.kurz||o.txt)+':'+o.st).join(', ');
+  r.modulesLeft = ['Y1','Y2','Y3','Y4','Y5','Z1','Z2','Z3','Z4','Z5'].filter(id=>byId(id).length).length;
+  r.ends = waveOver;
+  return r;`;
+
+scenario('STR3 M48 Forced Hand: a realistic player takes her (Omega shot down)', 'm=48', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const DO_RE = true, TRAVEL = 14, SUBDPS = 80, KILL_OM = 6;
+  FS.step(150);
+  ${M48_RUN}`);
+
+scenario('STR3 M48 Forced Hand: the Omega left alone', 'm=48', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const DO_RE = true, TRAVEL = 14, SUBDPS = 80, KILL_OM = 0;
+  FS.step(150);
+  ${M48_RUN}`);
+
+scenario('STR3 M48 Forced Hand: her drive left alone - she jumps at 60 s and the drydock blows', 'm=48', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const DO_RE = false, TRAVEL = 0, SUBDPS = 0, KILL_OM = 0;
+  FS.step(150);
+  ${M48_RUN}`);
+
+scenario('STR3 M48 Forced Hand: Lambda 1 lost - Lambda 2 comes and takes her', 'm=48', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const DO_RE = true, TRAVEL = 14, SUBDPS = 80, KILL_OM = 3;
+  const HOOK = ()=>{ const l = byId('L1')[0]; if(l && !(l.warp>0)) l.hp = 0; };
+  FS.step(150);
+  ${M48_RUN}`);
+
+scenario('STR3 M48 Forced Hand: the Omega docks - she is away and the drydock blows', 'm=48', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const DO_RE = true, TRAVEL = 14, SUBDPS = 80, KILL_OM = 0;
+  // Lambda held far off and the Omega untouchable, to see the repair path
+  const HOOK = ()=>{ if(seen['RE jumps']!==undefined){ for(const o of byId('OM')) o.invuln = false; return; } for(const id of ['L1','L2']) for(const l of byId(id)){ l.x = 150*FIELD_K; l.y = 250*FIELD_K; l.hp = l.maxHp; } const o = byId('OM')[0]; if(o){ o.hp = o.maxHp; o.invuln = true; } };
+  FS.step(150);
+  ${M48_RUN}`);

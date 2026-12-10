@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 5.12.2026, v426, **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
+## Lage — als Erstes lesen (Stand 10.12.2026, v450, STR-Runde 3 Teil 1 gebaut (F183); **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F183 | **STR-Runde 3, Teil 1: M45 Betrayed, M46 Bad Blood (neu), M47 Exodus, M48 Forced Hand** (Entwurf `/mnt/project-files/str/Runde3-Entwurf.md`, Silvio 10.12.2026: „Ok, dann bau mal los“). Die alten Missionen 45 bis 48 sind entfernt, die NTF-Runde beginnt bei 49. Neue Rümpfe GVI Abydos, Polaris Extension und Pylon (Modelle als ZIP, nicht im Repo). Abweichungen vom Entwurf und offene Punkte im Abschnitt F183. Teil 2 (A Friend in Need, Chasing Shadows, Secrets Reborn) wartet auf Silvios Urteil zu Teil 1 | v450 |
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
 | F169 | **Die sechs Waffen, die der STR-Strang braucht** (Silvio, 3.12.2026: „Ich würde nur die Waffen nehmen, die eine Mission auch wirklich braucht" und „Gerne alle auf einmal einbauen statt in 3 verschiedenen Bauzyklen"). Aus den Waffenvorräten der 18 STR-Missionen ausgelesen; alles andere, was der Spieler dort fliegt, hat FS3 schon aus dem FS1-Strang. Waffen, die nur Gegner oder Geschütztürme tragen (Unknown Bomb, Barracuda, Fang, Serkr, UD-1 Volz, VLL-9, Fusion Mortar), fallen weg. **Leech Cannon:** im Original saugt sie Energie ab, bei uns haben Gegner keine Energieverwaltung — Silvio, 3.12.2026: Möglichkeit A („Ich würde auch A empfehlen"), also der Getroffene setzt mit dem Feuern aus, **und** zusätzlich „dann darf sie gerne auch Schilde unten halten" | v408 |
 | F167 | **GTI- und GTVA-Logo für die Stränge STR und FS2** (Silvio hat sie am 2.12.2026 nachgereicht). Das GTA-Logo für FS1 ist schon abgenommen. Neu ist außerdem, dass das Emblem in Breite **und** Höhe ins Fenster eingepasst wird — GTI und GTVA sind gedrungener als das GTA und wären sonst oben und unten angeschnitten | v406 |
@@ -64,6 +65,82 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
+
+## F183 — STR-Runde 3, Teil 1: M45 bis M48 (v450, 10.12.2026, Urteil offen)
+
+Silvio, 10.12.2026: „Ok, dann bau mal los“ zum Entwurf
+`/mnt/project-files/str/Runde3-Entwurf.md`. Die Ark hat jetzt 20 Missionen;
+im Spiel: **M45 Betrayed (str11), M46 Bad Blood (neu), M47 Exodus (str12),
+M48 Forced Hand (str13)**. Die alten 45 bis 48 („The Bottleneck“, „The
+Scientists“, „The Second Escape“, „The Reconnaissance“) sind entfernt, die
+NTF-Runde beginnt bei 49 (`CYCLES`). Teil 2 (M49ff: A Friend in Need,
+Chasing Shadows, Secrets Reborn) wird erst nach Silvios Urteil zu Teil 1
+gebaut.
+
+**Neu im Code:** `veil` (sichtbar, aber ohne Klammer, ohne Radar, von
+niemandem beschossen und unverwundbar, bis `aufdecken`) für die Ymir und die
+Werft; `losfahren` (ein wartendes Schiff mit `holdCross` fährt los, Bad
+Blood); `nebenEnde` mit `fuer`; `subsDown` und `hullMul` kommen jetzt auch
+bei verbündeten Großkampfschiffen an. Ein Frachter (Satis, Bast), der nach
+rechts quer übers Feld fährt, kam aus dem Sprung mit der Nase nach links und
+drehte auf der Stelle um (warpsim, M47). Jetzt zeigt seine Nase beim
+Erscheinen in Fahrtrichtung.
+
+**Neue Rümpfe:** GVI Abydos (Black Wolf, `ZodOP.pof`, 12 Geschütze laut
+Tabelle „Terran Turret“ plus 1 Heavy Flak), GTI Polaris Extension und Pylon
+(MVPS). Modelle als ZIP `/mnt/project-files/str/runde3-modelle.zip` mit
+Pfaden `models/<rumpf>/…`, im Ordner `fs3-build` auspacken, dann `build.sh`.
+Der Pylon wird so hoch gezeichnet wie die Extension daneben
+(`SIZE_KEY_MUL` 0,458), sonst wäre er mehr als doppelt so hoch.
+
+**M45 Betrayed:** Die Krios fällt nur durch Bomberwellen (sieben Paare,
+danach endloser Nachschub, der auf die Krios geht, wie bei der Einstein in
+M36). Annahme: ihr Knopf wird gelb, wenn sie fällt (Silvio sagte nur „kein
+Fehlschlag“). Im Nachbau fällt sie mit untätigem Spieler nach 52 s, mit
+starkem Spieler nach 72 s, die Mission endet nach gut 2 Minuten.
+
+**M46 Bad Blood:** Gemessen und nachgestellt:
+- Die Abydos hätte als Station die Hülle eines Zerstörers gehabt (mehr als
+  die Repulse). Sie hat jetzt 35 % davon, weil sie eine kleine Station ist.
+- Die Repulse steht näher (Feuer reicht sonst kaum hin) und hat 1,5-fache
+  Hülle. Sonst fiel sie unter dem Feuer der Station so schnell auf 25 %, dass
+  die Station fast nie durch sie fiel.
+- **Abweichung:** Die drei Kreuzer allein schaffen die Station nicht
+  (gemessen: zusammen 14 Schaden pro Sekunde, der Spieler schießt sie schnell
+  ab). Nach Silvios Regel „mehr Angreifer“ kommen mit ihnen 3 Medusa und
+  3 Ursa und danach endloser Nachschub, der auf die Station geht, bis sie
+  fällt. Fällt die Station, springen Repulse und Kreuzer ab.
+- Nachbau: Die Station fällt nach rund 90 s, die Repulse springt danach ab,
+  die Mission endet nach etwa 100 s. Wird die Repulse früh vertrieben, fällt
+  die Station nach etwa 105 s durch Kreuzer und Bomber.
+
+**M47 Exodus:** Konvoi alle 8 s, drei Runden zu je sechs Staffeln
+Nachschub. Nachbau endet nach etwa 100 s.
+
+**M48 Forced Hand:**
+- **Werft:** zehn Module, zwei Reihen zu je fünf, über und unter der
+  Repulse, je ein Pylon am Ende wie im Original. **Annahme**, weil die
+  Seitenansicht die zwei Wände des Originals (links und rechts der Repulse)
+  nicht zeigen kann.
+- Die Repulse ist ein Kaperziel: unsere Schiffe zerstören sie nicht. Das
+  Kapern geht nur mit Lambda.
+- Die Uhr läuft ab Missionsbeginn. Gemessen: ein Spieler am Antrieb braucht
+  etwa 25 s, die 60 s reichen.
+- Vier Ausgänge, alle bis zum Ende gespielt:
+  - gekapert (etwa 75 s);
+  - Lambda 1 fällt, Lambda 2 kapert;
+  - die Uhr läuft ab: die Repulse springt, die Werft explodiert;
+  - die Omega dockt an: die Repulse springt, die Werft explodiert.
+- **Annahme:** Kommt die Omega zu spät, weil die Repulse schon gekapert ist,
+  springt sie ab und ihr Knopf wird grün („came too late“). Sonst stünde er
+  rot da, obwohl die Mission gewonnen ist.
+- Die drei Kreuzer fallen im Nachbau schon durch die Kampfgruppe in etwa
+  25 bis 35 s.
+
+**Noch nicht im echten Spiel gesehen:** die drei neuen Modelle (Lage der
+Werft, Größe der Abydos) und alle vier Missionen. `fieldsim`-Szenarien
+„Hull band“ und „Beams run under the hulls“ waren schon in v449 rot (nicht
+durch Runde 3).
 
 ## F148 — Besprechung vor der Mission und Auftragsknöpfe in der Leiste (v365, 25.11.2026)
 
