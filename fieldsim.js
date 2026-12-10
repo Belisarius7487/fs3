@@ -1350,7 +1350,7 @@ scenario('Automatic objectives: card, then the line', 'm=91', `
   return r;`);
 
 // F173: on m=47 - its Iceni runs on a deadline, as the old M36's did.
-scenario('New look: no Courier left in these', 'm=47', `
+scenario('New look: no Courier left in these', 'm=52', `
   FS.step(700);
   showFps = true; showObj = true;
   const used = []; const of = ctx.fillText;
@@ -1406,7 +1406,7 @@ scenario('Notices: radio lines of a mission', 'm=34', `
           notInTheField: !SUB_MSGS.some(m=>/INBOUND/i.test(m.txt))};`);
 
 // F174: on m=47 - mission 42 is Hellfire now (STR), its Iceni V1 is gone.
-scenario('Hull band: calm, lit by a hit, full when nearly dead', 'm=47', `
+scenario('Hull band: calm, lit by a hit, full when nearly dead', 'm=53', `
   FS.step(400);
   const v = enemies.find(e=>e.uid==='V1');
   const r = {};
@@ -1456,7 +1456,7 @@ scenario('Pickups light up the bar, not the field', 'm=31', `
   return r;`);
 
 // F173: on m=45 - the Orion of the Bottleneck crosses as the old M35's Deimos did.
-scenario('Mission reward: points (v202, was a ticket)', 'm=45', `
+scenario('Mission reward: points (v202, was a ticket)', 'm=62', `
   FS.step(300);
   const d = allies.find(a=>a.uid==='A1');
   d.hp = d.maxHp = 1e7; for(const s of d.subs||[]) s.hp = s.maxHp = 1e7;
@@ -1472,7 +1472,7 @@ scenario('Mission reward: points (v202, was a ticket)', 'm=45', `
 // one yet (the FS1 strand starts without), so the Deimos of M35 is made the
 // home ship here - what is checked is the button, not the mission.
 // F173: on m=45 (the old M35 is gone; M45's crossing Orion is no home ship).
-scenario('The home ship arrives: REARM calls', 'm=45', `
+scenario('The home ship arrives: REARM calls', 'm=53', `
   BAR_PULSE = {};
   FS.until(()=>allies.some(a=>a.uid==='A1'), 3000, true);
   FS.step(300);
@@ -1697,7 +1697,7 @@ scenario('M54 two lost: failed', 'm=54', `
   return r;`);
 
 // F174: on m=47 - its Hecate fires beams, as the old M42's did.
-scenario('Beams run under the hulls', 'm=47', `
+scenario('Beams run under the hulls', 'm=53', `
   const r = {};
   FS.step(300);
   const shooter = allies.concat(enemies).find(o=>o.beams && o.beams.length);
@@ -1995,26 +1995,7 @@ scenario('allied craft hold fire with nothing to shoot', 'm=44', `
 
 // F174: 'M44 Der Schwarm' retired - mission 44 is The Last Hurrah now (STR).
 
-scenario('M45 Das Nadeloehr', 'm=45', `
-  const r = {};
-  FS.step(500);
-  const k = enemies.filter(e=>/^K[123]$/.test(e.uid||''));
-  r.threeFenris = k.length===3 && k.every(e=>e.img==='ntfcrfenris');
-  const ys = k.map(e=>e.y).sort((a,b)=>a-b);
-  r.inSeparateLanes = ys.length===3 && ys[1]-ys[0] > 40 && ys[2]-ys[1] > 40;
-  const o = allies.find(a=>a.uid==='A1');
-  r.orionCrosses = !!o && o.transit===true;
-  o.hp = o.maxHp = 1e7; for(const s of o.subs||[]) s.hp = s.maxHp = 1e7;
-  let rocks = 0;
-  const t = FS.until(()=>{ if(allies.includes(o)) o.hp = o.maxHp;
-    if(enemies.some(e=>e.type==='asteroid')) rocks++;
-    return !!objCard && objCard.txt==='THE ORION IS THROUGH'; }, 9000, true);
-  r.throughCard = t>=0;
-  r.noAsteroids = rocks===0;
-  FS.until(()=>waveOver || wave>45, 3000, true);
-  r.waveEnds = waveOver || wave>45;
-  return r;`);
-
+// STR round 3: 'M45 Das Nadeloehr' retired - mission 45 is Betrayed now (STR).
 scenario('M46 Die Wissenschaftler', 'm=46', `
   const r = {};
   score = 1000;
@@ -2057,27 +2038,7 @@ scenario('M46 left alone she jumps: failed', 'm=46', `
   const t = FS.until(()=>!!objCard && objCard.tone==='fail', 9000, true);
   return {failCard: t>=0 && objCard.txt==='THE FAUSTUS GOT AWAY'};`);
 
-scenario('M47 Die zweite Flucht', 'm=47', `
-  const r = {};
-  score = 5000;
-  FS.step(400);
-  r.iceni = enemies.some(e=>e.uid==='V1' && e.iceni);
-  r.hecate = enemies.some(e=>e.uid==='V2' && e.img==='ntfdehecate');
-  r.noAllies = !allies.some(a=>!a.small);
-  r.noAeolus = !enemies.some(e=>e.uid==='K1');
-  const _v1 = enemies.find(e=>e.uid==='V1'), _v2 = enemies.find(e=>e.uid==='V2');
-  const _y1 = _v1 && _v1.y, _y2 = _v2 && _v2.y;
-  FS.step(300);
-  r.shipsHoldHeight = !!_v1 && !!_v2 && Math.abs(_v1.y-_y1)<0.5 && Math.abs(_v2.y-_y2)<0.5 &&
-    Math.abs(_v1.y-150*FIELD_K)<1 && Math.abs(_v2.y-350*FIELD_K)<1;
-  r.iceniFortySeconds = !!_v1 && _v1.fleeT>0 && _v1.fleeT <= 40*TICK_HZ;
-  r.noEndlessReinforcement = !evReinf;
-  const t = FS.until(()=>!enemies.some(e=>e.uid==='V1'), 9000, true);
-  r.iceniGetsAway = t>=0 && icenEscapes===1 && score>=5000;
-  const v = enemies.find(e=>e.uid==='V2'); if(v) v.hp = 0;
-  r.completeCard = FS.until(()=>!!objCard && objCard.txt==='HECATE DESTROYED', 3000, false) >= 0;
-  return r;`);
-
+// STR round 3: 'M47 Die zweite Flucht' retired - mission 47 is Exodus now (STR).
 scenario('M48 Die Aufklaerung', 'm=48', `
   const r = {};
   score = 2000;
@@ -9916,7 +9877,7 @@ scenario('F173 M36: nothing new jumps in once the Einstein is gone', 'm=36', `
 // ── F174: STR round 2, missions 40 to 44 ─────────────────────────────────
 // Against v422 every one of these fails: 40 to 44 were the old NTF missions.
 const F174_SEEN = `const seen = {}, log = [];
-  const note = k=>{ if(!seen[k]){ seen[k] = Math.round(fc/TICK_HZ); log.push(seen[k]+'s '+k); } };`;
+  const note = k=>{ if(seen[k]===undefined){ seen[k] = Math.round(fc/TICK_HZ); log.push(seen[k]+'s '+k); } };`;
 
 scenario('F174 M40: engines go with the first hit, nobody aims at the Ratna', 'm=40', `
   ${STR_MAIN}
@@ -10257,4 +10218,93 @@ scenario('F174 M44: a realistic player (measured, to the end)', 'm=44', `
   r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
   r.buttons = MLOG.objs.map(o=>o.kurz+':'+o.st+(o.soll?' '+objTally(o).n+'/'+o.soll:'')).join(', ');
   r.ends = waveOver;
+  return r;`);
+
+// STR round 3 (Silvio, 10.12.2026: "bau mal los").
+scenario('STR3 M45: the Krios falls to the bombers, the Ymir is veiled until then', 'm=45', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const r = {};
+  FS.step(100);
+  const kr = byId('KR')[0], ym = byId('YM')[0];
+  r.strand = currentEra==='str' && missionOrig===11;
+  r.kriosAt60 = !!kr && Math.round(kr.hp/kr.maxHp*100);
+  r.kriosSubsDown = !!kr && !!kr.subs && kr.subs.filter(s=>s.dead).map(s=>s.id).join('+');
+  r.ymirVeiled = !!ym && ym.veil===true && ym.hidden===true && ym.invuln===true;
+  r.ymirNoLock = !!ym && !canLockOn(ym);
+  r.noPodButton = !MLOG.objs.some(o=>o.kurz==='Escape pods');
+  r.noYmirButton = !MLOG.objs.some(o=>o.kurz==='Ymir');
+  r.kriosButton = !!main() && main().kurz==='Krios';
+  let kShots = 0; const hp0 = kr.hp;
+  // the player idle: the bombers alone
+  const t = FS.until(()=>!byId('KR').length, 150*TICK_HZ);
+  r.kriosFallsAtSec = t>=0 ? Math.round(fc/TICK_HZ) : -1;
+  r.kriosResult = main() && main().st;
+  FS.step(2*TICK_HZ);
+  r.pods = byId('P1').length + byId('P2').length + byId('P8').length;
+  r.podButton = MLOG.objs.some(o=>o.kurz==='Escape pods');
+  FS.step(5*TICK_HZ);
+  r.bombersGone = !byId('GE').length && !byId('BU').length;
+  r.ymirRevealed = !ym.veil && !ym.hidden && !ym.invuln;
+  r.ymirButton = MLOG.objs.some(o=>o.kurz==='Ymir');
+  return r;`);
+
+scenario('STR3 M45: a realistic player (measured, to the end)', 'm=45', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const r = {};
+  let k = 0;
+  for(; k<90000 && !waveOver; k+=10){ FS.step(10);
+    // one small enemy down every second and a half
+    if(k%150===0){ const sm = enemies.filter(e=>!e.dead && !(e.warp>0) && (e.type==='fighter'||e.type==='bomber')); if(sm.length) sm[(Math.random()*sm.length)|0].hp = 0; }
+    if(!byId('KR').length && EV_SEEN['KR']) note('Krios down');
+    for(const id of ['P1','YM','SO','AE','VA','HR','FK','H2','F2','SC']) if(byId(id).length) note(id+' in');
+    if(EV_SEEN['YM'] && !byId('YM').length) note('Ymir down');
+    if(EV_SEEN['AE'] && !byId('AE').length) note('Aesir down');
+    if(EV_SEEN['VA'] && !byId('VA').length) note('Vanir down');
+    // the player works on the capital ships as well: Prometheus does about
+    // 80 hull a second on target, a third of his time there
+    if(k%100===0) for(const e of enemies) if(!e.hidden && !(e.warp>0) && /^(YM|AE|VA)$/.test(e.uid)){ e.hp -= 27; break; }
+  }
+  r.log = log;
+  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
+  r.buttons = MLOG.objs.map(o=>o.kurz+':'+o.st+(o.soll?' '+objTally(o).n+'/'+o.soll:'')).join(', ');
+  r.ends = waveOver;
+  return r;`);
+
+scenario('STR3 M47 Exodus: a realistic player (measured, to the end)', 'm=47', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const r = {};
+  const conv = ['KK','M1','I1','S1','M2','I2','S2','M3','S3'];
+  r.noButtonAtStart = MLOG.objs.length===0;
+  let k = 0, earlyJump = false;
+  for(; k<60000 && !waveOver; k+=10){ FS.step(10);
+    // one small enemy down every second and a half
+    if(k%150===0){ const sm = enemies.filter(e=>!e.dead && !(e.warp>0) && (e.type==='fighter'||e.type==='bomber')); if(sm.length) sm[(Math.random()*sm.length)|0].hp = 0; }
+    for(const id of conv){ if(byId(id).length) note(id+' in'); if(EV_LEFT[id]) note(id+' through'); if(EV_SEEN[id] && !byId(id).length && !EV_LEFT[id]) note(id+' LOST'); }
+    for(const id of ['CL','BA','K1','O1','RH','S9','U9','U8']) if(byId(id).length) note(id+' in');
+    // nobody jumps out short of the node
+    for(const id of conv) for(const u of byId(id)) if(u.warpOut>0 && u.x < W*0.75) earlyJump = true;
+  }
+  r.log = log;
+  r.earlyJump = earlyJump===false;
+  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
+  r.buttons = MLOG.objs.map(o=>o.kurz+':'+o.st).join(', ');
+  r.reliefStays = byId('CL').length===1 && byId('BA').length===1;
+  r.ends = waveOver;
+  return r;`);
+
+scenario('STR3 M47 Exodus: Mu 1 lost - Mu red, the rest still ends the mission', 'm=47', `
+  ${STR_MAIN}
+  const r = {};
+  FS.until(()=>byId('M1').length>0 && !(byId('M1')[0].warp>0), 3000);
+  for(const a of allies) if(a.uid==='M1'){ a.hp = 0; a.shield = 0; }
+  FS.step(200);
+  const mu = MLOG.objs.find(o=>o.kurz==='Mu');
+  r.muRed = !!mu && mu.st==='fail';
+  let k=0; for(; k<40000 && !waveOver; k+=50){ FS.step(50); if(k%300===0) FS.killSmall(); }
+  r.ends = waveOver;
+  r.muStillRed = MLOG.objs.find(o=>o.kurz==='Mu').st==='fail';
+  r.kauket = MLOG.objs.find(o=>o.kurz==='Kauket').st;
   return r;`);

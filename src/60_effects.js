@@ -1254,6 +1254,11 @@ function update(){
         // F174 (M40, Silvio: "Muss von allen Schiffen ignoriert werden"):
         // no enemy picks her as a target; stray fire still lands.
         if(_a && _sp.ignored) _a.ignored = true;
+        // STR round 3 (M45): the Krios with her weapons and engines shot out.
+        if(_a && _sp.subsDown && _a.subs){
+          const _dn = String(_sp.subsDown).split('+');
+          for(const _s of _a.subs) if(_dn.indexOf(_s.id) >= 0){ _s.hp = 0; _s.dead = true; }
+        }
         // F173: no wings of her own (a science cruiser, a station).
         if(_a && _sp.noWings) _a.noWings = true;
         // F173 (M36): her guns silent - the Einstein is to fall, not to win.

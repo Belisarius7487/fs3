@@ -2087,6 +2087,10 @@ function applySpawnOpts(e, sp){
   // F174 (M44): in the EMP field - seen, but on no sensor and silent
   // until her stage is revealed ('aufdecken').
   if(sp.hidden) e.hidden = true;
+  // STR round 3 (M45, Silvio 10.12.2026, the Ymir): seen in the field from
+  // the start, but no bracket, no radar icon, no lock and no damage until
+  // 'aufdecken' - every ship ignores her (hidden does that part).
+  if(sp.veil){ e.hidden = true; e.veil = true; e.invuln = true; }
   if(sp.pickup) e.pickup = true;
   // Kein Auf und Ab: ein Rammstoss auf ein schwebendes Ziel ist Zufall.
   // still gilt dem Ziel, nicht dem Angreifer - und stand bisher unter der
@@ -2696,7 +2700,9 @@ const CYCLES = [
   // F173: STR round 1 holds 35 to 39 now; it plays on the FS1 rail, so the
   // boundary moves on past it to 40.
   // F174: STR round 2 holds 40 to 44, so it moves on to 45.
-  {first:45, roster:ROSTER_NTF, call:{terran:true,  vasudan:false}},
+  // STR round 3: Betrayed, Bad Blood, Exodus and Forced Hand hold 45 to 48,
+  // so it moves on to 49.
+  {first:49, roster:ROSTER_NTF, call:{terran:true,  vasudan:false}},
   {first:61, roster:ROSTER_NTF.concat(ROSTER_HOL), call:{terran:true, vasudan:true}, tabs:true}
 ];
 let cycleNow  = null;   // the CYCLES entry the run is in
@@ -7135,6 +7141,330 @@ const SCRIPT_WAVES = {
        {t:'sek', a:1200, w:'abzug', a2:''}
      ]},
 
+  // Betrayed (str/str11). Back from the Shivans, the squadron finds the
+  // Krios under attack by GTI bombers, her weapons and engines gone. She
+  // falls and sends her eight pods. The GTSC Ymir, a jammer kept off every
+  // sensor, comes up once she is gone; with her down the call goes out,
+  // the Soyakaze comes and the GTI cruisers Aesir and Vanir with her.
+  // Silvio, 10.12.2026: the Krios stands in the field from the first second
+  // at 60 % hull, already under fire; no stealth fighters; the Ymir is seen
+  // from the start but has no bracket and no radar icon, cannot be locked
+  // and every ship ignores her until the Krios has fallen.
+  45:{name:'Betrayed', era:'str', orig:11, ship:'fiherc', pri:['prom1','banshee'],
+      sec:'interceptor', fac:'hol', o:'clear', live:10,
+      ziel:'Defend the Krios',
+      zielKurz:'Krios', zielZu:'KR', zielCol:'protect',
+      brief:{text:'The GTD Krios is under attack by GTI bombers. Her weapons and engines are offline.\n'+
+                  'Defend the Krios and protect her escape pods.',
+             ziele:['Defend the Krios', 'Protect the escape pods']}, u:[
+       {id:'A2', c:'fi', n:1, size:3, spr:'fiherc', side:'ally', label:'Alpha'},
+       {id:'BE', c:'fi', n:1, size:4, spr:'fiulysses', side:'ally', label:'Beta'},
+       {id:'GA', c:'bo', n:1, size:3, spr:'bozeus', side:'ally', label:'Gamma'},
+       {id:'DE', c:'bo', n:1, size:3, spr:'bomedusa', side:'ally', label:'Delta'},
+       {id:'EP', c:'bo', n:1, size:3, spr:'boursa', side:'ally', label:'Epsilon'},
+       // Weapons and engines out (original): she cannot fight back, and her
+       // end comes from the eight bombers alone, never a script.
+       {id:'KR', c:'de', n:1, spr:'deorionright', side:'ally', still:true, noWarp:true, noWings:true,
+        stay:true, hurt:0.6, subsDown:'weapons+engines', x:250, y:300, label:'GTD Krios'},
+       {id:'GE', c:'bo', n:1, size:4, spr:'bomedusa', fac:'ntf', t:1, x:430, y:200, label:'Geri'},
+       {id:'BU', c:'bo', n:1, size:4, spr:'boursa',   fac:'ntf', t:1, x:430, y:400, label:'Buri'},
+       // Measured: eight bombers take a fifth of her hull before our wings
+       // have them down, so more come, a pair of wings at a time, until
+       // she falls (draft: "Wenn nicht, kommen mehr Bomber").
+       {id:'G2', c:'bo', n:1, size:4, spr:'bomedusa', fac:'ntf', wait:true, x:440, y:170, label:'Geri'},
+       {id:'B2', c:'bo', n:1, size:4, spr:'boursa',   fac:'ntf', wait:true, x:440, y:410, label:'Buri'},
+       {id:'G3', c:'bo', n:1, size:4, spr:'bomedusa', fac:'ntf', wait:true, x:400, y:190, label:'Geri'},
+       {id:'B3', c:'bo', n:1, size:4, spr:'boursa',   fac:'ntf', wait:true, x:400, y:430, label:'Buri'},
+       {id:'G4', c:'bo', n:1, size:4, spr:'bomedusa', fac:'ntf', wait:true, x:420, y:170, label:'Geri'},
+       {id:'B4', c:'bo', n:1, size:4, spr:'boursa',   fac:'ntf', wait:true, x:420, y:410, label:'Buri'},
+       {id:'G5', c:'bo', n:1, size:4, spr:'bomedusa', fac:'ntf', wait:true, x:440, y:190, label:'Geri'},
+       {id:'B5', c:'bo', n:1, size:4, spr:'boursa',   fac:'ntf', wait:true, x:440, y:430, label:'Buri'},
+       {id:'G6', c:'bo', n:1, size:4, spr:'bomedusa', fac:'ntf', wait:true, x:400, y:170, label:'Geri'},
+       {id:'B6', c:'bo', n:1, size:4, spr:'boursa',   fac:'ntf', wait:true, x:400, y:410, label:'Buri'},
+       {id:'G7', c:'bo', n:1, size:4, spr:'bomedusa', fac:'ntf', wait:true, x:420, y:190, label:'Geri'},
+       {id:'B7', c:'bo', n:1, size:4, spr:'boursa',   fac:'ntf', wait:true, x:420, y:430, label:'Buri'},
+       {id:'BR', c:'fi', n:1, size:4, spr:'filoki',   fac:'ntf', t:2, x:620, y:180, label:'Bragi'},
+       {id:'SK', c:'fi', n:1, size:4, spr:'filoki',   fac:'ntf', t:2, x:620, y:380, label:'Skadi'},
+       // The jammer: in the field from the start, off every sensor, silent
+       // and untouchable until she is revealed (veil).
+       {id:'YM', c:'cr', n:1, spr:'scfaustus', fac:'ntf', hidden:true, veil:true, still:true,
+        noWarp:true, noFlee:true, x:690, y:110, label:'GTSC Ymir'},
+       {id:'HR', c:'fi', n:1, size:4, spr:'fiherc', fac:'ntf', wait:true, x:700, y:160, label:'Hrid'},
+       {id:'H2', c:'fi', n:1, size:4, spr:'fiherc', fac:'ntf', wait:true, x:700, y:160, label:'Hrid'},
+       {id:'FK', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, label:'Freki'},
+       {id:'F2', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, label:'Freki'},
+       // Her eight pods, out of her wreck.
+       {id:'P1', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 1'},
+       {id:'P2', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 2'},
+       {id:'P3', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 3'},
+       {id:'P4', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 4'},
+       {id:'P5', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 5'},
+       {id:'P6', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 6'},
+       {id:'P7', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 7'},
+       {id:'P8', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'KR', cross:0.45, label:'Krios Pod 8'},
+       // The call goes out once the jammer is down.
+       {id:'SO', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, stay:true, noWings:true,
+        x:170, y:150, label:'GTD Soyakaze'},
+       {id:'SI', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', wait:true, label:'Sigma'},
+       {id:'TA', c:'fi', n:1, size:4, spr:'fiherc', side:'ally', wait:true, label:'Tau'},
+       {id:'AE', c:'cr', n:1, spr:'crleviathan', fac:'ntf', wait:true, still:true, noFlee:true,
+        x:640, y:200, label:'GTC Aesir'},
+       {id:'VA', c:'cr', n:1, spr:'crleviathan', fac:'ntf', wait:true, still:true, noFlee:true,
+        x:640, y:380, label:'GTC Vanir'},
+       {id:'SC', c:'fi', n:1, size:4, spr:'fiherc', fac:'ntf', wait:true, label:'Scald'}
+     ], ev:[
+       {t:'alleZerstoert', a:'GE+BU', solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'G2'},
+       {t:'da', a:'GE', d:12, solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'G2'},
+       {t:'alleZerstoert', a:'GE+BU', solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'B2'},
+       {t:'da', a:'GE', d:12, solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'B2'},
+       {t:'alleZerstoert', a:'G2+B2', solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'G3'},
+       {t:'da', a:'G2', d:12, solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'G3'},
+       {t:'alleZerstoert', a:'G2+B2', solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'B3'},
+       {t:'da', a:'G2', d:12, solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'B3'},
+       {t:'alleZerstoert', a:'G3+B3', solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'G4'},
+       {t:'da', a:'G3', d:12, solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'G4'},
+       {t:'alleZerstoert', a:'G3+B3', solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'B4'},
+       {t:'da', a:'G3', d:12, solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'B4'},
+       {t:'alleZerstoert', a:'G4+B4', solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'G5'},
+       {t:'da', a:'G4', d:12, solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'G5'},
+       {t:'alleZerstoert', a:'G4+B4', solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'B5'},
+       {t:'da', a:'G4', d:12, solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'B5'},
+       {t:'alleZerstoert', a:'G5+B5', solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'G6'},
+       {t:'da', a:'G5', d:12, solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'G6'},
+       {t:'alleZerstoert', a:'G5+B5', solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'B6'},
+       {t:'da', a:'G5', d:12, solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'B6'},
+       {t:'alleZerstoert', a:'G6+B6', solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'G7'},
+       {t:'da', a:'G6', d:12, solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'G7'},
+       {t:'alleZerstoert', a:'G6+B6', solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'B7'},
+       {t:'da', a:'G6', d:12, solange:{t:'vernichtet', a:'KR'}, w:'einwarpen', a2:'B7'},
+       // Still standing when the last bombers come: every wing goes for her
+       // and more keep coming until she falls (as the Einstein in M36) -
+       // a strong player must not be able to keep her alive for ever.
+       {t:'da', a:'G7', solange:{t:'vernichtet', a:'KR'}, w:'nachschub', a2:'ntf'},
+       {t:'da', a:'G7', solange:{t:'vernichtet', a:'KR'}, w:'jagd', a2:'KR'},
+       {t:'vernichtet', a:'KR', w:'nachschub', a2:'aus'},
+       {t:'vernichtet', a:'KR', w:'jagd', a2:''},
+       // The Krios falls: her pods go, the bombers leave.
+       {t:'vernichtet', a:'KR', w:'zielteil', a2:'The Krios was lost'},
+       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P1'},
+       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P2'},
+       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P3'},
+       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P4'},
+       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P5'},
+       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P6'},
+       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P7'},
+       {t:'vernichtet', a:'KR', w:'einwarpen', a2:'P8'},
+       {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'GE'},
+       {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'BU'},
+       {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'G2'},
+       {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'B2'},
+       {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'G3'},
+       {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'B3'},
+       {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'G4'},
+       {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'B4'},
+       {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'G5'},
+       {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'B5'},
+       {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'G6'},
+       {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'B6'},
+       {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'G7'},
+       {t:'vernichtet', a:'KR', d:1, w:'raus', a2:'B7'},
+       // The pods' button comes with the pods: all through green, some
+       // yellow, none red.
+       {t:'da', a:'P1', w:'nebenziel', a2:'Protect the escape pods', kurz:'Escape pods',
+        zu:'P1+P2+P3+P4+P5+P6+P7+P8', soll:8, zaehl:'durch', col:'protect'},
+       {t:'da', a:'P1', d:10, w:'raus', a2:'P1'},
+       {t:'da', a:'P2', d:11, w:'raus', a2:'P2'},
+       {t:'da', a:'P3', d:12, w:'raus', a2:'P3'},
+       {t:'da', a:'P4', d:13, w:'raus', a2:'P4'},
+       {t:'da', a:'P5', d:14, w:'raus', a2:'P5'},
+       {t:'da', a:'P6', d:15, w:'raus', a2:'P6'},
+       {t:'da', a:'P7', d:16, w:'raus', a2:'P7'},
+       {t:'da', a:'P8', d:17, w:'raus', a2:'P8'},
+       {t:'alleZerstoert', a:'P1+P2+P3+P4+P5+P6+P7+P8', w:'nebenEnde', a2:'', fuer:'Escape pods'},
+       // Shortly after: the Ymir comes up, order and button at once.
+       {t:'vernichtet', a:'KR', d:5, w:'aufdecken', a2:'YM'},
+       {t:'vernichtet', a:'KR', d:5, w:'markieren', a2:'YM:destroy'},
+       {t:'vernichtet', a:'KR', d:5, w:'nebenziel', a2:'Destroy the science vessel', kurz:'Ymir',
+        zu:'YM', col:'destroy'},
+       {t:'vernichtet', a:'KR', d:5, w:'einwarpen', a2:'HR'},
+       {t:'alleZerstoert', a:'HR', solange:{t:'vernichtet', a:'AE+VA'}, w:'einwarpen', a2:'H2'},
+       // Half of Hrid and Skadi down: Freki.
+       {t:'anzahlUnter', a:'HR+SK', b:5, w:'einwarpen', a2:'FK'},
+       {t:'alleZerstoert', a:'FK', solange:{t:'vernichtet', a:'AE+VA'}, w:'einwarpen', a2:'F2'},
+       // The jammer down: the call goes out.
+       {t:'vernichtet', a:'YM', w:'nebenOk', a2:'The Ymir is destroyed', fuer:'Ymir'},
+       {t:'vernichtet', a:'YM', d:3, w:'einwarpen', a2:'SO'},
+       {t:'vernichtet', a:'YM', d:4, w:'einwarpen', a2:'SI'},
+       {t:'vernichtet', a:'YM', d:4, w:'einwarpen', a2:'TA'},
+       {t:'vernichtet', a:'YM', d:10, w:'einwarpen', a2:'AE'},
+       {t:'vernichtet', a:'YM', d:10, w:'einwarpen', a2:'VA'},
+       {t:'vernichtet', a:'YM', d:11, w:'einwarpen', a2:'SC'},
+       {t:'da', a:'AE', w:'nebenziel', a2:'Destroy the Aesir', kurz:'Aesir', zu:'AE', col:'destroy'},
+       {t:'da', a:'VA', w:'nebenziel', a2:'Destroy the Vanir', kurz:'Vanir', zu:'VA', col:'destroy'},
+       {t:'vernichtet', a:'AE', w:'nebenOk', a2:'The Aesir is destroyed', fuer:'Aesir'},
+       {t:'vernichtet', a:'VA', w:'nebenOk', a2:'The Vanir is destroyed', fuer:'Vanir'},
+       // Ymir, pods and both cruisers done: the end. Nothing comes after.
+       {t:'vernichtet', a:'AE+VA', wenn:{t:'alleZerstoert', a:'P1+P2+P3+P4+P5+P6+P7+P8'},
+        w:'nachschub', a2:'ende'},
+       {t:'vernichtet', a:'AE+VA', wenn:{t:'alleZerstoert', a:'P1+P2+P3+P4+P5+P6+P7+P8'},
+        d:3, w:'abzug', a2:'', hold:true},
+       {t:'sek', a:900, w:'abzug', a2:''}
+     ]},
+
+  // Exodus (str/str12). After the Repulse struck the Abydos (Bad Blood),
+  // a convoy of diplomats, officers and refugees runs for the rendezvous;
+  // the rebels read our fleet communications and attack. Silvio,
+  // 10.12.2026: the convoy jumps in one ship after another and makes for
+  // the jump node across the field; the Challenger and the Bastet jump in
+  // at that node as the first convoy ship reaches it. Every convoy ship
+  // jumps out at the node and not before. While convoy ships are still in
+  // the field the rebels keep coming, the next wing when the one before is
+  // down. The original makes the Kauket and Alpha 2 to 4 invulnerable by
+  // script when their hull runs low; that is left out (no script tricks).
+  47:{name:'Exodus', era:'str', orig:12, ship:'fivalyrie', pri:['prom1','banshee'],
+      fac:'hol', o:'clear', live:8,
+      nodes:[{id:'JN', x:783, y:277, label:'Jump Node'}],
+      brief:{text:'The GTD Repulse has destroyed the Vasudan diplomatic outpost Abydos. The surviving '+
+                  'diplomats and refugees are moving to a secure rendezvous point in Delta Serpentis. '+
+                  'The rebels have access to our fleet communications. Expect attacks. Escort the '+
+                  'convoy until the GTC Challenger and the PVC Bastet arrive.',
+             ziele:['Escort the convoy', 'Protect the freighters']}, u:[
+       {id:'A2', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Alpha'},
+       // The convoy, one ship after another from the left, each for the
+       // node across the field.
+       {id:'KK', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', warpIn:true, t:3,
+        x:40, y:250, cross:0.30, toNode:'JN', label:'PVFr Kauket'},
+       {id:'M1', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', warpIn:true, t:11,
+        x:40, y:170, cross:0.30, toNode:'JN', label:'PVT Mu 1'},
+       {id:'I1', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', warpIn:true, t:19,
+        x:40, y:380, cross:0.30, toNode:'JN', label:'GTT Iota 1'},
+       {id:'S1', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', warpIn:true, t:27,
+        x:40, y:300, cross:0.30, toNode:'JN', label:'PVFr Sigma 1'},
+       {id:'C1', mark:'protect', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'S1',
+        warpIn:true, t:27, x:40, y:300, label:'Cargo VC3'},
+       {id:'M2', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', warpIn:true, t:35,
+        x:40, y:200, cross:0.30, toNode:'JN', label:'PVT Mu 2'},
+       {id:'I2', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', warpIn:true, t:43,
+        x:40, y:340, cross:0.30, toNode:'JN', label:'GTT Iota 2'},
+       {id:'S2', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', warpIn:true, t:51,
+        x:40, y:240, cross:0.30, toNode:'JN', label:'PVFr Sigma 2'},
+       {id:'C2', mark:'protect', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'S2',
+        warpIn:true, t:51, x:40, y:240, label:'Cargo VC3'},
+       {id:'M3', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', warpIn:true, t:59,
+        x:40, y:410, cross:0.30, toNode:'JN', label:'PVT Mu 3'},
+       {id:'S3', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', warpIn:true, t:67,
+        x:40, y:160, cross:0.30, toNode:'JN', label:'PVFr Sigma 3'},
+       {id:'C3', mark:'protect', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'S3',
+        warpIn:true, t:67, x:40, y:160, label:'Cargo VC3'},
+       // The relief at the node.
+       {id:'CL', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, still:true, stay:true, noWings:true,
+        x:690, y:150, label:'GTC Challenger'},
+       {id:'BA', c:'cr', n:1, spr:'craten', side:'ally', wait:true, still:true, stay:true, noWings:true,
+        x:690, y:410, label:'PVC Bastet'},
+       {id:'K1', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, still:true, stay:true,
+        x:600, y:110, label:'GTFr Kappa 1'},
+       {id:'K2', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, still:true, stay:true,
+        x:600, y:450, label:'GTFr Kappa 2'},
+       {id:'T1', c:'fc', n:1, spr:'fctc2', side:'ally', ride:'K1', wait:true, x:600, y:110, label:'Cargo TC2'},
+       {id:'T2', c:'fc', n:1, spr:'fctc2', side:'ally', ride:'K2', wait:true, x:600, y:450, label:'Cargo TC2'},
+       {id:'O1', c:'tr', n:1, spr:'trisis', side:'ally', wait:true, still:true, stay:true,
+        x:720, y:220, label:'PVT Omicron 1'},
+       {id:'O2', c:'tr', n:1, spr:'trisis', side:'ally', wait:true, still:true, stay:true,
+        x:720, y:340, label:'PVT Omicron 2'},
+       {id:'RH', c:'fi', n:1, size:3, spr:'fiseth', side:'ally', wait:true, label:'Rho'},
+       // The rebels: a wing at a time, the next once the one before is down,
+       // for as long as convoy ships are in the field. Three times round the
+       // six wings of the original.
+       {id:'SC', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', t:5, x:260, y:200, label:'Scald'},
+       {id:'BR', c:'fi', n:1, size:3, spr:'fivalyrie', fac:'ntf', wait:true, x:300, y:330, label:'Bragi'},
+       {id:'HR', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', wait:true, x:380, y:180, label:'Hrid'},
+       {id:'GE', c:'fi', n:1, size:2, spr:'fivalyrie', fac:'ntf', wait:true, x:340, y:380, label:'Geri'},
+       {id:'RO', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, x:420, y:260, label:'Roskva'},
+       {id:'BU', c:'bo', n:1, size:3, spr:'bozeus', fac:'ntf', wait:true, x:300, y:150, label:'Buri'},
+       {id:'S9', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', wait:true, x:260, y:380, label:'Scald'},
+       {id:'R9', c:'fi', n:1, size:3, spr:'fivalyrie', fac:'ntf', wait:true, x:360, y:220, label:'Bragi'},
+       {id:'H9', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', wait:true, x:330, y:330, label:'Hrid'},
+       {id:'G9', c:'fi', n:1, size:2, spr:'fivalyrie', fac:'ntf', wait:true, x:420, y:190, label:'Geri'},
+       {id:'O9', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, x:280, y:260, label:'Roskva'},
+       {id:'U9', c:'bo', n:1, size:3, spr:'bozeus', fac:'ntf', wait:true, x:380, y:400, label:'Buri'},
+       {id:'S8', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', wait:true, x:300, y:210, label:'Scald'},
+       {id:'R8', c:'fi', n:1, size:3, spr:'fivalyrie', fac:'ntf', wait:true, x:340, y:350, label:'Bragi'},
+       {id:'H8', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', wait:true, x:400, y:170, label:'Hrid'},
+       {id:'G8', c:'fi', n:1, size:2, spr:'fivalyrie', fac:'ntf', wait:true, x:360, y:390, label:'Geri'},
+       {id:'O8', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, x:430, y:270, label:'Roskva'},
+       {id:'U8', c:'bo', n:1, size:3, spr:'bozeus', fac:'ntf', wait:true, x:280, y:320, label:'Buri'}
+     ], ev:[
+       // The hunters follow each convoy ship as it comes in; half of them
+       // go for Alpha.
+       {t:'da', a:'KK', w:'jagd', a2:'KK'},
+       {t:'da', a:'M1', w:'jagd', a2:'M1'},
+       {t:'da', a:'I1', w:'jagd', a2:'I1'},
+       {t:'da', a:'S1', w:'jagd', a2:'S1'},
+       {t:'da', a:'M2', w:'jagd', a2:'M2'},
+       {t:'da', a:'I2', w:'jagd', a2:'I2'},
+       {t:'da', a:'S2', w:'jagd', a2:'S2'},
+       {t:'da', a:'M3', w:'jagd', a2:'M3'},
+       {t:'da', a:'S3', w:'jagd', a2:'S3'},
+       {t:'da', a:'KK', w:'ziel', a2:'Escort the convoy', kurz:'Kauket', zu:'KK', col:'protect'},
+       // A button for each, as it jumps in (Silvio: Kauket, Mu, Iota; Sigma
+       // an order of its own).
+       {t:'da', a:'M1', w:'nebenziel', a2:'Protect Mu', kurz:'Mu', zu:'M1+M2+M3', col:'protect'},
+       {t:'da', a:'I1', w:'nebenziel', a2:'Protect Iota', kurz:'Iota', zu:'I1+I2', col:'protect'},
+       {t:'da', a:'S1', w:'nebenziel', a2:'Protect the freighters', kurz:'Sigma', zu:'S1+S2+S3', col:'protect'},
+       // The first convoy ship at the node: the relief jumps in there.
+       {t:'verlaesst', a:'KK', w:'einwarpen', a2:'CL'},
+       {t:'verlaesst', a:'M1', w:'einwarpen', a2:'CL'},
+       {t:'verlaesst', a:'I1', w:'einwarpen', a2:'CL'},
+       {t:'verlaesst', a:'S1', w:'einwarpen', a2:'CL'},
+       {t:'verlaesst', a:'M2', w:'einwarpen', a2:'CL'},
+       {t:'verlaesst', a:'I2', w:'einwarpen', a2:'CL'},
+       {t:'verlaesst', a:'S2', w:'einwarpen', a2:'CL'},
+       {t:'verlaesst', a:'M3', w:'einwarpen', a2:'CL'},
+       {t:'verlaesst', a:'S3', w:'einwarpen', a2:'CL'},
+       {t:'da', a:'CL', d:1, w:'einwarpen', a2:'BA'},
+       {t:'da', a:'CL', d:3, w:'einwarpen', a2:'K1'},
+       {t:'da', a:'CL', d:3, w:'einwarpen', a2:'K2'},
+       {t:'da', a:'CL', d:3, w:'einwarpen', a2:'T1'},
+       {t:'da', a:'CL', d:3, w:'einwarpen', a2:'T2'},
+       {t:'da', a:'CL', d:3, w:'einwarpen', a2:'O1'},
+       {t:'da', a:'CL', d:3, w:'einwarpen', a2:'O2'},
+       {t:'da', a:'CL', d:3, w:'einwarpen', a2:'RH'},
+       {t:'da', a:'CL', w:'nebenziel', a2:'Protect the Challenger', kurz:'Challenger', zu:'CL', col:'protect'},
+       // The rebels, one wing after the other while the convoy is out.
+       {t:'alleZerstoert', a:'SC', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'BR'},
+       {t:'alleZerstoert', a:'BR', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'HR'},
+       {t:'alleZerstoert', a:'HR', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'GE'},
+       {t:'alleZerstoert', a:'GE', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'RO'},
+       {t:'alleZerstoert', a:'RO', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'BU'},
+       {t:'alleZerstoert', a:'BU', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'S9'},
+       {t:'alleZerstoert', a:'S9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'R9'},
+       {t:'alleZerstoert', a:'R9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'H9'},
+       {t:'alleZerstoert', a:'H9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'G9'},
+       {t:'alleZerstoert', a:'G9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'O9'},
+       {t:'alleZerstoert', a:'O9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'U9'},
+       {t:'alleZerstoert', a:'U9', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'S8'},
+       {t:'alleZerstoert', a:'S8', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'R8'},
+       {t:'alleZerstoert', a:'R8', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'H8'},
+       {t:'alleZerstoert', a:'H8', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'G8'},
+       {t:'alleZerstoert', a:'G8', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'O8'},
+       {t:'alleZerstoert', a:'O8', solange:{t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3'}, w:'einwarpen', a2:'U8'},
+       // One of Kauket, Mu or Iota lost: its button goes red.
+       {t:'vernichtet', a:'KK', w:'zielverfehlt', a2:'The Kauket was destroyed'},
+       {t:'vernichtet', a:'M1', w:'nebenFail', a2:'PVT Mu 1 was destroyed', fuer:'Mu'},
+       {t:'vernichtet', a:'M2', w:'nebenFail', a2:'PVT Mu 2 was destroyed', fuer:'Mu'},
+       {t:'vernichtet', a:'M3', w:'nebenFail', a2:'PVT Mu 3 was destroyed', fuer:'Mu'},
+       {t:'vernichtet', a:'I1', w:'nebenFail', a2:'GTT Iota 1 was destroyed', fuer:'Iota'},
+       {t:'vernichtet', a:'I2', w:'nebenFail', a2:'GTT Iota 2 was destroyed', fuer:'Iota'},
+       // Through: each group judged as it has gone.
+       {t:'verlaesst', a:'KK', w:'zielerfuellt', a2:'The Kauket reached the jump node'},
+       {t:'verlaesst', a:'M1+M2+M3', w:'nebenOk', a2:'Mu reached the jump node', fuer:'Mu'},
+       {t:'verlaesst', a:'I1+I2', w:'nebenOk', a2:'Iota reached the jump node', fuer:'Iota'},
+       // No convoy ship left in the field: the end. Nothing more comes.
+       {t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3', w:'nachschub', a2:'ende'},
+       {t:'alleZerstoert', a:'KK+M1+I1+S1+M2+I2+S2+M3+S3', d:3, w:'abzug', a2:'', hold:true},
+       {t:'sek', a:900, w:'abzug', a2:''}
+     ]},
+
   // ── NTF CYCLE ─────────────────────────────────────────────
   // Waves 45 to 60 (F173/F174: the STR strand holds 35 to 44 now). The player
   // flies Terran hulls from here on, see CYCLES.
@@ -7147,24 +7477,6 @@ const SCRIPT_WAVES = {
   // without a word. F174: so are 40 to 44 ("The Sensor Storm", "The
   // Hospital Ship", "The Hecate", "The NTF Convoy", "The Swarm"), for STR
   // round 2.
-
-  45:{name:'The Bottleneck', fac:'ntf', o:'guard', live:5, crossEnds:true,
-      noRocks:true,
-      ziel:'GET THE ORION THROUGH', u:[
-       // Three NTF Fenris hold the line, each in her own lane and
-       // holding it. An Orion has to cross the field through them.
-       {id:'K1', c:'cr', n:1, spr:'ntfcrfenris', y:150, still:true},
-       {id:'K2', c:'cr', n:1, spr:'ntfcrfenris', y:265, still:true},
-       {id:'K3', c:'cr', n:1, spr:'ntfcrfenris', y:380, still:true},
-       {id:'A1', c:'de', n:1, spr:'deorionright', side:'ally', crossSecs:70, hp:1.2},
-       {id:'E1', c:'fi', n:2}
-     ], ev:[
-       {t:'sek', a:3, w:'nachschub', a2:'an'},
-       {t:'verlaesst', a:'A1', w:'zielerfuellt', a2:'THE ORION IS THROUGH'},
-       {t:'verlaesst', a:'A1', w:'ende', a2:''},
-       {t:'vernichtet', a:'A1', w:'zielverfehlt', a2:'ORION LOST'},
-       {t:'vernichtet', a:'A1', w:'ende', a2:''}
-     ]},
 
   46:{name:'The Scientists', fac:'ntf', o:'clear', live:5,
       ziel:'DISABLE THE FAUSTUS - NAVIGATION AND WEAPONS', u:[
@@ -7188,26 +7500,6 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'T1', w:'freigeben', a2:'F1'},
        {t:'vernichtet', a:'T1', w:'zielverfehlt', a2:'ARGO LOST'},
        {t:'verlaesst', a:'F1', w:'zielverfehlt', a2:'THE FAUSTUS GOT AWAY'}
-     ]},
-
-  47:{name:'The Second Escape', fac:'ntf', o:'clear', live:6,
-      ziel:'DESTROY THE HECATE', u:[
-       // A forlorn hope, and nobody on the player's side. The Iceni gets
-       // away - forty seconds, and no navigation to shoot - and comes
-       // back heavier for it. The Hecate does not have to. Both hold
-       // their height: two capitals this size have no room to drift.
-       // A fixed run of wings, no endless reinforcement.
-       {id:'V1', c:'ic', n:1, flee:40, navProof:true, fleeFree:true,
-        still:true, y:150},
-       {id:'V2', c:'de', n:1, spr:'ntfdehecate', still:true, y:350, hp:0.8},
-       {id:'E1', c:'fi', n:2},
-       {id:'B1', c:'bo', n:1, wait:true},
-       {id:'E2', c:'fi', n:1, wait:true}
-     ], ev:[
-       {t:'alleZerstoert', a:'E1', w:'einwarpen', a2:'B1'},
-       {t:'alleZerstoert', a:'B1', w:'einwarpen', a2:'E2'},
-       {t:'vernichtet', a:'V2', w:'zielerfuellt', a2:'HECATE DESTROYED'},
-       {t:'verlaesst', a:'V2', w:'zielverfehlt', a2:'THE HECATE WITHDREW'}
      ]},
 
   48:{name:'The Reconnaissance', fac:'ntf', o:'clear', live:4, ship:'fipegasus',
@@ -8837,7 +9129,9 @@ function evFire(ev){
       // she can be locked, aimed at and hit like any ship of ours. On a
       // scanned freighter (M39, the pirates) the lock comes free as well -
       // a scan target is cargo and cannot be locked until then.
-      for(const u of byId(arg)){ u.hidden = false; u.noTarget = false; u.unarmed = false; }
+      for(const u of byId(arg)){ u.hidden = false; u.noTarget = false; u.unarmed = false;
+        // STR round 3 (M45): a veiled ship takes hits from here on.
+        if(u.veil){ u.veil = false; u.invuln = false; } }
       break;
     case 'absetzen':
       // F173 (M38): a freighter sets down the container she carries where
@@ -9142,6 +9436,8 @@ function scriptUnit(u, fac, q){
              hidden:u.hidden,
              // F174 (M40): nobody's target - the Ratna
              ignored:u.ignored,
+             // STR round 3 (M45): the Krios with her weapons and engines out.
+             subsDown:u.subsDown,
              // F173 (Silvio, 3.12.2026): the Einstein held off the Dragons
              // on her own; a science cruiser of ours may hold her fire.
              noFire:u.noFire}
@@ -9169,6 +9465,9 @@ function scriptUnit(u, fac, q){
              faceRight:u.faceRight,
              // F174 (M44): standing in the EMP field until revealed.
              hidden:u.hidden,
+             // STR round 3 (M45, the Ymir): no bracket, no radar icon and
+             // untouchable until revealed.
+             veil:u.veil,
              subs:u.subs, subsDown:u.subsDown, escHit:u.escHit, escDelay:u.escDelay,
              capIndex:(n>1)? i : 0});
       }
