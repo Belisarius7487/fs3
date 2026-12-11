@@ -3778,8 +3778,10 @@ function drawBeamOrb(e, b) {
       const orbR = (b.large?11:6.5) * (1.0 + 0.08*Math.sin(fc*0.55)) * g;
       drawBeamGlowOrb(mpF.x, mpF.y, orbR*flicker, col, 1, ang);
 
-      // Sparks thrown forward out of the muzzle
-      if(fc%2===0){
+      // Sparks thrown forward out of the muzzle. Not from a turret on the far
+      // flank: the sparks are drawn over every hull and would show on the
+      // near side (Silvio, 11.12.2026).
+      if(fc%2===0 && !(typeof mountHid === 'function' && mountHid(e, b))){
         for(let s=0;s<(b.large?2:1);s++){
           const sa=ang+(Math.random()-0.5)*0.5;
           const sp=2+Math.random()*4;
