@@ -3133,13 +3133,13 @@ const SCRIPT_WAVES = {
   // &m=95. A Cain and a Lilith fire guns and beams at our Orion only
   // (fireOnly); fxDemoTick (60_effects.js) adds a missile and a blast at a
   // steady beat. Nothing to win; nothing fires at the player.
-  95:{name:'Test: Hit sparks', orig:15, ship:'fiherc', pri:['prom1','banshee'],
+  95:{name:'Test: Hit sparks', era:'str', orig:15, ship:'fiherc', pri:['prom1','banshee'],
       sec:'hornet1', fac:'shivan', o:'clear', live:4, neb:'BeAquilae', sky:'beaq',
       ziel:'Look them over', u:[
        {id:'DD', c:'de', n:1, spr:'deorionright', side:'ally', invuln:true, noFire:true, still:true, noWarp:true, x:300, y:260, label:'GTD Orion (target)'},
-       {id:'C1', c:'cr', n:1, spr:'crcain', fac:'shivan', invuln:true, shieldShow:true, noSubs:true, still:true, noWarp:true, x:560, y:150,
+       {id:'C1', c:'cr', n:1, spr:'crcain', fac:'shivan', invuln:true, shieldShow:true, noSubs:true, still:true, noWarp:true, x:450, y:180,
         beamFocus:'DD', fireOnly:true, label:'Cain'},
-       {id:'C2', c:'cr', n:1, spr:'crlilith', fac:'shivan', invuln:true, shieldShow:true, noSubs:true, still:true, noWarp:true, x:560, y:380,
+       {id:'C2', c:'cr', n:1, spr:'crlilith', fac:'shivan', invuln:true, shieldShow:true, noSubs:true, still:true, noWarp:true, x:450, y:340,
         beamFocus:'DD', fireOnly:true, label:'Lilith'}
       ], ev:[
        {t:'vernichtet', a:'DD', w:'abzug', a2:'', hold:true}
