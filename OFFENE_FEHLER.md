@@ -1058,8 +1058,17 @@ Noch offen, brauchen Bild aus dem echten Spiel: (a) „Treffereffekte auf die St
 
 **v460 (11.12.2026):** Silvio schlug eine Testmission vor, in der er Arcadia-Treffer und Hades-Beams sieht (`&m=93`, „Test: Arcadia and Hades"): eine feindliche Arcadia, die treffbar und unverwundbar ist (`shieldShow` mit `invuln`), eine verbündete Arcadia als Ziel und die Hades, die nur auf diese feuert. Nichts zu gewinnen, wie `&m=92`. Silvios Test von v458: Schiff links unten im Bild war die Ragnarok, Treffereffekte lagen im leeren Raum.
 
+**v472 (11.12.2026):** F190 Treffer-Partikel neu (harte Funken, Beams eigener Look), Test `&m=95`, Urteil offen.
+
 **v461:** Silvio: die feindliche Arcadia in `&m=93` ließ sich nicht treffen. Ursache: `shieldShow` wurde an Stationen (`c:'in'`) nicht ins Feld kopiert. Behoben. Seine Bilder aus v460: der Hades-Beam endet in der Luft über der verbündeten Arcadia, also dieselbe zu große Trefferfläche wie bei seinen Schüssen.
 
 **v462 (11.12.2026), nach Silvios Bildern aus `&m=93`:** (a) Arcadia: die Treffer lagen auf der **gespiegelten** Seite. Ein gegnerisches (gedrehtes, `flip`) Schiff mit Fremdansicht (`F3D_VIEW`) ist im Modell nicht das Spiegelbild des ungedrehten (das Modell dreht sich anders herum, `f3dMat`); `onHull` spiegelte aber die Trefferkarte. Jetzt gibt es für solche Rümpfe eine zweite Karte (`MASKS3D[key+'#f']`, Tiefenterm umgekehrt), `onHull` und `spriteBox` wählen sie bei `flip`. (b) Hades: Strahlanfang an beiden Beamtürmen gemessen rund 25 Bildpunkte (etwa 4 % der Rumpflänge) über der Rumpfoberfläche; die Modell-Montagepunkte `sdhades` in `F3D_GUNS` sind um 0,038 nach unten gesetzt (−0,142 → −0,104 und −0,523 → −0,485). Beides nur an Bildern gemessen, nicht headless prüfbar; Urteil bei Silvio.
 
 **v463 (11.12.2026):** Silvio zu v462: Arcadia stimmt. Hades: „bewegliche Kanonen mit einem Lauf. Der Beam müsste aus der Mündung des Laufs kommen, startet aber direkt über dem Drehgestell“. In v462 hatte ich den Startpunkt nur um 12 statt 25 Bildpunkte gesenkt (Rechenfehler). Jetzt: Montagepunkte `sdhades` nochmals um 0,06 nach unten (−0,044 und −0,425) und neues Feld `muz` (`F3D_MUZZLE`, 0,12 halbe Rumpflängen): `mountPos` schiebt den Strahlanfang beim Laden und Feuern entlang der Zielrichtung zur Mündung. Gemessen an Bildern, nicht headless prüfbar.
+
+## F190 — Treffer-Partikel neu gestalten (11.12.2026, v472, Urteil offen)
+
+Silvio: „Die Treffereffekte, genauer genommen die Partikel davon, ... die sehen viel zu weich und schwammig aus und sind zu übertrieben.“ Und: „Ich müsste es erstmal sehen“, Beam-Treffer sollen andere Effekte haben als Projektiltreffer.
+
+Vorher: je Treffer ca. 14 Funken (`hullHit`, `shieldHit`, `laserHit` in `src/60_effects.js`), jeder als weicher Leuchtfleck; Beams zusätzlich ein Feuerball alle 2 Bilder (`beamImpactAt`, `src/50_combat.js`).
+Gebaut (v472): `HITFX_NEW` (Standard; `&hitfx=0` bringt den alten Look zurück). Neuer Teilchentyp `hspk` (`dmgDrawPart`, `src/20_render.js`): harter, einfarbiger Strich ohne Schein. Hülle 5 Funken orange/gelb/weiß, Schild 6 blaue Funken plus dünner Ring, Projektil 4 kurze Funken in Waffenfarbe, Beam: weißer Punkt plus 2 (große Beams 3) schnelle dünne Funken im engen Fächer entgegen dem Strahl, an der Austrittsseite nach vorn, kein Feuerball. Testmission `&m=95` „Test: Hit sparks“: oben alter, unten neuer Look. Nicht angefasst: Schild-Netz am Schiff (f3dShieldHit), Explosionen, Beams im 3D-Pfad (`tr.vis`). Nicht im echten Spiel angesehen (Build braucht Silvios Server).

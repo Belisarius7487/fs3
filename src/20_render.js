@@ -1567,6 +1567,7 @@ function tickParts(){
     }
     if(--p.life<=0)PARTS.splice(i,1);
   }
+  if(typeof fxDemoTick==='function') fxDemoTick();
 }
 const FB_MIN_PX = 5;      // v209: a fireball is never smaller on the screen
 // F104 (v295, Silvio: cheaper hit effects without looking worse): the
@@ -2558,6 +2559,26 @@ function dmgEmitAt(e, D, svx, svy){
   }
 }
 function dmgDrawPart(p, a){
+  if(p.type==='hspk'){
+    // F190: a hard spark - a solid streak behind its head, shorter as it dies,
+    // the head white-hot. No glow, no additive blend.
+    const G = fxG(), sp = Math.hypot(p.vx, p.vy);
+    ctx.globalAlpha = 1;
+    if(sp < 0.01){
+      const h = p.w*G*(0.5 + 0.5*a);
+      ctx.fillStyle = p.clr;
+      ctx.fillRect(p.x - h, p.y - h, h*2, h*2);
+      return;
+    }
+    const L = p.len*G*(0.35 + 0.65*a)/sp;      // vx,vy scaled to the screen length
+    ctx.strokeStyle = p.clr; ctx.lineWidth = p.w*G; ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx*L, p.y - p.vy*L); ctx.stroke();
+    if(p.clr !== '#ffffff'){
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = p.w*G*0.6;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx*L*0.4, p.y - p.vy*L*0.4); ctx.stroke();
+    }
+    return;
+  }
   const k = 1 - a;                               // 0 new .. 1 gone
   const r = p.r0 + (p.r1 - p.r0)*Math.sqrt(k);
   if(p.type==='dfl'){

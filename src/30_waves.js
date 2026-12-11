@@ -3129,6 +3129,19 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'AS', w:'abzug', a2:'', hold:true}
       ]},
 
+  // Test bench for the hit sparks (F190, Silvio, 11.12.2026), reached with
+  // &m=95. Nothing is shot at: fxDemoTick (60_effects.js) sets off the hit
+  // effects at fixed spots, the OLD look in the upper row and the NEW look
+  // in the lower row - hull hit, shield hit, bolt hit, beam hit. Nothing to
+  // win; the player is left alone.
+  95:{name:'Test: Hit sparks', orig:15, ship:'fiherc', pri:['prom1','banshee'],
+      sec:'hornet1', fac:'shivan', o:'clear', live:2, neb:'BeAquilae', sky:'beaq',
+      ziel:'Look them over', u:[
+       {id:'AS', c:'in', n:1, spr:'inarcadia', ally:'ter_tombaugh', side:'ally', invuln:true, noFire:true, still:true, noWarp:true, x:900, y:380, label:'Arcadia'}
+      ], ev:[
+       {t:'vernichtet', a:'AS', w:'abzug', a2:'', hold:true}
+      ]},
+
   // Test bench for the beam turrets with a barrel (F188, Silvio, 11.12.2026),
   // reached with &m=94: the Orion, Hippocrates, Cain, Lilith and Demon each
   // fire at the allied Arcadia without pause, as the Hades does in m=93.

@@ -2389,7 +2389,9 @@ function beamImpactAt(o, ang, large, tr){
   // v259 (F76): or where a 3D beam really meets her surface (tr.vis)
   const vEn = (tr && tr.vis) ? tr.vis : hullPt(o, ex0, ey0), ex = vEn.x, ey = vEn.y;
   // v261 (F79): a 3D beam (tr.vis) has its entry drawn in 3D with it
-  if(fc%2===0 && !(tr && tr.vis)){
+  if(HITFX_NEW){
+    if(fc%2===0) beamHitNew(ex, ey, ang, large, false);   // F190: hard sparks, no fireball
+  } else if(fc%2===0 && !(tr && tr.vis)){
     spawnFireball(ex, ey, (large?15:9), (large?16:11));
     for(let i=0;i<(large?4:2);i++){
       const a = ang + Math.PI + (Math.random()-0.5)*2.2;
@@ -2412,7 +2414,9 @@ function beamImpactAt(o, ang, large, tr){
       // v260 (F78): where the 3D beam leaves her surface (tr.exitVis)
       const vEx = tr.exitVis || hullPt(o, tr.exit.x, tr.exit.y);     // v209
       // v261 (F79, F80): a 3D beam (tr.exitVis) has its exit drawn in 3D
-      if(fc%2===0 && !tr.exitVis){
+      if(HITFX_NEW){
+        if(fc%2===0) beamHitNew(vEx.x, vEx.y, ang, large, true);
+      } else if(fc%2===0 && !tr.exitVis){
         spawnFireball(vEx.x, vEx.y, (large?18:10), (large?20:12));
         for(let i=0;i<(large?7:3);i++){
           const a = ang + (Math.random()-0.5)*0.55;
@@ -3584,7 +3588,7 @@ function updateBeams(e) {
             plogSrc('beam', e);
             player.hp -= beamDmg(e, b);
             hullHit(player.x, player.y);
-            if(fc%2===0) spawnFireball(player.x, player.y, 10, 12);
+            if(fc%2===0 && !HITFX_NEW) spawnFireball(player.x, player.y, 10, 12);
             if(player.hp<=0) playerDie();
           } else {
             // mp ist die Geschuetzposition des SCHUETZEN. Die ging bisher

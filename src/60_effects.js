@@ -4,8 +4,49 @@
 // They used to set a full-screen flash as well, which is why the screen lit
 // up when the player HIT something. Taken out in v220 (Silvio); see draw()
 // in 70_ui.js.
+// F190 (v472, Silvio 11.12.2026): the hit sparks were "viel zu weich und
+// schwammig und zu uebertrieben". New look (HITFX_NEW): few small HARD sparks,
+// short solid streaks along their flight, no soft glow, no fireball; a beam
+// hit looks different from a bolt hit. &hitfx=old brings the old look back and
+// the bench &m=95 shows both side by side.
+const HITFX_NEW = (typeof urlNum === 'function') ? urlNum('hitfx', 1, 0, 1) === 1 : true;
+// One hard spark: a straight streak (type 'hspk', drawn by dmgDrawPart,
+// 20_render.js). len and w are screen pixels. vx=vy=0 gives a small square.
+function hardSpark(x, y, ang, spd, life, len, w, clr){
+  PARTS.push({type:'hspk', free:true, x:x, y:y, vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd,
+              life:life, ml:life, len:len, w:w, clr:clr});
+}
+const HF_HULL = ['#ffb030','#ffd860','#ff7a1a','#ffffff'];
+function hullHitNew(x, y){
+  for(let i=0;i<5;i++)
+    hardSpark(x, y, Math.random()*Math.PI*2, 1.2+Math.random()*2.2, 8+((Math.random()*7)|0), 4+Math.random()*5, 1.2, HF_HULL[(Math.random()*4)|0]);
+  hardSpark(x, y, 0, 0, 3, 0, 3, '#ffffff');
+}
+function shieldHitNew(x, y){
+  for(let i=0;i<6;i++)
+    hardSpark(x, y, Math.random()*Math.PI*2, 1.4+Math.random()*2.4, 7+((Math.random()*6)|0), 4+Math.random()*4, 1.2, ['#66bbff','#bfe3ff','#ffffff'][(Math.random()*3)|0]);
+  PARTS.push({type:'ring', x:x, y:y, r:2, maxR:13, life:9, ml:9, lw:1, cr:150, cg:205, cb:255});
+}
+function laserHitNew(x, y, col){
+  const pal = col ? ['#ffffff', col, hotOf(col)] : ['#ffffff','#ffff99','#aaff88'];
+  for(let i=0;i<4;i++)
+    hardSpark(x, y, Math.random()*Math.PI*2, 1.5+Math.random()*2.6, 6+((Math.random()*5)|0), 3+Math.random()*4, 1.1, pal[(Math.random()*3)|0]);
+  hardSpark(x, y, 0, 0, 3, 0, 2.5, '#ffffff');
+}
+// A beam holds on the hull: a steady white point and thin fast sparks thrown
+// back along the beam in a narrow fan - the exit side throws them forward.
+function beamHitNew(x, y, ang, large, exit){
+  const dir = exit ? ang : ang + Math.PI, n = large ? 3 : 2;
+  hardSpark(x, y, 0, 0, 3, 0, large ? 4 : 3, '#ffffff');
+  for(let i=0;i<n;i++)
+    hardSpark(x, y, dir + (Math.random()-0.5)*0.7, 3+Math.random()*3.5, 6+((Math.random()*6)|0), 8+Math.random()*7, 1, ['#ffffff','#ffe9b0','#ffb050'][(Math.random()*3)|0]);
+}
 function shieldHit(x, y) {
   f3dShieldHit(F3D_PL, x, y);     // v205: the hit on her shield mesh
+  if(HITFX_NEW) return shieldHitNew(x, y);
+  shieldHitOld(x, y);
+}
+function shieldHitOld(x, y) {
   // Schild-Funken: blau-cyan, konzentriert um Hitpunkt
   for(var i=0;i<14;i++){
     var a=Math.random()*Math.PI*2, spd=0.5+Math.random()*1.8;
@@ -16,6 +57,10 @@ function shieldHit(x, y) {
 }
 
 function hullHit(x, y) {
+  if(HITFX_NEW) return hullHitNew(x, y);
+  hullHitOld(x, y);
+}
+function hullHitOld(x, y) {
   // Hull sparks: orange yellow, sharp
   for(var i=0;i<14;i++){
     var a=Math.random()*Math.PI*2, spd=0.8+Math.random()*2.5;
@@ -26,6 +71,10 @@ function hullHit(x, y) {
 }
 
 function laserHit(x, y, col) {
+  if(HITFX_NEW) return laserHitNew(x, y, col);
+  laserHitOld(x, y, col);
+}
+function laserHitOld(x, y, col) {
   // Laser-Einschlag: helle Funken, in the colour of the gun when it has one.
   var pal = col ? ['#ffffff', col, hotOf(col), col] : ['#ffffaa','#ffff66','#ffffff','#aaff88'];
   for(var i=0;i<14;i++){
@@ -1933,4 +1982,46 @@ function update(){
     }
   }
 
+}
+
+// ── HIT SPARK BENCH (F190, &m=95) ─────────────────────────────
+// Upper row: the old look, lower row: the new one. Hull, shield, bolt, beam.
+function fxDemoTick(){
+  if(typeof wave === 'undefined' || wave !== 95 || paused) return;
+  fxDemoBeam();
+  if(fc % 30 !== 0) return;
+  const cols = [180, 320, 460, 600], rows = [{y:130, nw:false}, {y:290, nw:true}];
+  for(const r of rows){
+    const hh = r.nw ? hullHitNew : hullHitOld, sh = r.nw ? shieldHitNew : shieldHitOld, lh = r.nw ? laserHitNew : laserHitOld;
+    hh(cols[0], r.y);
+    sh(cols[1], r.y);
+    lh(cols[2], r.y, '#7fff6a');
+  }
+}
+function fxDemoBeam(){
+  if(typeof wave === 'undefined' || wave !== 95 || paused) return;
+  const x = 600;
+  for(const r of [{y:130, nw:false}, {y:290, nw:true}]){
+    if(r.nw){ if(fc%2===0) beamHitNew(x, r.y, 0, false, false); }
+    else if(fc%2===0){
+      spawnFireball(x, r.y, 9, 11);
+      for(let i=0;i<2;i++){ const a = Math.PI + (Math.random()-0.5)*2.2, sp = 1.2+Math.random()*2.6;
+        PARTS.push({x:x, y:r.y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:16+Math.random()*14, ml:0, sz:1+Math.random()*1.1,
+                    clr: Math.random()<0.5 ? '#ffffff' : '#ffcc66'}); }
+    }
+  }
+}
+function fxDemoLabels(){
+  if(typeof wave === 'undefined' || wave !== 95) return;
+  const k = 1/CAM.z;
+  ctx.save();
+  ctx.font = (13*k)+'px sans-serif'; ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.85; ctx.textAlign = 'center';
+  const names = ['Hull hit','Shield hit','Bolt hit','Beam hit'], cols = [180, 320, 460, 600];
+  for(let i=0;i<4;i++){
+    ctx.fillText(names[i], cols[i], 130 - 40*k);
+    ctx.fillText(names[i], cols[i], 290 - 40*k);
+  }
+  ctx.textAlign = 'left';
+  ctx.fillText('OLD', 90, 130); ctx.fillText('NEW', 90, 290);
+  ctx.restore();
 }
