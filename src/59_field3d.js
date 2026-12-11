@@ -1629,6 +1629,13 @@ function f3dAimPoints(e){
   const out = {};
   if(e.beams) for(const b of e.beams){
     if(b.ti == null) continue;
+    // F188: a barrelled turret holds her laid heading from the moment the
+    // barrel is on the target until the discharge is over
+    if(b.mz && b._aimA != null && b.state !== 'idle'){
+      const mp = mountPos(e, b);
+      out[b.ti] = {x: mp.x + Math.cos(b._aimA)*600, y: mp.y + Math.sin(b._aimA)*600};
+      continue;
+    }
     if(b.state === 'firing'){
       // F188: a turret that carries a muzzle stays as she was laid on the
       // target until the beam is off (a sweeping beam sweeps from it)

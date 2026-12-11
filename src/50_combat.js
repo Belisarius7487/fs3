@@ -3485,6 +3485,7 @@ function updateBeams(e) {
         if(!tgt){ b.timer = 45 + Math.random()*45; }
         else {
           b.tgt = tgt;
+          b._aimA = null; b._lay = 0;      // F188: lays on her target anew
           b.state='charging';
           // As long as the charge sound runs up to the loop (see
           // BEAM_SND_CHARGE). The pauses keep their spread.
@@ -3501,8 +3502,14 @@ function updateBeams(e) {
         if(alt) b.tgt = alt;
         else { b.state='idle'; b.timer=45+Math.random()*45; sndBeam(e, b, 'abort'); continue; }
       }
-      // F188: a turret with a barrel first lays her barrel on the target
-      // and only then fires (while she is drawn), at most 4 s late
+      // F188 (Silvio, 11.12.2026): the barrel is laid on the target while
+      // the beam charges; once it has come round it holds that heading
+      // through the shot and the discharge (b._aimA, f3dAimPoints)
+      if(b.mz && b._aimA == null && (b.chargeMax - b.timer) > 6){   // not before she has started to turn
+        const q0 = muzzleNow(e, b);
+        if(q0 && q0.ok && b.tgt){ const mp0 = mountPos(e, b); b._aimA = Math.atan2(b.tgt.y-mp0.y, b.tgt.x-mp0.x); }
+      }
+      // a turret with a barrel fires only once laid (while she is drawn), at most 4 s late
       if(b.timer<=0 && b.mz){
         const q = muzzleNow(e, b);
         if(q && !q.ok && (b._lay = (b._lay||0) + 1) < 240) continue;
@@ -3514,7 +3521,7 @@ function updateBeams(e) {
         const mp=mountPos(e,b);
         const tg=b.tgt;
         b.angle=Math.atan2(tg.y-mp.y, tg.x-mp.x);
-        b._aimA = b.angle;      // F188: the turret holds this heading until the beam is off
+        if(b.mz){ if(b._aimA == null) b._aimA = b.angle; b.angle = b._aimA; }   // F188: the beam leaves along the barrel
         if(b.type==='slash') {
           b.sweepDir=Math.random()<0.5?1:-1;
           const arc=b.sweepArc||0.6;
@@ -3527,7 +3534,8 @@ function updateBeams(e) {
           // is fixed to one spot of her hull, where it first strikes her.
           // It is drawn to that spot and does its damage there, wherever
           // the camera is and however she or the shooter moves.
-          b.anc = (tg && tg !== player) ? beamAnchor(tg, mp.x, mp.y, b.angle) : null;
+          // F188: not for a barrelled turret - her beam runs straight along her barrel
+          b.anc = (tg && tg !== player && !b.mz) ? beamAnchor(tg, mp.x, mp.y, b.angle) : null;
         }
       }
     } else if(b.state==='firing') {
