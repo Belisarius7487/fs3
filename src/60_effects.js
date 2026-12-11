@@ -1778,6 +1778,23 @@ function update(){
         continue;
       }
       if(runFlee(e,i)) continue;
+      // STR round 3 (M50): a hostile cruiser on a timed crossing to the right,
+      // the same drive as the super destroyer's below.
+      if(e.crossTimed){
+        if(e.warpOut>0){ if(--e.warpOut<=0) enemies.splice(i,1); continue; }
+        e.x += e.crossV;
+        if(e.x >= e.crossEnd){
+          e.x = e.crossEnd;
+          e.warpOut = e.warpMax = 220;
+          e.warpX = e.x; e.warpY = e.y;
+          if(e.uid) EV_LEFT[e.uid] = true;
+          plogEvent(plogName(e)+' is through', 'bad');
+          continue;
+        }
+        capitalFire(e);
+        updateBeams(e);
+        continue;
+      }
       // Ein Rammkurs steuert sich selbst, in tickCapRam(). Die Fahrt zur
       // Kampfposition zog ihn unabhaengig davon 0.8 Punkte je Schritt nach
       // links, also schneller, als der Rammkurs in der Hoehe nachkam - so

@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 11.12.2026, v458, **STR-Runde 3 Teil 1 (M45 bis M48) abgenommen** (F183 bis F185, archiviert); **Teil 2 (M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn) gebaut in v457, Urteil fehlt (F186)**; **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
+## Lage — als Erstes lesen (Stand 11.12.2026, v459, **STR-Runde 3 Teil 1 (M45 bis M48) abgenommen** (F183 bis F185, archiviert); **Teil 2 (M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn) gebaut in v457, Urteil fehlt (F186)**; **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -1052,3 +1052,6 @@ M50: 1. „Kreuzer warpen rechts rein, obwohl sie links reinwarpen sollten. Bei 
 M51: 1. „Die Frachter fliehen, sobald sie beschossen werden, was sie nicht tun sollten.“ 2. „Die Pylonen sind zu tough. Hüllen-HP bitte mindestens halbieren.“ 3. „Ich scheine bei der Arcadia auf eine unsichtbare Wand zu schießen. Zwar mache ich an ihr Schaden, aber der Treffereffekt (den wir übrigens auch noch überarbeiten müssen) zeigt, dass ich die Station lange vor ihrer sichtbaren Geometrie treffe.“ 4. „Die Beams der Hades sind noch ein klein wenig zu gelb. Versuch beim Orangeton nur ein bisschen mehr ins rote reinzukommen.“
 
 Gebaut: Frachtergruppen mit mehreren Schiffen werden beim Einsprung gestaffelt (gilt für alle Frachtergruppen); neues Feld `fleeOnly` (Freki fliehen nur auf `fliehen`, nicht beim Beschuss); M50-Kreuzer `faceRight`; M51 Werftmodule `hullMul:0.4`; Hades-Beam `#ff7a2a`. Arcadia: Szenerie mit Fremdansicht (`F3D_VIEW`) behielt die Trefferkarte des Sprites (Seitenbild), gezeichnet wird aber die Vorderansicht; jetzt baut `f3dBuildMask` die Karte aus dem Modell in derselben Ansicht. Der Treffereffekt selbst bleibt ein späterer Punkt.
+
+**v459 (11.12.2026):** Silvio nach v458: „Die Frachter warpen rechts rein, sind nach links ausgerichtet, drehen sich um und bleiben stehen“ — er korrigierte danach: gemeint waren die **Kreuzer** (Vidar, Vali, Giordano). Ursache: das Feld `crossSecs` erreichte ein gegnerisches Kreuzer-Schiff nicht (nur den `sd`-Zweig), und die Fahrt gab es nur für Super-Zerstörer. Jetzt im Einsetzen und im Kreuzer-Zweig (`60_effects.js`) nachgezogen: links einspringen, nach rechts fahren, im Knoten abspringen. Gemessen im Nachbau: x wächst gleichmäßig von links nach rechts.
+Noch offen, brauchen Bild aus dem echten Spiel: (a) „Treffereffekte auf die Station, nur dass da keine Station ist“ (Arcadia, M51; v458 baut die Trefferkarte aus dem Modell, nicht headless prüfbar), (b) „Beams auf der Hades scheinen zu weit oben platziert, nicht aus den Beamtürmen, sondern leicht erhöht, beim vorderen Turm beobachtet“.

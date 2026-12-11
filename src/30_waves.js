@@ -10174,6 +10174,9 @@ function scriptUnit(u, fac, q){
              hullMul:u.hullMul, beamFocus:u.beamFocus, fireOnly:u.fireOnly,
              // F162 (M33): faceRight, the mirror of faceLeft above.
              faceRight:u.faceRight,
+             // STR round 3 (M50): a timed crossing to the right for a hostile
+             // cruiser too - without it she came in at the right edge.
+             crossSecs:u.crossSecs,
              // F174 (M44): standing in the EMP field until revealed.
              hidden:u.hidden,
              // STR round 3 (M45, the Ymir): no bracket, no radar icon and
