@@ -3114,6 +3114,21 @@ const SCRIPT_WAVES = {
   // cargo (tickLoops). No enemies, nothing to win.
   // era 'str': our ships with an id call no Shivan bombers down on
   // themselves there (capResponseHost), so the bench stays quiet.
+  // Test bench for the Arcadia hit map and the Hades beams (Silvio,
+  // 11.12.2026), reached with &m=93. A hostile Arcadia that can be hit but
+  // never dies (shieldShow with invuln), an allied Arcadia the Hades fires
+  // at without pause, and our own cruiser beside her. Nothing to win.
+  93:{name:'Test: Arcadia and Hades', era:'str', orig:15, ship:'fiherc', pri:['prom1','banshee'],
+      sec:'hornet1', fac:'shivan', o:'clear', live:6, neb:'BeAquilae', sky:'beaq',
+      ziel:'Look them over', u:[
+       {id:'AH', c:'in', n:1, spr:'inarcadia', fac:'ntf', invuln:true, shieldShow:true, noFire:true, still:true, noWarp:true, x:330, y:380, label:'Arcadia (hit me)'},
+       {id:'AS', c:'in', n:1, spr:'inarcadia', ally:'ter_tombaugh', side:'ally', invuln:true, noFire:true, still:true, noWarp:true, x:250, y:150, label:'Arcadia (target)'},
+       {id:'HX', c:'sd', n:1, spr:'sdhades', fac:'ntf', invuln:true, shieldShow:true, noSubs:true, still:true, noWarp:true, x:640, y:200,
+        beamFocus:'AS', fireOnly:true, label:'GTD Hades'}
+      ], ev:[
+       {t:'vernichtet', a:'AS', w:'abzug', a2:'', hold:true}
+      ]},
+
   92:{name:'Test: Freighters and Cargo', era:'str', orig:18, ship:'filoki', pri:['prom1','avenger'],
       sec:'hornet1', fac:'shivan', o:'clear', live:6,
       ziel:'Look them over', u:[

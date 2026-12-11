@@ -10472,3 +10472,13 @@ scenario('STR3 M51 Secrets Reborn: the player out of it - the mission still ends
   const IDLE_BAD = true, DPS = 0, SKIPMODS = false;
   FS.step(150);
   ${M51_RUN}`);
+scenario('Test bench 93 Arcadia and Hades', 'm=93', `
+  ${STR_MAIN}
+  let fired=0; for(let k=0;k<40;k++){ FS.step(100); const h=byId('HX')[0]; if(h) fired=Math.max(fired,(h.beams||[]).filter(b=>b.state && b.state!=='idle').length); }
+  const r = {}; r.fired=fired;
+  const AH = byId('AH')[0], HX = byId('HX')[0], AS = byId('AS')[0];
+  r.haveAll = !!(AH && HX && AS); r.which=[!!AH,!!HX,!!AS].join(); r.enemyImgs=enemies.map(e=>e.img+'@'+Math.round(e.x)).join(); r.allyImgs=allies.map(e=>e.img).join();
+  r.hostile = !!(AH && enemies.includes(AH));
+  r.hxFire = HX ? (HX.beams||[]).filter(b=>b.state && b.state!=='idle').length : -1;
+  r.alive = [AH,HX,AS].every(e=>e && e.hp>0);
+  return r;`);
