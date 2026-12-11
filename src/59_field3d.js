@@ -1494,12 +1494,19 @@ function f3dBeamPass(slices, cam){
   const Kz = function(z){ return D/Math.max(D*0.05, D - z); };
   // by colour: one picture each
   const groups = {}, hitFx = {};
+  let nOwn = 0;
   for(const it of F3D_BEAMS){
     const e = it.e, b = it.b;
     if(!f3dBeam3D(e, b)) continue;
     const g = f3dBeamEnds(e, b);
     const col = beamColE(e, b.large);
-    const grp = groups[col] || (groups[col] = {core: [], flow: []});
+    // F189 (Silvio, 11.12.2026, Demon and Orion): a beam on a turret that
+    // faces the camera is not hidden by its own ship's hull - it leaves her
+    // (the flat beam did that too, "own"); only a turret on the far flank
+    // stays behind her hull. Such a beam is a draw of its own.
+    const sh = !(typeof mountHid === 'function' && mountHid(e, b));
+    const gk = sh ? col + '#' + (nOwn++) : col;
+    const grp = groups[gk] || (groups[gk] = {core: [], flow: [], col: col, sh: sh ? e : null});
     // the widths of the 2D beam (drawBeamRay), as the camera shows them
     const wP = (b.large ? 7.5 : 3.6)*G, fl = 0.92 + 0.08*Math.sin(fc*0.8);
     // in three pieces: to her hull, through it (hidden by it), beyond her;
@@ -1529,18 +1536,18 @@ function f3dBeamPass(slices, cam){
     f3dBeamHitFx(e, b, g, cam, wP, Kz, hitFx);
   }
   const draws = [];
-  for(const col in groups){
-    const g = groups[col];
+  for(const gk in groups){
+    const g = groups[gk], col = g.col;
     const tc = f3dCanvasTex('beam' + col, beamTex(col)), tf = f3dCanvasTex('flow' + col, beamFlow(col));
     if(tc && g.core.length){
       if(F3D_BEAM_ARR.length < g.core.length*36) F3D_BEAM_ARR = new Float32Array(g.core.length*72);
       let k = 0; for(const c of g.core) k = f3dBand(F3D_BEAM_ARR, k, c[0], c[1], c[2], c[3], c[4], 0, 1, 0.95);
-      draws.push({arr: F3D_BEAM_ARR.slice(0, k*6), n: k, tex: tc});
+      draws.push({arr: F3D_BEAM_ARR.slice(0, k*6), n: k, tex: tc, sh: g.sh});
     }
     if(tf && g.flow.length){
       if(F3D_FLOW_ARR.length < g.flow.length*36) F3D_FLOW_ARR = new Float32Array(g.flow.length*72);
       let k = 0; for(const c of g.flow) k = f3dBand(F3D_FLOW_ARR, k, c[0], c[1], c[2], c[3], c[4], c[5], c[6], 0.9);
-      draws.push({arr: F3D_FLOW_ARR.slice(0, k*6), n: k, tex: tf});
+      draws.push({arr: F3D_FLOW_ARR.slice(0, k*6), n: k, tex: tf, sh: g.sh});
     }
   }
   // v261: the entries and exits, one picture per texture
@@ -1566,7 +1573,11 @@ function f3dBeamPass(slices, cam){
     for(const d of draws){
       // v261: what belongs to a ship is drawn on her and in open space only
       if(d.own && ships && ships.indexOf(d.own) < 0) continue;
+      // F189: over her own hull the shooter's beam is not depth tested
+      const over = d.sh && ships && ships.indexOf(d.sh) >= 0;
+      if(over) gl.depthFunc(gl.ALWAYS);
       f3dFxDraw(d.arr, d.n, d.tex, null, cam, null, 1, true);
+      if(over) gl.depthFunc(gl.LESS);
     }
   };
   // on each ship: against her hull, in her slice
