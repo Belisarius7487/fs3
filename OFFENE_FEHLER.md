@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 11.12.2026, v462, **STR-Runde 3 Teil 1 (M45 bis M48) abgenommen** (F183 bis F185, archiviert); **Teil 2 (M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn) gebaut in v457, Urteil fehlt (F186)**; **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
+## Lage — als Erstes lesen (Stand 11.12.2026, v463, **STR-Runde 3 Teil 1 (M45 bis M48) abgenommen** (F183 bis F185, archiviert); **Teil 2 (M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn) gebaut in v457, Urteil fehlt (F186)**; **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -1061,3 +1061,5 @@ Noch offen, brauchen Bild aus dem echten Spiel: (a) „Treffereffekte auf die St
 **v461:** Silvio: die feindliche Arcadia in `&m=93` ließ sich nicht treffen. Ursache: `shieldShow` wurde an Stationen (`c:'in'`) nicht ins Feld kopiert. Behoben. Seine Bilder aus v460: der Hades-Beam endet in der Luft über der verbündeten Arcadia, also dieselbe zu große Trefferfläche wie bei seinen Schüssen.
 
 **v462 (11.12.2026), nach Silvios Bildern aus `&m=93`:** (a) Arcadia: die Treffer lagen auf der **gespiegelten** Seite. Ein gegnerisches (gedrehtes, `flip`) Schiff mit Fremdansicht (`F3D_VIEW`) ist im Modell nicht das Spiegelbild des ungedrehten (das Modell dreht sich anders herum, `f3dMat`); `onHull` spiegelte aber die Trefferkarte. Jetzt gibt es für solche Rümpfe eine zweite Karte (`MASKS3D[key+'#f']`, Tiefenterm umgekehrt), `onHull` und `spriteBox` wählen sie bei `flip`. (b) Hades: Strahlanfang an beiden Beamtürmen gemessen rund 25 Bildpunkte (etwa 4 % der Rumpflänge) über der Rumpfoberfläche; die Modell-Montagepunkte `sdhades` in `F3D_GUNS` sind um 0,038 nach unten gesetzt (−0,142 → −0,104 und −0,523 → −0,485). Beides nur an Bildern gemessen, nicht headless prüfbar; Urteil bei Silvio.
+
+**v463 (11.12.2026):** Silvio zu v462: Arcadia stimmt. Hades: „bewegliche Kanonen mit einem Lauf. Der Beam müsste aus der Mündung des Laufs kommen, startet aber direkt über dem Drehgestell“. In v462 hatte ich den Startpunkt nur um 12 statt 25 Bildpunkte gesenkt (Rechenfehler). Jetzt: Montagepunkte `sdhades` nochmals um 0,06 nach unten (−0,044 und −0,425) und neues Feld `muz` (`F3D_MUZZLE`, 0,12 halbe Rumpflängen): `mountPos` schiebt den Strahlanfang beim Laden und Feuern entlang der Zielrichtung zur Mündung. Gemessen an Bildern, nicht headless prüfbar.

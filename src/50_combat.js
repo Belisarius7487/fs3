@@ -3396,15 +3396,21 @@ function mountPos(e, beam) {
   const s = e.flip ? -1 : 1;   // drawn mirrored, so flip dx
   const px = (pw/2)*beam.dx*s*(e.turnC != null ? e.turnC : 1), py = (ph/2)*beam.dy*(e.rollC != null ? e.rollC : 1);   // v214: turnC; v254: rollC (F51)
   const a = e.ang || 0;
+  // v463: the muzzle of a barrelled beam turret, along the way she aims
+  let mzx = 0, mzy = 0;
+  if(beam.muz && (beam.state === 'firing' || beam.state === 'charging')){
+    const ba = beam.type === 'slash' ? beam.curAngle : beam.angle, ml = beam.muz*pw/2;
+    if(ba != null){ mzx = Math.cos(ba)*ml; mzy = Math.sin(ba)*ml; }
+  }
   // Still coming out of her vortex: the guns are where the picture is
   // (a ship firing on her way out of the portal, M77 v179).
   let ox = 0, oy = 0;
   if(e.warp>0 && typeof fsWarp==='function'){ const g = fsWarp(e); if(g){ ox = g.dx||0; oy = g.dy||0; } }
-  if(!a) return {x: e.x + ox + px, y: e.y + oy + py};
+  if(!a) return {x: e.x + ox + px + mzx, y: e.y + oy + py + mzy};
   const ca = Math.cos(a), sa = Math.sin(a);
   return {
-    x: e.x + ox + px*ca - py*sa,
-    y: e.y + oy + px*sa + py*ca
+    x: e.x + ox + px*ca - py*sa + mzx,
+    y: e.y + oy + px*sa + py*ca + mzy
   };
 }
 
