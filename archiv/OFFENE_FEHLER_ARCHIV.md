@@ -8151,3 +8151,18 @@ zum Ende des Verrats. `warpsim` 40–44: nur Fälle der Art „stop" beim
 Absprung, wie in Runde 1 (13 Stück bei 35–39). Zwei alte Szenarien
 („Hull band" und „Beams run under the hulls") schlugen schon in v422 fehl
 und tun es unverändert; sie liegen jetzt auf M47.
+
+## F188 — Beamstart an beweglichen Türmen (11.12.2026, ABGENOMMEN v467, im Archiv)
+
+Silvio, 11.12.2026, wörtlich: „Hades ist leider nach wie vor ein Problem und es geht tiefer als das Bild es vermuten lässt. Die Türme der Hades bewegen sich ja, weil der Lauf schwenken kann, daher passt der Beamstart in den seltensten Fällen. Das betrifft auch andere Schiffe wie bspw die Orion und alle Schiffe mit beweglichen Türmen. Bevor du jetzt irgendwas versuchst zu flickschustern, würde ich mir wünschen, das Problem erst zu diskutieren und dann ggf in einem separaten Thread zu beheben, denn es ist deutlich größer.“
+Stand: Der Beamstart kommt aus einem festen Montagepunkt (`mountPos`, aus `F3D_GUNS`), der Turm schwenkt aber (`F3D_TURN_BASE/GUN`, 59_field3d.js). In v462/v463 wurden für die Hades die zwei Montagepunkte nach unten gesetzt und ein fester Mündungsabstand `muz` (`F3D_MUZZLE`) eingeführt; das ist ein Notbehelf für einen Rumpf und löst das Grundproblem nicht.
+
+**v464 (11.12.2026, gebaut nach Silvios Ja):** Befund: nur 7 Beam-Türme im Spiel haben einen Lauf, der sich am Turm hebt (Hades 2, Orion 1, Hippocrates 1, Cain 1, Lilith 1, Demon 1); alle anderen (z. B. Deimos, Hecate, Colossus, Sathanas) sitzen auf Türmen ohne eigenen Lauf und bleiben unverändert (Silvio: „Die Deimos hat keine beweglichen Beamtürme“). Für die 7 liegt die Mündung im Modell (POF, Abschnitt TGUN, im Raum des Laufs): `F3D_MZ` in `59_field3d.js`, erzeugt mit `tools/pof/mkmuzzle.py`. Beim Zeichnen rechnet `f3dMuzzles` den Punkt mit den Turmmatrizen in die Ebene (`e._mzf`), `mountPos` startet den Beam dort (Rückfall: alte Rechnung samt `F3D_MUZZLE`). Silvios Regel: der Turm legt sich erst auf das Ziel (höchstens 4 s), schießt dann und bleibt starr, bis der Beam aus ist (`b._aimA`); ein schwenkender Beam schwenkt aus der festen Mündung. Nicht geprüft: Bild im echten Spiel (Modelle liegen nur auf dem Server), NTF-Orion (`ntfdeorion`) hat keine Mündung eingetragen, Quellmodelle `MVPS-5.0.2`.
+
+**v465 (11.12.2026, Silvio: „der Lauf hält aber nicht still“):** Der Lauf legt sich schon beim Aufladen auf das Ziel; sobald er steht, wird die Richtung festgehalten (`b._aimA`) und gilt durch Aufladen, Schuss und Entladen (Cooldown) bis `idle`. Der Beam läuft entlang des Laufs (für diese Türme kein Treffpunkt-Anker, F63). Gebaut ohne Bild aus dem Spiel.
+
+**v466 (11.12.2026):** Silvio sah den Lauf beim Charge nochmal nach unten/zum Monitor kippen. Vermutete Ursache (nicht im Bild geprüft): nach dem Festhalten zielte der Lauf auf einen Punkt 600 Einheiten entfernt statt auf die echte Zielentfernung, was die Neigung änderte. Jetzt hält `b._aimD` die Zielentfernung.
+
+**v467 (11.12.2026):** Silvio sagt zur Hades in v466: „Jetzt passt es wunderbar“. Testmission `&m=94` („Test: Barrel beams“, FS2-Ära, weil die Hippocrates nur dort läuft): Orion, Hippocrates, Cain, Lilith und Demon feuern ohne Pause nur auf die verbündete Arcadia (`beamFocus`, `fireOnly`), unverwundbar, nichts zu gewinnen. Silvio sieht sich die fünf an; danach Abnahme und Archiv.
+
+**Abgenommen (Silvio, 11.12.2026, „Passt alles“):** Hades (v466) und Orion, Hippocrates, Cain, Lilith, Demon (Testmission `&m=94`, v467). Neu daraus: F189 (Demon, Beamverlauf an der Hülle).
