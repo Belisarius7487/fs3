@@ -1990,7 +1990,7 @@ function fxDemoTick(){
   if(typeof wave === 'undefined' || wave !== 95 || paused) return;
   fxDemoBeam();
   if(fc % 30 !== 0) return;
-  const cols = [180, 320, 460, 600], rows = [{y:130, nw:false}, {y:290, nw:true}];
+  const cols = fxDemoCols(), rows = [{y:fxDemoY(-1), nw:false}, {y:fxDemoY(1), nw:true}];
   for(const r of rows){
     const hh = r.nw ? hullHitNew : hullHitOld, sh = r.nw ? shieldHitNew : shieldHitOld, lh = r.nw ? laserHitNew : laserHitOld;
     hh(cols[0], r.y);
@@ -2000,8 +2000,8 @@ function fxDemoTick(){
 }
 function fxDemoBeam(){
   if(typeof wave === 'undefined' || wave !== 95 || paused) return;
-  const x = 600;
-  for(const r of [{y:130, nw:false}, {y:290, nw:true}]){
+  const x = fxDemoCols()[3];
+  for(const r of [{y:fxDemoY(-1), nw:false}, {y:fxDemoY(1), nw:true}]){
     if(r.nw){ if(fc%2===0) beamHitNew(x, r.y, 0, false, false); }
     else if(fc%2===0){
       spawnFireball(x, r.y, 9, 11);
@@ -2016,12 +2016,15 @@ function fxDemoLabels(){
   const k = 1/CAM.z;
   ctx.save();
   ctx.font = (13*k)+'px sans-serif'; ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.85; ctx.textAlign = 'center';
-  const names = ['Hull hit','Shield hit','Bolt hit','Beam hit'], cols = [180, 320, 460, 600];
+  const names = ['Hull hit','Shield hit','Bolt hit','Beam hit'], cols = fxDemoCols();
   for(let i=0;i<4;i++){
-    ctx.fillText(names[i], cols[i], 130 - 40*k);
-    ctx.fillText(names[i], cols[i], 290 - 40*k);
+    ctx.fillText(names[i], cols[i], fxDemoY(-1) - 40*k);
+    ctx.fillText(names[i], cols[i], fxDemoY(1) - 40*k);
   }
-  ctx.textAlign = 'left';
-  ctx.fillText('OLD', 90, 130); ctx.fillText('NEW', 90, 290);
+  ctx.textAlign = 'right';
+  ctx.fillText('OLD', cols[0] - 70*k, fxDemoY(-1)); ctx.fillText('NEW', cols[0] - 70*k, fxDemoY(1));
   ctx.restore();
 }
+// The bench spots hang on the camera, 4 columns across the view.
+function fxDemoCols(){ const w = camHalfW(), c = []; for(let i=0;i<4;i++) c.push(CAM.x + (i-1.5)*w*0.4); return c; }
+function fxDemoY(row){ return CAM.y + row*camHalfH()*0.4; }
