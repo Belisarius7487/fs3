@@ -19,27 +19,27 @@ function hardSpark(x, y, ang, spd, life, len, w, clr){
 const HF_HULL = ['#ffb030','#ffd860','#ff7a1a','#ffffff'];
 function hullHitNew(x, y){
   for(let i=0;i<5;i++)
-    hardSpark(x, y, Math.random()*Math.PI*2, 1.2+Math.random()*2.2, 8+((Math.random()*7)|0), 4+Math.random()*5, 1.2, HF_HULL[(Math.random()*4)|0]);
-  hardSpark(x, y, 0, 0, 3, 0, 3, '#ffffff');
+    hardSpark(x, y, Math.random()*Math.PI*2, 1.2+Math.random()*2.2, 8+((Math.random()*7)|0), 7+Math.random()*7, 1.2, HF_HULL[(Math.random()*4)|0]);
+  hardSpark(x, y, 0, 0, 5, 0, 4, '#ffd070');
 }
 function shieldHitNew(x, y){
   for(let i=0;i<6;i++)
-    hardSpark(x, y, Math.random()*Math.PI*2, 1.4+Math.random()*2.4, 7+((Math.random()*6)|0), 4+Math.random()*4, 1.2, ['#66bbff','#bfe3ff','#ffffff'][(Math.random()*3)|0]);
+    hardSpark(x, y, Math.random()*Math.PI*2, 1.4+Math.random()*2.4, 7+((Math.random()*6)|0), 7+Math.random()*6, 1.2, ['#66bbff','#bfe3ff','#ffffff'][(Math.random()*3)|0]);
   PARTS.push({type:'ring', x:x, y:y, r:2, maxR:13, life:9, ml:9, lw:1, cr:150, cg:205, cb:255});
 }
 function laserHitNew(x, y, col){
   const pal = col ? ['#ffffff', col, hotOf(col)] : ['#ffffff','#ffff99','#aaff88'];
   for(let i=0;i<4;i++)
-    hardSpark(x, y, Math.random()*Math.PI*2, 1.5+Math.random()*2.6, 6+((Math.random()*5)|0), 3+Math.random()*4, 1.1, pal[(Math.random()*3)|0]);
-  hardSpark(x, y, 0, 0, 3, 0, 2.5, '#ffffff');
+    hardSpark(x, y, Math.random()*Math.PI*2, 1.5+Math.random()*2.6, 6+((Math.random()*5)|0), 6+Math.random()*6, 1.1, pal[(Math.random()*3)|0]);
+  hardSpark(x, y, 0, 0, 5, 0, 3, '#ffffff');
 }
 // A beam holds on the hull: a steady white point and thin fast sparks thrown
 // back along the beam in a narrow fan - the exit side throws them forward.
 function beamHitNew(x, y, ang, large, exit){
   const dir = exit ? ang : ang + Math.PI, n = large ? 3 : 2;
-  hardSpark(x, y, 0, 0, 3, 0, large ? 4 : 3, '#ffffff');
+  hardSpark(x, y, 0, 0, 4, 0, large ? 4 : 3, '#ffffff');
   for(let i=0;i<n;i++)
-    hardSpark(x, y, dir + (Math.random()-0.5)*0.7, 3+Math.random()*3.5, 6+((Math.random()*6)|0), 8+Math.random()*7, 1, ['#ffffff','#ffe9b0','#ffb050'][(Math.random()*3)|0]);
+    hardSpark(x, y, dir + (Math.random()-0.5)*0.7, 3+Math.random()*3.5, 6+((Math.random()*6)|0), 14+Math.random()*10, 1.1, ['#ffffff','#ffe9b0','#ffb050'][(Math.random()*3)|0]);
 }
 function shieldHit(x, y) {
   f3dShieldHit(F3D_PL, x, y);     // v205: the hit on her shield mesh

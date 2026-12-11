@@ -2560,23 +2560,21 @@ function dmgEmitAt(e, D, svx, svy){
 }
 function dmgDrawPart(p, a){
   if(p.type==='hspk'){
-    // F190: a hard spark - a solid streak behind its head, shorter as it dies,
-    // the head white-hot. No glow, no additive blend.
+    // F190: a hit spark in the style of the beam-charge motes (61_glow.js),
+    // which Silvio likes: a thin glowing streak behind a bright head. v474.
     const G = fxG(), sp = Math.hypot(p.vx, p.vy);
-    ctx.globalAlpha = 1;
-    if(sp < 0.01){
-      const h = p.w*G*(0.5 + 0.5*a);
-      ctx.fillStyle = p.clr;
-      ctx.fillRect(p.x - h, p.y - h, h*2, h*2);
+    if(sp < 0.01){                                   // the flash at the point of impact
+      glowAt(p.x, p.y, p.w*G*1.6*(0.5+0.5*a), p.w*G*1.6*(0.5+0.5*a), p.clr, a, 0.9);
       return;
     }
-    const L = p.len*G*(0.35 + 0.65*a)/sp;      // vx,vy scaled to the screen length
-    ctx.strokeStyle = p.clr; ctx.lineWidth = p.w*G; ctx.lineCap = 'butt';
+    const L = p.len*G*(0.35 + 0.65*a)/sp;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.3 + 0.7*a;
+    ctx.strokeStyle = p.clr; ctx.lineCap = 'round'; ctx.lineWidth = p.w*G;
     ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx*L, p.y - p.vy*L); ctx.stroke();
-    if(p.clr !== '#ffffff'){
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = p.w*G*0.6;
-      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx*L*0.4, p.y - p.vy*L*0.4); ctx.stroke();
-    }
+    ctx.restore();
+    glowAt(p.x, p.y, 1.8*G, 1.8*G, p.clr, 0.5 + 0.5*a, 0.8);
     return;
   }
   const k = 1 - a;                               // 0 new .. 1 gone
