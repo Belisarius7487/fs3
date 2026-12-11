@@ -10172,6 +10172,7 @@ function scriptUnit(u, fac, q){
              escWarp:u.escWarp, capture:u.capture, flee:u.flee, scanSubs:u.scanSubs,
              fleeFree:u.fleeFree, hurt:u.hurt, armed:u.armed, noFlee:u.noFlee,
              noKill:u.noKill, noWarp:u.noWarp, viaPortal:u.viaPortal,
+             shieldShow:u.shieldShow,     // v461: untouchable but may be hit (test bench m=93)
              scan:u.scan?1:0, scanFirst:u.scanFirst,
              still:u.still, noFlak:u.noFlak, fixY:(u.y!=null),
              // v321: a capital ship could not be told to hold her fire -

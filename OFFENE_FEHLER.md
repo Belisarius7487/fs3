@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 11.12.2026, v460, **STR-Runde 3 Teil 1 (M45 bis M48) abgenommen** (F183 bis F185, archiviert); **Teil 2 (M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn) gebaut in v457, Urteil fehlt (F186)**; **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
+## Lage — als Erstes lesen (Stand 11.12.2026, v461, **STR-Runde 3 Teil 1 (M45 bis M48) abgenommen** (F183 bis F185, archiviert); **Teil 2 (M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn) gebaut in v457, Urteil fehlt (F186)**; **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -1057,3 +1057,5 @@ Gebaut: Frachtergruppen mit mehreren Schiffen werden beim Einsprung gestaffelt (
 Noch offen, brauchen Bild aus dem echten Spiel: (a) „Treffereffekte auf die Station, nur dass da keine Station ist“ (Arcadia, M51; v458 baut die Trefferkarte aus dem Modell, nicht headless prüfbar), (b) „Beams auf der Hades scheinen zu weit oben platziert, nicht aus den Beamtürmen, sondern leicht erhöht, beim vorderen Turm beobachtet“.
 
 **v460 (11.12.2026):** Silvio schlug eine Testmission vor, in der er Arcadia-Treffer und Hades-Beams sieht (`&m=93`, „Test: Arcadia and Hades"): eine feindliche Arcadia, die treffbar und unverwundbar ist (`shieldShow` mit `invuln`), eine verbündete Arcadia als Ziel und die Hades, die nur auf diese feuert. Nichts zu gewinnen, wie `&m=92`. Silvios Test von v458: Schiff links unten im Bild war die Ragnarok, Treffereffekte lagen im leeren Raum.
+
+**v461:** Silvio: die feindliche Arcadia in `&m=93` ließ sich nicht treffen. Ursache: `shieldShow` wurde an Stationen (`c:'in'`) nicht ins Feld kopiert. Behoben. Seine Bilder aus v460: der Hades-Beam endet in der Luft über der verbündeten Arcadia, also dieselbe zu große Trefferfläche wie bei seinen Schüssen.

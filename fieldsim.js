@@ -10480,5 +10480,5 @@ scenario('Test bench 93 Arcadia and Hades', 'm=93', `
   r.haveAll = !!(AH && HX && AS); r.which=[!!AH,!!HX,!!AS].join(); r.enemyImgs=enemies.map(e=>e.img+'@'+Math.round(e.x)).join(); r.allyImgs=allies.map(e=>e.img).join();
   r.hostile = !!(AH && enemies.includes(AH));
   r.hxFire = HX ? (HX.beams||[]).filter(b=>b.state && b.state!=='idle').length : -1;
-  r.alive = [AH,HX,AS].every(e=>e && e.hp>0);
+  r.ahShow = !!AH.shieldShow; r.alive = [AH,HX,AS].every(e=>e && e.hp>0);
   return r;`);
