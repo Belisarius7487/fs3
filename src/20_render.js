@@ -1557,6 +1557,9 @@ function tickParts(){
       p.x+=(p.tx-p.x)*0.28; p.y+=(p.ty-p.y)*0.28;
     } else if(p.type==='fb'||p.type==='ring'){
       // static
+    } else if(p.type==='hspk'){
+      // F190: a spark brakes - it reads as thrown off, not as a bullet
+      p.x+=p.vx; p.y+=p.vy; p.vx*=p.dr; p.vy*=p.dr;
     } else if(p.free){
       // In space: nothing slows it, nothing pulls it, nothing lifts it.
       p.x+=p.vx; p.y+=p.vy;
@@ -2560,21 +2563,36 @@ function dmgEmitAt(e, D, svx, svy){
 }
 function dmgDrawPart(p, a){
   if(p.type==='hspk'){
-    // F190: a hit spark in the style of the beam-charge motes (61_glow.js),
-    // which Silvio likes: a thin glowing streak behind a bright head. v474.
-    const G = fxG(), sp = Math.hypot(p.vx, p.vy);
-    if(sp < 0.01){                                   // the flash at the point of impact
-      glowAt(p.x, p.y, p.w*G*1.6*(0.5+0.5*a), p.w*G*1.6*(0.5+0.5*a), p.clr, a, 0.9);
+    // F190 (v476): a spark - hard hot core, tight bloom, a tail of motion
+    // blur as long as its last few steps (so it shrinks to a point as it
+    // brakes), coloured by its heat (a: life left, k: how fast it cools).
+    const G = fxG(), R = p.ramp, n = R.length - 1;
+    const h = Math.pow(a, p.k), fl = p.fl ? 0.65 + 0.35*Math.random() : 1;
+    const ci = Math.min(n, Math.max(0, Math.round((1 - h)*n))), col = R[ci], hot = R[Math.max(0, ci - 1)];
+    const al = Math.min(1, 0.2 + 1.1*h)*fl;
+    if(al < 0.03) return;
+    if(p.flash){
+      const r = p.sz*G*(0.4 + 0.6*a);
+      glowAt(p.x, p.y, r*3.2, r*3.2, R[1], al*0.55, 0.9);
+      ctx.globalAlpha = al; ctx.fillStyle = R[0];
+      ctx.beginPath(); ctx.arc(p.x, p.y, r*0.55, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
       return;
     }
-    const L = p.len*G*(0.35 + 0.65*a)/sp;
+    const w = p.sz*G, tx = p.x - p.vx*3.2, ty = p.y - p.vy*3.2;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.3 + 0.7*a;
-    ctx.strokeStyle = p.clr; ctx.lineCap = 'round'; ctx.lineWidth = p.w*G;
-    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx*L, p.y - p.vy*L); ctx.stroke();
+    if(Math.abs(tx - p.x) + Math.abs(ty - p.y) > w*0.8){
+      const c = spkRGB(col), gr = ctx.createLinearGradient(p.x, p.y, tx, ty);
+      gr.addColorStop(0, 'rgba('+c[0]+','+c[1]+','+c[2]+','+al+')');
+      gr.addColorStop(1, 'rgba('+c[0]+','+c[1]+','+c[2]+',0)');
+      ctx.strokeStyle = gr; ctx.lineWidth = w; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(tx, ty); ctx.stroke();
+    }
+    ctx.globalAlpha = al; ctx.fillStyle = hot;
+    ctx.beginPath(); ctx.arc(p.x, p.y, w*0.75, 0, Math.PI*2); ctx.fill();
     ctx.restore();
-    glowAt(p.x, p.y, 1.8*G, 1.8*G, p.clr, 0.5 + 0.5*a, 0.8);
+    glowAt(p.x, p.y, w*3, w*3, col, al*0.3, 0.6);
     return;
   }
   const k = 1 - a;                               // 0 new .. 1 gone

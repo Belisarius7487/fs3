@@ -249,6 +249,8 @@ function drawLaser(b, core, glow, hot){
 // Where a bolt strikes: a small spray in its own colour.
 function laserSpark(x, y, core){
   if(PARTS.length >= LASER_SPARK_CAP) return;
+  // F190: under the new look the hull sparks (hullHit) are the whole hit
+  if(typeof HITFX_NEW !== 'undefined' && HITFX_NEW) return;
   for(let k=0;k<4;k++){
     const a = Math.random()*Math.PI*2, s = 0.6 + Math.random()*1.6;
     PARTS.push({x:x, y:y, vx:Math.cos(a)*s, vy:Math.sin(a)*s,

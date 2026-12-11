@@ -2390,7 +2390,7 @@ function beamImpactAt(o, ang, large, tr){
   const vEn = (tr && tr.vis) ? tr.vis : hullPt(o, ex0, ey0), ex = vEn.x, ey = vEn.y;
   // v261 (F79): a 3D beam (tr.vis) has its entry drawn in 3D with it
   if(HITFX_NEW){
-    if(fc%2===0) beamHitNew(ex, ey, ang, large, false);   // F190: hard sparks, no fireball
+    beamHitNew(ex, ey, ang, large, false);   // F190: sparks, no fireball
   } else if(fc%2===0 && !(tr && tr.vis)){
     spawnFireball(ex, ey, (large?15:9), (large?16:11));
     for(let i=0;i<(large?4:2);i++){
@@ -2415,7 +2415,7 @@ function beamImpactAt(o, ang, large, tr){
       const vEx = tr.exitVis || hullPt(o, tr.exit.x, tr.exit.y);     // v209
       // v261 (F79, F80): a 3D beam (tr.exitVis) has its exit drawn in 3D
       if(HITFX_NEW){
-        if(fc%2===0) beamHitNew(vEx.x, vEx.y, ang, large, true);
+        beamHitNew(vEx.x, vEx.y, ang, large, true);
       } else if(fc%2===0 && !tr.exitVis){
         spawnFireball(vEx.x, vEx.y, (large?18:10), (large?20:12));
         for(let i=0;i<(large?7:3);i++){

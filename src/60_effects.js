@@ -4,46 +4,95 @@
 // They used to set a full-screen flash as well, which is why the screen lit
 // up when the player HIT something. Taken out in v220 (Silvio); see draw()
 // in 70_ui.js.
-// F190 (v472, Silvio 11.12.2026): the hit sparks were "viel zu weich und
-// schwammig und zu uebertrieben". New look (HITFX_NEW): few small HARD sparks,
-// short solid streaks along their flight, no soft glow, no fireball; a beam
-// hit looks different from a bolt hit. &hitfx=old brings the old look back and
-// the bench &m=95 shows both side by side.
+// F190 (Silvio 11.12.2026): the hit sparks were "viel zu weich und schwammig
+// und zu uebertrieben". v472-v475 tried straight strokes ("billige Striche").
+// v476: real sparks. Each one is a hard glowing point with a short tail of
+// motion blur; it leaves fast, brakes, and cools as it goes - white, yellow,
+// orange, a dull red, out. Sizes, speeds and lifetimes all differ; a few
+// larger embers glow on after the rest. Thrown back off the struck surface
+// where the shot's heading is known. A beam hit is its own thing: a steady
+// white-hot point that spits a stream of sparks and drops molten embers.
+// &hitfx=0 brings the old look back; the bench &m=95 shows both.
 const HITFX_NEW = (typeof urlNum === 'function') ? urlNum('hitfx', 1, 0, 1) === 1 : true;
-// One hard spark: a straight streak (type 'hspk', drawn by dmgDrawPart,
-// 20_render.js). len and w are screen pixels. vx=vy=0 gives a small square.
-function hardSpark(x, y, ang, spd, life, len, w, clr){
-  PARTS.push({type:'hspk', free:true, x:x, y:y, vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd,
-              life:life, ml:life, len:len, w:w, clr:clr});
+// Heat ramps, hot to cold. Each step is a glow colour too (glowAt caches one
+// sprite per colour), so they stay a short fixed list.
+const SPK_HOT  = ['#fffaf0','#ffe9a0','#ffc24a','#ff8a1e','#e04a12','#7a1c08'];
+const SPK_COLD = ['#f4fbff','#c4ecff','#7fd0ff','#3c96ff','#1f52c8','#0c2366'];
+const SPK_RGB = {};
+function spkRGB(h){ return SPK_RGB[h] || (SPK_RGB[h] = [parseInt(h.substr(1,2),16), parseInt(h.substr(3,2),16), parseInt(h.substr(5,2),16)]); }
+// A ramp from a gun's colour: white, its hot centre, the colour, darker.
+const SPK_GUN = {};
+function spkGunRamp(col){
+  if(SPK_GUN[col]) return SPK_GUN[col];
+  const c = spkRGB(col.length === 7 ? col : '#ffffff'), hx = function(k){
+    const f = function(v){ v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); };
+    return '#' + f(c[0]*k) + f(c[1]*k) + f(c[2]*k); };
+  return (SPK_GUN[col] = ['#ffffff', hotOf(col), col, hx(0.7), hx(0.42), hx(0.2)]);
 }
-const HF_HULL = ['#ffb030','#ffd860','#ff7a1a','#ffffff'];
-function hullHitNew(x, y){
-  for(let i=0;i<16;i++)
-    hardSpark(x, y, Math.random()*Math.PI*2, 0.8+Math.random()*3, 10+((Math.random()*12)|0), 7+Math.random()*7, 1.2, HF_HULL[(Math.random()*4)|0]);
-  hardSpark(x, y, 0, 0, 5, 0, 4, '#ffd070');
+// One spark. spd is in screen pixels a step (times fxG, so a burst looks
+// the same at every zoom), dr the braking per step, life in steps, sz its
+// thickness in screen pixels, ramp its heat colours, k how fast it cools
+// (above 1: hot only briefly), fl whether it flickers.
+function spark(x, y, ang, spd, dr, life, sz, ramp, k, fl){
+  const G = fxG();
+  PARTS.push({type:'hspk', free:true, x:x, y:y, vx:Math.cos(ang)*spd*G, vy:Math.sin(ang)*spd*G,
+              dr:dr, life:life|0, ml:life|0, sz:sz, ramp:ramp, k:k, fl:fl});
 }
-function shieldHitNew(x, y){
-  for(let i=0;i<16;i++)
-    hardSpark(x, y, Math.random()*Math.PI*2, 0.8+Math.random()*3, 9+((Math.random()*10)|0), 7+Math.random()*6, 1.2, ['#66bbff','#bfe3ff','#ffffff'][(Math.random()*3)|0]);
-  PARTS.push({type:'ring', x:x, y:y, r:2, maxR:13, life:9, ml:9, lw:1, cr:150, cg:205, cb:255});
+// The point of impact itself: a hard white core and a tight bloom, a few
+// steps long.
+function sparkFlash(x, y, sz, ramp, life){
+  PARTS.push({type:'hspk', free:true, x:x, y:y, vx:0, vy:0, dr:0, life:life||4, ml:life||4, sz:sz, ramp:ramp, k:1, flash:true});
 }
-function laserHitNew(x, y, col){
-  const pal = col ? ['#ffffff', col, hotOf(col)] : ['#ffffff','#ffff99','#aaff88'];
-  for(let i=0;i<10;i++)
-    hardSpark(x, y, Math.random()*Math.PI*2, 1+Math.random()*3, 8+((Math.random()*8)|0), 6+Math.random()*6, 1.1, pal[(Math.random()*3)|0]);
-  hardSpark(x, y, 0, 0, 5, 0, 3, '#ffffff');
+// A burst. dir: heading the sparks are thrown along (null: all round),
+// cone: half its width. n sparks of which some are slow long embers.
+function sparkBurst(x, y, dir, cone, n, ramp, o){
+  o = o || {};
+  const vmax = o.v || 6, emb = o.emb == null ? 2 : o.emb;
+  for(let i=0;i<n;i++){
+    const a = (dir == null || Math.random() < 0.15) ? Math.random()*Math.PI*2
+            : dir + (Math.random() + Math.random() - 1)*cone;      // more of them near the middle
+    const r = Math.random();
+    spark(x, y, a, vmax*(0.25 + 0.75*r*r), 0.86 + Math.random()*0.06,
+          6 + Math.random()*16, 0.7 + Math.random()*0.7, ramp, 1.3 + Math.random()*0.8, Math.random() < 0.4);
+  }
+  for(let i=0;i<emb;i++){
+    const a = dir == null ? Math.random()*Math.PI*2 : dir + (Math.random()-0.5)*cone*1.4;
+    spark(x, y, a, vmax*(0.15 + Math.random()*0.2), 0.93 + Math.random()*0.03,
+          30 + Math.random()*25, 1.3 + Math.random()*0.6, ramp, 0.7, true);
+  }
 }
-// A beam holds on the hull: a steady white point and thin fast sparks thrown
-// back along the beam in a narrow fan - the exit side throws them forward.
+// Back off the surface: the reverse of the shot's heading.
+function spkBack(ang){ return (ang == null || isNaN(ang)) ? null : ang + Math.PI; }
+function hullHitNew(x, y, ang){
+  sparkFlash(x, y, 2.6, SPK_HOT, 4);
+  sparkBurst(x, y, spkBack(ang), 1.1, 16, SPK_HOT, {v:9, emb:3});
+}
+function shieldHitNew(x, y, ang){
+  // Energy, not metal: colder, quicker, no embers.
+  sparkFlash(x, y, 2.8, SPK_COLD, 5);
+  sparkBurst(x, y, spkBack(ang), 1.4, 14, SPK_COLD, {v:9, emb:0});
+}
+function laserHitNew(x, y, col, ang){
+  const ramp = col ? spkGunRamp(col) : SPK_HOT;
+  sparkFlash(x, y, 2.4, ramp, 4);
+  sparkBurst(x, y, spkBack(ang), 1.0, 12, ramp, {v:8, emb:1});
+}
+// Called every step a beam holds on a hull: a steady white-hot point that
+// flickers, a stream of fast sparks spat back along the beam (forward from
+// the exit wound), and now and then a slow molten ember.
 function beamHitNew(x, y, ang, large, exit){
-  const dir = exit ? ang : ang + Math.PI, n = large ? 6 : 4;
-  hardSpark(x, y, 0, 0, 4, 0, large ? 4 : 3, '#ffffff');
+  const dir = exit ? ang : ang + Math.PI, L = large ? 1.5 : 1;
+  sparkFlash(x, y, (large ? 3.6 : 2.6)*(0.85 + Math.random()*0.3), SPK_HOT, 2);
+  const n = (large ? 2 : 1) + (Math.random() < 0.5 ? 1 : 0);
   for(let i=0;i<n;i++)
-    hardSpark(x, y, dir + (Math.random()-0.5)*0.7, 3+Math.random()*3.5, 6+((Math.random()*6)|0), 14+Math.random()*10, 1.1, ['#ffffff','#ffe9b0','#ffb050'][(Math.random()*3)|0]);
+    spark(x, y, dir + (Math.random() + Math.random() - 1)*0.6, (4 + Math.random()*4)*L, 0.88 + Math.random()*0.05,
+          8 + Math.random()*12, 0.6 + Math.random()*0.6, SPK_HOT, 1.6, Math.random() < 0.5);
+  if(Math.random() < (large ? 0.35 : 0.2))
+    spark(x, y, dir + (Math.random()-0.5)*1.6, (1 + Math.random()*1.5)*L, 0.95, 35 + Math.random()*25, 1.4 + Math.random()*0.5, SPK_HOT, 0.6, true);
 }
-function shieldHit(x, y) {
+function shieldHit(x, y, ang) {
   f3dShieldHit(F3D_PL, x, y);     // v205: the hit on her shield mesh
-  if(HITFX_NEW) return shieldHitNew(x, y);
+  if(HITFX_NEW) return shieldHitNew(x, y, ang);
   shieldHitOld(x, y);
 }
 function shieldHitOld(x, y) {
@@ -56,8 +105,8 @@ function shieldHitOld(x, y) {
   }
 }
 
-function hullHit(x, y) {
-  if(HITFX_NEW) return hullHitNew(x, y);
+function hullHit(x, y, ang) {
+  if(HITFX_NEW) return hullHitNew(x, y, ang);
   hullHitOld(x, y);
 }
 function hullHitOld(x, y) {
@@ -70,8 +119,8 @@ function hullHitOld(x, y) {
   }
 }
 
-function laserHit(x, y, col) {
-  if(HITFX_NEW) return laserHitNew(x, y, col);
+function laserHit(x, y, col, ang) {
+  if(HITFX_NEW) return laserHitNew(x, y, col, ang);
   laserHitOld(x, y, col);
 }
 function laserHitOld(x, y, col) {
@@ -1541,7 +1590,7 @@ function update(){
         damageEnemy(o, b.dmg||(b.big?20:8), _hp.x, _hp.y, false, 'bolt', eSrc(b));
         PREY_HIT = false;
         if(o.prey && o.hp<=0 && !o.dead) o.captureLock = false;
-        hullHit(b.x, b.y);   // v210: the shot is on her drawn hull
+        hullHit(b.x, b.y, Math.atan2(b.vy, b.vx));   // v210: the shot is on her drawn hull
         if(b.kind==='bomb') bombBlast(b.x,b.y); else if(b.kind==='missile') sndPlay('missile_explosion', b.x);
         // No points and no pickups: the player did not earn this one.
         if(o.hp<=0 && !o.dead) killEnemy(o, fi, false, false);
@@ -1575,7 +1624,7 @@ function update(){
         if(!a.small) dmgHit(a, hx, hy, _ad);   // and they keep the marks (v180)
         if(a.small) a.jinkReq=true;
         const vh=hullPt(a, hx, hy);        // v209: the sparks on her model (v210: = the shot)
-        hullHit(vh.x, vh.y);
+        hullHit(vh.x, vh.y, Math.atan2(b.vy, b.vx));
         if(!b.kind) laserSpark(vh.x, vh.y, b.col || raceCol(b.faction).core);
         if(b.kind==='bomb') bombBlast(b.x,b.y); else if(b.kind==='missile') sndPlay('missile_explosion', b.x);
         eBullets.splice(i,1);
@@ -1596,8 +1645,8 @@ function update(){
         if(player.sh>0){
           const absorbed=Math.min(player.sh,dmg);
           player.sh-=absorbed; player.shDelay=90; player.shHit=SH_FLASH;
-          shieldHit(b.x,b.y);
-          if(dmg>absorbed){player.hp-=dmg-absorbed;hullHit(b.x,b.y);}
+          shieldHit(b.x,b.y,Math.atan2(b.vy,b.vx));
+          if(dmg>absorbed){player.hp-=dmg-absorbed;hullHit(b.x,b.y,Math.atan2(b.vy,b.vx));}
         } else {
           player.hp-=dmg; hullHit(b.x,b.y);
         }
@@ -1670,7 +1719,7 @@ function update(){
         // F70 (v258): the flash of the hit stays on her hull as the view moves
         const _hf=(typeof hullFxBegin==='function')?hullFxBegin(e):null;
         try{
-        laserHit(b.x,b.y,b.col);   // v209: on her model (v210: the shot is on it)
+        laserHit(b.x,b.y,b.col,Math.atan2(b.vy,b.vx));   // v209: on her model (v210: the shot is on it)
         // F164 (v400): a bolt aimed at a reactor strikes it, as a bomb does.
         let _bx=_hp.x, _by=_hp.y;
         if(b.aimR && !b.aimR.dead && e.reactors && e.reactors.indexOf(b.aimR)>=0){
@@ -1993,16 +2042,16 @@ function fxDemoTick(){
   const cols = fxDemoCols(), rows = [{y:fxDemoY(-1), nw:false}, {y:fxDemoY(1), nw:true}];
   for(const r of rows){
     const hh = r.nw ? hullHitNew : hullHitOld, sh = r.nw ? shieldHitNew : shieldHitOld, lh = r.nw ? laserHitNew : laserHitOld;
-    hh(cols[0], r.y);
-    sh(cols[1], r.y);
-    lh(cols[2], r.y, '#7fff6a');
+    hh(cols[0], r.y, 0);
+    sh(cols[1], r.y, 0);
+    lh(cols[2], r.y, '#7fff6a', 0);
   }
 }
 function fxDemoBeam(){
   if(typeof wave === 'undefined' || wave !== 95 || paused) return;
   const x = fxDemoCols()[3];
   for(const r of [{y:fxDemoY(-1), nw:false}, {y:fxDemoY(1), nw:true}]){
-    if(r.nw){ if(fc%2===0) beamHitNew(x, r.y, 0, false, false); }
+    if(r.nw){ beamHitNew(x, r.y, 0, false, false); }
     else if(fc%2===0){
       spawnFireball(x, r.y, 9, 11);
       for(let i=0;i<2;i++){ const a = Math.PI + (Math.random()-0.5)*2.2, sp = 1.2+Math.random()*2.6;
