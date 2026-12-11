@@ -4,7 +4,7 @@ Browserspiel FS3 für die HLP-Community. Silvio Walther ist kreativer Leiter, ke
 
 ## Stand (11.12.2026)
 
-- Version v457: STR Runde 3 Teil 2 gebaut (M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn, F186, Urteil offen; Annahmen dort). FS1 (M1–M34) abgeschlossen und abgenommen. STR: M35–M48 abgenommen (Runde 1 v422, Runde 2 v449, Runde 3 Teil 1 M45 Betrayed, M46 Bad Blood, M47 Exodus, M48 Forced Hand am 10.12.2026 in v456; F183–F185 im Archiv). **Als Nächstes: Silvios Urteil zu F186**, danach die letzten STR-Missionen (str16 bis str18); der NTF-Zyklus beginnt jetzt bei 52, die STR-Nummern müssen ihn wieder nach hinten schieben.
+- Version v471 (F188/F189 Beams an Türmen abgenommen, Testmission &m=94); davor v457: STR Runde 3 Teil 2 gebaut (M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn, F186, Urteil offen; Annahmen dort). FS1 (M1–M34) abgeschlossen und abgenommen. STR: M35–M48 abgenommen (Runde 1 v422, Runde 2 v449, Runde 3 Teil 1 M45 Betrayed, M46 Bad Blood, M47 Exodus, M48 Forced Hand am 10.12.2026 in v456; F183–F185 im Archiv). **Als Nächstes: Silvios Urteil zu F186**, danach die letzten STR-Missionen (str16 bis str18); der NTF-Zyklus beginnt jetzt bei 52, die STR-Nummern müssen ihn wieder nach hinten schieben.
 - STR-Baustopp aufgehoben (Silvio, 10.12.2026: „Ok, dann bau mal los“ zum Entwurf Runde 3). F177 (Maßstab, Flug, Tragliste der Frachter) ist abgenommen und archiviert.
 - Nichts bauen, bevor Silvio es ausdrücklich sagt.
 

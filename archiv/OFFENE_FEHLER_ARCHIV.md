@@ -8166,3 +8166,17 @@ Stand: Der Beamstart kommt aus einem festen Montagepunkt (`mountPos`, aus `F3D_G
 **v467 (11.12.2026):** Silvio sagt zur Hades in v466: „Jetzt passt es wunderbar“. Testmission `&m=94` („Test: Barrel beams“, FS2-Ära, weil die Hippocrates nur dort läuft): Orion, Hippocrates, Cain, Lilith und Demon feuern ohne Pause nur auf die verbündete Arcadia (`beamFocus`, `fireOnly`), unverwundbar, nichts zu gewinnen. Silvio sieht sich die fünf an; danach Abnahme und Archiv.
 
 **Abgenommen (Silvio, 11.12.2026, „Passt alles“):** Hades (v466) und Orion, Hippocrates, Cain, Lilith, Demon (Testmission `&m=94`, v467). Neu daraus: F189 (Demon, Beamverlauf an der Hülle).
+
+## F189 — Demon: Beamstrahlen an der Hülle (11.12.2026, ABGENOMMEN v471, im Archiv)
+
+Silvio, 11.12.2026, wörtlich (nach dem Test von `&m=94`, v467, dort passten alle anderen): „Passt alles. Bei der Demon hab ich allerdings ein Problem dabei festgestellt wo auf ihrer Schiffshülle Beamstrahlen langlaufen bzw. wo sie von der Hülle verdeckte werden“. Offen: an welchem Turm und bei welchem Beam, wie es aussieht. Nachfragen, nicht deuten.
+
+**v468 (11.12.2026), Silvios zwei Bilder aus `&m=94`:** (1) Der vordere Beam der Demon auf der dem Spieler zugewandten Seite kommt erst an der Nase zum Vorschein. Vermutung (nicht im Bild geprüft): der Strahl begann am Drehpunkt auf der Hüllenhaut, die Hülle davor verdeckte ihn bis zum Bug. Jetzt beginnt jeder verankerte 3D-Beam an der Oberkante des Turms (`f3dTurretTop`, Höhe aus dem Turmgitter). (2) „Beamstrahlen brechen nicht ab“: hinter der getroffenen Arcadia endete der Strahl nach wenigen hundert Einheiten, weil die Gesamtlänge ab dem Turm auf 2000/Zoom begrenzt war. Jetzt läuft er ab dem Austritt 3000/Zoom weiter (3D) bzw. 3500/Zoom ab Turm (flach), also über den Bildrand hinaus.
+
+**v469 (11.12.2026):** Silvio, Bilder aus v468: „Nicht ggelöst“, Demon und Orion (mittlerer Beam): der Strahl bleibt hinter Teilen der eigenen Hülle verdeckt (Orion: nur der Glimmer am Turm, kein Strahl). Die Turmoberkante allein half also nicht. Vermutung (nicht im Bild geprüft): in der 3D-Zeichnung verdeckt die eigene Hülle den Strahl wie jede andere. Jetzt wird der Beam eines Turms, der zur Kamera zeigt (nicht `mountHid`), über der eigenen Hülle ohne Tiefentest gezeichnet (`d.sh` in `f3dBeamPass`), wie es der flache Beam schon tat; Türme auf der abgewandten Flanke bleiben verdeckt.
+
+**v470 (11.12.2026):** Silvio, v469: „fast perfekt“, nur Partikel (Glimmer/Funken) und Strahl sind leicht gegeneinander versetzt. Ursache (Vermutung): der Glimmer sitzt noch am alten Drehpunkt (`mountPosV`), der 3D-Strahl an der Turmoberkante. Jetzt merkt sich `f3dBeamEnds` den Startpunkt (`b._sv`) und `mountPosV` nimmt ihn für Glimmer und Funken.
+
+**v471 (11.12.2026):** Silvio, v470: „Jetzt passt auch das.“ Neuer Wunsch dazu: Partikel eines Beams, die auf der vom Spieler abgewandten Schiffsseite entstehen, sollen nicht auf der zugewandten Seite zu sehen sein. Ursache (Vermutung): die Funken am Mündungsfeuer (`PARTS`) werden über allen Rümpfen gezeichnet. Jetzt entstehen sie bei einem Turm der abgewandten Flanke (`mountHid`) gar nicht (`drawBeamOrb`). Glimmer und Ladeteilchen werden dort schon unter dem Rumpf gezeichnet.
+
+**Abgenommen (Silvio, 11.12.2026, „Perfekt!“, v471).** Gelöst: Strahl ab Turmoberkante, über der eigenen Hülle ohne Verdeckung (zur Kamera zeigende Türme), Beams laufen über den Bildrand hinaus, Glimmer am selben Startpunkt, keine Funken von Türmen der abgewandten Flanke.
