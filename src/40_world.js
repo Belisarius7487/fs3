@@ -2077,6 +2077,9 @@ function updateBossCalls(){
 // enemy's answer. Mission ships carry an id (uid), called ones do not.
 function capResponseHost(a){
   if(a.small || a.dead || a.warpOut) return false;
+  // A test bench that says so (noAnswer, e.g. &m=95) calls no Shivan
+  // answer down: it is there to show something, not to start a fight.
+  if(typeof SCRIPT_WAVES !== 'undefined' && SCRIPT_WAVES[wave] && SCRIPT_WAVES[wave].noAnswer) return false;
   return !(fs1Arms() && a.uid);
 }
 // F159 (Silvio, 28.11.2026): "wenn es möglich ist, ein Unterstützungsschiff

@@ -527,7 +527,12 @@ function drawShotsAt(under){
 
       // Halo underneath the ordnance so it never blends into a nebula.
       // Drawn unrotated and additively, then the body goes on top.
+      // F190 (Silvio: the Cain's missiles looked unlike the Orion's): under the
+      // new look a missile has no soft halo and sheds no soft sparks - the
+      // motor sparks of trailFeed are the same for every side. Bombs keep it.
+      const _soft = !(typeof HITFX_NEW !== 'undefined' && HITFX_NEW && b.kind !== 'bomb');
       const halo=(b.kind==='bomb'?2.6:1.9)*b.w*G*(0.92+0.08*Math.sin(fc*0.5));
+      if(_soft){
       ctx.save();
       ctx.globalCompositeOperation='lighter';
       try{
@@ -539,11 +544,12 @@ function drawShotsAt(under){
         ctx.beginPath(); ctx.arc(bx,by,halo,0,Math.PI*2); ctx.fill();
       }catch(ex){}
       ctx.restore();
+      }
 
       // v216: the FS trail behind a missile (drawTrail, 63_fxanim.js)
       if(b.kind!=='bomb' && typeof drawTrail==='function') try{ drawTrail(b, b.w*0.5*G); }catch(et){}
       // Glowing sparks shed along the flight path
-      if(fc%2===0){
+      if(_soft && fc%2===0){
         const sa=ang+Math.PI+(Math.random()-0.5)*0.8;
         const sp=0.6+Math.random()*1.4;
         PARTS.push({x:bx,y:by,vx:Math.cos(sa)*sp,vy:Math.sin(sa)*sp,
