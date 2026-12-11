@@ -529,7 +529,7 @@ function f3dLevel(key, tag, size){
       // full one, the only one the field loads now
       const pnd = head.nodes && p.node ? head.nodes[p.node] : null;
       if(tag === 'full' && p.kind !== 'skip' && !(pnd && pnd.k === 'deb')){
-        (L.cpu = L.cpu || []).push({pos: new Int16Array(data.slice(p.pos, p.pos + p.nv*6)),
+        (L.cpu = L.cpu || []).push({node: p.node || 0, pos: new Int16Array(data.slice(p.pos, p.pos + p.nv*6)),
           idx: p.big ? new Uint32Array(data.slice(p.idx, p.idx + p.ni*4)) : new Uint16Array(data.slice(p.idx, p.idx + p.ni*2))});
       }
       L.parts.push({kind: p.kind, tex: (p.tex||'').toLowerCase(), n: p.ni, big: p.big, node: p.node || 0,
@@ -1270,11 +1270,45 @@ function f3dRayHitsLocal(L, M, A, B, tMax){
 // The two ends of a beam in the world (GL: y up), once per picture: S at
 // the turret, T where it meets her hull. b.anc.vis: T as the camera shows
 // it in the plane, for the fire of the hit (beamImpact).
+// F189 (Silvio, 11.12.2026, Demon): a beam turret's beam starts at the top
+// of her turret, not at the pivot on the hull's skin (there the hull in
+// front of it hid the ray all the way to the bow). The height of the
+// turret along her axis, from her own mesh (the parts of her nodes), once
+// per model: {pv, ax, top} in model units, or null.
+function f3dTurretTop(L, ti){
+  if(!L || !L.head || !L.head.nodes || !L.cpu || ti == null) return null;
+  const c = L.tt || (L.tt = {});
+  if(c[ti] !== undefined) return c[ti];
+  const N = L.head.nodes, K = 1/32767;
+  let nd = null; const ids = {};
+  for(let j = 1; j < N.length; j++) if(N[j] && N[j].ti === ti && (N[j].k === 'base' || N[j].k === 'gun')){ ids[j] = true; if(N[j].k === 'base') nd = N[j]; }
+  if(!nd) return (c[ti] = null);
+  const pv = nd.pv, ax = nd.ax;
+  let top = 0;
+  for(const q of L.cpu){
+    if(!ids[q.node]) continue;
+    const P = q.pos;
+    for(let i = 0; i + 2 < P.length; i += 3){
+      const d = (P[i]*K - pv[0])*ax[0] + (P[i+1]*K - pv[1])*ax[1] + (P[i+2]*K - pv[2])*ax[2];
+      if(d > top) top = d;
+    }
+  }
+  return (c[ti] = top > 0 ? {pv: pv, ax: ax, top: top} : null);
+}
 function f3dBeamEnds(e, b){
   const A = b.anc, o = A.o;
   if(A._g3f === F3D_FRAME && A._g3) return A._g3;
   const p = mountPos(e, b);
-  const S = [p.x, -p.y, Math.min(0, f3dMidZ(e) + mountDepth(e, b))];
+  let S = [p.x, -p.y, Math.min(0, f3dMidZ(e) + mountDepth(e, b))];
+  if(!b.mz && b.ti != null){
+    const Le = f3dReadyLevel(f3dKey(e)), tt = f3dTurretTop(Le, b.ti);
+    if(tt){
+      const Me = f3dMat(e, e.x|0, e.y|0, Le);
+      const lp = [tt.pv[0] + tt.ax[0]*tt.top, tt.pv[1] + tt.ax[1]*tt.top, tt.pv[2] + tt.ax[2]*tt.top];
+      const W = f3dFromLocal(Me, lp);
+      if(isFinite(W[0] + W[1] + W[2])) S = [W[0], W[1], Math.min(0, W[2])];
+    }
+  }
   const L = f3dReadyLevel(f3dKey(o));
   const M = f3dMat(o, o.x|0, o.y|0, L);
   const q = beamAncPt(b), mid = [q.x, -q.y, f3dMidZ(o)];
@@ -1302,7 +1336,10 @@ function f3dBeamEnds(e, b){
     A.exitSurf = A.exitDist > 0.5 ? true : null;
   }
   const X = A.exitSurf ? [T[0] + d[0]*A.exitDist, T[1] + d[1]*A.exitDist, T[2] + d[2]*A.exitDist] : T;
-  let run = Math.max(0, 2000/((typeof CAM !== 'undefined' && CAM.z) || 1) - Math.hypot(X[0] - S[0], X[1] - S[1], X[2] - S[2]));
+  // Silvio, 11.12.2026: beams never break off - they lose their effect with
+  // range, but run on past the edge of the picture (from the exit, not from
+  // the turret: a far shooter left a stub of a few hundred units)
+  let run = 3000/((typeof CAM !== 'undefined' && CAM.z) || 1);
   // not past the camera's far plane (f3dVP: 3 eye distances)
   const zMin = -1.8*f3dEyeD();
   if(d[2] < -1e-6) run = Math.max(0, Math.min(run, (X[2] - zMin)/(-d[2])));

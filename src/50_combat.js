@@ -3656,7 +3656,7 @@ function drawBeamRays(e, own) {
     // the hard edge (Silvio)
     // v260 (F78): an anchored beam drawn flat runs on through her and
     // beyond, under her hull, as before - only its direction is the anchor's
-    const len = own ? ownRunSmooth(e, b, mpF.x, mpF.y, ang) : Math.max(ancLen, 2000/CAM.z);
+    const len = own ? ownRunSmooth(e, b, mpF.x, mpF.y, ang) : Math.max(ancLen, 3500/CAM.z);   // F189: runs on past the picture
     const g = fxG();                           // v209: v207 widths on the screen
     if(len <= 0) continue;
     const ex=mpF.x+Math.cos(ang)*len, ey=mpF.y+Math.sin(ang)*len;
