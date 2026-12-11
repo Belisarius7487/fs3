@@ -1948,13 +1948,36 @@ function dmgInfo(key){
       }
     }
     for(let i=0;i<solid.length;i++) solid[i] = cnt[i] ? solid[i]/cnt[i] : 0;
+    // F191 (Silvio 11.12.2026: "wo ist eigentlich die Schadenszeichnung bei
+    // Schiffen abgeblieben?"): since the 2D sprites went (F103) her picture
+    // here is an empty canvas, nothing was solid and no mark or tear could
+    // be placed. Her outline now comes from the hit map of her model
+    // (MASKS3D, as onHull reads it; ky: the map's height in sprite heights).
+    const m3 = (typeof MASKS3D !== 'undefined') ? MASKS3D[key] : null;
+    if(m3 && m3.bits){
+      const ky = m3.ky || 1;
+      for(let gy=0;gy<GY;gy++) for(let gx=0;gx<GX;gx++){
+        let on = 0, n = 0;
+        for(let sy=0;sy<3;sy++) for(let sx=0;sx<3;sx++){
+          const lx = (gx + (sx+0.5)/3)/GX, ly = ((gy + (sy+0.5)/3)/GY - 0.5)/ky + 0.5;
+          n++;
+          if(ly < 0 || ly >= 1) continue;
+          if(m3.bits[((ly*m3.h)|0)*m3.w + ((lx*m3.w)|0)] === 1) on++;
+        }
+        solid[gy*GX+gx] = Math.max(solid[gy*GX+gx], on/n);
+      }
+    }
     const dc = document.createElement('canvas'); dc.width = W; dc.height = H;
     dc.getContext('2d').putImageData(dark, 0, 0);
     const zones = [];
     for(let i=0;i<zl.length;i++) if(zl[i] > 3)
       zones.push({sx:(i%ZX)*W/ZX, sy:((i/ZX)|0)*H/ZY, sw:W/ZX, sh:H/ZY, r:dmgSeed(i+W)});
     zones.sort(function(a,b){ return a.r-b.r; });
-    DMG_INFO[key] = {GX:GX, GY:GY, solid:solid, dark:dc, zones:zones};
+    const res = {GX:GX, GY:GY, solid:solid, dark:dc, zones:zones};
+    // her model's hit map not built yet: ask again later instead of keeping
+    // an outline with nothing in it
+    if(!m3 && !solid.some(function(x){ return x >= 0.7; })) return res;
+    DMG_INFO[key] = res;
   }catch(err){ DMG_INFO[key] = null; }
   return DMG_INFO[key];
 }
@@ -1969,7 +1992,11 @@ function dmgSolid(inf, u, v, grow){
   return true;
 }
 function dmgState(e){
-  if(e.dm) return e.dm;
+  if(e.dm){
+    // F191: her outline was taken before her model's hit map was there
+    if(DMG_INFO[e.img] === undefined){ const inf = dmgInfo(e.img); if(inf) e.dm.inf = inf; }
+    return e.dm;
+  }
   const inf = dmgInfo(e.img); if(!inf) return null;
   const img = IMGS[e.img], big = img.width*e.sc;
   e.dm = {inf:inf, scorch:[], gashes:[], craters:[], acc:0, dirty:true, dead:0, dying:[],

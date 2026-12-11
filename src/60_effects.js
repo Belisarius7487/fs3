@@ -2061,6 +2061,10 @@ function fxDemoTick(){
   if(typeof wave === 'undefined' || wave !== 95 || paused) return;
   const dd = byId('DD')[0], c1 = byId('C1')[0], c2 = byId('C2')[0];
   if(!dd || !c1 || dd.dead || c1.dead) return;
+  // F191: the target starts at a third of her hull, her damage drawn on her
+  // (dmgPreset), and stays there
+  if(!dd._fxHurt && dd.maxHp && typeof MASKS3D !== 'undefined' && MASKS3D[dd.img]){ dd._fxHurt = true; dd.keepAlive = true; dd.hp = dd.maxHp*0.35; dd.dm = null; if(dmgEligible(dd)) dmgPreset(dd); }
+  if(dd.maxHp && dd.hp < dd.maxHp*0.3) dd.hp = dd.maxHp*0.3;
   if(fc % 150 === 0){
     const wp = secDef('hornet1'), a = Math.atan2(c1.y - dd.y, c1.x - dd.x);
     pBullets.push({x:dd.x, y:dd.y, vx:Math.cos(a)*wp.spd*TEMPO_K, vy:Math.sin(a)*wp.spd*TEMPO_K, w:12, h:4,

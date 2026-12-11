@@ -1059,6 +1059,7 @@ Noch offen, brauchen Bild aus dem echten Spiel: (a) „Treffereffekte auf die St
 **v460 (11.12.2026):** Silvio schlug eine Testmission vor, in der er Arcadia-Treffer und Hades-Beams sieht (`&m=93`, „Test: Arcadia and Hades"): eine feindliche Arcadia, die treffbar und unverwundbar ist (`shieldShow` mit `invuln`), eine verbündete Arcadia als Ziel und die Hades, die nur auf diese feuert. Nichts zu gewinnen, wie `&m=92`. Silvios Test von v458: Schiff links unten im Bild war die Ragnarok, Treffereffekte lagen im leeren Raum.
 
 **v472–v481 (11.12.2026):** F190 Treffer-Partikel neu (harte Funken, Beams eigener Look, v480 Beam-Trefferpunkt), Test `&m=95`, Urteil offen.
+**v482 (11.12.2026):** F191 Schadenszeichnung an Großkampfschiffen fehlte (Umriss aus den alten 2D-Bildern leer), Test `&m=95` (Orion startet bei 35 % Hülle), Urteil offen.
 
 **v461:** Silvio: die feindliche Arcadia in `&m=93` ließ sich nicht treffen. Ursache: `shieldShow` wurde an Stationen (`c:'in'`) nicht ins Feld kopiert. Behoben. Seine Bilder aus v460: der Hades-Beam endet in der Luft über der verbündeten Arcadia, also dieselbe zu große Trefferfläche wie bei seinen Schüssen.
 
@@ -1083,3 +1084,10 @@ Gebaut (v472): `HITFX_NEW` (Standard; `&hitfx=0` bringt den alten Look zurück).
 **v480:** Silvio: „Die Position des Treffers macht keinen Sinn.“ Ursache: Cain/Lilith haben Läufe, ihre Beams werden flach in der Ebene gezeichnet; die 2D-Maske (hullTrace) fand keinen Eintritt und fiel auf die Schiffsmitte zurück. Neu `f3dFlatSeen` (59_field3d.js): sucht entlang der gezeichneten Beamlinie, wo sie das sichtbare Modell betritt und verlässt; dort sitzen Eintritts- und Austrittsfunken. Für verankerte 3D-Beams `f3dBeamSeen` (sichtbarer Ein- und Austritt statt verdecktem Trefferpunkt). Im Spiel geprüft (Bild /mnt/project-files/fx/m95-v480-beam.jpg).
 
 **v481:** Silvio: „oh my godness, sobald die Effekte des Beams auf der Hülle loslegen geht die Performance komplett in die Knie.“ Ursache: v480 prüfte die Beamlinie mit Dutzenden Strahltests gegen das ganze Modell (Orion ca. 118 000 Dreiecke, 2,5 ms je Test, bei zwei Beams auf dasselbe Schiff jeden Schritt neu). Jetzt über die Trefferkarte des Modells (onHullAt), 0,01 ms je Suche; verankerte 3D-Beams höchstens zwei Strahltests alle 8 Schritte. Im Spiel gemessen: Schritt mit Beam 10 ms statt vorher weit über 100 ms.
+
+## F191 — Schadenszeichnung an Schiffen fehlt (11.12.2026, v482, Urteil offen)
+
+Silvio, 11.12.2026 (Bild der Orion ohne Spuren): „wo ist eigentlich die Schadenszeichnung bei Schiffen abgeblieben?“
+
+Ursache: `dmgInfo` (20_render.js) las den Umriss eines Schiffs, auf dem Brandspuren, Risse und Feuer sitzen dürfen, aus dem 2D-Bild. Seit die Sprites weg sind (F103) ist das eine leere Leinwand, also galt nichts als Hülle und keine Spur wurde gesetzt. v482: Umriss aus der Trefferkarte des Modells (`MASKS3D`); fehlt sie noch, wird nicht zwischengespeichert. Im Spiel geprüft: Orion bei 30 % mit 23 Spuren und 6 Rissen (Bild /mnt/project-files/fx/schaden-v482.jpg). Spuren sind klein (höchstens 6 Spieleinheiten, Risse bis 34), Größe ist Silvios Urteil. Testbank m=95: Orion startet bei 35 % und fällt nicht unter 30 %.
+
