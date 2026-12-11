@@ -1633,7 +1633,9 @@ function f3dAimPoints(e){
     // barrel is on the target until the discharge is over
     if(b.mz && b._aimA != null && b.state !== 'idle'){
       const mp = mountPos(e, b);
-      out[b.ti] = {x: mp.x + Math.cos(b._aimA)*600, y: mp.y + Math.sin(b._aimA)*600};
+      // as far as her target was, so the barrel keeps the tilt it was laid with
+      const dd = b._aimD || 600;
+      out[b.ti] = {x: mp.x + Math.cos(b._aimA)*dd, y: mp.y + Math.sin(b._aimA)*dd};
       continue;
     }
     if(b.state === 'firing'){

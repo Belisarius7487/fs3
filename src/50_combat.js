@@ -3507,7 +3507,7 @@ function updateBeams(e) {
       // through the shot and the discharge (b._aimA, f3dAimPoints)
       if(b.mz && b._aimA == null && (b.chargeMax - b.timer) > 6){   // not before she has started to turn
         const q0 = muzzleNow(e, b);
-        if(q0 && q0.ok && b.tgt){ const mp0 = mountPos(e, b); b._aimA = Math.atan2(b.tgt.y-mp0.y, b.tgt.x-mp0.x); }
+        if(q0 && q0.ok && b.tgt){ const mp0 = mountPos(e, b); b._aimA = Math.atan2(b.tgt.y-mp0.y, b.tgt.x-mp0.x); b._aimD = Math.max(600, Math.hypot(b.tgt.x-mp0.x, b.tgt.y-mp0.y)); }
       }
       // a turret with a barrel fires only once laid (while she is drawn), at most 4 s late
       if(b.timer<=0 && b.mz){
@@ -3521,7 +3521,7 @@ function updateBeams(e) {
         const mp=mountPos(e,b);
         const tg=b.tgt;
         b.angle=Math.atan2(tg.y-mp.y, tg.x-mp.x);
-        if(b.mz){ if(b._aimA == null) b._aimA = b.angle; b.angle = b._aimA; }   // F188: the beam leaves along the barrel
+        if(b.mz){ if(b._aimA == null){ b._aimA = b.angle; b._aimD = Math.max(600, Math.hypot(tg.x-mp.x, tg.y-mp.y)); } b.angle = b._aimA; }   // F188: the beam leaves along the barrel
         if(b.type==='slash') {
           b.sweepDir=Math.random()<0.5?1:-1;
           const arc=b.sweepArc||0.6;
