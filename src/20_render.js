@@ -2598,6 +2598,13 @@ function dmgDrawPart(p, a){
     const ci = Math.min(n, Math.max(0, Math.round((1 - h)*n))), col = R[ci], hot = R[Math.max(0, ci - 1)];
     const al = Math.min(1, 0.2 + 1.1*h)*fl;
     if(al < 0.03) return;
+    if(p.heat){
+      // F190 (v483): the glow of the plating under a beam - swells for a few
+      // steps, then cools from yellow through orange
+      const sw = Math.min(1, (1 - a)*5), r = p.sz*G*(0.6 + 0.4*sw);
+      glowAt(p.x, p.y, r, r, R[2 + Math.min(2, (ci/2)|0)], 0.7*sw*Math.pow(a, 0.7), 0.6);
+      return;
+    }
     if(p.flash){
       const r = p.sz*G*(0.4 + 0.6*a);
       glowAt(p.x, p.y, r*3.2, r*3.2, R[1], al*0.55, 0.9);

@@ -83,6 +83,14 @@ function laserHitNew(x, y, col, ang){
 function beamHitNew(x, y, ang, large, exit){
   const dir = exit ? ang : ang + Math.PI, L = large ? 1.5 : 1;
   sparkFlash(x, y, (large ? 3.6 : 2.6)*(0.85 + Math.random()*0.3), SPK_HOT, 2);
+  // F190 (v483, Silvio: "Früher haben Beamtreffer auch einen kurzeitigen
+  // Glow-Effekt auf der getroffenen Hülle erzeugt. Den vermisse ich noch"):
+  // the plating glows where the beam holds it - a soft heat that swells
+  // and dies away, laid anew every few steps so it breathes while the beam
+  // burns and fades out once it stops.
+  if(fc % 3 === 0)
+    PARTS.push({type:'hspk', free:true, x:x, y:y, vx:0, vy:0, dr:0, life:16, ml:16,
+                sz:(large ? 26 : 18)*(0.85 + Math.random()*0.3), ramp:SPK_HOT, k:0.8, heat:true});
   const n = (large ? 2 : 1) + (Math.random() < 0.5 ? 1 : 0);
   for(let i=0;i<n;i++)
     spark(x, y, dir + (Math.random() + Math.random() - 1)*0.6, (4 + Math.random()*4)*L, 0.88 + Math.random()*0.05,
