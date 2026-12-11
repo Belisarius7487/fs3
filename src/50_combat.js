@@ -3433,6 +3433,9 @@ function mountDepth(e, b){
 function mountPosV(e, b){
   const mzN = muzzleNow(e, b);
   if(mzN && typeof hullPt === 'function') return hullPt(e, mzN.x, mzN.y, mzN.d);
+  // F189: a beam drawn in 3D from the top of her turret: its glow sits there too
+  const sv = b._sv;
+  if(sv && !b.mz && typeof fc !== 'undefined' && fc - sv.fc <= 2 && typeof hullPt === 'function') return hullPt(e, sv.x, sv.y, sv.d);
   const p = mountPos(e, b);
   return (typeof hullPt === 'function') ? hullPt(e, p.x, p.y, mountDepth(e, b)) : p;
 }

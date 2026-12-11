@@ -1306,7 +1306,11 @@ function f3dBeamEnds(e, b){
       const Me = f3dMat(e, e.x|0, e.y|0, Le);
       const lp = [tt.pv[0] + tt.ax[0]*tt.top, tt.pv[1] + tt.ax[1]*tt.top, tt.pv[2] + tt.ax[2]*tt.top];
       const W = f3dFromLocal(Me, lp);
-      if(isFinite(W[0] + W[1] + W[2])) S = [W[0], W[1], Math.min(0, W[2])];
+      if(isFinite(W[0] + W[1] + W[2])) {
+        S = [W[0], W[1], Math.min(0, W[2])];
+        // F189: the glow and sparks at the muzzle are drawn here as well (mountPosV)
+        b._sv = {x: S[0], y: -S[1], d: S[2] - (f3dMidZ(e) || 0), fc: (typeof fc !== 'undefined') ? fc : 0};
+      }
     }
   }
   const L = f3dReadyLevel(f3dKey(o));
