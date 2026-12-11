@@ -1358,14 +1358,16 @@ function f3dBeamEnds(e, b){
 // Sinn"): where a beam is SEEN to go into her and to come out again. T (the
 // point it strikes) often lies on a face hidden behind her superstructure:
 // the beam vanished at her edge and the sparks burst in the middle of her
-// side. So the beam's run is sampled: the first point the camera cannot see
-// for her hull is the visible entry; past T, the last such point is the
-// visible exit. As {ent, exit} ({x, y, z} like anc.vis), or null. Every few steps, kept on
-// the anchor (a brute ray test against her mesh per sample).
+// side. v481 (Silvio: "sobald die Effekte des Beams auf der Hülle loslegen
+// geht die Performance komplett in die Knie"): a ray against her mesh costs
+// milliseconds (100 000 faces and more), so v480's dozens of rays per step
+// stalled the game. Now at most two rays every 8 steps (is T, is the exit
+// wound X in sight?); the rest is read from her drawn outline (onHullAt, a
+// lookup in her hit map). As {ent, exit} ({x, y, z} like anc.vis), or null.
 function f3dBeamSeen(o, anc){
   const g = anc && anc._g3;
   if(!g || !o || !f3dOn(o)) return null;
-  if(anc._seF != null && fc - anc._seF < 5) return anc._se;
+  if(anc._seF != null && fc - anc._seF < 8) return anc._se;
   anc._seF = fc;
   const k = f3dKey(o), L = k ? f3dReadyLevel(k) : null;
   if(!L || !L.cpu) return (anc._se = null);
@@ -1373,45 +1375,42 @@ function f3dBeamSeen(o, anc){
   const hid = function(P){ return !!f3dRayHitsLocal(L, M, eye, P, 0.99); };
   const at = function(A, B, t){ return [A[0]+(B[0]-A[0])*t, A[1]+(B[1]-A[1])*t, A[2]+(B[2]-A[2])*t]; };
   const vis = function(P){ const v = f3dPersp(P[0], -P[1], P[2]); v.z = P[2]; return v; };
-  const N = 18;
-  let ent = g.T, prev = g.S;
-  for(let i = 1; i <= N; i++){ const P = at(g.S, g.T, i/N); if(hid(P)){ ent = prev; break; } prev = P; }
+  // the first point from A towards B that lies on her drawn outline
+  const edge = function(A, B){
+    for(let i = 1; i <= 40; i++){ const v = vis(at(A, B, i/40)); if(onHullAt(o, v.x, v.y)) return v; }
+    return null;
+  };
+  // T in sight: there. Hidden: where the beam slips behind her outline.
+  const ent = hid(g.T) ? (edge(g.S, g.T) || vis(g.T)) : vis(g.T);
+  // An exit wound in sight: there. Otherwise, also without one (hasExit),
+  // the beam runs on behind her and is seen to come out at her outline.
   let ex = null;
-  {
-    // from the far side back towards her: the first hidden point. Also
-    // without an exit wound (hasExit): the beam runs on behind her and is
-    // seen to come out on her far side all the same.
+  if(g.hasExit && !hid(g.X)) ex = vis(g.X);
+  else {
     const far = at(g.X, g.F, Math.min(1, 1500/Math.max(1, Math.hypot(g.F[0]-g.X[0], g.F[1]-g.X[1], g.F[2]-g.X[2]))));
-    prev = far;
-    for(let i = 1; i <= N; i++){ const P = at(far, g.T, i/N); if(hid(P)){ ex = prev; break; } prev = P; }
+    ex = edge(far, g.T);
   }
-  return (anc._se = {ent: vis(ent), exit: ex ? vis(ex) : null});
+  return (anc._se = {ent: ent, exit: ex});
 }
 // The same for a beam drawn flat in the plane (a barrelled turret, or no 3D
 // beam): it runs along the line from (mx, my) at ang and is hidden where her
-// drawn hull covers it - a ray from the eye through that point of the plane
-// meets her mesh. The first covered point is where it is seen to go in, the
-// first free one after it where it comes out. Plane points, or null.
+// drawn hull covers it (onHullAt: her hit map, as she is drawn). The first
+// covered point is where it is seen to go in, the first free one after it
+// where it comes out. Plane points, or null.
 function f3dFlatSeen(o, mx, my, ang){
   if(!o || !f3dOn(o)) return null;
-  const key = (mx|0) + ',' + (my|0) + ',' + Math.round(ang*200) + ',' + (o.x|0) + ',' + (o.y|0);
-  if(o._fsK === key && fc - o._fsF < 5) return o._fs;
-  o._fsK = key; o._fsF = fc;
-  const k = f3dKey(o), L = k ? f3dReadyLevel(k) : null;
-  if(!L || !L.cpu) return (o._fs = null);
-  const M = f3dMat(o, o.x|0, o.y|0, L), eye = f3dVP().eye;
   const bx = (typeof eBox === 'function') ? eBox(o) : [0, 0, 400, 400];
   const R = Math.max(bx[2], bx[3]), dist = Math.hypot(o.x - mx, o.y - my);
-  const c = Math.cos(ang), s = Math.sin(ang), N = 60;
+  const c = Math.cos(ang), s = Math.sin(ang), N = 80;
   const s0 = Math.max(0, dist - R), s1 = dist + R, st = (s1 - s0)/N;
   let ent = null, ex = null;
   for(let i = 0; i <= N; i++){
     const d = s0 + st*i, px = mx + c*d, py = my + s*d;
-    const cov = !!f3dRayHitsLocal(L, M, eye, [px, -py, 0], 3);
+    const cov = onHullAt(o, px, py);
     if(cov && !ent) ent = {x: px, y: py};
     else if(!cov && ent){ ex = {x: px, y: py}; break; }
   }
-  return (o._fs = ent ? {ent: ent, exit: ex} : null);
+  return ent ? {ent: ent, exit: ex} : null;
 }
 // A canvas picture as a texture of this context (the beam's profile).
 const F3D_CVTEX = {};
