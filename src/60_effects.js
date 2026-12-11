@@ -1265,6 +1265,8 @@ function update(){
         if(_a && _sp.noWings) _a.noWings = true;
         // F173 (M36): her guns silent - the Einstein is to fall, not to win.
         if(_a && _sp.noFire) _a.noFire = true;
+        // STR round 3 (M49): a wreck of ours the player scans for survivors.
+        if(_a && _sp.scan){ _a.scan = true; _a.noTarget = true; }
         // guard: a ship of ours the mission is about. Her loss costs
         // GUARD_PENALTY like any escort job (M61, the Aeolus).
         if(_a && _sp.guard){ _a.guard = true; guardWanted = true; guardSpawned = true; }

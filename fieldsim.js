@@ -1493,117 +1493,6 @@ scenario('A destroyer arrives: SHIP SWITCH calls', 'm=34&ships=8', `
   FS.step(2);
   return {notBeforeTheOrion: !before, swapCalls: t>=0 && !!BAR_PULSE.swap};`);
 
-scenario('M49 Das Reparaturdock', 'm=49', `
-  const r = {};
-  FS.step(300);
-  const d = enemies.find(e=>e.uid==='D1');
-  r.arcadiaBehind = enemies.some(e=>e.uid==='S1' && e.img==='inarcadia' && e.invuln);
-  r.deimosHurt = !!d && Math.abs(d.hp/d.maxHp - 0.25) < 0.02;
-  r.saysWhat = missionObj==='DESTROY THE DEIMOS BEFORE HER REPAIRS ARE DONE';
-  let t1 = null;
-  FS.until(()=>{ t1 = enemies.find(e=>e.uid==='T1'); return !!t1; }, 2000, true);
-  r.transportComes = !!t1 && t1.img==='trargo';
-  // Hull just before the dock, stepped singly so nothing else gets in.
-  let h0 = d.hp, got = -1;
-  for(let i=0;i<6000*Math.max(1, FIELD_K);i++){ if(EV_DOCK['T1']){ got = i; break; } h0 = d.hp; if(i%200===0) FS.killSmall(); FS.step(1); }
-  r.dockRepairsAQuarter = got>=0 && Math.abs((d.hp-h0)/d.maxHp - 0.25) < 0.03;
-  r.transportJumpsOut = t1.warpOut>0 || !enemies.includes(t1);
-  // All three through: she is whole and jumps. That is a failure.
-  for(const e of enemies) if(e.type==='fighter'||e.type==='bomber') e.hp = 0;
-  const f = FS.until(()=>!!objCard && objCard.tone==='fail', 9000, true);
-  r.repairedSheJumps = f>=0 && objCard.txt==='THE DEIMOS WAS REPAIRED' && !!EV_DOCK['T3'];
-  return r;`);
-
-scenario('M49 destroyed in time', 'm=49', `
-  const r = {};
-  FS.step(700);
-  const d = enemies.find(e=>e.uid==='D1');
-  d.hp = 0;
-  const c = FS.until(()=>!!objCard && objCard.txt==='DEIMOS DESTROYED', 1500, false);
-  r.completeCard = c>=0;
-  r.noMoreTransports = !spawnQ.some(q=>/^T/.test(q.uid||''));
-  // One already on its way has nothing left to dock with and leaves.
-  const t = enemies.find(e=>/^T/.test(e.uid||''));
-  if(t){ FS.step(300); r.strayLeaves = !enemies.includes(t) || t.warpOut>0; } else r.strayLeaves = true;
-  return r;`);
-
-scenario('M50 Der Durchbruch', 'm=50', `
-  const r = {};
-  FS.step(500);
-  const k = enemies.filter(e=>e.uid==='K1');
-  r.twoAeolus = k.length===2 && k.every(e=>e.img==='ntfcraeolus');
-  r.sentryLine = enemies.filter(e=>e.uid==='G1' && e.type==='sentry').length===4;
-  r.noOrionYet = !allies.some(a=>a.uid==='A1');
-  r.saysBreak = missionObj==='BREAK THE BLOCKADE - DESTROY AN AEOLUS';
-  k[0].hp = 0;
-  let o = null;
-  FS.until(()=>{ o = allies.find(a=>a.uid==='A1'); return !!o; }, 2000, true);
-  r.orionThroughTheGap = !!o && o.transit===true;
-  // She warps in on screen instead of popping up at the edge.
-  const _oi = IMGS[o.img], _oh = _oi ? _oi.width*o.sc*0.5 : 0;
-  r.orionWarpsIn = o.warp>0 && o.x - _oh >= 0;
-  FS.step(2);
-  r.newObjective = missionObj==='GET THE ORION THROUGH';
-  o.hp = o.maxHp = 1e7; for(const s of o.subs||[]) s.hp = s.maxHp = 1e7;
-  const t = FS.until(()=>{ if(allies.includes(o)) o.hp = o.maxHp; return !!objCard && objCard.txt==='THE ORION IS THROUGH'; }, 9000, true);
-  r.throughCard = t>=0;
-  return r;`);
-
-scenario('M51 Die Rueckeroberung', 'm=51', `
-  const r = {};
-  score = 1000;
-  FS.step(300);
-  const s = enemies.find(e=>e.uid==='S1');
-  r.armedArcadia = !!s && s.type==='station' && s.armed && !!s.subs && s.subs.some(x=>x.id==='weapons');
-  r.noEnginesNoNavigation = !!s && !s.subs.some(x=>x.id==='engines' || x.id==='navigation');
-  // Her guns fire.
-  FS.killSmall(); eBullets.length = 0;
-  let shots = 0;
-  for(let i=0;i<400;i++){ FS.killSmall(); const n0 = eBullets.length; FS.step(1); shots += Math.max(0, eBullets.length-n0); }
-  r.gunsFire = shots > 0;
-  damageEnemy(s, s.maxHp*5, s.x, s.y, true, 'bolt'); FS.step(3);
-  r.cannotBeDestroyed = enemies.includes(s) && s.rollT==null && s.hp>0;
-  r.noElysiumYet = !allies.some(a=>a.uid==='T1');
-  for(const x of s.subs) if(x.id==='weapons'){ x.dead = true; x.hp = 0; }
-  FS.step(3);
-  r.coverTheElysium = missionObj==='COVER THE ELYSIUM';
-  // Guns out: she falls silent.
-  shots = 0;
-  for(let i=0;i<300;i++){ FS.killSmall(); const n0 = eBullets.length; FS.step(1); shots += Math.max(0, eBullets.length-n0); }
-  r.silentWithoutGuns = shots===0;
-  let el = null;
-  FS.until(()=>{ el = allies.find(a=>a.uid==='T1'); return !!el; }, 3000, true);
-  el.hp = el.maxHp = 1e7;
-  const hold = FS.until(()=>{ el.hp = el.maxHp; return el.holdT!=null; }, 9000, true);
-  FS.step(400);
-  r.boardingTakesTime = hold>=0 && !s.captured;
-  const got = FS.until(()=>{ if(allies.includes(el)) el.hp = el.maxHp; return !!EV_DOCK['T1']; }, 3000, true);
-  FS.step(3);
-  r.takenAndStays = got>=0 && s.captured===true && enemies.includes(s) && !(s.warpOut>0) && s.scenery===true;
-  r.completeCard = !!objCard && objCard.txt==='ARCADIA RETAKEN';
-  const w = FS.until(()=>waveOver, 6000, true);
-  r.waveEnds = w>=0;
-  return r;`);
-
-scenario('M51 both Elysiums lost: failed', 'm=51', `
-  const r = {};
-  FS.step(300);
-  const s = enemies.find(e=>e.uid==='S1');
-  for(const x of s.subs) if(x.id==='weapons'){ x.dead = true; x.hp = 0; }
-  let el = null;
-  FS.until(()=>{ el = allies.find(a=>a.uid==='T1'); return !!el; }, 3000, true);
-  el.hp = 0;
-  let e2 = null;
-  FS.until(()=>{ e2 = allies.find(a=>a.uid==='T2'); return !!e2; }, 3000, true);
-  r.secondComes = !!e2;
-  e2.hp = 0;
-  const f = FS.until(()=>!!objCard && objCard.tone==='fail', 1500, false);
-  r.failCard = f>=0 && objCard.txt==='BOTH ELYSIUMS LOST';
-  r.ntfKeepsHer = enemies.includes(s) && s.scenery===true && !s.captured;
-  const w = FS.until(()=>waveOver, 6000, true, true);
-  r.waveEnds = w>=0;
-  return r;`);
-
 scenario('M52 Das Artilleriefeuer', 'm=52', `
   const r = {};
   tickets.cruiser = 1;
@@ -1988,6 +1877,9 @@ scenario('allied craft hold fire with nothing to shoot', 'm=44', `
     for(let k=0;k<5;k++){ const b0 = shots(); fi.fT = 0; smallFire(fi, foe); m += shots()-b0; } }
   r.stillFireAtEnemies = m>0;
   return r;`);
+
+// STR round 3 part 2: 'M49 Das Reparaturdock', 'M49 destroyed in time', 'M50 Der Durchbruch', 'M51 Die Rueckeroberung' and
+// 'M51 both Elysiums lost: failed' retired - missions 49 to 51 are A Friend in Need..., Chasing Shadows and Secrets Reborn now (STR).
 
 // F174: 'M43 Der NTF-Konvoi' retired - mission 43 is The Return to Ross 128 now (STR).
 
@@ -10428,3 +10320,155 @@ scenario('F184: enemy fighters split between the player and our wingmen', 'm=45'
   r.someOnAllies = al.size >= 2;
   r.someOnPlayer = pl.size >= 2;
   return r;`);
+
+// STR round 3 part 2, M49 A Friend in Need...: a realistic player scans the
+// three wrecks one after the other and shoots down the small craft.
+const M49_RUN = `
+  const r = {};
+  r.skyNeb = nebCur;
+  r.hope = byId('HO')[0] && Math.round(100*byId('HO')[0].hp/byId('HO')[0].maxHp);
+  r.hopeFireLocked = !!byId('HO')[0].noFire;
+  r.wreckHull = ['ME','SH','SE'].map(id=>Math.round(100*byId(id)[0].hp/byId(id)[0].maxHp)).join('/');
+  r.wreckSubsDown = ['ME','SH','SE'].every(id=>byId(id)[0].subs && byId(id)[0].subs.every(s=>s.dead));
+  r.wreckScan = ['ME','SH','SE'].every(id=>byId(id)[0].scan);
+  r.noSatisYet = !MLOG.objs.some(o=>/^Satis/.test(o.kurz||''));
+  let order = SCAN_ORDER.slice(), cur = null, scanFor = 0;
+  let k = 0;
+  for(; k<60000 && !waveOver; k+=10){ FS.step(10);
+    const sec = fc/TICK_HZ;
+    if(IDLE_BAD){ player.invuln = true; player.x = 30*FIELD_K; player.y = 480*FIELD_K; }
+    else if(k%200===0){ const sm = enemies.filter(e=>!e.dead && !(e.warp>0) && (e.type==='fighter'||e.type==='bomber')); if(sm.length) sm[(Math.random()*sm.length)|0].hp = 0; }
+    // the scan: stand at the next wreck until it is scanned
+    if(!cur && order.length && sec > 12){ cur = order.shift(); }
+    if(cur){ const w = byId(cur)[0];
+      if(!w){ cur = null; }
+      else { player.x = w.x + 60; player.y = w.y; if(w.scanned) cur = null; } }
+    if(byId('S1').length) note('S1 in'); if(byId('S2').length) note('S2 in'); if(byId('S3').length) note('S3 in');
+    for(const id of ['ME','SH','SE']) if(EV_SEEN[id] && !byId(id).length) note(id+' lost');
+    for(const id of ['S1','S2','S3']) if(byId(id).some(u=>u.docked||u.dockT>0)) note(id+' docked');
+    for(const id of ['S1','S2','S3']) if(EV_LEFT[id]) note(id+' away');
+    const ho = byId('HO')[0]; if(ho && ho.warpOut>0) note('Hope jumps');
+    if(ho && !ho.noFire) note('Hope guns free');
+    const is = byId('IS')[0]; if(is) note('Isis in');
+    for(const id of ['VA','BR','SK','BU','SC','G2','H2','G4','H4']) if(byId(id).length) note(id+' in');
+  }
+  r.log = log;
+  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
+  r.buttons = MLOG.objs.map(o=>(o.kurz||o.txt)+':'+o.st).join(', ');
+  r.hopeEnd = byId('HO')[0] ? Math.round(100*byId('HO')[0].hp/byId('HO')[0].maxHp) : 'gone';
+  const dr = allies.filter(a=>a.drone).length; r.dronesAlive = dr;
+  r.ends = waveOver;
+  return r;`;
+
+scenario('STR3 M49 A Friend in Need: a realistic player scans and the Hope leaves', 'm=49', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const SCAN_ORDER = ['ME','SH','SE'], IDLE_BAD = false;
+  FS.step(150);
+  ${M49_RUN}`);
+
+scenario('STR3 M49 A Friend in Need: the player out of it - the mission still ends', 'm=49', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const SCAN_ORDER = [], IDLE_BAD = true;
+  FS.step(150);
+  ${M49_RUN}`);
+
+// STR round 3 part 2, M50 Chasing Shadows (the blockade).
+const M50_RUN = `
+  const r = {};
+  r.skyNeb = nebCur;
+  r.node = !!(typeof MISSION_NODES!=='undefined' && MISSION_NODES.length);
+  const RUN = ['VI','VL','GI','GM1','GM2','GM3','TI1','TI2','TI3','CA','IO','EU'];
+  let k = 0;
+  for(; k<60000 && !waveOver; k+=10){ FS.step(10);
+    if(IDLE_BAD){ player.invuln = true; player.x = 30*FIELD_K; player.y = 480*FIELD_K; }
+    else if(k%DT===0){
+      const tg = enemies.filter(e=>!e.dead && !(e.warp>0) && !e.invuln);
+      const run = tg.filter(e=>RUN.includes(e.uid)); const sm = tg.filter(e=>e.type==='fighter'||e.type==='bomber');
+      const pick = (run.length && Math.random()<0.5) ? run[(Math.random()*run.length)|0] : (sm.length ? sm[(Math.random()*sm.length)|0] : run[0]);
+      if(pick) pick.hp -= (pick.type==='fighter'||pick.type==='bomber') ? 1e9 : DMG;
+      if(pick && pick.hp<=0) pick.hp = 0;
+    }
+    for(const id of RUN) if(byId(id).length) note(id+' in');
+    for(const id of RUN) if(EV_LEFT[id]) note(id+' through');
+    if(byId('K1').length) note('K1 in'); if(byId('K5').length) note('K5 in');
+    const inn = byId('IN')[0]; if(inn && inn.hp<=0) note('Intrepid down');
+  }
+  r.log = log;
+  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
+  r.buttons = MLOG.objs.map(o=>(o.kurz||o.txt)+':'+o.st).join(', ');
+  r.intrepidHull = byId('IN')[0] ? Math.round(100*byId('IN')[0].hp/byId('IN')[0].maxHp) : 'gone';
+  r.ends = waveOver;
+  return r;`;
+scenario('STR3 M50 Chasing Shadows: a realistic player holds the blockade', 'm=50', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const IDLE_BAD = false, DT = 150, DMG = 450;
+  FS.step(150);
+  ${M50_RUN}`);
+scenario('STR3 M50 Chasing Shadows: the player out of it - the runners get through, the mission ends', 'm=50', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const IDLE_BAD = true, DT = 150, DMG = 0;
+  FS.step(150);
+  ${M50_RUN}`);
+
+// STR round 3 part 2, M51 Secrets Reborn.
+const M51_RUN = `
+  const r = {};
+  r.hadesBeam = beamColE({img:'sdhades', faction:'ntf'}, true)==='#ff9a2e' && beamColE({img:'sdhades', faction:'ntf'}, false)!=='#ff9a2e' && beamColE({img:'deorionright', faction:'ntf'}, true)==='#00ff55';
+  let k = 0, dmgT = 0;
+  const CR = ['GL','MI','MC','TA'];
+  for(; k<95000 && !waveOver; k+=10){ FS.step(10);
+    const sec = fc/TICK_HZ;
+    if(IDLE_BAD){ player.invuln = true; player.x = 30*FIELD_K; player.y = 480*FIELD_K; }
+    else if(k%100===0){
+      const live = e=>!e.dead && !(e.warp>0) && !e.invuln;
+      const sm = enemies.filter(e=>live(e) && (e.type==='fighter'||e.type==='bomber'));
+      if(sm.length){ for(let q=0;q<Math.min(2,sm.length);q++) sm[(Math.random()*sm.length)|0].hp = 0; }
+      else { const big = enemies.filter(e=>live(e) && e.uid!=='HA' && !/^P[1-6]$/.test(e.uid));
+        const pri = SKIPMODS ? ['RA','RT','JO'] : ['RA','RT','JM','SG','JO']; let t = null;
+        for(const id of pri){ t = big.find(e=>e.uid===id); if(t) break; }
+        if(!t) t = big[0];
+        if(t) t.hp -= DPS; }
+    }
+    for(const id of ['G3','H2','BR','SK','ZE','OM','DL','EP','HA','P1','P6']) if(byId(id).length) note(id+' in');
+    for(const id of ['F1','F2','F3','F4','F5']) if(EV_LEFT[id]) note(id+' away');
+    for(const id of ['VH','RG','RN']) if(EV_LEFT[id]) note(id+' away');
+    for(const id of ['RA','RT','JO']) if(EV_SEEN[id] && !byId(id).length) note(id+' down');
+    for(const id of CR) if(EV_SEEN[id] && !byId(id).length) note(id+' lost');
+    const z = byId('ZE')[0]; if(z && z.side==='enemy') note('Zeta hostile');
+    if(k%3000===0 && sec>230) log.push(Math.round(sec)+'s left: '+enemies.concat(allies).filter(e=>!e.dead).map(e=>(e.uid||e.img)+(e.warp>0?'(w)':'')).join(','));
+  }
+  r.log = log;
+  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
+  r.buttons = MLOG.objs.map(o=>(o.kurz||o.txt)+':'+o.st).join(', ');
+  const ha = byId('HA')[0]; r.hadesHull = ha ? Math.round(100*ha.hp/ha.maxHp) : 'gone';
+  r.hadesSubs = ha ? String(ha.subs) : '-';
+  r.cruisersLeft = CR.filter(id=>byId(id).length).join('+');
+  r.enemiesLeft = enemies.filter(e=>!e.dead).map(e=>e.uid+(e.warp>0?'(w)':'')).join(',');
+  r.alliesLeft = allies.filter(e=>!e.dead).map(e=>e.uid||e.img).join(',');
+  r.spawnQ = spawnQ.map(q=>q.uid).join(',');
+  r.flags = Object.keys(EV_FLAG).join('|');
+  r.endEv = EV.filter(e=>e.t==='alleZerstoert' && /GL/.test(e.a)).map(e=>e.w+':'+JSON.stringify(Object.keys(e).filter(x=>!['t','a','w','a2','wenn','solange','hold','d'].includes(x)).map(x=>x+'='+e[x]))).join(' ## ');
+  r.ends = waveOver;
+  return r;`;
+scenario('STR3 M51 Secrets Reborn: a realistic player, to the end', 'm=51', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const IDLE_BAD = false, DPS = 60, SKIPMODS = false;
+  FS.step(150);
+  ${M51_RUN}`);
+scenario('STR3 M51 Secrets Reborn: modules and sentries left standing - partial', 'm=51', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const IDLE_BAD = false, DPS = 60, SKIPMODS = true;
+  FS.step(150);
+  ${M51_RUN}`);
+scenario('STR3 M51 Secrets Reborn: the player out of it - the mission still ends', 'm=51', `
+  ${STR_MAIN}
+  ${F174_SEEN}
+  const IDLE_BAD = true, DPS = 0, SKIPMODS = false;
+  FS.step(150);
+  ${M51_RUN}`);

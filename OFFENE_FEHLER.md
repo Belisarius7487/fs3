@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 10.12.2026, v456, **STR-Runde 3 Teil 1 (M45 bis M48) abgenommen** (F183 bis F185, archiviert); Teil 2 (A Friend in Need, Chasing Shadows, Secrets Reborn) als Nächstes; **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
+## Lage — als Erstes lesen (Stand 11.12.2026, v457, **STR-Runde 3 Teil 1 (M45 bis M48) abgenommen** (F183 bis F185, archiviert); **Teil 2 (M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn) gebaut in v457, Urteil fehlt (F186)**; **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F186 | **STR Runde 3 Teil 2: M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn** (Entwurf `/mnt/project-files/str/Runde3-Entwurf.md`, Silvio 11.12.2026: „ich glaube wir können bauen“). Siehe Abschnitt F186. | v457 |
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
 | F169 | **Die sechs Waffen, die der STR-Strang braucht** (Silvio, 3.12.2026: „Ich würde nur die Waffen nehmen, die eine Mission auch wirklich braucht" und „Gerne alle auf einmal einbauen statt in 3 verschiedenen Bauzyklen"). Aus den Waffenvorräten der 18 STR-Missionen ausgelesen; alles andere, was der Spieler dort fliegt, hat FS3 schon aus dem FS1-Strang. Waffen, die nur Gegner oder Geschütztürme tragen (Unknown Bomb, Barracuda, Fang, Serkr, UD-1 Volz, VLL-9, Fusion Mortar), fallen weg. **Leech Cannon:** im Original saugt sie Energie ab, bei uns haben Gegner keine Energieverwaltung — Silvio, 3.12.2026: Möglichkeit A („Ich würde auch A empfehlen"), also der Getroffene setzt mit dem Feuern aus, **und** zusätzlich „dann darf sie gerne auch Schilde unten halten" | v408 |
 | F167 | **GTI- und GTVA-Logo für die Stränge STR und FS2** (Silvio hat sie am 2.12.2026 nachgereicht). Das GTA-Logo für FS1 ist schon abgenommen. Neu ist außerdem, dass das Emblem in Breite **und** Höhe ins Fenster eingepasst wird — GTI und GTVA sind gedrungener als das GTA und wären sonst oben und unten angeschnitten | v406 |
@@ -1026,3 +1027,18 @@ Lucifer in M69, M71, M72, M74, M75); sie werden ohnehin ersetzt.
 sie nur für `fs1`. Das Original `str/str01.fs2` setzt selbst drei PVF Anubis
 ein. Silvio, 4.12.2026 (Auswahlkarte): „Anubis bekommt das STR-Flag“ — in
 v424 eingetragen.
+
+## F186 — STR Runde 3 Teil 2 (v457, 11.12.2026, Urteil offen)
+
+Gebaut nach dem Entwurf: M49 A Friend in Need... (str14 erste Hälfte), M50 Chasing Shadows (zweite Hälfte, die Blockade), M51 Secrets Reborn (str15). Die alten NTF-Wellen 49 bis 51 sind entfernt, der NTF-Zyklus beginnt in `CYCLES` jetzt bei 52. Hintergrund: M49 bis M51 teilen `neb:'BeAquilae'` und `sky:'beaq'` (fester Zufallskeim für Planeten, Sonne, Licht; im Headless-Test gibt es keine Planetenbilder, nur das Licht ist vergleichbar und gleich).
+
+**Neu in der Engine:** `repDrones` (15 statt 10 Drohnen), eigene Wracks scannbar (`scan` an einem verbündeten Großkampfschiff, `tickScan` liest auch `allies`), Wirkung `feuerFrei` (Hope: Geschütze gesperrt, 12 s nachdem die Isis da ist frei), `noSubs` (Hades ohne Subsysteme), Strahlfarbe der Hades orangeweiß (`beamColE`, gilt überall, wo ein `sdhades` feuert), `sky`.
+
+**Messungen im Nachbau (fieldsim, Szenarien „STR3 M49/M50/M51“):** M49 realistischer Spieler: Ende nach ca. 67 s (Hope springt, volle Wertung); untätiger Spieler: Wracks fallen, Hope springt nach ca. 100 s, nur Teilerfolg. M50: realistisch ca. 117 s, voller Erfolg; untätig: einige Gruppen kommen durch, Teilerfolg, Ende ca. 140 s. M51: realistisch (Station zuerst, dann Module) Ende ca. 222 s, Hades erscheint ca. 20 s nach dem Fall der Jotunheim, Zeta wird 5 s später feindlich; Module und Sentries, die beim Ende noch stehen, gelten als Teilerfolg (danach Kulisse); untätig: Teilerfolg, Ende ca. 334 s.
+
+**Annahmen, nicht von Silvio gesagt (Rückfrage nötig):**
+- Beta in M49 startet von Beginn an; Delta/Epsilon in M51 kommen, wenn Beta unter drei Schiffe fällt (Original: Alpha und Beta zur Hälfte gefallen).
+- M49: die Hope springt, wenn jedes Wrack erledigt ist (Satis weg oder Wrack zerstört); die Reparatur muss dafür nicht fertig sein. Sind nicht alle Überlebenden gerettet, ist es ein Teilerfolg.
+- M50: Hullen der Blockadebrecher mit `hullMul` (Kreuzer 5, Frachter und Transporter 3,5), weil sonst Intrepid und Hinton alles allein abräumten; Kreuzer fahren auf `crossSecs:60` über das Feld (sonst Sprungwirbel-Ruck).
+- M51: Buri (nur, wenn die Blockade in M48b versagt hat) fehlt, weil es keinen Stand aus der Vorgängermission gibt. Fällt die Hades vor den Kreuzern, endet die Mission ebenfalls. Fluchtkapseln der Jotunheim sind Frachter-Rümpfe mit Fluchtfahrt.
+- M51: die Hades hat keine Subsysteme (nicht anvisierbar und nicht zerstörbar), Rumpf normal verwundbar (im Original `no-shields`, nicht unverwundbar).

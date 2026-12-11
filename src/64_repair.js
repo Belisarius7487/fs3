@@ -28,6 +28,9 @@ const REP_SPREAD = 90;         // drones keep about this far from each other's w
 
 function repairSetup(t, sp){
   t.repairId = sp.repair;
+  // repDrones (STR M49, Silvio 11.12.2026: fifteen drones from one Isis): the
+  // number a mission asks for; ten is the default of v275.
+  t.repN = (sp.repDrones > 0) ? sp.repDrones : REP_DRONES;
   t.repPct = (sp.repPct > 0) ? sp.repPct : 1;
   t.rep = {n: 0, next: REP_GAP, state: 'work', drones: [], target: null};
 }
@@ -37,7 +40,7 @@ function repTarget(t){
 }
 function repAlive(o){ return unitAlive(o) && o.rollT == null && o.hp > 0; }
 // Hull points one beaming drone puts back per step.
-function repRate(t, S){ return S.maxHp*t.repPct/100/TICK_HZ/REP_DRONES; }
+function repRate(t, S){ return S.maxHp*t.repPct/100/TICK_HZ/(t.repN || REP_DRONES); }
 function repJump(t){
   if(!(t.warpOut > 0)){ t.warpOut = t.warpMax = 120; t.warpX = t.x; t.warpY = t.y; }
   if(t.uid) EV_LEFT[t.uid] = true;
@@ -71,8 +74,8 @@ function repairTick(){
         S.hp = S.maxHp; R.state = 'home';
         if(S.uid) EV_REPAIRED[S.uid] = true;
       } else {
-        if(R.n < REP_DRONES && --R.next <= 0){ repLaunch(t, S); R.n++; R.next = REP_GAP; }
-        if(R.n >= REP_DRONES && !R.drones.length){
+        if(R.n < t.repN && --R.next <= 0){ repLaunch(t, S); R.n++; R.next = REP_GAP; }
+        if(R.n >= t.repN && !R.drones.length){
           if(t.uid) EV_REPFAIL[t.uid] = true;
           repJump(t);
           continue;

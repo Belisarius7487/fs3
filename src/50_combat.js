@@ -2432,6 +2432,14 @@ function beamImpactAt(o, ang, large, tr){
 // ── BEAM SYSTEM ───────────────────────────────────────────────
 
 // Colours by faction and beam type
+// STR round 3 (Silvio, 11.12.2026): the Hades is the first Terran ship with
+// Shivan beams fitted to Terran technology - orange-white, not green-white
+// and not the red-white of the Shivans. beamColE() asks the ship, beamCol()
+// the faction.
+function beamColE(e, large) {
+  if(large && e && e.img === 'sdhades') return '#ff9a2e';
+  return beamCol(e && e.faction, large);
+}
 function beamCol(faction, large) {
   // Weiss war der Rueckfall, weil die Tabelle den Hammer of Light nicht
   // kannte. Vasudanische Strahlen sind nie weiss, und HoL fliegt
@@ -3600,7 +3608,7 @@ function drawBeamRays(e, own) {
       if(!own){ F3D_BEAMS.push({e: e, b: b}); if(hid) drawBeamOrb(e, b); }
       continue;
     }
-    const col=beamCol(e.faction, b.large);
+    const col=beamColE(e, b.large);
     let ang = b.type==='slash' ? b.curAngle : b.angle;
     const mpF=mountPosV(e,b);                  // v209: where it is drawn
     // F63 (v258): an anchored beam runs to her spot as the camera shows it
@@ -3709,7 +3717,7 @@ function warpBeamOrbs(e, g){
 function drawBeamOrb(e, b) {
   {
     const g=fxG();                 // v209: v207 sizes on the screen
-    const col=beamCol(e.faction, b.large);
+    const col=beamColE(e, b.large);
     const cMax=b.chargeMax||b.chargeT;
     const chargeProg=Math.max(0,Math.min(1,(cMax-b.timer)/cMax));
 

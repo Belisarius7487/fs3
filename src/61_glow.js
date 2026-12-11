@@ -229,7 +229,7 @@ function chargeTick(){
 function drawChargeParts(e, b){
   for(const p of CHARGE_PARTS){
     if(p.e !== e || (b && p.b !== b)) continue;
-    const m = mountPosV(p.e, p.b), col = beamCol(p.e.faction, p.b.large);
+    const m = mountPosV(p.e, p.b), col = beamColE(p.e, p.b.large);
     const c = Math.cos(p.a), s = Math.sin(p.a), r1 = p.r, r0 = Math.max(p.r, (p.prev || p.r) + p.v*2.5);
     const near = 1 - Math.min(1, p.r/((p.large ? 60 : 36)*p.g));          // brighter as it nears
     ctx.save();

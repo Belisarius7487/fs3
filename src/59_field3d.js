@@ -1380,7 +1380,7 @@ function f3dToEye(P, eye, by){
 // The entry and exit of one beam into the lists of quads by texture
 // (fx: {key: {tex canvas, quads[]}}).
 function f3dBeamHitFx(e, b, g, cam, wP, Kz, fx){
-  const col = beamCol(e.faction, b.large), t = fc/TICK_HZ;
+  const col = beamColE(e, b.large), t = fc/TICK_HZ;
   // v261: an entry or exit belongs to the ship struck (b.anc.o): where
   // another ship lies over her it is hidden, as her hull is
   const own = b.anc && b.anc.o;
@@ -1445,7 +1445,7 @@ function f3dBeamPass(slices, cam){
     const e = it.e, b = it.b;
     if(!f3dBeam3D(e, b)) continue;
     const g = f3dBeamEnds(e, b);
-    const col = beamCol(e.faction, b.large);
+    const col = beamColE(e, b.large);
     const grp = groups[col] || (groups[col] = {core: [], flow: []});
     // the widths of the 2D beam (drawBeamRay), as the camera shows them
     const wP = (b.large ? 7.5 : 3.6)*G, fl = 0.92 + 0.08*Math.sin(fc*0.8);
