@@ -2437,7 +2437,7 @@ function beamImpactAt(o, ang, large, tr){
 // and not the red-white of the Shivans. beamColE() asks the ship, beamCol()
 // the faction.
 function beamColE(e, large) {
-  if(large && e && e.img === 'sdhades') return '#ff9a2e';
+  if(large && e && e.img === 'sdhades') return '#ff7a2a';
   return beamCol(e && e.faction, large);
 }
 function beamCol(faction, large) {

@@ -1501,6 +1501,7 @@ function tickEscapers(){
     if(e.rollT!=null) continue;
     // v249: escHit - she sits until somebody fires at her (the Omega and
     // the Rasputin, FS1 M4). escDelay then is the latest she sets off.
+    if(e.fleeOnly && !e.fleeGo){ e.wasHit = false; continue; }
     if(e.escHit && !e.wasHit){
       if(e.escHold>0){ e.escHold--; continue; }
       if(!e.escHitCap) continue;
@@ -2139,6 +2140,9 @@ function applySpawnOpts(e, sp){
   // Waits this many seconds before it sets off (the Azrael at the Iceni).
   if(sp.escDelay) e.escHold = Math.round(sp.escDelay*TICK_HZ);
   if(sp.escHit){ e.escHit = true; e.escHitCap = !!sp.escDelay; }
+  // fleeOnly (STR round 3, M51): she sits until the mission says 'fliehen' - a
+  // hit does not send her off (Silvio, 11.12.2026: the Freki must not run when shot).
+  if(sp.fleeOnly) e.fleeOnly = true;
   // v249: a transport with engines and weapons to shoot out (FS1 M4).
   if(sp.subs){ e.subsOn = true; initSubsystems(e); }
   // STR round 3 (M51, Silvio 10.12.2026): the Hades has no subsystems to
@@ -7991,35 +7995,35 @@ const SCRIPT_WAVES = {
        {id:'K4', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', wait:true, label:'Kappa'},
        {id:'K5', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', wait:true, label:'Kappa'},
        // The runners, a group at a time from the left, each for the node.
-       {id:'VI', mark:'destroy', c:'cr', n:1, spr:'crleviathan', fac:'ntf', hullMul:5, t:6, x:60, y:240,
+       {id:'VI', mark:'destroy', c:'cr', n:1, spr:'crleviathan', fac:'ntf', hullMul:5, faceRight:true, t:6, x:60, y:240,
         crossSecs:60, label:'GTC Vidar'},
-       {id:'VL', mark:'destroy', c:'cr', n:1, spr:'crfenris', fac:'ntf', hullMul:5, wait:true, x:60, y:170,
+       {id:'VL', mark:'destroy', c:'cr', n:1, spr:'crfenris', fac:'ntf', hullMul:5, faceRight:true, wait:true, x:60, y:170,
         crossSecs:60, label:'GTC Vali'},
-       {id:'GI', mark:'destroy', c:'cr', n:1, spr:'scfaustus', fac:'ntf', hullMul:5, wait:true, x:60, y:330,
+       {id:'GI', mark:'destroy', c:'cr', n:1, spr:'scfaustus', fac:'ntf', hullMul:5, faceRight:true, wait:true, x:60, y:330,
         crossSecs:60, label:'GTSC Giordano'},
-       {id:'GM1', mark:'destroy', c:'fr', n:1, spr:'frchronos', fac:'ntf', hullMul:3.5, wait:true, x:50, y:150, warpIn:true,
+       {id:'GM1', mark:'destroy', c:'fr', n:1, spr:'frchronos', fac:'ntf', wait:true, x:50, y:150, warpIn:true,
         escape:0.2, escWarp:true, label:'GTFr Ganymede 1'},
-       {id:'GM2', mark:'destroy', c:'fr', n:1, spr:'frchronos', fac:'ntf', hullMul:3.5, wait:true, x:50, y:250, warpIn:true,
+       {id:'GM2', mark:'destroy', c:'fr', n:1, spr:'frchronos', fac:'ntf', wait:true, x:50, y:250, warpIn:true,
         escape:0.2, escWarp:true, label:'GTFr Ganymede 2'},
-       {id:'GM3', mark:'destroy', c:'fr', n:1, spr:'frchronos', fac:'ntf', hullMul:3.5, wait:true, x:50, y:350, warpIn:true,
+       {id:'GM3', mark:'destroy', c:'fr', n:1, spr:'frchronos', fac:'ntf', wait:true, x:50, y:350, warpIn:true,
         escape:0.2, escWarp:true, label:'GTFr Ganymede 3'},
        {id:'GK1', c:'fc', n:1, spr:'fctac1', fac:'ntf', wait:true, ride:'GM1', label:'TAC 1'},
        {id:'GK2', c:'fc', n:1, spr:'fctac1', fac:'ntf', wait:true, ride:'GM2', label:'TAC 1'},
        {id:'GK3', c:'fc', n:1, spr:'fctac1', fac:'ntf', wait:true, ride:'GM3', label:'TAC 1'},
-       {id:'TI1', mark:'destroy', c:'fr', n:1, spr:'frposeidon', fac:'ntf', hullMul:3.5, wait:true, x:50, y:160, warpIn:true,
+       {id:'TI1', mark:'destroy', c:'fr', n:1, spr:'frposeidon', fac:'ntf', wait:true, x:50, y:160, warpIn:true,
         escape:0.2, escWarp:true, label:'GTFr Titan 1'},
-       {id:'TI2', mark:'destroy', c:'fr', n:1, spr:'frposeidon', fac:'ntf', hullMul:3.5, wait:true, x:50, y:260, warpIn:true,
+       {id:'TI2', mark:'destroy', c:'fr', n:1, spr:'frposeidon', fac:'ntf', wait:true, x:50, y:260, warpIn:true,
         escape:0.2, escWarp:true, label:'GTFr Titan 2'},
-       {id:'TI3', mark:'destroy', c:'fr', n:1, spr:'frposeidon', fac:'ntf', hullMul:3.5, wait:true, x:50, y:360, warpIn:true,
+       {id:'TI3', mark:'destroy', c:'fr', n:1, spr:'frposeidon', fac:'ntf', wait:true, x:50, y:360, warpIn:true,
         escape:0.2, escWarp:true, label:'GTFr Titan 3'},
        {id:'TK1', c:'fc', n:1, spr:'fctsc2', fac:'ntf', wait:true, ride:'TI1', label:'TSC 2'},
        {id:'TK2', c:'fc', n:1, spr:'fctsc2', fac:'ntf', wait:true, ride:'TI2', label:'TSC 2'},
        {id:'TK3', c:'fc', n:1, spr:'fctsc2', fac:'ntf', wait:true, ride:'TI3', label:'TSC 2'},
-       {id:'CA', mark:'destroy', c:'tr', n:3, spr:'trelysium', fac:'ntf', hullMul:3.5, wait:true, x:50, y:200, warpIn:true,
+       {id:'CA', mark:'destroy', c:'tr', n:3, spr:'trelysium', fac:'ntf', wait:true, x:50, y:200, warpIn:true,
         escape:0.22, escWarp:true, label:'GTT Callisto'},
-       {id:'IO', mark:'destroy', c:'tr', n:3, spr:'trelysium', fac:'ntf', hullMul:3.5, wait:true, x:50, y:300, warpIn:true,
+       {id:'IO', mark:'destroy', c:'tr', n:3, spr:'trelysium', fac:'ntf', wait:true, x:50, y:300, warpIn:true,
         escape:0.22, escWarp:true, label:'GTT Io'},
-       {id:'EU', mark:'destroy', c:'tr', n:3, spr:'trelysium', fac:'ntf', hullMul:3.5, wait:true, x:50, y:250, warpIn:true,
+       {id:'EU', mark:'destroy', c:'tr', n:3, spr:'trelysium', fac:'ntf', wait:true, x:50, y:250, warpIn:true,
         escape:0.22, escWarp:true, label:'GTT Europa'},
        // Escorts: fighters and bombers with each group.
        {id:'SK', c:'bo', n:1, size:4, spr:'bozeus', fac:'ntf', t:10, x:90, y:200, label:'Skadi'},
@@ -8128,12 +8132,12 @@ const SCRIPT_WAVES = {
         x:200, y:310, label:'PVC Tatenen'},
        // The Jotunheim: the station, six drydock modules, nine sentries.
        {id:'JO', mark:'destroy', c:'in', n:1, spr:'inarcadia', fac:'ntf', x:600, y:250, label:'Jotunheim'},
-       {id:'JM', c:'in', n:1, spr:'inpolaris', fac:'ntf', x:520, y:150, label:'GTI Drydock A-01'},
-       {id:'JM', c:'in', n:1, spr:'inpolaris', fac:'ntf', x:570, y:150, label:'GTI Drydock A-02'},
-       {id:'JM', c:'in', n:1, spr:'inpolarispylon', fac:'ntf', x:620, y:150, label:'GTI Drydock A-03'},
-       {id:'JM', c:'in', n:1, spr:'inpolaris', fac:'ntf', x:520, y:350, label:'GTI Drydock B-01'},
-       {id:'JM', c:'in', n:1, spr:'inpolaris', fac:'ntf', x:570, y:350, label:'GTI Drydock B-02'},
-       {id:'JM', c:'in', n:1, spr:'inpolarispylon', fac:'ntf', x:620, y:350, label:'GTI Drydock B-03'},
+       {id:'JM', c:'in', n:1, spr:'inpolaris', fac:'ntf', hullMul:0.4, x:520, y:150, label:'GTI Drydock A-01'},
+       {id:'JM', c:'in', n:1, spr:'inpolaris', fac:'ntf', hullMul:0.4, x:570, y:150, label:'GTI Drydock A-02'},
+       {id:'JM', c:'in', n:1, spr:'inpolarispylon', fac:'ntf', hullMul:0.4, x:620, y:150, label:'GTI Drydock A-03'},
+       {id:'JM', c:'in', n:1, spr:'inpolaris', fac:'ntf', hullMul:0.4, x:520, y:350, label:'GTI Drydock B-01'},
+       {id:'JM', c:'in', n:1, spr:'inpolaris', fac:'ntf', hullMul:0.4, x:570, y:350, label:'GTI Drydock B-02'},
+       {id:'JM', c:'in', n:1, spr:'inpolarispylon', fac:'ntf', hullMul:0.4, x:620, y:350, label:'GTI Drydock B-03'},
        {id:'SG', c:'sg', n:1, spr:'sgcerberus', fac:'ntf', x:560, y:200, label:'Sentry A-1'},
        {id:'SG', c:'sg', n:1, spr:'sgcerberus', fac:'ntf', x:600, y:190, label:'Sentry A-2'},
        {id:'SG', c:'sg', n:1, spr:'sgcerberus', fac:'ntf', x:640, y:200, label:'Sentry A-3'},
@@ -8153,15 +8157,15 @@ const SCRIPT_WAVES = {
        {id:'RN', c:'cr', n:1, spr:'scfaustus', fac:'ntf', still:true, noWarp:true, x:700, y:380, label:'GTSC Ratna'},
        // Freki: five Chronos with TAC 1, parked until stage 1 is done.
        {id:'F1', mark:'destroy', c:'fr', n:1, spr:'frchronos', fac:'ntf', x:680, y:180, escape:0.2, escWarp:true,
-        escHit:true, label:'GTFr Freki 1'},
+        escHit:true, fleeOnly:true, label:'GTFr Freki 1'},
        {id:'F2', mark:'destroy', c:'fr', n:1, spr:'frchronos', fac:'ntf', x:690, y:215, escape:0.2, escWarp:true,
-        escHit:true, label:'GTFr Freki 2'},
+        escHit:true, fleeOnly:true, label:'GTFr Freki 2'},
        {id:'F3', mark:'destroy', c:'fr', n:1, spr:'frchronos', fac:'ntf', x:700, y:250, escape:0.2, escWarp:true,
-        escHit:true, label:'GTFr Freki 3'},
+        escHit:true, fleeOnly:true, label:'GTFr Freki 3'},
        {id:'F4', mark:'destroy', c:'fr', n:1, spr:'frchronos', fac:'ntf', x:690, y:285, escape:0.2, escWarp:true,
-        escHit:true, label:'GTFr Freki 4'},
+        escHit:true, fleeOnly:true, label:'GTFr Freki 4'},
        {id:'F5', mark:'destroy', c:'fr', n:1, spr:'frchronos', fac:'ntf', x:680, y:320, escape:0.2, escWarp:true,
-        escHit:true, label:'GTFr Freki 5'},
+        escHit:true, fleeOnly:true, label:'GTFr Freki 5'},
        {id:'K1', c:'fc', n:1, spr:'fctac1', fac:'ntf', ride:'F1', label:'TAC 1'},
        {id:'K2', c:'fc', n:1, spr:'fctac1', fac:'ntf', ride:'F2', label:'TAC 1'},
        {id:'K3', c:'fc', n:1, spr:'fctac1', fac:'ntf', ride:'F3', label:'TAC 1'},
@@ -9678,7 +9682,7 @@ function evFire(ev){
     case 'fliehen':
       // v253: these ships run now, as if fired on (all three freighters
       // set off when one is hit, Shieldbreaker). Several ids with '+'.
-      for(const id of String(arg||'').split('+')) for(const u of byId(id)) u.wasHit = true;
+      for(const id of String(arg||'').split('+')) for(const u of byId(id)){ u.wasHit = true; u.fleeGo = true; }
       break;
     case 'opfer':
       // v253: her own side wants her dead before we take her - their fire
@@ -10229,13 +10233,17 @@ function scriptUnit(u, fac, q){
   if(!fix) return;                     // Klasse noch nicht spawnbar
   for(let i=0;i<n;i++){
     // Brocken streuen ueber das ganze Feld, alles andere bleibt rechts.
-    const yy = (u.y!=null) ? u.y
+    // STR round 3 (Silvio, 11.12.2026: the Elysiums of M50 jumped in exactly on
+    // top of each other): a group of freighters or transports on one spot
+    // is set side by side, so each hull has a place of its own.
+    const _sp = (fix==='freighter' && n>1 && u.y!=null) ? (i-(n-1)/2)*36 : 0;
+    const yy = (u.y!=null) ? u.y + _sp
              : (fix==='ast' ? HUD_H+24+Math.random()*(H-HUD_H-48)
                             : H*(0.18+0.64*((i+0.5)/n)));
     // A ship of ours that crosses comes in from the edge it starts at
     // (spawnProtected puts it there); a position in the field made it pop
     // up in the middle (M66).
-    const xx = (u.x!=null) ? u.x
+    const xx = (u.x!=null) ? u.x + ((fix==='freighter' && n>1) ? -i*14 : 0)
              : (ally && u.cross ? null
              : (fix==='ast' ? W*0.18+Math.random()*W*0.78
                             : W*(0.52+0.30*Math.random())));
@@ -10262,7 +10270,7 @@ function scriptUnit(u, fac, q){
            still:u.still, escWarp:u.escWarp, fleeFree:u.fleeFree, escDelay:u.escDelay,
            invuln:u.invuln, dockTo:u.dockTo, dockHold:u.dockHold, dockLabel:u.dockLabel,
            scenery:(fix==='ast')?1:0, spread:(fix==='ast')?u.spread:undefined, pickup:u.pickup?1:0,
-           capture:u.capture, noFlee:u.noFlee, subs:u.subs, escHit:u.escHit,
+           capture:u.capture, noFlee:u.noFlee, subs:u.subs, escHit:u.escHit, fleeOnly:u.fleeOnly,
            repair:u.repair, repPct:u.repPct, repDrones:u.repDrones,   // v275 (F89): Phidias drones
            ride:u.ride, slot:u.slot, shock:u.shock, subsDown:u.subsDown, spare:u.spare, friend:u.friend, big:u.big,
            // F173: a slower approach (M35, the Aries); a pirate posing as

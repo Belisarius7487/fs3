@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 11.12.2026, v457, **STR-Runde 3 Teil 1 (M45 bis M48) abgenommen** (F183 bis F185, archiviert); **Teil 2 (M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn) gebaut in v457, Urteil fehlt (F186)**; **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
+## Lage — als Erstes lesen (Stand 11.12.2026, v458, **STR-Runde 3 Teil 1 (M45 bis M48) abgenommen** (F183 bis F185, archiviert); **Teil 2 (M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn) gebaut in v457, Urteil fehlt (F186)**; **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -33,6 +33,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
 | F186 | **STR Runde 3 Teil 2: M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn** (Entwurf `/mnt/project-files/str/Runde3-Entwurf.md`, Silvio 11.12.2026: „ich glaube wir können bauen“). Siehe Abschnitt F186. | v457 |
+| F187 | **Silvios Befunde zu v457 (M50/M51)**, gebaut in v458, Urteil fehlt. Siehe Abschnitt F187. | v458 |
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
 | F169 | **Die sechs Waffen, die der STR-Strang braucht** (Silvio, 3.12.2026: „Ich würde nur die Waffen nehmen, die eine Mission auch wirklich braucht" und „Gerne alle auf einmal einbauen statt in 3 verschiedenen Bauzyklen"). Aus den Waffenvorräten der 18 STR-Missionen ausgelesen; alles andere, was der Spieler dort fliegt, hat FS3 schon aus dem FS1-Strang. Waffen, die nur Gegner oder Geschütztürme tragen (Unknown Bomb, Barracuda, Fang, Serkr, UD-1 Volz, VLL-9, Fusion Mortar), fallen weg. **Leech Cannon:** im Original saugt sie Energie ab, bei uns haben Gegner keine Energieverwaltung — Silvio, 3.12.2026: Möglichkeit A („Ich würde auch A empfehlen"), also der Getroffene setzt mit dem Feuern aus, **und** zusätzlich „dann darf sie gerne auch Schilde unten halten" | v408 |
 | F167 | **GTI- und GTVA-Logo für die Stränge STR und FS2** (Silvio hat sie am 2.12.2026 nachgereicht). Das GTA-Logo für FS1 ist schon abgenommen. Neu ist außerdem, dass das Emblem in Breite **und** Höhe ins Fenster eingepasst wird — GTI und GTVA sind gedrungener als das GTA und wären sonst oben und unten angeschnitten | v406 |
@@ -1042,3 +1043,12 @@ Gebaut nach dem Entwurf: M49 A Friend in Need... (str14 erste Hälfte), M50 Chas
 - M50: Hullen der Blockadebrecher mit `hullMul` (Kreuzer 5, Frachter und Transporter 3,5), weil sonst Intrepid und Hinton alles allein abräumten; Kreuzer fahren auf `crossSecs:60` über das Feld (sonst Sprungwirbel-Ruck).
 - M51: Buri (nur, wenn die Blockade in M48b versagt hat) fehlt, weil es keinen Stand aus der Vorgängermission gibt. Fällt die Hades vor den Kreuzern, endet die Mission ebenfalls. Fluchtkapseln der Jotunheim sind Frachter-Rümpfe mit Fluchtfahrt.
 - M51: die Hades hat keine Subsysteme (nicht anvisierbar und nicht zerstörbar), Rumpf normal verwundbar (im Original `no-shields`, nicht unverwundbar).
+
+
+## F187 — Silvios Befunde zu v457 (v458, 11.12.2026, Urteil offen)
+
+Silvio, 11.12.2026, wörtlich:
+M50: 1. „Kreuzer warpen rechts rein, obwohl sie links reinwarpen sollten. Bei der Änderung bitte darauf achten, dass sie dann auch nach rechts fahren und schauen.“ 2. „Die Elysium-Transporter warpen exakt übereinander lappend rein, sodass man praktisch 3 Transporter zerstört, indem man immer auf die gleiche Position feuert.“ 3. „Das scheint alle Elysium-Transporter der Gegnerseite zu betreffen.“
+M51: 1. „Die Frachter fliehen, sobald sie beschossen werden, was sie nicht tun sollten.“ 2. „Die Pylonen sind zu tough. Hüllen-HP bitte mindestens halbieren.“ 3. „Ich scheine bei der Arcadia auf eine unsichtbare Wand zu schießen. Zwar mache ich an ihr Schaden, aber der Treffereffekt (den wir übrigens auch noch überarbeiten müssen) zeigt, dass ich die Station lange vor ihrer sichtbaren Geometrie treffe.“ 4. „Die Beams der Hades sind noch ein klein wenig zu gelb. Versuch beim Orangeton nur ein bisschen mehr ins rote reinzukommen.“
+
+Gebaut: Frachtergruppen mit mehreren Schiffen werden beim Einsprung gestaffelt (gilt für alle Frachtergruppen); neues Feld `fleeOnly` (Freki fliehen nur auf `fliehen`, nicht beim Beschuss); M50-Kreuzer `faceRight`; M51 Werftmodule `hullMul:0.4`; Hades-Beam `#ff7a2a`. Arcadia: Szenerie mit Fremdansicht (`F3D_VIEW`) behielt die Trefferkarte des Sprites (Seitenbild), gezeichnet wird aber die Vorderansicht; jetzt baut `f3dBuildMask` die Karte aus dem Modell in derselben Ansicht. Der Treffereffekt selbst bleibt ein späterer Punkt.

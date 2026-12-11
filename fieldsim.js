@@ -10417,7 +10417,7 @@ scenario('STR3 M50 Chasing Shadows: the player out of it - the runners get throu
 // STR round 3 part 2, M51 Secrets Reborn.
 const M51_RUN = `
   const r = {};
-  r.hadesBeam = beamColE({img:'sdhades', faction:'ntf'}, true)==='#ff9a2e' && beamColE({img:'sdhades', faction:'ntf'}, false)!=='#ff9a2e' && beamColE({img:'deorionright', faction:'ntf'}, true)==='#00ff55';
+  r.hadesBeam = beamColE({img:'sdhades', faction:'ntf'}, true)==='#ff7a2a' && beamColE({img:'sdhades', faction:'ntf'}, false)!=='#ff7a2a' && beamColE({img:'deorionright', faction:'ntf'}, true)==='#00ff55';
   let k = 0, dmgT = 0;
   const CR = ['GL','MI','MC','TA'];
   for(; k<95000 && !waveOver; k+=10){ FS.step(10);

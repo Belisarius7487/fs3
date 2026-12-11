@@ -1734,15 +1734,20 @@ function f3dVis(e){
 // The model's side view as a hit map, in the sprite's box (as wide as the
 // sprite, as tall as the model is): sg the sprite's facing, rl the turn
 // about her length.
-function f3dBuildMask(L, img, sg, rl){
+function f3dBuildMask(L, img, sg, rl, vw){
   const hd = L.head;
+  // v458: a hull seen from another side (F3D_VIEW) is mapped as the renderer
+  // draws her: u = z*cos + x*sin, the picture's width being that span
+  vw = vw || 0;
+  const cv = Math.cos(vw), sv = Math.sin(vw);
+  const span = vw ? hd.size[2]*Math.abs(cv) + hd.size[0]*Math.abs(sv) : hd.size[2];
   // a hull turned about her length (F3D_ROLL) shows another height
   const cr = Math.cos(rl), sr = Math.sin(rl);
   const hy = Math.abs(cr)*hd.size[1] + Math.abs(sr)*hd.size[0];
-  const ky = Math.max(1, hy/hd.size[2]*img.width/img.height*1.02);
+  const ky = Math.max(1, hy/span*img.width/img.height*1.02);
   const f = Math.min(1, MASK_MAX/Math.max(img.width, img.height*ky));
   const mw = Math.max(1, Math.round(img.width*f)), mh = Math.max(1, Math.round(img.height*ky*f));
-  const e = hd.ext/32767, s = mw/hd.size[2];
+  const e = hd.ext/32767, s = mw/span;
   // v199b (Silvio: a few seconds of still picture at the start): filled
   // here pixel by pixel instead of as one canvas path - a path of 90,000
   // triangles held the Sathanas up for seconds. Each triangle sets the
@@ -1752,9 +1757,9 @@ function f3dBuildMask(L, img, sg, rl){
     const P = pt.pos, I = pt.idx;
     for(let i = 0; i + 2 < I.length; i += 3){
       const a = I[i]*3, b = I[i+1]*3, c3 = I[i+2]*3;
-      const ax = mw/2 + sg*P[a+2]*e*s, ay = mh/2 - (P[a+1]*cr + P[a]*sr)*e*s;
-      const bx = mw/2 + sg*P[b+2]*e*s, by = mh/2 - (P[b+1]*cr + P[b]*sr)*e*s;
-      const cx = mw/2 + sg*P[c3+2]*e*s, cy = mh/2 - (P[c3+1]*cr + P[c3]*sr)*e*s;
+      const ax = mw/2 + sg*(P[a+2]*cv + P[a]*sv)*e*s, ay = mh/2 - (P[a+1]*cr + P[a]*sr)*e*s;
+      const bx = mw/2 + sg*(P[b+2]*cv + P[b]*sv)*e*s, by = mh/2 - (P[b+1]*cr + P[b]*sr)*e*s;
+      const cx = mw/2 + sg*(P[c3+2]*cv + P[c3]*sv)*e*s, cy = mh/2 - (P[c3+1]*cr + P[c3]*sr)*e*s;
       const ar = (bx-ax)*(cy-ay) - (by-ay)*(cx-ax);
       const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(mw-1, Math.ceil(Math.max(ax, bx, cx)));
       const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(mh-1, Math.ceil(Math.max(ay, by, cy)));
@@ -1825,9 +1830,9 @@ function f3dMask(skey, mkey){
   const img = IMGS[skey];
   if(!L || L.state !== 'ready' || !L.cpu || !img || !img.width) return;
   F3D_MASKED[skey] = true;
-  if(F3D_VIEW[skey]) return;            // scenery seen face on keeps its sprite map (v202)
   try{
-    MASKS3D[skey] = f3dBuildMask(L, img, spriteFacing(skey) === 'left' ? -1 : 1, F3D_ROLL[skey] || 0);
+    // v458 (Silvio, Arcadia): scenery seen from another side is hit where its model is drawn too
+    MASKS3D[skey] = f3dBuildMask(L, img, spriteFacing(skey) === 'left' ? -1 : 1, F3D_VIEW[skey] ? 0 : (F3D_ROLL[skey] || 0), F3D_VIEW[skey] || 0);
     // the hull's box is read off the map again (40_world.js)
     if(typeof SPR_BOX !== 'undefined') delete SPR_BOX[skey];
   }catch(err){ F3D.err = String(err && err.message || err); }
