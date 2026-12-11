@@ -1054,15 +1054,17 @@ function isCapital(o){
 // Gerechnet wird aus der Maske, die fuer die Trefferabfrage ohnehin gebaut
 // wird, und das Ergebnis wird gemerkt: einmal je Sprite, nicht je Schritt.
 const SPR_BOX = {};
-function spriteBox(key){
+function spriteBox(key, flip){
+  const bk = key;
+  if(flip && typeof F3D_VIEW !== 'undefined' && F3D_VIEW[key] && typeof MASKS3D !== 'undefined' && MASKS3D[key+'#f']) key = key+'#f';   // v461
   if(SPR_BOX[key] !== undefined) return SPR_BOX[key];
-  const img = IMGS[key];
+  const img = IMGS[bk];
   if(!img || !img.width) return (SPR_BOX[key] = null);
   // Faellt die Maske aus, gilt das ganze Bild - lieber zu grosszuegig als
   // gar keine Pruefung.
   let box = {cx:0, cy:0, hw:img.width*0.5, hh:img.height*0.5};
   const m3 = (typeof MASKS3D !== 'undefined') ? MASKS3D[key] : null;
-  const m = m3 || getMask(key);
+  const m = m3 || getMask(bk);
   const ky = (m && m.ky) || 1;
   if(m){
     let x0=m.w, y0=m.h, x1=-1, y1=-1;
@@ -1090,7 +1092,7 @@ function spriteBox(key){
 // Der sichtbare Rumpf eines Schiffs in Weltkoordinaten. Der Mittelpunkt des
 // Rumpfes ist nicht der Mittelpunkt des Bildes, deshalb wird er mitgefuehrt.
 function hullBox(o){
-  const b = spriteBox(o.img), sc = o.sc || 1;
+  const b = spriteBox(o.img, o.flip), sc = o.sc || 1;
   if(!b) return {cx:o.x, cy:o.y, hw:40*sc, hh:20*sc};
   const s = (o.flip ? -1 : 1)*(o.turnC != null ? o.turnC : 1), q = Math.abs(o.turnSq || 1);   // v214: turnC
   return {cx:o.x + b.cx*sc*s, cy:o.y + b.cy*sc, hw:b.hw*sc*q, hh:b.hh*sc};

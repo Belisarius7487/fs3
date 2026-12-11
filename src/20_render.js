@@ -844,7 +844,7 @@ function onHull(key, cx, cy, sc, flip, wx, wy, ang, o){
   // v204: a small craft on the outline of her model as it is drawn, rolled
   // and banked (f3dRollMask, 59_field3d.js)
   const mr = (o && typeof f3dRollMask === 'function') ? f3dRollMask(key, o) : null;
-  const m3 = mr || ((typeof MASKS3D !== 'undefined') ? MASKS3D[key] : null);
+  const m3 = mr || ((typeof MASKS3D !== 'undefined') ? ((flip && typeof F3D_VIEW !== 'undefined' && F3D_VIEW[key] && MASKS3D[key+'#f']) || MASKS3D[key]) : null);   // v461: seen from another side
   const m = m3 || getMask(key);
   if(!m) return true;                   // no map available, do not block
   const pw = img.width*sc, ph = img.height*sc*(m.ky || 1);
