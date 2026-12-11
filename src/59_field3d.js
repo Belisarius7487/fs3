@@ -79,6 +79,19 @@ const F3D_ROLL = {};
 // v463 (Silvio, Hades): a beam on a turret with a barrel leaves at the muzzle,
 // not at the pivot - how far along her aim, in half hull lengths.
 const F3D_MUZZLE = {sdhades: 0.12};
+// F188 (Silvio, 11.12.2026): the muzzles of the seven beam turrets that have a
+// barrel tipping on its base (all others sit on turrets without one). From
+// the original POF (tools/pof/mkmuzzle.py): the firing point in the barrel
+// submodel's own space, x turned like the pivots, model units. While the
+// model is drawn, the beam starts at this point as the barrel carries it
+// (f3dNodeMats -> e._mzf, mountPos).
+const F3D_MZ = {
+  sdhades: {0: [0.0, 124.152, 3.306], 1: [0.0, 124.152, 3.306]},
+  deorionright: {0: [0.0, -52.0, 2.0]},
+  mehippocrates: {1: [1.855, 13.813, 0.083]},
+  crcain: {6: [0.0, -11.0, 0.0]}, crlilith: {6: [0.0, -11.0, 0.0]},
+  dedemon: {2: [8.219, 37.844, 0.145]}
+};
 // v198: animated glow maps, as the MediaVPs have them (Silvio: the Ravana's
 // cable bundle pulses). The frames lie in one picture, cols x rows, row by
 // row: <tex>_ga512.webp / _ga1024.webp next to the other maps.
@@ -319,7 +332,7 @@ function f3dMounts(key, m){
              c.flak.push(Object.assign(pos(q), {fk: {rate: f.rate, dmg: f.dmg}, wasBeam: q[6]})); }
       continue;
     }
-    c.beams.push(Object.assign(pos(q), {muz: F3D_MUZZLE[key] || 0, large: w.large, type: w.type, dmg: w.dmg,
+    c.beams.push(Object.assign(pos(q), {muz: F3D_MUZZLE[key] || 0, mz: (F3D_MZ[key] || {})[q[7]] || null, large: w.large, type: w.type, dmg: w.dmg,
       chargeT: w.chargeT, fireT: w.fireT, coolT: w.coolT}));
   }
   // F40 (v252): in FS1 a turret carries the gun FS1 gave her, not the FS2
@@ -1617,7 +1630,10 @@ function f3dAimPoints(e){
   if(e.beams) for(const b of e.beams){
     if(b.ti == null) continue;
     if(b.state === 'firing'){
-      const mp = mountPos(e, b), a = b.type === 'slash' ? b.curAngle : b.angle;
+      // F188: a turret that carries a muzzle stays as she was laid on the
+      // target until the beam is off (a sweeping beam sweeps from it)
+      const mp = mountPos(e, b);
+      const a = b.mz && b._aimA != null ? b._aimA : (b.type === 'slash' ? b.curAngle : b.angle);
       out[b.ti] = {x: mp.x + Math.cos(a)*600, y: mp.y + Math.sin(a)*600};
     } else if(b.state === 'charging' && b.tgt) out[b.ti] = {x: b.tgt.x, y: b.tgt.y};
   }
@@ -1636,7 +1652,7 @@ function f3dAim(e, ti, x, y){
 function f3dNodeMats(e, L, M0, x, y, now){
   const N = L.head.nodes, n = N.length;
   let st = e._f3n;
-  if(!st || st.n !== n) st = e._f3n = {n: n, a: new Float32Array(n), t: now};
+  if(!st || st.n !== n) st = e._f3n = {n: n, a: new Float32Array(n), t: now, err: new Float32Array(n)};
   const dt = Math.max(0, Math.min(0.1, now - st.t)); st.t = now;
   const aims = f3dAimPoints(e);
   // the model's turn and size: model directions from field directions
@@ -1650,6 +1666,7 @@ function f3dNodeMats(e, L, M0, x, y, now){
     if(wrap){ while(d > Math.PI) d -= 2*Math.PI; while(d < -Math.PI) d += 2*Math.PI; }
     const mx = rate*dt;
     st.a[j] += Math.max(-mx, Math.min(mx, d));
+    st.err[j] = Math.abs(want - st.a[j]);     // F188: still turning?
   };
   for(let j = 1; j < n; j++){
     const nd = N[j]; if(!nd){ out[j] = M0; continue; }
@@ -1708,7 +1725,29 @@ function f3dNodeMats(e, L, M0, x, y, now){
     }
     out[j] = f3dM4(par, f3dRotAbout(nd.pv, axis, ang));
   }
+  f3dMuzzles(e, L, N, out, st, aims);
   return out;
+}
+// F188: where each muzzle of a beam turret is as the model is drawn now,
+// in the plane (x, y) and at its own depth (d, for hullPt), and whether the
+// turret has come round to her aim. mountPos() starts the beam there.
+function f3dMuzzles(e, L, N, out, st, aims){
+  if(!e.beams) return;
+  const ext = L.head.ext || 1, f = (typeof fc !== 'undefined') ? fc : 0;
+  for(const b of e.beams){
+    if(!b.mz || b.ti == null) continue;
+    let j = -1;
+    for(let i = 1; i < N.length; i++) if(N[i] && N[i].ti === b.ti && N[i].k === 'gun'){ j = i; break; }
+    if(j < 0) continue;
+    const M = out[j], pv = N[j].pv;
+    const x = pv[0] + b.mz[0]/ext, y = pv[1] + b.mz[1]/ext, z = pv[2] + b.mz[2]/ext;
+    const wx = M[0]*x + M[4]*y + M[8]*z + M[12], wy = M[1]*x + M[5]*y + M[9]*z + M[13],
+          wz = M[2]*x + M[6]*y + M[10]*z + M[14];
+    let ok = true;
+    for(let i = 1; i < N.length; i++) if(N[i] && N[i].ti === b.ti && (N[i].k === 'base' || N[i].k === 'gun') && st.err[i] > 0.05) ok = false;
+    const mz = e._mzf || (e._mzf = {});
+    mz[b.ti] = {x: wx, y: -wy, d: wz - (f3dMidZ(e) || 0), ok: ok, fc: f};
+  }
 }
 function f3dNorm(v){ const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; }
 // Whether a ship is drawn here this frame, and how: the same decisions the

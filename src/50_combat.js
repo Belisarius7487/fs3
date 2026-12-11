@@ -3390,7 +3390,15 @@ function initBeams(e){
   boostSathanasArms(e);
 }
 
+// F188: the muzzle of a barrelled beam turret as her model is drawn (set
+// by f3dMuzzles each frame she is drawn); null when it is not current
+function muzzleNow(e, beam){
+  const q = beam.mz && e._mzf ? e._mzf[beam.ti] : null;
+  return (q && typeof fc !== 'undefined' && fc - q.fc <= 2 && !(e.warp > 0)) ? q : null;
+}
 function mountPos(e, beam) {
+  const mzN = muzzleNow(e, beam);
+  if(mzN) return {x: mzN.x, y: mzN.y};
   const img=IMGS[e.img]; if(!img) return {x:e.x,y:e.y};
   const pw=img.width*e.sc, ph=img.height*e.sc;
   const s = e.flip ? -1 : 1;   // drawn mirrored, so flip dx
@@ -3423,6 +3431,8 @@ function mountDepth(e, b){
   return -f3dBow(e)*(img.width*e.sc/2)*b.mx;
 }
 function mountPosV(e, b){
+  const mzN = muzzleNow(e, b);
+  if(mzN && typeof hullPt === 'function') return hullPt(e, mzN.x, mzN.y, mzN.d);
   const p = mountPos(e, b);
   return (typeof hullPt === 'function') ? hullPt(e, p.x, p.y, mountDepth(e, b)) : p;
 }
@@ -3491,12 +3501,20 @@ function updateBeams(e) {
         if(alt) b.tgt = alt;
         else { b.state='idle'; b.timer=45+Math.random()*45; sndBeam(e, b, 'abort'); continue; }
       }
+      // F188: a turret with a barrel first lays her barrel on the target
+      // and only then fires (while she is drawn), at most 4 s late
+      if(b.timer<=0 && b.mz){
+        const q = muzzleNow(e, b);
+        if(q && !q.ok && (b._lay = (b._lay||0) + 1) < 240) continue;
+      }
       if(b.timer<=0) {
+        b._lay = 0;
         b.state='firing'; b.timer=b.fireT;
         sndBeam(e, b, 'fire');
         const mp=mountPos(e,b);
         const tg=b.tgt;
         b.angle=Math.atan2(tg.y-mp.y, tg.x-mp.x);
+        b._aimA = b.angle;      // F188: the turret holds this heading until the beam is off
         if(b.type==='slash') {
           b.sweepDir=Math.random()<0.5?1:-1;
           const arc=b.sweepArc||0.6;
