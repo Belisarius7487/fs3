@@ -2373,6 +2373,11 @@ function beamAncPt(b){
 }
 function beamImpact(o, mx, my, ang, large, tr){
   if(tr===undefined) tr = hullTrace(o, mx, my, ang);
+  // F190: where a flat beam is seen to meet her (f3dFlatSeen, 59_field3d.js)
+  if(HITFX_NEW && !(tr && tr.seen) && typeof f3dFlatSeen === 'function'){
+    const fs = f3dFlatSeen(o, mx, my, ang);
+    if(fs){ tr = Object.assign({}, tr || {entry:{x:o.x, y:o.y}}); tr.flat = fs; }
+  }
   beamImpactAt(o, ang, large, tr);
 }
 function beamImpactAt(o, ang, large, tr){
@@ -2390,7 +2395,7 @@ function beamImpactAt(o, ang, large, tr){
   const vEn = (tr && tr.vis) ? tr.vis : hullPt(o, ex0, ey0), ex = vEn.x, ey = vEn.y;
   // v261 (F79): a 3D beam (tr.vis) has its entry drawn in 3D with it
   if(HITFX_NEW){
-    beamHitNew(ex, ey, ang, large, false);   // F190: sparks, no fireball
+    // F190: below, at the outline
   } else if(fc%2===0 && !(tr && tr.vis)){
     spawnFireball(ex, ey, (large?15:9), (large?16:11));
     for(let i=0;i<(large?4:2);i++){
@@ -2415,7 +2420,7 @@ function beamImpactAt(o, ang, large, tr){
       const vEx = tr.exitVis || hullPt(o, tr.exit.x, tr.exit.y);     // v209
       // v261 (F79, F80): a 3D beam (tr.exitVis) has its exit drawn in 3D
       if(HITFX_NEW){
-        beamHitNew(vEx.x, vEx.y, ang, large, true);
+        // F190: below, at the outline
       } else if(fc%2===0 && !tr.exitVis){
         spawnFireball(vEx.x, vEx.y, (large?18:10), (large?20:12));
         for(let i=0;i<(large?7:3);i++){
@@ -2429,6 +2434,33 @@ function beamImpactAt(o, ang, large, tr){
         }
       }
       } finally { if(_hf) hullFxEnd(_hf); _hf = null; }
+    }
+  }
+  // F190 (Silvio 11.12.2026, v480: "Die Position des Treffers macht keinen
+  // Sinn"): the sparks sit where the beam is SEEN to meet her - where its
+  // line crosses her drawn outline (tr.entry/tr.exit, on her model through
+  // hullPt) - not at the 3D point it strikes (tr.vis), which often lies on
+  // a face hidden behind her superstructure: the beam vanished at her edge
+  // and the sparks burst in the middle of her side.
+  if(HITFX_NEW){
+    if(tr && tr.flat){
+      // a flat beam: in the plane, where it is drawn
+      beamHitNew(tr.flat.ent.x, tr.flat.ent.y, ang, large, false);
+      if(tr.flat.exit) beamHitNew(tr.flat.exit.x, tr.flat.exit.y, ang, large, true);
+    } else if(tr && tr.seen){
+      // a 3D beam: where it is seen to go in and come out (f3dBeamSeen)
+      const sE = tr.seen.ent, sX = tr.seen.exit;
+      let h = hullFxBegin(o, sE.z);
+      try{ beamHitNew(sE.x, sE.y, ang, large, false); } finally { if(h) hullFxEnd(h); }
+      if(sX){ h = hullFxBegin(o, sX.z); try{ beamHitNew(sX.x, sX.y, ang, large, true); } finally { if(h) hullFxEnd(h); } }
+    } else {
+      const pass = tr && tr.exit && ((tr.exit.x-tr.entry.x)*(tr.exit.x-tr.entry.x)+(tr.exit.y-tr.entry.y)*(tr.exit.y-tr.entry.y) > 100);
+      const h2 = (typeof hullFxBegin === 'function') ? hullFxBegin(o) : null;
+      try{
+        const pE = tr ? hullPt(o, tr.entry.x, tr.entry.y) : {x:o.x, y:o.y};
+        beamHitNew(pE.x, pE.y, ang, large, false);
+        if(pass){ const pX = hullPt(o, tr.exit.x, tr.exit.y); beamHitNew(pX.x, pX.y, ang, large, true); }
+      } finally { if(h2) hullFxEnd(h2); }
     }
   }
 }
@@ -3563,7 +3595,8 @@ function updateBeams(e) {
         const _g3 = b.anc._g3f != null && b.anc._g3f >= F3D_FRAME - 2;
         const _bt = hullTrace(o, mp.x, mp.y, b.angle);
         beamImpact(o, mp.x, mp.y, b.angle, !!b.large, {entry:q, exit:(_bt && _bt.exit) ? _bt.exit : null,
-                   vis:(_g3 && b.anc.vis) ? b.anc.vis : null, exitVis:(_g3 && b.anc.exitVis) ? b.anc.exitVis : null});
+                   vis:(_g3 && b.anc.vis) ? b.anc.vis : null, exitVis:(_g3 && b.anc.exitVis) ? b.anc.exitVis : null,
+                   seen:(_g3 && HITFX_NEW && typeof f3dBeamSeen === 'function') ? f3dBeamSeen(o, b.anc) : null});
         if(b.timer<=0) { b.state='cooldown'; b.timer=b.coolT*(b.jit||1); b.anc = null; }
         continue;
       }

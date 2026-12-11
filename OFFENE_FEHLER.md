@@ -1058,7 +1058,7 @@ Noch offen, brauchen Bild aus dem echten Spiel: (a) „Treffereffekte auf die St
 
 **v460 (11.12.2026):** Silvio schlug eine Testmission vor, in der er Arcadia-Treffer und Hades-Beams sieht (`&m=93`, „Test: Arcadia and Hades"): eine feindliche Arcadia, die treffbar und unverwundbar ist (`shieldShow` mit `invuln`), eine verbündete Arcadia als Ziel und die Hades, die nur auf diese feuert. Nichts zu gewinnen, wie `&m=92`. Silvios Test von v458: Schiff links unten im Bild war die Ragnarok, Treffereffekte lagen im leeren Raum.
 
-**v472 (11.12.2026):** F190 Treffer-Partikel neu (harte Funken, Beams eigener Look), Test `&m=95`, Urteil offen.
+**v472–v480 (11.12.2026):** F190 Treffer-Partikel neu (harte Funken, Beams eigener Look, v480 Beam-Trefferpunkt), Test `&m=95`, Urteil offen.
 
 **v461:** Silvio: die feindliche Arcadia in `&m=93` ließ sich nicht treffen. Ursache: `shieldShow` wurde an Stationen (`c:'in'`) nicht ins Feld kopiert. Behoben. Seine Bilder aus v460: der Hades-Beam endet in der Luft über der verbündeten Arcadia, also dieselbe zu große Trefferfläche wie bei seinen Schüssen.
 
@@ -1079,3 +1079,5 @@ Gebaut (v472): `HITFX_NEW` (Standard; `&hitfx=0` bringt den alten Look zurück).
 **v477:** Explosions- und Einschlagfunken (`spawnDebris` → `sparkDebris`) als dieselben Funken, rundum, bei großen Explosionen weiter; Raketen spucken bei jedem Schritt Funken nach hinten (`trailFeed`, FS-Schweif und Rauch bleiben). Testmission `&m=95` neu: Cain und Lilith schießen mit Geschützen und Beams nur auf unsere Orion, dazu alle 2,5 s eine Hornet von der Orion auf die Cain und alle 3 s eine Explosion zwischen den Schiffen. Alter Look zum Vergleich mit `&hitfx=0`.
 **v478:** Testmission: era 'str' (keine Shivan-Jäger, die nach Hilfe gerufen werden und den Spieler angreifen), Cain/Lilith näher an der Orion.
 **v479:** Silvio: „Was mich verwirrt, ist das der Raketeneffekt der Orion ein anderer zu sein scheint als der der Cain. Und den Beameffekt müsste ich noch sehen.“ Gegnerische Raketen hatten einen weichen Lichthof und weiche Funken; im neuen Look entfallen beide (Bomben behalten den Hof), alle Raketen zeigen dieselben Motorfunken. Testmission: era 'str' nahm Cain/Lilith die Beams (STR-Regel), jetzt ohne era und mit neuem Missionsfeld `noAnswer` (capResponseHost: keine Shivan-Hilfe gerufen).
+
+**v480:** Silvio: „Die Position des Treffers macht keinen Sinn.“ Ursache: Cain/Lilith haben Läufe, ihre Beams werden flach in der Ebene gezeichnet; die 2D-Maske (hullTrace) fand keinen Eintritt und fiel auf die Schiffsmitte zurück. Neu `f3dFlatSeen` (59_field3d.js): sucht entlang der gezeichneten Beamlinie, wo sie das sichtbare Modell betritt und verlässt; dort sitzen Eintritts- und Austrittsfunken. Für verankerte 3D-Beams `f3dBeamSeen` (sichtbarer Ein- und Austritt statt verdecktem Trefferpunkt). Im Spiel geprüft (Bild /mnt/project-files/fx/m95-v480-beam.jpg).
