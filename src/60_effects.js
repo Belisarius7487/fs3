@@ -90,6 +90,22 @@ function beamHitNew(x, y, ang, large, exit){
   if(Math.random() < (large ? 0.35 : 0.2))
     spark(x, y, dir + (Math.random()-0.5)*1.6, (1 + Math.random()*1.5)*L, 0.95, 35 + Math.random()*25, 1.4 + Math.random()*0.5, SPK_HOT, 0.6, true);
 }
+// F190: the sparks of a blast (and of a missile or bomb striking) - the
+// same sparks as a hit, many more and thrown all round; a big blast throws
+// them further. A blue blast cools through blue.
+function sparkDebris(x, y, n, r, g, b, fast){
+  const ramp = (b > r) ? SPK_COLD : SPK_HOT, G = fxG();
+  const vmax = (fast ? 7 : 4.5) + Math.min(8, n*0.06);
+  for(let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, q = Math.random(), ox = (Math.random()-0.5)*6*G, oy = (Math.random()-0.5)*6*G;
+    if(Math.random() < 0.2)            // embers: slow, large, long
+      spark(x+ox, y+oy, a, vmax*(0.12 + Math.random()*0.2), 0.95 + Math.random()*0.02,
+            40 + Math.random()*40, 1.3 + Math.random()*0.8, ramp, 0.6, true);
+    else
+      spark(x+ox, y+oy, a, vmax*(0.3 + 0.7*q*q), 0.88 + Math.random()*0.06,
+            12 + Math.random()*28, 0.7 + Math.random()*0.8, ramp, 1.2 + Math.random()*0.8, Math.random() < 0.4);
+  }
+}
 function shieldHit(x, y, ang) {
   f3dShieldHit(F3D_PL, x, y);     // v205: the hit on her shield mesh
   if(HITFX_NEW) return shieldHitNew(x, y, ang);
@@ -552,6 +568,7 @@ function spawnRing(x, y, maxR, dur, lw, r1,g1,b1) {
     lw:lw||2, cr:r1||255, cg:g1||180, cb:b1||50});
 }
 function spawnDebris(x, y, n, r1,g1,b1, r2,g2,b2, fast) {
+  if(HITFX_NEW) return sparkDebris(x, y, n, r2, g2, b2, fast);   // F190
   for(var i=0;i<n;i++){
     var a=Math.random()*Math.PI*2;
     var spd=fast?(3+Math.random()*7):(1.5+Math.random()*4);
@@ -2034,46 +2051,24 @@ function update(){
 }
 
 // ── HIT SPARK BENCH (F190, &m=95) ─────────────────────────────
-// Upper row: the old look, lower row: the new one. Hull, shield, bolt, beam.
+// Two Shivan cruisers fire their guns and beams at our Orion (fireOnly),
+// so every hit lands on a real hull. Beside that the bench itself, at a
+// steady beat: a Hornet from the Orion at the Cain (trail and impact) and
+// a blast between the ships, fighter, bomber, fighter, cruiser in turn.
+// &hitfx=0 shows the same with the old look.
+let FXD_N = 0;
 function fxDemoTick(){
   if(typeof wave === 'undefined' || wave !== 95 || paused) return;
-  fxDemoBeam();
-  if(fc % 30 !== 0) return;
-  const cols = fxDemoCols(), rows = [{y:fxDemoY(-1), nw:false}, {y:fxDemoY(1), nw:true}];
-  for(const r of rows){
-    const hh = r.nw ? hullHitNew : hullHitOld, sh = r.nw ? shieldHitNew : shieldHitOld, lh = r.nw ? laserHitNew : laserHitOld;
-    hh(cols[0], r.y, 0);
-    sh(cols[1], r.y, 0);
-    lh(cols[2], r.y, '#7fff6a', 0);
+  const dd = byId('DD')[0], c1 = byId('C1')[0], c2 = byId('C2')[0];
+  if(!dd || !c1 || dd.dead || c1.dead) return;
+  if(fc % 150 === 0){
+    const wp = secDef('hornet1'), a = Math.atan2(c1.y - dd.y, c1.x - dd.x);
+    pBullets.push({x:dd.x, y:dd.y, vx:Math.cos(a)*wp.spd*TEMPO_K, vy:Math.sin(a)*wp.spd*TEMPO_K, w:12, h:4,
+      sec:true, type:'missile', homing:true, life:600, maxSpd:wp.spd, turn:wp.turn || 0.1, f:wp.f, wd:wp,
+      target:c1, dmg:wp.dmg, wpn:wp.key, burst:false, ally:true});
+  }
+  if(fc % 180 === 90 && c2){
+    const t = 0.35 + Math.random()*0.3, x = dd.x + (c2.x - dd.x)*t, y = dd.y + (c2.y - dd.y)*t;
+    triggerExpl(x, y, ['fighter','bomber','fighter','cruiser'][(FXD_N++) % 4], 'shivan', null);
   }
 }
-function fxDemoBeam(){
-  if(typeof wave === 'undefined' || wave !== 95 || paused) return;
-  const x = fxDemoCols()[3];
-  for(const r of [{y:fxDemoY(-1), nw:false}, {y:fxDemoY(1), nw:true}]){
-    if(r.nw){ beamHitNew(x, r.y, 0, false, false); }
-    else if(fc%2===0){
-      spawnFireball(x, r.y, 9, 11);
-      for(let i=0;i<2;i++){ const a = Math.PI + (Math.random()-0.5)*2.2, sp = 1.2+Math.random()*2.6;
-        PARTS.push({x:x, y:r.y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:16+Math.random()*14, ml:0, sz:1+Math.random()*1.1,
-                    clr: Math.random()<0.5 ? '#ffffff' : '#ffcc66'}); }
-    }
-  }
-}
-function fxDemoLabels(){
-  if(typeof wave === 'undefined' || wave !== 95) return;
-  const k = 1/CAM.z;
-  ctx.save();
-  ctx.font = (13*k)+'px sans-serif'; ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.85; ctx.textAlign = 'center';
-  const names = ['Hull hit','Shield hit','Bolt hit','Beam hit'], cols = fxDemoCols();
-  for(let i=0;i<4;i++){
-    ctx.fillText(names[i], cols[i], fxDemoY(-1) - 40*k);
-    ctx.fillText(names[i], cols[i], fxDemoY(1) - 40*k);
-  }
-  ctx.textAlign = 'right';
-  ctx.fillText('OLD', cols[0] - 70*k, fxDemoY(-1)); ctx.fillText('NEW', cols[0] - 70*k, fxDemoY(1));
-  ctx.restore();
-}
-// The bench spots hang on the camera, 4 columns across the view.
-function fxDemoCols(){ const w = camHalfW(), c = []; for(let i=0;i<4;i++) c.push(CAM.x + (i-1.5)*w*0.4); return c; }
-function fxDemoY(row){ return CAM.y + row*camHalfH()*0.4; }

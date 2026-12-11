@@ -3130,16 +3130,19 @@ const SCRIPT_WAVES = {
       ]},
 
   // Test bench for the hit sparks (F190, Silvio, 11.12.2026), reached with
-  // &m=95. Nothing is shot at: fxDemoTick (60_effects.js) sets off the hit
-  // effects at fixed spots, the OLD look in the upper row and the NEW look
-  // in the lower row - hull hit, shield hit, bolt hit, beam hit. Nothing to
-  // win; the player is left alone.
+  // &m=95. A Cain and a Lilith fire guns and beams at our Orion only
+  // (fireOnly); fxDemoTick (60_effects.js) adds a missile and a blast at a
+  // steady beat. Nothing to win; nothing fires at the player.
   95:{name:'Test: Hit sparks', orig:15, ship:'fiherc', pri:['prom1','banshee'],
-      sec:'hornet1', fac:'shivan', o:'clear', live:2, neb:'BeAquilae', sky:'beaq',
+      sec:'hornet1', fac:'shivan', o:'clear', live:4, neb:'BeAquilae', sky:'beaq',
       ziel:'Look them over', u:[
-       {id:'AS', c:'in', n:1, spr:'inarcadia', ally:'ter_tombaugh', side:'ally', invuln:true, noFire:true, still:true, noWarp:true, x:900, y:380, label:'Arcadia'}
+       {id:'DD', c:'de', n:1, spr:'deorionright', side:'ally', invuln:true, noFire:true, still:true, noWarp:true, x:300, y:260, label:'GTD Orion (target)'},
+       {id:'C1', c:'cr', n:1, spr:'crcain', fac:'shivan', invuln:true, shieldShow:true, noSubs:true, still:true, noWarp:true, x:560, y:150,
+        beamFocus:'DD', fireOnly:true, label:'Cain'},
+       {id:'C2', c:'cr', n:1, spr:'crlilith', fac:'shivan', invuln:true, shieldShow:true, noSubs:true, still:true, noWarp:true, x:560, y:380,
+        beamFocus:'DD', fireOnly:true, label:'Lilith'}
       ], ev:[
-       {t:'vernichtet', a:'AS', w:'abzug', a2:'', hold:true}
+       {t:'vernichtet', a:'DD', w:'abzug', a2:'', hold:true}
       ]},
 
   // Test bench for the beam turrets with a barrel (F188, Silvio, 11.12.2026),

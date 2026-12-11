@@ -210,6 +210,13 @@ const TRAIL_LIFE = 55;          // steps a point of the trail lasts
 const TRAIL_STEP = 3;           // a new point every few steps
 function trailFeed(b){
   const t = b._tr || (b._tr = []);
+  // F190: the motor spits sparks out behind, every step - hot, quick,
+  // cooling as they fall away (60_effects.js)
+  if(typeof HITFX_NEW !== 'undefined' && HITFX_NEW && PARTS.length < 560 && (b.vx || b.vy)){
+    const back = Math.atan2(-b.vy, -b.vx);
+    spark(b.x, b.y, back + (Math.random() + Math.random() - 1)*0.35, 1.5 + Math.random()*2.5, 0.87,
+          6 + Math.random()*9, 0.55 + Math.random()*0.45, SPK_HOT, 1.4, Math.random() < 0.5);
+  }
   const last = t[t.length - 1];
   if(!last || fc - last.f >= TRAIL_STEP){
     t.push({x: b.x, y: b.y, f: fc});
