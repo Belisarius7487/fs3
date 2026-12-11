@@ -3129,6 +3129,28 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'AS', w:'abzug', a2:'', hold:true}
       ]},
 
+  // Test bench for the beam turrets with a barrel (F188, Silvio, 11.12.2026),
+  // reached with &m=94: the Orion, Hippocrates, Cain, Lilith and Demon each
+  // fire at the allied Arcadia without pause, as the Hades does in m=93.
+  // Nothing fires at the player's hull; nothing to win.
+  94:{name:'Test: Barrel beams', orig:15, ship:'fiherc', pri:['prom1','banshee'],
+      sec:'hornet1', fac:'shivan', o:'clear', live:8, neb:'BeAquilae', sky:'beaq',
+      ziel:'Look them over', u:[
+       {id:'AS', c:'in', n:1, spr:'inarcadia', ally:'ter_tombaugh', side:'ally', invuln:true, noFire:true, still:true, noWarp:true, x:250, y:150, label:'Arcadia (target)'},
+       {id:'T1', c:'de', n:1, spr:'deorionright', fac:'ntf', invuln:true, shieldShow:true, noSubs:true, still:true, noWarp:true, x:640, y:200,
+        beamFocus:'AS', fireOnly:true, label:'GTD Orion'},
+       {id:'T2', c:'cr', n:1, spr:'mehippocrates', fac:'ntf', invuln:true, shieldShow:true, noSubs:true, still:true, noWarp:true, x:560, y:60,
+        beamFocus:'AS', fireOnly:true, label:'Hippocrates'},
+       {id:'T3', c:'cr', n:1, spr:'crcain', fac:'shivan', invuln:true, shieldShow:true, noSubs:true, still:true, noWarp:true, x:560, y:330,
+        beamFocus:'AS', fireOnly:true, label:'Cain'},
+       {id:'T4', c:'cr', n:1, spr:'crlilith', fac:'shivan', invuln:true, shieldShow:true, noSubs:true, still:true, noWarp:true, x:760, y:320,
+        beamFocus:'AS', fireOnly:true, label:'Lilith'},
+       {id:'T5', c:'de', n:1, spr:'dedemon', fac:'shivan', invuln:true, shieldShow:true, noSubs:true, still:true, noWarp:true, x:760, y:80,
+        beamFocus:'AS', fireOnly:true, label:'Demon'}
+      ], ev:[
+       {t:'vernichtet', a:'AS', w:'abzug', a2:'', hold:true}
+      ]},
+
   92:{name:'Test: Freighters and Cargo', era:'str', orig:18, ship:'filoki', pri:['prom1','avenger'],
       sec:'hornet1', fac:'shivan', o:'clear', live:6,
       ziel:'Look them over', u:[
