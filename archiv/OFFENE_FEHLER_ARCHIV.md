@@ -8180,3 +8180,11 @@ Silvio, 11.12.2026, wörtlich (nach dem Test von `&m=94`, v467, dort passten all
 **v471 (11.12.2026):** Silvio, v470: „Jetzt passt auch das.“ Neuer Wunsch dazu: Partikel eines Beams, die auf der vom Spieler abgewandten Schiffsseite entstehen, sollen nicht auf der zugewandten Seite zu sehen sein. Ursache (Vermutung): die Funken am Mündungsfeuer (`PARTS`) werden über allen Rümpfen gezeichnet. Jetzt entstehen sie bei einem Turm der abgewandten Flanke (`mountHid`) gar nicht (`drawBeamOrb`). Glimmer und Ladeteilchen werden dort schon unter dem Rumpf gezeichnet.
 
 **Abgenommen (Silvio, 11.12.2026, „Perfekt!“, v471).** Gelöst: Strahl ab Turmoberkante, über der eigenen Hülle ohne Verdeckung (zur Kamera zeigende Türme), Beams laufen über den Bildrand hinaus, Glimmer am selben Startpunkt, keine Funken von Türmen der abgewandten Flanke.
+
+## F191 — Schadenszeichnung an Schiffen fehlt (11.12.2026, v482, abgenommen 11.12.2026)
+
+Silvio, 11.12.2026 (Bild der Orion ohne Spuren): „wo ist eigentlich die Schadenszeichnung bei Schiffen abgeblieben?“
+
+Ursache: `dmgInfo` (20_render.js) las den Umriss eines Schiffs, auf dem Brandspuren, Risse und Feuer sitzen dürfen, aus dem 2D-Bild. Seit die Sprites weg sind (F103) ist das eine leere Leinwand, also galt nichts als Hülle und keine Spur wurde gesetzt. v482: Umriss aus der Trefferkarte des Modells (`MASKS3D`); fehlt sie noch, wird nicht zwischengespeichert. Im Spiel geprüft: Orion bei 30 % mit 23 Spuren und 6 Rissen (Bild /mnt/project-files/fx/schaden-v482.jpg). Spuren sind klein (höchstens 6 Spieleinheiten, Risse bis 34), Größe ist Silvios Urteil. Testbank m=95: Orion startet bei 35 % und fällt nicht unter 30 %.
+
+Silvio, 11.12.2026: „sehr schön, so muss das“ (Größe der Spuren passt).
