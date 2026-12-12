@@ -8249,3 +8249,9 @@ Noch offen, brauchen Bild aus dem echten Spiel: (a) „Treffereffekte auf die St
 **v463 (11.12.2026):** Silvio zu v462: Arcadia stimmt. Hades: „bewegliche Kanonen mit einem Lauf. Der Beam müsste aus der Mündung des Laufs kommen, startet aber direkt über dem Drehgestell“. In v462 hatte ich den Startpunkt nur um 12 statt 25 Bildpunkte gesenkt (Rechenfehler). Jetzt: Montagepunkte `sdhades` nochmals um 0,06 nach unten (−0,044 und −0,425) und neues Feld `muz` (`F3D_MUZZLE`, 0,12 halbe Rumpflängen): `mountPos` schiebt den Strahlanfang beim Laden und Feuern entlang der Zielrichtung zur Mündung. Gemessen an Bildern, nicht headless prüfbar.
 
 Silvio, 12.12.2026: „M49 nehme ich so ab. M50 nehme ich auch ab. M51 nehme ich auch ab.“ (v483). F186 und F187 abgenommen.
+
+## F193 — M11: Elysium warpt nach zerstörter Ramses nicht ab (12.12.2026, v485 gebaut, Urteil offen)
+
+Silvio: „Wenn die Ramses zerstört wird während die Elysium schon reingewarpt ist, fährt die Elysium ewig weiter statt wieder raus zu warpen.“ Ursache in `leaveEmpty` (`30_waves.js`): ein eigenes Schiff springt bei totem Ziel nur mit `jumpIfEmpty` ab. Fix: `jumpIfEmpty:true` an T1 in M11. Szenario „FS1 M11 F193“ (in v484 rot, in v485 grün, Mission endet danach).
+
+(Abgenommen von Silvio am 12.12.2026, v485.)
