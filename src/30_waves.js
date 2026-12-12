@@ -3891,7 +3891,7 @@ const SCRIPT_WAVES = {
        {id:'X1', c:'bo', n:1, size:2, spr:'boshaitan', fac:'shivan', wait:true},
        {id:'X2', c:'bo', n:1, size:2, spr:'boshaitan', fac:'shivan', wait:true},
        {id:'T1', c:'tr', n:1, spr:'trelysium', side:'ally', x:178, y:272, warpIn:true,
-        dockTo:'R1', dockHold:12, dockLabel:'BOARDING', wait:true, mark:'protect', label:'GTT Elysium'}
+        dockTo:'R1', dockHold:12, dockLabel:'BOARDING', wait:true, jumpIfEmpty:true, mark:'protect', label:'GTT Elysium'}
      ], ev:[
        {t:'sek', a:1, w:'opfer', a2:'R1'},
        // F149: the two subsystems are two orders of their own, each with its

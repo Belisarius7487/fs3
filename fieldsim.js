@@ -4451,6 +4451,23 @@ scenario('FS1 M8 F91: Asmodeus lost with the Elysium in the field - quick end', 
   r.endsWithin20s = FS.until(()=>wave>8, 1200, false) >= 0;
   return r;`);
 
+// F193 (v485): the Ramses destroyed while the Elysium is already in the
+// field - she must jump out at once instead of driving on for ever.
+scenario('FS1 M11 F193: Ramses lost with the Elysium in the field - she jumps out', 'm=11', `
+  const r = {};
+  FS.step(300);
+  const f = byId('R1')[0];
+  if(f) for(const s of (f.subs||[])) if(s.id==='engines'||s.id==='weapons'){ s.dead = true; s.hp = 0; }
+  FS.until(()=>byId('T1').some(a=>!(a.warp>0)), 6000, true);
+  r.elysiumIn = byId('T1').length>0;
+  FS.step(100);
+  for(const e of enemies) if(e.uid==='R1') e.hp = 0;
+  r.elysiumJumps = FS.until(()=>byId('T1').every(a=>a.warpOut>0), 300, false) >= 0;
+  let n = 0;
+  while(wave<=11 && n++<40){ for(const e of enemies.slice()) FS.killId(e.uid); FS.step(300); }
+  r.missionEnds = wave>11;
+  return r;`);
+
 scenario('FS1 M3: the McCarthy lost ends the mission', 'm=3', `
   const r = {};
   FS.step(400);
