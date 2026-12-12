@@ -15,7 +15,7 @@ Ein Bauzyklus ging schon verloren, weil „der Rearm-Knopf reagiert nicht" in
 „vermutlich fehlt eine Korvette" umgedeutet wurde. Der Knopf war nie
 angeschlossen.
 
-## Lage — als Erstes lesen (Stand 11.12.2026, v463, **STR-Runde 3 Teil 1 (M45 bis M48) abgenommen** (F183 bis F185, archiviert); **Teil 2 (M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn) gebaut in v457, Urteil fehlt (F186)**; **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
+## Lage — als Erstes lesen (Stand 12.12.2026, v483, **STR-Runde 3 Teil 1 (M45 bis M48) abgenommen** (F183 bis F185, archiviert); **Teil 2 (M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn) abgenommen am 12.12.2026 (v483, F186/F187 archiviert)**; **M1 bis M39 abgenommen** (STR-Runde 1, F173, am 4.12.2026);
 Besprechungen und Auftragsknöpfe in allen Missionen abgenommen; offen an
 Urteilen: F159. **Der FS1-Strang ist damit abgeschlossen.** „The End"
 (`fs1/sm3-10a.fs2`) wird **nicht** gebaut — Silvio, 2.12.2026: „The End ist
@@ -32,8 +32,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F186 | **STR Runde 3 Teil 2: M49 A Friend in Need..., M50 Chasing Shadows, M51 Secrets Reborn** (Entwurf `/mnt/project-files/str/Runde3-Entwurf.md`, Silvio 11.12.2026: „ich glaube wir können bauen“). Siehe Abschnitt F186. | v457 |
-| F187 | **Silvios Befunde zu v457 (M50/M51)**, gebaut in v458, Urteil fehlt. Siehe Abschnitt F187. | v458 |
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
 | F169 | **Die sechs Waffen, die der STR-Strang braucht** (Silvio, 3.12.2026: „Ich würde nur die Waffen nehmen, die eine Mission auch wirklich braucht" und „Gerne alle auf einmal einbauen statt in 3 verschiedenen Bauzyklen"). Aus den Waffenvorräten der 18 STR-Missionen ausgelesen; alles andere, was der Spieler dort fliegt, hat FS3 schon aus dem FS1-Strang. Waffen, die nur Gegner oder Geschütztürme tragen (Unknown Bomb, Barracuda, Fang, Serkr, UD-1 Volz, VLL-9, Fusion Mortar), fallen weg. **Leech Cannon:** im Original saugt sie Energie ab, bei uns haben Gegner keine Energieverwaltung — Silvio, 3.12.2026: Möglichkeit A („Ich würde auch A empfehlen"), also der Getroffene setzt mit dem Feuern aus, **und** zusätzlich „dann darf sie gerne auch Schilde unten halten" | v408 |
 | F167 | **GTI- und GTVA-Logo für die Stränge STR und FS2** (Silvio hat sie am 2.12.2026 nachgereicht). Das GTA-Logo für FS1 ist schon abgenommen. Neu ist außerdem, dass das Emblem in Breite **und** Höhe ins Fenster eingepasst wird — GTI und GTVA sind gedrungener als das GTA und wären sonst oben und unten angeschnitten | v406 |
@@ -1029,38 +1027,3 @@ sie nur für `fs1`. Das Original `str/str01.fs2` setzt selbst drei PVF Anubis
 ein. Silvio, 4.12.2026 (Auswahlkarte): „Anubis bekommt das STR-Flag“ — in
 v424 eingetragen.
 
-## F186 — STR Runde 3 Teil 2 (v457, 11.12.2026, Urteil offen)
-
-Gebaut nach dem Entwurf: M49 A Friend in Need... (str14 erste Hälfte), M50 Chasing Shadows (zweite Hälfte, die Blockade), M51 Secrets Reborn (str15). Die alten NTF-Wellen 49 bis 51 sind entfernt, der NTF-Zyklus beginnt in `CYCLES` jetzt bei 52. Hintergrund: M49 bis M51 teilen `neb:'BeAquilae'` und `sky:'beaq'` (fester Zufallskeim für Planeten, Sonne, Licht; im Headless-Test gibt es keine Planetenbilder, nur das Licht ist vergleichbar und gleich).
-
-**Neu in der Engine:** `repDrones` (15 statt 10 Drohnen), eigene Wracks scannbar (`scan` an einem verbündeten Großkampfschiff, `tickScan` liest auch `allies`), Wirkung `feuerFrei` (Hope: Geschütze gesperrt, 12 s nachdem die Isis da ist frei), `noSubs` (Hades ohne Subsysteme), Strahlfarbe der Hades orangeweiß (`beamColE`, gilt überall, wo ein `sdhades` feuert), `sky`.
-
-**Messungen im Nachbau (fieldsim, Szenarien „STR3 M49/M50/M51“):** M49 realistischer Spieler: Ende nach ca. 67 s (Hope springt, volle Wertung); untätiger Spieler: Wracks fallen, Hope springt nach ca. 100 s, nur Teilerfolg. M50: realistisch ca. 117 s, voller Erfolg; untätig: einige Gruppen kommen durch, Teilerfolg, Ende ca. 140 s. M51: realistisch (Station zuerst, dann Module) Ende ca. 222 s, Hades erscheint ca. 20 s nach dem Fall der Jotunheim, Zeta wird 5 s später feindlich; Module und Sentries, die beim Ende noch stehen, gelten als Teilerfolg (danach Kulisse); untätig: Teilerfolg, Ende ca. 334 s.
-
-**Annahmen, nicht von Silvio gesagt (Rückfrage nötig):**
-- Beta in M49 startet von Beginn an; Delta/Epsilon in M51 kommen, wenn Beta unter drei Schiffe fällt (Original: Alpha und Beta zur Hälfte gefallen).
-- M49: die Hope springt, wenn jedes Wrack erledigt ist (Satis weg oder Wrack zerstört); die Reparatur muss dafür nicht fertig sein. Sind nicht alle Überlebenden gerettet, ist es ein Teilerfolg.
-- M50: Hullen der Blockadebrecher mit `hullMul` (Kreuzer 5, Frachter und Transporter 3,5), weil sonst Intrepid und Hinton alles allein abräumten; Kreuzer fahren auf `crossSecs:60` über das Feld (sonst Sprungwirbel-Ruck).
-- M51: Buri (nur, wenn die Blockade in M48b versagt hat) fehlt, weil es keinen Stand aus der Vorgängermission gibt. Fällt die Hades vor den Kreuzern, endet die Mission ebenfalls. Fluchtkapseln der Jotunheim sind Frachter-Rümpfe mit Fluchtfahrt.
-- M51: die Hades hat keine Subsysteme (nicht anvisierbar und nicht zerstörbar), Rumpf normal verwundbar (im Original `no-shields`, nicht unverwundbar).
-
-
-## F187 — Silvios Befunde zu v457 (v458, 11.12.2026, Urteil offen)
-
-Silvio, 11.12.2026, wörtlich:
-M50: 1. „Kreuzer warpen rechts rein, obwohl sie links reinwarpen sollten. Bei der Änderung bitte darauf achten, dass sie dann auch nach rechts fahren und schauen.“ 2. „Die Elysium-Transporter warpen exakt übereinander lappend rein, sodass man praktisch 3 Transporter zerstört, indem man immer auf die gleiche Position feuert.“ 3. „Das scheint alle Elysium-Transporter der Gegnerseite zu betreffen.“
-M51: 1. „Die Frachter fliehen, sobald sie beschossen werden, was sie nicht tun sollten.“ 2. „Die Pylonen sind zu tough. Hüllen-HP bitte mindestens halbieren.“ 3. „Ich scheine bei der Arcadia auf eine unsichtbare Wand zu schießen. Zwar mache ich an ihr Schaden, aber der Treffereffekt (den wir übrigens auch noch überarbeiten müssen) zeigt, dass ich die Station lange vor ihrer sichtbaren Geometrie treffe.“ 4. „Die Beams der Hades sind noch ein klein wenig zu gelb. Versuch beim Orangeton nur ein bisschen mehr ins rote reinzukommen.“
-
-Gebaut: Frachtergruppen mit mehreren Schiffen werden beim Einsprung gestaffelt (gilt für alle Frachtergruppen); neues Feld `fleeOnly` (Freki fliehen nur auf `fliehen`, nicht beim Beschuss); M50-Kreuzer `faceRight`; M51 Werftmodule `hullMul:0.4`; Hades-Beam `#ff7a2a`. Arcadia: Szenerie mit Fremdansicht (`F3D_VIEW`) behielt die Trefferkarte des Sprites (Seitenbild), gezeichnet wird aber die Vorderansicht; jetzt baut `f3dBuildMask` die Karte aus dem Modell in derselben Ansicht. Der Treffereffekt selbst bleibt ein späterer Punkt.
-
-**v459 (11.12.2026):** Silvio nach v458: „Die Frachter warpen rechts rein, sind nach links ausgerichtet, drehen sich um und bleiben stehen“ — er korrigierte danach: gemeint waren die **Kreuzer** (Vidar, Vali, Giordano). Ursache: das Feld `crossSecs` erreichte ein gegnerisches Kreuzer-Schiff nicht (nur den `sd`-Zweig), und die Fahrt gab es nur für Super-Zerstörer. Jetzt im Einsetzen und im Kreuzer-Zweig (`60_effects.js`) nachgezogen: links einspringen, nach rechts fahren, im Knoten abspringen. Gemessen im Nachbau: x wächst gleichmäßig von links nach rechts.
-Noch offen, brauchen Bild aus dem echten Spiel: (a) „Treffereffekte auf die Station, nur dass da keine Station ist“ (Arcadia, M51; v458 baut die Trefferkarte aus dem Modell, nicht headless prüfbar), (b) „Beams auf der Hades scheinen zu weit oben platziert, nicht aus den Beamtürmen, sondern leicht erhöht, beim vorderen Turm beobachtet“.
-
-**v460 (11.12.2026):** Silvio schlug eine Testmission vor, in der er Arcadia-Treffer und Hades-Beams sieht (`&m=93`, „Test: Arcadia and Hades"): eine feindliche Arcadia, die treffbar und unverwundbar ist (`shieldShow` mit `invuln`), eine verbündete Arcadia als Ziel und die Hades, die nur auf diese feuert. Nichts zu gewinnen, wie `&m=92`. Silvios Test von v458: Schiff links unten im Bild war die Ragnarok, Treffereffekte lagen im leeren Raum.
-
-
-**v461:** Silvio: die feindliche Arcadia in `&m=93` ließ sich nicht treffen. Ursache: `shieldShow` wurde an Stationen (`c:'in'`) nicht ins Feld kopiert. Behoben. Seine Bilder aus v460: der Hades-Beam endet in der Luft über der verbündeten Arcadia, also dieselbe zu große Trefferfläche wie bei seinen Schüssen.
-
-**v462 (11.12.2026), nach Silvios Bildern aus `&m=93`:** (a) Arcadia: die Treffer lagen auf der **gespiegelten** Seite. Ein gegnerisches (gedrehtes, `flip`) Schiff mit Fremdansicht (`F3D_VIEW`) ist im Modell nicht das Spiegelbild des ungedrehten (das Modell dreht sich anders herum, `f3dMat`); `onHull` spiegelte aber die Trefferkarte. Jetzt gibt es für solche Rümpfe eine zweite Karte (`MASKS3D[key+'#f']`, Tiefenterm umgekehrt), `onHull` und `spriteBox` wählen sie bei `flip`. (b) Hades: Strahlanfang an beiden Beamtürmen gemessen rund 25 Bildpunkte (etwa 4 % der Rumpflänge) über der Rumpfoberfläche; die Modell-Montagepunkte `sdhades` in `F3D_GUNS` sind um 0,038 nach unten gesetzt (−0,142 → −0,104 und −0,523 → −0,485). Beides nur an Bildern gemessen, nicht headless prüfbar; Urteil bei Silvio.
-
-**v463 (11.12.2026):** Silvio zu v462: Arcadia stimmt. Hades: „bewegliche Kanonen mit einem Lauf. Der Beam müsste aus der Mündung des Laufs kommen, startet aber direkt über dem Drehgestell“. In v462 hatte ich den Startpunkt nur um 12 statt 25 Bildpunkte gesenkt (Rechenfehler). Jetzt: Montagepunkte `sdhades` nochmals um 0,06 nach unten (−0,044 und −0,425) und neues Feld `muz` (`F3D_MUZZLE`, 0,12 halbe Rumpflängen): `mountPos` schiebt den Strahlanfang beim Laden und Feuern entlang der Zielrichtung zur Mündung. Gemessen an Bildern, nicht headless prüfbar.

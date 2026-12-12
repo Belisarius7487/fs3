@@ -8210,3 +8210,42 @@ Gebaut (v472): `HITFX_NEW` (Standard; `&hitfx=0` bringt den alten Look zurück).
 **v483:** Silvio: „Früher haben Beamtreffer auch einen kurzeitigen Glow-Effekt auf der getroffenen Hülle erzeugt. Den vermisse ich noch.“ Das war der Feuerball (spawnFireball), der im neuen Look entfiel. Neu: ein weicher Hitzeschein (hspk mit `heat`) an Ein- und Austritt, alle 3 Schritte neu, schwillt kurz an und kühlt von Gelb über Orange ab; hört der Beam auf, verglüht er. Bild /mnt/project-files/fx/beam-glow-v483.jpg.
 
 Silvio, 11.12.2026 nach v483: „würde ich so abnehmen“.
+
+
+## F186 — STR Runde 3 Teil 2 (v457, 11.12.2026, Urteil offen)
+
+Gebaut nach dem Entwurf: M49 A Friend in Need... (str14 erste Hälfte), M50 Chasing Shadows (zweite Hälfte, die Blockade), M51 Secrets Reborn (str15). Die alten NTF-Wellen 49 bis 51 sind entfernt, der NTF-Zyklus beginnt in `CYCLES` jetzt bei 52. Hintergrund: M49 bis M51 teilen `neb:'BeAquilae'` und `sky:'beaq'` (fester Zufallskeim für Planeten, Sonne, Licht; im Headless-Test gibt es keine Planetenbilder, nur das Licht ist vergleichbar und gleich).
+
+**Neu in der Engine:** `repDrones` (15 statt 10 Drohnen), eigene Wracks scannbar (`scan` an einem verbündeten Großkampfschiff, `tickScan` liest auch `allies`), Wirkung `feuerFrei` (Hope: Geschütze gesperrt, 12 s nachdem die Isis da ist frei), `noSubs` (Hades ohne Subsysteme), Strahlfarbe der Hades orangeweiß (`beamColE`, gilt überall, wo ein `sdhades` feuert), `sky`.
+
+**Messungen im Nachbau (fieldsim, Szenarien „STR3 M49/M50/M51“):** M49 realistischer Spieler: Ende nach ca. 67 s (Hope springt, volle Wertung); untätiger Spieler: Wracks fallen, Hope springt nach ca. 100 s, nur Teilerfolg. M50: realistisch ca. 117 s, voller Erfolg; untätig: einige Gruppen kommen durch, Teilerfolg, Ende ca. 140 s. M51: realistisch (Station zuerst, dann Module) Ende ca. 222 s, Hades erscheint ca. 20 s nach dem Fall der Jotunheim, Zeta wird 5 s später feindlich; Module und Sentries, die beim Ende noch stehen, gelten als Teilerfolg (danach Kulisse); untätig: Teilerfolg, Ende ca. 334 s.
+
+**Annahmen, nicht von Silvio gesagt (Rückfrage nötig):**
+- Beta in M49 startet von Beginn an; Delta/Epsilon in M51 kommen, wenn Beta unter drei Schiffe fällt (Original: Alpha und Beta zur Hälfte gefallen).
+- M49: die Hope springt, wenn jedes Wrack erledigt ist (Satis weg oder Wrack zerstört); die Reparatur muss dafür nicht fertig sein. Sind nicht alle Überlebenden gerettet, ist es ein Teilerfolg.
+- M50: Hullen der Blockadebrecher mit `hullMul` (Kreuzer 5, Frachter und Transporter 3,5), weil sonst Intrepid und Hinton alles allein abräumten; Kreuzer fahren auf `crossSecs:60` über das Feld (sonst Sprungwirbel-Ruck).
+- M51: Buri (nur, wenn die Blockade in M48b versagt hat) fehlt, weil es keinen Stand aus der Vorgängermission gibt. Fällt die Hades vor den Kreuzern, endet die Mission ebenfalls. Fluchtkapseln der Jotunheim sind Frachter-Rümpfe mit Fluchtfahrt.
+- M51: die Hades hat keine Subsysteme (nicht anvisierbar und nicht zerstörbar), Rumpf normal verwundbar (im Original `no-shields`, nicht unverwundbar).
+
+
+## F187 — Silvios Befunde zu v457 (v458, 11.12.2026, Urteil offen)
+
+Silvio, 11.12.2026, wörtlich:
+M50: 1. „Kreuzer warpen rechts rein, obwohl sie links reinwarpen sollten. Bei der Änderung bitte darauf achten, dass sie dann auch nach rechts fahren und schauen.“ 2. „Die Elysium-Transporter warpen exakt übereinander lappend rein, sodass man praktisch 3 Transporter zerstört, indem man immer auf die gleiche Position feuert.“ 3. „Das scheint alle Elysium-Transporter der Gegnerseite zu betreffen.“
+M51: 1. „Die Frachter fliehen, sobald sie beschossen werden, was sie nicht tun sollten.“ 2. „Die Pylonen sind zu tough. Hüllen-HP bitte mindestens halbieren.“ 3. „Ich scheine bei der Arcadia auf eine unsichtbare Wand zu schießen. Zwar mache ich an ihr Schaden, aber der Treffereffekt (den wir übrigens auch noch überarbeiten müssen) zeigt, dass ich die Station lange vor ihrer sichtbaren Geometrie treffe.“ 4. „Die Beams der Hades sind noch ein klein wenig zu gelb. Versuch beim Orangeton nur ein bisschen mehr ins rote reinzukommen.“
+
+Gebaut: Frachtergruppen mit mehreren Schiffen werden beim Einsprung gestaffelt (gilt für alle Frachtergruppen); neues Feld `fleeOnly` (Freki fliehen nur auf `fliehen`, nicht beim Beschuss); M50-Kreuzer `faceRight`; M51 Werftmodule `hullMul:0.4`; Hades-Beam `#ff7a2a`. Arcadia: Szenerie mit Fremdansicht (`F3D_VIEW`) behielt die Trefferkarte des Sprites (Seitenbild), gezeichnet wird aber die Vorderansicht; jetzt baut `f3dBuildMask` die Karte aus dem Modell in derselben Ansicht. Der Treffereffekt selbst bleibt ein späterer Punkt.
+
+**v459 (11.12.2026):** Silvio nach v458: „Die Frachter warpen rechts rein, sind nach links ausgerichtet, drehen sich um und bleiben stehen“ — er korrigierte danach: gemeint waren die **Kreuzer** (Vidar, Vali, Giordano). Ursache: das Feld `crossSecs` erreichte ein gegnerisches Kreuzer-Schiff nicht (nur den `sd`-Zweig), und die Fahrt gab es nur für Super-Zerstörer. Jetzt im Einsetzen und im Kreuzer-Zweig (`60_effects.js`) nachgezogen: links einspringen, nach rechts fahren, im Knoten abspringen. Gemessen im Nachbau: x wächst gleichmäßig von links nach rechts.
+Noch offen, brauchen Bild aus dem echten Spiel: (a) „Treffereffekte auf die Station, nur dass da keine Station ist“ (Arcadia, M51; v458 baut die Trefferkarte aus dem Modell, nicht headless prüfbar), (b) „Beams auf der Hades scheinen zu weit oben platziert, nicht aus den Beamtürmen, sondern leicht erhöht, beim vorderen Turm beobachtet“.
+
+**v460 (11.12.2026):** Silvio schlug eine Testmission vor, in der er Arcadia-Treffer und Hades-Beams sieht (`&m=93`, „Test: Arcadia and Hades"): eine feindliche Arcadia, die treffbar und unverwundbar ist (`shieldShow` mit `invuln`), eine verbündete Arcadia als Ziel und die Hades, die nur auf diese feuert. Nichts zu gewinnen, wie `&m=92`. Silvios Test von v458: Schiff links unten im Bild war die Ragnarok, Treffereffekte lagen im leeren Raum.
+
+
+**v461:** Silvio: die feindliche Arcadia in `&m=93` ließ sich nicht treffen. Ursache: `shieldShow` wurde an Stationen (`c:'in'`) nicht ins Feld kopiert. Behoben. Seine Bilder aus v460: der Hades-Beam endet in der Luft über der verbündeten Arcadia, also dieselbe zu große Trefferfläche wie bei seinen Schüssen.
+
+**v462 (11.12.2026), nach Silvios Bildern aus `&m=93`:** (a) Arcadia: die Treffer lagen auf der **gespiegelten** Seite. Ein gegnerisches (gedrehtes, `flip`) Schiff mit Fremdansicht (`F3D_VIEW`) ist im Modell nicht das Spiegelbild des ungedrehten (das Modell dreht sich anders herum, `f3dMat`); `onHull` spiegelte aber die Trefferkarte. Jetzt gibt es für solche Rümpfe eine zweite Karte (`MASKS3D[key+'#f']`, Tiefenterm umgekehrt), `onHull` und `spriteBox` wählen sie bei `flip`. (b) Hades: Strahlanfang an beiden Beamtürmen gemessen rund 25 Bildpunkte (etwa 4 % der Rumpflänge) über der Rumpfoberfläche; die Modell-Montagepunkte `sdhades` in `F3D_GUNS` sind um 0,038 nach unten gesetzt (−0,142 → −0,104 und −0,523 → −0,485). Beides nur an Bildern gemessen, nicht headless prüfbar; Urteil bei Silvio.
+
+**v463 (11.12.2026):** Silvio zu v462: Arcadia stimmt. Hades: „bewegliche Kanonen mit einem Lauf. Der Beam müsste aus der Mündung des Laufs kommen, startet aber direkt über dem Drehgestell“. In v462 hatte ich den Startpunkt nur um 12 statt 25 Bildpunkte gesenkt (Rechenfehler). Jetzt: Montagepunkte `sdhades` nochmals um 0,06 nach unten (−0,044 und −0,425) und neues Feld `muz` (`F3D_MUZZLE`, 0,12 halbe Rumpflängen): `mountPos` schiebt den Strahlanfang beim Laden und Feuern entlang der Zielrichtung zur Mündung. Gemessen an Bildern, nicht headless prüfbar.
+
+Silvio, 12.12.2026: „M49 nehme ich so ab. M50 nehme ich auch ab. M51 nehme ich auch ab.“ (v483). F186 und F187 abgenommen.
