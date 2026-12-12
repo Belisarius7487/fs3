@@ -128,6 +128,22 @@ scenario('F178 M3 Omega nimmt gescannte Kiste', 'm=3', `
   r.ends = FS.until(()=>waveOver, 40000, true) >= 0;
   return r;`);
 
+// F192: a button turns by its own target, without a mission event - done
+// when the job is done, red when it can no longer be done.
+scenario('F192 M3 Knoepfe erledigen sich selbst', 'm=3', `
+  const r = {};
+  FS.step(200);
+  r.before = MLOG.objs.map(o=>o.zu+':'+o.st+':'+o.col);
+  FS.until(()=>!enemies.some(e=>e.uid==='E1'||e.uid==='E2'||e.uid==='E3'||e.uid==='F1'||e.uid==='F2') && !spawnQ.some(q=>['E1','E2','E3','F1','F2'].includes(q.uid)), 20000, true);
+  FS.step(100);
+  r.mid = MLOG.objs.map(o=>o.zu+':'+o.st+':'+(o.auto?'auto':'-'));
+  byId('P1').forEach(c=>{ c.hp = 0; });
+  FS.step(100);
+  r.afterP1 = MLOG.objs.map(o=>o.zu+':'+o.st+':'+(o.auto?'auto':'-'));
+  r.fightersDoneByThemselves = r.mid.includes('E1+E2+E3:done:auto');
+  r.scanFailsWithTarget = r.afterP1.includes('P1:fail:-');
+  return r;`);
+
 scenario('F178 M3 Kiste vor dem Scan zerstoert', 'm=3', `
   const r = {};
   FS.step(200);

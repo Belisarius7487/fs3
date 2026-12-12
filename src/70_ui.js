@@ -1150,7 +1150,10 @@ function mlogLine(txt, tone){
   MLOG.log.push({t:MLOG.t, txt:txt.toUpperCase(), tone:tone||'info'});
   if(MLOG.log.length > MLOG_MAX) MLOG.log.shift();
 }
-function mlogOpen(){ for(let i=MLOG.objs.length-1;i>=0;i--) if(MLOG.objs[i].st==='open' && !MLOG.objs[i].side) return MLOG.objs[i]; return null; }
+// F192: a button settled by its own target (o.auto) still takes the one result
+// its mission writes for it, so a later event cannot land on the wrong button.
+function objTakes(o){ return o.st === 'open' || (o.auto && !o.autoUsed); }
+function mlogOpen(){ for(let i=MLOG.objs.length-1;i>=0;i--) if(objTakes(MLOG.objs[i]) && !MLOG.objs[i].side) return MLOG.objs[i]; return null; }
 // F112 (v293, Silvio: "Statt zwei Objectives in eines zu packen, mach doch
 // zwei draus"): a second objective beside the main one - a bonus
 // ('bonus', listed as BONUS: ...) or a second task ('nebenziel'). Neither
@@ -1170,12 +1173,12 @@ function mlogSideEnd(kind, txt, fuer){
   const want = String(fuer||'').trim().toUpperCase();
   for(let i=MLOG.objs.length-1;i>=0;i--){
     const o = MLOG.objs[i];
-    if(o.side !== kind || o.st !== 'open') continue;
+    if(o.side !== kind || !objTakes(o)) continue;
     if(want && String(o.kurz||'').toUpperCase() !== want
             && String(o.txt||'').toUpperCase().indexOf(want) < 0) continue;
     const c = objTally(o); if(!c) return;
     const st = (c.n >= c.soll) ? 'done' : (c.n > 0 ? 'part' : 'fail');
-    o.st = st; o.stT = fc;
+    o.st = st; o.stT = fc; o.autoUsed = true;
     if(txt) mlogLine(txt, st==='done'?'good':(st==='fail'?'bad':'part'));
     return;
   }
@@ -1208,6 +1211,8 @@ function objEndState(o){
     const left  = (typeof EV_LEFT !== 'undefined') && (EV_LEFT[id] || EV_FLED[id]);
     const taken = (typeof EV_TAKEN !== 'undefined') && !!EV_TAKEN[id];
     const mark  = (typeof EV_MARK !== 'undefined') ? EV_MARK[id] : '';
+    // F192: a scan is done when the scan is, not when the target is gone.
+    if(o.col === 'none' && typeof noteScanned === 'function'){ if(noteScanned(id)) good++; continue; }
     if(mark === 'destroy'){ if(!alive && !left) good++; }
     else if(mark === 'disable'){
       const u = alive ? byId(id)[0] : null;
@@ -1221,6 +1226,61 @@ function objEndState(o){
     else good++;
   }
   return (good >= ids.length) ? 'done' : (good > 0 ? 'part' : 'fail');
+}
+// F192 (Silvio, 12.12.2026: "Objective-Buttons werden nicht immer als erledigt
+// markiert, obwohl ihr Objective schon erledigt ist" - "Fail States muessen
+// auch beruecksichtigt werden"): a button used to turn only when its mission
+// wrote an event for it. Now its own target decides, every few steps, for
+// every mission: done when the job is done, red when it can no longer be
+// done. Only a definite answer settles it - a ship not seen yet, still on
+// its way in or to be replaced leaves the button open, and a button with no
+// mark of its own stays with its mission's events as before.
+function objAutoState(o){
+  const c = objTally(o);
+  if(c) return (c.n >= c.soll) ? 'done' : null;
+  const ids = String(o.zu||'').split('+').filter(Boolean);
+  if(!ids.length) return null;
+  let good = 0, bad = 0;
+  for(const id of ids){
+    if(!evSeen(id) || EV_REPL[id]) return null;
+    if(spawnQ.some(function(q){ return q.uid === id; })) return null;
+    const us = byId(id), alive = us.length > 0;
+    const left = !!(EV_LEFT[id] || EV_FLED[id]), taken = !!EV_TAKEN[id];
+    const mark = EV_MARK[id] || '';
+    if(o.col === 'none'){                       // a scan
+      if(noteScanned(id)) good++;
+      else if(!alive) bad++;
+      else return null;
+    }
+    else if(mark === 'destroy'){
+      if(!alive && !left && !taken) good++;
+      else if(left) bad++;
+      else if(!alive) return null;
+      else return null;
+    }
+    else if(mark === 'disable'){
+      if(!o.sub) return null;
+      const sb = alive ? us[0].subs && us[0].subs.filter(function(x){ return x.id === o.sub; })[0] : null;
+      if(sb && (sb.dead || sb.hp <= 0)) good++;
+      else if(left || (!alive && !taken)) bad++;
+      else return null;
+    }
+    else if(mark === 'protect'){
+      if(left || taken) good++;
+      else if(!alive) bad++;
+      else return null;
+    }
+    else return null;
+  }
+  if(!bad) return 'done';
+  return good ? 'part' : 'fail';
+}
+function mlogAutoSettle(){
+  for(const o of MLOG.objs){
+    if(o.st !== 'open' || !o.zu || o.side === 'ruf' || o.side === 'tipp' || o.side === 'uhr' || String(o.zu) === '*') continue;
+    const st = objAutoState(o);
+    if(st){ o.st = st; o.stT = fc; o.auto = true; }
+  }
 }
 function mlogCloseOpen(){
   for(const o of MLOG.objs){
@@ -1241,10 +1301,10 @@ function mlogSideResult(kind, st, txt, fuer){
   const want = String(fuer||'').trim().toUpperCase();
   for(let i=MLOG.objs.length-1;i>=0;i--){
     const o = MLOG.objs[i];
-    if(o.side !== kind || o.st !== 'open') continue;
+    if(o.side !== kind || !objTakes(o)) continue;
     if(want && String(o.kurz||'').toUpperCase() !== want
             && String(o.txt||'').toUpperCase().indexOf(want) < 0) continue;
-    o.st = st; o.stT = fc; break;
+    o.st = st; o.stT = fc; o.autoUsed = true; break;
   }
   if(txt) mlogLine(txt, st==='done'?'good':'bad');
 }
@@ -1259,13 +1319,13 @@ function mlogObjective(txt){
   txt = String(txt||'').trim().toUpperCase(); const m = objMetaTake(); if(!txt) return;
   const o = mlogOpen();
   if(o && o.txt === txt) return;
-  if(o){ o.st = 'done'; o.stT = fc; }
+  if(o){ if(o.st === 'open'){ o.st = 'done'; o.stT = fc; } o.autoUsed = true; }   // F192: an auto result stands
   MLOG.objs.push(Object.assign({txt:txt, st:'open'}, objMetaFields(m)));
 }
 // a result: the open objective takes its state, the words go to the log
 function mlogResult(st, txt){
   const o = mlogOpen();
-  if(o){ o.st = st; o.stT = fc; }
+  if(o){ o.st = st; o.stT = fc; o.autoUsed = true; }
   else if(txt) MLOG.objs.push({txt:String(txt).toUpperCase(), st:st});
   if(txt && !(o && o.txt === String(txt).toUpperCase())) mlogLine(txt, st==='done'?'good':(st==='fail'?'bad':'part'));
 }
