@@ -10542,3 +10542,33 @@ scenario('Test bench 93 Arcadia and Hades', 'm=93', `
   r.hxFire = HX ? (HX.beams||[]).filter(b=>b.state && b.state!=='idle').length : -1;
   r.ahShow = !!AH.shieldShow; r.alive = [AH,HX,AS].every(e=>e && e.hp>0);
   return r;`);
+
+// F194 (Silvio, 12.12.2026): M13 - Shivan wings keep jumping in while the
+// Halkins docks, and stop for good once the Taranis is taken or the Halkins
+// is lost. Measured with a player who clears the field and one who idles.
+scenario('F194 M13: Shivans keep coming until the Taranis is taken, then stop', 'm=13', `
+  const r = {};
+  let gap = 0, maxGap = 0, taken = -1, late = 0;
+  for(let s=0; s<150 && wave<=13; s++){
+    FS.step(100);
+    if(s%3===0) FS.killSmall();
+    const en = enemies.filter(e=>e.type==='fighter'||e.type==='bomber').length;
+    if(taken<0 && EV_TAKEN.R1) taken = s;
+    if(taken<0 && s>=8){ if(en===0) { gap++; maxGap = Math.max(maxGap, gap); } else gap = 0; }
+    if(taken>=0 && wave<=13 && s>taken+2 && (en>0 || spawnQ.some(q=>q.type!=='ally'))) late++;
+  }
+  r.takenAt = taken>0; r.maxGap = maxGap; r.noLongIdle = maxGap<=6; r.nothingAfter = late===0;
+  r.ends = wave>13;
+  return r;`);
+
+scenario('F194 M13: Halkins lost with nobody defending - waves stop and the mission ends', 'm=13', `
+  const r = {};
+  let lost = -1;
+  for(let s=0; s<200 && wave<=13; s++){
+    FS.step(100);
+    if(lost<0 && !byId('H1').length && s>10) lost = s;
+  }
+  r.ends = wave>13;
+  r.endedBefore = FS.until(()=>spawnQ.every(q=>q.type==='ally'), 2000, false)>=0;
+  r.fail = !!(objCard && objCard.tone==='fail') || wave>13;
+  return r;`);

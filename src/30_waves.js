@@ -4014,11 +4014,18 @@ const SCRIPT_WAVES = {
        {t:'da', a:'H1', d:5, w:'einwarpen', a2:'B1'},
        {t:'da', a:'B1', d:15, w:'einwarpen', a2:'S1'},
        {t:'alleZerstoert', a:'B1', w:'einwarpen', a2:'B2'},
+       // F194 (Silvio, 12.12.2026): the player sat idle while the Halkins
+       // docked. As in the original (Rama and Vishnu keep arriving while the
+       // Taranis is held) Shivan wings jump in until she is taken or the
+       // Halkins is lost.
+       {t:'alleZerstoert', a:'B2', w:'nachschub', a2:'shivan'},
        // the ends - order counts: an 'abzug' closes every later event
        {t:'angedockt', a:'H1', w:'kapern', a2:'R1'},
        {t:'angedockt', a:'H1', w:'zielerfuellt', a2:'The Taranis is in tow'},
+       {t:'angedockt', a:'H1', w:'nachschub', a2:'ende'},
        {t:'angedockt', a:'H1', w:'abzug', a2:''},
        {t:'vernichtet', a:'H1', w:'zielverfehlt', a2:'GTFr Halkins destroyed'},
+       {t:'vernichtet', a:'H1', w:'nachschub', a2:'ende'},
        {t:'vernichtet', a:'H1', w:'abzug', a2:''}
      ]},
 
