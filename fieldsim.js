@@ -8267,6 +8267,33 @@ scenario('F173 M39: an idle player (measured)', 'm=39', `
   return r;`);
 
 
+// F192: every mission M1..M51 played to its end by an all-killing player,
+// watching only the buttons. Run with BTN_ALL=1 (not part of checks.sh).
+if(process.env.BTN_ALL){
+  const lo = +(process.env.BTN_FROM||1), hi = +(process.env.BTN_TO||51);
+  for(let m=lo;m<=hi;m++) scenario('F192 alle M'+m, 'm='+m, `
+    const r = {}, since = {}, stuck = [];
+    const chk = () => {
+      for(const o of MLOG.objs){
+        const k = o.txt+'|'+o.zu;
+        if(o.st !== 'open' || !o.zu || o.side==='ruf' || o.side==='tipp' || o.side==='uhr' || String(o.zu)==='*') continue;
+        const ids = String(o.zu).split('+');
+        const gone = ids.every(id => evSeen(id) && !byId(id).length && !EV_REPL[id] && !spawnQ.some(q=>q.uid===id));
+        if(!gone){ delete since[k]; continue; }
+        if(since[k]==null) since[k] = MLOG.t;
+        else if(MLOG.t - since[k] > 120 && !stuck.some(x=>x.startsWith(k))) stuck.push(k+' ('+ids.map(i=>EV_MARK[i]||'-').join('+')+(o.col==='none'?',scan':'')+(o.soll?',tally':'')+')');
+      }
+      return waveOver;
+    };
+    FS.step(30);
+    const t = FS.until(chk, 60000, true, true);
+    r.ended = t >= 0 || waveOver;
+    r.stuckOpen = stuck;
+    r.openAtEnd = MLOG.objs.filter(o=>o.st==='open' && o.side!=='ruf' && o.side!=='tipp' && o.side!=='uhr').map(o=>o.txt);
+    r.final = MLOG.objs.map(o=>(o.kurz||o.txt).slice(0,24)+':'+o.st+(o.auto?'*':''));
+    return r;`);
+}
+
 (async()=>{
   const browser = await chromium.launch();
   let fails = 0;

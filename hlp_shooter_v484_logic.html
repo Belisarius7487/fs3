@@ -31678,16 +31678,28 @@ function objEndState(o){
 // mark of its own stays with its mission's events as before.
 function objAutoState(o){
   const c = objTally(o);
-  if(c) return (c.n >= c.soll) ? 'done' : null;
+  if(c && c.n >= c.soll) return 'done';
   const ids = String(o.zu||'').split('+').filter(Boolean);
   if(!ids.length) return null;
-  let good = 0, bad = 0;
+  let good = 0, bad = 0, gone = true;
   for(const id of ids){
+    const us = byId(id);
+    if(us.length) o.sideSeen = us[0].side;        // what she was, for a button without a mark
     if(!evSeen(id) || EV_REPL[id]) return null;
     if(spawnQ.some(function(q){ return q.uid === id; })) return null;
+    if(us.length) gone = false;
+  }
+  // A counted button that is not full is judged by its count once nothing
+  // of its ids is left that could still change it.
+  if(c){
+    if(!gone) return null;
+    return (c.n >= Math.max(1, o.teil||0)) ? 'part' : 'fail';
+  }
+  for(const id of ids){
     const us = byId(id), alive = us.length > 0;
     const left = !!(EV_LEFT[id] || EV_FLED[id]), taken = !!EV_TAKEN[id];
-    const mark = EV_MARK[id] || '';
+    let mark = EV_MARK[id] || '';
+    if(!mark && o.col !== 'none') mark = (o.sideSeen === 'ally') ? 'protect' : 'destroy';   // as objEndState: gone and unmarked is done
     if(o.col === 'none'){                       // a scan
       if(noteScanned(id)) good++;
       else if(!alive) bad++;
@@ -31696,12 +31708,10 @@ function objAutoState(o){
     else if(mark === 'destroy'){
       if(!alive && !left && !taken) good++;
       else if(left) bad++;
-      else if(!alive) return null;
       else return null;
     }
     else if(mark === 'disable'){
-      if(!o.sub) return null;
-      const sb = alive ? us[0].subs && us[0].subs.filter(function(x){ return x.id === o.sub; })[0] : null;
+      const sb = alive ? (us[0].subs && o.sub ? us[0].subs.filter(function(x){ return x.id === o.sub; })[0] : null) : null;
       if(sb && (sb.dead || sb.hp <= 0)) good++;
       else if(left || (!alive && !taken)) bad++;
       else return null;
