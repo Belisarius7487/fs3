@@ -142,6 +142,8 @@ scenario('F192 M3 Knoepfe erledigen sich selbst', 'm=3', `
   r.afterP1 = MLOG.objs.map(o=>o.zu+':'+o.st+':'+(o.auto?'auto':'-'));
   r.fightersDoneByThemselves = r.mid.includes('E1+E2+E3:done:auto');
   r.scanFailsWithTarget = r.afterP1.includes('P1:fail:-');
+  r.logLines = PL ? PL.events.filter(e=>/BUTTON/.test(e.txt)).map(e=>e.txt) : null;
+  r.logHasButtons = !!r.logLines && r.logLines.length >= 3;
   return r;`);
 
 scenario('F178 M3 Kiste vor dem Scan zerstoert', 'm=3', `

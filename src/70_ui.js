@@ -1285,18 +1285,34 @@ function objAutoState(o){
   if(!bad) return 'done';
   return good ? 'part' : 'fail';
 }
+// F192: the play log carries the buttons too - when one appears and when it
+// turns, with who turned it: its own target ("by target") or its mission
+// ("by mission", the end of the mission included).
+function mlogLogButtons(){
+  for(const o of MLOG.objs){
+    if(o.side === 'ruf' || o.side === 'tipp' || o.side === 'uhr' || o.logSt === o.st) continue;
+    const name = String(o.kurz || o.txt || '').toUpperCase();
+    if(o.logSt == null) plogEvent('BUTTON '+name+' appears', 'info');
+    if(o.st !== 'open') plogEvent('BUTTON '+name+' '+({done:'DONE',fail:'FAILED',part:'PARTIAL'}[o.st]||o.st)+
+                                  (o.auto && !o.autoUsed ? ' (by target)' : ' (by mission)'),
+                                  o.st === 'done' ? 'good' : 'bad');
+    o.logSt = o.st;
+  }
+}
 function mlogAutoSettle(){
   for(const o of MLOG.objs){
     if(o.st !== 'open' || !o.zu || o.side === 'ruf' || o.side === 'tipp' || o.side === 'uhr' || String(o.zu) === '*') continue;
     const st = objAutoState(o);
     if(st){ o.st = st; o.stT = fc; o.auto = true; }
   }
+  mlogLogButtons();
 }
 function mlogCloseOpen(){
   for(const o of MLOG.objs){
     if(o.st !== 'open' || o.side === 'ruf' || o.side === 'tipp' || o.side === 'uhr') continue;
     o.st = objEndState(o); o.stT = fc;
   }
+  mlogLogButtons();
 }
 // F149 (Silvio, 26.11.2026): the support hint is not an objective - it is a
 // reminder that reinforcements may be called, and it leaves the bar as soon
