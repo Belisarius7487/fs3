@@ -8309,6 +8309,7 @@ if(process.env.BTN_ALL){
     r.ended = t >= 0 || waveOver;
     r.stuckOpen = stuck;
     r.openAtEnd = MLOG.objs.filter(o=>o.st==='open' && o.side!=='ruf' && o.side!=='tipp' && o.side!=='uhr').map(o=>o.txt);
+    r.buttonLog = PL ? PL.events.filter(e=>/BUTTON/.test(e.txt)).map(e=>Math.round(e.t/TICK_HZ)+'s '+e.txt) : null;
     r.final = MLOG.objs.map(o=>(o.kurz||o.txt).slice(0,24)+':'+o.st+(o.auto?'*':''));
     return r;`);
 }

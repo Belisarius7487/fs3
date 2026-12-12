@@ -1236,7 +1236,9 @@ function objEndState(o){
 // its way in or to be replaced leaves the button open, and a button with no
 // mark of its own stays with its mission's events as before.
 function objAutoState(o){
-  const c = objTally(o);
+  // 'uebrig' counts the ships still alive: full at the start, so a full count
+  // is not a result - those buttons are judged by their ships like the rest.
+  const c = (o.zaehl === 'uebrig') ? null : objTally(o);
   if(c && c.n >= c.soll) return 'done';
   const ids = String(o.zu||'').split('+').filter(Boolean);
   if(!ids.length) return null;
@@ -1305,6 +1307,9 @@ function mlogAutoSettle(){
     const st = objAutoState(o);
     if(st){ o.st = st; o.stT = fc; o.auto = true; }
   }
+  // The wave is over (it ended on its own, with no result written for the
+  // main order, M17): whatever is still open gets judged now.
+  if(typeof waveOver !== 'undefined' && waveOver) mlogCloseOpen();
   mlogLogButtons();
 }
 function mlogCloseOpen(){
