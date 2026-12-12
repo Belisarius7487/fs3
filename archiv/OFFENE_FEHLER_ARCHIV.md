@@ -8255,3 +8255,13 @@ Silvio, 12.12.2026: „M49 nehme ich so ab. M50 nehme ich auch ab. M51 nehme ich
 Silvio: „Wenn die Ramses zerstört wird während die Elysium schon reingewarpt ist, fährt die Elysium ewig weiter statt wieder raus zu warpen.“ Ursache in `leaveEmpty` (`30_waves.js`): ein eigenes Schiff springt bei totem Ziel nur mit `jumpIfEmpty` ab. Fix: `jumpIfEmpty:true` an T1 in M11. Szenario „FS1 M11 F193“ (in v484 rot, in v485 grün, Mission endet danach).
 
 (Abgenommen von Silvio am 12.12.2026, v485.)
+
+## F194 — M13: Leerlauf beim Andocken der Halkins (12.12.2026, v486 gebaut, Urteil offen)
+
+Silvio: „Mission 13: Auffällig ist, dass der Spieler lange Zeit nur zusieht während die Halkings andockt und alle Gegner bereits zerstört wurden. Sinnvoller wäre weitere Shivaner reinwarpen zu lassen, bis die Taranis gekapert wurde.“
+
+**Gelesen:** Original `fs1/sm1-10a.fs2`: solange die Taranis gehalten wird, kommen Rama (4 Basilisken, bis 7 Wellen, alle 35–42 s) und Vishnu (2 Scorpions, bis 7 Wellen) nach; sie enden, wenn die Taranis weg oder zerstört ist. Unser M13 hatte nur drei Wellen (B1, S1, B2) nach etwa 25 s, die Halkins dockte erst bei etwa 69 s an.
+
+**Gebaut (v486, `src/30_waves.js`, Mission 13):** `nachschub shivan` startet, sobald B2 vernichtet ist (also nie vor den drei Wellen); `nachschub ende` kommt vor dem `abzug` bei `angedockt H1` und bei `vernichtet H1`. Staffeln stammen aus dem FS1-Shivanerpool, höchstens sechs gleichzeitig (`live`). Szenarien in `fieldsim.js`: „F194 M13: Shivans keep coming…“ (kein Leerlauf über 6 s, nach dem Kapern nichts mehr im Feld; gegen v485 rot) und „Halkins lost with nobody defending“. Zusätzlich gemessen: ein Spieler, der nur alle 12 s aufräumt, schafft es noch (Halkins-Hülle min. 83 %).
+
+**Von Silvio abgenommen am 12.12.2026 („jawoll, so nehme ich sie ab“).**
