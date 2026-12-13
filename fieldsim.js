@@ -3452,7 +3452,22 @@ scenario('v183: M55 a cruiser dying on her way to the portal drifts, does not es
   k.x = PORTAL_X*FIELD_K + 5; FS.step(k.rollT + 10);
   r.notEscaped = escGone === esc0 && !EV_LEFT['K1'] && k.dead;
   // the breakup is her big blast now: nothing of her left in the queue
-  r.noLateBlasts = !EXPL_Q.some(q => q.t > fc && Math.hypot(q.x - k.x, q.y - k.y) < 150);
+  // F194: the heavy 'big' blasts of the end (Silvio, 13.12.2026) follow the breakup on purpose; no secondary chain does
+  r.noLateBlasts = !EXPL_Q.some(q => q.type !== 'big' && q.t > fc && Math.hypot(q.x - k.x, q.y - k.y) < 150);
+  return r;`);
+scenario('Test: Capital deaths', 'm=96', `
+  const r = {};
+  FS.step(20);
+  const ks = ['K1','K5'].map(i => FS.ids(i)[0]);
+  r.found = ks.every(k => !!k);
+  if(!r.found) return r;
+  for(const k of ks) damageEnemy(k, k.maxHp*3, k.x, k.y, true, 'bolt');
+  r.rolling = ks.every(k => k.rollT != null);
+  const t0 = fc; let n = 0;
+  while(ks.some(k => !k.dead) && n < 1500){ FS.step(1); n++; }
+  r.bothDead = ks.every(k => k.dead);
+  r.stepsOk = n < 800;          // a destroyer rolls 460 steps, a cruiser 240
+  r.peakFx = FX_ANIMS.length < 400 && PARTS.length < 1500;
   return r;`);
 scenario('v180: M78 the devices are scanned first, the Sathanas never fire', 'm=78', `
   const r = {};

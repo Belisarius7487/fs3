@@ -2747,7 +2747,8 @@ function deathRollTick(e){
   const _hf = (typeof hullFxBegin === 'function') ? hullFxBegin(e) : null;
   // the chain of explosions: further apart at first, then one on another
   if(fc >= e.rNext){
-    const sk = (typeof CAPFX !== 'undefined' && CAPFX) ? capSizeK(e) : 1, nbMax = Math.max(1, Math.round(1/sk));
+    const cf = (typeof CAPFX !== 'undefined') && CAPFX;   // F194
+    const sk = cf ? capSizeK(e) : 1, nbMax = Math.max(1, Math.round(1/sk));
     // big hulls: the number of blasts at a time builds up towards the end,
     // and the heavy ones come in the last half (Silvio, 13.12.2026)
     const nb = sk < 1 ? 1 + Math.round((nbMax - 1)*Math.max(0, Math.min(1, (k - 0.3)/0.6))) : 1;
@@ -2760,7 +2761,6 @@ function deathRollTick(e){
     const S3 = dmgSurf(e, u, v, null);
     const _h2 = (S3 && typeof hullFxBegin === 'function') ? hullFxBegin(e, S3.z) : null;
     const p = (S3 && _h2) ? f3dPersp(S3.x, S3.y, S3.z) : dmgWorld(e, u, v);
-    const cf = (typeof CAPFX !== 'undefined') && CAPFX;   // F194
     const heavy = cf && sk < 1 && nn === 0 && (e._bigN || 0) < BIGK.length && k >= BIGK[e._bigN || 0];
     if(heavy) e._bigN = (e._bigN || 0) + 1;
     const r = h*(0.10 + 0.18*k + 0.12*Math.random())*(cf ? 1.3*sk : 1)*(heavy ? 1.9 : 1);
