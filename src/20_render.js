@@ -2747,7 +2747,12 @@ function deathRollTick(e){
   const _hf = (typeof hullFxBegin === 'function') ? hullFxBegin(e) : null;
   // the chain of explosions: further apart at first, then one on another
   if(fc >= e.rNext){
-    const sk = (typeof CAPFX !== 'undefined' && CAPFX) ? capSizeK(e) : 1, nb = Math.max(1, Math.round(1/sk));
+    const sk = (typeof CAPFX !== 'undefined' && CAPFX) ? capSizeK(e) : 1, nbMax = Math.max(1, Math.round(1/sk));
+    // big hulls: the number of blasts at a time builds up towards the end,
+    // and the heavy ones come in the last half (Silvio, 13.12.2026)
+    const nb = sk < 1 ? 1 + Math.round((nbMax - 1)*Math.max(0, Math.min(1, (k - 0.3)/0.6))) : 1;
+    const BIGK = [0.55, 0.72, 0.88];
+    const lite = PARTS.length > 450 || (typeof FX_ANIMS !== 'undefined' && FX_ANIMS.length > 170);
     for(let nn = 0; nn < nb; nn++){
     let u = 0, v = 0;
     for(let t=0;t<8;t++){ u = Math.random()*1.7-0.85; v = Math.random()*1.3-0.65; if(!D || dmgSolid(D.inf, u, v, 0)) break; }
@@ -2756,20 +2761,29 @@ function deathRollTick(e){
     const _h2 = (S3 && typeof hullFxBegin === 'function') ? hullFxBegin(e, S3.z) : null;
     const p = (S3 && _h2) ? f3dPersp(S3.x, S3.y, S3.z) : dmgWorld(e, u, v);
     const cf = (typeof CAPFX !== 'undefined') && CAPFX;   // F194
-    const r = h*(0.10 + 0.18*k + 0.12*Math.random())*(cf ? 1.3*sk : 1);
+    const heavy = cf && sk < 1 && nn === 0 && (e._bigN || 0) < BIGK.length && k >= BIGK[e._bigN || 0];
+    if(heavy) e._bigN = (e._bigN || 0) + 1;
+    const r = h*(0.10 + 0.18*k + 0.12*Math.random())*(cf ? 1.3*sk : 1)*(heavy ? 1.9 : 1);
     spawnFireball(p.x, p.y, r, (16 + (k*14|0))*(cf ? 1.7 : 1));
     spawnDebris(p.x, p.y, 4 + (k*6|0), 255,225,170, 220,120,50, false);
     if(cf){
       // sparks with every blast; now and then a heavy one with a flash and
       // a ring, and a second blast beside it
-      sparkBurst(p.x, p.y, null, 0, 10 + (k*14|0), SPK_HOT, {v:7 + 4*k, emb:2});
-      if(Math.random() < 0.25 + 0.35*k){
+      sparkBurst(p.x, p.y, null, 0, (10 + (k*14|0))*(lite ? 0.5 : 1)|0, SPK_HOT, {v:7 + 4*k, emb:2});
+      if(heavy){
+        fxFlash(p.x, p.y, r*1.2, 40);
+        spawnRing(p.x, p.y, r*2.6, 44, 4, 255, 225, 170);
+        sparkBurst(p.x, p.y, null, 0, 30, SPK_HOT, {v:11, emb:5});
+        addShake(4 + 4*k, 16);
+        sndPlay('expl_medium', p.x, 0.9, p.y);
+      }
+      if(!lite && Math.random() < 0.25 + 0.35*k){
         fxFlash(p.x, p.y, r*1.1, 30);
         spawnRing(p.x, p.y, r*2.4, 36, 3, 255, 225, 170);
         sparkBurst(p.x, p.y, null, 0, 22, SPK_HOT, {v:10, emb:4});
         if(k > 0.2) addShake(2 + 3*k, 10);
       }
-      if(Math.random() < 0.55){
+      if(!lite && sk >= 1 && Math.random() < 0.55){
         const q = {x: p.x + (Math.random()-0.5)*r*1.4, y: p.y + (Math.random()-0.5)*r*1.0};
         spawnFireball(q.x, q.y, r*(0.5 + 0.4*Math.random()), 20 + (k*16|0));
         sparkBurst(q.x, q.y, null, 0, 8, SPK_HOT, {v:6, emb:1});
@@ -2779,7 +2793,7 @@ function deathRollTick(e){
     sndDeath(p.x, 0.5 + 0.5*k, p.y);
     if(k > 0.5) addShake(1 + 3*k, 6);
     }
-    e.rNext = fc + Math.max(cf ? 4 : 6, Math.round(TICK_HZ*(cf ? 0.30 - 0.23*k : 0.45 - 0.36*k)*(0.6 + 0.8*Math.random())));
+    e.rNext = fc + Math.max(cf ? 4 : 6, Math.round(TICK_HZ*(cf ? (sk < 1 ? 0.50 - 0.40*k : 0.30 - 0.23*k) : 0.45 - 0.36*k)*(0.6 + 0.8*Math.random())));
   }
   // new tears, venting
   if(D && fc % Math.round(TICK_HZ*0.55) === 0 && D.gashes.length < D.nGash + 4){

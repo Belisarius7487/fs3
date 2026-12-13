@@ -831,14 +831,14 @@ function fxCapBlast(x, y, shipType, src, r1,g1,b1, r2,g2,b2){
     const n2 = Math.round(C.n*1.6/sk), gap2 = Math.max(6, Math.floor(C.fin*0.85/n2));
     for(let i = 0; i < n2; i++){
       const p = fxOnHull(H, x, y, rnd(-0.45, 0.45), rnd(-0.35, 0.35));
-      scheduleExpl(8 + i*gap2, p.x, p.y, H.L*rnd(0.06, 0.11)*sk, (i % 2 === 0) ? 'medium' : 'mini');
+      scheduleExpl(8 + Math.round(C.fin*0.85*Math.pow(i/n2, 1.7)), p.x, p.y, H.L*rnd(0.06, 0.11)*sk, (i % 2 === 0) ? 'medium' : 'mini');
     }
     // the big ones, staggered along her from one end to the other
     const nb = Math.round(({cruiser:2, corvette:3, destroyer:4, boss:5}[shipType] || 3)/Math.sqrt(sk)), dir = Math.random() < 0.5 ? 1 : -1;
     for(let j = 0; j < nb; j++){
       const t = dir*(-0.36 + 0.72*(j + 0.5)/nb) + rnd(-0.04, 0.04);
       const p = fxOnHull(H, x, y, t, rnd(-0.25, 0.25));
-      scheduleExpl(14 + j*Math.max(14, Math.floor(C.fin*0.7/nb)), p.x, p.y, H.L*rnd(0.10, 0.15)*sk, 'big', 'expl_medium');
+      scheduleExpl(Math.round(C.fin*0.3) + j*Math.max(12, Math.floor(C.fin*0.55/nb)), p.x, p.y, H.L*rnd(0.10, 0.15)*sk, 'big', 'expl_medium');
     }
   } else for(let i = 0; i < C.n; i++){
     const p = fxOnHull(H, x, y, rnd(-0.45, 0.45), rnd(-0.35, 0.35));
