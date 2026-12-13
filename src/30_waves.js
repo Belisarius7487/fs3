@@ -3199,6 +3199,25 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'DD', w:'abzug', a2:'', hold:true}
       ]},
 
+  // Test bench for capital ship deaths (F194, Silvio, 13.12.2026), reached
+  // with &m=96. Ten capital ships in two rows, each with a sliver of hull and
+  // no shield, that ignore the player and do not fire: one or two shots and
+  // each goes down the long way. Nothing to win.
+  96:{name:'Test: Capital deaths', orig:15, ship:'fiherc', pri:['prom1','banshee'],
+      sec:'hornet1', fac:'shivan', o:'clear', live:12, neb:'BeAquilae', sky:'beaq',
+      ziel:'Shoot them', u:[
+       {id:'K1', c:'de', n:1, spr:'deorionright', fac:'shivan', noPlayer:true, noFire:true, noShield:true, hurt:0.03, still:true, noWarp:true, x:520, y:50, label:'Orion'},
+       {id:'K2', c:'de', n:1, spr:'dedemon', fac:'shivan', noPlayer:true, noFire:true, noShield:true, hurt:0.03, still:true, noWarp:true, x:520, y:125, label:'Demon'},
+       {id:'K3', c:'de', n:1, spr:'deravana', fac:'shivan', noPlayer:true, noFire:true, noShield:true, hurt:0.03, still:true, noWarp:true, x:520, y:200, label:'Ravana'},
+       {id:'K4', c:'de', n:1, spr:'detyphon', fac:'shivan', noPlayer:true, noFire:true, noShield:true, hurt:0.03, still:true, noWarp:true, x:520, y:275, label:'Typhon'},
+       {id:'K5', c:'cr', n:1, spr:'crcain', fac:'shivan', noPlayer:true, noFire:true, noShield:true, hurt:0.03, still:true, noWarp:true, x:520, y:350, label:'Cain'},
+       {id:'K6', c:'cr', n:1, spr:'crlilith', fac:'shivan', noPlayer:true, noFire:true, noShield:true, hurt:0.03, still:true, noWarp:true, x:850, y:50, label:'Lilith'},
+       {id:'K7', c:'cr', n:1, spr:'crrakshasa', fac:'shivan', noPlayer:true, noFire:true, noShield:true, hurt:0.03, still:true, noWarp:true, x:850, y:125, label:'Rakshasa'},
+       {id:'K8', c:'cr', n:1, spr:'craeolus', fac:'shivan', noPlayer:true, noFire:true, noShield:true, hurt:0.03, still:true, noWarp:true, x:850, y:200, label:'Aeolus'},
+       {id:'K9', c:'de', n:1, spr:'dehecate', fac:'shivan', noPlayer:true, noFire:true, noShield:true, hurt:0.03, still:true, noWarp:true, x:850, y:275, label:'Hecate'},
+       {id:'K10', c:'de', n:1, spr:'dehatshepsut', fac:'shivan', noPlayer:true, noFire:true, noShield:true, hurt:0.03, still:true, noWarp:true, x:850, y:350, label:'Hatshepsut'}
+      ], ev:[]},
+
   // Test bench for the beam turrets with a barrel (F188, Silvio, 11.12.2026),
   // reached with &m=94: the Orion, Hippocrates, Cain, Lilith and Demon each
   // fire at the allied Arcadia without pause, as the Hades does in m=93.
@@ -10728,7 +10747,7 @@ function scriptUnit(u, fac, q){
          noSubs:u.noSubs,
          // F195 (M54): she arrives damaged, tougher and with her engines out. The
          // same field-copy trap again: none of the three reached her.
-         hullMul:u.hullMul, hurt:u.hurt, subsDown:u.subsDown, subMul:u.subMul, noPlayer:u.noPlayer,
+         hullMul:u.hullMul, hurt:u.hurt, subsDown:u.subsDown, subMul:u.subMul, noPlayer:u.noPlayer, noShield:u.noShield,
          // M25 (Silvio, 21.11.2026: "warpt die Lucifer zu Missionsstart rein,
          // statt schon da zu stehen"): noWarp was never handed on in this
          // branch, so a super destroyer always came through a vortex.
