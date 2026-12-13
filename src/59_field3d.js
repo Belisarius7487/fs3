@@ -936,6 +936,8 @@ function f3dCargoHost(e){
   if(!e) return null;
   // F89 (v270): an escape pod on a destroyer's bay approach flies in her depth
   if(e.podHost && !e.podHost.dead && e.podHost !== e) return e.podHost;
+  // M56: the Iceni lies inside the Boadicea's shell - drawn in its depth, so the shell hides her until it breaks away
+  if(e.depthHost && !e.depthHost.dead && e.depthHost !== e) return e.depthHost;
   if(e.rideId && typeof byId === 'function'){
     const f = byId(e.rideId).find(function(o){ return !o.dead; });
     if(f && f !== e) return f;
@@ -1185,10 +1187,7 @@ function f3dRender(items, warm, beams){
       // v202: debris pieces only fly when she breaks up (it.deb: that piece)
       if(it.deb != null){ if(p.node !== it.deb) continue; }
       else if(p.node && DN && DN[p.node] && DN[p.node].k === 'deb') continue;
-      if(p.inner && it.e && it.e._innerShip){
-        const _sh = it.e._innerShip;
-        if(_sh.dead || enemies.indexOf(_sh) < 0 || (_sh.warpOut > 0 && _sh.warpOut < _sh.warpMax*0.4)) continue;
-      }
+      if(p.inner && it.e && it.e._innerGone) continue;
       // M56: a chunk of the Boadicea's shell that has broken away flies off
       let _cm = null;
       if(p.chunk != null && it.e && it.e._chunkT && it.e._chunkT[p.chunk] != null){

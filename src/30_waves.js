@@ -9173,11 +9173,11 @@ const SCRIPT_WAVES = {
        {t:'gemerkt', a:'trans', d:3, w:'einwarpen', a2:'DM'},
        {t:'gemerkt', a:'trans', w:'zielerfuellt', a2:'The cargo is known'},
        {t:'gemerkt', a:'trans', w:'nebenziel', a2:'Destroy the Boadicea', kurz:'Boadicea', zu:'BO', col:'destroy'},
-       // The shell breaks in stages under fire.
+       {t:'sek', a:0.5, w:'innenAus', a2:'BO'},
+       // The shell breaks away at once under fire.
        {t:'rumpfUnter', a:'BO', b:25, w:'brocken', a2:'BO'},
        // At the last stage the Iceni is bare: she runs and jumps a few seconds later.
        {t:'rumpfUnter', a:'BO', b:25, w:'aufdecken', a2:'IC'},
-       {t:'rumpfUnter', a:'BO', b:25, w:'innenAus', a2:'BO'},
        {t:'rumpfUnter', a:'BO', b:25, w:'nebenOk', a2:'Destroy the Boadicea', fuer:'Boadicea'},
        {t:'rumpfUnter', a:'BO', b:25, d:2, w:'fluchtUhr', a2:'IC:6'},
        {t:'verlaesst', a:'IC', w:'merken', a2:'icgone'},
@@ -10599,9 +10599,11 @@ function evFire(ev){
       }
       break;
     case 'innenAus':
-      // M56: the ship inside the Boadicea's model IS the Iceni. Her own unit
-      // stays undrawn; the model's ship is shown until the unit jumps out.
-      for(const u of byId(arg)) u._innerShip = byId('IC')[0] || null;
+      // M56: the Iceni is drawn INSIDE the Boadicea's shell (in its depth), the
+      // model's own frigate is left out. When the shell breaks away she is
+      // bare, and she jumps out like any ship (Silvio, 13.12.2026).
+      for(const u of byId(arg)){ u._innerGone = true;
+        for(const ic of byId('IC')){ ic.depthHost = u; ic.noDraw = false; } }
       break;
     case 'fokusAus':
       // FS2 round 1 (M58): the Azazel fired on the Vigilant alone; with her gone
