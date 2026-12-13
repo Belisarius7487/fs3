@@ -852,7 +852,7 @@ function tickExplQueue() {
     if(fc>=EXPL_Q[i].t) {
       var e=EXPL_Q[i];
       if(e.type==='big') sndPlay(e.snd || 'expl_medium', e.x, 0.9, e.y);
-      else if(e.type!=='final') sndPlay('expl_secondary', e.x, 0.8, e.y);
+      else if(e.type!=='final' && e.type!=='flm') sndPlay('expl_secondary', e.x, 0.8, e.y);
       // the final of a rolled ship is silent: her big sound came with the breakup
       else if(e.snd !== null) sndPlay(e.snd || 'expl_medium', e.x, 1, e.y);
       if(e.type==='mini') {
@@ -863,6 +863,9 @@ function tickExplQueue() {
         spawnRing(e.x,e.y,e.r*2,25,2,255,150,30);
         spawnDebris(e.x,e.y,15,255,180,50,200,60,0,true);
         spawnSmoke(e.x,e.y,5);
+      } else if(e.type==='flm') {
+        // F194: one flame of the final's wall on a big hull, lit a little later than its neighbours
+        fxFire('exp20', e.x, e.y, e.r, 150 + (Math.random()*40|0));
       } else if(e.type==='big') {
         // F194: one of the heavy blasts that run through a capital ship's end
         const w = Math.min(e.r*2.4, (typeof fxCellWorld === 'function') ? fxCellWorld('exp20') : e.r*2.4);
@@ -898,13 +901,17 @@ function tickExplQueue() {
             // a third of her at the most, so a cruiser keeps the look she
             // had: on her the cell was never the limit
             const fsk = H.sk || 1;
-            const w = Math.min(e.L*0.35, fxCellWorld('exp20'))*fsk;
+            const w = Math.min(e.L*0.35, fxCellWorld('exp20'))*fsk*(fsk < 1 ? 0.7 : 1);
             const N = Math.max(5, Math.min(fsk < 1 ? 40 : 24, Math.ceil(e.L*0.9/w)));
             for(let k = 0; k < N; k++){
               const t = -0.45 + (k + 0.5)*(0.9/N);
               const p = fxOnHull(H, e.x, e.y, t + (Math.random()-0.5)*0.04, (Math.random()-0.5)*0.35);
               // never above w: that is the line between a picture and a
               // magnified texture
+              if(fsk < 1){
+                // F194: on a big hull the wall is smaller flames, lit one after the other
+                EXPL_Q.push({t:fc + 1 + ((Math.random()*Math.min(60, e.L*0.12))|0), x:p.x, y:p.y, r:w*(0.75 + Math.random()*0.25), type:'flm', snd:null, L:0, H:null});
+              } else
               fxFire('exp20', p.x, p.y, w*(0.75 + Math.random()*0.25), 170 + (Math.random()*50|0));
             }
             // a little finer texture over the seams between them
