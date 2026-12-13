@@ -801,11 +801,14 @@ const FX_CAP_CFG = {
 const FX_CAP_LEN = {cruiser:150, corvette:220, destroyer:340, boss:300};
 function fxCapBlast(x, y, shipType, src, r1,g1,b1, r2,g2,b2){
   const C = FX_CAP_CFG[shipType], H = fxHull(src, FX_CAP_LEN[shipType]);
+  // F194: smaller and more blasts on destroyers, bosses and installations
+  const sk = (CAPFX && typeof capSizeK === 'function') ? capSizeK(src) : 1;
+  H.sk = sk;
   const rnd = function(a, b){ return a + Math.random()*(b - a); };
   // the first bursts, along her hull
-  for(let k = 0; k < 3; k++){
+  for(let k = 0, kn = Math.round(3/sk); k < kn; k++){
     const p = fxOnHull(H, x, y, rnd(-0.35, 0.35), rnd(-0.3, 0.3));
-    fxFire('exp05', p.x, p.y, H.L*rnd(0.18, 0.28), rnd(90, 130));
+    fxFire('exp05', p.x, p.y, H.L*rnd(0.18, 0.28)*sk, rnd(90, 130));
   }
   spawnRing(x, y, H.L*0.45, 50, 4, r1,g1,b1);
   // debris and smoke from the whole length of her
@@ -825,17 +828,17 @@ function fxCapBlast(x, y, shipType, src, r1,g1,b1, r2,g2,b2){
   if(CAPFX){
     // F194: half as many again, bigger, more of them heavy, all inside the
     // old time to the final (so nothing a mission waits on moves)
-    const n2 = Math.round(C.n*1.6), gap2 = Math.max(6, Math.floor(C.fin*0.85/n2));
+    const n2 = Math.round(C.n*1.6/sk), gap2 = Math.max(6, Math.floor(C.fin*0.85/n2));
     for(let i = 0; i < n2; i++){
       const p = fxOnHull(H, x, y, rnd(-0.45, 0.45), rnd(-0.35, 0.35));
-      scheduleExpl(8 + i*gap2, p.x, p.y, H.L*rnd(0.06, 0.11), (i % 2 === 0) ? 'medium' : 'mini');
+      scheduleExpl(8 + i*gap2, p.x, p.y, H.L*rnd(0.06, 0.11)*sk, (i % 2 === 0) ? 'medium' : 'mini');
     }
     // the big ones, staggered along her from one end to the other
-    const nb = {cruiser:2, corvette:3, destroyer:4, boss:5}[shipType] || 3, dir = Math.random() < 0.5 ? 1 : -1;
+    const nb = Math.round(({cruiser:2, corvette:3, destroyer:4, boss:5}[shipType] || 3)/Math.sqrt(sk)), dir = Math.random() < 0.5 ? 1 : -1;
     for(let j = 0; j < nb; j++){
       const t = dir*(-0.36 + 0.72*(j + 0.5)/nb) + rnd(-0.04, 0.04);
       const p = fxOnHull(H, x, y, t, rnd(-0.25, 0.25));
-      scheduleExpl(14 + j*Math.max(14, Math.floor(C.fin*0.7/nb)), p.x, p.y, H.L*rnd(0.10, 0.15), 'big', 'expl_medium');
+      scheduleExpl(14 + j*Math.max(14, Math.floor(C.fin*0.7/nb)), p.x, p.y, H.L*rnd(0.10, 0.15)*sk, 'big', 'expl_medium');
     }
   } else for(let i = 0; i < C.n; i++){
     const p = fxOnHull(H, x, y, rnd(-0.45, 0.45), rnd(-0.35, 0.35));
@@ -894,8 +897,9 @@ function tickExplQueue() {
           if(H){
             // a third of her at the most, so a cruiser keeps the look she
             // had: on her the cell was never the limit
-            const w = Math.min(e.L*0.35, fxCellWorld('exp20'));
-            const N = Math.max(5, Math.min(24, Math.ceil(e.L*0.9/w)));
+            const fsk = H.sk || 1;
+            const w = Math.min(e.L*0.35, fxCellWorld('exp20'))*fsk;
+            const N = Math.max(5, Math.min(fsk < 1 ? 40 : 24, Math.ceil(e.L*0.9/w)));
             for(let k = 0; k < N; k++){
               const t = -0.45 + (k + 0.5)*(0.9/N);
               const p = fxOnHull(H, e.x, e.y, t + (Math.random()-0.5)*0.04, (Math.random()-0.5)*0.35);
@@ -904,8 +908,8 @@ function tickExplQueue() {
               fxFire('exp20', p.x, p.y, w*(0.75 + Math.random()*0.25), 170 + (Math.random()*50|0));
             }
             // a little finer texture over the seams between them
-            const w5 = Math.min(e.L*0.16, fxCellWorld('exp05'));
-            for(let k = 0; k < 3; k++){
+            const w5 = Math.min(e.L*0.16, fxCellWorld('exp05'))*fsk;
+            for(let k = 0, kn = Math.round(3/fsk); k < kn; k++){
               const p = fxOnHull(H, e.x, e.y, (Math.random()-0.5)*0.6, (Math.random()-0.5)*0.4);
               fxFire('exp05', p.x, p.y, w5*(0.7 + Math.random()*0.3), 120);
             }
@@ -913,8 +917,9 @@ function tickExplQueue() {
             // no hull to lay them along (an older caller): as before
             fxFire('exp20', e.x, e.y, e.L*1.15, 210);
           }
-          fxFlash(e.x, e.y, e.L*0.55, 70);
-          spawnRing(e.x,e.y,e.L*0.95,70,6,255,236,200);
+          const rsk = H ? (0.5 + 0.5*(H.sk||1)) : 1;
+          fxFlash(e.x, e.y, e.L*0.55*rsk*(H ? (H.sk||1) : 1), 70);
+          spawnRing(e.x,e.y,e.L*0.95*rsk,70,6,255,236,200);
         }
         spawnFireball(e.x,e.y,e.r*1.5,50);
         spawnRing(e.x,e.y,e.r*3,45,6,255,255,180);

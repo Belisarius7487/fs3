@@ -2721,6 +2721,17 @@ function startDeathRoll(e){
   addDanger(e.x, e.y, img.width*e.sc*0.6, len + 60);
   return true;
 }
+// F194: blasts on a big hull are smaller and more numerous (Silvio, 13.12.2026:
+// cruisers right, destroyers and installations too big). 1 = cruiser size.
+function capSizeK(e){
+  if(!e) return 1;
+  const hc = (typeof hullClass === 'function' && e.img) ? hullClass(e.img) : '';
+  if(e.type === 'boss') return 0.45;
+  if(e.type === 'station' || hc === 'in') return 0.5;
+  if(e.type === 'destroyer' || hc === 'de') return 0.6;
+  if(e.type === 'corvette') return 0.9;
+  return 1;
+}
 // One tick of the roll, for enemies and allies alike. True when she is
 // done and has to go now.
 function deathRollTick(e){
@@ -2736,6 +2747,8 @@ function deathRollTick(e){
   const _hf = (typeof hullFxBegin === 'function') ? hullFxBegin(e) : null;
   // the chain of explosions: further apart at first, then one on another
   if(fc >= e.rNext){
+    const sk = (typeof CAPFX !== 'undefined' && CAPFX) ? capSizeK(e) : 1, nb = Math.max(1, Math.round(1/sk));
+    for(let nn = 0; nn < nb; nn++){
     let u = 0, v = 0;
     for(let t=0;t<8;t++){ u = Math.random()*1.7-0.85; v = Math.random()*1.3-0.65; if(!D || dmgSolid(D.inf, u, v, 0)) break; }
     // v260 (F77): on her surface, at its depth
@@ -2743,7 +2756,7 @@ function deathRollTick(e){
     const _h2 = (S3 && typeof hullFxBegin === 'function') ? hullFxBegin(e, S3.z) : null;
     const p = (S3 && _h2) ? f3dPersp(S3.x, S3.y, S3.z) : dmgWorld(e, u, v);
     const cf = (typeof CAPFX !== 'undefined') && CAPFX;   // F194
-    const r = h*(0.10 + 0.18*k + 0.12*Math.random())*(cf ? 1.3 : 1);
+    const r = h*(0.10 + 0.18*k + 0.12*Math.random())*(cf ? 1.3*sk : 1);
     spawnFireball(p.x, p.y, r, (16 + (k*14|0))*(cf ? 1.7 : 1));
     spawnDebris(p.x, p.y, 4 + (k*6|0), 255,225,170, 220,120,50, false);
     if(cf){
@@ -2765,6 +2778,7 @@ function deathRollTick(e){
     if(_h2) hullFxEnd(_h2);
     sndDeath(p.x, 0.5 + 0.5*k, p.y);
     if(k > 0.5) addShake(1 + 3*k, 6);
+    }
     e.rNext = fc + Math.max(cf ? 4 : 6, Math.round(TICK_HZ*(cf ? 0.30 - 0.23*k : 0.45 - 0.36*k)*(0.6 + 0.8*Math.random())));
   }
   // new tears, venting
