@@ -179,6 +179,8 @@ Nach `str/str16.fs2`, `str17.fs2`, `str18.fs2` und dem Entwurf `Runde4-Entwurf.m
 
 **Nachtrag (Silvio, 13.12.2026: „die Station ist ja winzig“, „das kleine Ding links zwischen den 2 Lokis ist deine Karnak“):** In `hlp_outlines.json` fehlte beim Eintrag `inkarnak` das Feld `sprite` [W,H]; ohne es gibt es kein Bild und das Schiff wird nur 100 Einheiten breit gezeichnet (`img ? … : 100`). Eingetragen: `sprite:[1000,526]`. Lehre: jeder neue Rumpf braucht `sprite` in `hlp_outlines.json` (Abydos hat 600×303); die Simulation merkt es nicht, weil sie alle Bilder als Platzhalter füllt.
 
+**Nachtrag 2 (Silvio, 13.12.2026):** Die Strahlen der Hades klangen falsch, „die 3 Sounds sollten die der Sathanas-Beams sein“. `beamSndClass` (12_audio.js) gibt der Hades jetzt die Klasse `lucifer` (Aufladen, Schleife, Ausklingen) wie der Sathanas. v492.
+
 **Offen / zur Entscheidung:** Karnak in Originalgröße; Thebes nicht Hauptauftrag; Soyakaze-Unverwundbarkeit (90 s) und Hades-Beam-Skripte weggelassen (Entwurf); Hades fällt nur durch Schaden. Silvios Urteil fehlt zu allen drei Missionen.
 
 ## F152 — M25: eine Sonne liegt vor Vasuda Prime (gemeldet 27.11.2026, offen)

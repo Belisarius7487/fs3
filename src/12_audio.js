@@ -219,6 +219,9 @@ const BEAM_SND_CHARGE = {terran_large:3, tervas_small:1.5, shivan_small:1,
                          vas_large:2, lucifer:3, shivan_large:1.5};
 function beamSndClass(e, b){
   if(b.large && (e.img==='sdlucifer' || e.img==='sdsathanas')) return 'lucifer';
+  // Silvio, 13.12.2026: the Hades' beams sound like the Sathanas' (the three
+  // lucifer sounds: charge, loop, down).
+  if(e.img==='sdhades') return 'lucifer';
   if(e.faction==='shivan') return b.large ? 'shivan_large' : 'shivan_small';
   if(!b.large) return 'tervas_small';
   return (e.faction==='vasudan' || e.faction==='hol') ? 'vas_large' : 'terran_large';
