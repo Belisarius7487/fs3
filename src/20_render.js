@@ -1670,9 +1670,9 @@ function drawPartsSolid(G, gl){
       if(p.sh){
         var rn=Math.max(24,Math.min(64,(rr/4)|0)), rt=rp;
         for(var ri=0;ri<=rn;ri++){
-          var ra=ri/rn*Math.PI*2, rf=rr*waveR(p.sh,ra,rt);
-          if(ri===0) ctx.moveTo(p.x+Math.cos(ra)*rf,p.y+Math.sin(ra)*rf);
-          else ctx.lineTo(p.x+Math.cos(ra)*rf,p.y+Math.sin(ra)*rf);
+          var ra=ri/rn*Math.PI*2, rq=waveXY(p.sh,ra,rr*waveR(p.sh,ra,rt));
+          if(ri===0) ctx.moveTo(p.x+rq[0],p.y+rq[1]);
+          else ctx.lineTo(p.x+rq[0],p.y+rq[1]);
         }
         ctx.closePath();
       } else ctx.arc(p.x,p.y,rr,0,Math.PI*2);

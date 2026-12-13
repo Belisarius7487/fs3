@@ -647,7 +647,8 @@ function waveShape(k){
   }
   return {h:h, bk:2+((Math.random()*3)|0), bp:Math.random()*Math.PI*2,
           bk2:5+((Math.random()*4)|0), bp2:Math.random()*Math.PI*2,
-          fl:0.35+Math.random()*0.45};
+          fl:0.35+Math.random()*0.45,
+          psi:Math.random()*Math.PI, c:1-(0.15+Math.random()*0.5)*Math.min(1,k)};
 }
 // Radius factor at an angle. The outline starts nearly round and grows
 // rougher as the wave spreads.
@@ -656,6 +657,15 @@ function waveR(sh, ang, t){
   let m = 0;
   for(let i=0;i<sh.h.length;i++) m += sh.h[i].a*Math.sin(sh.h[i].k*ang+sh.h[i].p);
   return 1 + m*(0.35+0.65*Math.min(1,t));
+}
+// Point of the ring at an angle and radius, with the ring tilted into the
+// depth: squeezed to an ellipse across a random axis, as if seen at a slant.
+function waveXY(sh, ang, rad){
+  const lx=Math.cos(ang)*rad, ly=Math.sin(ang)*rad;
+  if(!sh) return [lx, ly];
+  const cp=Math.cos(sh.psi), sp=Math.sin(sh.psi);
+  const u=lx*cp+ly*sp, v=(-lx*sp+ly*cp)*sh.c;
+  return [u*cp-v*sp, u*sp+v*cp];
 }
 // Strength of the front at an angle, 0.4 .. 1.
 function waveB(sh, ang){
@@ -667,10 +677,11 @@ function spawnShock(x, y, rMax, force, pct){
   if(rMax >= 200) addDanger(x, y, rMax, SHOCK_LIFE + 10);
   // Die Funken werden einmal beim Entstehen ausgewuerfelt und reiten
   // dann auf der Front mit, statt jedes Bild neu gestreut zu werden.
-  const n = Math.max(5, (rMax/SHOCK_SPARK_PER)|0);
+  const n = Math.max(5, (rMax/SHOCK_SPARK_PER)|0) * (WAVEFX ? 2 : 1);
   const sparks = [];
   for(let i=0;i<n;i++){
-    sparks.push({a: Math.random()*Math.PI*2,
+    const z=WAVEFX ? Math.random()*2-1 : 0;
+    sparks.push({a: Math.random()*Math.PI*2, z:z, q:Math.sqrt(1-z*z),
                  o: 0.86+Math.random()*0.26,      // Versatz zur Front
                  l: 5+Math.random()*13,           // Strichlaenge
                  w: 0.8+Math.random()*1.4});
@@ -758,25 +769,34 @@ function drawShocks(){
     // strength and thickness; without one it is the plain circle.
     const G=fxG();
     if(s.sh){
+      // The same wave seen as a ball of light: a soft bubble whose rim is
+      // brightest, so the ring reads as the edge of something round.
+      const gs=ctx.createRadialGradient(s.x,s.y,s.r*0.35, s.x,s.y,s.r*1.04);
+      gs.addColorStop(0,'rgba(255,170,90,0)');
+      gs.addColorStop(0.8,'rgba(255,170,90,'+(a*0.07).toFixed(3)+')');
+      gs.addColorStop(0.95,'rgba(255,215,160,'+(a*0.22).toFixed(3)+')');
+      gs.addColorStop(1,'rgba(255,215,160,0)');
+      ctx.fillStyle=gs;
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r*1.04,0,Math.PI*2); ctx.fill();
       const N=Math.max(48, Math.min(120, (s.r/3)|0));
       let px=0, py=0, qx=0, qy=0;
       for(let i=0;i<N;i++){
         const a0=i/N*Math.PI*2, a1=(i+1)/N*Math.PI*2, am=(a0+a1)/2;
         const b=waveB(s.sh, am), w=0.6+0.8*b;
-        const r0=Math.max(1,s.r-5)*waveR(s.sh,a0,t), r1=Math.max(1,s.r-5)*waveR(s.sh,a1,t);
+        const P0=waveXY(s.sh,a0,Math.max(1,s.r-5)*waveR(s.sh,a0,t)), P1=waveXY(s.sh,a1,Math.max(1,s.r-5)*waveR(s.sh,a1,t));
         ctx.strokeStyle='rgba(255,'+((205-80*t)|0)+','+((140-105*t)|0)+','+(a*0.55*b).toFixed(3)+')';
         ctx.lineWidth=Math.max(2, 13*(1-t)*w)*G;
-        ctx.beginPath(); ctx.moveTo(s.x+Math.cos(a0)*r0, s.y+Math.sin(a0)*r0);
-        ctx.lineTo(s.x+Math.cos(a1)*r1, s.y+Math.sin(a1)*r1); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s.x+P0[0], s.y+P0[1]);
+        ctx.lineTo(s.x+P1[0], s.y+P1[1]); ctx.stroke();
       }
       for(let i=0;i<N;i++){
         const a0=i/N*Math.PI*2, a1=(i+1)/N*Math.PI*2, am=(a0+a1)/2;
         const b=waveB(s.sh, am);
-        const r0=s.r*waveR(s.sh,a0,t), r1=s.r*waveR(s.sh,a1,t);
+        const P0=waveXY(s.sh,a0,s.r*waveR(s.sh,a0,t)), P1=waveXY(s.sh,a1,s.r*waveR(s.sh,a1,t));
         ctx.strokeStyle='rgba(255,253,244,'+(a*0.95*(0.45+0.55*b)).toFixed(3)+')';
         ctx.lineWidth=(t<0.5?2.6:2.0)*(0.5+0.9*b)*G;
-        ctx.beginPath(); ctx.moveTo(s.x+Math.cos(a0)*r0, s.y+Math.sin(a0)*r0);
-        ctx.lineTo(s.x+Math.cos(a1)*r1, s.y+Math.sin(a1)*r1); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s.x+P0[0], s.y+P0[1]);
+        ctx.lineTo(s.x+P1[0], s.y+P1[1]); ctx.stroke();
       }
     } else {
       ctx.strokeStyle='rgba(255,'+((205-80*t)|0)+','+((140-105*t)|0)+','+(a*0.55).toFixed(3)+')';
@@ -787,15 +807,20 @@ function drawShocks(){
       ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.stroke();
     }
 
-    // Funkenwurf auf der Front.
+    // Sparks thrown off the wave. With a shape they fly in all directions of
+    // space: those thrown across the field sit near the front, those thrown
+    // at or away from us are foreshortened (short, inside the ring) and
+    // brighter or dimmer with their depth.
     ctx.lineCap='round';
     for(const p of s.sparks){
-      const rr=s.r*p.o*(s.sh?waveR(s.sh,p.a,t):1);
+      const q=s.sh ? p.q : 1, zz=s.sh ? p.z : 0;
+      const rr=s.r*p.o*q*(s.sh?waveR(s.sh,p.a,t):1);
       if(rr<2) continue;
       const ca=Math.cos(p.a), sa=Math.sin(p.a);
-      const len=p.l*(0.4+0.6*(1-t));
-      ctx.strokeStyle='rgba(255,'+((240-60*t)|0)+','+((190-140*t)|0)+','+(a*0.8).toFixed(3)+')';
-      ctx.lineWidth=p.w*fxG();
+      const len=p.l*(0.4+0.6*(1-t))*(s.sh ? (0.5+0.9*q) : 1);
+      const lit=s.sh ? 0.8+0.3*zz : 1;
+      ctx.strokeStyle='rgba(255,'+((240-60*t)|0)+','+((190-140*t)|0)+','+(a*0.8*lit).toFixed(3)+')';
+      ctx.lineWidth=p.w*fxG()*(s.sh ? 0.8+0.5*zz : 1);
       ctx.beginPath();
       ctx.moveTo(s.x+ca*rr, s.y+sa*rr);
       ctx.lineTo(s.x+ca*(rr+len), s.y+sa*(rr+len));
