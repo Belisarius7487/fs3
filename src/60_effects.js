@@ -576,6 +576,11 @@ function spawnFireball(x, y, maxR, dur) {
   PARTS.push({type:'fb', x:x, y:y, r:0, maxR:maxR, life:dur, ml:dur});
 }
 function spawnRing(x, y, maxR, dur, lw, r1,g1,b1) {
+  // F194: the big rings are the FS shockwave picture now (&wavefx=3)
+  if(typeof WAVEFXS !== 'undefined' && WAVEFXS && maxR >= 50 && typeof fxReady === 'function' && fxReady()){
+    spawnShockVis(x, y, maxR*1.15, Math.max(24, dur*1.4));
+    return;
+  }
   PARTS.push({type:'ring', x:x, y:y, r:2, maxR:maxR, life:dur, ml:dur,
     lw:lw||2, cr:r1||255, cg:g1||180, cb:b1||50,
     sh: (typeof WAVEFX !== 'undefined' && WAVEFX && maxR>=50) ? waveShape(0.7) : null});

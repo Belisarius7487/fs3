@@ -635,12 +635,13 @@ function dangerNear(e){
 // give lumps and a lopsided look, higher ones a ragged edge; a second set
 // makes some stretches of the front brighter and thicker than others.
 // &wavefx=0 brings the perfect circle back.
-// &wavefx=3 (F194): the original FS shockwave animation (Shockwave01), each
-// frame drawn where its outer ring meets the wave front.
+// &wavefx=3 (F194, the default since v506): the original FS shockwave
+// animation (Shockwave01), each frame drawn where its outer ring meets the
+// wave front. &wavefx=1 is the irregular drawn ring, 2 the shaded ball.
 // &wavefx=2 (F194): the same wave as a lit ball - turbulent patches on a
 // round shell, front side bright and back side dim, and a few tilted great
 // circles turning on it.
-const WAVEFXV = (typeof urlNum === 'function') ? urlNum('wavefx', 1, 0, 3) : 1;
+const WAVEFXV = (typeof urlNum === 'function') ? urlNum('wavefx', 3, 0, 3) : 1;
 const WAVEFX = WAVEFXV >= 1, WAVEFX3D = WAVEFXV === 2, WAVEFXS = WAVEFXV === 3;
 let WAVE_BLOB = null;
 function waveBlob(){
@@ -688,6 +689,14 @@ function waveB(sh, ang){
   const v = 0.6*Math.sin(sh.bk*ang+sh.bp) + 0.4*Math.sin(sh.bk2*ang+sh.bp2);
   return 1 - sh.fl*0.5*(1-v);
 }
+// F194: a wave as a picture only (the FS animation): what the drawn rings of
+// the blasts were. Nothing pushes and nothing is hurt.
+function spawnShockVis(x, y, rMax, dur){
+  // one picture at a time where a blast already has one going: the rings of a
+  // capital ship's blast were four, and four of these on top of each other are mush
+  for(const o of SHOCKS) if(o.rMax >= rMax*0.7 && o.r < o.rMax*0.5 && Math.hypot(o.x - x, o.y - y) < rMax*0.5) return;
+  SHOCKS.push({x:x, y:y, r:0, rMax:rMax, force:0, pct:0, vis:true, sh:null, sparks:[], hit:[], spd:rMax/Math.max(8, dur), ball:null});
+}
 function spawnShock(x, y, rMax, force, pct){
   if(rMax >= 200) addDanger(x, y, rMax, SHOCK_LIFE + 10);
   // Die Funken werden einmal beim Entstehen ausgewuerfelt und reiten
@@ -734,6 +743,7 @@ function updateShocks(){
   for(let i=SHOCKS.length-1;i>=0;i--){
     const s=SHOCKS[i];
     s.r += s.spd;
+    if(s.vis){ if(s.r>=s.rMax) SHOCKS.splice(i,1); continue; }   // F194: a picture only, no push, no damage
     if(GS==='playing' && player.hp>0 && !inJump()){
       const f=shockPush(player, s, 1);
       if(f){ plogSrc('blast wave');
@@ -780,7 +790,7 @@ function drawShocks(){
     ctx.globalCompositeOperation='lighter';
 
     // Zentralblitz. Nur die ersten Schritte, dafuer hell.
-    if(t<0.10){
+    if(t<0.10 && !s.vis){
       const f=1-t/0.10;
       const g=ctx.createRadialGradient(s.x,s.y,0, s.x,s.y,s.rMax*0.42);
       g.addColorStop(0,'rgba(255,252,238,'+(0.85*f).toFixed(3)+')');
