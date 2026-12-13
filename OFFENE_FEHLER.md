@@ -1041,3 +1041,4 @@ Nur Optik, keine Zeiten: `deathRollLen` und Breakup unverändert (Kapselstarts u
 - v502: Flammenwand der Schlussexplosion auf Zerstörern/Installationen/Boss: kleinere Flammen (×0,7 zusätzlich), zeitlich gestaffelt (bis ca. 0,6 s) statt alle gleichzeitig; Kreuzer unverändert.
 - v503: Druckwelle als Kugel (`&wavefx=2`, Standard bleibt 1): Leuchtflecken auf runder Schale (vorn hell, hinten dunkel), drei gekippte Großkreise, runder Umriss (src/50_combat.js).
 - v504: Kugel-Druckwelle (`&wavefx=2`) mit deutlich sichtbarer Schattierung (Lichtfleck außermittig, dunkelroter Rand), weil v503 im Spiel kaum von wavefx=1 zu unterscheiden war.
+- v505: Druckwelle aus der FS-Originalanimation Shockwave01 (`&wavefx=3`, orange eingefärbt, 32 Bilder, jedes Bild so groß gezeichnet, dass sein Außenring auf der Front sitzt; Sheet-Werkzeug tools/pof/mkshock.py, Daten in 63_fxanim.js). Standard bleibt 1 bis Silvio entscheidet.

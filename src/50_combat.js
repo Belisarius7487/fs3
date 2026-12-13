@@ -635,11 +635,13 @@ function dangerNear(e){
 // give lumps and a lopsided look, higher ones a ragged edge; a second set
 // makes some stretches of the front brighter and thicker than others.
 // &wavefx=0 brings the perfect circle back.
+// &wavefx=3 (F194): the original FS shockwave animation (Shockwave01), each
+// frame drawn where its outer ring meets the wave front.
 // &wavefx=2 (F194): the same wave as a lit ball - turbulent patches on a
 // round shell, front side bright and back side dim, and a few tilted great
 // circles turning on it.
-const WAVEFXV = (typeof urlNum === 'function') ? urlNum('wavefx', 1, 0, 2) : 1;
-const WAVEFX = WAVEFXV >= 1, WAVEFX3D = WAVEFXV === 2;
+const WAVEFXV = (typeof urlNum === 'function') ? urlNum('wavefx', 1, 0, 3) : 1;
+const WAVEFX = WAVEFXV >= 1, WAVEFX3D = WAVEFXV === 2, WAVEFXS = WAVEFXV === 3;
 let WAVE_BLOB = null;
 function waveBlob(){
   if(WAVE_BLOB) return WAVE_BLOB;
@@ -792,7 +794,16 @@ function drawShocks(){
     // shape the outline is drawn in short pieces, each with its own radius,
     // strength and thickness; without one it is the plain circle.
     const G=fxG();
-    if(s.sh){
+    if(WAVEFXS && typeof fxReady === 'function' && fxReady() && FX_SHEET_META.shock && FX_IMG.shock){
+      // F194: the FS animation; its ring is made to sit on the front, so the
+      // picture is as large as the wave is wide (and the damage still is the circle)
+      const M = FX_SHEET_META.shock, fi = Math.min(M.n - 1, Math.floor(t*(M.n - 1) + 0.5));
+      const dd = Math.min(s.rMax*3.2, 2*s.r/Math.max(0.1, M.rr[fi]));
+      if(s.rot == null) s.rot = Math.random()*Math.PI*2;
+      ctx.globalAlpha = Math.min(1, (1 - t)*3);
+      fxFrame('shock', fi, s.x, s.y, dd, s.rot);
+      ctx.globalAlpha = 1;
+    } else if(s.sh){
       // The same wave seen as a ball of light: a soft bubble whose rim is
       // brightest, so the ring reads as the edge of something round.
       const gs=ctx.createRadialGradient(s.x,s.y,s.r*0.35, s.x,s.y,s.r*1.04);
