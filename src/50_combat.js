@@ -630,6 +630,39 @@ function dangerNear(e){
   }
   return null;
 }
+// Blast-wave shape: every wave gets its own irregular outline, drawn only.
+// The push and damage rules above stay on the perfect circle. Low harmonics
+// give lumps and a lopsided look, higher ones a ragged edge; a second set
+// makes some stretches of the front brighter and thicker than others.
+// &wavefx=0 brings the perfect circle back.
+const WAVEFX = (typeof urlNum === 'function') ? urlNum('wavefx', 1, 0, 1) === 1 : true;
+function waveShape(k){
+  k = k || 1;
+  const h = [];
+  const ks = [2,3,4,5,7,9,13];
+  for(let i=0;i<ks.length;i++){
+    const hi = ks[i]>=7;
+    h.push({k:ks[i], p:Math.random()*Math.PI*2,
+            a:(hi ? 0.010+Math.random()*0.020 : 0.025+Math.random()*0.055)*k});
+  }
+  return {h:h, bk:2+((Math.random()*3)|0), bp:Math.random()*Math.PI*2,
+          bk2:5+((Math.random()*4)|0), bp2:Math.random()*Math.PI*2,
+          fl:0.35+Math.random()*0.45};
+}
+// Radius factor at an angle. The outline starts nearly round and grows
+// rougher as the wave spreads.
+function waveR(sh, ang, t){
+  if(!sh) return 1;
+  let m = 0;
+  for(let i=0;i<sh.h.length;i++) m += sh.h[i].a*Math.sin(sh.h[i].k*ang+sh.h[i].p);
+  return 1 + m*(0.35+0.65*Math.min(1,t));
+}
+// Strength of the front at an angle, 0.4 .. 1.
+function waveB(sh, ang){
+  if(!sh) return 1;
+  const v = 0.6*Math.sin(sh.bk*ang+sh.bp) + 0.4*Math.sin(sh.bk2*ang+sh.bp2);
+  return 1 - sh.fl*0.5*(1-v);
+}
 function spawnShock(x, y, rMax, force, pct){
   if(rMax >= 200) addDanger(x, y, rMax, SHOCK_LIFE + 10);
   // Die Funken werden einmal beim Entstehen ausgewuerfelt und reiten
@@ -643,7 +676,8 @@ function spawnShock(x, y, rMax, force, pct){
                  w: 0.8+Math.random()*1.4});
   }
   SHOCKS.push({x:x, y:y, r:0, rMax:rMax, force:force, pct:pct,
-               spd:rMax/SHOCK_LIFE, hit:[], sparks:sparks});
+               spd:rMax/SHOCK_LIFE, hit:[], sparks:sparks,
+               sh: WAVEFX ? waveShape(rMax>=200?1:0.8) : null});
 }
 
 function shockPush(o, s, mass){
@@ -719,21 +753,44 @@ function drawShocks(){
       ctx.fillRect(s.x-s.rMax*0.45, s.y-s.rMax*0.45, s.rMax*0.9, s.rMax*0.9);
     }
 
-    // Breiter warmer Schimmer hinter der Front.
-    ctx.strokeStyle='rgba(255,'+((205-80*t)|0)+','+((140-105*t)|0)+','+(a*0.55).toFixed(3)+')';
-    ctx.lineWidth=Math.max(2, 13*(1-t))*fxG();     // v209
-    ctx.beginPath(); ctx.arc(s.x,s.y,Math.max(1,s.r-5),0,Math.PI*2); ctx.stroke();
-
-    // Der harte Vorderrand. Duenn, fast weiss, und er bleibt duenn -
-    // genau das hat vorher gefehlt.
-    ctx.strokeStyle='rgba(255,253,244,'+(a*0.95).toFixed(3)+')';
-    ctx.lineWidth=(t<0.5?2.6:2.0)*fxG();
-    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.stroke();
+    // Broad warm shimmer behind the front, then the hard thin edge. With a
+    // shape the outline is drawn in short pieces, each with its own radius,
+    // strength and thickness; without one it is the plain circle.
+    const G=fxG();
+    if(s.sh){
+      const N=Math.max(48, Math.min(120, (s.r/3)|0));
+      let px=0, py=0, qx=0, qy=0;
+      for(let i=0;i<N;i++){
+        const a0=i/N*Math.PI*2, a1=(i+1)/N*Math.PI*2, am=(a0+a1)/2;
+        const b=waveB(s.sh, am), w=0.6+0.8*b;
+        const r0=Math.max(1,s.r-5)*waveR(s.sh,a0,t), r1=Math.max(1,s.r-5)*waveR(s.sh,a1,t);
+        ctx.strokeStyle='rgba(255,'+((205-80*t)|0)+','+((140-105*t)|0)+','+(a*0.55*b).toFixed(3)+')';
+        ctx.lineWidth=Math.max(2, 13*(1-t)*w)*G;
+        ctx.beginPath(); ctx.moveTo(s.x+Math.cos(a0)*r0, s.y+Math.sin(a0)*r0);
+        ctx.lineTo(s.x+Math.cos(a1)*r1, s.y+Math.sin(a1)*r1); ctx.stroke();
+      }
+      for(let i=0;i<N;i++){
+        const a0=i/N*Math.PI*2, a1=(i+1)/N*Math.PI*2, am=(a0+a1)/2;
+        const b=waveB(s.sh, am);
+        const r0=s.r*waveR(s.sh,a0,t), r1=s.r*waveR(s.sh,a1,t);
+        ctx.strokeStyle='rgba(255,253,244,'+(a*0.95*(0.45+0.55*b)).toFixed(3)+')';
+        ctx.lineWidth=(t<0.5?2.6:2.0)*(0.5+0.9*b)*G;
+        ctx.beginPath(); ctx.moveTo(s.x+Math.cos(a0)*r0, s.y+Math.sin(a0)*r0);
+        ctx.lineTo(s.x+Math.cos(a1)*r1, s.y+Math.sin(a1)*r1); ctx.stroke();
+      }
+    } else {
+      ctx.strokeStyle='rgba(255,'+((205-80*t)|0)+','+((140-105*t)|0)+','+(a*0.55).toFixed(3)+')';
+      ctx.lineWidth=Math.max(2, 13*(1-t))*G;     // v209
+      ctx.beginPath(); ctx.arc(s.x,s.y,Math.max(1,s.r-5),0,Math.PI*2); ctx.stroke();
+      ctx.strokeStyle='rgba(255,253,244,'+(a*0.95).toFixed(3)+')';
+      ctx.lineWidth=(t<0.5?2.6:2.0)*G;
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.stroke();
+    }
 
     // Funkenwurf auf der Front.
     ctx.lineCap='round';
     for(const p of s.sparks){
-      const rr=s.r*p.o;
+      const rr=s.r*p.o*(s.sh?waveR(s.sh,p.a,t):1);
       if(rr<2) continue;
       const ca=Math.cos(p.a), sa=Math.sin(p.a);
       const len=p.l*(0.4+0.6*(1-t));

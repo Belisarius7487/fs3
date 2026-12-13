@@ -1666,7 +1666,17 @@ function drawPartsSolid(G, gl){
       ctx.globalAlpha=Math.min(1,a*1.2);
       ctx.strokeStyle='rgba('+p.cr+','+p.cg+','+p.cb+','+Math.min(1,a*1.2)+')';
       ctx.lineWidth=Math.max(0.5,p.lw*(1.5-rp))*G;
-      ctx.beginPath();ctx.arc(p.x,p.y,rr,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();
+      if(p.sh){
+        var rn=Math.max(24,Math.min(64,(rr/4)|0)), rt=rp;
+        for(var ri=0;ri<=rn;ri++){
+          var ra=ri/rn*Math.PI*2, rf=rr*waveR(p.sh,ra,rt);
+          if(ri===0) ctx.moveTo(p.x+Math.cos(ra)*rf,p.y+Math.sin(ra)*rf);
+          else ctx.lineTo(p.x+Math.cos(ra)*rf,p.y+Math.sin(ra)*rf);
+        }
+        ctx.closePath();
+      } else ctx.arc(p.x,p.y,rr,0,Math.PI*2);
+      ctx.stroke();
     } else if(p.type==='deb'){
       var tq=1-(p.life/p.ml), sq=Math.max(0.8,p.sz*(1-tq*0.4))*G;
       ctx.globalAlpha=a;

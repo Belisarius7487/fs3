@@ -573,7 +573,8 @@ function spawnFireball(x, y, maxR, dur) {
 }
 function spawnRing(x, y, maxR, dur, lw, r1,g1,b1) {
   PARTS.push({type:'ring', x:x, y:y, r:2, maxR:maxR, life:dur, ml:dur,
-    lw:lw||2, cr:r1||255, cg:g1||180, cb:b1||50});
+    lw:lw||2, cr:r1||255, cg:g1||180, cb:b1||50,
+    sh: (typeof WAVEFX !== 'undefined' && WAVEFX && maxR>=50) ? waveShape(0.7) : null});
 }
 function spawnDebris(x, y, n, r1,g1,b1, r2,g2,b2, fast) {
   if(HITFX_NEW) return sparkDebris(x, y, n, r2, g2, b2, fast);   // F190
