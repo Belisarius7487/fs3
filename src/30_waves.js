@@ -8380,7 +8380,7 @@ const SCRIPT_WAVES = {
   // blow costs the Hope her life and holds the Hades' drive for a while
   // (Silvio, 13.12.2026); nothing is scripted to explode.
   53:{name:'Abandon Hope', era:'str', orig:17, ship:'fiulysses', pri:['prom1','banshee'],
-      sec:'interceptor', fac:'hol', o:'clear', live:6,
+      sec:'interceptor', fac:'hol', o:'clear', live:6, allyShare:0.85,
       nodes:[{id:'JN', x:783, y:277, label:'Deneb Jump Node'}],
       ziel:'Scan navigation, communication, weapons and sensors',
       zielKurz:'Subsystems', zielZu:'HD', zielSoll:4, zielZaehl:'subs', zielCol:'none',
@@ -10889,6 +10889,7 @@ function buildScripted(def){
   escTotal = 0; escGone = 0;
   for(const u of (def.u||[])) if(u.escape) escTotal += (u.n||1);
   waveHunt = def.hunt || '';
+  ALLY_SHARE_NOW = (def.allyShare != null) ? def.allyShare : ALLY_TARGET_SHARE;
   waveHuntShare = def.huntShare || HUNT_SHARE;
   waveRespawn = def.respawn || '';
   astStill = !!def.stillRocks;

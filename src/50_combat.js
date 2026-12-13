@@ -1326,7 +1326,7 @@ function smallTarget(e){
   // with our wingmen gone the player stood alone against every wave. Each
   // fighter chooses once; at most FOCUS_MAX on one of ours.
   if(e.type==='fighter' && playerSeen()){
-    if(e.packAlly == null) e.packAlly = Math.random() < ALLY_TARGET_SHARE;
+    if(e.packAlly == null) e.packAlly = Math.random() < ALLY_SHARE_NOW;
     if(e.packAlly){
       const cur = e.focusOn;
       if(cur && cur.side==='ally' && allyTargetOk(cur) && allies.indexOf(cur) >= 0) return cur;
@@ -1343,6 +1343,8 @@ function smallTarget(e){
   return unseenTarget(e);
 }
 const ALLY_TARGET_SHARE = 0.5;
+// A mission may raise it ('allyShare', M53: Silvio, 13.12.2026, "die anderen Gegner gehen zu aggressiv auf mich los").
+let ALLY_SHARE_NOW = ALLY_TARGET_SHARE;
 // F185: the nearest ship of a hunt list ('A+B+C') still in the field.
 function huntNearest(e){
   let h = null, bd = Infinity;

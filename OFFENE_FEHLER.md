@@ -183,6 +183,8 @@ Nach `str/str16.fs2`, `str17.fs2`, `str18.fs2` und dem Entwurf `Runde4-Entwurf.m
 
 **Nachtrag 3 (Silvio, 13.12.2026, M53):** „Der Spieler braucht mehr Unterstützung und die Hades sollte ihn ignorieren. Ebenso wird der Button mit den Subsystemen erst grün, wenn sie abgesprungen ist.“ Gebaut (v493): neues Feld `noPlayer` (Strahlen, Geschütze und Ersatzziel der Hades meiden den Spieler; Hades in M53), zwei zusätzliche Staffeln Zeta (bei 3 von 8 Verlusten) und Eta (nach 45 s), Delta/Epsilon früher (bei 7 und 5 Verlusten), der Hauptknopf wird beim vierten Scan beurteilt (`gescannt` mit `b`, `zielEnde`), beim Absprung nur noch, wenn er noch offen ist (`einmal:true`).
 
+**Nachtrag 4 (Silvio, 13.12.2026, M53):** „Die Hades ignoriert mich nicht und auch die anderen Gegner gehen zu aggressiv auf mich los.“ Im Nachbau trifft die Hades den Spieler mit `noPlayer` (v493) nicht (Probe: 600 s auf ihrem Rumpf, 0 Schaden); v494 hebt zusätzlich den Anteil der Gegnerjäger, die auf Begleiter statt auf den Spieler gehen, in M53 von 0,5 auf 0,85 (`allyShare`, `ALLY_SHARE_NOW`). Falls die Hades im Spiel noch auf ihn feuert: Test mit v494 wiederholen.
+
 **Offen / zur Entscheidung:** Karnak in Originalgröße; Thebes nicht Hauptauftrag; Soyakaze-Unverwundbarkeit (90 s) und Hades-Beam-Skripte weggelassen (Entwurf); Hades fällt nur durch Schaden. Silvios Urteil fehlt zu allen drei Missionen.
 
 ## F152 — M25: eine Sonne liegt vor Vasuda Prime (gemeldet 27.11.2026, offen)
