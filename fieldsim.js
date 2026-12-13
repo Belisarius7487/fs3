@@ -10575,3 +10575,150 @@ scenario('F194 M13: Halkins lost with nobody defending - waves stop and the miss
   r.endedBefore = FS.until(()=>spawnQ.every(q=>q.type==='ally'), 2000, false)>=0;
   r.fail = !!(objCard && objCard.tone==='fail') || wave>13;
   return r;`);
+
+// F195 (STR round 4, 13.12.2026): M52 Blood of the Innocents - the Hades must
+// bring down the Thebes and the station with her real beams; the mission has
+// to end on every path.
+const M52_RUN = `
+  const r = {}; const tl = [];
+  let k = 0, tbDown = -1, kaDown = -1, hdIn = -1, minKA = 100;
+  const sec0 = ()=>Math.round(fc/TICK_HZ);
+  for(; k<80000 && !waveOver; k+=10){ FS.step(10);
+    if(IDLE_BAD){ player.invuln = true; player.x = 30*FIELD_K; player.y = 480*FIELD_K; }
+    else if(k%100===0){
+      const live = e=>!e.dead && !(e.warp>0) && !e.invuln;
+      const sm = enemies.filter(e=>live(e) && (e.type==='fighter'||e.type==='bomber'));
+      for(let q=0;q<Math.min(KPS,sm.length);q++) sm[(Math.random()*sm.length)|0].hp = 0;
+    }
+    const ka = byId('KA')[0], hd = byId('HD')[0];
+    if(ka) minKA = Math.min(minKA, Math.round(100*ka.hp/ka.maxHp));
+    if(hdIn<0 && hd) hdIn = sec0();
+    if(tbDown<0 && EV_SEEN.TB && !byId('TB').length) tbDown = sec0();
+    if(kaDown<0 && EV_SEEN.KA && !byId('KA').length) kaDown = sec0();
+    if(k%2000===0) tl.push(sec0()+'s KA '+(ka?Math.round(100*ka.hp/ka.maxHp):'gone')+'% TB '+(byId('TB')[0]?Math.round(100*byId('TB')[0].hp/byId('TB')[0].maxHp):'gone')+' evac '+['EA','EB','EC'].map(i=>byId(i).length+'/'+(EV_LEFT[i]?'out':'-')).join(' ')+' HT '+(byId('HT').length?'in':(EV_LEFT.HT?'out':'gone'))+' en '+enemies.filter(e=>!e.dead).length);
+  }
+  r.timeline = tl;
+  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
+  r.hadesInAt = hdIn; r.thebesDownAt = tbDown; r.stationDownAt = kaDown; r.stationMinHull = minKA;
+  r.evacOut = ['EA','EB','EC'].map(i=>i+':'+(EV_LEFT[i]?'out':(byId(i).length?'alive':'lost'))).join(' ');
+  r.hathor = EV_LEFT.HT ? 'out' : (byId('HT').length ? 'alive' : 'lost');
+  r.buttons = MLOG.objs.map(o=>(o.kurz||o.txt)+':'+o.st).join(', ');
+  r.left = enemies.concat(allies).filter(e=>!e.dead).map(e=>e.uid||e.img).join(',');
+  r.ends = waveOver;
+  return r;`;
+scenario('STR4 M52 Blood of the Innocents: a realistic player, to the end', 'm=52', `
+  ${STR_MAIN}
+  const IDLE_BAD = false, KPS = 2;
+  FS.step(150);
+  ${M52_RUN}`);
+scenario('STR4 M52 Blood of the Innocents: the player out of it', 'm=52', `
+  ${STR_MAIN}
+  const IDLE_BAD = true, KPS = 0;
+  FS.step(150);
+  ${M52_RUN}`);
+// F195 (STR round 4): M53 Abandon Hope - scans, the Hope's ram and the end.
+const M53_RUN = `
+  const r = {}; const tl = [];
+  let k = 0, ramAt = -1, scanDone = -1, hopeIn = -1, hopeDown = -1, hdOut = -1, minHope = 100, hopeBeamHits = 0, hsDown = -1;
+  const sec0 = ()=>Math.round(fc/TICK_HZ);
+  const ORDER = ['navigation','communication','weapons','sensors','fighterbay','engines'];
+  for(; k<60000 && !waveOver; k+=10){
+    const hd = byId('HD')[0];
+    if(SCAN && hd && hd.subs){
+      const nxt = ORDER.map(id=>hd.subs.find(s=>s.id===id)).find(s=>s && !s.scanned);
+      if(nxt){ const p0 = subPos(hd, nxt), p = hullPt(hd, p0.x, p0.y); player.x = p.x; player.y = p.y; player.invuln = true;
+               for(let i=0;i<10;i++){ player.x = p.x; player.y = p.y; FS.step(1); } }
+      else FS.step(10);
+    } else { FS.step(10); if(IDLE_BAD){ player.invuln = true; player.x = 30*FIELD_K; player.y = 480*FIELD_K; } }
+    if(k%100===0 && KPS>0){
+      const live = e=>!e.dead && !(e.warp>0) && !e.invuln;
+      const sm = enemies.filter(e=>live(e) && (e.type==='fighter'||e.type==='bomber'));
+      for(let q=0;q<Math.min(KPS,sm.length);q++) sm[(Math.random()*sm.length)|0].hp = 0;
+    }
+    const hp = byId('HP')[0];
+    if(hopeIn<0 && EV_SEEN.HP) hopeIn = sec0();
+    if(hp) minHope = Math.min(minHope, Math.round(100*hp.hp/hp.maxHp));
+    if(ramAt<0 && EV_RAM.HP) ramAt = sec0();
+    if(hopeDown<0 && EV_SEEN.HP && !byId('HP').length) hopeDown = sec0();
+    if(hsDown<0 && EV_SEEN.HS && !byId('HS').length) hsDown = sec0();
+    if(hdOut<0 && EV_LEFT.HD) hdOut = sec0();
+    const hd2 = byId('HD')[0];
+    if(scanDone<0 && hd2 && hd2.subs && ['navigation','communication','weapons','sensors'].every(id=>hd2.subs.find(s=>s.id===id).scanned)) scanDone = sec0();
+    if(k%1000===0) tl.push(sec0()+'s HD x '+(hd2?Math.round(hd2.x/FIELD_K):'gone')+' hold '+(hd2?hd2.crossHold|0:0)+' HP '+(hp?Math.round(hp.x/FIELD_K)+'/'+Math.round(100*hp.hp/hp.maxHp)+'%':'-')+' HS '+(byId('HS')[0]?Math.round(100*byId('HS')[0].hp/byId('HS')[0].maxHp)+'%':'gone')+' en '+enemies.filter(e=>!e.dead).length);
+  }
+  r.timeline = tl;
+  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
+  r.fourScansAt = scanDone; r.hopeInAt = hopeIn; r.ramAt = ramAt; r.hopeLowestHull = minHope; r.hopeGoneAt = hopeDown; r.hadesThroughAt = hdOut; r.herschelLostAt = hsDown;
+  const hd3 = byId('HD')[0]; r.scanned = hd3 && hd3.subs ? hd3.subs.map(s=>s.id+':'+(s.scanned?1:0)).join(' ') : '-';
+  r.buttons = MLOG.objs.map(o=>(o.kurz||o.txt)+':'+o.st).join(', ');
+  r.tally = MLOG.objs.map(o=>(o.kurz||'')+':'+JSON.stringify(objTally(o))+' subs='+(o.subs||'')+' zaehl='+(o.zaehl||'')).join(' | ');
+  r.ends = waveOver;
+  return r;`;
+scenario('STR4 M53 Abandon Hope: the player scans, to the end', 'm=53', `
+  ${STR_MAIN}
+  const IDLE_BAD = false, SCAN = true, KPS = 2;
+  FS.step(150);
+  ${M53_RUN}`);
+scenario('STR4 M53 Abandon Hope: the player out of it', 'm=53', `
+  ${STR_MAIN}
+  const IDLE_BAD = true, SCAN = false, KPS = 0;
+  FS.step(150);
+  ${M53_RUN}`);
+// F195 (M54 Last Stand): the whole mission to its end. WEAP_AT / NAV_AT are the
+// seconds at which the player's bombs have taken the weapons / the navigation
+// subsystem down (-1: never); HULL_DPS is what the player adds to the hull.
+const M54_RUN = `
+  const r = {}; const tl = [];
+  let k = 0, soIn = -1, soDown = -1, hdDown = -1, hdOut = -1, orIn = -1, hrIn = -1, thIn = -1, minSo = 100, fleeSet = -1;
+  const sec0 = ()=>Math.round(fc/TICK_HZ);
+  const dmg = (hd, id)=>{ const s = hd && hd.subs && hd.subs.find(q=>q.id===id); if(s && !s.dead){ s.hp = 0; s.dead = true; } };
+  for(; k<80000 && !waveOver; k+=10){
+    FS.step(10);
+    if(!PLAYER_OK){ player.invuln = true; player.x = 30*FIELD_K; player.y = 480*FIELD_K; }
+    const hd = byId('HD')[0];
+    const t = k/TICK_HZ;
+    if(typeof NAV_KEEP !== 'undefined' && hd && hd.subs){ const n = hd.subs.find(q=>q.id==='navigation'); if(n && !n.dead){ n.hp = n.maxHp = 1e9; } }
+    if(PLAYER_OK && hd){
+      if(WEAP_AT>=0 && t>=WEAP_AT) dmg(hd,'weapons');
+      if(NAV_AT>=0 && t>=NAV_AT) dmg(hd,'navigation');
+      if(HULL_DPS>0 && k%100===0) hd.hp = Math.max(1, hd.hp - HULL_DPS);
+    }
+    if(k%100===0 && KPS>0){
+      const live = e=>!e.dead && !(e.warp>0) && !e.invuln && e.type!=='station';
+      const sm = enemies.filter(e=>live(e) && (e.type==='fighter'||e.type==='bomber'));
+      for(let q=0;q<Math.min(KPS,sm.length);q++) sm[(Math.random()*sm.length)|0].hp = 0;
+    }
+    const so = byId('SO')[0];
+    if(soIn<0 && EV_SEEN.SO) soIn = sec0();
+    if(so) minSo = Math.min(minSo, Math.round(100*so.hp/so.maxHp));
+    if(soDown<0 && EV_SEEN.SO && !byId('SO').length) soDown = sec0();
+    if(orIn<0 && EV_SEEN.OR) orIn = sec0();
+    if(hrIn<0 && EV_SEEN.HR1) hrIn = sec0();
+    if(thIn<0 && EV_SEEN.TH) thIn = sec0();
+    if(hdDown<0 && !byId('HD').length && !EV_LEFT.HD) hdDown = sec0();
+    if(hdOut<0 && EV_LEFT.HD) hdOut = sec0();
+    if(fleeSet<0 && hd && hd.fleeT>0) fleeSet = sec0();
+    if(k%1500===0) tl.push(sec0()+'s HD '+(hd?Math.round(100*hd.hp/hd.maxHp)+'% w'+(subOK(hd,'weapons')?1:0)+'n'+(subOK(hd,'navigation')?1:0)+' flee '+((hd.fleeT/TICK_HZ)|0):'gone')+' SO '+(so?Math.round(100*so.hp/so.maxHp)+'%':'-')+' en '+enemies.filter(e=>!e.dead).length);
+  }
+  r.timeline = tl;
+  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
+  r.soyakazeIn = soIn; r.soyakazeLowest = minSo; r.soyakazeDown = soDown; r.orffIn = orIn; r.bombersIn = hrIn; r.thetaIn = thIn;
+  r.fleeStarted = fleeSet; r.hadesFellAt = hdDown; r.hadesJumpedAt = hdOut;
+  r.buttons = MLOG.objs.map(o=>(o.kurz||o.txt)+':'+o.st).join(', ');
+  r.ends = waveOver;
+  return r;`;
+scenario('STR4 M54 Last Stand: a realistic player, to the end', 'm=54', `
+  ${STR_MAIN}
+  const PLAYER_OK = true, WEAP_AT = 50, NAV_AT = 90, HULL_DPS = 60, KPS = 2;
+  FS.step(150);
+  ${M54_RUN}`);
+scenario('STR4 M54 Last Stand: the player out of it', 'm=54', `
+  ${STR_MAIN}
+  const PLAYER_OK = false, WEAP_AT = -1, NAV_AT = -1, HULL_DPS = 0, KPS = 0;
+  FS.step(150);
+  ${M54_RUN}`);
+scenario('STR4 M54 Last Stand: the jump drive stays whole, the Hades jumps', 'm=54', `
+  ${STR_MAIN}
+  const PLAYER_OK = true, WEAP_AT = 20, NAV_AT = -1, HULL_DPS = 0, KPS = 2, NAV_KEEP = true;
+  FS.step(150);
+  ${M54_RUN}`);

@@ -612,3 +612,13 @@ Alles Weitere (Hilfsskripte, Tabelle `HULL`): `CLAUDE_DETAILS.md`, Abschnitt C.
   prüfen will, legt ihn vorübergehend zurück oder baut ihn mit
   `git checkout <commit> -- src/` und `assemble.py` neu. Beim Suchen
   im Code also `src/` durchsuchen, nicht das Verzeichnis: `grep -rn "x" src/`.
+
+## F195 (STR Runde 4, M52 bis M54): neue Felder und Wirkungen
+
+- `ramFoe:'ID'`, `ramSpd`, `ramHold` an einem eigenen Großkampfschiff: es fährt auf das Feindschiff zu und rammt es (`tickAllyRam`, `60_effects.js`); das Ziel steht danach `ramHold` Sekunden still (`crossHold`). `separateCapitals` lässt es in Ruhe. Auslöser `gerammt` gilt auch dafür.
+- `bayScan:true` an einer Hades mit `scanSubs`: sechster Scanpunkt FIGHTERBAY am Dock-Punkt des Modells. Der Auslöser `gescannt` nimmt `b:'sub+sub'`, der Hauptauftrag `zielSubs` mit `zielZaehl:'subs'`.
+- Wirkung `fluchtUhr`, `a2:'ID:Sekunden'`: startet die Sprunguhr eines Großkampfschiffs; ist ihre Navigation zerstört, steht die Uhr still (`runFlee`).
+- `subMul`: nur die Subsysteme zäher machen (`hullMul` lässt sie unberührt). Der `sd`-Zweig von `put` reicht `hullMul`, `hurt`, `subsDown`, `subMul` weiter (vorher nicht).
+- Ein Hauptauftrag wird von jeder Wirkung `ziel` geschlossen und als erfüllt gewertet: weitere Aufträge einer Mission immer als `nebenziel` oder `bonus` setzen (M53: Herschel).
+- Eine geschriebene Mission endet nur, wenn kein Ereignis mit `hold:true` mehr offen ist: ein `abzug` mit `hold` nach `verlaesst X` hält die Welle für immer offen, wenn X stirbt statt zu springen (M54).
+- Modell Karnak: `tools/pof/buildmodels.py` und `buildfull201.py` für `inkarnak`, Geschütze mit `tools/pof/mkguns.py`; ZIP `runde4-modelle.zip` (Pfade `models/inkarnak/…`).

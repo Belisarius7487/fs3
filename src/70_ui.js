@@ -1111,7 +1111,7 @@ function objMetaFields(m){
   // coloured like a destroy order.
   // F163: the node a hint button counts the distance down to.
   return {kurz:m.kurz||'', zu:m.zu||'', sub:m.sub||'', soll:m.soll||0,
-          zaehl:m.zaehl||'', col:m.col||'', knoten:m.knoten||'', teil:m.teil||0, stT:fc};
+          zaehl:m.zaehl||'', col:m.col||'', knoten:m.knoten||'', teil:m.teil||0, subs:m.subs||'', stT:fc};
 }
 // The counters a button may show. Both tallies are the ones the triggers
 // 'gerettet' and 'entkommen' already read; nothing new is counted here.
@@ -1135,7 +1135,7 @@ function objTally(o){
   // F153: counted by ship, not by id - an order against fighter wings.
   else if(o.zaehl === 'abschuss' && typeof countShipsDown === 'function') n = countShipsDown(o.zu);
   // F149 round 5: counted by scan point, for a hull read system by system.
-  else if(o.zaehl === 'subs' && typeof countSubScanned === 'function') n = countSubScanned(o.zu);
+  else if(o.zaehl === 'subs' && typeof countSubScanned === 'function') n = countSubScanned(o.zu, o.subs);
   // F164 (M34): the reactors of a hull that can only be hurt through them.
   // Her hull bar already reads the reactors still standing, so a plain
   // 'vernichtet' would stay on 0/5 until the very last one took her with it.

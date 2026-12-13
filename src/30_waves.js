@@ -1430,6 +1430,41 @@ function tickCapRam(){
     }
   }
 }
+// STR round 4 (M53 Abandon Hope, Silvio 13.12.2026): a capital ship of ours on a
+// ram course against a hostile one (ramFoe). Same drive and the same bite
+// as the hostile ram (tickCapRam). The blow costs her her life and holds the
+// target's drive for ramHold seconds (crossHold) - her impact does it, no
+// script. Her own height and place are hers alone while she is on course.
+function tickAllyRam(){
+  for(const a of allies){
+    if(!a.ramFoe || a.dead || a.hp<=0 || a.warp>0 || a.rollT!=null) continue;
+    const t = byId(a.ramFoe)[0];
+    if(!t || t.dead || t.warp>0) continue;
+    a.targetX = null; a.vy = 0; a.minY = HUD_H+10; a.maxY = MH-10;
+    // The course is kept in a place of its own and written back every step:
+    // other movers of an allied hull (drift, lanes) must not add to it, or
+    // the closing time is anyone's guess.
+    if(a._rx == null){ a._rx = a.x; a._ry = a.y; }
+    const dx=t.x-a._rx, dy=t.y-a._ry, L=Math.hypot(dx,dy)||1;
+    // She eases up to her speed over three seconds: coming out of the jump at
+    // full speed in one step was a lurch (warpsim, M53).
+    a._rv = Math.min(a.ramSpd, (a._rv||0) + a.ramSpd/(3*TICK_HZ));
+    a._rx += dx/L*a._rv;
+    const vy = dy/L*a._rv*CAP_RAM_CLIMB;
+    a._ry += (Math.abs(vy) > Math.abs(dy)) ? dy : vy;
+    a.x = a._rx; a.y = a._ry;
+    a.warpX = a.x; a.warpY = a.y;
+    if(hullsBite(a, t, CAP_RAM_BITE)){
+      if(a.uid != null && typeof EV_RAM !== 'undefined') EV_RAM[a.uid] = true;
+      t.crossHold = Math.round(a.ramHold*TICK_HZ);
+      hullHit(a.x, a.y);
+      triggerExpl(a.x, a.y, 'destroyer', a.faction, a);
+      spawnShock(a.x, a.y, 170, 3.0, 0.024);
+      SUB_MSGS.push({x:t.x, y:t.y-40, txt:'ENGINES DOWN', life:300, ml:300, ally:false});
+      a.ramFoe = null; a.hp = 0;
+    }
+  }
+}
 function tickDeathRoll(){
   for(let i=enemies.length-1;i>=0;i--){
     const e = enemies[i];
@@ -2148,6 +2183,15 @@ function applySpawnOpts(e, sp){
   // STR round 3 (M51, Silvio 10.12.2026): the Hades has no subsystems to
   // target and none to destroy.
   if(sp.noSubs) e.subs = null;
+  // STR round 4 (M53): the Hades has a fighterbay to read as well. It is no
+  // subsystem of the game's five, so it is added as a sixth scan point where
+  // her model keeps the bay (the dock point of her mount data).
+  if(sp.bayScan && e.subs){
+    const _d0 = ((typeof mountsFor === 'function' && mountsFor(e.img)) || {}).docks;
+    const _b = _d0 && _d0[0];
+    e.subs.push({id:'fighterbay', label:'FIGHTERBAY', dx:_b ? (_b.dx != null ? _b.dx : 0.24) : 0.24,
+                 dy:_b ? (_b.dy != null ? _b.dy : -0.06) : -0.06, r:null, hp:1, maxHp:1, dead:false});
+  }
   // F28 (v250): subs:'engines+weapons' keeps only the systems the mission
   // wants shot out, so a transport shows just those (FS1 strand).
   if(typeof sp.subs === 'string' && e.subs){
@@ -2354,6 +2398,9 @@ function applySpawnOpts(e, sp){
     e.hp = Math.max(1, Math.round(e.hp*sp.hullMul));
     e.maxHp = e.hp;
   }
+  // F195 (M54): tougher subsystems only (the Hades' weapons and jump drive
+  // must be bombed, not nibbled away by the wingmen). hullMul leaves them alone.
+  if(sp.subMul && e.subs) for(const s of e.subs){ s.maxHp = Math.round(s.maxHp*sp.subMul); s.hp = s.maxHp; }
   // Damaged on arrival. maxHp is deliberately left alone so the hull bar
   // shows the ship as hurt rather than as small.
   if(sp.hpMul){
@@ -2732,7 +2779,9 @@ const CYCLES = [
   // so it moves on to 49.
   // STR round 3 part 2: A Friend in Need..., Chasing Shadows and Secrets
   // Reborn hold 49 to 51, so it moves on to 52.
-  {first:52, roster:ROSTER_NTF, call:{terran:true,  vasudan:false}},
+  // STR round 4 (Blood of the Innocents, Abandon Hope, Last Stand) holds 52
+  // to 54, so it moves on to 55.
+  {first:55, roster:ROSTER_NTF, call:{terran:true,  vasudan:false}},
   {first:61, roster:ROSTER_NTF.concat(ROSTER_HOL), call:{terran:true, vasudan:true}, tabs:true}
 ];
 let cycleNow  = null;   // the CYCLES entry the run is in
@@ -8323,6 +8372,339 @@ const SCRIPT_WAVES = {
        {t:'sek', a:900, w:'abzug', a2:''}
      ]},
 
+  // Abandon Hope (str/str17). The GTD Hades drives alone for the Deneb jump
+  // node. Alpha 1 reads her system by system while the Herschel relays the
+  // scans. The PVD Hope comes out of the jump behind her and rams her: the
+  // blow costs the Hope her life and holds the Hades' drive for a while
+  // (Silvio, 13.12.2026); nothing is scripted to explode.
+  53:{name:'Abandon Hope', era:'str', orig:17, ship:'fiulysses', pri:['prom1','banshee'],
+      sec:'interceptor', fac:'hol', o:'clear', live:6,
+      nodes:[{id:'JN', x:783, y:277, label:'Deneb Jump Node'}],
+      ziel:'Scan navigation, communication, weapons and sensors',
+      zielKurz:'Subsystems', zielZu:'HD', zielSoll:4, zielZaehl:'subs', zielCol:'none',
+      zielSubs:'navigation+communication+weapons+sensors',
+      brief:{text:'The GTD Hades has been located near the Deneb jump node, traveling without escort. We cannot risk a direct attack until we know her strengths and weaknesses.\n'+
+                  'Alpha 1 will scan her navigation, communication, weapons and sensors subsystems. Fighterbay and engine data are also valuable. The GTSC Herschel will relay your data to Command.\n'+
+                  'The Hades will leave the system soon. Work fast.',
+             ziele:['Scan navigation, communication, weapons and sensors', 'Defend the Herschel', 'Scan the fighterbay', 'Scan any engine']}, u:[
+       {id:'BE', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', label:'Beta'},
+       {id:'GA', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', label:'Gamma'},
+       // Delta when half of Beta and Gamma is gone, Epsilon at two thirds.
+       {id:'DL', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', wait:true, label:'Delta'},
+       {id:'EP', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', wait:true, label:'Epsilon'},
+       // The Herschel stays behind, down in the left corner.
+       {id:'HS', mark:'protect', c:'cr', n:1, spr:'scfaustus', side:'ally', still:true, stay:true, noWings:true, hullMul:2, ignored:true,
+        x:70, y:470, label:'GTSC Herschel'},
+       // The Hades on her timed crossing to the Deneb jump node. Nothing of her
+       // can be destroyed: she is read system by system (navigation,
+       // communication, weapons and sensors; the fighterbay and an engine are
+       // the bonus), and her beams stay whole.
+       {id:'HD', c:'sd', n:1, spr:'sdhades', fac:'ntf', invuln:true, shieldShow:true, scanSubs:true, bayScan:true,
+        crossSecs:140, noWarp:true, faceRight:true, y:277, label:'GTD Hades'},
+       {id:'GE1', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', t:14, x:560, y:170, label:'Geri'},
+       {id:'GE2', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:170, label:'Geri'},
+       {id:'GE3', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:170, label:'Geri'},
+       {id:'GE4', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:170, label:'Geri'},
+       {id:'GE5', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:170, label:'Geri'},
+       {id:'GE6', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:170, label:'Geri'},
+       {id:'GE7', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:170, label:'Geri'},
+       {id:'GE8', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:170, label:'Geri'},
+       {id:'GE9', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:170, label:'Geri'},
+       {id:'GE10', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:170, label:'Geri'},
+       {id:'BU1', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', t:20, x:560, y:380, label:'Buri'},
+       {id:'BU2', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:380, label:'Buri'},
+       {id:'BU3', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:380, label:'Buri'},
+       {id:'BU4', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:380, label:'Buri'},
+       {id:'BU5', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:380, label:'Buri'},
+       {id:'BU6', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:380, label:'Buri'},
+       {id:'BU7', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:380, label:'Buri'},
+       {id:'BU8', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:380, label:'Buri'},
+       {id:'BU9', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:380, label:'Buri'},
+       {id:'BU10', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:380, label:'Buri'},
+       {id:'SN1', c:'bo', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:250, label:'Sneak'},
+       {id:'SN2', c:'bo', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:250, label:'Sneak'},
+       {id:'SN3', c:'bo', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:250, label:'Sneak'},
+       {id:'SN4', c:'bo', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:250, label:'Sneak'},
+       {id:'SN5', c:'bo', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:250, label:'Sneak'},
+       // The Hope: out of the jump behind the Hades, she drives into her.
+       {id:'HP', c:'de', n:1, spr:'detyphon', side:'ally', wait:true, still:true, stay:true, noWings:true,
+        ramFoe:'HD', ramSpd:1.08, ramHold:14, x:60, y:277, label:'PVD Hope'}
+     ], ev:[
+       {t:'sek', a:1, w:'nebenziel', a2:'Defend the Herschel', kurz:'Herschel', zu:'HS', col:'protect'},
+       {t:'sek', a:1, w:'bonus', a2:'Scan the fighterbay', kurz:'Fighterbay', zu:'HD', sub:'fighterbay', col:'none'},
+       {t:'sek', a:1, w:'bonus', a2:'Scan any engine', kurz:'Engine', zu:'HD', sub:'engines', col:'none'},
+       {t:'gescannt', a:'HD', b:'fighterbay', w:'bonusOk', a2:'The fighterbay is scanned', fuer:'Fighterbay'},
+       {t:'gescannt', a:'HD', b:'engines', w:'bonusOk', a2:'The engine is scanned', fuer:'Engine'},
+       // Geri and Buri: wave after wave from the Hades, ten each.
+       {t:'alleZerstoert', a:'GE1', w:'einwarpen', a2:'GE2'},
+       {t:'alleZerstoert', a:'GE2', w:'einwarpen', a2:'GE3'},
+       {t:'alleZerstoert', a:'GE3', w:'einwarpen', a2:'GE4'},
+       {t:'alleZerstoert', a:'GE4', w:'einwarpen', a2:'GE5'},
+       {t:'alleZerstoert', a:'GE5', w:'einwarpen', a2:'GE6'},
+       {t:'alleZerstoert', a:'GE6', w:'einwarpen', a2:'GE7'},
+       {t:'alleZerstoert', a:'GE7', w:'einwarpen', a2:'GE8'},
+       {t:'alleZerstoert', a:'GE8', w:'einwarpen', a2:'GE9'},
+       {t:'alleZerstoert', a:'GE9', w:'einwarpen', a2:'GE10'},
+       {t:'alleZerstoert', a:'BU1', w:'einwarpen', a2:'BU2'},
+       {t:'alleZerstoert', a:'BU2', w:'einwarpen', a2:'BU3'},
+       {t:'alleZerstoert', a:'BU3', w:'einwarpen', a2:'BU4'},
+       {t:'alleZerstoert', a:'BU4', w:'einwarpen', a2:'BU5'},
+       {t:'alleZerstoert', a:'BU5', w:'einwarpen', a2:'BU6'},
+       {t:'alleZerstoert', a:'BU6', w:'einwarpen', a2:'BU7'},
+       {t:'alleZerstoert', a:'BU7', w:'einwarpen', a2:'BU8'},
+       {t:'alleZerstoert', a:'BU8', w:'einwarpen', a2:'BU9'},
+       {t:'alleZerstoert', a:'BU9', w:'einwarpen', a2:'BU10'},
+       // Half of Beta and Gamma gone: Delta. Two thirds: Epsilon.
+       {t:'anzahlUnter', a:'BE+GA', b:5, w:'einwarpen', a2:'DL'},
+       {t:'anzahlUnter', a:'BE+GA', b:3, w:'einwarpen', a2:'EP'},
+       // The Sneak bombers come when the Hades is near the node, five waves for the Herschel.
+       {t:'sek', a:77, w:'einwarpen', a2:'SN1'},
+       {t:'alleZerstoert', a:'SN1', w:'einwarpen', a2:'SN2'},
+       {t:'alleZerstoert', a:'SN2', w:'einwarpen', a2:'SN3'},
+       {t:'alleZerstoert', a:'SN3', w:'einwarpen', a2:'SN4'},
+       {t:'alleZerstoert', a:'SN4', w:'einwarpen', a2:'SN5'},
+       {t:'da', a:'SN1', w:'jagd', a2:'HS'},
+       {t:'da', a:'SN2', w:'jagd', a2:'HS'},
+       {t:'da', a:'SN3', w:'jagd', a2:'HS'},
+       {t:'da', a:'SN4', w:'jagd', a2:'HS'},
+       {t:'da', a:'SN5', w:'jagd', a2:'HS'},
+       // The Hope jumps in behind the Hades, a good distance back, and drives
+       // into her. Her blow holds the Hades' drive; the Hades does not take her
+       // as a target for the beams while she comes (measured).
+       {t:'sek', a:100, w:'einwarpen', a2:'HP'},
+       {t:'da', a:'HP', w:'nebenziel', a2:'Protect the PVD Hope', kurz:'Hope', zu:'HP', col:'protect'},
+       {t:'gerammt', a:'HP', w:'nebenOk', a2:'The Hope has done her work', fuer:'Hope'},
+       // The Hades is through the node: the scans are judged, the end follows.
+       {t:'verlaesst', a:'HD', w:'zielEnde', a2:'The scans'},
+       {t:'verlaesst', a:'HD', w:'nachschub', a2:'ende'},
+       {t:'verlaesst', a:'HD', d:2, w:'abzug', a2:'', hold:true},
+       {t:'sek', a:900, w:'abzug', a2:''}
+     ]},
+
+  // Last Stand (str/str18). The GTD Hades lies damaged in an old cargo depot at
+  // Deneb III. Her weapons first, then the Soyakaze; her jump drive after that.
+  // She falls to damage, nothing is blown up by script (Silvio, 13.12.2026).
+  54:{name:'Last Stand', era:'str', orig:18, ship:'bozeus', pri:['prom1','banshee'],
+      sec:'tsunami', fac:'hol', o:'clear', live:14,
+      nodes:[{id:'JN', x:783, y:277, label:'Deneb Jump Node'}],
+      ziel:'Destroy the Hades',
+      zielKurz:'Hades', zielZu:'HD', zielSoll:1, zielZaehl:'vernichtet', zielCol:'destroy',
+      brief:{text:'The GTD Hades has been tracked to an abandoned cargo depot at Deneb III. Her engines are offline. This may be our only chance to destroy her.\n'+
+                  'Alpha will use Tsunami bombs on the Hades\'s weapons subsystem. Beta will cover. The GTD Soyakaze will engage as soon as her jump drives are recharged. The Hades will charge her subspace drive as soon as her weapons subsystem has been destroyed, so you have to destroy her navigation subsystem as well.\n'+
+                  'The Soyakaze cannot win until her weapons are silenced.',
+             ziele:['Destroy the Hades\'s weapons subsystem', 'Destroy the Hades\'s navigation subsystem', 'Destroy the Hades', 'Defend the Soyakaze']}, u:[
+       {id:'A2', c:'fi', n:1, size:3, spr:'bozeus', side:'ally', label:'Alpha'},
+       {id:'BE', c:'fi', n:1, size:4, spr:'fiulysses', side:'ally', t:8, label:'Beta'},
+       // Delta, Epsilon after the Soyakaze; Theta when the Hades launches bombers.
+       {id:'DL', c:'fi', n:1, size:4, spr:'boursa', side:'ally', wait:true, label:'Delta'},
+       {id:'EP', c:'fi', n:1, size:4, spr:'fiulysses', side:'ally', wait:true, label:'Epsilon'},
+       {id:'TH', c:'fi', n:1, size:4, spr:'fiulysses', side:'ally', wait:true, label:'Theta'},
+       // The Soyakaze comes once the Hades' weapons are down.
+       {id:'SO', mark:'protect', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, still:true, stay:true, noWings:true,
+        x:120, y:277, label:'GTD Soyakaze'},
+       // The Orff and her wings once the Hades is under 45 % (30 s later).
+       {id:'OR', mark:'protect', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, stay:true, x:120, y:130, label:'GTC Orff'},
+       {id:'IO', c:'fi', n:1, size:4, spr:'boursa', side:'ally', wait:true, label:'Iota'},
+       {id:'KP', c:'fi', n:1, size:4, spr:'boursa', side:'ally', wait:true, label:'Kappa'},
+       {id:'PI', c:'fi', n:1, size:4, spr:'fiseth', side:'ally', wait:true, label:'Pi'},
+       {id:'RH', c:'fi', n:1, size:4, spr:'fihorus', side:'ally', wait:true, label:'Rho'},
+       // The old wreck in the depot.
+       {id:'DR', c:'de', n:1, spr:'deorionleft', side:'ally', still:true, stay:true, noWarp:true, noWings:true, noFire:true,
+        ignored:true, hurt:0.1, subsDown:'weapons+engines+sensors+navigation+communication', x:420, y:455, label:'GTD Orion (wreck)'},
+       // The Hades: damaged, engines out, holding in the depot.
+       {id:'HD', mark:'destroy', c:'sd', n:1, spr:'sdhades', fac:'ntf', still:true, noWarp:true, hurt:0.78, subsDown:'engines', hullMul:3, subMul:3,
+        x:560, y:277, label:'GTD Hades'},
+       {id:'CE', c:'sg', n:1, spr:'sgcerberus', fac:'ntf', x:470, y:180, label:'Cerberus'},
+       {id:'CE', c:'sg', n:1, spr:'sgcerberus', fac:'ntf', x:520, y:150, label:'Cerberus'},
+       {id:'CE', c:'sg', n:1, spr:'sgcerberus', fac:'ntf', x:600, y:160, label:'Cerberus'},
+       {id:'CE', c:'sg', n:1, spr:'sgcerberus', fac:'ntf', x:650, y:200, label:'Cerberus'},
+       {id:'CE', c:'sg', n:1, spr:'sgcerberus', fac:'ntf', x:650, y:350, label:'Cerberus'},
+       {id:'CE', c:'sg', n:1, spr:'sgcerberus', fac:'ntf', x:600, y:400, label:'Cerberus'},
+       {id:'CE', c:'sg', n:1, spr:'sgcerberus', fac:'ntf', x:500, y:380, label:'Cerberus'},
+       {id:'TT', c:'fc', n:1, spr:'fcttc1', side:'ally', ignored:true, still:true, x:480, y:230, label:'TTC 1'},
+       {id:'TT', c:'fc', n:1, spr:'fcttc1', side:'ally', ignored:true, still:true, x:520, y:330, label:'TTC 1'},
+       {id:'TT', c:'fc', n:1, spr:'fcttc1', side:'ally', ignored:true, still:true, x:540, y:215, label:'TTC 1'},
+       {id:'TT', c:'fc', n:1, spr:'fcttc1', side:'ally', ignored:true, still:true, x:590, y:345, label:'TTC 1'},
+       {id:'TT', c:'fc', n:1, spr:'fcttc1', side:'ally', ignored:true, still:true, x:610, y:210, label:'TTC 1'},
+       {id:'TT', c:'fc', n:1, spr:'fcttc1', side:'ally', ignored:true, still:true, x:640, y:300, label:'TTC 1'},
+       {id:'TT', c:'fc', n:1, spr:'fcttc1', side:'ally', ignored:true, still:true, x:450, y:330, label:'TTC 1'},
+       {id:'TT', c:'fc', n:1, spr:'fcttc1', side:'ally', ignored:true, still:true, x:560, y:430, label:'TTC 1'},
+       {id:'BR1', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', t:30, x:420, y:170, label:'Bragi'},
+       {id:'BR2', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:170, label:'Bragi'},
+       {id:'BR3', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:170, label:'Bragi'},
+       {id:'BR4', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:170, label:'Bragi'},
+       {id:'BR5', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:170, label:'Bragi'},
+       {id:'BR6', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:170, label:'Bragi'},
+       {id:'BR7', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:170, label:'Bragi'},
+       {id:'BR8', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:170, label:'Bragi'},
+       {id:'BR9', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:170, label:'Bragi'},
+       {id:'BR10', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:170, label:'Bragi'},
+       {id:'SK1', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', t:45, x:420, y:390, label:'Skadi'},
+       {id:'SK2', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:390, label:'Skadi'},
+       {id:'SK3', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:390, label:'Skadi'},
+       {id:'SK4', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:390, label:'Skadi'},
+       {id:'SK5', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:390, label:'Skadi'},
+       {id:'SK6', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:390, label:'Skadi'},
+       {id:'SK7', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:390, label:'Skadi'},
+       {id:'SK8', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:390, label:'Skadi'},
+       {id:'SK9', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:390, label:'Skadi'},
+       {id:'SK10', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:420, y:390, label:'Skadi'},
+       {id:'GE1', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:210, label:'Geri'},
+       {id:'GE2', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:210, label:'Geri'},
+       {id:'GE3', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:210, label:'Geri'},
+       {id:'GE4', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:210, label:'Geri'},
+       {id:'GE5', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:210, label:'Geri'},
+       {id:'GE6', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:210, label:'Geri'},
+       {id:'GE7', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:210, label:'Geri'},
+       {id:'GE8', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:210, label:'Geri'},
+       {id:'GE9', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:210, label:'Geri'},
+       {id:'GE10', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:210, label:'Geri'},
+       {id:'BU1', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:350, label:'Buri'},
+       {id:'BU2', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:350, label:'Buri'},
+       {id:'BU3', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:350, label:'Buri'},
+       {id:'BU4', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:350, label:'Buri'},
+       {id:'BU5', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:350, label:'Buri'},
+       {id:'BU6', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:350, label:'Buri'},
+       {id:'BU7', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:350, label:'Buri'},
+       {id:'BU8', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:350, label:'Buri'},
+       {id:'BU9', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:350, label:'Buri'},
+       {id:'BU10', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:430, y:350, label:'Buri'},
+       {id:'HR1', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HR2', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HR3', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HR4', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HR5', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HR6', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HR7', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HR8', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HR9', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HR10', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HQ1', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HQ2', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HQ3', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HQ4', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HQ5', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HQ6', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HQ7', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HQ8', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HQ9', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HQ10', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HW1', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HW2', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HW3', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HW4', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HW5', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HW6', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HW7', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HW8', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HW9', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'},
+       {id:'HW10', c:'fi', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:277, label:'Hrid'}
+     ], ev:[
+       // The orders: the weapons first, then the jump drive; the Hades herself last.
+       {t:'sek', a:1, w:'nebenziel', a2:"Destroy the Hades's weapons subsystem", kurz:'Weapons', zu:'HD', sub:'weapons', col:'destroy'},
+       {t:'sek', a:1, w:'nebenziel', a2:"Destroy the Hades's navigation subsystem", kurz:'Navigation', zu:'HD', sub:'navigation', col:'destroy'},
+       {t:'subsystem', a:'HD', b:'weapons', w:'nebenOk', a2:'The weapons are silenced', fuer:'Weapons'},
+       {t:'subsystem', a:'HD', b:'navigation', w:'nebenOk', a2:'The jump drive is down', fuer:'Navigation'},
+       // Her weapons down: the Soyakaze jumps in and the Hades charges her jump drive.
+       {t:'subsystem', a:'HD', b:'weapons', w:'einwarpen', a2:'SO'},
+       {t:'subsystem', a:'HD', b:'weapons', w:'fluchtUhr', a2:'HD:150'},
+       {t:'da', a:'SO', w:'nebenziel', a2:'Defend the Soyakaze', kurz:'Soyakaze', zu:'SO', col:'protect'},
+       {t:'da', a:'SO', w:'jagd', a2:'SO'},
+       {t:'da', a:'SO', d:10, w:'einwarpen', a2:'HR1'},
+       {t:'da', a:'SO', d:30, w:'einwarpen', a2:'DL'},
+       {t:'da', a:'SO', d:30, w:'einwarpen', a2:'EP'},
+       {t:'da', a:'SO', d:30, w:'einwarpen', a2:'GE1'},
+       {t:'da', a:'SO', d:30, w:'einwarpen', a2:'BU1'},
+       {t:'da', a:'HR1', w:'einwarpen', a2:'TH'},
+       {t:'da', a:'HR1', w:'nebenziel', a2:'Destroy the Hades bombers', kurz:'Bombers', zu:'HR1+HR2+HR3+HR4+HR5+HR6+HR7+HR8+HR9+HR10+HQ1+HQ2+HQ3+HQ4+HQ5+HQ6+HQ7+HQ8+HQ9+HQ10+HW1+HW2+HW3+HW4+HW5+HW6+HW7+HW8+HW9+HW10', col:'destroy'},
+       {t:'alleZerstoert', a:'BR1', w:'einwarpen', a2:'BR2'},
+       {t:'alleZerstoert', a:'BR2', w:'einwarpen', a2:'BR3'},
+       {t:'alleZerstoert', a:'BR3', w:'einwarpen', a2:'BR4'},
+       {t:'alleZerstoert', a:'BR4', w:'einwarpen', a2:'BR5'},
+       {t:'alleZerstoert', a:'BR5', w:'einwarpen', a2:'BR6'},
+       {t:'alleZerstoert', a:'BR6', w:'einwarpen', a2:'BR7'},
+       {t:'alleZerstoert', a:'BR7', w:'einwarpen', a2:'BR8'},
+       {t:'alleZerstoert', a:'BR8', w:'einwarpen', a2:'BR9'},
+       {t:'alleZerstoert', a:'BR9', w:'einwarpen', a2:'BR10'},
+       {t:'alleZerstoert', a:'SK1', w:'einwarpen', a2:'SK2'},
+       {t:'alleZerstoert', a:'SK2', w:'einwarpen', a2:'SK3'},
+       {t:'alleZerstoert', a:'SK3', w:'einwarpen', a2:'SK4'},
+       {t:'alleZerstoert', a:'SK4', w:'einwarpen', a2:'SK5'},
+       {t:'alleZerstoert', a:'SK5', w:'einwarpen', a2:'SK6'},
+       {t:'alleZerstoert', a:'SK6', w:'einwarpen', a2:'SK7'},
+       {t:'alleZerstoert', a:'SK7', w:'einwarpen', a2:'SK8'},
+       {t:'alleZerstoert', a:'SK8', w:'einwarpen', a2:'SK9'},
+       {t:'alleZerstoert', a:'SK9', w:'einwarpen', a2:'SK10'},
+       {t:'alleZerstoert', a:'GE1', w:'einwarpen', a2:'GE2'},
+       {t:'alleZerstoert', a:'GE2', w:'einwarpen', a2:'GE3'},
+       {t:'alleZerstoert', a:'GE3', w:'einwarpen', a2:'GE4'},
+       {t:'alleZerstoert', a:'GE4', w:'einwarpen', a2:'GE5'},
+       {t:'alleZerstoert', a:'GE5', w:'einwarpen', a2:'GE6'},
+       {t:'alleZerstoert', a:'GE6', w:'einwarpen', a2:'GE7'},
+       {t:'alleZerstoert', a:'GE7', w:'einwarpen', a2:'GE8'},
+       {t:'alleZerstoert', a:'GE8', w:'einwarpen', a2:'GE9'},
+       {t:'alleZerstoert', a:'GE9', w:'einwarpen', a2:'GE10'},
+       {t:'alleZerstoert', a:'BU1', w:'einwarpen', a2:'BU2'},
+       {t:'alleZerstoert', a:'BU2', w:'einwarpen', a2:'BU3'},
+       {t:'alleZerstoert', a:'BU3', w:'einwarpen', a2:'BU4'},
+       {t:'alleZerstoert', a:'BU4', w:'einwarpen', a2:'BU5'},
+       {t:'alleZerstoert', a:'BU5', w:'einwarpen', a2:'BU6'},
+       {t:'alleZerstoert', a:'BU6', w:'einwarpen', a2:'BU7'},
+       {t:'alleZerstoert', a:'BU7', w:'einwarpen', a2:'BU8'},
+       {t:'alleZerstoert', a:'BU8', w:'einwarpen', a2:'BU9'},
+       {t:'alleZerstoert', a:'BU9', w:'einwarpen', a2:'BU10'},
+       {t:'alleZerstoert', a:'HR1', w:'einwarpen', a2:'HR2'},
+       {t:'alleZerstoert', a:'HR2', w:'einwarpen', a2:'HR3'},
+       {t:'alleZerstoert', a:'HR3', w:'einwarpen', a2:'HR4'},
+       {t:'alleZerstoert', a:'HR4', w:'einwarpen', a2:'HR5'},
+       {t:'alleZerstoert', a:'HR5', w:'einwarpen', a2:'HR6'},
+       {t:'alleZerstoert', a:'HR6', w:'einwarpen', a2:'HR7'},
+       {t:'alleZerstoert', a:'HR7', w:'einwarpen', a2:'HR8'},
+       {t:'alleZerstoert', a:'HR8', w:'einwarpen', a2:'HR9'},
+       {t:'alleZerstoert', a:'HR9', w:'einwarpen', a2:'HR10'},
+       {t:'alleZerstoert', a:'HQ1', w:'einwarpen', a2:'HQ2'},
+       {t:'alleZerstoert', a:'HQ2', w:'einwarpen', a2:'HQ3'},
+       {t:'alleZerstoert', a:'HQ3', w:'einwarpen', a2:'HQ4'},
+       {t:'alleZerstoert', a:'HQ4', w:'einwarpen', a2:'HQ5'},
+       {t:'alleZerstoert', a:'HQ5', w:'einwarpen', a2:'HQ6'},
+       {t:'alleZerstoert', a:'HQ6', w:'einwarpen', a2:'HQ7'},
+       {t:'alleZerstoert', a:'HQ7', w:'einwarpen', a2:'HQ8'},
+       {t:'alleZerstoert', a:'HQ8', w:'einwarpen', a2:'HQ9'},
+       {t:'alleZerstoert', a:'HQ9', w:'einwarpen', a2:'HQ10'},
+       {t:'da', a:'SO', d:40, w:'einwarpen', a2:'HQ1'},
+       {t:'alleZerstoert', a:'HW1', w:'einwarpen', a2:'HW2'},
+       {t:'alleZerstoert', a:'HW2', w:'einwarpen', a2:'HW3'},
+       {t:'alleZerstoert', a:'HW3', w:'einwarpen', a2:'HW4'},
+       {t:'alleZerstoert', a:'HW4', w:'einwarpen', a2:'HW5'},
+       {t:'alleZerstoert', a:'HW5', w:'einwarpen', a2:'HW6'},
+       {t:'alleZerstoert', a:'HW6', w:'einwarpen', a2:'HW7'},
+       {t:'alleZerstoert', a:'HW7', w:'einwarpen', a2:'HW8'},
+       {t:'alleZerstoert', a:'HW8', w:'einwarpen', a2:'HW9'},
+       {t:'alleZerstoert', a:'HW9', w:'einwarpen', a2:'HW10'},
+       {t:'da', a:'SO', d:70, w:'einwarpen', a2:'HW1'},
+       // The Hades under 45 %: the Orff comes 30 s later.
+       {t:'rumpfUnter', a:'HD', b:45, d:30, w:'einwarpen', a2:'OR'},
+       {t:'rumpfUnter', a:'HD', b:45, d:30, w:'einwarpen', a2:'IO'},
+       {t:'rumpfUnter', a:'HD', b:45, d:30, w:'einwarpen', a2:'KP'},
+       {t:'rumpfUnter', a:'HD', b:45, d:30, w:'einwarpen', a2:'PI'},
+       {t:'rumpfUnter', a:'HD', b:45, d:30, w:'einwarpen', a2:'RH'},
+       {t:'da', a:'OR', w:'nebenziel', a2:'Defend the GTC Orff', kurz:'Orff', zu:'OR', col:'protect'},
+       // The Soyakaze lost: her order is failed, the Hades is still to be stopped.
+       {t:'vernichtet', a:'SO', w:'nebenFail', a2:'The Soyakaze is lost', fuer:'Soyakaze'},
+       {t:'vernichtet', a:'OR', w:'nebenFail', a2:'The Orff is lost', fuer:'Orff'},
+       // The Hades falls: no more reinforcements, the rest of the field fights on.
+       {t:'vernichtet', a:'HD', w:'zielEnde', a2:'The Hades is destroyed'},
+       {t:'vernichtet', a:'HD', w:'nachschub', a2:'ende'},
+       {t:'vernichtet', a:'HD', wenn:{t:'da', a:'SO'}, w:'nebenOk', a2:'The Soyakaze held', fuer:'Soyakaze'},
+       {t:'vernichtet', a:'HD', wenn:{t:'da', a:'OR'}, w:'nebenOk', a2:'The Orff held', fuer:'Orff'},
+       {t:'vernichtet', a:'HD', w:'nebenOk', a2:'The bombers are no more', fuer:'Bombers'},
+       // She jumps: the end is failed, nothing stays behind.
+       {t:'verlaesst', a:'HD', w:'zielEnde', a2:'The Hades escaped'},
+       {t:'verlaesst', a:'HD', w:'nachschub', a2:'ende'},
+       {t:'verlaesst', a:'HD', d:2, w:'abzug', a2:''},
+       {t:'sek', a:900, w:'abzug', a2:''}
+     ]},
+
   // ── NTF CYCLE ─────────────────────────────────────────────
   // Waves 49 to 60 (F173/F174 and STR round 3: the STR strand holds 35 to 48 now). The player
   // flies Terran hulls from here on, see CYCLES.
@@ -8338,101 +8720,152 @@ const SCRIPT_WAVES = {
   // Scientists", "The Second Escape", "The Reconnaissance" are gone).
 
 
-  52:{name:'The Barrage', fac:'ntf', o:'clear', live:5,
-      ziel:'STOP THE NTF SHIPS BEFORE THEY JUMP', u:[
-       // A GTVA Mjolnir holds the field with a Deimos beside her. NTF
-       // capital ships come one after another, each on a deadline. Kept
-       // here long enough, the Mjolnir's beam finds them; shooting out
-       // navigation keeps them here. The Hecate at the end is the job.
-       // Two Mjolnirs take turns; the Deimos keeps to the bottom edge.
-       {id:'M1', c:'cr', n:1, spr:'sgmjolnir', side:'ally', x:70, y:140, callsOk:true},
-       {id:'M2', c:'cr', n:1, spr:'sgmjolnir', side:'ally', x:70, y:360, callsOk:true,
-        beamDelay:8},
-       {id:'A1', c:'co', n:1, spr:'codeimos', side:'ally', still:true, x:200, y:440,
-        callsOk:true},
-       // Two lanes, one ship at a time in each: never more than two
-       // capital ships on the NTF side at once. All hold their height.
-       {id:'V1', c:'cr', n:1, spr:'ntfcraeolus',    t:3,  flee:30, y:170, still:true},
-       {id:'V3', c:'co', n:1, spr:'ntfcodeimos',          flee:38, y:170, still:true, wait:true},
-       {id:'V5', c:'de', n:1, spr:'ntfdehecate',          flee:48, y:170, still:true, wait:true},
-       {id:'V2', c:'cr', n:1, spr:'ntfcrfenris',    t:14, flee:30, y:350, still:true},
-       {id:'V4', c:'cr', n:1, spr:'ntfcrleviathan',       flee:30, y:350, still:true, wait:true},
-       {id:'V6', c:'de', n:1, spr:'ntfdeorion',           flee:48, y:350, still:true, wait:true},
-       {id:'E1', c:'fi', n:2},
-       {id:'B1', c:'bo', n:1, wait:true},
-       {id:'E2', c:'fi', n:1, wait:true},
-       {id:'B2', c:'bo', n:1, wait:true}
+  // Blood of the Innocents (str/str16). The GTD Hades falls on the Vasudan
+  // station Egyptos (a PVI Karnak). She cannot be held: the evacuation
+  // transports and the PVC Hathor are what can be saved. The Hades shoots
+  // with her real beams, nothing is blown up by script (Silvio, 13.12.2026);
+  // Sneak is an ordinary bomber on the station.
+  52:{name:'Blood of the Innocents', era:'str', orig:16, ship:'fivalyrie', pri:['prom1','banshee'],
+      sec:'interceptor', fac:'hol', o:'clear', live:10, hunt:'EA+EB+EC+HT+TB',
+      nodes:[{id:'JN', x:783, y:277, label:'Jump Node'}],
+      ziel:'Protect the evacuation transports',
+      zielKurz:'Evacuation', zielZu:'EA+EB+EC', zielSoll:3, zielZaehl:'durch', zielCol:'protect',
+      brief:{text:'The PVI Egyptos is under attack. Multiple GTI fighter and bomber wings are converging on the station.\n'+
+                  'Alpha and Beta will reinforce the station\'s defenders. Cover the evacuation transports and the PVC Hathor.\n'+
+                  'Intelligence has no information on GTI strength. If the station cannot hold, evacuation will begin.',
+             ziele:['Protect the evacuation transports', 'Protect the PVC Hathor', 'Protect the PVC Thebes']}, u:[
+       {id:'A2', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Alpha'},
+       {id:'BE', c:'fi', n:1, size:4, spr:'fiulysses', side:'ally', label:'Beta'},
+       {id:'EP', c:'fi', n:1, size:3, spr:'fiseth', side:'ally', label:'Epsilon'},
+       // Delta (Horus) when a third of the defenders is gone, Theta (Ursa) after the Hades.
+       {id:'DL', c:'fi', n:1, size:4, spr:'fihorus', side:'ally', wait:true, label:'Delta'},
+       {id:'TH', c:'bo', n:1, size:4, spr:'boursa', side:'ally', wait:true, label:'Theta'},
+       // The station Egyptos, six Ankh sentries, the two Aten cruisers beside her.
+       {id:'KA', c:'in', n:1, spr:'inkarnak', side:'ally', still:true, noWarp:true, noWings:true, stay:true,
+        hullMul:0.35, x:200, y:275, label:'PVI Egyptos'},
+       {id:'SG', c:'sg', n:1, spr:'sgankh', side:'ally', x:330, y:200, label:'Ankh 1'},
+       {id:'SG', c:'sg', n:1, spr:'sgankh', side:'ally', x:330, y:350, label:'Ankh 2'},
+       {id:'SG', c:'sg', n:1, spr:'sgankh', side:'ally', x:250, y:150, label:'Ankh 3'},
+       {id:'SG', c:'sg', n:1, spr:'sgankh', side:'ally', x:250, y:400, label:'Ankh 4'},
+       {id:'SG', c:'sg', n:1, spr:'sgankh', side:'ally', x:140, y:170, label:'Ankh 5'},
+       {id:'SG', c:'sg', n:1, spr:'sgankh', side:'ally', x:140, y:380, label:'Ankh 6'},
+       {id:'HT', mark:'protect', c:'cr', n:1, spr:'craten', side:'ally', still:true, stay:true, noWings:true,
+        x:300, y:250, label:'PVC Hathor'},
+       {id:'TB', mark:'protect', c:'cr', n:1, spr:'craten', side:'ally', still:true, stay:true, noWings:true, hullMul:0.9,
+        x:470, y:275, label:'PVC Thebes'},
+       {id:'EA', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', hullMul:0.5, x:360, y:225, holdCross:0.10,
+        toNode:'JN', label:'PVT Isis A1'},
+       {id:'EA', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', hullMul:0.5, x:360, y:255, holdCross:0.10,
+        toNode:'JN', label:'PVT Isis A2'},
+       {id:'EB', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', hullMul:0.5, x:345, y:300, holdCross:0.10,
+        toNode:'JN', label:'PVT Isis B1'},
+       {id:'EB', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', hullMul:0.5, x:345, y:330, holdCross:0.10,
+        toNode:'JN', label:'PVT Isis B2'},
+       {id:'EC', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', hullMul:0.5, x:335, y:180, holdCross:0.10,
+        toNode:'JN', label:'PVT Isis C1'},
+       {id:'EC', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', hullMul:0.5, x:335, y:360, holdCross:0.10,
+        toNode:'JN', label:'PVT Isis C2'},
+       // The enemy: cruisers, Geri and Buri from the start.
+       {id:'BK', mark:'destroy', c:'cr', n:1, spr:'crleviathan', fac:'ntf', t:20, still:true, noFlee:true, x:560, y:170, label:'GTC Berserker'},
+       {id:'MJ', mark:'destroy', c:'cr', n:1, spr:'crleviathan', fac:'ntf', t:35, still:true, noFlee:true, x:560, y:360, label:'GTC Mjolnir'},
+       {id:'G1', c:'fi', n:1, size:2, spr:'filoki', fac:'ntf', t:3, x:560, y:170, label:'Geri'},
+       {id:'B1', c:'bo', n:1, size:3, spr:'bozeus', fac:'ntf', t:6, x:560, y:330, label:'Buri'},
+       {id:'BR1', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', t:10, x:560, y:200, label:'Bragi'},
+       {id:'BR2', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:200, label:'Bragi'},
+       {id:'BR3', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:200, label:'Bragi'},
+       {id:'BR4', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:200, label:'Bragi'},
+       {id:'TY1', c:'bo', n:1, size:4, spr:'bomedusa', fac:'ntf', t:14, x:560, y:300, label:'Tyr'},
+       {id:'TY2', c:'bo', n:1, size:4, spr:'bomedusa', fac:'ntf', wait:true, x:560, y:300, label:'Tyr'},
+       {id:'TY3', c:'bo', n:1, size:4, spr:'bomedusa', fac:'ntf', wait:true, x:560, y:300, label:'Tyr'},
+       {id:'TY4', c:'bo', n:1, size:4, spr:'bomedusa', fac:'ntf', wait:true, x:560, y:300, label:'Tyr'},
+       {id:'SK1', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', t:22, x:560, y:250, label:'Skadi'},
+       {id:'SK2', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:250, label:'Skadi'},
+       {id:'SK3', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:250, label:'Skadi'},
+       {id:'SK4', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:250, label:'Skadi'},
+       {id:'SN', c:'bo', n:1, size:1, spr:'bozeus', fac:'ntf', t:40, x:560, y:275, label:'Sneak'},
+       // Roskva comes when the Hathor leaves and hunts her.
+       {id:'RO', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, x:560, y:200, label:'Roskva'},
+       {id:'RL', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, x:560, y:210, label:'Roskva Loki'},
+       {id:'SC1', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:180, label:'Scald'},
+       {id:'SC2', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:180, label:'Scald'},
+       {id:'SC3', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:180, label:'Scald'},
+       {id:'HR1', c:'bo', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:330, label:'Hrid'},
+       {id:'HR2', c:'bo', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:330, label:'Hrid'},
+       {id:'HR3', c:'bo', n:1, size:4, spr:'bozeus', fac:'ntf', wait:true, x:560, y:330, label:'Hrid'},
+       {id:'TZ1', c:'fi', n:1, size:2, spr:'filoki', fac:'ntf', wait:true, x:560, y:260, label:'Thiazi'},
+       {id:'TZ2', c:'fi', n:1, size:2, spr:'filoki', fac:'ntf', wait:true, x:560, y:260, label:'Thiazi'},
+       // The Hades: no subsystem to shoot at, nothing to destroy. Her beams go
+       // for the Thebes first and then for the station.
+       {id:'HD', c:'sd', n:1, spr:'sdhades', fac:'ntf', wait:true, invuln:true, shieldShow:true, noSubs:true,
+        x:700, y:275, beamFocus:'TB>KA', label:'GTD Hades'}
      ], ev:[
-       {t:'alleZerstoert', a:'V1', w:'einwarpen', a2:'V3'},
-       {t:'alleZerstoert', a:'V3', w:'einwarpen', a2:'V5'},
-       {t:'alleZerstoert', a:'V2', w:'einwarpen', a2:'V4'},
-       {t:'alleZerstoert', a:'V4', w:'einwarpen', a2:'V6'},
-       {t:'alleZerstoert', a:'V1', w:'einwarpen', a2:'B1'},
-       {t:'alleZerstoert', a:'V2', w:'einwarpen', a2:'E2'},
-       {t:'alleZerstoert', a:'V4', w:'einwarpen', a2:'B2'},
-       {t:'verlaesst', a:'V1', w:'meldung', a2:'the aeolus got away'},
-       {t:'verlaesst', a:'V2', w:'meldung', a2:'the fenris got away'},
-       {t:'verlaesst', a:'V3', w:'meldung', a2:'the deimos got away'},
-       {t:'verlaesst', a:'V4', w:'meldung', a2:'the leviathan got away'},
-       {t:'vernichtet', a:'V5+V6', w:'zielerfuellt', a2:'NTF BATTLE GROUP DESTROYED'},
-       {t:'verlaesst', a:'V5', w:'zielverfehlt', a2:'THE HECATE GOT AWAY'},
-       {t:'verlaesst', a:'V6', w:'zielverfehlt', a2:'THE ORION GOT AWAY'}
+       {t:'sek', a:1, w:'nebenziel', a2:'Protect the PVC Hathor', kurz:'Hathor', zu:'HT', col:'protect'},
+       {t:'sek', a:1, w:'nebenziel', a2:'Protect the PVC Thebes', kurz:'Thebes', zu:'TB', col:'protect'},
+       // The evacuation groups set off in turn: on the clock or as the station weakens.
+       {t:'sek', a:4, w:'losfahren', a2:'EA'},
+       {t:'rumpfUnter', a:'KA', b:80, w:'losfahren', a2:'EA'},
+       {t:'sek', a:38, w:'losfahren', a2:'EB'},
+       {t:'rumpfUnter', a:'KA', b:60, w:'losfahren', a2:'EB'},
+       {t:'sek', a:70, w:'losfahren', a2:'EC'},
+       {t:'rumpfUnter', a:'KA', b:40, w:'losfahren', a2:'EC'},
+       {t:'da', a:'EA', w:'nebenziel', a2:'Protect evacuation group A', kurz:'Evac A', zu:'EA', col:'protect'},
+       {t:'da', a:'EB', d:34, w:'nebenziel', a2:'Protect evacuation group B', kurz:'Evac B', zu:'EB', col:'protect'},
+       {t:'da', a:'EC', d:66, w:'nebenziel', a2:'Protect evacuation group C', kurz:'Evac C', zu:'EC', col:'protect'},
+       {t:'da', a:'BK', w:'nebenziel', a2:'Destroy the Berserker', kurz:'Berserker', zu:'BK', col:'destroy'},
+       {t:'da', a:'MJ', w:'nebenziel', a2:'Destroy the Mjolnir', kurz:'Mjolnir', zu:'MJ', col:'destroy'},
+       {t:'vernichtet', a:'BK', w:'nebenOk', a2:'The Berserker is destroyed', fuer:'Berserker'},
+       {t:'vernichtet', a:'MJ', w:'nebenOk', a2:'The Mjolnir is destroyed', fuer:'Mjolnir'},
+       // Delta when a third of Alpha, Beta and Epsilon is gone.
+       {t:'anzahlUnter', a:'BE', b:3, w:'einwarpen', a2:'DL'},
+       // Fighters and bombers in waves, the next when the one before is down.
+       {t:'alleZerstoert', a:'BR1', w:'einwarpen', a2:'BR2'},
+       {t:'alleZerstoert', a:'BR2', w:'einwarpen', a2:'BR3'},
+       {t:'alleZerstoert', a:'BR3', w:'einwarpen', a2:'BR4'},
+       {t:'alleZerstoert', a:'TY1', w:'einwarpen', a2:'TY2'},
+       {t:'alleZerstoert', a:'TY2', w:'einwarpen', a2:'TY3'},
+       {t:'alleZerstoert', a:'TY3', w:'einwarpen', a2:'TY4'},
+       {t:'alleZerstoert', a:'SK1', w:'einwarpen', a2:'SK2'},
+       {t:'alleZerstoert', a:'SK2', w:'einwarpen', a2:'SK3'},
+       {t:'alleZerstoert', a:'SK3', w:'einwarpen', a2:'SK4'},
+       {t:'sek', a:20, w:'jagd', a2:'KA'},
+       // More GTI wings keep coming until the station is gone.
+       {t:'sek', a:30, w:'nachschub', a2:'ntf'},
+       // The Hathor is sent off after the last group: Roskva hunts her, and
+       // the three reinforcement wings come in behind.
+       {t:'sek', a:90, w:'raus', a2:'HT'},
+       {t:'verlaesst', a:'HT', w:'einwarpen', a2:'RO'},
+       {t:'verlaesst', a:'HT', d:1, w:'einwarpen', a2:'RL'},
+       {t:'verlaesst', a:'HT', w:'jagd', a2:'HT'},
+       {t:'vernichtet', a:'HT', w:'einwarpen', a2:'SC1'},
+       {t:'verlaesst', a:'HT', d:20, w:'einwarpen', a2:'SC1'},
+       {t:'verlaesst', a:'HT', d:20, w:'einwarpen', a2:'HR1'},
+       {t:'verlaesst', a:'HT', d:30, w:'einwarpen', a2:'TZ1'},
+       {t:'alleZerstoert', a:'SC1', w:'einwarpen', a2:'SC2'},
+       {t:'alleZerstoert', a:'SC2', w:'einwarpen', a2:'SC3'},
+       {t:'alleZerstoert', a:'HR1', w:'einwarpen', a2:'HR2'},
+       {t:'alleZerstoert', a:'HR2', w:'einwarpen', a2:'HR3'},
+       {t:'alleZerstoert', a:'TZ1', w:'einwarpen', a2:'TZ2'},
+       // The Hades: the station below forty percent, or ninety seconds in.
+       {t:'rumpfUnter', a:'KA', b:40, w:'einwarpen', a2:'HD'},
+       {t:'sek', a:100, w:'einwarpen', a2:'HD'},
+       {t:'da', a:'HD', d:3, w:'einwarpen', a2:'TH'},
+       {t:'da', a:'HD', d:18, w:'einwarpen', a2:'TH'},
+       // The station falls: nothing more comes, the hunters turn on the
+       // evacuation ships, the Hades has done her work and jumps.
+       {t:'vernichtet', a:'KA', w:'nachschub', a2:'ende'},
+       {t:'vernichtet', a:'KA', w:'jagd', a2:'EA+EB+EC+HT'},
+       {t:'vernichtet', a:'KA', d:3, w:'raus', a2:'HD'},
+       {t:'vernichtet', a:'KA', d:3, w:'raus', a2:'BK'},
+       {t:'vernichtet', a:'KA', d:3, w:'raus', a2:'MJ'},
+       {t:'vernichtet', a:'KA', w:'zielteil', a2:'The Egyptos was destroyed'},
+       {t:'alleZerstoert', a:'EA+EB+EC', w:'nebenEnde', a2:'', fuer:'Evac A'},
+       // The end: the station gone, the Hades gone and no evacuation ship under way.
+       {t:'vernichtet', a:'KA', wenn:{t:'alleZerstoert', a:'EA+EB+EC'}, d:2, w:'abzug', a2:'', hold:true},
+       {t:'alleZerstoert', a:'EA+EB+EC', wenn:{t:'vernichtet', a:'KA'}, d:2, w:'abzug', a2:'', hold:true},
+       {t:'sek', a:900, w:'abzug', a2:''}
      ]},
 
-  53:{name:'The Counterattack', fac:'ntf', o:'clear', live:6,
-      ziel:'COVER THE FLEET', u:[
-       // Our Orion and a Deimos. An NTF Hecate and an NTF Orion jump in
-       // on top of them, bombers follow. Their loss is a blow, not the
-       // end of the mission: the NTF destroyers are the objective.
-       // No support call while both are in the field - there is no room
-       // for a third ship; once one is lost the call is free.
-       {id:'A1', c:'de', n:1, spr:'deorionright', side:'ally', y:170, hp:1.3,
-        noWings:true},
-       {id:'A2', c:'co', n:1, spr:'codeimos', side:'ally', y:390},
-       {id:'E1', c:'fi', n:2},
-       {id:'V1', c:'de', n:1, spr:'ntfdehecate', y:160, noFlee:true, wait:true},
-       {id:'V2', c:'de', n:1, spr:'ntfdeorion', y:370, noFlee:true, wait:true},
-       {id:'B1', c:'bo', n:2, wait:true}
-     ], ev:[
-       {t:'sek', a:12, w:'einwarpen', a2:'V1'},
-       {t:'sek', a:12, w:'einwarpen', a2:'V2'},
-       {t:'sek', a:12, w:'ziel', a2:'DESTROY THE HECATE AND THE ORION'},
-       {t:'sek', a:18, w:'einwarpen', a2:'B1'},
-       {t:'vernichtet', a:'A1', w:'meldung', a2:'gtd orion lost'},
-       {t:'vernichtet', a:'A2', w:'meldung', a2:'gtcv deimos lost'},
-       {t:'zerstoert', a:'A1', w:'ruf', a2:'A2'},
-       {t:'zerstoert', a:'A2', w:'ruf', a2:'A1'},
-       {t:'vernichtet', a:'V1+V2', w:'zielerfuellt', a2:'COUNTERATTACK BROKEN'}
-     ]},
 
-  54:{name:'The Evacuation', fac:'ntf', o:'protect', live:5, hunt:'T1',
-      ziel:'GET THE ELYSIUMS OUT - AT LEAST THREE', u:[
-       // Four Elysiums leave the Arcadia one after another and fly out
-       // to the left, away from the NTF coming in from the right.
-       {id:'S1', c:'in', n:1, spr:'inarcadia', invuln:true, edge:0.36},
-       {id:'T1', c:'tr', n:1, spr:'trelysium', side:'ally', t:2,  x:560, y:170, cross:-0.42},
-       {id:'T2', c:'tr', n:1, spr:'trelysium', side:'ally', t:11, x:560, y:330, cross:-0.42},
-       {id:'T3', c:'tr', n:1, spr:'trelysium', side:'ally', t:20, x:560, y:220, cross:-0.42},
-       {id:'T4', c:'tr', n:1, spr:'trelysium', side:'ally', t:29, x:560, y:390, cross:-0.42},
-       {id:'E1', c:'fi', n:2},
-       {id:'B1', c:'bo', n:1, wait:true}
-     ], ev:[
-       {t:'sek', a:6, w:'einwarpen', a2:'B1'},
-       {t:'sek', a:8, w:'nachschub', a2:'an'},
-       {t:'alleZerstoert', a:'T1', w:'jagd', a2:'T2'},
-       {t:'alleZerstoert', a:'T2', w:'jagd', a2:'T3'},
-       {t:'alleZerstoert', a:'T3', w:'jagd', a2:'T4'},
-       {t:'verlaesst', a:'T1', w:'meldung', a2:'an elysium is out - {saved} safe so far'},
-       {t:'verlaesst', a:'T2', w:'meldung', a2:'an elysium is out - {saved} safe so far'},
-       {t:'verlaesst', a:'T3', w:'meldung', a2:'an elysium is out - {saved} safe so far'},
-       {t:'verlaesst', a:'T4', w:'meldung', a2:'an elysium is out - {saved} safe so far'},
-       {t:'gerettet', a:3, w:'zielerfuellt', a2:'EVACUATION COMPLETE'},
-       {t:'verloren', a:2, w:'zielverfehlt', a2:'TOO MANY ELYSIUMS LOST'},
-       {t:'alleZerstoert', a:'T1+T2+T3+T4', w:'nachschub', a2:'aus'}
-     ]},
-
-  // 55, 58, 59 and 60 are the same place: the Knossos at the right edge,
-  // under the same sky within a run (scene).
   55:{name:'The Approach', fac:'ntf', o:'clear', live:5, scene:'knossos', portal:true,
       ziel:'STOP THE CRUISERS BEFORE THEY REACH THE PORTAL', u:[
        // Four NTF cruisers come in from the left one after another and
@@ -9191,7 +9624,9 @@ const ALLY_ID = {
   // F173 (STR round 1)
   scimhotep:'vas_imhotep', incheops:'vas_cheops', inastbase:'ter_talus',
   // STR round 3 (Bad Blood)
-  inabydos:'vas_abydos'
+  inabydos:'vas_abydos',
+  // STR round 4 (Blood of the Innocents)
+  inkarnak:'vas_karnak'
 };
 // The NTF variant of a Terran capital hull. A ship that goes over to the
 // NTF flies on as this: same class, same size, NTF markings.
@@ -9367,14 +9802,17 @@ function noteScanned(id){
 // read system by system (scanSubs) is done when all five of its points are
 // in, so its button counts the points and not the ship - a single ship
 // would stand at (0/1) through the whole job.
-function countSubScanned(ids){
+function countSubScanned(ids, only){
   let n = 0;
+  // STR round 4 (M53): only these scan points count (navigation, communication,
+  // weapons and sensors of the Hades; the fighterbay and the engine are bonuses).
+  const want = only ? String(only).split('+') : null;
   for(const id of String(ids||'').split('+')){
     if(!id || !evSeen(id)) continue;
     for(const u of byId(id)){
       if(!u.subs) continue;
-      if(u.scanned){ n += u.subs.length; continue; }
-      for(const s of u.subs) if(s.scanned) n++;
+      if(u.scanned && !want){ n += u.subs.length; continue; }
+      for(const s of u.subs) if((s.scanned || u.scanned) && (!want || want.indexOf(s.id) >= 0)) n++;
     }
   }
   return n;
@@ -9486,6 +9924,8 @@ function evTrig(ev){
         if(!evSeen(id)) return false;
         for(const q of spawnQ) if(q.uid===id) return false;
         const us = byId(id);
+        // b: only these scan points of a hull read system by system (M53).
+        if(ev.b) return us.length>0 && us.every(function(u){ return u.scanned || (u.subs && String(ev.b).split('+').every(function(sid){ return u.subs.some(function(s){ return s.id===sid && s.scanned; }); })); });
         return us.length>0 && us.every(function(u){ return u.scanned; });
       });
     }
@@ -9511,7 +9951,7 @@ function evTrig(ev){
 function evMeta(ev){
   return {kurz:ev.kurz||'', zu:ev.zu||'', sub:ev.sub||'',
           soll:ev.soll||0, zaehl:ev.zaehl||'', col:ev.col||'',
-          knoten:ev.knoten||'', teil:ev.teil||0};
+          knoten:ev.knoten||'', teil:ev.teil||0, subs:ev.subs||''};
 }
 function evFire(ev){
   // Ausloeser und Wirkung koennen verschiedene Ziele haben. wa ist das
@@ -9744,6 +10184,14 @@ function evFire(ev){
       // set off when one is hit, Shieldbreaker). Several ids with '+'.
       for(const id of String(arg||'').split('+')) for(const u of byId(id)){ u.wasHit = true; u.fleeGo = true; }
       break;
+    case 'fluchtUhr': {
+      // F195 (M54): a jump clock for a ship, 'id:seconds'. When it runs out the
+      // ship jumps away; with her navigation destroyed the clock stands
+      // still (runFlee), so the jump drive is what the player has to shoot.
+      const _p = String(arg||'').split(':');
+      for(const u of byId(_p[0])){ if(u.fleeT > 0 || u.warpOut > 0) continue; u.fleeT = (parseFloat(_p[1])||60)*TICK_HZ; }
+      break;
+    }
     case 'opfer':
       // v253: her own side wants her dead before we take her - their fire
       // now bites into her, past the capture lock (Shieldbreaker).
@@ -10193,7 +10641,7 @@ function scriptUnit(u, fac, q){
              // never reaches the ship and nothing says so (F154).
              toNode:u.toNode,
              crossDir:u.crossDir, defectRun:u.defectRun, noWings:u.noWings,
-             faceLeft:u.faceLeft, stay:u.stay,
+             faceLeft:u.faceLeft, stay:u.stay, ramFoe:u.ramFoe, ramSpd:u.ramSpd, ramHold:u.ramHold,
              x:u.x, y:u.y, callsOk:u.callsOk, beamDelay:u.beamDelay, guard:u.guard,
              noKill:u.noKill, noWarp:u.noWarp, home:u.home, hurt:u.hurt, bigBang:u.bigBang,
              // F173 (M36): off every sensor until 'aufdecken'
@@ -10214,7 +10662,7 @@ function scriptUnit(u, fac, q){
              noFire:u.noFire}
           : {time:t0+i*140, type:ty, spr:u.spr||'', y:(u.c==='in'?(u.y!=null?u.y:H*0.5):yy),
              x:u.x, escape:u.escape, invuln:u.invuln, edge:u.edge, capRam:u.capRam,
-             escWarp:u.escWarp, capture:u.capture, flee:u.flee, scanSubs:u.scanSubs,
+             escWarp:u.escWarp, capture:u.capture, flee:u.flee, scanSubs:u.scanSubs, bayScan:u.bayScan,
              fleeFree:u.fleeFree, hurt:u.hurt, armed:u.armed, noFlee:u.noFlee,
              noKill:u.noKill, noWarp:u.noWarp, viaPortal:u.viaPortal,
              shieldShow:u.shieldShow,     // v461: untouchable but may be hit (test bench m=93)
@@ -10260,9 +10708,12 @@ function scriptUnit(u, fac, q){
          // a destroyer's are. A juggernaut carries them like any other
          // capital ship (hasSubsystems), only this branch never passed
          // the job on, so scanSubs on her did nothing at all.
-         scanSubs:u.scanSubs,
+         scanSubs:u.scanSubs, bayScan:u.bayScan,
          // STR round 3 (M51, the Hades): no subsystem to target or destroy.
          noSubs:u.noSubs,
+         // F195 (M54): she arrives damaged, tougher and with her engines out. The
+         // same field-copy trap again: none of the three reached her.
+         hullMul:u.hullMul, hurt:u.hurt, subsDown:u.subsDown, subMul:u.subMul,
          // M25 (Silvio, 21.11.2026: "warpt die Lucifer zu Missionsstart rein,
          // statt schon da zu stehen"): noWarp was never handed on in this
          // branch, so a super destroyer always came through a vortex.
@@ -10408,7 +10859,7 @@ function buildScripted(def){
   // the whole wave; the automatic result cards then stay quiet.
   missionObj = String(def.ziel || '').toUpperCase();
   // F148: the mission's own objective may name what its button needs.
-  missionObjMeta = def.ziel ? {kurz:def.zielKurz||'', zu:def.zielZu||'', sub:def.zielSub||'',
+  missionObjMeta = def.ziel ? {kurz:def.zielKurz||'', zu:def.zielZu||'', sub:def.zielSub||'', subs:def.zielSubs||'',
                                soll:def.zielSoll||0, zaehl:def.zielZaehl||'',
                                col:def.zielCol||'',
                                // F173 (M39): how many it takes for a partial

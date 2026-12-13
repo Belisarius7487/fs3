@@ -1188,6 +1188,8 @@ function separateCapitals(){
       if(a.warp>0 || b.warp>0 || a.warpOut>0 || b.warpOut>0) continue;
       if(a.rollT!=null || b.rollT!=null) continue;   // a dying ship just drifts (v183)
       if(a.colossus || b.colossus) continue;   // she does not give way
+      // STR round 4 (M53): the Hope on her ram course does not give way either.
+      if(a.ramFoe || b.ramFoe) continue;
       // Nor does a juggernaut: the other one moves, all of it (v178, the
       // Sathanas in M77 was shoved off her line).
       if(a.type==='boss' || b.type==='boss'){
@@ -1695,6 +1697,11 @@ const ALLY_DEFS = {
   // STR round 3 (Bad Blood, Silvio 10.12.2026): Black Wolf's Vasudan station.
   // Armed, so she fights back; she has no fighter bay and does not jump.
   vas_abydos:     {cls:'destroyer', fac:'vasudan', spr:'inabydos',     label:'PVI Abydos',
+                   stay:true},
+  // STR round 4 (Blood of the Innocents): the PVI Karnak, the Vasudan
+  // station Egyptos. Armed (twenty-one turrets and seventeen missile
+  // turrets from the FS1 table), no fighter bay in play, does not jump.
+  vas_karnak:     {cls:'destroyer', fac:'vasudan', spr:'inkarnak',     label:'PVI Karnak',
                    stay:true},
   // Mission use only: the Iceni on our side of a fight (M70).
   ntf_iceni:      {cls:'corvette',  fac:'terran',  spr:'coiceni',      label:'NTF Iceni'}

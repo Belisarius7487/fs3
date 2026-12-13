@@ -10892,5 +10892,25 @@
         199.38
       ]
     }
+  },
+  "inkarnak": {
+    "facing": "right",
+    "eras": [
+      "fs1",
+      "fs2",
+      "str"
+    ],
+    "tags": [
+      "PVI Karnak"
+    ],
+    "notes": "Vasudan installation, 5.3 km (MediaVP karnak.pof); turrets from the FS1 table",
+    "m3d": {
+      "len": 5268.89,
+      "size": [
+        5268.89,
+        2769.92,
+        5161.58
+      ]
+    }
   }
 }

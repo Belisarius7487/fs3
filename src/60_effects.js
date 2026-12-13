@@ -1143,6 +1143,7 @@ function update(){
   tickDocking();
   if(typeof repairTick==='function') repairTick();   // v275 (F89): Phidias drones
   tickCapRam();
+  tickAllyRam();
   tickDeathRoll();
   tickEscapers();
   tickCrossGuards();
@@ -1430,6 +1431,9 @@ function update(){
         // M24: stay - she never jumps out on her own when the field goes
         // quiet. Until now only installations were held that way.
         if(_a && _sp.stay) _a.stay = true;
+        // STR round 4 (M53, Silvio 13.12.2026): the Hope drives into the Hades on
+        // a ram course (tickAllyRam) and goes down with the blow.
+        if(_a && _sp.ramFoe){ _a.ramFoe = _sp.ramFoe; _a.ramSpd = _sp.ramSpd || 1.2; _a.ramHold = _sp.ramHold || 14; }
         if(_a){ _a.uid=_sp.uid;if(_sp.lbl){_a.label=_sp.lbl;_a._lbl=true;} if(_sp.uid) EV_SEEN[_sp.uid]=true;
                 _a.defectLock = evWillDefect(_sp.uid);
                 if(_sp.defectRun) _a.defectRun = _sp.defectRun;
@@ -1907,6 +1911,9 @@ function update(){
       // the same drive as the super destroyer's below.
       if(e.crossTimed){
         if(e.warpOut>0){ if(--e.warpOut<=0) enemies.splice(i,1); continue; }
+        // STR round 4 (M53): rammed - her drive is out for a while, she
+        // fires on but does not move.
+        if(e.crossHold > 0){ e.crossHold--; capitalFire(e); updateBeams(e); continue; }
         e.x += e.crossV;
         if(e.x >= e.crossEnd){
           e.x = e.crossEnd;
@@ -1978,6 +1985,9 @@ function update(){
         // fsWarp draws the run-in; her own place stays put (F24). Nothing
         // else counts her down in the boss branch, so she does it here.
         if(e.warpOut>0){ if(--e.warpOut<=0) enemies.splice(i,1); continue; }
+        // STR round 4 (M53): rammed - her drive is out for a while, she
+        // fires on but does not move.
+        if(e.crossHold > 0){ e.crossHold--; capitalFire(e); updateBeams(e); continue; }
         e.x += e.crossV;
         if(e.x >= e.crossEnd){
           e.x = e.crossEnd;

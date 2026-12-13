@@ -14,6 +14,7 @@ loads from `models/<key>/`. Python 3 with Pillow (`pip install pillow`).
 | `buildfull201.py` | Capital ships with moving parts kept apart (turrets, dishes), gzipped `full.bin.gz`. |
 | `builddebtex.py` | Maps of the debris pieces (dead, damage, debris textures). |
 | `mkdocks.py` | Dock points of the models (name, position and depth, facing, approach path, height map of the hull around each) → `docks` in the mount JSON; every dock in the game runs on these (v283, F99). |
+| `mkguns.py` | Gun mounts of a model (turret points of the POF plus the weapon names of `ships.tbl`) → the `F3D_GUNS` line for `59_field3d.js`; same coordinates as `mkdocks.py`. Used for the PVI Karnak (M52): `python3 tools/pof/mkguns.py inkarnak <pof> fs1/tables/tables/ships.tbl 'PVI Karnak' right` |
 | `mkoutline.py` | Frame and outline of every hull's side view, read off her model (len, height, aspect, hit map) → `hlp_outlines.json`; replaces what the sprites still supplied (v286, F103 stage 2). |
 | `mkthrusters.py` | Thruster points of all hulls → `thrusters.json`. |
 | `mkwarp.py` | The warp disc from MediaVP `Warp.pof` → JSON. |
