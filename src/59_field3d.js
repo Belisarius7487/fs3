@@ -536,6 +536,38 @@ function f3dLevel(key, tag, size){
         (L.cpu = L.cpu || []).push({node: p.node || 0, pos: new Int16Array(data.slice(p.pos, p.pos + p.nv*6)),
           idx: p.big ? new Uint32Array(data.slice(p.idx, p.idx + p.ni*4)) : new Uint16Array(data.slice(p.idx, p.idx + p.ni*2))});
       }
+      // FS2 round 1 (M56): the Boadicea's asteroid shell is drawn in chunks,
+      // so pieces of it can break away under fire (f3dChunkMat). The chunks
+      // share the shell's vertex buffers and differ in their index lists:
+      // each triangle goes to the octant its middle lies in.
+      if(tag === 'full' && key === 'inastbase' && (p.tex||'').toLowerCase() === 'roid1' && !(pnd && pnd.k === 'deb') && !p.node){
+        const cp = new Int16Array(data.slice(p.pos, p.pos + p.nv*6));
+        const ci = p.big ? new Uint32Array(data.slice(p.idx, p.idx + p.ni*4)) : new Uint16Array(data.slice(p.idx, p.idx + p.ni*2));
+        const nt = ci.length/3, mid = [new Float32Array(nt), new Float32Array(nt), new Float32Array(nt)];
+        for(let t = 0; t < nt; t++) for(let a = 0; a < 3; a++)
+          mid[a][t] = (cp[ci[t*3]*3 + a] + cp[ci[t*3+1]*3 + a] + cp[ci[t*3+2]*3 + a])/3;
+        const med = mid.map(function(m){ const q = Array.from(m).sort(function(x, y){ return x - y; }); return q[q.length >> 1]; });
+        const lists = [[], [], [], [], [], [], [], []], sum = [];
+        for(let k = 0; k < 8; k++) sum.push([0, 0, 0, 0]);
+        for(let t = 0; t < nt; t++){
+          const k = (mid[0][t] > med[0] ? 1 : 0) | (mid[1][t] > med[1] ? 2 : 0) | (mid[2][t] > med[2] ? 4 : 0);
+          lists[k].push(ci[t*3], ci[t*3+1], ci[t*3+2]);
+          sum[k][0] += mid[0][t]; sum[k][1] += mid[1][t]; sum[k][2] += mid[2][t]; sum[k][3]++;
+        }
+        const posB = mk(gl.ARRAY_BUFFER, p.pos, p.nv*6), nrmB = mk(gl.ARRAY_BUFFER, p.nrm, p.nv*4), uvB = mk(gl.ARRAY_BUFFER, p.uv, p.nv*4);
+        for(let k = 0; k < 8; k++){
+          if(!lists[k].length) continue;
+          const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, p.big ? new Uint32Array(lists[k]) : new Uint16Array(lists[k]), gl.STATIC_DRAW);
+          // the way it flies off: from the shell's middle to its own middle
+          let dx = sum[k][0]/sum[k][3] - med[0], dy = sum[k][1]/sum[k][3] - med[1], dz = sum[k][2]/sum[k][3] - med[2];
+          const dl = Math.hypot(dx, dy, dz) || 1;
+          L.parts.push({kind: p.kind, tex: (p.tex||'').toLowerCase(), n: lists[k].length, big: p.big, node: 0,
+            pos: posB, nrm: nrmB, uv: uvB, idx: ib, chunk: k, cdir: [dx/dl, dy/dl, dz/dl]});
+        }
+        if(p.kind === 'tex') want[(p.tex||'').toLowerCase()] = true;
+        continue;
+      }
       L.parts.push({kind: p.kind, tex: (p.tex||'').toLowerCase(), n: p.ni, big: p.big, node: p.node || 0,
         pos: mk(gl.ARRAY_BUFFER, p.pos, p.nv*6), nrm: mk(gl.ARRAY_BUFFER, p.nrm, p.nv*4),
         uv: mk(gl.ARRAY_BUFFER, p.uv, p.nv*4), idx: mk(gl.ELEMENT_ARRAY_BUFFER, p.idx, p.ni*(p.big?4:2))});
@@ -1144,7 +1176,16 @@ function f3dRender(items, warm, beams){
       // v202: debris pieces only fly when she breaks up (it.deb: that piece)
       if(it.deb != null){ if(p.node !== it.deb) continue; }
       else if(p.node && DN && DN[p.node] && DN[p.node].k === 'deb') continue;
-      if(NM && p.node !== curNode){ curNode = p.node; gl.uniformMatrix4fv(loc.uM, false, p.node ? NM[p.node] : M0); }
+      // M56: a chunk of the Boadicea's shell that has broken away flies off
+      let _cm = null;
+      if(p.chunk != null && it.e && it.e._chunkT && it.e._chunkT[p.chunk] != null){
+        const age = now - it.e._chunkT[p.chunk];
+        if(age > 25) continue;
+        _cm = f3dChunkMat(M0, p.cdir, age);
+      }
+      if(_cm){ gl.uniformMatrix4fv(loc.uM, false, _cm); curNode = -2; }
+      else if(NM && p.node !== curNode){ curNode = p.node; gl.uniformMatrix4fv(loc.uM, false, p.node ? NM[p.node] : M0); }
+      else if(!NM && curNode === -2){ curNode = -1; gl.uniformMatrix4fv(loc.uM, false, M0); }
       const tx = L.tex[p.tex] || {};
       const kind = p.kind === 'tex' && tx.c ? 0 : (p.kind === 'glass' ? 2 : 1);
       gl.uniform1f(loc.uKind, kind);
@@ -1771,6 +1812,17 @@ function f3dAimPoints(e){
 function f3dAim(e, ti, x, y){
   if(ti == null) return;
   (e._aimT || (e._aimT = {}))[ti] = {x: x, y: y, fc: (typeof fc !== 'undefined') ? fc : 0};
+}
+// M56: the matrix of a shell chunk that has broken away, age seconds ago. The
+// model's units are its own extent, so the offset is in those: it leaves at
+// about a tenth of her length a second, a little faster as it goes.
+function f3dChunkMat(M0, d, age){
+  const o = 0.07*age + 0.0025*age*age, dx = d[0]*o, dy = d[1]*o, dz = d[2]*o;
+  const M = new Float32Array(M0);
+  M[12] += M0[0]*dx + M0[4]*dy + M0[8]*dz;
+  M[13] += M0[1]*dx + M0[5]*dy + M0[9]*dz;
+  M[14] += M0[2]*dx + M0[6]*dy + M0[10]*dz;
+  return M;
 }
 function f3dNodeMats(e, L, M0, x, y, now){
   const N = L.head.nodes, n = N.length;

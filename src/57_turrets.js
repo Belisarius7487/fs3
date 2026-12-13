@@ -49,7 +49,9 @@ function raceOf(fac){
 const FS1_GUN_COL = {core:'#5cff5c', glow:'rgba(30,220,30,0.40)', hot:'#d8ffd8'};
 function raceCol(fac){
   const r = raceOf(fac);
-  if(r === 'terran' && typeof currentEra !== 'undefined' && (currentEra === 'fs1' || currentEra === 'str')) return FS1_GUN_COL;
+  // FS2 round 1 (Silvio, 13.12.2026): the NTF blob turrets are the same weapon
+  // as the GTVA's and fire green as well - in every era.
+  if(r === 'terran') return FS1_GUN_COL;
   return RACE_COL[r];
 }
 // The colours of one turret's shot: her race's (kept as its own name for

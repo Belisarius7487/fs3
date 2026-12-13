@@ -4260,6 +4260,7 @@ let waveFeud = false;          // hostile factions fighting each other
 // FS3 numbering shifts wherever an original is split in two. 0 = not an
 // FS1 mission of the strand (endless mode, practice, tests).
 let missionOrig = 0;
+let missionAllyFleet = null;   // FS2 round 1: the hulls our wings may fly (mission field allyFleet)
 function eraWave(){ return missionOrig || wave; }
 // v240: the race the player's own wingmen and charges belong to. In the
 // FS1 strand the Vasudans are the enemy and the player flies with the
@@ -4287,6 +4288,12 @@ const FS1_ALLY_INTRO = {fiapollo:1, fivalyrie:4, fianubis:8, fiseth:8, boathena:
 // have been introduced by this mission; otherwise the pool as before.
 function allySmallPool(bomber, vas){
   const old = ROLES[(vas ? 'ally_vas_' : 'ally_ter_') + (bomber ? 'bombers' : 'fighters')];
+  // FS2 round 1 (Silvio, 13.12.2026): a mission may name the hulls our wings
+  // fly (allyFleet) - the Ares and the Erinyes are not in service yet in SM1.
+  if(typeof missionAllyFleet !== 'undefined' && missionAllyFleet){
+    const f = old.filter(function(k){ return missionAllyFleet.indexOf(k) >= 0; });
+    if(f.length) return f;
+  }
   if((currentEra !== 'fs1' && currentEra !== 'str') || !missionOrig) return old;
   const era = eraPool((vas ? 'vas_' : 'ter_') + (bomber ? 'bombers' : 'fighters')) || [];
   // F173: STR plays after the Great War - every hull of its era pool is
@@ -13085,28 +13092,26 @@ const SCRIPT_WAVES = {
   // Psamtik's beams are the showcase and the one scripted exception (Silvio,
   // 13.12.2026): the Belisarius goes down under them. Only then the convoy
   // docks and jumps with her.
-  55:{name:'Surrender, Belisarius!', ship:'fimyrmidon', fac:'ntf', o:'clear', live:6, hunt:'I1+I2',
+  55:{name:'Surrender, Belisarius!', allyFleet:['fimyrmidon','bomedusa'], ship:'fimyrmidon', fac:'ntf', o:'clear', live:6, hunt:'I1+I2',
       planet:{x:610, y:230, w:380},
       ziel:'Protect Iota',
-      zielKurz:'Iota', zielZu:'I1+I2', zielSoll:2, zielZaehl:'durch', zielCol:'protect',
+      zielKurz:'Iota', zielZu:'I1+I2', zielSoll:2, zielZaehl:'uebrig', zielCol:'protect',
       brief:{text:'We are ordered to protect a Vasudan refugee convoy near Cygnus Prime. The transports have no jump drives.\n'+
                   'You will escort the Satis transports until relief arrives. Expect rebel fighter waves.',
              ziele:['Protect Iota']}, u:[
        {id:'A2', c:'fi', n:1, size:1, spr:'fimyrmidon', side:'ally', label:'Alpha'},
        {id:'EP', c:'fi', n:1, size:2, spr:'fiserapis', side:'ally', label:'Epsilon'},
        // The convoy waits for the Psamtik and for the Belisarius to fall.
-       {id:'I1', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', still:true, x:150, y:215,
-        dockTo:'PS', dockLater:true, dockBeside:-40, dockStay:true, dockLabel:'TRANSFER', label:'GVFr Iota 1'},
-       {id:'I2', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', still:true, x:150, y:335,
-        dockTo:'PS', dockLater:true, dockBeside:40, dockStay:true, dockLabel:'TRANSFER', label:'GVFr Iota 2'},
+       {id:'I1', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', still:true, stay:true, x:150, y:215, label:'GVFr Iota 1'},
+       {id:'I2', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', still:true, stay:true, x:150, y:335, label:'GVFr Iota 2'},
        // Five Hercules waves, each a few seconds after the last is down.
-       {id:'LE', c:'fi', n:1, size:2, spr:'fiherc', fac:'ntf', wait:true, label:'Leo'},
-       {id:'CA', c:'fi', n:1, size:2, spr:'fiherc', fac:'ntf', wait:true, label:'Cancer'},
-       {id:'GE', c:'fi', n:1, size:2, spr:'fiherc', fac:'ntf', wait:true, label:'Gemini'},
-       {id:'AQ', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, label:'Aquarius'},
-       {id:'AR', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, label:'Aries'},
+       {id:'LE', c:'fi', n:1, size:2, spr:'fiherc', fac:'ntf', wait:true, warpIn:true, x:250, y:200, label:'Leo'},
+       {id:'CA', c:'fi', n:1, size:2, spr:'fiherc', fac:'ntf', wait:true, warpIn:true, x:250, y:350, label:'Cancer'},
+       {id:'GE', c:'fi', n:1, size:2, spr:'fiherc', fac:'ntf', wait:true, warpIn:true, x:270, y:235, label:'Gemini'},
+       {id:'AQ', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, warpIn:true, x:270, y:315, label:'Aquarius'},
+       {id:'AR', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, warpIn:true, x:250, y:275, label:'Aries'},
        // The Psamtik cannot die: her beams are the point of the mission.
-       {id:'PS', c:'de', n:1, spr:'dehatshepsut', side:'ally', wait:true, warpIn:true, noKill:true, still:true,
+       {id:'PS', c:'de', n:1, spr:'dehatshepsut', side:'ally', wait:true, warpIn:true, noKill:true, still:true, stay:true,
         beamFocus:'BL', fireOnly:true, x:340, y:275, label:'GVD Psamtik'},
        {id:'BL', mark:'destroy', c:'co', n:1, spr:'ntfcodeimos', fac:'ntf', wait:true, hurt:0.35, noFlee:true,
         label:'GTCv Belisarius'},
@@ -13127,20 +13132,14 @@ const SCRIPT_WAVES = {
        {t:'beschossen', a:'BL', d:8, w:'zerstoeren', a2:'BL'},
        {t:'vernichtet', a:'BL', w:'einwarpen', a2:'ZE'},
        {t:'vernichtet', a:'BL', w:'einwarpen', a2:'TH'},
-       {t:'vernichtet', a:'BL', w:'andocken', a2:'I1+I2'},
-       // The Psamtik jumps when both transports are docked (or lost).
-       {t:'angedockt', a:'I1', w:'merken', a2:'d1'},
-       {t:'vernichtet', a:'I1', w:'merken', a2:'d1'},
-       {t:'angedockt', a:'I2', w:'merken', a2:'d2'},
-       {t:'vernichtet', a:'I2', w:'merken', a2:'d2'},
-       {t:'gemerkt', a:'d1', wenn:{t:'gemerkt', a:'d2'}, w:'merken', a2:'dall'},
-       {t:'vernichtet', a:'BL', wenn:{t:'gemerkt', a:'dall'}, d:2, w:'raus', a2:'PS'},
-       {t:'vernichtet', a:'BL', wenn:{t:'gemerkt', a:'dall'}, d:2, w:'raus', a2:'I1'},
-       {t:'vernichtet', a:'BL', wenn:{t:'gemerkt', a:'dall'}, d:2, w:'raus', a2:'I2'},
-       // The end: both transports gone, through or lost.
-       {t:'alleZerstoert', a:'I1+I2', w:'zielEnde', a2:'The convoy'},
-       {t:'alleZerstoert', a:'I1+I2', w:'nachschub', a2:'ende'},
-       {t:'alleZerstoert', a:'I1+I2', d:3, w:'abzug', a2:'', hold:true}
+       // The end: the Belisarius is down (the convoy has no drives and stays), or
+       // both transports are lost.
+       {t:'alleZerstoert', a:'I1+I2', w:'zielEnde', a2:'The convoy', einmal:true},
+       {t:'vernichtet', a:'BL', d:4, w:'zielEnde', a2:'The convoy', einmal:true},
+       {t:'vernichtet', a:'BL', w:'nachschub', a2:'ende'},
+       {t:'vernichtet', a:'BL', d:6, w:'abzug', a2:'', hold:true},
+       {t:'alleZerstoert', a:'I1+I2', d:3, w:'nachschub', a2:'ende'},
+       {t:'alleZerstoert', a:'I1+I2', d:6, w:'abzug', a2:'', hold:true}
      ]},
 
   // The Romans Blunder (fs2/SM1-03). The Iceni cannot be caught: she is through
@@ -13148,7 +13147,7 @@ const SCRIPT_WAVES = {
   // Capricorn freighters with a container each; all of them make for the node.
   // Cruisers and freighters are two orders, each judged by how many escape
   // (Silvio, 13.12.2026). The Psamtik comes once the cruisers are here.
-  57:{name:'The Romans Blunder', ship:'fimyrmidon', fac:'ntf', o:'clear', live:8, neb:'Sirius',
+  57:{name:'The Romans Blunder', allyFleet:['fimyrmidon','bomedusa'], ship:'fimyrmidon', fac:'ntf', o:'clear', live:8, neb:'Sirius',
       nodes:[{id:'JN', x:783, y:277, label:'Sirius Jump Node'}],
       ziel:'Destroy the cruisers',
       zielKurz:'Cruisers', zielZu:'GL+IM', zielSoll:2, zielZaehl:'vernichtet', zielCol:'destroy',
@@ -13158,13 +13157,13 @@ const SCRIPT_WAVES = {
        {id:'A2', c:'fi', n:1, size:2, spr:'fimyrmidon', side:'ally', label:'Alpha'},
        {id:'BE', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', label:'Beta'},
        // The Iceni: out of reach, ten seconds from the node.
-       {id:'IC', c:'ic', n:1, x:430, y:277, escape:0.75, escWarp:true, noKill:true, engineProof:true,
+       {id:'IC', c:'ic', n:1, x:735, y:277, still:true, escWarp:true, noKill:true, engineProof:true,
         navProof:true, fleeFree:true, label:'NTF Iceni'},
        // The cruisers follow her, one behind the other.
        {id:'GL', c:'cr', n:1, spr:'ntfcrfenris', fac:'ntf', wait:true, faceRight:true, noFlee:true,
-        crossSecs:80, y:235, label:'GTC Glorious'},
+        crossSecs:80, y:150, label:'GTC Glorious'},
        {id:'IM', c:'cr', n:1, spr:'ntfcrleviathan', fac:'ntf', wait:true, faceRight:true, noFlee:true,
-        crossSecs:80, y:320, label:'GTC Impervious'},
+        crossSecs:80, y:390, label:'GTC Impervious'},
        // The Capricorn freighters, a container each (TC-TRI on the Triton, TC 2 on the Poseidon).
        {id:'FR1', c:'fr', n:1, spr:'frtriton', fac:'ntf', wait:true, warpIn:true, x:70, y:245,
         escape:0.12, escWarp:true, label:'GTFr Capricorn 1'},
@@ -13180,9 +13179,10 @@ const SCRIPT_WAVES = {
        {id:'LE', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', wait:true, label:'Leo'},
        // The Psamtik arrives when the cruisers are here; Delta launches from her.
        {id:'PS', c:'de', n:1, spr:'dehatshepsut', side:'ally', wait:true, warpIn:true, still:true, noKill:true,
-        x:300, y:275, label:'GVD Psamtik'},
+        x:200, y:465, label:'GVD Psamtik'},
        {id:'DE', c:'fi', n:1, size:4, spr:'fitauret', side:'ally', wait:true, at:'PS', label:'Delta'}
      ], ev:[
+       {t:'sek', a:0.5, w:'fluchtUhr', a2:'IC:7'},
        {t:'verlaesst', a:'IC', d:3, w:'einwarpen', a2:'GL'},
        {t:'verlaesst', a:'IC', d:9, w:'einwarpen', a2:'IM'},
        {t:'da', a:'GL', d:2, w:'einwarpen', a2:'AQ'},
@@ -13214,7 +13214,7 @@ const SCRIPT_WAVES = {
   // hunts NTF fighters near the Knossos portal, an Azazel (Rakshasa) comes
   // through and holds its fire on her alone until she falls. Then the Dahshor
   // jumps in. The mission ends with the Azazel.
-  58:{name:'The Price of Vigilance', ship:'fimyrmidon', fac:'ntf', o:'clear', live:8, scene:'knossos',
+  58:{name:'The Price of Vigilance', allyFleet:['fimyrmidon','bomedusa'], ship:'fimyrmidon', fac:'ntf', o:'clear', live:8, scene:'knossos',
       portal:true, portalIn:true, hunt:'VG',
       ziel:'Protect the Vigilant',
       zielKurz:'Vigilant', zielZu:'VG', zielCol:'protect',
@@ -13223,20 +13223,20 @@ const SCRIPT_WAVES = {
              ziele:['Protect the Vigilant', 'Destroy the NTF fighters']}, u:[
        {id:'P1', c:'in', n:1, spr:'inknossos45deg', invuln:true, edge:0.5, y:275},
        {id:'A2', c:'fi', n:1, size:2, spr:'fimyrmidon', side:'ally', label:'Alpha'},
-       {id:'VG', c:'cr', n:1, spr:'craeolus', side:'ally', x:170, y:270, still:true, stay:true, hurt:0.45,
+       {id:'VG', c:'cr', n:1, spr:'craeolus', side:'ally', x:600, y:270, still:true, stay:true, hurt:0.45,
         callsOk:true, label:'GTC Vigilant'},
-       {id:'NF1', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', x:470, y:210, label:'NTF fighters 1'},
-       {id:'NF2', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', x:500, y:340, label:'NTF fighters 2'},
+       {id:'NF1', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', x:400, y:200, label:'NTF fighters 1'},
+       {id:'NF2', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', x:430, y:350, label:'NTF fighters 2'},
        // The Azazel: through the portal, all her guns on the Vigilant.
        {id:'AZ', c:'cr', n:1, spr:'crrakshasa', fac:'shivan', wait:true, noFlee:true, viaPortal:true,
         beamFocus:'VG', fireOnly:true, hullMul:2, label:'Azazel'},
        // Her escort, then the supply: every squad through the portal.
-       {id:'M1', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, viaPortal:true, label:'Mara 1'},
-       {id:'M2', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, viaPortal:true, label:'Mara 2'},
-       {id:'M3', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, viaPortal:true, label:'Mara 3'},
-       {id:'M4', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, viaPortal:true, label:'Mara 4'},
-       {id:'M5', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, viaPortal:true, label:'Mara 5'},
-       {id:'M6', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, viaPortal:true, label:'Mara 6'},
+       {id:'M1', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, viaPortal:true, label:'Shivan fighters'},
+       {id:'M2', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, viaPortal:true, label:'Shivan fighters'},
+       {id:'M3', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, viaPortal:true, label:'Shivan fighters'},
+       {id:'M4', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, viaPortal:true, label:'Shivan fighters'},
+       {id:'M5', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, viaPortal:true, label:'Shivan fighters'},
+       {id:'M6', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, viaPortal:true, label:'Shivan fighters'},
        // The Dahshor after the Vigilant is lost; Delta launches from her.
        {id:'DA', c:'co', n:1, spr:'cosobek', side:'ally', wait:true, warpIn:true, still:true, stay:true,
         x:260, y:200, label:'GVCv Dahshor'},
@@ -13250,17 +13250,12 @@ const SCRIPT_WAVES = {
        {t:'alleZerstoert', a:'NF1+NF2', d:5, w:'einwarpen', a2:'M1'},
        {t:'alleZerstoert', a:'NF1+NF2', d:5, w:'einwarpen', a2:'M2'},
        {t:'da', a:'AZ', w:'nebenziel', a2:'Destroy the Azazel', kurz:'Azazel', zu:'AZ', col:'destroy'},
-       {t:'da', a:'M1', w:'nebenziel', a2:'Destroy Mara 1', kurz:'Mara 1', zu:'M1', col:'destroy'},
-       {t:'da', a:'M2', w:'nebenziel', a2:'Destroy Mara 2', kurz:'Mara 2', zu:'M2', col:'destroy'},
+       {t:'da', a:'M1', w:'nebenziel', a2:'Destroy the Shivan fighters', kurz:'Shivan fighters', zu:'M1+M2+M3+M4+M5+M6', col:'destroy'},
        // Supply for as long as she lives: each squad comes when the one before is gone.
        {t:'vernichtet', a:'M1+M2', d:6, w:'einwarpen', a2:'M3'},
        {t:'vernichtet', a:'M3', d:6, w:'einwarpen', a2:'M4'},
        {t:'vernichtet', a:'M4', d:6, w:'einwarpen', a2:'M5'},
        {t:'vernichtet', a:'M5', d:6, w:'einwarpen', a2:'M6'},
-       {t:'da', a:'M3', w:'nebenziel', a2:'Destroy Mara 3', kurz:'Mara 3', zu:'M3', col:'destroy'},
-       {t:'da', a:'M4', w:'nebenziel', a2:'Destroy Mara 4', kurz:'Mara 4', zu:'M4', col:'destroy'},
-       {t:'da', a:'M5', w:'nebenziel', a2:'Destroy Mara 5', kurz:'Mara 5', zu:'M5', col:'destroy'},
-       {t:'da', a:'M6', w:'nebenziel', a2:'Destroy Mara 6', kurz:'Mara 6', zu:'M6', col:'destroy'},
        // The Vigilant falls: the Azazel is free to fire at anyone; the Dahshor arrives.
        {t:'vernichtet', a:'VG', w:'zielverfehlt', a2:'The Vigilant is lost'},
        {t:'vernichtet', a:'VG', w:'fokusAus', a2:'AZ'},
@@ -13276,7 +13271,7 @@ const SCRIPT_WAVES = {
   // everything goes for the Boadicea, a fake asteroid built round the Iceni.
   // Pieces of the shell break away under fire in stages (no script decides the
   // outcome) and the Iceni lies free - and cannot be stopped.
-  56:{name:'The Place of Chariots', ship:'fimyrmidon', fac:'ntf', o:'clear', live:8,
+  56:{name:'The Place of Chariots', allyFleet:['fimyrmidon','bomedusa'], ship:'fimyrmidon', fac:'ntf', o:'clear', live:8,
       ziel:'Scan the containers', zielKurz:'Scan containers', zielZu:'S1+S2+S3+S4+S5+S6+S7+S8',
       zielSoll:8, zielZaehl:'gescannt', zielCol:'none',
       brief:{text:'Command has located a hidden NTF depot in the Deneb asteroid belt. It is heavily fortified and we need to know what kind of cargo it is, so you have to scan it before freighters can dock and move it out.',
@@ -13284,8 +13279,8 @@ const SCRIPT_WAVES = {
        {id:'A2', c:'fi', n:1, size:2, spr:'fimyrmidon', side:'ally', label:'Alpha'},
        {id:'BE', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', label:'Beta'},
        // The Boadicea with the Iceni inside her.
-       {id:'BO', c:'in', n:1, spr:'inastbase', fac:'ntf', x:610, y:275, still:true, noFlee:true, noWarp:true, label:'Boadicea'},
-       {id:'IC', c:'ic', n:1, x:590, y:275, wait:true, escape:0.75, escWarp:true, noKill:true, engineProof:true,
+       {id:'BO', c:'in', n:1, spr:'inastbase', fac:'ntf', x:680, y:275, still:true, noFlee:true, noWarp:true, label:'Boadicea'},
+       {id:'IC', c:'ic', n:1, x:680, y:275, still:true, hidden:true, noTarget:true, noKill:true, engineProof:true,
         navProof:true, fleeFree:true, label:'NTF Iceni'},
        // The cargo: eight containers stay, three go with the freighters.
        {id:'S1', c:'fc', n:1, spr:'fctc2',  scan:true, x:300, y:150},
@@ -13296,16 +13291,16 @@ const SCRIPT_WAVES = {
        {id:'S6', c:'fc', n:1, spr:'fctac1', scan:true, x:440, y:340},
        {id:'S7', c:'fc', n:1, spr:'fctac1', scan:true, x:420, y:420},
        {id:'S8', c:'fc', n:1, spr:'fctac1', scan:true, x:360, y:320},
-       {id:'T1', c:'fc', n:1, spr:'fctctri', scan:true, x:330, y:275},
-       {id:'T2', c:'fc', n:1, spr:'fctc2',  scan:true, x:260, y:210},
-       {id:'T3', c:'fc', n:1, spr:'fctc2',  scan:true, x:260, y:340},
-       {id:'F1', c:'fr', n:1, spr:'frtriton',   fac:'ntf', t:2, x:400, y:275, dockTo:'T1', escape:0.2, label:'GTFr Capricorn 1'},
-       {id:'F2', c:'fr', n:1, spr:'frposeidon', fac:'ntf', t:2, x:340, y:180, dockTo:'T2', escape:0.2, label:'GTFr Capricorn 2'},
-       {id:'F3', c:'fr', n:1, spr:'frposeidon', fac:'ntf', t:2, x:340, y:370, dockTo:'T3', escape:0.2, label:'GTFr Capricorn 3'},
-       {id:'G1', c:'sg', n:1, spr:'sgalastor', fac:'ntf', x:380, y:190},
-       {id:'G2', c:'sg', n:1, spr:'sgalastor', fac:'ntf', x:380, y:360},
-       {id:'G3', c:'sg', n:1, spr:'sgalastor', fac:'ntf', x:470, y:260},
-       {id:'G4', c:'sg', n:1, spr:'sgalastor', fac:'ntf', x:470, y:300},
+       {id:'T1', c:'fc', n:1, spr:'fctctri', scan:true, x:500, y:275},
+       {id:'T2', c:'fc', n:1, spr:'fctc2',  scan:true, x:470, y:190},
+       {id:'T3', c:'fc', n:1, spr:'fctc2',  scan:true, x:470, y:360},
+       {id:'F1', c:'fr', n:1, spr:'frtriton',   fac:'ntf', warpIn:true, t:2, x:40, y:275, dockTo:'T1', escape:0.2, label:'GTFr Capricorn 1'},
+       {id:'F2', c:'fr', n:1, spr:'frposeidon', fac:'ntf', warpIn:true, t:2, x:60, y:190, dockTo:'T2', escape:0.2, label:'GTFr Capricorn 2'},
+       {id:'F3', c:'fr', n:1, spr:'frposeidon', fac:'ntf', warpIn:true, t:2, x:60, y:360, dockTo:'T3', escape:0.2, label:'GTFr Capricorn 3'},
+       {id:'G1', c:'sg', n:1, spr:'sgalastor', fac:'ntf', x:440, y:130},
+       {id:'G2', c:'sg', n:1, spr:'sgalastor', fac:'ntf', x:440, y:420},
+       {id:'G3', c:'sg', n:1, spr:'sgalastor', fac:'ntf', x:540, y:225},
+       {id:'G4', c:'sg', n:1, spr:'sgalastor', fac:'ntf', x:540, y:325},
        // The fighters: Cancer from the start, the rest one after the other.
        {id:'CA', c:'fi', n:1, size:2, spr:'fiherc', fac:'ntf', label:'Cancer'},
        {id:'AQ', c:'fi', n:1, size:2, spr:'filoki', fac:'ntf', wait:true, label:'Aquarius'},
@@ -13343,11 +13338,13 @@ const SCRIPT_WAVES = {
        {t:'rumpfUnter', a:'BO', b:75, w:'brocken', a2:'BO'},
        {t:'rumpfUnter', a:'BO', b:50, w:'brocken', a2:'BO'},
        {t:'rumpfUnter', a:'BO', b:25, w:'brocken', a2:'BO'},
-       // The shell is gone: the Iceni lies free and flees.
-       {t:'vernichtet', a:'BO', w:'einwarpen', a2:'IC'},
-       {t:'verlaesst', a:'IC', w:'nachschub', a2:'ende'},
+       // At the last stage the Iceni is bare: she runs and jumps a few seconds later.
+       {t:'rumpfUnter', a:'BO', b:25, w:'aufdecken', a2:'IC'},
+       {t:'rumpfUnter', a:'BO', b:25, w:'nebenOk', a2:'Destroy the Boadicea', fuer:'Boadicea'},
+       {t:'rumpfUnter', a:'BO', b:25, d:2, w:'fluchtUhr', a2:'IC:6'},
        {t:'verlaesst', a:'IC', w:'merken', a2:'icgone'},
-       {t:'verlaesst', a:'IC', d:3, w:'abzug', a2:'', hold:true},
+       {t:'verlaesst', a:'IC', w:'nachschub', a2:'ende'},
+       {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'BO'},
        {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'S1'},
        {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'S2'},
        {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'S3'},
@@ -13355,13 +13352,14 @@ const SCRIPT_WAVES = {
        {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'S5'},
        {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'S6'},
        {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'S7'},
-       {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'S8'}
+       {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'S8'},
+       {t:'verlaesst', a:'IC', d:3, w:'abzug', a2:'', hold:true}
      ]},
 
   // A Lion at the Door (SM1-04): the Shivan depot at the portal. Everything the
   // Shivans send comes out of the portal. Carthage and Dahshor arrive once the
   // first waves are down; then the late waves and the freighters.
-  59:{name:'A Lion at the Door', ship:'fihercmk2', fac:'ntf', o:'clear', live:8, scene:'knossos',
+  59:{name:'A Lion at the Door', allyFleet:['fimyrmidon','fihercmk2','bomedusa'], ship:'fihercmk2', fac:'ntf', o:'clear', live:8, scene:'knossos',
       portal:true, portalIn:true,
       ziel:'Neutralize all hostiles',
       zielKurz:'Hostiles', zielZu:'BH+VI+CA+LI+LE+AR+AQ+SC+GO+FA+FB+FC+FD', zielCol:'destroy',
@@ -13396,10 +13394,10 @@ const SCRIPT_WAVES = {
        // Ours: the Carthage and the Dahshor, with Delta and Epsilon.
        {id:'CT', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, warpIn:true, still:true, stay:true,
         x:200, y:340, label:'GTD Carthage'},
-       {id:'DA', c:'co', n:1, spr:'cosobek', side:'ally', wait:true, warpIn:true, still:true, stay:true,
-        x:260, y:190, label:'GVCv Dahshor'},
+       {id:'DA', c:'co', n:1, spr:'cosobek', side:'ally', still:true, stay:true,
+        x:300, y:190, label:'GVCv Dahshor'},
        {id:'DE', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', wait:true, at:'CT', label:'Delta'},
-       {id:'EP', c:'fi', n:1, size:3, spr:'fiserapis', side:'ally', wait:true, at:'DA', label:'Epsilon'}
+       {id:'EP', c:'fi', n:1, size:3, spr:'fiserapis', side:'ally', label:'Epsilon'}
      ], ev:[
        {t:'da', a:'BH', w:'nebenziel', a2:'Destroy the Behemoth', kurz:'Behemoth', zu:'BH', col:'destroy'},
        {t:'da', a:'FA', w:'nebenziel', a2:'Destroy Semyaza', kurz:'Semyaza', zu:'FA', col:'destroy'},
@@ -13411,11 +13409,9 @@ const SCRIPT_WAVES = {
        // Libra and Leo after the Behemoth, Virgo and Cancer.
        {t:'vernichtet', a:'BH+VI+CA', d:4, w:'einwarpen', a2:'LI'},
        {t:'vernichtet', a:'BH+VI+CA', d:8, w:'einwarpen', a2:'LE'},
-       // Relief once Libra and Leo are down.
+       // The Carthage once Libra and Leo are down; the Dahshor is there from the start.
        {t:'vernichtet', a:'LI+LE', d:3, w:'einwarpen', a2:'CT'},
-       {t:'vernichtet', a:'LI+LE', d:6, w:'einwarpen', a2:'DA'},
        {t:'da', a:'CT', d:3, w:'einwarpen', a2:'DE'},
-       {t:'da', a:'DA', d:3, w:'einwarpen', a2:'EP'},
        {t:'da', a:'CT', w:'nebenziel', a2:'Protect Carthage', kurz:'Carthage', zu:'CT', col:'protect'},
        {t:'da', a:'DA', w:'nebenziel', a2:'Protect Dahshor', kurz:'Dahshor', zu:'DA', col:'protect'},
        {t:'vernichtet', a:'CT', w:'nebenFail', a2:'Protect Carthage', fuer:'Carthage'},
@@ -13447,44 +13443,42 @@ const SCRIPT_WAVES = {
   // in the nebula behind the portal. Near the Trinity the Shivans come through
   // in wave after wave, fighters first and then bombers, until both are lost.
   // Not winnable (as in the original).
-  60:{name:'Mystery of the Trinity', ship:'fihercmk2', fac:'ntf', o:'clear', live:16, mod:'nebula',
-      portal:true, hunt:'TR+DI',
+  60:{name:'Mystery of the Trinity', allyFleet:['fimyrmidon','fihercmk2','bomedusa'], ship:'fihercmk2', fac:'ntf', o:'clear', live:16, mod:'nebula',
+      nodes:[{id:'JN', x:20, y:275, label:'Jump Node'}], hunt:'TR+DI',
       ziel:'Patrol the nebula', zielKurz:'Patrol Nebula', zielZu:'TR', zielCol:'none',
       brief:{text:'We send you through the knossos portal to scout the area. Fight off any Shivan encounters and report back what you found.',
              ziele:['Patrol the nebula', 'Protect the Trinity', 'Protect the Discovery']}, u:[
-       {id:'P1', c:'in', n:1, spr:'inknossos45deg', invuln:true, edge:0.5, y:275},
        {id:'A2', c:'fi', n:1, size:2, spr:'fihercmk2', side:'ally', label:'Alpha'},
        {id:'ZE', c:'fi', n:1, size:3, spr:'fihercmk2', side:'ally', label:'Zeta'},
        {id:'KA', c:'fi', n:1, size:3, spr:'fihercmk2', side:'ally', label:'Kappa'},
        {id:'IO', c:'fi', n:1, size:3, spr:'fihercmk2', side:'ally', label:'Iota'},
        {id:'TR', c:'cr', n:1, spr:'ntfcrfenris', side:'ally', x:560, y:250, still:true, stay:true, hurt:0.2, label:'NTC Trinity'},
-       {id:'DI', c:'tr', n:1, spr:'trelysium', side:'ally', x:560, y:300, still:true, stay:true, hurt:0.5,
-        dockTo:'TR', dockBeside:40, dockStay:true, label:'NTT Discovery'},
-       {id:'W1', c:'fi', n:1, size:4, spr:'fimanticore', fac:'shivan', wait:true, viaPortal:true, label:'Wave 1'},
-       {id:'W2', c:'fi', n:1, size:4, spr:'fimanticore', fac:'shivan', wait:true, viaPortal:true, label:'Wave 2'},
-       {id:'W3', c:'fi', n:1, size:4, spr:'fidragon', fac:'shivan', wait:true, viaPortal:true, label:'Wave 3'},
-       {id:'W4', c:'bo', n:1, size:5, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 4'},
-       {id:'W5', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan', wait:true, viaPortal:true, label:'Wave 5'},
-       {id:'W6', c:'bo', n:1, size:5, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 6'},
-       {id:'W7', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan', wait:true, viaPortal:true, label:'Wave 7'},
-       {id:'W8', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 8'},
-       {id:'W9', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan', wait:true, viaPortal:true, label:'Wave 9'},
-       {id:'WA', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 10'},
-       {id:'WB', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 11'},
-       {id:'WC', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 12'},
-       {id:'WD', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 13'},
-       {id:'WE', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 14'},
-       {id:'WF', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 15'},
-       {id:'WG', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 16'},
-       {id:'WH', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 17'},
-       {id:'WI', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 18'},
-       {id:'WJ', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 19'},
-       {id:'WK', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 20'},
-       {id:'WL', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 21'},
-       {id:'WM', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 22'},
-       {id:'WN', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 23'},
-       {id:'WO', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 24'},
-       {id:'WP', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Wave 25'}
+       {id:'DI', c:'tr', n:1, spr:'trelysium', side:'ally', x:560, y:312, still:true, stay:true, hurt:0.5, label:'NTT Discovery'},
+       {id:'W1', c:'fi', n:1, size:4, spr:'fimanticore', fac:'shivan', wait:true, warpIn:true, x:470, y:170, label:'Wave 1'},
+       {id:'W2', c:'fi', n:1, size:4, spr:'fimanticore', fac:'shivan', wait:true, warpIn:true, x:650, y:350, label:'Wave 2'},
+       {id:'W3', c:'fi', n:1, size:4, spr:'fidragon', fac:'shivan', wait:true, warpIn:true, x:480, y:340, label:'Wave 3'},
+       {id:'W4', c:'bo', n:1, size:5, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:640, y:180, label:'Wave 4'},
+       {id:'W5', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan', wait:true, warpIn:true, x:560, y:400, label:'Wave 5'},
+       {id:'W6', c:'bo', n:1, size:5, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:560, y:130, label:'Wave 6'},
+       {id:'W7', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan', wait:true, warpIn:true, x:470, y:170, label:'Wave 7'},
+       {id:'W8', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:650, y:350, label:'Wave 8'},
+       {id:'W9', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan', wait:true, warpIn:true, x:480, y:340, label:'Wave 9'},
+       {id:'WA', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:640, y:180, label:'Wave 10'},
+       {id:'WB', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:560, y:400, label:'Wave 11'},
+       {id:'WC', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:560, y:130, label:'Wave 12'},
+       {id:'WD', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:470, y:170, label:'Wave 13'},
+       {id:'WE', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:650, y:350, label:'Wave 14'},
+       {id:'WF', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:480, y:340, label:'Wave 15'},
+       {id:'WG', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:640, y:180, label:'Wave 16'},
+       {id:'WH', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:560, y:400, label:'Wave 17'},
+       {id:'WI', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:560, y:130, label:'Wave 18'},
+       {id:'WJ', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:470, y:170, label:'Wave 19'},
+       {id:'WK', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:650, y:350, label:'Wave 20'},
+       {id:'WL', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:480, y:340, label:'Wave 21'},
+       {id:'WM', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:640, y:180, label:'Wave 22'},
+       {id:'WN', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:560, y:400, label:'Wave 23'},
+       {id:'WO', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:560, y:130, label:'Wave 24'},
+       {id:'WP', c:'bo', n:1, size:6, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:470, y:170, label:'Wave 25'}
      ], ev:[
        // The Trinity found: the patrol is done and the two ships get their orders.
        {t:'nahe', a:'TR', w:'zielerfuellt', a2:'Trinity found'},
@@ -14152,7 +14146,7 @@ const ALLY_ID = {
   // 'deorionleft' fell back to 'vas_aten' and came out as a Vasudan
   // cruiser. The 3D field draws both from the same model (F3D_ALIAS).
   deorionleft:'ter_orion',
-  ntfcodeimos:'ntf_deimos', sgmjolnir:'ter_mjolnir', cacharybdis:'ter_charybdis',
+  ntfcodeimos:'ntf_deimos', ntfcrfenris:'ntf_fenris', sgmjolnir:'ter_mjolnir', cacharybdis:'ter_charybdis',
   casetekh:'ter_setekh', coiceni:'ntf_iceni',
   // F173 (STR round 1)
   scimhotep:'vas_imhotep', incheops:'vas_cheops', inastbase:'ter_talus',
@@ -14750,8 +14744,16 @@ function evFire(ev){
     // debris thrown out from her hull, more with each stage.
     case 'brocken':
       for(const u of byId(arg)){
+        // Chunks of the shell break away stage by stage (drawn by the 3D
+        // field, f3dChunkMat); dust and sparks go with them.
+        const _k = u._chunkStage || 0; u._chunkStage = _k + 1;
+        const _n = [3, 3, 2][_k] || 0;
+        const _t = ((typeof performance !== 'undefined') ? performance.now() : Date.now())/1000;
+        u._chunkT = u._chunkT || {};
+        u._chunkOrder = u._chunkOrder || [0,1,2,3,4,5,6,7].sort(function(){ return Math.random()-0.5; });
+        for(let j=0;j<_n;j++) u._chunkT[u._chunkOrder[_k===0 ? j : (_k===1 ? 3+j : 6+j)]] = _t;
         for(let k=0;k<3;k++){
-          const a = Math.random()*Math.PI*2, r = (u.w||200)*0.3*Math.random();
+          const a = Math.random()*Math.PI*2, r = 150*FIELD_K*Math.random();
           spawnDebris(u.x+Math.cos(a)*r, u.y+Math.sin(a)*r, 70, 150,130,110, 90,80,70, true);
           spawnDebris(u.x+Math.cos(a)*r, u.y+Math.sin(a)*r, 25, 255,200,120, 160,100,50, true);
         }
@@ -15308,6 +15310,7 @@ function scriptUnit(u, fac, q){
          y:(u.y!=null) ? u.y : H*0.5, x:u.x,
          flee:u.flee, navProof:u.navProof, fleeFree:u.fleeFree,
          still:u.still, fixY:(u.y!=null),
+         hidden:u.hidden, noTarget:u.noTarget,
          escape:u.escape, escWarp:u.escWarp, noKill:u.noKill, engineProof:u.engineProof});
     return;
   }
@@ -15403,6 +15406,7 @@ function buildScripted(def){
   // (armsStrand) and its era rules need it, and without it an STR mission
   // flew the endless-mode arsenal.
   missionOrig = (currentEra === 'fs1' || currentEra === 'str') ? (def.orig || 0) : 0;
+  missionAllyFleet = def.allyFleet || null;
   for(const u of (def.u||[])) if(u.label) EV_LABEL[u.id] = String(u.label).toUpperCase();
   for(const u of (def.u||[])) if(u.mark) EV_MARK[u.id] = u.mark;
   // F153: how many ships an id stands for, straight from the mission's
@@ -15583,7 +15587,7 @@ function getWaveDef(n){
     if(def){ missionFoe = scriptFoe(def); return buildScripted(def); }
   }
   // The dice are FS2, whatever the written mission before them was.
-  currentEra = 'fs2'; missionOrig = 0;
+  currentEra = 'fs2'; missionOrig = 0; missionAllyFleet = null;
 
   // The generator is set up on the first wave the run actually plays,
   // which is not wave 1 when ?m= starts it further in.
@@ -18078,6 +18082,8 @@ const ALLY_DEFS = {
   // Mission use only, never on the call menu (not in ALLY_ORDER): an NTF
   // Deimos coming over, still in NTF markings.
   ntf_deimos:     {cls:'corvette',  fac:'terran',  spr:'ntfcodeimos',  label:'NTF Deimos'},
+  // FS2 round 1 (M60): the NTC Trinity, an NTF Fenris.
+  ntf_fenris:     {cls:'cruiser',   fac:'terran',  spr:'ntfcrfenris',  label:'NTC Trinity'},
   // Mission use only: a gun platform. One heavy beam against capital
   // ships, no drive and no subsystems. Cruiser class for hull and
   // targeting, so bombers and beams treat her as a capital ship.
@@ -24417,7 +24423,9 @@ function raceOf(fac){
 const FS1_GUN_COL = {core:'#5cff5c', glow:'rgba(30,220,30,0.40)', hot:'#d8ffd8'};
 function raceCol(fac){
   const r = raceOf(fac);
-  if(r === 'terran' && typeof currentEra !== 'undefined' && (currentEra === 'fs1' || currentEra === 'str')) return FS1_GUN_COL;
+  // FS2 round 1 (Silvio, 13.12.2026): the NTF blob turrets are the same weapon
+  // as the GTVA's and fire green as well - in every era.
+  if(r === 'terran') return FS1_GUN_COL;
   return RACE_COL[r];
 }
 // The colours of one turret's shot: her race's (kept as its own name for
@@ -25745,6 +25753,38 @@ function f3dLevel(key, tag, size){
         (L.cpu = L.cpu || []).push({node: p.node || 0, pos: new Int16Array(data.slice(p.pos, p.pos + p.nv*6)),
           idx: p.big ? new Uint32Array(data.slice(p.idx, p.idx + p.ni*4)) : new Uint16Array(data.slice(p.idx, p.idx + p.ni*2))});
       }
+      // FS2 round 1 (M56): the Boadicea's asteroid shell is drawn in chunks,
+      // so pieces of it can break away under fire (f3dChunkMat). The chunks
+      // share the shell's vertex buffers and differ in their index lists:
+      // each triangle goes to the octant its middle lies in.
+      if(tag === 'full' && key === 'inastbase' && (p.tex||'').toLowerCase() === 'roid1' && !(pnd && pnd.k === 'deb') && !p.node){
+        const cp = new Int16Array(data.slice(p.pos, p.pos + p.nv*6));
+        const ci = p.big ? new Uint32Array(data.slice(p.idx, p.idx + p.ni*4)) : new Uint16Array(data.slice(p.idx, p.idx + p.ni*2));
+        const nt = ci.length/3, mid = [new Float32Array(nt), new Float32Array(nt), new Float32Array(nt)];
+        for(let t = 0; t < nt; t++) for(let a = 0; a < 3; a++)
+          mid[a][t] = (cp[ci[t*3]*3 + a] + cp[ci[t*3+1]*3 + a] + cp[ci[t*3+2]*3 + a])/3;
+        const med = mid.map(function(m){ const q = Array.from(m).sort(function(x, y){ return x - y; }); return q[q.length >> 1]; });
+        const lists = [[], [], [], [], [], [], [], []], sum = [];
+        for(let k = 0; k < 8; k++) sum.push([0, 0, 0, 0]);
+        for(let t = 0; t < nt; t++){
+          const k = (mid[0][t] > med[0] ? 1 : 0) | (mid[1][t] > med[1] ? 2 : 0) | (mid[2][t] > med[2] ? 4 : 0);
+          lists[k].push(ci[t*3], ci[t*3+1], ci[t*3+2]);
+          sum[k][0] += mid[0][t]; sum[k][1] += mid[1][t]; sum[k][2] += mid[2][t]; sum[k][3]++;
+        }
+        const posB = mk(gl.ARRAY_BUFFER, p.pos, p.nv*6), nrmB = mk(gl.ARRAY_BUFFER, p.nrm, p.nv*4), uvB = mk(gl.ARRAY_BUFFER, p.uv, p.nv*4);
+        for(let k = 0; k < 8; k++){
+          if(!lists[k].length) continue;
+          const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, p.big ? new Uint32Array(lists[k]) : new Uint16Array(lists[k]), gl.STATIC_DRAW);
+          // the way it flies off: from the shell's middle to its own middle
+          let dx = sum[k][0]/sum[k][3] - med[0], dy = sum[k][1]/sum[k][3] - med[1], dz = sum[k][2]/sum[k][3] - med[2];
+          const dl = Math.hypot(dx, dy, dz) || 1;
+          L.parts.push({kind: p.kind, tex: (p.tex||'').toLowerCase(), n: lists[k].length, big: p.big, node: 0,
+            pos: posB, nrm: nrmB, uv: uvB, idx: ib, chunk: k, cdir: [dx/dl, dy/dl, dz/dl]});
+        }
+        if(p.kind === 'tex') want[(p.tex||'').toLowerCase()] = true;
+        continue;
+      }
       L.parts.push({kind: p.kind, tex: (p.tex||'').toLowerCase(), n: p.ni, big: p.big, node: p.node || 0,
         pos: mk(gl.ARRAY_BUFFER, p.pos, p.nv*6), nrm: mk(gl.ARRAY_BUFFER, p.nrm, p.nv*4),
         uv: mk(gl.ARRAY_BUFFER, p.uv, p.nv*4), idx: mk(gl.ELEMENT_ARRAY_BUFFER, p.idx, p.ni*(p.big?4:2))});
@@ -26353,7 +26393,16 @@ function f3dRender(items, warm, beams){
       // v202: debris pieces only fly when she breaks up (it.deb: that piece)
       if(it.deb != null){ if(p.node !== it.deb) continue; }
       else if(p.node && DN && DN[p.node] && DN[p.node].k === 'deb') continue;
-      if(NM && p.node !== curNode){ curNode = p.node; gl.uniformMatrix4fv(loc.uM, false, p.node ? NM[p.node] : M0); }
+      // M56: a chunk of the Boadicea's shell that has broken away flies off
+      let _cm = null;
+      if(p.chunk != null && it.e && it.e._chunkT && it.e._chunkT[p.chunk] != null){
+        const age = now - it.e._chunkT[p.chunk];
+        if(age > 25) continue;
+        _cm = f3dChunkMat(M0, p.cdir, age);
+      }
+      if(_cm){ gl.uniformMatrix4fv(loc.uM, false, _cm); curNode = -2; }
+      else if(NM && p.node !== curNode){ curNode = p.node; gl.uniformMatrix4fv(loc.uM, false, p.node ? NM[p.node] : M0); }
+      else if(!NM && curNode === -2){ curNode = -1; gl.uniformMatrix4fv(loc.uM, false, M0); }
       const tx = L.tex[p.tex] || {};
       const kind = p.kind === 'tex' && tx.c ? 0 : (p.kind === 'glass' ? 2 : 1);
       gl.uniform1f(loc.uKind, kind);
@@ -26980,6 +27029,17 @@ function f3dAimPoints(e){
 function f3dAim(e, ti, x, y){
   if(ti == null) return;
   (e._aimT || (e._aimT = {}))[ti] = {x: x, y: y, fc: (typeof fc !== 'undefined') ? fc : 0};
+}
+// M56: the matrix of a shell chunk that has broken away, age seconds ago. The
+// model's units are its own extent, so the offset is in those: it leaves at
+// about a tenth of her length a second, a little faster as it goes.
+function f3dChunkMat(M0, d, age){
+  const o = 0.07*age + 0.0025*age*age, dx = d[0]*o, dy = d[1]*o, dz = d[2]*o;
+  const M = new Float32Array(M0);
+  M[12] += M0[0]*dx + M0[4]*dy + M0[8]*dz;
+  M[13] += M0[1]*dx + M0[5]*dy + M0[9]*dz;
+  M[14] += M0[2]*dx + M0[6]*dy + M0[10]*dz;
+  return M;
 }
 function f3dNodeMats(e, L, M0, x, y, now){
   const N = L.head.nodes, n = N.length;

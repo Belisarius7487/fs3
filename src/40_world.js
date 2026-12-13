@@ -1654,6 +1654,8 @@ const ALLY_DEFS = {
   // Mission use only, never on the call menu (not in ALLY_ORDER): an NTF
   // Deimos coming over, still in NTF markings.
   ntf_deimos:     {cls:'corvette',  fac:'terran',  spr:'ntfcodeimos',  label:'NTF Deimos'},
+  // FS2 round 1 (M60): the NTC Trinity, an NTF Fenris.
+  ntf_fenris:     {cls:'cruiser',   fac:'terran',  spr:'ntfcrfenris',  label:'NTC Trinity'},
   // Mission use only: a gun platform. One heavy beam against capital
   // ships, no drive and no subsystems. Cruiser class for hull and
   // targeting, so bombers and beams treat her as a capital ship.
