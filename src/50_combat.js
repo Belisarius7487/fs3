@@ -635,7 +635,20 @@ function dangerNear(e){
 // give lumps and a lopsided look, higher ones a ragged edge; a second set
 // makes some stretches of the front brighter and thicker than others.
 // &wavefx=0 brings the perfect circle back.
-const WAVEFX = (typeof urlNum === 'function') ? urlNum('wavefx', 1, 0, 1) === 1 : true;
+// &wavefx=2 (F194): the same wave as a lit ball - turbulent patches on a
+// round shell, front side bright and back side dim, and a few tilted great
+// circles turning on it.
+const WAVEFXV = (typeof urlNum === 'function') ? urlNum('wavefx', 1, 0, 2) : 1;
+const WAVEFX = WAVEFXV >= 1, WAVEFX3D = WAVEFXV === 2;
+let WAVE_BLOB = null;
+function waveBlob(){
+  if(WAVE_BLOB) return WAVE_BLOB;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(255,245,220,1)'); gr.addColorStop(0.35,'rgba(255,190,110,0.55)'); gr.addColorStop(1,'rgba(255,120,40,0)');
+  g.fillStyle = gr; g.fillRect(0,0,64,64);
+  return (WAVE_BLOB = c);
+}
 function waveShape(k){
   k = k || 1;
   const h = [];
@@ -686,9 +699,20 @@ function spawnShock(x, y, rMax, force, pct){
                  l: 5+Math.random()*13,           // Strichlaenge
                  w: 0.8+Math.random()*1.4});
   }
-  SHOCKS.push({x:x, y:y, r:0, rMax:rMax, force:force, pct:pct,
+  let ball = null;
+  if(WAVEFX3D){
+    ball = {b:[], rg:[]};
+    for(let i=0;i<26;i++){
+      const zv = Math.random()*2-1;
+      ball.b.push({a:Math.random()*Math.PI*2, zv:zv, q:Math.sqrt(1-zv*zv), sz:0.07+Math.random()*0.12, dw:(Math.random()-0.5)*0.9});
+    }
+    for(let i=0;i<3;i++) ball.rg.push({t0:Math.random()*Math.PI, dt:(Math.random()-0.5)*2.2, rot:Math.random()*Math.PI});
+  }
+  SHOCKS.push({x:x, y:y, r:0, rMax:rMax, force:force, pct:pct, ball:ball,
                spd:rMax/SHOCK_LIFE, hit:[], sparks:sparks,
                sh: WAVEFX ? waveShape(rMax>=200?1:0.8) : null});
+  // a ball seen from the side is a round disc: no squeezed tilt
+  if(ball && SHOCKS[SHOCKS.length-1].sh) SHOCKS[SHOCKS.length-1].sh.c = 0.94 + Math.random()*0.06;
 }
 
 function shockPush(o, s, mass){
@@ -778,6 +802,33 @@ function drawShocks(){
       gs.addColorStop(1,'rgba(255,215,160,0)');
       ctx.fillStyle=gs;
       ctx.beginPath(); ctx.arc(s.x,s.y,s.r*1.04,0,Math.PI*2); ctx.fill();
+      if(s.ball){
+        // F194: the shell. Patches on it, bright where it faces us and dim on
+        // the far side, and great circles turning round it.
+        const bl=waveBlob();
+        const gb=ctx.createRadialGradient(s.x,s.y,s.r*0.2, s.x,s.y,s.r);
+        gb.addColorStop(0,'rgba(255,190,120,'+(a*0.03).toFixed(3)+')');
+        gb.addColorStop(0.75,'rgba(255,190,120,'+(a*0.08).toFixed(3)+')');
+        gb.addColorStop(1,'rgba(255,225,180,'+(a*0.20).toFixed(3)+')');
+        ctx.fillStyle=gb; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+        for(const o of s.ball.b){
+          const ang=o.a+t*o.dw*3, front=o.zv>0;
+          const rr=s.r*0.97*o.q*waveR(s.sh,ang,t);
+          const P=waveXY(s.sh,ang,rr);
+          const lit=(front ? 0.9 : 0.35)*(1-0.4*o.q*0);
+          const sz=s.r*o.sz*(0.7+0.9*(1-t))*(front ? 1 : 0.8);
+          ctx.globalAlpha=Math.min(1,a*1.0*lit);
+          ctx.drawImage(bl, s.x+P[0]-sz, s.y+P[1]-sz, sz*2, sz*2);
+        }
+        ctx.globalAlpha=1;
+        for(const g of s.ball.rg){
+          const tilt=g.t0+t*g.dt, ry=s.r*Math.abs(Math.sin(tilt));
+          if(ry<2) continue;
+          ctx.strokeStyle='rgba(255,215,160,'+(a*0.30).toFixed(3)+')';
+          ctx.lineWidth=1.3*G;
+          ctx.beginPath(); ctx.ellipse(s.x,s.y,s.r*0.985,ry,g.rot,0,Math.PI*2); ctx.stroke();
+        }
+      }
       const N=Math.max(48, Math.min(120, (s.r/3)|0));
       let px=0, py=0, qx=0, qy=0;
       for(let i=0;i<N;i++){
