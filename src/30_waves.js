@@ -9182,7 +9182,7 @@ const SCRIPT_WAVES = {
        {t:'rumpfUnter', a:'BO', b:25, d:2, w:'fluchtUhr', a2:'IC:6'},
        {t:'verlaesst', a:'IC', w:'merken', a2:'icgone'},
        {t:'verlaesst', a:'IC', w:'nachschub', a2:'ende'},
-       {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'BO'},
+       {t:'verlaesst', a:'IC', d:1, w:'zerstoeren', a2:'BO'},   // Silvio 13.12.2026: what is left of the station blows up
        {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'S1'},
        {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'S2'},
        {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'S3'},
@@ -9191,7 +9191,7 @@ const SCRIPT_WAVES = {
        {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'S6'},
        {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'S7'},
        {t:'verlaesst', a:'IC', d:2, w:'kulisse', a2:'S8'},
-       {t:'verlaesst', a:'IC', d:3, w:'abzug', a2:'', hold:true}
+       {t:'verlaesst', a:'IC', d:10, w:'abzug', a2:'', hold:true}
      ]},
 
   // A Lion at the Door (SM1-04): the Shivan depot at the portal. Everything the
