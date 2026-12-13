@@ -181,6 +181,8 @@ Nach `str/str16.fs2`, `str17.fs2`, `str18.fs2` und dem Entwurf `Runde4-Entwurf.m
 
 **Nachtrag 2 (Silvio, 13.12.2026):** Die Strahlen der Hades klangen falsch, „die 3 Sounds sollten die der Sathanas-Beams sein“. `beamSndClass` (12_audio.js) gibt der Hades jetzt die Klasse `lucifer` (Aufladen, Schleife, Ausklingen) wie der Sathanas. v492.
 
+**Nachtrag 3 (Silvio, 13.12.2026, M53):** „Der Spieler braucht mehr Unterstützung und die Hades sollte ihn ignorieren. Ebenso wird der Button mit den Subsystemen erst grün, wenn sie abgesprungen ist.“ Gebaut (v493): neues Feld `noPlayer` (Strahlen, Geschütze und Ersatzziel der Hades meiden den Spieler; Hades in M53), zwei zusätzliche Staffeln Zeta (bei 3 von 8 Verlusten) und Eta (nach 45 s), Delta/Epsilon früher (bei 7 und 5 Verlusten), der Hauptknopf wird beim vierten Scan beurteilt (`gescannt` mit `b`, `zielEnde`), beim Absprung nur noch, wenn er noch offen ist (`einmal:true`).
+
 **Offen / zur Entscheidung:** Karnak in Originalgröße; Thebes nicht Hauptauftrag; Soyakaze-Unverwundbarkeit (90 s) und Hades-Beam-Skripte weggelassen (Entwurf); Hades fällt nur durch Schaden. Silvios Urteil fehlt zu allen drei Missionen.
 
 ## F152 — M25: eine Sonne liegt vor Vasuda Prime (gemeldet 27.11.2026, offen)

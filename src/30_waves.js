@@ -2340,6 +2340,8 @@ function applySpawnOpts(e, sp){
   // Held above her hull floor for the whole wave: she is not to die here.
   if(sp.noKill) e.keepAlive = true;
   if(sp.fleeFree) e.fleeFree = true;
+  // F195 (M53, Silvio 13.12.2026): her guns and beams leave the player alone.
+  if(sp.noPlayer) e.noPlayer = true;
   // Jumps as soon as it reaches the right edge instead of driving out.
   if(sp.escWarp) e.escWarp = true;
   // To be taken, not destroyed: held above the hull floor until the
@@ -8392,6 +8394,9 @@ const SCRIPT_WAVES = {
        // Delta when half of Beta and Gamma is gone, Epsilon at two thirds.
        {id:'DL', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', wait:true, label:'Delta'},
        {id:'EP', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', wait:true, label:'Epsilon'},
+       // More help for the player (Silvio, 13.12.2026): Zeta at the first losses, Eta on the clock.
+       {id:'ZE', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', wait:true, label:'Zeta'},
+       {id:'ET', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', wait:true, label:'Eta'},
        // The Herschel stays behind, down in the left corner.
        {id:'HS', mark:'protect', c:'cr', n:1, spr:'scfaustus', side:'ally', still:true, stay:true, noWings:true, hullMul:2, ignored:true,
         x:70, y:470, label:'GTSC Herschel'},
@@ -8400,7 +8405,7 @@ const SCRIPT_WAVES = {
        // communication, weapons and sensors; the fighterbay and an engine are
        // the bonus), and her beams stay whole.
        {id:'HD', c:'sd', n:1, spr:'sdhades', fac:'ntf', invuln:true, shieldShow:true, scanSubs:true, bayScan:true,
-        crossSecs:140, noWarp:true, faceRight:true, y:277, label:'GTD Hades'},
+        crossSecs:140, noWarp:true, faceRight:true, noPlayer:true, y:277, label:'GTD Hades'},
        {id:'GE1', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', t:14, x:560, y:170, label:'Geri'},
        {id:'GE2', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:170, label:'Geri'},
        {id:'GE3', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, x:560, y:170, label:'Geri'},
@@ -8455,8 +8460,10 @@ const SCRIPT_WAVES = {
        {t:'alleZerstoert', a:'BU8', w:'einwarpen', a2:'BU9'},
        {t:'alleZerstoert', a:'BU9', w:'einwarpen', a2:'BU10'},
        // Half of Beta and Gamma gone: Delta. Two thirds: Epsilon.
-       {t:'anzahlUnter', a:'BE+GA', b:5, w:'einwarpen', a2:'DL'},
-       {t:'anzahlUnter', a:'BE+GA', b:3, w:'einwarpen', a2:'EP'},
+       {t:'anzahlUnter', a:'BE+GA', b:7, w:'einwarpen', a2:'DL'},
+       {t:'anzahlUnter', a:'BE+GA', b:5, w:'einwarpen', a2:'EP'},
+       {t:'anzahlUnter', a:'BE+GA', b:3, w:'einwarpen', a2:'ZE'},
+       {t:'sek', a:45, w:'einwarpen', a2:'ET'},
        // The Sneak bombers come when the Hades is near the node, five waves for the Herschel.
        {t:'sek', a:77, w:'einwarpen', a2:'SN1'},
        {t:'alleZerstoert', a:'SN1', w:'einwarpen', a2:'SN2'},
@@ -8475,7 +8482,9 @@ const SCRIPT_WAVES = {
        {t:'da', a:'HP', w:'nebenziel', a2:'Protect the PVD Hope', kurz:'Hope', zu:'HP', col:'protect'},
        {t:'gerammt', a:'HP', w:'nebenOk', a2:'The Hope has done her work', fuer:'Hope'},
        // The Hades is through the node: the scans are judged, the end follows.
-       {t:'verlaesst', a:'HD', w:'zielEnde', a2:'The scans'},
+       // The scans are judged the moment the fourth is done (Silvio, 13.12.2026), or when she leaves.
+       {t:'gescannt', a:'HD', b:'navigation+communication+weapons+sensors', w:'zielEnde', a2:'The scans'},
+       {t:'verlaesst', a:'HD', w:'zielEnde', a2:'The scans', einmal:true},
        {t:'verlaesst', a:'HD', w:'nachschub', a2:'ende'},
        {t:'verlaesst', a:'HD', d:2, w:'abzug', a2:'', hold:true},
        {t:'sek', a:900, w:'abzug', a2:''}
@@ -10135,6 +10144,9 @@ function evFire(ev){
     // is gone by the time the mission is judged.
     case 'merken':     EV_FLAG[String(arg||'')] = true; break;
     case 'zielEnde': {
+      // einmal: only if the main order is still open (M53: judged at the last
+      // scan, the withdrawal must not announce it a second time).
+      if(ev.einmal && typeof mlogOpen === 'function' && !mlogOpen()) break;
       missionObj = '';
       missionObjUsed = true;
       const _st = (typeof mainTallyState === 'function') ? mainTallyState() : 'done';
@@ -10713,7 +10725,7 @@ function scriptUnit(u, fac, q){
          noSubs:u.noSubs,
          // F195 (M54): she arrives damaged, tougher and with her engines out. The
          // same field-copy trap again: none of the three reached her.
-         hullMul:u.hullMul, hurt:u.hurt, subsDown:u.subsDown, subMul:u.subMul,
+         hullMul:u.hullMul, hurt:u.hurt, subsDown:u.subsDown, subMul:u.subMul, noPlayer:u.noPlayer,
          // M25 (Silvio, 21.11.2026: "warpt die Lucifer zu Missionsstart rein,
          // statt schon da zu stehen"): noWarp was never handed on in this
          // branch, so a super destroyer always came through a vortex.
@@ -10972,7 +10984,7 @@ function buildScripted(def){
             // a result always settled the objective opened last (F149) -
             // exactly the mix-up fuer was written to prevent.
             kurz:e.kurz, zu:e.zu, sub:e.sub, soll:e.soll, zaehl:e.zaehl, keep:e.keep,
-            col:e.col, fuer:e.fuer,
+            col:e.col, fuer:e.fuer, einmal:e.einmal,
             // F163: the jump node a hint button counts down to.
             knoten:e.knoten,
             // F173: the count a partial success needs (evMeta)

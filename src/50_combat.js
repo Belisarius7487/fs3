@@ -1882,7 +1882,7 @@ function beamTargets(e, wantLarge){
       if(wantLarge ? (isLargeShip(o) || (tagged(o) && !isSmallShip(o))) : isSmallShip(o)) out.push(o);
     }
   } else {
-    if(!wantLarge && GS==='playing' && player.hp>0 && (canLockOn(player) || shivanGasSight(player, e))) out.push(player);
+    if(!wantLarge && !e.noPlayer && GS==='playing' && player.hp>0 && (canLockOn(player) || shivanGasSight(player, e))) out.push(player);
     for(const o of allies){
       if(o.dead || o.warp>0 || o.ignored) continue;     // F174: the Ratna (M40)
       if(!canLockOn(o) && !shivanGasSight(o, e)) continue;
@@ -3076,7 +3076,7 @@ function turretTick(o, isPlayer){
   // Above the hull: the sprite's up, turned with the ship.
   const ux = Math.sin(a), uy = -Math.cos(a);
   const mine = isPlayer || o.side==='ally';
-  const list = mine ? enemies : [player].concat(allies);
+  const list = mine ? enemies : (o.noPlayer ? [] : [player]).concat(allies);
   let best = null, bd = reach;
   for(const t of list){
     if(!t || t===o || t.dead || t.warp>0 || t.warpOut>0 || t.scenery || t.invuln) continue;
@@ -3128,7 +3128,7 @@ function freighterGuns(e){
     e.gunT[i] = rndR(FREIGHTER_GUN_RATE)|0;
     // Aimed by eye: in the gas of M39 nobody holds a lock, but these
     // gunners still see the ship they are shooting at.
-    const gt = capGunTarget(e) || (GS==='playing' ? player : null);
+    const gt = capGunTarget(e) || (GS==='playing' && !e.noPlayer ? player : null);
     if(!gt) continue;
     sndAiShot(pts[i].x, pts[i].y);
     eSmall(pts[i].x, pts[i].y, e.faction, Math.atan2(gt.y-pts[i].y, gt.x-pts[i].x)+(Math.random()-0.5)*0.10);
