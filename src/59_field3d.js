@@ -820,7 +820,7 @@ function f3dMat(e, x, y, L){
   const rl = (F3D_ROLL[e.img] || 0) + f3dOwnRoll(e)
            + (e.rollV ? Math.PI*e.rollV : 0)       // v254 (F51): a half roll about her length
            + (e.frRollP ? Math.PI*e.frRollP : 0);  // F177: rolling out of a mirrored pose (frPose)
-  const tz = f3dSmall(F3D_ALIAS[e.img] || e.img) ? f3dCargoZ(e) : -s*(sz[0]*Math.abs(Math.cos(vw)) + sz[2]*Math.abs(Math.sin(vw)))/2/L.head.ext;
+  const tz = (f3dSmall(F3D_ALIAS[e.img] || e.img) || e.depthHost) ? f3dCargoZ(e) : -s*(sz[0]*Math.abs(Math.cos(vw)) + sz[2]*Math.abs(Math.sin(vw)))/2/L.head.ext;
   // F97 (v281): a held container is drawn no deeper (towards the camera)
   // than fits between her arms - its length and height, all a side view
   // shows, stay. F99 (v283): the room is measured on her model (dkMeet,
@@ -936,6 +936,8 @@ function f3dCargoHost(e){
   if(!e) return null;
   // F89 (v270): an escape pod on a destroyer's bay approach flies in her depth
   if(e.podHost && !e.podHost.dead && e.podHost !== e) return e.podHost;
+  // M56: the Iceni lies inside the Boadicea's shell - in its depth buffer, at its middle depth
+  if(e.depthHost && !e.depthHost.dead && e.depthHost !== e) return e.depthHost;
   if(e.rideId && typeof byId === 'function'){
     const f = byId(e.rideId).find(function(o){ return !o.dead; });
     if(f && f !== e) return f;
@@ -2126,14 +2128,6 @@ function f3dFlush(seg){
     }catch(et){ ctx.restore(); }
     ctx.globalAlpha = 1;
     items.push({e: e, L: s.L, x: v.x, y: v.y, a: v.a, clip: v.clip});
-  }
-  // M56: the Iceni lies inside the Boadicea's shell: she is drawn BEFORE it,
-  // so the shell covers her until it breaks away.
-  for(let i = 0; i < items.length; i++){
-    const it = items[i], h = it.e && it.e.depthHost;
-    if(!h) continue;
-    const j = items.findIndex(function(t){ return t.e === h; });
-    if(j >= 0 && j < i){ items.splice(i, 1); items.splice(j, 0, it); }
   }
   // v254 (F47): cargo right after her freighter and in her depth buffer
   // (keepZ), so the arms gripping it can lie in front of it.

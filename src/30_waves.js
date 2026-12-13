@@ -9119,7 +9119,7 @@ const SCRIPT_WAVES = {
        {id:'BE', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', label:'Beta'},
        // The Boadicea with the Iceni inside her.
        {id:'BO', c:'in', n:1, spr:'inastbase', fac:'ntf', x:680, y:275, still:true, noFlee:true, noWarp:true, label:'Boadicea'},
-       {id:'IC', c:'ic', n:1, x:680, y:275, still:true, hidden:true, noDraw:true, big:0.6, invuln:true, noTarget:true, noKill:true, engineProof:true,
+       {id:'IC', c:'ic', n:1, x:680, y:301, still:true, hidden:true, noDraw:true, big:0.6, invuln:true, noTarget:true, noKill:true, engineProof:true,
         navProof:true, fleeFree:true, label:'NTF Iceni'},
        // The cargo: eight containers stay, three go with the freighters.
        {id:'S1', c:'fc', n:1, spr:'fctc2',  scan:true, x:300, y:150},
