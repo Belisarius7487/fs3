@@ -806,6 +806,16 @@ function drawShocks(){
         // F194: the shell. Patches on it, bright where it faces us and dim on
         // the far side, and great circles turning round it.
         const bl=waveBlob();
+        // a lit ball: bright highlight off-centre, deepening to a dark red rim
+        ctx.globalCompositeOperation='source-over';
+        const hx=s.x-s.r*0.33, hy=s.y-s.r*0.38;
+        const gl=ctx.createRadialGradient(hx,hy,s.r*0.03, s.x,s.y,s.r);
+        gl.addColorStop(0,'rgba(255,244,214,'+(a*0.70).toFixed(3)+')');
+        gl.addColorStop(0.35,'rgba(255,170,80,'+(a*0.48).toFixed(3)+')');
+        gl.addColorStop(0.8,'rgba(190,70,20,'+(a*0.36).toFixed(3)+')');
+        gl.addColorStop(1,'rgba(90,25,8,0)');
+        ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+        ctx.globalCompositeOperation='lighter';
         const gb=ctx.createRadialGradient(s.x,s.y,s.r*0.2, s.x,s.y,s.r);
         gb.addColorStop(0,'rgba(255,190,120,'+(a*0.03).toFixed(3)+')');
         gb.addColorStop(0.75,'rgba(255,190,120,'+(a*0.08).toFixed(3)+')');
