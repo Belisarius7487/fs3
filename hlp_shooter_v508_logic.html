@@ -13300,7 +13300,7 @@ const SCRIPT_WAVES = {
        {id:'BE', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', label:'Beta'},
        // The Boadicea with the Iceni inside her.
        {id:'BO', c:'in', n:1, spr:'inastbase', fac:'ntf', x:680, y:275, still:true, noFlee:true, noWarp:true, label:'Boadicea'},
-       {id:'IC', c:'ic', n:1, x:680, y:275, still:true, hidden:true, noDraw:true, noTarget:true, noKill:true, engineProof:true,
+       {id:'IC', c:'ic', n:1, x:680, y:275, still:true, hidden:true, noDraw:true, big:0.6, noTarget:true, noKill:true, engineProof:true,
         navProof:true, fleeFree:true, label:'NTF Iceni'},
        // The cargo: eight containers stay, three go with the freighters.
        {id:'S1', c:'fc', n:1, spr:'fctc2',  scan:true, x:300, y:150},
@@ -15336,7 +15336,7 @@ function scriptUnit(u, fac, q){
          y:(u.y!=null) ? u.y : H*0.5, x:u.x,
          flee:u.flee, navProof:u.navProof, fleeFree:u.fleeFree,
          still:u.still, fixY:(u.y!=null),
-         hidden:u.hidden, noTarget:u.noTarget, noDraw:u.noDraw,
+         hidden:u.hidden, noTarget:u.noTarget, noDraw:u.noDraw, big:u.big,
          escape:u.escape, escWarp:u.escWarp, noKill:u.noKill, engineProof:u.engineProof});
     return;
   }
