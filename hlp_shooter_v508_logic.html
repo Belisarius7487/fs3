@@ -4260,6 +4260,7 @@ let waveFeud = false;          // hostile factions fighting each other
 // FS3 numbering shifts wherever an original is split in two. 0 = not an
 // FS1 mission of the strand (endless mode, practice, tests).
 let missionOrig = 0;
+let missionNoCapAnswer = false;  // FS2 round 1: no automatic bomber answer to a capital ship
 let missionAllyFleet = null;   // FS2 round 1: the hulls our wings may fly (mission field allyFleet)
 function eraWave(){ return missionOrig || wave; }
 // v240: the race the player's own wingmen and charges belong to. In the
@@ -4806,6 +4807,7 @@ function spawnProtected(sp){
   // Schuetzlinge nicht, weil sie ueber diesen Weg entstehen.
   // FS2 round 1 (M55): dockLater keeps the order back until the effect
   // 'andocken' hands it over - the convoy waits for the Belisarius to fall.
+  if(sp.stay) a.stay = true;
   if(sp.dockTo && sp.dockLater) a.dockPlan = sp;
   else if(sp.dockTo) setDockOrder(a, sp);
   // F173 (M38): a slower approach, so the convoy takes the crossing.
@@ -5739,6 +5741,7 @@ function tickEscapers(){
     // the node the way a fighter would - she turns into her course a step
     // at a time (dkFly) and flies along her nose. Before, every runner slid
     // to the right edge at one height, whatever she was.
+    if(e.escLeft && e.escaping > 0) e.escaping = -e.escaping;
     const _en = (!portalOn && typeof flyLikeFighter === 'function' && flyLikeFighter(e) &&
                  typeof MISSION_NODES !== 'undefined' && MISSION_NODES && MISSION_NODES.length)
                 ? ((e.toNode && jnById(e.toNode)) || MISSION_NODES[0]) : null;
@@ -5756,7 +5759,7 @@ function tickEscapers(){
       // F177: no node - she still turns towards her way out and flies along
       // her nose (to the portal or the right edge, at the height she had)
       if(e.escY0 == null){ e.escY0 = e.y; e._face = null; e.head = (e.ang || 0) + (e.flip ? Math.PI : 0); }
-      const _ex = portalOn ? PORTAL_X*FIELD_K + 400 : WX1 + 400;
+      const _ex = e.escLeft ? WX0 - 400 : (portalOn ? PORTAL_X*FIELD_K + 400 : WX1 + 400);
       const _x0 = e.x;
       frSteer(e, _ex, e.escY0, Math.abs(e.escaping));
       if(e.escX0 == null) e.escX0 = _x0;
@@ -5770,6 +5773,7 @@ function tickEscapers(){
     // own vortex, instead of at the edge. F176: one bound for a node jumps
     // inside it.
     const _atJump = _en ? !!jnAt(e.x, e.y, _en.id, JN_IN)
+                  : e.escLeft ? (e.x - _ew*0.5 <= TRANS_EDGE_PAD)
                   : portalOn ? (e.x >= PORTAL_X*FIELD_K) : (e.x + _ew*0.5 >= MW - TRANS_EDGE_PAD);
     // F89: how far a runner has come towards her jump, for her corners
     if(e.escWarp && _en){
@@ -5778,7 +5782,8 @@ function tickEscapers(){
       if(_atJump) e.escF = 1;
     } else if(e.escWarp){
       if(e.escX0 == null) e.escX0 = e.x - e.escaping;
-      const _jx = portalOn ? PORTAL_X*FIELD_K : MW - TRANS_EDGE_PAD - _ew*0.5;
+      const _jx = e.escLeft ? TRANS_EDGE_PAD + _ew*0.5 : (portalOn ? PORTAL_X*FIELD_K : MW - TRANS_EDGE_PAD - _ew*0.5);
+      if(e.escLeft) e.escF = (e.escX0 > _jx) ? Math.max(0, Math.min(1, (e.escX0 - e.x)/(e.escX0 - _jx))) : 1; else
       e.escF = (_jx > e.escX0) ? Math.max(0, Math.min(1, (e.x - e.escX0)/(_jx - e.escX0))) : 1;
       if(_atJump) e.escF = 1;
     }
@@ -5797,8 +5802,8 @@ function tickEscapers(){
                        life:170, ml:170, ally:true, tone:'good'});
         continue;
       }
-      plogEvent(plogName(e)+(portalOn ? ' reached the portal' : ' reached the edge'), 'bad');
-      if(portalOn){ e.portalWarp = true; e.portalOut = true; }
+      plogEvent(plogName(e)+((portalOn && !e.escLeft) ? ' reached the portal' : ' reached the edge'), 'bad');
+      if(portalOn && !e.escLeft){ e.portalWarp = true; e.portalOut = true; }
       e.escaping = 0;
       if(!e.invuln) escGone++;
       EV_LEFT[e.uid] = true;
@@ -6328,6 +6333,10 @@ function applySpawnOpts(e, sp){
   // F174 (M44): in the EMP field - seen, but on no sensor and silent
   // until her stage is revealed ('aufdecken').
   if(sp.hidden) e.hidden = true;
+  if(sp.noDraw) e.noDraw = true;
+  // vyMul (M58): a calmer drift up and down for a capital ship that patrols
+  if(sp.vyMul && e.vy) e.vy *= sp.vyMul;
+  if(sp.cruiseMul) e.cruiseMul = sp.cruiseMul;
   // STR round 3 (M45, Silvio 10.12.2026, the Ymir): seen in the field from
   // the start, but no bracket, no radar icon, no lock and no damage until
   // 'aufdecken' - every ship ignores her (hidden does that part).
@@ -6391,6 +6400,7 @@ function applySpawnOpts(e, sp){
     const down = String(sp.subsDown).split('+');
     for(const s of e.subs) if(down.indexOf(s.id) >= 0){ s.hp = 0; s.dead = true; }
   }
+  if(sp.escLeft) e.escLeft = true;   // M59: a runner of the portal leaves to the LEFT edge
   if(sp.escape){
     e.escaping = sp.escape;          // Bildpunkte je Schritt nach rechts
     e.noFlee = true;                 // sie springt nicht, sie faehrt
@@ -6400,7 +6410,7 @@ function applySpawnOpts(e, sp){
     const _sw = _si ? _si.width*e.sc : 120;
     e.targetX = MW + _sw*2;
     e.vx = 0; e.vy = 0;    // gefahren wird ueber tickEscapers, nicht ueber vx
-    e.flip = needsFlip(e.img, false);
+    e.flip = needsFlip(e.img, !!sp.escLeft);
   }
   if(sp.disable) e.noFlee = true;
   // A stationary ship placed with x stays at x. Without this the station
@@ -6479,7 +6489,7 @@ function applySpawnOpts(e, sp){
   if(sp.crossSecs){
     const _ti = IMGS[e.img];
     const _tw = _ti ? _ti.width*e.sc*0.5 : 200;
-    e.x = _tw + TRANS_EDGE_PAD;
+    e.x = (sp.crossFrom != null) ? sp.crossFrom*FIELD_K : _tw + TRANS_EDGE_PAD;   // crossFrom: M57, the Iceni starts part way
     e.warpX = e.x; e.warpY = e.y;
     e.crossEnd = MW - _tw - TRANS_EDGE_PAD;
     e.crossV = (e.crossEnd - e.x) / (sp.crossSecs*TICK_HZ);
@@ -6555,7 +6565,10 @@ function applySpawnOpts(e, sp){
   // step (the Taurus in M18). An escaper turns to her escape later, visibly.
   if(sp.dockTo){
     const _t = byId(sp.dockTo)[0];
-    if(_t){ e.flip = needsFlip(e.img, _t.x < e.x); e._dockFaced = true; }
+    if(_t){ e.flip = needsFlip(e.img, _t.x < e.x); e._dockFaced = true;
+      // same as for our own ships: her heading goes with the way she faces,
+      // else a flier turns on the spot after her vortex closes (M56 Triton)
+      if(sp.warpIn){ e.ang = 0; e.head = (spriteFacing(e.img) === 'right') !== e.flip ? 0 : Math.PI; } }
   }
   // v253: goes up with a blast wave that hurts (Pandora's Box, Silvio).
   if(sp.shock) e.shockDeath = true;
@@ -13092,7 +13105,7 @@ const SCRIPT_WAVES = {
   // Psamtik's beams are the showcase and the one scripted exception (Silvio,
   // 13.12.2026): the Belisarius goes down under them. Only then the convoy
   // docks and jumps with her.
-  55:{name:'Surrender, Belisarius!', allyFleet:['fimyrmidon','bomedusa'], ship:'fimyrmidon', fac:'ntf', o:'clear', live:6, hunt:'I1+I2',
+  55:{name:'Surrender, Belisarius!', noCapAnswer:true, allyFleet:['fimyrmidon','bomedusa'], ship:'fimyrmidon', fac:'ntf', o:'clear', live:6, hunt:'I1+I2',
       planet:{x:610, y:230, w:380},
       ziel:'Protect Iota',
       zielKurz:'Iota', zielZu:'I1+I2', zielSoll:2, zielZaehl:'uebrig', zielCol:'protect',
@@ -13147,7 +13160,7 @@ const SCRIPT_WAVES = {
   // Capricorn freighters with a container each; all of them make for the node.
   // Cruisers and freighters are two orders, each judged by how many escape
   // (Silvio, 13.12.2026). The Psamtik comes once the cruisers are here.
-  57:{name:'The Romans Blunder', allyFleet:['fimyrmidon','bomedusa'], ship:'fimyrmidon', fac:'ntf', o:'clear', live:8, neb:'Sirius',
+  57:{name:'The Romans Blunder', noCapAnswer:true, allyFleet:['fimyrmidon','bomedusa'], ship:'fimyrmidon', fac:'ntf', o:'clear', live:8, neb:'Sirius',
       nodes:[{id:'JN', x:783, y:277, label:'Sirius Jump Node'}],
       ziel:'Destroy the cruisers',
       zielKurz:'Cruisers', zielZu:'GL+IM', zielSoll:2, zielZaehl:'vernichtet', zielCol:'destroy',
@@ -13157,8 +13170,8 @@ const SCRIPT_WAVES = {
        {id:'A2', c:'fi', n:1, size:2, spr:'fimyrmidon', side:'ally', label:'Alpha'},
        {id:'BE', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', label:'Beta'},
        // The Iceni: out of reach, ten seconds from the node.
-       {id:'IC', c:'ic', n:1, x:735, y:277, still:true, escWarp:true, noKill:true, engineProof:true,
-        navProof:true, fleeFree:true, label:'NTF Iceni'},
+       {id:'IC', c:'cr', n:1, spr:'coiceni', fac:'ntf', crossFrom:675, y:277, faceRight:true, toNode:'JN', crossSecs:10.5,
+        noWarp:true, noFlee:true, noKill:true, engineProof:true, navProof:true, label:'NTF Iceni'},
        // The cruisers follow her, one behind the other.
        {id:'GL', c:'cr', n:1, spr:'ntfcrfenris', fac:'ntf', wait:true, faceRight:true, noFlee:true,
         crossSecs:80, y:150, label:'GTC Glorious'},
@@ -13173,16 +13186,15 @@ const SCRIPT_WAVES = {
        {id:'CT2', c:'fc', n:1, spr:'fctc2', fac:'ntf', wait:true, ride:'FR2', label:'TC 2'},
        // The fighters: Aquarius with the Glorious, Scorpio with the Impervious,
        // Gemini with the first freighter, Leo when a third of Gemini is gone.
-       {id:'AQ', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', wait:true, label:'Aquarius'},
-       {id:'SC', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', wait:true, label:'Scorpio'},
-       {id:'GE', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, label:'Gemini'},
-       {id:'LE', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', wait:true, label:'Leo'},
+       {id:'AQ', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', wait:true, warpIn:true, x:110, y:150, label:'Aquarius'},
+       {id:'SC', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', wait:true, warpIn:true, x:110, y:390, label:'Scorpio'},
+       {id:'GE', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, warpIn:true, x:110, y:245, label:'Gemini'},
+       {id:'LE', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', wait:true, warpIn:true, x:110, y:315, label:'Leo'},
        // The Psamtik arrives when the cruisers are here; Delta launches from her.
        {id:'PS', c:'de', n:1, spr:'dehatshepsut', side:'ally', wait:true, warpIn:true, still:true, noKill:true,
         x:200, y:465, label:'GVD Psamtik'},
        {id:'DE', c:'fi', n:1, size:4, spr:'fitauret', side:'ally', wait:true, at:'PS', label:'Delta'}
      ], ev:[
-       {t:'sek', a:0.5, w:'fluchtUhr', a2:'IC:7'},
        {t:'verlaesst', a:'IC', d:3, w:'einwarpen', a2:'GL'},
        {t:'verlaesst', a:'IC', d:9, w:'einwarpen', a2:'IM'},
        {t:'da', a:'GL', d:2, w:'einwarpen', a2:'AQ'},
@@ -13214,7 +13226,7 @@ const SCRIPT_WAVES = {
   // hunts NTF fighters near the Knossos portal, an Azazel (Rakshasa) comes
   // through and holds its fire on her alone until she falls. Then the Dahshor
   // jumps in. The mission ends with the Azazel.
-  58:{name:'The Price of Vigilance', allyFleet:['fimyrmidon','bomedusa'], ship:'fimyrmidon', fac:'ntf', o:'clear', live:8, scene:'knossos',
+  58:{name:'The Price of Vigilance', noCapAnswer:true, allyFleet:['fimyrmidon','bomedusa'], ship:'fimyrmidon', fac:'ntf', o:'clear', live:8, scene:'knossos',
       portal:true, portalIn:true, hunt:'VG',
       ziel:'Protect the Vigilant',
       zielKurz:'Vigilant', zielZu:'VG', zielCol:'protect',
@@ -13229,7 +13241,7 @@ const SCRIPT_WAVES = {
        {id:'NF2', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', x:430, y:350, label:'NTF fighters 2'},
        // The Azazel: through the portal, all her guns on the Vigilant.
        {id:'AZ', c:'cr', n:1, spr:'crrakshasa', fac:'shivan', wait:true, noFlee:true, viaPortal:true,
-        beamFocus:'VG', fireOnly:true, hullMul:2, label:'Azazel'},
+        beamFocus:'VG', fireOnly:true, hullMul:2, vyMul:0.35, cruiseMul:0.4, label:'Azazel'},
        // Her escort, then the supply: every squad through the portal.
        {id:'M1', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, viaPortal:true, label:'Shivan fighters'},
        {id:'M2', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, viaPortal:true, label:'Shivan fighters'},
@@ -13271,7 +13283,7 @@ const SCRIPT_WAVES = {
   // everything goes for the Boadicea, a fake asteroid built round the Iceni.
   // Pieces of the shell break away under fire in stages (no script decides the
   // outcome) and the Iceni lies free - and cannot be stopped.
-  56:{name:'The Place of Chariots', allyFleet:['fimyrmidon','bomedusa'], ship:'fimyrmidon', fac:'ntf', o:'clear', live:8,
+  56:{name:'The Place of Chariots', noCapAnswer:true, allyFleet:['fimyrmidon','bomedusa'], ship:'fimyrmidon', fac:'ntf', o:'clear', live:8,
       ziel:'Scan the containers', zielKurz:'Scan containers', zielZu:'S1+S2+S3+S4+S5+S6+S7+S8',
       zielSoll:8, zielZaehl:'gescannt', zielCol:'none',
       brief:{text:'Command has located a hidden NTF depot in the Deneb asteroid belt. It is heavily fortified and we need to know what kind of cargo it is, so you have to scan it before freighters can dock and move it out.',
@@ -13280,7 +13292,7 @@ const SCRIPT_WAVES = {
        {id:'BE', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', label:'Beta'},
        // The Boadicea with the Iceni inside her.
        {id:'BO', c:'in', n:1, spr:'inastbase', fac:'ntf', x:680, y:275, still:true, noFlee:true, noWarp:true, label:'Boadicea'},
-       {id:'IC', c:'ic', n:1, x:680, y:275, still:true, hidden:true, noTarget:true, noKill:true, engineProof:true,
+       {id:'IC', c:'ic', n:1, x:680, y:275, still:true, hidden:true, noDraw:true, noTarget:true, noKill:true, engineProof:true,
         navProof:true, fleeFree:true, label:'NTF Iceni'},
        // The cargo: eight containers stay, three go with the freighters.
        {id:'S1', c:'fc', n:1, spr:'fctc2',  scan:true, x:300, y:150},
@@ -13359,7 +13371,7 @@ const SCRIPT_WAVES = {
   // A Lion at the Door (SM1-04): the Shivan depot at the portal. Everything the
   // Shivans send comes out of the portal. Carthage and Dahshor arrive once the
   // first waves are down; then the late waves and the freighters.
-  59:{name:'A Lion at the Door', allyFleet:['fimyrmidon','fihercmk2','bomedusa'], ship:'fihercmk2', fac:'ntf', o:'clear', live:8, scene:'knossos',
+  59:{name:'A Lion at the Door', noCapAnswer:true, allyFleet:['fimyrmidon','fihercmk2','bomedusa'], ship:'fihercmk2', fac:'ntf', o:'clear', live:8, scene:'knossos',
       portal:true, portalIn:true,
       ziel:'Neutralize all hostiles',
       zielKurz:'Hostiles', zielZu:'BH+VI+CA+LI+LE+AR+AQ+SC+GO+FA+FB+FC+FD', zielCol:'destroy',
@@ -13379,18 +13391,18 @@ const SCRIPT_WAVES = {
        {id:'SC', c:'bo', n:1, size:3, spr:'boseraphim', fac:'shivan', wait:true, viaPortal:true, label:'Scorpio'},
        {id:'GO', c:'cr', n:1, spr:'crcain', fac:'shivan', wait:true, noFlee:true, viaPortal:true, label:'Goliath'},
        // The freighters, each with the cargo of the original.
-       {id:'FA', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, viaPortal:true, escape:0.12, escWarp:true, label:'Semyaza'},
-       {id:'FB', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, viaPortal:true, escape:0.12, escWarp:true, label:'Maul'},
-       {id:'FC', c:'fr', n:1, spr:'frasmodeus', fac:'shivan', wait:true, viaPortal:true, escape:0.12, escWarp:true, label:'Neqael'},
-       {id:'FD', c:'fr', n:1, spr:'frdis', fac:'shivan', wait:true, viaPortal:true, escape:0.12, escWarp:true, label:'Baraqel'},
-       {id:'KB0', c:'fc', n:1, spr:'fcsc5', fac:'shivan', wait:true, ride:'FB', slot:0},
-       {id:'KB1', c:'fc', n:1, spr:'fcsc5', fac:'shivan', wait:true, ride:'FB', slot:1},
-       {id:'KB2', c:'fc', n:1, spr:'fcsc5', fac:'shivan', wait:true, ride:'FB', slot:2},
-       {id:'KB3', c:'fc', n:1, spr:'fcsc5', fac:'shivan', wait:true, ride:'FB', slot:3},
-       {id:'KC0', c:'fc', n:1, spr:'fcsac2', fac:'shivan', wait:true, ride:'FC', slot:0},
-       {id:'KC1', c:'fc', n:1, spr:'fcsac2', fac:'shivan', wait:true, ride:'FC', slot:1},
-       {id:'KC2', c:'fc', n:1, spr:'fcsac2', fac:'shivan', wait:true, ride:'FC', slot:2},
-       {id:'KD0', c:'fc', n:1, spr:'fcsac3', fac:'shivan', wait:true, ride:'FD', slot:0},
+       {id:'FA', c:'tr', n:1, spr:'trazrael', fac:'shivan', wait:true, warpIn:true, viaPortal:true, escape:0.12, escWarp:true, escLeft:true, pinY:210, label:'Semyaza'},
+       {id:'FB', c:'fr', n:1, spr:'frmephisto', fac:'shivan', wait:true, warpIn:true, viaPortal:true, escape:0.12, escWarp:true, escLeft:true, pinY:260, label:'Maul'},
+       {id:'FC', c:'fr', n:1, spr:'frasmodeus', fac:'shivan', wait:true, warpIn:true, viaPortal:true, escape:0.12, escWarp:true, escLeft:true, pinY:310, label:'Neqael'},
+       {id:'FD', c:'fr', n:1, spr:'frdis', fac:'shivan', wait:true, warpIn:true, viaPortal:true, escape:0.12, escWarp:true, escLeft:true, pinY:355, label:'Baraqel'},
+       {id:'KB0', c:'fc', n:1, spr:'fcsc5', fac:'shivan', wait:true, warpIn:true, ride:'FB', slot:0},
+       {id:'KB1', c:'fc', n:1, spr:'fcsc5', fac:'shivan', wait:true, warpIn:true, ride:'FB', slot:1},
+       {id:'KB2', c:'fc', n:1, spr:'fcsc5', fac:'shivan', wait:true, warpIn:true, ride:'FB', slot:2},
+       {id:'KB3', c:'fc', n:1, spr:'fcsc5', fac:'shivan', wait:true, warpIn:true, ride:'FB', slot:3},
+       {id:'KC0', c:'fc', n:1, spr:'fcsac2', fac:'shivan', wait:true, warpIn:true, ride:'FC', slot:0},
+       {id:'KC1', c:'fc', n:1, spr:'fcsac2', fac:'shivan', wait:true, warpIn:true, ride:'FC', slot:1},
+       {id:'KC2', c:'fc', n:1, spr:'fcsac2', fac:'shivan', wait:true, warpIn:true, ride:'FC', slot:2},
+       {id:'KD0', c:'fc', n:1, spr:'fcsac3', fac:'shivan', wait:true, warpIn:true, ride:'FD', slot:0},
        // Ours: the Carthage and the Dahshor, with Delta and Epsilon.
        {id:'CT', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, warpIn:true, still:true, stay:true,
         x:200, y:340, label:'GTD Carthage'},
@@ -13420,9 +13432,9 @@ const SCRIPT_WAVES = {
        {t:'da', a:'CT', d:10, w:'einwarpen', a2:'AR'},
        {t:'vernichtet', a:'AR', d:5, w:'einwarpen', a2:'AQ'},
        {t:'da', a:'CT', d:14, w:'einwarpen', a2:'FA'},
-       {t:'da', a:'CT', d:14, w:'einwarpen', a2:'FB'},
-       {t:'da', a:'CT', d:14, w:'einwarpen', a2:'FC'},
-       {t:'da', a:'CT', d:14, w:'einwarpen', a2:'FD'},
+       {t:'da', a:'CT', d:17, w:'einwarpen', a2:'FB'},
+       {t:'da', a:'CT', d:20, w:'einwarpen', a2:'FC'},
+       {t:'da', a:'CT', d:23, w:'einwarpen', a2:'FD'},
        {t:'da', a:'FB', w:'einwarpen', a2:'KB0'},
        {t:'da', a:'FB', w:'einwarpen', a2:'KB1'},
        {t:'da', a:'FB', w:'einwarpen', a2:'KB2'},
@@ -13443,7 +13455,7 @@ const SCRIPT_WAVES = {
   // in the nebula behind the portal. Near the Trinity the Shivans come through
   // in wave after wave, fighters first and then bombers, until both are lost.
   // Not winnable (as in the original).
-  60:{name:'Mystery of the Trinity', allyFleet:['fimyrmidon','fihercmk2','bomedusa'], ship:'fihercmk2', fac:'ntf', o:'clear', live:16, mod:'nebula',
+  60:{name:'Mystery of the Trinity', noCapAnswer:true, allyFleet:['fimyrmidon','fihercmk2','bomedusa'], ship:'fihercmk2', fac:'ntf', o:'clear', live:16, mod:'nebula',
       nodes:[{id:'JN', x:20, y:275, label:'Jump Node'}], hunt:'TR+DI',
       ziel:'Patrol the nebula', zielKurz:'Patrol Nebula', zielZu:'TR', zielCol:'none',
       brief:{text:'We send you through the knossos portal to scout the area. Fight off any Shivan encounters and report back what you found.',
@@ -13453,7 +13465,7 @@ const SCRIPT_WAVES = {
        {id:'KA', c:'fi', n:1, size:3, spr:'fihercmk2', side:'ally', label:'Kappa'},
        {id:'IO', c:'fi', n:1, size:3, spr:'fihercmk2', side:'ally', label:'Iota'},
        {id:'TR', c:'cr', n:1, spr:'ntfcrfenris', side:'ally', x:560, y:250, still:true, stay:true, hurt:0.2, label:'NTC Trinity'},
-       {id:'DI', c:'tr', n:1, spr:'trelysium', side:'ally', x:560, y:312, still:true, stay:true, hurt:0.5, label:'NTT Discovery'},
+       {id:'DI', c:'tr', n:1, spr:'trelysium', side:'ally', x:556, y:268, still:true, stay:true, hurt:0.5, label:'NTT Discovery'},
        {id:'W1', c:'fi', n:1, size:4, spr:'fimanticore', fac:'shivan', wait:true, warpIn:true, x:470, y:170, label:'Wave 1'},
        {id:'W2', c:'fi', n:1, size:4, spr:'fimanticore', fac:'shivan', wait:true, warpIn:true, x:650, y:350, label:'Wave 2'},
        {id:'W3', c:'fi', n:1, size:4, spr:'fidragon', fac:'shivan', wait:true, warpIn:true, x:480, y:340, label:'Wave 3'},
@@ -14906,7 +14918,7 @@ function evFire(ev){
       // she can be locked, aimed at and hit like any ship of ours. On a
       // scanned freighter (M39, the pirates) the lock comes free as well -
       // a scan target is cargo and cannot be locked until then.
-      for(const u of byId(arg)){ u.hidden = false; u.noTarget = false; u.unarmed = false;
+      for(const u of byId(arg)){ u.hidden = false; u.noTarget = false; u.unarmed = false; u.noDraw = false;
         // STR round 3 (M45): a veiled ship takes hits from here on.
         if(u.veil){ u.veil = false; u.invuln = false; } }
       break;
@@ -15204,7 +15216,7 @@ function scriptUnit(u, fac, q){
         const yy = (u.y!=null) ? u.y : H*(0.28+0.44*((i+0.5)/n));
         put(ally
           ? {time:t0+i*140, type:'ally', allyId:u.ally||ALLY_ID[u.spr]||'vas_aten', spr:u.spr,
-             crossSecs:u.crossSecs, still:u.still,
+             crossSecs:u.crossSecs, crossFrom:u.crossFrom, vyMul:u.vyMul, cruiseMul:u.cruiseMul, still:u.still,
              // F160 (M32): a capital ship may be bound for a jump node too.
              // The field copy takes every key one by one, so one left out
              // never reaches the ship and nothing says so (F154).
@@ -15233,7 +15245,7 @@ function scriptUnit(u, fac, q){
              x:u.x, escape:u.escape, invuln:u.invuln, edge:u.edge, capRam:u.capRam,
              escWarp:u.escWarp, capture:u.capture, flee:u.flee, scanSubs:u.scanSubs, bayScan:u.bayScan,
              fleeFree:u.fleeFree, hurt:u.hurt, armed:u.armed, noFlee:u.noFlee,
-             noKill:u.noKill, noWarp:u.noWarp, viaPortal:u.viaPortal,
+             noKill:u.noKill, noWarp:u.noWarp, viaPortal:u.viaPortal, pinY:u.pinY, escLeft:u.escLeft,
              shieldShow:u.shieldShow,     // v461: untouchable but may be hit (test bench m=93)
              scan:u.scan?1:0, scanFirst:u.scanFirst,
              still:u.still, noFlak:u.noFlak, fixY:(u.y!=null),
@@ -15254,7 +15266,7 @@ function scriptUnit(u, fac, q){
              faceRight:u.faceRight,
              // STR round 3 (M50): a timed crossing to the right for a hostile
              // cruiser too - without it she came in at the right edge.
-             crossSecs:u.crossSecs,
+             crossSecs:u.crossSecs, crossFrom:u.crossFrom, vyMul:u.vyMul, cruiseMul:u.cruiseMul,
              // F174 (M44): standing in the EMP field until revealed.
              hidden:u.hidden,
              // STR round 3 (M45, the Ymir): no bracket, no radar icon and
@@ -15288,12 +15300,12 @@ function scriptUnit(u, fac, q){
          // branch, so a super destroyer always came through a vortex.
          noWarp:u.noWarp,
          reactorOnly:u.reactorOnly, scanReactors:u.scanReactors, crossLeft:u.crossLeft,
-         gasBeams:u.gasBeams, subDrift:u.subDrift, viaPortal:u.viaPortal,
+         gasBeams:u.gasBeams, subDrift:u.subDrift, viaPortal:u.viaPortal, pinY:u.pinY, escLeft:u.escLeft,
          // F164 (M34): the timed crossing to the right. The field copy has
          // been the same trap three times already (F154, F160, F161) - a
          // field that is missing here never reaches the ship, without any
          // message at all.
-         crossSecs:u.crossSecs,
+         crossSecs:u.crossSecs, crossFrom:u.crossFrom, vyMul:u.vyMul, cruiseMul:u.cruiseMul,
          noHold:u.noHold, crossWarp:u.crossWarp, warpT:u.warpT, beamFocus:u.beamFocus, fireOnly:u.fireOnly, beamMul:u.beamMul, stopX:u.stopX, shieldShow:u.shieldShow,
          // F162 (M33): she looks at the Sol node instead of away from it.
          faceRight:u.faceRight,
@@ -15310,7 +15322,7 @@ function scriptUnit(u, fac, q){
          y:(u.y!=null) ? u.y : H*0.5, x:u.x,
          flee:u.flee, navProof:u.navProof, fleeFree:u.fleeFree,
          still:u.still, fixY:(u.y!=null),
-         hidden:u.hidden, noTarget:u.noTarget,
+         hidden:u.hidden, noTarget:u.noTarget, noDraw:u.noDraw,
          escape:u.escape, escWarp:u.escWarp, noKill:u.noKill, engineProof:u.engineProof});
     return;
   }
@@ -15341,6 +15353,7 @@ function scriptUnit(u, fac, q){
            x:xx, y:yy, cross:u.cross, at:u.at, dockTo:u.dockTo, dockHold:u.dockHold,
            dockLabel:u.dockLabel, jumpIfEmpty:u.jumpIfEmpty, dockStay:u.dockStay, dockBeside:u.dockBeside,
            dockLater:u.dockLater,                 // FS2 round 1 (M55): see effect 'andocken'
+           stay:u.stay,                           // FS2 round 1: a transport without a jump drive stays
            pickup:u.pickup?1:0, ride:u.ride, slot:u.slot, land:u.land, bay:u.bay,
            from:u.from, toNode:u.toNode,          // F136 (M26)
            dockSpd:u.dockSpd,                     // F173: a slower approach
@@ -15368,7 +15381,9 @@ function scriptUnit(u, fac, q){
            dockTake:u.dockTake, loose:u.loose, hidden:u.hidden,
            // F173 (M39): the Chronos hold their fire and read neutral until
            // a scan tells them apart.
-           noFire:u.noFire, unarmed:u.unarmed});
+           noFire:u.noFire, unarmed:u.unarmed,
+           // M59: freighters and cargo come out of the portal, pinned to a lane
+           viaPortal:u.viaPortal, pinY:u.pinY, escLeft:u.escLeft});
   }
 }
 
@@ -15407,6 +15422,7 @@ function buildScripted(def){
   // flew the endless-mode arsenal.
   missionOrig = (currentEra === 'fs1' || currentEra === 'str') ? (def.orig || 0) : 0;
   missionAllyFleet = def.allyFleet || null;
+  missionNoCapAnswer = !!def.noCapAnswer;
   for(const u of (def.u||[])) if(u.label) EV_LABEL[u.id] = String(u.label).toUpperCase();
   for(const u of (def.u||[])) if(u.mark) EV_MARK[u.id] = u.mark;
   // F153: how many ships an id stands for, straight from the mission's
@@ -15587,7 +15603,7 @@ function getWaveDef(n){
     if(def){ missionFoe = scriptFoe(def); return buildScripted(def); }
   }
   // The dice are FS2, whatever the written mission before them was.
-  currentEra = 'fs2'; missionOrig = 0; missionAllyFleet = null;
+  currentEra = 'fs2'; missionOrig = 0; missionAllyFleet = null; missionNoCapAnswer = false;
 
   // The generator is set up on the first wave the run actually plays,
   // which is not wave 1 when ?m= starts it further in.
@@ -18552,6 +18568,7 @@ function capAnswerGoHome(){
 
 function updateCapResponse(){
   capAnswerGoHome();
+  if(typeof missionNoCapAnswer !== 'undefined' && missionNoCapAnswer) return;   // FS2 round 1: only what the mission scripts
   if(capBomberCd>0){ capBomberCd--; return; }
   if(capBomberLeft<=0) return;
   if(!allies.some(capResponseHost)) return;
@@ -24697,7 +24714,7 @@ const LANE_SQ_MIN = 0.2;  // her width seen bow on, of her length
 const LANE_MIN = 500;     // the shortest stretch worth driving between two turns
 function capCruise(o){
   const k = String(o.img || '').replace(/^ntf/, '');
-  return (CAP_VEL[k] || CAP_VEL_TYPE[o.type] || 20)*SMALL_SPD_ANCHOR*TEMPO_K;
+  return (CAP_VEL[k] || CAP_VEL_TYPE[o.type] || 20)*SMALL_SPD_ANCHOR*TEMPO_K*(o.cruiseMul || 1);   // cruiseMul: a mission slows her (M58)
 }
 // Seconds from a standstill to her cruise, and the same the other way.
 // A capital ship had no acceleration at all: she came out of her vortex
@@ -26397,7 +26414,13 @@ function f3dRender(items, warm, beams){
       let _cm = null;
       if(p.chunk != null && it.e && it.e._chunkT && it.e._chunkT[p.chunk] != null){
         const age = now - it.e._chunkT[p.chunk];
-        if(age > 25) continue;
+        // a chunk lives a few seconds, then it blows apart (Silvio, M56: they
+        // flew around far too long)
+        if(age > 4.5){
+          const _e = it.e; _e._chunkX = _e._chunkX || {};
+          if(!_e._chunkX[p.chunk]){ _e._chunkX[p.chunk] = 1; f3dChunkBoom(_e); }
+          continue;
+        }
         _cm = f3dChunkMat(M0, p.cdir, age);
       }
       if(_cm){ gl.uniformMatrix4fv(loc.uM, false, _cm); curNode = -2; }
@@ -27033,6 +27056,15 @@ function f3dAim(e, ti, x, y){
 // M56: the matrix of a shell chunk that has broken away, age seconds ago. The
 // model's units are its own extent, so the offset is in those: it leaves at
 // about a tenth of her length a second, a little faster as it goes.
+function f3dChunkBoom(e){
+  if(typeof fxFire !== 'function' || typeof fxHull !== 'function') return;
+  const L = fxHull(e, 300).L, a = Math.random()*Math.PI*2, r = L*(0.35 + 0.25*Math.random());
+  const x = e.x + Math.cos(a)*r, y = e.y + Math.sin(a)*r;
+  fxFire('exp05', x, y, L*0.14, 90);
+  spawnDebris(x, y, 40, 150,130,110, 90,80,70, true);
+  spawnDebris(x, y, 20, 255,200,120, 160,100,50, true);
+  if(typeof spawnSmoke === 'function') spawnSmoke(x, y, 5);
+}
 function f3dChunkMat(M0, d, age){
   const o = 0.07*age + 0.0025*age*age, dx = d[0]*o, dy = d[1]*o, dz = d[2]*o;
   const M = new Float32Array(M0);
@@ -27146,6 +27178,7 @@ function f3dNorm(v){ const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l
 // ship loop in draw() makes for a sprite (vortex, fade in and out).
 function f3dVis(e){
   fsTrack(e);
+  if(e.noDraw) return null;       // M56: the Iceni lies hidden inside the Boadicea
   const g = fsWarp(e);
   if(g){
     if(!g.vis) return null;
@@ -29413,7 +29446,7 @@ function update(){
       // their duration: their speed is scaled too.
       if(!_sp._k){ if(_sp.x!=null) _sp.x*=FIELD_K; if(_sp.y!=null) _sp.y*=FIELD_K;
                    if(_sp.crossLeft) _sp.crossLeft*=FIELD_K; if(_sp.cross) _sp.cross*=FIELD_K; if(_sp.holdCross) _sp.holdCross*=FIELD_K;
-                   if(_sp.escape) _sp.escape*=FIELD_K; if(_sp.stopX!=null) _sp.stopX*=FIELD_K; _sp._k=1;
+                   if(_sp.escape) _sp.escape*=FIELD_K; if(_sp.pinY!=null) _sp.pinY*=FIELD_K; if(_sp.stopX!=null) _sp.stopX*=FIELD_K; _sp._k=1;
                    // F32 (v250): spread:1 - a rock field as wide as the
                    // camera's view, not just the mission area, centred on it
                    // and kept clear of the player's start.
@@ -29552,7 +29585,7 @@ function update(){
         continue;
       }
       const _e=mkEnemy(_sp.type, _sp.spr, _sp.y);
-      if(_e && _sp.flee) _e.fleeT = _sp.flee*TICK_HZ;if(_e){_e.side='enemy';_e.flip=needsFlip(_e.img,true);if(_e.type==='fighter'||_e.type==='bomber'){const _p=poseFor(_e.head,_e.flip);_e.ang=_p.ang;_e.flip=_p.flip;}_e.warpMax=_e.warp||1;initWeapons(_e);initSecAmmo(_e);initLuciShield(_e);initSubsystems(_e);assignStation(_e);applySpawnOpts(_e,_sp);if((portalIn||_sp.viaPortal)&&!_sp.noWarp)portalArrive(_e);_e.uid=_sp.uid;if(_sp.lbl){_e.label=_sp.lbl;_e._lbl=true;}_e.wing=_sp.wing||0;if(_sp.uid)EV_SEEN[_sp.uid]=true;_e.hunter=(waveHunt&&Math.random()<(typeof waveHuntShare!=='undefined'?waveHuntShare:HUNT_SHARE));_e.rammer=!!_sp.rammer;_e.capAns=!!_sp.capAns;enemies.push(_e);}}
+      if(_e && _sp.flee) _e.fleeT = _sp.flee*TICK_HZ;if(_e){_e.side='enemy';_e.flip=needsFlip(_e.img,true);if(_e.type==='fighter'||_e.type==='bomber'){const _p=poseFor(_e.head,_e.flip);_e.ang=_p.ang;_e.flip=_p.flip;}_e.warpMax=_e.warp||1;initWeapons(_e);initSecAmmo(_e);initLuciShield(_e);initSubsystems(_e);assignStation(_e);applySpawnOpts(_e,_sp);if((portalIn||_sp.viaPortal)&&!_sp.noWarp){if(_sp.viaPortal&&!(_e.warp>0)&&_e.type!=='asteroid'&&!_e.station){_e.warp=_e.warpMax=150;}portalArrive(_e);if(_sp.pinY!=null){_e.y=_sp.pinY;_e.warpY=_e.y;}}_e.uid=_sp.uid;if(_sp.lbl){_e.label=_sp.lbl;_e._lbl=true;}_e.wing=_sp.wing||0;if(_sp.uid)EV_SEEN[_sp.uid]=true;_e.hunter=(waveHunt&&Math.random()<(typeof waveHuntShare!=='undefined'?waveHuntShare:HUNT_SHARE));_e.rammer=!!_sp.rammer;_e.capAns=!!_sp.capAns;enemies.push(_e);}}
     // With a boss calling for more, the queue is never empty for long, but
     // the wave still ends the moment the boss itself dies, because its
     // calls stop with it.

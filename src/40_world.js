@@ -2124,6 +2124,7 @@ function capAnswerGoHome(){
 
 function updateCapResponse(){
   capAnswerGoHome();
+  if(typeof missionNoCapAnswer !== 'undefined' && missionNoCapAnswer) return;   // FS2 round 1: only what the mission scripts
   if(capBomberCd>0){ capBomberCd--; return; }
   if(capBomberLeft<=0) return;
   if(!allies.some(capResponseHost)) return;

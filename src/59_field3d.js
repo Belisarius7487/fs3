@@ -1180,7 +1180,13 @@ function f3dRender(items, warm, beams){
       let _cm = null;
       if(p.chunk != null && it.e && it.e._chunkT && it.e._chunkT[p.chunk] != null){
         const age = now - it.e._chunkT[p.chunk];
-        if(age > 25) continue;
+        // a chunk lives a few seconds, then it blows apart (Silvio, M56: they
+        // flew around far too long)
+        if(age > 4.5){
+          const _e = it.e; _e._chunkX = _e._chunkX || {};
+          if(!_e._chunkX[p.chunk]){ _e._chunkX[p.chunk] = 1; f3dChunkBoom(_e); }
+          continue;
+        }
         _cm = f3dChunkMat(M0, p.cdir, age);
       }
       if(_cm){ gl.uniformMatrix4fv(loc.uM, false, _cm); curNode = -2; }
@@ -1816,6 +1822,15 @@ function f3dAim(e, ti, x, y){
 // M56: the matrix of a shell chunk that has broken away, age seconds ago. The
 // model's units are its own extent, so the offset is in those: it leaves at
 // about a tenth of her length a second, a little faster as it goes.
+function f3dChunkBoom(e){
+  if(typeof fxFire !== 'function' || typeof fxHull !== 'function') return;
+  const L = fxHull(e, 300).L, a = Math.random()*Math.PI*2, r = L*(0.35 + 0.25*Math.random());
+  const x = e.x + Math.cos(a)*r, y = e.y + Math.sin(a)*r;
+  fxFire('exp05', x, y, L*0.14, 90);
+  spawnDebris(x, y, 40, 150,130,110, 90,80,70, true);
+  spawnDebris(x, y, 20, 255,200,120, 160,100,50, true);
+  if(typeof spawnSmoke === 'function') spawnSmoke(x, y, 5);
+}
 function f3dChunkMat(M0, d, age){
   const o = 0.07*age + 0.0025*age*age, dx = d[0]*o, dy = d[1]*o, dz = d[2]*o;
   const M = new Float32Array(M0);
@@ -1929,6 +1944,7 @@ function f3dNorm(v){ const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l
 // ship loop in draw() makes for a sprite (vortex, fade in and out).
 function f3dVis(e){
   fsTrack(e);
+  if(e.noDraw) return null;       // M56: the Iceni lies hidden inside the Boadicea
   const g = fsWarp(e);
   if(g){
     if(!g.vis) return null;

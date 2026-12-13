@@ -1375,7 +1375,7 @@ function update(){
       // their duration: their speed is scaled too.
       if(!_sp._k){ if(_sp.x!=null) _sp.x*=FIELD_K; if(_sp.y!=null) _sp.y*=FIELD_K;
                    if(_sp.crossLeft) _sp.crossLeft*=FIELD_K; if(_sp.cross) _sp.cross*=FIELD_K; if(_sp.holdCross) _sp.holdCross*=FIELD_K;
-                   if(_sp.escape) _sp.escape*=FIELD_K; if(_sp.stopX!=null) _sp.stopX*=FIELD_K; _sp._k=1;
+                   if(_sp.escape) _sp.escape*=FIELD_K; if(_sp.pinY!=null) _sp.pinY*=FIELD_K; if(_sp.stopX!=null) _sp.stopX*=FIELD_K; _sp._k=1;
                    // F32 (v250): spread:1 - a rock field as wide as the
                    // camera's view, not just the mission area, centred on it
                    // and kept clear of the player's start.
@@ -1514,7 +1514,7 @@ function update(){
         continue;
       }
       const _e=mkEnemy(_sp.type, _sp.spr, _sp.y);
-      if(_e && _sp.flee) _e.fleeT = _sp.flee*TICK_HZ;if(_e){_e.side='enemy';_e.flip=needsFlip(_e.img,true);if(_e.type==='fighter'||_e.type==='bomber'){const _p=poseFor(_e.head,_e.flip);_e.ang=_p.ang;_e.flip=_p.flip;}_e.warpMax=_e.warp||1;initWeapons(_e);initSecAmmo(_e);initLuciShield(_e);initSubsystems(_e);assignStation(_e);applySpawnOpts(_e,_sp);if((portalIn||_sp.viaPortal)&&!_sp.noWarp)portalArrive(_e);_e.uid=_sp.uid;if(_sp.lbl){_e.label=_sp.lbl;_e._lbl=true;}_e.wing=_sp.wing||0;if(_sp.uid)EV_SEEN[_sp.uid]=true;_e.hunter=(waveHunt&&Math.random()<(typeof waveHuntShare!=='undefined'?waveHuntShare:HUNT_SHARE));_e.rammer=!!_sp.rammer;_e.capAns=!!_sp.capAns;enemies.push(_e);}}
+      if(_e && _sp.flee) _e.fleeT = _sp.flee*TICK_HZ;if(_e){_e.side='enemy';_e.flip=needsFlip(_e.img,true);if(_e.type==='fighter'||_e.type==='bomber'){const _p=poseFor(_e.head,_e.flip);_e.ang=_p.ang;_e.flip=_p.flip;}_e.warpMax=_e.warp||1;initWeapons(_e);initSecAmmo(_e);initLuciShield(_e);initSubsystems(_e);assignStation(_e);applySpawnOpts(_e,_sp);if((portalIn||_sp.viaPortal)&&!_sp.noWarp){if(_sp.viaPortal&&!(_e.warp>0)&&_e.type!=='asteroid'&&!_e.station){_e.warp=_e.warpMax=150;}portalArrive(_e);if(_sp.pinY!=null){_e.y=_sp.pinY;_e.warpY=_e.y;}}_e.uid=_sp.uid;if(_sp.lbl){_e.label=_sp.lbl;_e._lbl=true;}_e.wing=_sp.wing||0;if(_sp.uid)EV_SEEN[_sp.uid]=true;_e.hunter=(waveHunt&&Math.random()<(typeof waveHuntShare!=='undefined'?waveHuntShare:HUNT_SHARE));_e.rammer=!!_sp.rammer;_e.capAns=!!_sp.capAns;enemies.push(_e);}}
     // With a boss calling for more, the queue is never empty for long, but
     // the wave still ends the moment the boss itself dies, because its
     // calls stop with it.

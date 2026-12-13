@@ -323,7 +323,7 @@ const LANE_SQ_MIN = 0.2;  // her width seen bow on, of her length
 const LANE_MIN = 500;     // the shortest stretch worth driving between two turns
 function capCruise(o){
   const k = String(o.img || '').replace(/^ntf/, '');
-  return (CAP_VEL[k] || CAP_VEL_TYPE[o.type] || 20)*SMALL_SPD_ANCHOR*TEMPO_K;
+  return (CAP_VEL[k] || CAP_VEL_TYPE[o.type] || 20)*SMALL_SPD_ANCHOR*TEMPO_K*(o.cruiseMul || 1);   // cruiseMul: a mission slows her (M58)
 }
 // Seconds from a standstill to her cruise, and the same the other way.
 // A capital ship had no acceleration at all: she came out of her vortex
