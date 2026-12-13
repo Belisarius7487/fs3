@@ -13300,7 +13300,7 @@ const SCRIPT_WAVES = {
        {id:'BE', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', label:'Beta'},
        // The Boadicea with the Iceni inside her.
        {id:'BO', c:'in', n:1, spr:'inastbase', fac:'ntf', x:680, y:275, still:true, noFlee:true, noWarp:true, label:'Boadicea'},
-       {id:'IC', c:'ic', n:1, x:680, y:275, still:true, hidden:true, noDraw:true, big:0.6, noTarget:true, noKill:true, engineProof:true,
+       {id:'IC', c:'ic', n:1, x:680, y:275, still:true, hidden:true, noDraw:true, big:0.6, invuln:true, noTarget:true, noKill:true, engineProof:true,
         navProof:true, fleeFree:true, label:'NTF Iceni'},
        // The cargo: eight containers stay, three go with the freighters.
        {id:'S1', c:'fc', n:1, spr:'fctc2',  scan:true, x:300, y:150},
@@ -15336,7 +15336,7 @@ function scriptUnit(u, fac, q){
          y:(u.y!=null) ? u.y : H*0.5, x:u.x,
          flee:u.flee, navProof:u.navProof, fleeFree:u.fleeFree,
          still:u.still, fixY:(u.y!=null),
-         hidden:u.hidden, noTarget:u.noTarget, noDraw:u.noDraw, big:u.big,
+         hidden:u.hidden, noTarget:u.noTarget, noDraw:u.noDraw, big:u.big, invuln:u.invuln,
          escape:u.escape, escWarp:u.escWarp, noKill:u.noKill, engineProof:u.engineProof});
     return;
   }
@@ -26191,8 +26191,6 @@ function f3dCargoHost(e){
   if(!e) return null;
   // F89 (v270): an escape pod on a destroyer's bay approach flies in her depth
   if(e.podHost && !e.podHost.dead && e.podHost !== e) return e.podHost;
-  // M56: the Iceni lies inside the Boadicea's shell - drawn in its depth, so the shell hides her until it breaks away
-  if(e.depthHost && !e.depthHost.dead && e.depthHost !== e) return e.depthHost;
   if(e.rideId && typeof byId === 'function'){
     const f = byId(e.rideId).find(function(o){ return !o.dead; });
     if(f && f !== e) return f;
@@ -27383,6 +27381,14 @@ function f3dFlush(seg){
     }catch(et){ ctx.restore(); }
     ctx.globalAlpha = 1;
     items.push({e: e, L: s.L, x: v.x, y: v.y, a: v.a, clip: v.clip});
+  }
+  // M56: the Iceni lies inside the Boadicea's shell: she is drawn BEFORE it,
+  // so the shell covers her until it breaks away.
+  for(let i = 0; i < items.length; i++){
+    const it = items[i], h = it.e && it.e.depthHost;
+    if(!h) continue;
+    const j = items.findIndex(function(t){ return t.e === h; });
+    if(j >= 0 && j < i){ items.splice(i, 1); items.splice(j, 0, it); }
   }
   // v254 (F47): cargo right after her freighter and in her depth buffer
   // (keepZ), so the arms gripping it can lie in front of it.

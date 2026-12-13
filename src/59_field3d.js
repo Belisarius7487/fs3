@@ -936,8 +936,6 @@ function f3dCargoHost(e){
   if(!e) return null;
   // F89 (v270): an escape pod on a destroyer's bay approach flies in her depth
   if(e.podHost && !e.podHost.dead && e.podHost !== e) return e.podHost;
-  // M56: the Iceni lies inside the Boadicea's shell - drawn in its depth, so the shell hides her until it breaks away
-  if(e.depthHost && !e.depthHost.dead && e.depthHost !== e) return e.depthHost;
   if(e.rideId && typeof byId === 'function'){
     const f = byId(e.rideId).find(function(o){ return !o.dead; });
     if(f && f !== e) return f;
@@ -2128,6 +2126,14 @@ function f3dFlush(seg){
     }catch(et){ ctx.restore(); }
     ctx.globalAlpha = 1;
     items.push({e: e, L: s.L, x: v.x, y: v.y, a: v.a, clip: v.clip});
+  }
+  // M56: the Iceni lies inside the Boadicea's shell: she is drawn BEFORE it,
+  // so the shell covers her until it breaks away.
+  for(let i = 0; i < items.length; i++){
+    const it = items[i], h = it.e && it.e.depthHost;
+    if(!h) continue;
+    const j = items.findIndex(function(t){ return t.e === h; });
+    if(j >= 0 && j < i){ items.splice(i, 1); items.splice(j, 0, it); }
   }
   // v254 (F47): cargo right after her freighter and in her depth buffer
   // (keepZ), so the arms gripping it can lie in front of it.
