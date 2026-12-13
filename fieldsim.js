@@ -10737,3 +10737,59 @@ scenario('STR4 M54 Last Stand: the jump drive stays whole, the Hades jumps', 'm=
   const PLAYER_OK = true, WEAP_AT = 20, NAV_AT = -1, HULL_DPS = 0, KPS = 2, NAV_KEEP = true;
   FS.step(150);
   ${M54_RUN}`);
+
+// ── FS2 round 1 (M55 to M60, 13.12.2026) ──────────────────────────
+// One runner for the whole round: the real mission, stepped to its end with
+// a player who shoots down KPS small enemy craft a second (idle: he sits in
+// the corner and fires at nothing). It logs when each tracked id arrives and
+// when it is gone (dead, or left through a jump), and how the buttons end.
+// cfg.extra runs every ten steps with k (step) and t (second) in scope.
+function fs2run(name, m, cfg){
+  scenario('FS2 R1 ' + name, 'm=' + m, `
+    const r = {}; const tl = []; const IDS = ${JSON.stringify(cfg.track||[])};
+    const KPS = ${cfg.kps||0}, IDLE = ${cfg.idle?'true':'false'}, MAXS = ${cfg.maxSec||900};
+    const first = {}, gone = {}, minHull = {};
+    const sec0 = ()=>Math.round(fc/TICK_HZ);
+    const hullOf = id=>{ const u = byId(id)[0]; return u ? Math.round(100*u.hp/u.maxHp) : null; };
+    FS.step(150);
+    let k = 0;
+    for(; k<MAXS*TICK_HZ && !waveOver; k+=10){
+      FS.step(10);
+      const t = k/TICK_HZ;
+      if(IDLE){ player.invuln = true; player.x = 30*FIELD_K; player.y = 480*FIELD_K; }
+      else if(KPS>0 && k%100===0){
+        const live = e=>!e.dead && !(e.warp>0) && !e.invuln && e.type!=='station' && !e.scenery;
+        const sm = enemies.filter(e=>live(e) && (e.type==='fighter'||e.type==='bomber'));
+        for(let q=0;q<Math.min(KPS,sm.length);q++) sm[(Math.random()*sm.length)|0].hp = 0;
+      }
+      ${cfg.extra||''}
+      for(const id of IDS){
+        const n = byId(id).length;
+        if(first[id]==null && (n>0 || EV_SEEN[id])) first[id] = sec0();
+        if(first[id]!=null && gone[id]==null && n===0 && !spawnQ.some(q=>q.uid===id)) gone[id] = sec0() + (EV_LEFT[id] ? 'j' : 'x');
+        const h = hullOf(id); if(h!=null) minHull[id] = Math.min(minHull[id]==null?999:minHull[id], h);
+      }
+      if(k%1500===0) tl.push(sec0()+'s '+IDS.filter(id=>byId(id).length).map(id=>id+':'+byId(id).length+(hullOf(id)!=null?'/'+hullOf(id)+'%':'')).join(' ')+' | spawnQ '+spawnQ.length+' enemies '+enemies.filter(e=>!e.dead).length);
+    }
+    r.timeline = tl;
+    r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
+    r.arrivedAt = first; r.goneAt = gone; r.lowestHull = minHull;
+    r.buttons = MLOG.objs.map(o=>(o.kurz||o.txt)+':'+o.st).join(', ');
+    r.left = enemies.concat(allies).filter(e=>!e.dead).map(e=>e.uid||e.img).join(',');
+    r.ends = waveOver;
+    ${cfg.after||''}
+    return r;`);
+}
+
+fs2run('M55 Surrender, Belisarius!: a realistic player, to the end', 55, {kps:2, track:['I1','I2','LE','CA','GE','AQ','AR','PS','BL','ZE','TH']});
+fs2run('M55 Surrender, Belisarius!: the player out of it', 55, {idle:true, track:['I1','I2','LE','CA','GE','AQ','AR','PS','BL','ZE','TH']});
+// dps: percent of full hull a tracked capital ship or freighter loses each second from the player's side
+function dpsCode(d){ return Object.entries(d||{}).map(([id,p])=>`for(const u of byId('${id}')) if(!u.invuln && !(u.warp>0) && k%100===0) u.hp = Math.max(0, u.hp - u.maxHp*${p}/100);`).join('\n'); }
+fs2run('M57 The Romans Blunder: a realistic player', 57, {kps:2, maxSec:420, track:['IC','GL','IM','FR1','FR2','AQ','SC','GE','LE','PS','DE'], extra:dpsCode({GL:1.2,IM:1.2,FR1:2,FR2:2})});
+fs2run('M57 The Romans Blunder: the player out of it', 57, {idle:true, maxSec:420, track:['IC','GL','IM','FR1','FR2','AQ','SC','GE','LE','PS','DE']});
+fs2run('M58 The Price of Vigilance: a realistic player', 58, {kps:2, maxSec:420, track:['VG','NF1','NF2','AZ','M1','M2','M3','M4','DA','DE'], extra:dpsCode({AZ:0.8})});
+fs2run('M58 The Price of Vigilance: the player out of it', 58, {idle:true, maxSec:420, track:['VG','NF1','NF2','AZ','M1','M2','M3','M4','DA','DE']});
+fs2run('M59 A Lion at the Door: a realistic player', 59, {kps:2, maxSec:600, track:['BH','VI','CA','LI','LE','AR','AQ','SC','GO','FA','FB','FC','FD','CT','DA','DE','EP'], extra:dpsCode({BH:1,GO:1,FA:2,FB:2,FC:2,FD:2})});
+fs2run('M59 A Lion at the Door: the player out of it', 59, {idle:true, maxSec:600, track:['BH','VI','CA','LI','LE','AR','AQ','SC','GO','FA','FB','FC','FD','CT','DA','DE','EP']});
+fs2run('M60 Mystery of the Trinity: a realistic player', 60, {kps:2, maxSec:600, track:['TR','DI','W1','W2','W3','W4','W5','W6','W7','W8','W9','WA','WB','WC','WD','WE','WF','WG','WH','WI','WJ','WK','WL','WM','WN','WO','WP','ZE','KA','IO'], extra:`if(k===600){const t=byId('TR')[0]; if(t){player.x=t.x-60*FIELD_K; player.y=t.y;}}`});
+fs2run('M56 The Place of Chariots: a realistic player', 56, {kps:2, maxSec:400, track:['BO','IC','F1','F2','F3','CA','AQ','AR','PI','VI','DM'], extra:`if(k%1500===0) tl.push('en '+enemies.map(e=>(e.uid||'?')+':'+e.type).join(',')); if(k%1500===0) tl.push('flags '+sec0()+' '+Object.keys(EV_FLAG).join(',')+' T:'+['T1','T2','T3'].map(i=>byId(i).length+'/'+(byId(i)[0]&&byId(i)[0].scanned)).join(' '));if(k%100===0){ const ids=['S1','S2','S3','S4','S5','S6','S7','S8','T1','T2','T3']; ids.forEach((id,n)=>{ const u=byId(id)[0]; if(u && !u.scanned && sec0()>20+n*4) u.scanned=true; }); if(EV_FLAG.trans) for(const u of byId('BO')) u.hp=Math.max(0,u.hp-u.maxHp*0.02); }`+dpsCode({F1:6,F2:6,F3:6})});
