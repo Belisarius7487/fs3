@@ -568,9 +568,18 @@ function f3dLevel(key, tag, size){
         if(p.kind === 'tex') want[(p.tex||'').toLowerCase()] = true;
         continue;
       }
-      L.parts.push({kind: p.kind, tex: (p.tex||'').toLowerCase(), n: p.ni, big: p.big, node: p.node || 0,
+      const _pp = {kind: p.kind, tex: (p.tex||'').toLowerCase(), n: p.ni, big: p.big, node: p.node || 0,
         pos: mk(gl.ARRAY_BUFFER, p.pos, p.nv*6), nrm: mk(gl.ARRAY_BUFFER, p.nrm, p.nv*4),
-        uv: mk(gl.ARRAY_BUFFER, p.uv, p.nv*4), idx: mk(gl.ELEMENT_ARRAY_BUFFER, p.idx, p.ni*(p.big?4:2))});
+        uv: mk(gl.ARRAY_BUFFER, p.uv, p.nv*4), idx: mk(gl.ELEMENT_ARRAY_BUFFER, p.idx, p.ni*(p.big?4:2))};
+      // M56: the ship that lies in the Boadicea's shell (the model's own
+      // frigate: its small hull parts and engine). It is hidden again once
+      // the real Iceni is shown ('innenAus'), so only one is ever seen.
+      if(tag === 'full' && key === 'inastbase' && !p.node && /^(tcov1|tsouptile05|tsoupengine)$/.test((p.tex||'').toLowerCase())){
+        const _c = new Int16Array(data.slice(p.pos, p.pos + p.nv*6)); let _a = 1e9, _b = -1e9;
+        for(let i = 0; i < p.nv; i++){ _a = Math.min(_a, _c[i*3]); _b = Math.max(_b, _c[i*3]); }
+        if(_b - _a < 13000) _pp.inner = true;
+      }
+      L.parts.push(_pp);
       if(p.kind === 'tex') want[(p.tex||'').toLowerCase()] = true;
     }
     const jobs = [];
@@ -1176,6 +1185,7 @@ function f3dRender(items, warm, beams){
       // v202: debris pieces only fly when she breaks up (it.deb: that piece)
       if(it.deb != null){ if(p.node !== it.deb) continue; }
       else if(p.node && DN && DN[p.node] && DN[p.node].k === 'deb') continue;
+      if(p.inner && it.e && it.e._innerGone) continue;
       // M56: a chunk of the Boadicea's shell that has broken away flies off
       let _cm = null;
       if(p.chunk != null && it.e && it.e._chunkT && it.e._chunkT[p.chunk] != null){

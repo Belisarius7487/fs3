@@ -9179,6 +9179,7 @@ const SCRIPT_WAVES = {
        {t:'rumpfUnter', a:'BO', b:25, w:'brocken', a2:'BO'},
        // At the last stage the Iceni is bare: she runs and jumps a few seconds later.
        {t:'rumpfUnter', a:'BO', b:25, w:'aufdecken', a2:'IC'},
+       {t:'rumpfUnter', a:'BO', b:25, w:'innenAus', a2:'BO'},
        {t:'rumpfUnter', a:'BO', b:25, w:'nebenOk', a2:'Destroy the Boadicea', fuer:'Boadicea'},
        {t:'rumpfUnter', a:'BO', b:25, d:2, w:'fluchtUhr', a2:'IC:6'},
        {t:'verlaesst', a:'IC', w:'merken', a2:'icgone'},
@@ -10599,6 +10600,10 @@ function evFire(ev){
         if(typeof spawnSmoke==='function') spawnSmoke(u.x, u.y, 12);
       }
       break;
+    case 'innenAus':
+      // M56: the ship inside the Boadicea's model gives way to the real Iceni
+      for(const u of byId(arg)) u._innerGone = true;
+      break;
     case 'fokusAus':
       // FS2 round 1 (M58): the Azazel fired on the Vigilant alone; with her gone
       // she shoots at everything like any armed ship (fireOnly and beamFocus off).
@@ -11210,7 +11215,7 @@ function scriptUnit(u, fac, q){
            // a scan tells them apart.
            noFire:u.noFire, unarmed:u.unarmed,
            // M59: freighters and cargo come out of the portal, pinned to a lane
-           viaPortal:u.viaPortal, pinY:u.pinY, escLeft:u.escLeft});
+           viaPortal:u.viaPortal, pinY:u.pinY, escLeft:u.escLeft, warpIn:u.warpIn});
   }
 }
 

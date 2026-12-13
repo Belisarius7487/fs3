@@ -2660,7 +2660,7 @@ function beamCol(faction, large) {
   if(faction==='gtva') faction = 'terran';
   if(faction==='ntf' || faction==='terran') return large ? '#00ff55' : '#4499ff';
   if(faction==='shivan') return large ? '#ff2200' : '#ff4422';
-  if(faction==='vasudan')return large ? '#ffcc00' : '#ffaa00';
+  if(faction==='vasudan')return '#ffaa00';   // Silvio 13.12.2026: the big beams were too yellow - like the anti fighter ones
   return '#ffffff';
 }
 
