@@ -1026,21 +1026,3 @@ Lucifer in M69, M71, M72, M74, M75); sie werden ohnehin ersetzt.
 sie nur für `fs1`. Das Original `str/str01.fs2` setzt selbst drei PVF Anubis
 ein. Silvio, 4.12.2026 (Auswahlkarte): „Anubis bekommt das STR-Flag“ — in
 v424 eingetragen.
-
-
-
-## F194 — Großkampfschiff-Explosionen zu dezent (v497, Urteil offen)
-
-Silvio, 13.12.2026: „Explosionen von Großkampfschiffen sind mir nach wie vor zu dezent. Ich glaube es braucht mehr und etwas längere Sekundärexplosionen und nicht nur eine große Hauptexplosion sondern mehrere.“
-Nur Optik, keine Zeiten: `deathRollLen` und Breakup unverändert (Kapselstarts usw. bleiben im Takt). Schalter `&capfx=0` = alter Look (`CAPFX` in `60_effects.js`).
-- Todesrolle (`deathRollTick`, `20_render.js`): Sekundärexplosionen ~1,5× so oft, 1,3× größer, ~1,7× länger sichtbar, mit Funken; öfter schwere mit Blitz und Ring; zweite Begleitexplosion daneben.
-- Breakup/Explosion (`fxCapBlast`, `60_effects.js`): 1,6× so viele Sekundärexplosionen innerhalb der alten Zeit bis zur Schlussexplosion; dazu 2–5 schwere „big“-Explosionen gestaffelt entlang des Rumpfes (auch nach dem Breakup einer Todesrolle, mit Verzögerung bis ca. 1,5 s).
-- Testbank `&m=95`: zweiter Orion (`DX`) brennt nach ca. 4 s aus; die Explosionsvorführung zeigt Jäger, Bomber, Kreuzer, Zerstörer.
-- v499 (Silvio, 13.12.2026: Kreuzer „perfekt“, Zerstörer und Installationen (Karnak, Abydos, Arcadia, Asteroid Base, Knossos, Boadicea) Explosionen/Flammen zu groß, lieber kleiner und mehr über den ganzen Rumpf): `capSizeK` (20_render.js) skaliert Größe nach Klasse (Zerstörer 0,6, Installationen 0,5, Boss 0,45, Korvette 0,9, Kreuzer 1) und erhöht die Anzahl entsprechend, in Todesrolle, `fxCapBlast` und Schlussexplosion. `&capfx=0` = alt.
-- v500/v501: Sekundärexplosionen steigern sich bis zu drei schweren Hauptexplosionen (Zerstörer, Installationen, Boss). v501 behebt einen Fehler aus v499/v500 (`cf` außerhalb seines Blocks gelesen: ReferenceError in `deathRollTick`, die Todesrolle blieb hängen, das Spiel stand). Neue fieldsim-Prüfung „Test: Capital deaths“ (m=96) spielt Zerstörer und Kreuzer bis zum Ende.
-- v502: Flammenwand der Schlussexplosion auf Zerstörern/Installationen/Boss: kleinere Flammen (×0,7 zusätzlich), zeitlich gestaffelt (bis ca. 0,6 s) statt alle gleichzeitig; Kreuzer unverändert.
-- v503: Druckwelle als Kugel (`&wavefx=2`, Standard bleibt 1): Leuchtflecken auf runder Schale (vorn hell, hinten dunkel), drei gekippte Großkreise, runder Umriss (src/50_combat.js).
-- v504: Kugel-Druckwelle (`&wavefx=2`) mit deutlich sichtbarer Schattierung (Lichtfleck außermittig, dunkelroter Rand), weil v503 im Spiel kaum von wavefx=1 zu unterscheiden war.
-- v505: Druckwelle aus der FS-Originalanimation Shockwave01 (`&wavefx=3`, orange eingefärbt, 32 Bilder, jedes Bild so groß gezeichnet, dass sein Außenring auf der Front sitzt; Sheet-Werkzeug tools/pof/mkshock.py, Daten in 63_fxanim.js). Standard bleibt 1 bis Silvio entscheidet.
-- v506: `&wavefx=3` (FS-Originalwelle) ist Standard, die großen gezeichneten Ringe der Explosionen (spawnRing ab 50) sind durch dasselbe Bild ersetzt (spawnShockVis, nur Bild, kein Schub/Schaden, höchstens ein Bild je Explosionsort gleichzeitig). `&wavefx=1` = alte Ringe.
-- v507: Welle flüssiger: 54 statt 32 Bilder (jedes 3. der 160), zwischen zwei Bildern überblendet, Ringradius mitgeblendet.
