@@ -1027,3 +1027,12 @@ sie nur für `fs1`. Das Original `str/str01.fs2` setzt selbst drei PVF Anubis
 ein. Silvio, 4.12.2026 (Auswahlkarte): „Anubis bekommt das STR-Flag“ — in
 v424 eingetragen.
 
+
+
+## F194 — Großkampfschiff-Explosionen zu dezent (v497, Urteil offen)
+
+Silvio, 13.12.2026: „Explosionen von Großkampfschiffen sind mir nach wie vor zu dezent. Ich glaube es braucht mehr und etwas längere Sekundärexplosionen und nicht nur eine große Hauptexplosion sondern mehrere.“
+Nur Optik, keine Zeiten: `deathRollLen` und Breakup unverändert (Kapselstarts usw. bleiben im Takt). Schalter `&capfx=0` = alter Look (`CAPFX` in `60_effects.js`).
+- Todesrolle (`deathRollTick`, `20_render.js`): Sekundärexplosionen ~1,5× so oft, 1,3× größer, ~1,7× länger sichtbar, mit Funken; öfter schwere mit Blitz und Ring; zweite Begleitexplosion daneben.
+- Breakup/Explosion (`fxCapBlast`, `60_effects.js`): 1,6× so viele Sekundärexplosionen innerhalb der alten Zeit bis zur Schlussexplosion; dazu 2–5 schwere „big“-Explosionen gestaffelt entlang des Rumpfes (auch nach dem Breakup einer Todesrolle, mit Verzögerung bis ca. 1,5 s).
+- Testbank `&m=95`: zweiter Orion (`DX`) brennt nach ca. 4 s aus; die Explosionsvorführung zeigt Jäger, Bomber, Kreuzer, Zerstörer.

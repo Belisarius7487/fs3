@@ -13,6 +13,10 @@
 // where the shot's heading is known. A beam hit is its own thing: a steady
 // white-hot point that spits a stream of sparks and drops molten embers.
 // &hitfx=0 brings the old look back; the bench &m=95 shows both.
+// F194: capital ships die harder - more and longer secondaries in the roll,
+// a staggered chain of big blasts at the breakup. &capfx=0 brings the old
+// look back; the bench &m=95 shows it (an Orion burns up there).
+const CAPFX = (typeof urlNum === 'function') ? urlNum('capfx', 1, 0, 1) === 1 : true;
 const HITFX_NEW = (typeof urlNum === 'function') ? urlNum('hitfx', 1, 0, 1) === 1 : true;
 // Heat ramps, hot to cold. Each step is a glow colour too (glowAt caches one
 // sprite per colour), so they stay a short fixed list.
@@ -614,7 +618,7 @@ let EXPL_NOW = false;
 // sine of her heading. The final needs it to lay its blasts along her, and
 // by the time it goes off she is no longer there to ask.
 function scheduleExpl(delay, x, y, r, type, snd, L, H) {
-  if(EXPL_NOW){ if(type!=='final') return; delay = 0; snd = null; }
+  if(EXPL_NOW){ if(type==='big' && CAPFX){ /* F194: keeps its delay and its sound */ } else { if(type!=='final') return; delay = 0; snd = null; } }
   EXPL_Q.push({t:fc+delay, x:x, y:y, r:r, type:type, snd:snd, L:L||0, H:H||null});   // v216: L, her length
 }
 
@@ -818,7 +822,22 @@ function fxCapBlast(x, y, shipType, src, r1,g1,b1, r2,g2,b2){
   spawnShock(x, y, C.shock[0], C.shock[1], C.shock[2]);
   addShake(C.shake[0], C.shake[1]);
   // secondaries all along her, then the final
-  for(let i = 0; i < C.n; i++){
+  if(CAPFX){
+    // F194: half as many again, bigger, more of them heavy, all inside the
+    // old time to the final (so nothing a mission waits on moves)
+    const n2 = Math.round(C.n*1.6), gap2 = Math.max(6, Math.floor(C.fin*0.85/n2));
+    for(let i = 0; i < n2; i++){
+      const p = fxOnHull(H, x, y, rnd(-0.45, 0.45), rnd(-0.35, 0.35));
+      scheduleExpl(8 + i*gap2, p.x, p.y, H.L*rnd(0.06, 0.11), (i % 2 === 0) ? 'medium' : 'mini');
+    }
+    // the big ones, staggered along her from one end to the other
+    const nb = {cruiser:2, corvette:3, destroyer:4, boss:5}[shipType] || 3, dir = Math.random() < 0.5 ? 1 : -1;
+    for(let j = 0; j < nb; j++){
+      const t = dir*(-0.36 + 0.72*(j + 0.5)/nb) + rnd(-0.04, 0.04);
+      const p = fxOnHull(H, x, y, t, rnd(-0.25, 0.25));
+      scheduleExpl(14 + j*Math.max(14, Math.floor(C.fin*0.7/nb)), p.x, p.y, H.L*rnd(0.10, 0.15), 'big', 'expl_medium');
+    }
+  } else for(let i = 0; i < C.n; i++){
     const p = fxOnHull(H, x, y, rnd(-0.45, 0.45), rnd(-0.35, 0.35));
     scheduleExpl(8 + i*C.gap, p.x, p.y, H.L*rnd(0.05, 0.09), (i % C.med === 0) ? 'medium' : 'mini');
   }
@@ -829,7 +848,8 @@ function tickExplQueue() {
   for(var i=EXPL_Q.length-1;i>=0;i--) {
     if(fc>=EXPL_Q[i].t) {
       var e=EXPL_Q[i];
-      if(e.type!=='final') sndPlay('expl_secondary', e.x, 0.8, e.y);
+      if(e.type==='big') sndPlay(e.snd || 'expl_medium', e.x, 0.9, e.y);
+      else if(e.type!=='final') sndPlay('expl_secondary', e.x, 0.8, e.y);
       // the final of a rolled ship is silent: her big sound came with the breakup
       else if(e.snd !== null) sndPlay(e.snd || 'expl_medium', e.x, 1, e.y);
       if(e.type==='mini') {
@@ -840,6 +860,18 @@ function tickExplQueue() {
         spawnRing(e.x,e.y,e.r*2,25,2,255,150,30);
         spawnDebris(e.x,e.y,15,255,180,50,200,60,0,true);
         spawnSmoke(e.x,e.y,5);
+      } else if(e.type==='big') {
+        // F194: one of the heavy blasts that run through a capital ship's end
+        const w = Math.min(e.r*2.4, (typeof fxCellWorld === 'function') ? fxCellWorld('exp20') : e.r*2.4);
+        if(typeof fxReady === 'function' && fxReady()){
+          fxFire('exp20', e.x, e.y, w, 100 + (Math.random()*40|0));
+          fxFlash(e.x, e.y, e.r*1.3, 36);
+        } else spawnFireball(e.x, e.y, e.r*1.4, 50);
+        spawnRing(e.x, e.y, e.r*3.2, 42, 4, 255, 225, 170);
+        spawnDebris(e.x, e.y, 16, 255,200,90, 255,110,20, true);
+        sparkBurst(e.x, e.y, null, 0, 24, SPK_HOT, {v:10, emb:4});
+        spawnSmoke(e.x, e.y, 4);
+        addShake(3 + Math.min(5, e.r/30), 14);
       } else if(e.type==='final') {
         // v216 (Silvio: C with the flash of B): the big FS blast about as
         // wide as she was, a white flash and a wide ring over it
@@ -2085,6 +2117,11 @@ function fxDemoTick(){
   // (dmgPreset), and stays there
   if(!dd._fxHurt && dd.maxHp && typeof MASKS3D !== 'undefined' && MASKS3D[dd.img]){ dd._fxHurt = true; dd.keepAlive = true; dd.hp = dd.maxHp*0.35; dd.dm = null; if(dmgEligible(dd)) dmgPreset(dd); }
   if(dd.maxHp && dd.hp < dd.maxHp*0.3) dd.hp = dd.maxHp*0.3;
+  // F194: the second Orion burns up once, a few seconds in (&capfx=0: the old death)
+  const dx = byId('DX')[0];
+  if(dx && !dx.dead && dx.rollT == null && !dx.rolled && !dx._fxBurn && fc > 400){
+    dx._fxBurn = true; dx.hp = 1; if(typeof startDeathRoll === 'function') startDeathRoll(dx);
+  }
   if(fc % 150 === 0){
     const wp = secDef('hornet1'), a = Math.atan2(c1.y - dd.y, c1.x - dd.x);
     pBullets.push({x:dd.x, y:dd.y, vx:Math.cos(a)*wp.spd*TEMPO_K, vy:Math.sin(a)*wp.spd*TEMPO_K, w:12, h:4,
@@ -2093,6 +2130,6 @@ function fxDemoTick(){
   }
   if(fc % 180 === 90 && c2){
     const t = 0.35 + Math.random()*0.3, x = dd.x + (c2.x - dd.x)*t, y = dd.y + (c2.y - dd.y)*t;
-    triggerExpl(x, y, ['fighter','bomber','fighter','cruiser'][(FXD_N++) % 4], 'shivan', null);
+    triggerExpl(x, y, ['fighter','bomber','cruiser','destroyer'][(FXD_N++) % 4], 'shivan', null);
   }
 }

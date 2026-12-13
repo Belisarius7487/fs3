@@ -3192,7 +3192,9 @@ const SCRIPT_WAVES = {
        {id:'C1', c:'cr', n:1, spr:'crcain', fac:'shivan', invuln:true, shieldShow:true, noSubs:true, still:true, noWarp:true, x:450, y:180,
         beamFocus:'DD', fireOnly:true, label:'Cain'},
        {id:'C2', c:'cr', n:1, spr:'crlilith', fac:'shivan', invuln:true, shieldShow:true, noSubs:true, still:true, noWarp:true, x:450, y:340,
-        beamFocus:'DD', fireOnly:true, label:'Lilith'}
+        beamFocus:'DD', fireOnly:true, label:'Lilith'},
+       // F194: a second Orion that is left to burn up 4 s in (fxDemoTick)
+       {id:'DX', c:'de', n:1, spr:'deorionright', side:'ally', noFire:true, still:true, noWarp:true, x:300, y:80, label:'GTD Orion (burns)'}
       ], ev:[
        {t:'vernichtet', a:'DD', w:'abzug', a2:'', hold:true}
       ]},
