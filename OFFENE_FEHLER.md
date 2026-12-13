@@ -185,6 +185,8 @@ Nach `str/str16.fs2`, `str17.fs2`, `str18.fs2` und dem Entwurf `Runde4-Entwurf.m
 
 **Nachtrag 4 (Silvio, 13.12.2026, M53):** „Die Hades ignoriert mich nicht und auch die anderen Gegner gehen zu aggressiv auf mich los.“ Im Nachbau trifft die Hades den Spieler mit `noPlayer` (v493) nicht (Probe: 600 s auf ihrem Rumpf, 0 Schaden); v494 hebt zusätzlich den Anteil der Gegnerjäger, die auf Begleiter statt auf den Spieler gehen, in M53 von 0,5 auf 0,85 (`allyShare`, `ALLY_SHARE_NOW`). Falls die Hades im Spiel noch auf ihn feuert: Test mit v494 wiederholen.
 
+**Nachtrag 5 (Silvio, 13.12.2026, Übungsprotokoll v494: vier Tode durch „bolt“ in M53):** `capGunTarget` fiel auf den Spieler zurück, wenn kein eigenes Schiff in Reichweite war (`best || player`); mit `noPlayer` jetzt nicht mehr (v495). Das Protokoll unterscheidet Hades-Geschütze nicht von Jägerfeuer; die übrigen Gegner (Loki, Zeus) greifen ihn weiter an, nur seltener (`allyShare` 0,85).
+
 **Offen / zur Entscheidung:** Karnak in Originalgröße; Thebes nicht Hauptauftrag; Soyakaze-Unverwundbarkeit (90 s) und Hades-Beam-Skripte weggelassen (Entwurf); Hades fällt nur durch Schaden. Silvios Urteil fehlt zu allen drei Missionen.
 
 ## F152 — M25: eine Sonne liegt vor Vasuda Prime (gemeldet 27.11.2026, offen)

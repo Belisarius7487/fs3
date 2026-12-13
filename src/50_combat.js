@@ -2851,7 +2851,7 @@ function capGunTarget(e){
     if(d<bd){ bd=d; best=a; }
   }
   // F142: she is here for her list only - no falling back to the player.
-  if(e.fireOnly) return best;
+  if(e.fireOnly || e.noPlayer) return best;     // F195: noPlayer - never the player either
   // A ship that cannot be locked (the Pegasus) is not a target for the
   // guns either; with nothing else in reach they hold fire.
   if(best || canLockOn(player)) return best || player;
