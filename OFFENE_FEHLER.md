@@ -1043,3 +1043,4 @@ Nur Optik, keine Zeiten: `deathRollLen` und Breakup unverändert (Kapselstarts u
 - v504: Kugel-Druckwelle (`&wavefx=2`) mit deutlich sichtbarer Schattierung (Lichtfleck außermittig, dunkelroter Rand), weil v503 im Spiel kaum von wavefx=1 zu unterscheiden war.
 - v505: Druckwelle aus der FS-Originalanimation Shockwave01 (`&wavefx=3`, orange eingefärbt, 32 Bilder, jedes Bild so groß gezeichnet, dass sein Außenring auf der Front sitzt; Sheet-Werkzeug tools/pof/mkshock.py, Daten in 63_fxanim.js). Standard bleibt 1 bis Silvio entscheidet.
 - v506: `&wavefx=3` (FS-Originalwelle) ist Standard, die großen gezeichneten Ringe der Explosionen (spawnRing ab 50) sind durch dasselbe Bild ersetzt (spawnShockVis, nur Bild, kein Schub/Schaden, höchstens ein Bild je Explosionsort gleichzeitig). `&wavefx=1` = alte Ringe.
+- v507: Welle flüssiger: 54 statt 32 Bilder (jedes 3. der 160), zwischen zwei Bildern überblendet, Ringradius mitgeblendet.

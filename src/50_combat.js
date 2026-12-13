@@ -807,11 +807,18 @@ function drawShocks(){
     if(WAVEFXS && typeof fxReady === 'function' && fxReady() && FX_SHEET_META.shock && FX_IMG.shock){
       // F194: the FS animation; its ring is made to sit on the front, so the
       // picture is as large as the wave is wide (and the damage still is the circle)
-      const M = FX_SHEET_META.shock, fi = Math.min(M.n - 1, Math.floor(t*(M.n - 1) + 0.5));
-      const dd = Math.min(s.rMax*3.2, 2*s.r/Math.max(0.1, M.rr[fi]));
+      const M = FX_SHEET_META.shock, fp = Math.max(0, Math.min(M.n - 1.001, t*(M.n - 1))), fi = Math.floor(fp), ff = fp - fi;
+      // between two frames the ring radius is blended too, so the picture grows smoothly
+      const rr = M.rr[fi]*(1 - ff) + M.rr[fi + 1]*ff;
+      const dd = Math.min(s.rMax*3.2, 2*s.r/Math.max(0.1, rr));
       if(s.rot == null) s.rot = Math.random()*Math.PI*2;
-      ctx.globalAlpha = Math.min(1, (1 - t)*3);
+      const al = Math.min(1, (1 - t)*3);
+      // two frames laid over each other in the share they are between: the
+      // animation runs on at the draw rate instead of in steps
+      ctx.globalAlpha = al*(1 - ff);
       fxFrame('shock', fi, s.x, s.y, dd, s.rot);
+      ctx.globalAlpha = al*ff;
+      fxFrame('shock', fi + 1, s.x, s.y, dd, s.rot);
       ctx.globalAlpha = 1;
     } else if(s.sh){
       // The same wave seen as a ball of light: a soft bubble whose rim is

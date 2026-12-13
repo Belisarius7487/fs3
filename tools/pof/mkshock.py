@@ -9,7 +9,7 @@ import numpy as np
 SRC, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
 files = {os.path.basename(p).lower(): p for p in glob.glob(SRC + '/*.dds')}
-STEP, CELL, COLS = 5, 256, 8
+STEP, CELL, COLS = 3, 256, 8
 idx = list(range(0, 160, STEP)); rows = (len(idx) + COLS - 1)//COLS
 # luminance -> orange: deep red, orange, yellow, white-hot
 STOPS = [(0.0, (0, 0, 0)), (0.18, (90, 24, 4)), (0.45, (235, 105, 24)), (0.75, (255, 190, 100)), (1.0, (255, 248, 225))]
@@ -36,7 +36,7 @@ for k, i in enumerate(idx):
         if prof[r] > 0.16: out = (r + 1)/100.0; break
     rr.append(round(max(out, 0.06), 3))
 # the first frames show only the core and its halo: let the ring grow smoothly from it
-for k in range(0, 11): rr[k] = round(0.08 + 0.17*k/10, 3)
+for k in range(0, 18): rr[k] = round(0.08 + 0.17*k/17, 3)
 sheet.save(OUT + '/fx_shock.webp', quality=80, method=6)
 print(json.dumps({'n': len(idx), 'cols': COLS, 'cell': CELL, 'rr': rr}))
 print(os.path.getsize(OUT + '/fx_shock.webp'))
