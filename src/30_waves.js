@@ -1458,7 +1458,8 @@ function tickAllyRam(){
       if(a.uid != null && typeof EV_RAM !== 'undefined') EV_RAM[a.uid] = true;
       t.crossHold = Math.round(a.ramHold*TICK_HZ);
       hullHit(a.x, a.y);
-      triggerExpl(a.x, a.y, 'destroyer', a.faction, a);
+      // No explosion of our own here: her hull breaking up does that (a second
+      // one read as two Typhons blowing up, Silvio 13.12.2026).
       spawnShock(a.x, a.y, 170, 3.0, 0.024);
       SUB_MSGS.push({x:t.x, y:t.y-40, txt:'ENGINES DOWN', life:300, ml:300, ally:false});
       a.ramFoe = null; a.hp = 0;

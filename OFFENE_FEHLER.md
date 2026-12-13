@@ -187,6 +187,8 @@ Nach `str/str16.fs2`, `str17.fs2`, `str18.fs2` und dem Entwurf `Runde4-Entwurf.m
 
 **Nachtrag 5 (Silvio, 13.12.2026, Übungsprotokoll v494: vier Tode durch „bolt“ in M53):** `capGunTarget` fiel auf den Spieler zurück, wenn kein eigenes Schiff in Reichweite war (`best || player`); mit `noPlayer` jetzt nicht mehr (v495). Das Protokoll unterscheidet Hades-Geschütze nicht von Jägerfeuer; die übrigen Gegner (Loki, Zeus) greifen ihn weiter an, nur seltener (`allyShare` 0,85).
 
+**Nachtrag 6 (Silvio, 13.12.2026):** „Ich habe den Eindruck als würden 2 Typhons explodieren, wenn die Hades gerammt wird.“ `tickAllyRam` löste beim Aufprall eine eigene Explosion aus, und die Hope brach danach noch einmal auseinander. Die eigene Explosion ist weg (v496), es bleibt der Stoß und der Untergang der Hope (5 s später, Todeskampf). Im Spiel noch nicht angesehen.
+
 **Offen / zur Entscheidung:** Karnak in Originalgröße; Thebes nicht Hauptauftrag; Soyakaze-Unverwundbarkeit (90 s) und Hades-Beam-Skripte weggelassen (Entwurf); Hades fällt nur durch Schaden. Silvios Urteil fehlt zu allen drei Missionen.
 
 ## F152 — M25: eine Sonne liegt vor Vasuda Prime (gemeldet 27.11.2026, offen)
