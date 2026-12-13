@@ -9174,8 +9174,6 @@ const SCRIPT_WAVES = {
        {t:'gemerkt', a:'trans', w:'zielerfuellt', a2:'The cargo is known'},
        {t:'gemerkt', a:'trans', w:'nebenziel', a2:'Destroy the Boadicea', kurz:'Boadicea', zu:'BO', col:'destroy'},
        // The shell breaks in stages under fire.
-       {t:'rumpfUnter', a:'BO', b:75, w:'brocken', a2:'BO'},
-       {t:'rumpfUnter', a:'BO', b:50, w:'brocken', a2:'BO'},
        {t:'rumpfUnter', a:'BO', b:25, w:'brocken', a2:'BO'},
        // At the last stage the Iceni is bare: she runs and jumps a few seconds later.
        {t:'rumpfUnter', a:'BO', b:25, w:'aufdecken', a2:'IC'},
@@ -10587,11 +10585,11 @@ function evFire(ev){
         // Chunks of the shell break away stage by stage (drawn by the 3D
         // field, f3dChunkMat); dust and sparks go with them.
         const _k = u._chunkStage || 0; u._chunkStage = _k + 1;
-        const _n = [3, 3, 2][_k] || 0;
+        const _n = [8][_k] || 0;   // Silvio 13.12.2026: all parts break away at once
         const _t = ((typeof performance !== 'undefined') ? performance.now() : Date.now())/1000;
         u._chunkT = u._chunkT || {};
         u._chunkOrder = u._chunkOrder || [0,1,2,3,4,5,6,7].sort(function(){ return Math.random()-0.5; });
-        for(let j=0;j<_n;j++) u._chunkT[u._chunkOrder[_k===0 ? j : (_k===1 ? 3+j : 6+j)]] = _t;
+        for(let j=0;j<_n;j++) u._chunkT[u._chunkOrder[j]] = _t;
         for(let k=0;k<3;k++){
           const a = Math.random()*Math.PI*2, r = 150*FIELD_K*Math.random();
           spawnDebris(u.x+Math.cos(a)*r, u.y+Math.sin(a)*r, 70, 150,130,110, 90,80,70, true);
@@ -10601,8 +10599,9 @@ function evFire(ev){
       }
       break;
     case 'innenAus':
-      // M56: the ship inside the Boadicea's model gives way to the real Iceni
-      for(const u of byId(arg)) u._innerGone = true;
+      // M56: the ship inside the Boadicea's model IS the Iceni. Her own unit
+      // stays undrawn; the model's ship is shown until the unit jumps out.
+      for(const u of byId(arg)) u._innerShip = byId('IC')[0] || null;
       break;
     case 'fokusAus':
       // FS2 round 1 (M58): the Azazel fired on the Vigilant alone; with her gone
@@ -10750,7 +10749,7 @@ function evFire(ev){
       // she can be locked, aimed at and hit like any ship of ours. On a
       // scanned freighter (M39, the pirates) the lock comes free as well -
       // a scan target is cargo and cannot be locked until then.
-      for(const u of byId(arg)){ u.hidden = false; u.noTarget = false; u.unarmed = false; u.noDraw = false;
+      for(const u of byId(arg)){ u.hidden = false; u.noTarget = false; u.unarmed = false;
         // STR round 3 (M45): a veiled ship takes hits from here on.
         if(u.veil){ u.veil = false; u.invuln = false; } }
       break;

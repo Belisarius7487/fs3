@@ -1185,7 +1185,10 @@ function f3dRender(items, warm, beams){
       // v202: debris pieces only fly when she breaks up (it.deb: that piece)
       if(it.deb != null){ if(p.node !== it.deb) continue; }
       else if(p.node && DN && DN[p.node] && DN[p.node].k === 'deb') continue;
-      if(p.inner && it.e && it.e._innerGone) continue;
+      if(p.inner && it.e && it.e._innerShip){
+        const _sh = it.e._innerShip;
+        if(_sh.dead || enemies.indexOf(_sh) < 0 || (_sh.warpOut > 0 && _sh.warpOut < _sh.warpMax*0.4)) continue;
+      }
       // M56: a chunk of the Boadicea's shell that has broken away flies off
       let _cm = null;
       if(p.chunk != null && it.e && it.e._chunkT && it.e._chunkT[p.chunk] != null){

@@ -418,6 +418,10 @@ function dkPlaceCargo(e, uid){
 // Where carried cargo sits: its dock on hers, as far off as their two
 // hulls let it (dkMeet). Also its depth against her middle (c._seatZ)
 // and how thin it is drawn between her arms (c._thin).
+// Pairs whose carrier reaches INTO the cargo: the seat moves in by this share
+// of the cargo's length, measured from the model pictures (Silvio, FRED view
+// of the Dis, 13.12.2026: her arms run into the SAC 3's open rear end).
+const DK_SEAT_IN = {'frdis|fcsac3': 0.10};
 function dkSeat(f, c, iA){
   if(iA == null) iA = (f._dk && f._dk.t === c) ? f._dk.iA : dkPick(f, true);
   if(c._gapFor !== f || c._gapI !== iA){
@@ -426,7 +430,10 @@ function dkSeat(f, c, iA){
     c._gap = mt.gap; c._thin = mt.thin;
   }
   const A = dkPose(f, iA), C = dkPose(c, 0);
-  const px = A.x + A.vx*c._gap, py = A.y + A.vy*c._gap;
+  const _in = DK_SEAT_IN[f.img + '|' + c.img];
+  let gp = c._gap;
+  if(_in){ const ci = IMGS[c.img]; if(ci) gp -= _in*ci.width*c.sc; }
+  const px = A.x + A.vx*gp, py = A.y + A.vy*gp;
   c._seatZ = A.z - C.z;
   return {x: px - (C.x - c.x), y: py - (C.y - c.y)};
 }
