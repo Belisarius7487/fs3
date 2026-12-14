@@ -33,6 +33,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
 | F200 | **FS2 Runde 2 (M61 bis M66)**: The Great Hunt, Painting Madness (neue Zusatzmission), Slaying Ravana, The Sixth Wonder, Into the Maelstrom, Feint! Parry! Riposte!; dazu schwere Strahlen von Großkampfschiffen im Nebel | v522 |
+| F201 | **Silvios Kritik an FS2 Runde 2 (v522), 14.12.2026**: siehe Abschnitt F201, noch nichts behoben | v522 |
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
 | F169 | **Die sechs Waffen, die der STR-Strang braucht** (Silvio, 3.12.2026: „Ich würde nur die Waffen nehmen, die eine Mission auch wirklich braucht" und „Gerne alle auf einmal einbauen statt in 3 verschiedenen Bauzyklen"). Aus den Waffenvorräten der 18 STR-Missionen ausgelesen; alles andere, was der Spieler dort fliegt, hat FS3 schon aus dem FS1-Strang. Waffen, die nur Gegner oder Geschütztürme tragen (Unknown Bomb, Barracuda, Fang, Serkr, UD-1 Volz, VLL-9, Fusion Mortar), fallen weg. **Leech Cannon:** im Original saugt sie Energie ab, bei uns haben Gegner keine Energieverwaltung — Silvio, 3.12.2026: Möglichkeit A („Ich würde auch A empfehlen"), also der Getroffene setzt mit dem Feuern aus, **und** zusätzlich „dann darf sie gerne auch Schilde unten halten" | v408 |
 | F167 | **GTI- und GTVA-Logo für die Stränge STR und FS2** (Silvio hat sie am 2.12.2026 nachgereicht). Das GTA-Logo für FS1 ist schon abgenommen. Neu ist außerdem, dass das Emblem in Breite **und** Höhe ins Fenster eingepasst wird — GTI und GTVA sind gedrungener als das GTA und wären sonst oben und unten angeschnitten | v406 |
@@ -1044,3 +1045,16 @@ Lucifer in M69, M71, M72, M74, M75); sie werden ohnehin ersetzt.
 sie nur für `fs1`. Das Original `str/str01.fs2` setzt selbst drei PVF Anubis
 ein. Silvio, 4.12.2026 (Auswahlkarte): „Anubis bekommt das STR-Flag“ — in
 v424 eingetragen.
+
+## F201 — Silvios Kritik an FS2 Runde 2 (14.12.2026, wörtlich)
+
+Noch nichts behoben. Vor dem Bau die Originaldateien (`fs2/`) zu Ankunftsorten, Warp-Positionen, Bahnen, Waffenlisten und Gegnerzahlen selbst nachlesen und Abweichungen mit Silvio besprechen.
+
+- Ravana: „Die vorderen Beams der Ravana haben die falschen Sounds."
+- M61: „Muss ich mehr testen, bevor ich was dazu sagen kann."
+- M62: „Der Spieler hat hier leider sehr wenig zu tun, da irgendwann keine Jäger und Bomber mehr kommen."
+- M63: „Wieso hat der Spieler hier nur läppische Harpoons? Die Ravana als auch ihre Subsysteme lassen sich nicht als Ziel aufschalten. Waffen und Navigation habe ich ausgeschalten, indem ich einfach solange geschossen habe, bis ich die richtigen Subsysteme ausgeschaltet habe. Die Buttons dafür sind aber nicht grün geworden."
+- M64: „Viel zu wenig gegner. Wenn die Colossus dann mal endlich auftaucht, ist schon alles erledigt."
+- M65: „Absolutes chaos bei den Flugbahnen und der Wegfindung der Gasminer. In der Originalmission warpt die Parapet am Sprungknoten rein und nicht hinter dem Konvoi. Auch die gegnerischen Kreuzer warpen durch den Sprungknoten rein und fahren dann in Richtung Konvoi."
+- M66: „In dieser Mission geht einfach alles schief. Die Rampart ist nicht zu retten und die Repulse explodiert sobald die Colossus reinwarpt, weil sie auf derselben Bahn liegt."
+- Allgemein: Silvio zweifelt, dass die Originaldateien über Namen und Schiffsarten hinaus geprüft werden; dieselben Fehler wie in früheren Missionen kehren wieder.
