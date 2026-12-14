@@ -25,7 +25,16 @@ function tgtCan(o){
   // a stealth hull cannot be held (the Loki of the NTF, as canLockOn)
   if(!ally && typeof LOCKLESS_HULLS !== 'undefined' && LOCKLESS_HULLS[o.img]) return false;
   // in the gas only as far as the chevrons are seen
-  if(nebulaOn() && Math.hypot(o.x - player.x, o.y - player.y) > CHEV_FADE) return false;
+  // (F201: a big hull counts from its edge, not its middle - the Ravana is
+  // longer than the whole fog range, so no spot of the field was close enough)
+  if(nebulaOn()){
+    let d = Math.hypot(o.x - player.x, o.y - player.y);
+    if(typeof isLargeShip === 'function' && isLargeShip(o)){
+      const b = eBox(o), ex = Math.max(b[0] - player.x, 0, player.x - (b[0] + b[2])), ey = Math.max(b[1] - player.y, 0, player.y - (b[1] + b[3]));
+      d = Math.min(d, Math.hypot(ex, ey));
+    }
+    if(d > CHEV_FADE) return false;
+  }
   return true;
 }
 function tgtHostile(o){ return enemies.indexOf(o) >= 0 && !neutralLike(o); }   // F37

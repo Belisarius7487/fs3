@@ -981,7 +981,11 @@ function drawHostileMark(e){
   if(e.warpOut>0 && !(e.fleeT0>0 || e.escF!=null)) return;
   let a = 1;
   if(nebulaOn()){
-    const d = Math.hypot(e.x-player.x, e.y-player.y);
+    let d = Math.hypot(e.x-player.x, e.y-player.y);
+    if(typeof isLargeShip === 'function' && isLargeShip(e)){      // F201: from the edge of a big hull
+      const b = eBox(e), ex = Math.max(b[0]-player.x, 0, player.x-(b[0]+b[2])), ey = Math.max(b[1]-player.y, 0, player.y-(b[1]+b[3]));
+      d = Math.min(d, Math.hypot(ex, ey));
+    }
     if(d >= CHEV_FADE) return;
     a = (d <= CHEV_FULL) ? 1 : (CHEV_FADE-d)/(CHEV_FADE-CHEV_FULL);
   }
@@ -1212,7 +1216,9 @@ function objEndState(o){
     const alive = (typeof byId === 'function') && byId(id).length > 0;
     const left  = (typeof EV_LEFT !== 'undefined') && (EV_LEFT[id] || EV_FLED[id]);
     const taken = (typeof EV_TAKEN !== 'undefined') && !!EV_TAKEN[id];
-    const mark  = (typeof EV_MARK !== 'undefined') ? EV_MARK[id] : '';
+    let mark  = (typeof EV_MARK !== 'undefined') ? EV_MARK[id] : '';
+    // F201: a button on one subsystem is judged by that subsystem, whatever mark the ship carries (the Ravana is marked for destruction).
+    if(o.sub && o.col !== 'none') mark = 'disable';
     // F192: a scan is done when the scan is, not when the target is gone.
     if(o.col === 'none' && typeof noteScanned === 'function'){ if(noteScanned(id)) good++; continue; }
     if(mark === 'destroy'){ if(!alive && !left) good++; }
@@ -1263,6 +1269,7 @@ function objAutoState(o){
     const left = !!(EV_LEFT[id] || EV_FLED[id]), taken = !!EV_TAKEN[id];
     let mark = EV_MARK[id] || '';
     if(!mark && o.col !== 'none') mark = (o.sideSeen === 'ally') ? 'protect' : 'destroy';   // as objEndState: gone and unmarked is done
+    if(o.sub && o.col !== 'none') mark = 'disable';   // F201: see objEndState
     if(o.col === 'none'){                       // a scan
       if(noteScanned(id)) good++;
       else if(!alive) bad++;

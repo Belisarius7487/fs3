@@ -13626,6 +13626,15 @@ const SCRIPT_WAVES = {
        {id:'BA', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan', x:450, y:180, label:'Virgo'},
        {id:'AS', c:'fi', n:1, size:3, spr:'fiastaroth', fac:'shivan', x:450, y:380, label:'Libra'},
        {id:'NA', c:'bo', n:1, size:3, spr:'bonahema', fac:'shivan', x:480, y:280, label:'Aquarius'},
+       // More of them keep coming while the Ravana lives, a wave when the one before is down (Silvio, 14.12.2026: the player had nothing to do).
+       {id:'F1', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan', wait:true, warpIn:true, x:470, y:200, label:'Wave 1'},
+       {id:'N1', c:'bo', n:1, size:3, spr:'bonahema', fac:'shivan', wait:true, warpIn:true, x:480, y:340, label:'Wave 2'},
+       {id:'F2', c:'fi', n:1, size:4, spr:'fimara', fac:'shivan', wait:true, warpIn:true, x:470, y:260, label:'Wave 3'},
+       {id:'N2', c:'bo', n:1, size:4, spr:'bonephilim', fac:'shivan', wait:true, warpIn:true, x:480, y:310, label:'Wave 4'},
+       {id:'F3', c:'fi', n:1, size:4, spr:'fimanticore', fac:'shivan', wait:true, warpIn:true, x:470, y:230, label:'Wave 5'},
+       {id:'N3', c:'bo', n:1, size:4, spr:'bonahema', fac:'shivan', wait:true, warpIn:true, x:480, y:290, label:'Wave 6'},
+       {id:'F4', c:'fi', n:1, size:4, spr:'fiastaroth', fac:'shivan', wait:true, warpIn:true, x:470, y:330, label:'Wave 7'},
+       {id:'N4', c:'bo', n:1, size:4, spr:'bonephilim', fac:'shivan', wait:true, warpIn:true, x:480, y:220, label:'Wave 8'},
        // The damaged ships that follow.
        {id:'KH', mark:'protect', c:'co', n:1, spr:'cosobek', side:'ally', wait:true, warpIn:true, hurt:0.85, x:250, y:260, still:true, stay:true, label:'GVCv Khenmu'},
        {id:'HE', mark:'protect', c:'cr', n:1, spr:'crleviathan', side:'ally', wait:true, warpIn:true, hurt:0.8, x:230, y:330, still:true, stay:true, label:'GTC Heisenberg'},
@@ -13649,6 +13658,14 @@ const SCRIPT_WAVES = {
        // The Delacroix is down: the other two jump in.
        {t:'vernichtet', a:'DE', d:3, w:'einwarpen', a2:'KH'},
        {t:'vernichtet', a:'DE', d:7, w:'einwarpen', a2:'HE'},
+       {t:'alleZerstoert', a:'BA+AS+NA', d:3, w:'einwarpen', a2:'F1'},
+       {t:'alleZerstoert', a:'F1', d:3, w:'einwarpen', a2:'N1'},
+       {t:'alleZerstoert', a:'N1', d:3, w:'einwarpen', a2:'F2'},
+       {t:'alleZerstoert', a:'F2', d:3, w:'einwarpen', a2:'N2'},
+       {t:'alleZerstoert', a:'N2', d:3, w:'einwarpen', a2:'F3'},
+       {t:'alleZerstoert', a:'F3', d:3, w:'einwarpen', a2:'N3'},
+       {t:'alleZerstoert', a:'N3', d:3, w:'einwarpen', a2:'F4'},
+       {t:'alleZerstoert', a:'F4', d:3, w:'einwarpen', a2:'N4'},
        // They pull back before they are lost.
        {t:'rumpfUnter', a:'KH', b:40, w:'raus', a2:'KH'},
        {t:'rumpfUnter', a:'HE', b:50, w:'raus', a2:'HE'},
@@ -13668,7 +13685,7 @@ const SCRIPT_WAVES = {
   // the other, each when the one before is lost. The player must get close or
   // her flak catches the torpedoes. Silvio, 14.12.2026: her subsystems can be
   // destroyed here, the weapons first.
-  63:{name:'Slaying Ravana', noCapAnswer:true, allyFleet:['fihercmk2','bomedusa'], ship:'boboanerges', fac:'ntf', o:'clear', live:12, mod:'nebula',
+  63:{name:'Slaying Ravana', noCapAnswer:true, allyFleet:['fihercmk2','bomedusa'], ship:'boboanerges', sec:'cyclops', fac:'ntf', o:'clear', live:12, mod:'nebula',
       ziel:'Destroy Ravana',
       zielKurz:'Ravana', zielZu:'RV', zielCol:'destroy',
       brief:{text:'The allied attack against the Shivan destroyer Ravana has stalled. Alpha will fly the GTB Boanerges with Cyclops torpedoes. Get close to the target or its flak will intercept your torpedoes. Destroy the Ravana to secure the jump node between the nebula and Gamma Draconis.',
@@ -13738,12 +13755,12 @@ const SCRIPT_WAVES = {
        // The besiegers.
        {id:'CT', mark:'destroy', c:'cr', n:1, spr:'ntfcrleviathan', fac:'ntf', x:470, y:235, still:true, noWarp:true, noFlee:true,
         beamFocus:'EN', fireOnly:true, label:'NTC Cato'},
-       {id:'PI', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', hurt:0.56, x:420, y:200, label:'Pisces'},
-       {id:'LE', c:'bo', n:1, size:3, spr:'bozeus', fac:'ntf', wait:true, warpIn:true, x:520, y:200, label:'Leo'},
-       {id:'VI', c:'bo', n:1, size:3, spr:'bozeus', fac:'ntf', wait:true, warpIn:true, x:520, y:340, label:'Virgo'},
-       {id:'AR', c:'bo', n:1, size:3, spr:'bozeus', fac:'ntf', wait:true, warpIn:true, x:540, y:260, label:'Aries'},
-       {id:'TA', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', wait:true, warpIn:true, x:540, y:300, label:'Taurus'},
-       {id:'GE', c:'bo', n:1, size:3, spr:'bozeus', fac:'ntf', wait:true, warpIn:true, x:520, y:240, label:'Gemini'},
+       {id:'PI', c:'fi', n:1, size:5, spr:'fiherc', fac:'ntf', hurt:0.56, x:420, y:200, label:'Pisces'},
+       {id:'LE', c:'bo', n:1, size:5, spr:'bozeus', fac:'ntf', wait:true, warpIn:true, x:520, y:200, label:'Leo'},
+       {id:'VI', c:'bo', n:1, size:5, spr:'bozeus', fac:'ntf', wait:true, warpIn:true, x:520, y:340, label:'Virgo'},
+       {id:'AR', c:'bo', n:1, size:5, spr:'bozeus', fac:'ntf', wait:true, warpIn:true, x:540, y:260, label:'Aries'},
+       {id:'TA', c:'fi', n:1, size:7, spr:'filoki', fac:'ntf', wait:true, warpIn:true, x:540, y:300, label:'Taurus'},
+       {id:'GE', c:'bo', n:1, size:5, spr:'bozeus', fac:'ntf', wait:true, warpIn:true, x:520, y:240, label:'Gemini'},
        {id:'HW', mark:'destroy', c:'co', n:1, spr:'ntfcodeimos', fac:'ntf', wait:true, hurt:0.63, x:480, y:320, still:true, noFlee:true, label:'NTCv Hawkwood'},
        {id:'CQ', mark:'destroy', c:'cr', n:1, spr:'ntfcrleviathan', fac:'ntf', wait:true, x:500, y:200, still:true, noFlee:true, label:'NTC Conquest'},
        {id:'DL', mark:'destroy', c:'co', n:1, spr:'ntfcodeimos', fac:'ntf', wait:true, x:500, y:350, still:true, noFlee:true, label:'NTCv Dauntless'},
@@ -13781,8 +13798,8 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'CT', d:10, w:'einwarpen', a2:'HW'},
        {t:'vernichtet', a:'HW', solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'CQ'},
        {t:'vernichtet', a:'HW', solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'DL'},
-       // The last wave is down: the Colossus - if the station still stands.
-       {t:'alleZerstoert', a:'GE', d:5, w:'einwarpen', a2:'CO'},
+       // The last wave is just arriving: the Colossus jumps in while it is still fighting - if the station still stands.
+       {t:'da', a:'TA', d:3, w:'einwarpen', a2:'CO'},
        // The station nearly gone and no Colossus yet: the pods.
        {t:'rumpfUnter', a:'EN', b:20, solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'PD'},
        // The end. The station is lost: the cruisers are not stopped.
@@ -13811,10 +13828,10 @@ const SCRIPT_WAVES = {
        {id:'R1', c:'ast', n:40, spread:1},
        {id:'A2', c:'fi', n:1, size:3, spr:'fiperseus', side:'ally', label:'Alpha'},
        // The convoy, left to right.
-       {id:'PA', mark:'protect', c:'fr', n:1, spr:'frtriton', side:'ally', x:60, y:225, cross:0.12, toNode:'CP', hullMul:0.4, label:'GTFr Parracombe'},
+       {id:'PA', mark:'protect', c:'fr', n:1, spr:'frtriton', side:'ally', faceRight:true, x:60, y:225, cross:0.12, toNode:'CP', hullMul:0.4, label:'GTFr Parracombe'},
        {id:'PK', c:'fc', n:1, spr:'fctctri', side:'ally', ride:'PA', label:'TC-TRI'},
-       {id:'AV', mark:'protect', c:'fr', n:1, spr:'gmzephyrus', side:'ally', x:40, y:275, cross:0.12, toNode:'CP', hullMul:0.4, label:'GTG Avila'},
-       {id:'JO', mark:'protect', c:'fr', n:1, spr:'gmanuket', side:'ally', x:60, y:325, cross:0.12, toNode:'CP', hullMul:0.4, label:'GVG Jooyun'},
+       {id:'AV', mark:'protect', c:'fr', n:1, spr:'gmzephyrus', side:'ally', faceRight:true, x:40, y:275, cross:0.12, toNode:'CP', hullMul:0.4, label:'GTG Avila'},
+       {id:'JO', mark:'protect', c:'fr', n:1, spr:'gmanuket', side:'ally', faceRight:true, x:60, y:325, cross:0.12, toNode:'CP', hullMul:0.4, label:'GVG Jooyun'},
        {id:'KA', c:'fi', n:1, size:4, spr:'fiserapis', side:'ally', label:'Kappa'},
        // The sentry guns, asleep until somebody comes close.
        {id:'S1', mark:'destroy', c:'sg', n:1, spr:'sgalastor', fac:'ntf', hidden:true, x:230, y:180},
@@ -13836,10 +13853,10 @@ const SCRIPT_WAVES = {
        {id:'AQ', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, warpIn:true, x:520, y:340, label:'Aquarius'},
        {id:'CN', c:'bo', n:1, size:3, spr:'bomedusa', fac:'ntf', wait:true, warpIn:true, x:600, y:260, label:'Cancer'},
        {id:'AI', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, warpIn:true, x:620, y:300, label:'Aries'},
-       {id:'MS', mark:'destroy', c:'cr', n:1, spr:'ntfcrfenris', fac:'ntf', wait:true, x:560, y:275, still:true, noFlee:true, beamFocus:'PA>AV>JO', fireOnly:true, hullMul:3, beamMul:7, label:'NTC Maelstrom'},
+       {id:'MS', mark:'destroy', c:'cr', n:1, spr:'ntfcrfenris', fac:'ntf', wait:true, warpIn:true, x:750, y:185, noFlee:true, beamFocus:'PA>AV>JO', fireOnly:true, hullMul:3, beamMul:7, label:'NTC Maelstrom'},
        // Parapet and Theta come with her.
-       {id:'PP', c:'co', n:1, spr:'codeimos', side:'ally', wait:true, warpIn:true, x:300, y:275, still:true, stay:true, label:'GTCv Parapet'},
-       {id:'TH', c:'fi', n:1, size:3, spr:'fiperseus', side:'ally', wait:true, label:'Theta'},
+       {id:'PP', c:'co', n:1, spr:'codeimos', side:'ally', wait:true, warpIn:true, x:740, y:215, still:true, stay:true, label:'GTCv Parapet'},
+       {id:'TH', c:'fi', n:1, size:3, spr:'fiperseus', side:'ally', wait:true, x:720, y:240, label:'Theta'},
        {id:'CO', c:'de', n:1, spr:'sdcolossus', ally:'colossus_story', side:'ally', wait:true, warpIn:true, label:'GTVA Colossus'}
      ], ev:[
        {t:'sek', a:1, w:'nebenziel', a2:'Destroy all sentry guns', kurz:'Sentry guns', zu:'S1+S2+S3+S4+S5+S6+S7+S8+S9+S14+S17', soll:11, zaehl:'vernichtet', col:'destroy'},
@@ -33021,7 +33038,11 @@ function drawHostileMark(e){
   if(e.warpOut>0 && !(e.fleeT0>0 || e.escF!=null)) return;
   let a = 1;
   if(nebulaOn()){
-    const d = Math.hypot(e.x-player.x, e.y-player.y);
+    let d = Math.hypot(e.x-player.x, e.y-player.y);
+    if(typeof isLargeShip === 'function' && isLargeShip(e)){      // F201: from the edge of a big hull
+      const b = eBox(e), ex = Math.max(b[0]-player.x, 0, player.x-(b[0]+b[2])), ey = Math.max(b[1]-player.y, 0, player.y-(b[1]+b[3]));
+      d = Math.min(d, Math.hypot(ex, ey));
+    }
     if(d >= CHEV_FADE) return;
     a = (d <= CHEV_FULL) ? 1 : (CHEV_FADE-d)/(CHEV_FADE-CHEV_FULL);
   }
@@ -33252,7 +33273,9 @@ function objEndState(o){
     const alive = (typeof byId === 'function') && byId(id).length > 0;
     const left  = (typeof EV_LEFT !== 'undefined') && (EV_LEFT[id] || EV_FLED[id]);
     const taken = (typeof EV_TAKEN !== 'undefined') && !!EV_TAKEN[id];
-    const mark  = (typeof EV_MARK !== 'undefined') ? EV_MARK[id] : '';
+    let mark  = (typeof EV_MARK !== 'undefined') ? EV_MARK[id] : '';
+    // F201: a button on one subsystem is judged by that subsystem, whatever mark the ship carries (the Ravana is marked for destruction).
+    if(o.sub && o.col !== 'none') mark = 'disable';
     // F192: a scan is done when the scan is, not when the target is gone.
     if(o.col === 'none' && typeof noteScanned === 'function'){ if(noteScanned(id)) good++; continue; }
     if(mark === 'destroy'){ if(!alive && !left) good++; }
@@ -33303,6 +33326,7 @@ function objAutoState(o){
     const left = !!(EV_LEFT[id] || EV_FLED[id]), taken = !!EV_TAKEN[id];
     let mark = EV_MARK[id] || '';
     if(!mark && o.col !== 'none') mark = (o.sideSeen === 'ally') ? 'protect' : 'destroy';   // as objEndState: gone and unmarked is done
+    if(o.sub && o.col !== 'none') mark = 'disable';   // F201: see objEndState
     if(o.col === 'none'){                       // a scan
       if(noteScanned(id)) good++;
       else if(!alive) bad++;
@@ -37407,7 +37431,16 @@ function tgtCan(o){
   // a stealth hull cannot be held (the Loki of the NTF, as canLockOn)
   if(!ally && typeof LOCKLESS_HULLS !== 'undefined' && LOCKLESS_HULLS[o.img]) return false;
   // in the gas only as far as the chevrons are seen
-  if(nebulaOn() && Math.hypot(o.x - player.x, o.y - player.y) > CHEV_FADE) return false;
+  // (F201: a big hull counts from its edge, not its middle - the Ravana is
+  // longer than the whole fog range, so no spot of the field was close enough)
+  if(nebulaOn()){
+    let d = Math.hypot(o.x - player.x, o.y - player.y);
+    if(typeof isLargeShip === 'function' && isLargeShip(o)){
+      const b = eBox(o), ex = Math.max(b[0] - player.x, 0, player.x - (b[0] + b[2])), ey = Math.max(b[1] - player.y, 0, player.y - (b[1] + b[3]));
+      d = Math.min(d, Math.hypot(ex, ey));
+    }
+    if(d > CHEV_FADE) return false;
+  }
   return true;
 }
 function tgtHostile(o){ return enemies.indexOf(o) >= 0 && !neutralLike(o); }   // F37
