@@ -406,6 +406,8 @@ W.run("toggleShipMenu(); swapShip('fihorus')"); ok('and it is a full hull', P().
 // (31 was its first until Black Omega took mission 31), and a number
 // copied into this check would go stale with the next one.
 const NTF1 = W.run('CYCLES.find(c=>c.roster===ROSTER_NTF).first');
+// FS2 round 2 holds 61 to 66, so the Shivan cycle starts later (67); read, not copied.
+const SH1 = W.run('CYCLES.find(c=>c.tabs).first');
 console.log('Cycles: each brings its own fleet');
 {
   // v240: the FS1 strand opens the run (its missions 1-3 replace the old
@@ -416,8 +418,8 @@ console.log('Cycles: each brings its own fleet');
      W.run('cycleAt('+(NTF1-1)+')')===hol && hol.first===4);
   ok('wave '+NTF1+' opens the NTF cycle, and it holds to 60',
      ntf.first===NTF1 && W.run('cycleAt(59)')===ntf && W.run('cycleAt(60)')===ntf);
-  ok('wave 61 opens the Shivan cycle, and it holds after that',
-     W.run('cycleAt(61)').first===61 && W.run('cycleAt(140)')===W.run('cycleAt(61)'));
+  ok('wave '+SH1+' opens the Shivan cycle, and it holds after that',
+     W.run('cycleAt('+SH1+')').first===SH1 && W.run('cycleAt(140)')===W.run('cycleAt('+SH1+')'));
   reset();
   W.run("score=95000; enterCycle(cycleAt("+NTF1+"))");
   ok('entering it puts the player in a Myrmidon, fresh', P().ship==='fimyrmidon' && P().hp===P().maxHp);
@@ -455,7 +457,7 @@ ok('?m= starts the run at that wave instead of repeating it',
 
 console.log('Shivan cycle: both fleets, each on its own tab (v163)');
 {
-  reset(); W.run("score=200000; enterCycle(cycleAt(61))");
+  reset(); W.run("score=200000; enterCycle(cycleAt("+SH1+"))");
   ok('tabs are on', W.run('cycleTabs()')===true);
   ok('the roster holds both fleets, Terran first',
      W.run("PLAYER_SHIPS.filter(s=>s.fac==='terran').length")===9 && W.run("PLAYER_SHIPS.filter(s=>s.fac==='vasudan').length")===8

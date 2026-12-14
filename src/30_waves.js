@@ -2811,7 +2811,7 @@ const CYCLES = [
   // STR round 4 (Blood of the Innocents, Abandon Hope, Last Stand) holds 52
   // to 54, so it moves on to 55.
   {first:55, roster:ROSTER_NTF, call:{terran:true,  vasudan:false}},
-  {first:61, roster:ROSTER_NTF.concat(ROSTER_HOL), call:{terran:true, vasudan:true}, tabs:true}
+  {first:67, roster:ROSTER_NTF.concat(ROSTER_HOL), call:{terran:true, vasudan:true}, tabs:true}
 ];
 let cycleNow  = null;   // the CYCLES entry the run is in
 let cycleBase = 0;      // score when it began; hull unlocks count from here
@@ -9356,195 +9356,443 @@ const SCRIPT_WAVES = {
      ]},
   // ── FS2 ROUND 1 END
 
-  // ── SHIVAN CYCLE (61-) ─────────────────────────────────────────
-  // 61 is on this side of the Knossos, the same place as 55-60. The
-  // Shivans come through the portal and look round; the Aeolus stands
-  // guard with the player. She is lost in the end - the mission is how
-  // long she holds and what it costs them (Silvio). The Rakshasas keep
-  // coming, each tougher than the last, until she falls.
-  61:{name:'The Reconnaissance', fac:'shivan', o:'clear', live:4, scene:'knossos',
-      portal:true, portalIn:true,
-      ziel:'COVER THE AEOLUS', u:[
-       {id:'P1', c:'in', n:1, spr:'inknossos45deg', invuln:true, edge:0.5, y:275},
-       // Ours. guard: her loss costs the usual 900. callsOk: the support
-       // call stays open while she is out there.
-       {id:'A1', c:'cr', n:1, spr:'craeolus', side:'ally', x:170, y:270, still:true,
-        guard:true, callsOk:true},
-       // A Rakshasa through the portal. One that is destroyed is replaced
-       // by the next, each a quarter tougher than the one before (Silvio:
-       // only Rakshasas, no destroyer). From 90 s a second line of them.
-       {id:'R1', c:'cr', n:1, spr:'crrakshasa', t:3, replace:1.25},
-       {id:'S1', c:'cr', n:1, spr:'crrakshasa', wait:true, hp:1.25, replace:1.25},
-       {id:'E1', c:'fi', n:1},
-       {id:'B1', c:'bo', n:1, wait:true},
-       {id:'B2', c:'bo', n:1, wait:true},
-       {id:'B3', c:'bo', n:2, wait:true},
-       {id:'B4', c:'bo', n:2, wait:true}
+  // ── FS2 ROUND 2 (M61-M66) ──────────────────────────────────────────
+  // The Great Hunt (fs2/SM1-06). The corvettes Lysander and Actium hunt two
+  // Shivan cruisers in the nebula. When the Iblis is nearly down a Ravana
+  // jumps in and burns the Lysander; the Actium turns away and jumps. Nothing
+  // is blown up by script: the Ravana's beams are held on the Lysander and
+  // she is too strong to stop (Silvio, 14.12.2026).
+  61:{name:'The Great Hunt', noCapAnswer:true, allyFleet:['fihercmk2','bomedusa'], ship:'fihercmk2', fac:'ntf', o:'clear', live:10, mod:'nebula',
+      hunt:'LY+AC',
+      ziel:'Protect Actium and Lysander',
+      zielKurz:'Corvettes', zielZu:'LY+AC', zielSoll:2, zielZaehl:'heil', zielCol:'protect',
+      brief:{text:'The GTCv Lysander and GTCv Actium have crossed the subspace portal into the nebula to hunt two Shivan cruisers. Alpha will provide fighter cover.\n'+
+                  'Eliminate all hostile fighters and bombers first and then assist the corvettes against the cruisers. If either corvette is lost you will withdraw immediately.',
+             ziele:['Protect Actium and Lysander', 'Destroy Asuras', 'Destroy the Shivan fighters']}, u:[
+       {id:'A2', c:'fi', n:1, size:2, spr:'fihercmk2', side:'ally', label:'Alpha'},
+       {id:'BE', c:'fi', n:1, size:3, spr:'fihercmk2', side:'ally', label:'Beta'},
+       {id:'LY', mark:'protect', c:'co', n:1, spr:'codeimos', side:'ally', x:250, y:215, still:true, noWarp:true, stay:true, label:'GTCv Lysander'},
+       {id:'AC', mark:'protect', c:'co', n:1, spr:'codeimos', side:'ally', x:250, y:335, still:true, noWarp:true, stay:true, label:'GTCv Actium'},
+       // The first cruiser lies in the gas, her fighters round her.
+       {id:'AS', mark:'destroy', c:'cr', n:1, spr:'crlilith', fac:'shivan', x:470, y:275, still:true, noWarp:true, noFlee:true, label:'Asuras'},
+       {id:'VI', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan', x:400, y:190, label:'Virgo'},
+       {id:'LI', c:'fi', n:1, size:3, spr:'fiastaroth', fac:'shivan', x:400, y:360, label:'Libra'},
+       {id:'PI', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', x:520, y:230, label:'Pisces'},
+       {id:'TA', c:'fi', n:1, size:3, spr:'fiastaroth', fac:'shivan', x:520, y:330, label:'Taurus'},
+       // Once the Asuras is down.
+       {id:'GE', c:'fi', n:1, size:2, spr:'fiastaroth', fac:'shivan', wait:true, warpIn:true, x:560, y:200, label:'Gemini'},
+       {id:'SC', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, warpIn:true, x:560, y:350, label:'Scorpio'},
+       // The second cruiser, her bombers and a last fighter wing.
+       {id:'IB', mark:'destroy', c:'cr', n:1, spr:'crrakshasa', fac:'shivan', wait:true, x:560, y:275, still:true, noFlee:true, label:'Iblis'},
+       {id:'AQ', c:'bo', n:1, size:2, spr:'boseraphim', fac:'shivan', wait:true, warpIn:true, x:600, y:200, label:'Aquarius'},
+       {id:'CN', c:'fi', n:1, size:3, spr:'fimara', fac:'shivan', wait:true, warpIn:true, x:600, y:350, label:'Cancer'},
+       // The Ravana: her guns are for the Lysander alone, nothing stops her.
+       {id:'RA', c:'de', n:1, spr:'deravana', fac:'shivan', wait:true, x:650, y:275, still:true, noFlee:true, noKill:true,
+        hullMul:8, beamMul:4, beamFocus:'LY', fireOnly:true, label:'Ravana'}
      ], ev:[
-       {t:'sek', a:6,   w:'nachschub', a2:'an'},
-       {t:'sek', a:30,  w:'mehr', a2:'1'},
-       {t:'sek', a:30,  w:'einwarpen', a2:'B1'},
-       {t:'sek', a:60,  w:'mehr', a2:'1'},
-       {t:'sek', a:60,  w:'einwarpen', a2:'B2'},
-       {t:'sek', a:90,  w:'mehr', a2:'1'},
-       {t:'sek', a:90,  w:'einwarpen', a2:'S1'},
-       {t:'sek', a:90,  w:'meldung', a2:'more shivans through the portal'},
-       {t:'sek', a:120, w:'mehr', a2:'1'},
-       {t:'sek', a:120, w:'einwarpen', a2:'B3'},
-       {t:'sek', a:150, w:'mehr', a2:'1'},
-       {t:'sek', a:150, w:'einwarpen', a2:'B4'},
-       {t:'vernichtet', a:'A1', w:'zielverfehlt', a2:'GTC AEOLUS LOST'},
-       {t:'vernichtet', a:'A1', w:'meldung', a2:'the shivans are jumping out'},
-       {t:'vernichtet', a:'A1', w:'abzug', a2:''}
+       {t:'da', a:'AS', w:'nebenziel', a2:'Destroy Asuras', kurz:'Asuras', zu:'AS', col:'destroy'},
+       {t:'da', a:'VI', w:'nebenziel', a2:'Destroy Virgo', kurz:'Virgo', zu:'VI', col:'destroy'},
+       {t:'da', a:'LI', w:'nebenziel', a2:'Destroy Libra', kurz:'Libra', zu:'LI', col:'destroy'},
+       {t:'da', a:'PI', w:'nebenziel', a2:'Destroy Pisces', kurz:'Pisces', zu:'PI', col:'destroy'},
+       {t:'da', a:'TA', w:'nebenziel', a2:'Destroy Taurus', kurz:'Taurus', zu:'TA', col:'destroy'},
+       {t:'da', a:'GE', w:'nebenziel', a2:'Destroy Gemini', kurz:'Gemini', zu:'GE', col:'destroy'},
+       {t:'da', a:'SC', w:'nebenziel', a2:'Destroy Scorpio', kurz:'Scorpio', zu:'SC', col:'destroy'},
+       {t:'da', a:'IB', w:'nebenziel', a2:'Destroy Iblis', kurz:'Iblis', zu:'IB', col:'destroy'},
+       {t:'da', a:'AQ', w:'nebenziel', a2:'Destroy Aquarius', kurz:'Aquarius', zu:'AQ', col:'destroy'},
+       {t:'da', a:'CN', w:'nebenziel', a2:'Destroy Cancer', kurz:'Cancer', zu:'CN', col:'destroy'},
+       // The Asuras falls: two more wings.
+       {t:'vernichtet', a:'AS', d:6, w:'einwarpen', a2:'GE'},
+       {t:'vernichtet', a:'AS', d:6, w:'einwarpen', a2:'SC'},
+       // Cruiser, fighters and Libra gone: the corvettes press on and the Iblis comes.
+       {t:'alleZerstoert', a:'AS+VI+LI', d:6, w:'einwarpen', a2:'IB'},
+       {t:'alleZerstoert', a:'AS+VI+LI', d:9, w:'einwarpen', a2:'AQ'},
+       {t:'alleZerstoert', a:'GE', wenn:{t:'da', a:'IB'}, w:'einwarpen', a2:'CN'},
+       {t:'da', a:'IB', d:2, wenn:{t:'alleZerstoert', a:'GE'}, solange:{t:'da', a:'CN'}, w:'einwarpen', a2:'CN'},
+       // The Ravana comes when the Iblis is nearly down - or down.
+       {t:'rumpfUnter', a:'IB', b:30, w:'einwarpen', a2:'RA'},
+       {t:'vernichtet', a:'IB', solange:{t:'da', a:'RA'}, w:'einwarpen', a2:'RA'},
+       // The Lysander is lost: the Ravana is free, the Actium turns away.
+       {t:'vernichtet', a:'LY', w:'fokusAus', a2:'RA'},
+       {t:'da', a:'RA', wenn:{t:'vernichtet', a:'LY'}, w:'fokusAus', a2:'RA'},
+       {t:'vernichtet', a:'LY', wenn:{t:'da', a:'RA'}, d:3, w:'raus', a2:'AC'},
+       {t:'da', a:'RA', d:3, wenn:{t:'vernichtet', a:'LY'}, w:'raus', a2:'AC'},
+       // The end: the Actium is away or both are lost. Nothing more comes.
+       {t:'verlaesst', a:'AC', w:'zielEnde', a2:'The corvettes', einmal:true},
+       {t:'verlaesst', a:'AC', w:'nachschub', a2:'ende'},
+       {t:'verlaesst', a:'AC', d:3, w:'abzug', a2:'', hold:true},
+       {t:'alleZerstoert', a:'LY+AC', w:'zielEnde', a2:'The corvettes', einmal:true},
+       {t:'alleZerstoert', a:'LY+AC', w:'nachschub', a2:'ende'},
+       {t:'alleZerstoert', a:'LY+AC', d:3, w:'abzug', a2:'', hold:true}
      ]},
 
-  62:{name:'The Bridgehead', fac:'shivan', o:'clear', live:6, scene:'knossos',
-      portal:true, portalIn:true, hunt:'A1',
-      ziel:'PROTECT THE ORION', u:[
-       // One GTVA destroyer against Shivan cruisers coming through the
-       // portal, two at a time (Silvio). Her hangar is open: the Terran tab.
-       {id:'P1', c:'in', n:1, spr:'inknossos45deg', invuln:true, edge:0.5, y:275},
-       // v188: the Orion's FS2 hull is 0.84 of the class; the ship to
-       // protect keeps the hull she had (x1.2).
-       {id:'A1', c:'de', n:1, spr:'deorionright', side:'ally', x:150, y:270, still:true,
-        guard:true, callsOk:true, hp:1.2},
-       // No extra hull of their own (Silvio, v167): the step every 20 waves
-       // (x1.75 from 61) is hard enough.
-       {id:'K1', c:'cr', n:1, spr:'crcain',     t:3,  noFlee:true},
-       {id:'K2', c:'cr', n:1, spr:'crlilith',   t:14, noFlee:true},
-       {id:'K3', c:'cr', n:1, spr:'crrakshasa', wait:true, noFlee:true},
-       {id:'K4', c:'cr', n:1, spr:'crcain',     wait:true, noFlee:true},
-       {id:'K5', c:'cr', n:1, spr:'crrakshasa', wait:true, noFlee:true},
-       {id:'E1', c:'fi', n:2},
-       {id:'B1', c:'bo', n:1, wait:true},
-       {id:'B2', c:'bo', n:2, wait:true},
-       {id:'B3', c:'bo', n:2, wait:true}
+  // The Ravana Sortie (new, Silvio 14.12.2026; the name is open). The GTD
+  // Delacroix and the GTC Champion jump in with the player. The Ravana is too
+  // strong: her beams are held on the Delacroix first and the Champion next.
+  // When the Delacroix is down the damaged Khenmu and Heisenberg come and
+  // pull back at 40 and 50 percent of their hull; the mission ends when both
+  // have gone. A Lilith and a Rakshasa follow the Ravana in when she is hurt.
+  62:{name:'The Ravana Sortie', noCapAnswer:true, allyFleet:['fihercmk2','bomedusa'], ship:'fihercmk2', fac:'ntf', o:'clear', live:12, mod:'nebula',
+      ziel:'Protect Delacroix', zielKurz:'Delacroix', zielZu:'DE', zielCol:'protect',
+      brief:{text:'Alpha wing is sortied to destroy the Shivan destroyer Ravana. The GTD Delacroix and the GTC Champion will support the attack. Additional support is on its way.',
+             ziele:['Protect Delacroix', 'Protect Champion', 'Destroy Ravana']}, u:[
+       {id:'A2', c:'fi', n:1, size:2, spr:'fihercmk2', side:'ally', label:'Alpha'},
+       {id:'BE', c:'bo', n:1, size:4, spr:'bomedusa', side:'ally', label:'Beta'},
+       {id:'DE', mark:'protect', c:'de', n:1, spr:'deorionright', side:'ally', warpIn:true, x:230, y:200, still:true, stay:true, label:'GTD Delacroix'},
+       {id:'CH', mark:'protect', c:'cr', n:1, spr:'crleviathan', side:'ally', warpIn:true, x:240, y:360, still:true, stay:true, label:'GTC Champion'},
+       {id:'RV', mark:'destroy', c:'de', n:1, spr:'deravana', fac:'shivan', x:560, y:280, still:true, noWarp:true, noFlee:true,
+        hullMul:15, beamMul:3, beamFocus:'DE', fireOnly:true, subMul:60, label:'Ravana'},
+       // Her escort: two fighter wings and a bomber wing.
+       {id:'BA', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan', x:450, y:180, label:'Virgo'},
+       {id:'AS', c:'fi', n:1, size:3, spr:'fiastaroth', fac:'shivan', x:450, y:380, label:'Libra'},
+       {id:'NA', c:'bo', n:1, size:3, spr:'bonahema', fac:'shivan', x:480, y:280, label:'Aquarius'},
+       // The damaged ships that follow.
+       {id:'KH', mark:'protect', c:'co', n:1, spr:'cosobek', side:'ally', wait:true, warpIn:true, hurt:0.85, x:250, y:260, still:true, stay:true, label:'GVCv Khenmu'},
+       {id:'HE', mark:'protect', c:'cr', n:1, spr:'crleviathan', side:'ally', wait:true, warpIn:true, hurt:0.8, x:230, y:330, still:true, stay:true, label:'GTC Heisenberg'},
+       // The two cruisers that come when the Ravana is hurt.
+       {id:'PZ', mark:'destroy', c:'cr', n:1, spr:'crlilith', fac:'shivan', wait:true, x:520, y:200, still:true, noFlee:true, label:'Pazuzu'},
+       {id:'MM', mark:'destroy', c:'cr', n:1, spr:'crrakshasa', fac:'shivan', wait:true, x:520, y:360, still:true, noFlee:true, label:'Mammon'}
      ], ev:[
-       {t:'sek', a:5,  w:'nachschub', a2:'an'},
-       {t:'sek', a:20, w:'einwarpen', a2:'B1'},
-       {t:'sek', a:40, w:'mehr', a2:'1'},
-       {t:'sek', a:45, w:'einwarpen', a2:'B2'},
-       {t:'sek', a:70, w:'einwarpen', a2:'B3'},
-       {t:'sek', a:70, w:'mehr', a2:'1'},
-       {t:'vernichtet', a:'K1', w:'einwarpen', a2:'K3'},
-       {t:'vernichtet', a:'K2', w:'einwarpen', a2:'K4'},
-       {t:'vernichtet', a:'K3+K4', w:'einwarpen', a2:'K5'},
-       {t:'vernichtet', a:'K3+K4', w:'meldung', a2:'another cruiser through the portal'},
-       {t:'vernichtet', a:'K1+K2+K3+K4+K5', w:'nachschub', a2:'aus'},
-       // The last bombers come at once when the cruisers are down, not on
-       // their clock: an empty field for seconds read as a hang (Silvio, v171).
-       {t:'vernichtet', a:'K1+K2+K3+K4+K5', w:'einwarpen', a2:'B2'},
-       {t:'vernichtet', a:'K1+K2+K3+K4+K5', w:'einwarpen', a2:'B3'},
-       {t:'vernichtet', a:'K1+K2+K3+K4+K5', w:'meldung', a2:'last shivan bombers through the portal'},
-       {t:'vernichtet', a:'K1+K2+K3+K4+K5', w:'zielerfuellt', a2:'BRIDGEHEAD HELD'},
-       {t:'vernichtet', a:'A1', w:'zielverfehlt', a2:'GTD ORION LOST'}
+       {t:'da', a:'CH', w:'nebenziel', a2:'Protect Champion', kurz:'Champion', zu:'CH', col:'protect'},
+       {t:'da', a:'RV', w:'nebenziel', a2:'Destroy Ravana', kurz:'Ravana', zu:'RV', col:'destroy'},
+       {t:'da', a:'BA', w:'nebenziel', a2:'Destroy Virgo', kurz:'Virgo', zu:'BA', col:'destroy'},
+       {t:'da', a:'AS', w:'nebenziel', a2:'Destroy Libra', kurz:'Libra', zu:'AS', col:'destroy'},
+       {t:'da', a:'NA', w:'nebenziel', a2:'Destroy Aquarius', kurz:'Aquarius', zu:'NA', col:'destroy'},
+       {t:'da', a:'PZ', w:'nebenziel', a2:'Destroy Pazuzu', kurz:'Pazuzu', zu:'PZ', col:'destroy'},
+       {t:'da', a:'MM', w:'nebenziel', a2:'Destroy Mammon', kurz:'Mammon', zu:'MM', col:'destroy'},
+       {t:'vernichtet', a:'DE', w:'zielverfehlt', a2:'The Delacroix is lost'},
+       {t:'vernichtet', a:'CH', w:'nebenFail', a2:'Protect Champion', fuer:'Champion'},
+       // Both lost: the Ravana is free for the ships that come.
+       // The Delacroix first, then the Champion, then anyone.
+       {t:'vernichtet', a:'DE', w:'fokus', a2:'RV:CH'},
+       {t:'alleZerstoert', a:'DE+CH', w:'fokusAus', a2:'RV'},
+       // The Delacroix is down: the other two jump in.
+       {t:'vernichtet', a:'DE', d:3, w:'einwarpen', a2:'KH'},
+       {t:'vernichtet', a:'DE', d:7, w:'einwarpen', a2:'HE'},
+       // They pull back before they are lost.
+       {t:'rumpfUnter', a:'KH', b:40, w:'raus', a2:'KH'},
+       {t:'rumpfUnter', a:'HE', b:50, w:'raus', a2:'HE'},
+       // The Ravana is hurt: the cruisers jump in.
+       {t:'rumpfUnter', a:'RV', b:75, w:'einwarpen', a2:'PZ'},
+       {t:'rumpfUnter', a:'RV', b:60, w:'einwarpen', a2:'MM'},
+       // The end: Khenmu and Heisenberg have both gone. Nothing more comes.
+       // The Champion is lost as well (the Ravana's guns are on her next).
+       {t:'anzahlUnter', a:'KH+HE', b:1, wenn:{t:'vernichtet', a:'CH'}, w:'nachschub', a2:'ende'},
+       {t:'anzahlUnter', a:'KH+HE', b:1, wenn:{t:'vernichtet', a:'CH'}, d:4, w:'abzug', a2:'', hold:true},
+       {t:'vernichtet', a:'CH', wenn:{t:'anzahlUnter', a:'KH+HE', b:1}, w:'nachschub', a2:'ende'},
+       {t:'vernichtet', a:'CH', wenn:{t:'anzahlUnter', a:'KH+HE', b:1}, d:4, w:'abzug', a2:'', hold:true}
      ]},
 
-  63:{name:'Through the Gate', fac:'shivan', o:'clear', live:5, mod:'nebula', hunt:'C1',
-      ziel:'KEEP THE CHARYBDIS ALIVE', u:[
-       // The first jump into the nebula. Beams are blind in the gas - with
-       // the Charybdis our anti-fighter beams find what is inside her
-       // sensor circle, so the Shivans go for her.
-       {id:'C1', c:'cr', n:1, spr:'cacharybdis', side:'ally', x:230, y:250, still:true,
-        guard:true, callsOk:true},
-       {id:'A1', c:'cr', n:1, spr:'craeolus', side:'ally', x:130, y:390, still:true,
-        callsOk:true},
-       {id:'E1', c:'fi', n:2},
-       {id:'B1', c:'bo', n:1, wait:true},
-       {id:'B2', c:'bo', n:2, wait:true},
-       {id:'B3', c:'bo', n:1, wait:true},
-       {id:'E2', c:'fi', n:2, wait:true}
+  // Slaying Ravana (fs2/SM1-07). Alpha flies the Boanerges with Cyclops
+  // torpedoes. The Ravana is hit by waves of allied ships that come one after
+  // the other, each when the one before is lost. The player must get close or
+  // her flak catches the torpedoes. Silvio, 14.12.2026: her subsystems can be
+  // destroyed here, the weapons first.
+  63:{name:'Slaying Ravana', noCapAnswer:true, allyFleet:['fihercmk2','bomedusa'], ship:'boboanerges', fac:'ntf', o:'clear', live:12, mod:'nebula',
+      ziel:'Destroy Ravana',
+      zielKurz:'Ravana', zielZu:'RV', zielCol:'destroy',
+      brief:{text:'The allied attack against the Shivan destroyer Ravana has stalled. Alpha will fly the GTB Boanerges with Cyclops torpedoes. Get close to the target or its flak will intercept your torpedoes. Destroy the Ravana to secure the jump node between the nebula and Gamma Draconis.',
+             ziele:['Destroy Ravana', 'Weapon Subsystem', 'Navigation Subsystem']}, u:[
+       {id:'A2', c:'bo', n:1, size:3, spr:'boboanerges', side:'ally', label:'Alpha'},
+       {id:'EP', c:'fi', n:1, size:3, spr:'fiserapis', side:'ally', hurt:0.68, label:'Epsilon'},
+       {id:'KH', c:'co', n:1, spr:'cosobek', side:'ally', x:230, y:230, still:true, noWarp:true, stay:true, hurt:0.63, label:'GVCv Khenmu'},
+       {id:'RV', mark:'destroy', c:'de', n:1, spr:'deravana', fac:'shivan', x:580, y:280, still:true, noWarp:true, noFlee:true, hurt:0.96, hullMul:2.5, beamMul:2, label:'Ravana'},
+       {id:'VG', c:'fi', n:1, size:4, spr:'fimara', fac:'shivan', x:470, y:190, label:'Virgo'},
+       {id:'TA', c:'fi', n:1, size:2, spr:'fibasilisk', fac:'shivan', x:470, y:370, label:'Taurus'},
+       {id:'CA', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', wait:true, warpIn:true, x:520, y:220, label:'Cancer'},
+       {id:'LB', c:'fi', n:1, size:2, spr:'fibasilisk', fac:'shivan', wait:true, warpIn:true, x:520, y:340, label:'Libra'},
+       {id:'LE', c:'fi', n:1, size:2, spr:'fibasilisk', fac:'shivan', wait:true, warpIn:true, x:540, y:260, label:'Leo'},
+       {id:'GE', c:'fi', n:1, size:2, spr:'fimara', fac:'shivan', wait:true, warpIn:true, x:540, y:300, label:'Gemini'},
+       {id:'SC', c:'fi', n:1, size:4, spr:'fimanticore', fac:'shivan', wait:true, warpIn:true, x:560, y:180, label:'Scorpio'},
+       {id:'AQ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, warpIn:true, x:560, y:380, label:'Aquarius'},
+       {id:'SG', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, warpIn:true, x:560, y:240, label:'Sagittarius'},
+       // The allied ships that come one after another.
+       {id:'HE', c:'cr', n:1, spr:'crleviathan', side:'ally', wait:true, warpIn:true, hurt:0.45, x:230, y:330, still:true, stay:true, label:'GTC Heisenberg'},
+       {id:'YA', c:'co', n:1, spr:'codeimos', side:'ally', wait:true, warpIn:true, x:230, y:180, still:true, stay:true, label:'GTCv Yakiba'},
+       {id:'SO', c:'cr', n:1, spr:'crmentu', side:'ally', wait:true, warpIn:true, x:230, y:380, still:true, stay:true, label:'GVC Somtus'}
      ], ev:[
-       {t:'sek', a:4,  w:'nachschub', a2:'an'},
-       {t:'sek', a:4,  w:'meldung', a2:'beams find targets inside the charybdis circle'},
-       {t:'sek', a:15, w:'einwarpen', a2:'B1'},
-       {t:'sek', a:35, w:'einwarpen', a2:'B2'},
-       {t:'sek', a:35, w:'mehr', a2:'1'},
-       {t:'sek', a:50, w:'einwarpen', a2:'B3'},
-       {t:'sek', a:60, w:'nachschub', a2:'aus'},
-       {t:'sek', a:60, w:'einwarpen', a2:'E2'},
-       {t:'alleZerstoert', a:'E2+B2+B3', w:'zielerfuellt', a2:'THE CHARYBDIS IS THROUGH', lostMax:0},
-       // Done: she jumps on, so nothing left in the field can still get her.
-       {t:'alleZerstoert', a:'E2+B2+B3', w:'raus', a2:'C1', lostMax:0},
-       {t:'vernichtet', a:'C1', w:'zielverfehlt', a2:'GTA CHARYBDIS LOST'}
+       {t:'da', a:'RV', w:'nebenziel', a2:'Weapon subsystem', kurz:'Weapons', zu:'RV', sub:'weapons', col:'disable'},
+       {t:'da', a:'RV', w:'nebenziel', a2:'Navigation subsystem', kurz:'Navigation', zu:'RV', sub:'navigation', col:'disable'},
+       {t:'da', a:'VG', w:'nebenziel', a2:'Destroy Virgo', kurz:'Virgo', zu:'VG', col:'destroy'},
+       {t:'da', a:'TA', w:'nebenziel', a2:'Destroy Taurus', kurz:'Taurus', zu:'TA', col:'destroy'},
+       {t:'da', a:'CA', w:'nebenziel', a2:'Destroy Cancer', kurz:'Cancer', zu:'CA', col:'destroy'},
+       {t:'da', a:'LB', w:'nebenziel', a2:'Destroy Libra', kurz:'Libra', zu:'LB', col:'destroy'},
+       {t:'da', a:'LE', w:'nebenziel', a2:'Destroy Leo', kurz:'Leo', zu:'LE', col:'destroy'},
+       {t:'da', a:'GE', w:'nebenziel', a2:'Destroy Gemini', kurz:'Gemini', zu:'GE', col:'destroy'},
+       {t:'da', a:'SC', w:'nebenziel', a2:'Destroy Scorpio', kurz:'Scorpio', zu:'SC', col:'destroy'},
+       {t:'da', a:'AQ', w:'nebenziel', a2:'Destroy Aquarius', kurz:'Aquarius', zu:'AQ', col:'destroy'},
+       {t:'da', a:'SG', w:'nebenziel', a2:'Destroy Sagittarius', kurz:'Sagittarius', zu:'SG', col:'destroy'},
+       // Fighter waves, each when two thirds of the one before are down.
+       {t:'anzahlUnter', a:'VG', b:2, w:'einwarpen', a2:'CA'},
+       {t:'alleZerstoert', a:'CA', d:3, w:'einwarpen', a2:'LB'},
+       {t:'alleZerstoert', a:'LB', d:3, w:'einwarpen', a2:'LE'},
+       {t:'alleZerstoert', a:'LE', d:3, w:'einwarpen', a2:'GE'},
+       {t:'alleZerstoert', a:'LE', d:10, w:'einwarpen', a2:'SC'},
+       {t:'rumpfUnter', a:'RV', b:70, wenn:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'AQ'},
+       {t:'rumpfUnter', a:'RV', b:40, w:'einwarpen', a2:'SG'},
+       // The allied ships, each when the one before is lost.
+       {t:'vernichtet', a:'KH', d:6, w:'einwarpen', a2:'HE'},
+       {t:'vernichtet', a:'KH', d:18, w:'einwarpen', a2:'YA'},
+       {t:'vernichtet', a:'YA', d:10, w:'einwarpen', a2:'SO'},
+       // The end: the Ravana is down. Nothing more comes.
+       {t:'vernichtet', a:'RV', w:'nachschub', a2:'ende'},
+       {t:'vernichtet', a:'RV', d:5, w:'abzug', a2:'', hold:true}
      ]},
 
-  64:{name:'The Stragglers', fac:'shivan', o:'clear', live:5, mod:'nebula', feud:true,
-      ziel:'DESTROY THE ENGINES OF THE NTF CRUISER', u:[
-       // Part of the Iceni's following, caught by Shivans in the gas. The
-       // NTF cruiser makes for the edge to jump; her crew knows where the
-       // Iceni went, so she is stopped, not destroyed. Everybody fights
-       // everybody.
-       {id:'K1', c:'cr', n:1, spr:'ntfcraeolus', fac:'ntf', x:-80, y:260, escape:0.26,
-        escWarp:true, noKill:true, noFlee:true},
-       {id:'N1', c:'fi', n:1, fac:'ntf'},
-       {id:'N2', c:'fi', n:1, fac:'ntf', wait:true},
-       {id:'E1', c:'fi', n:2},
-       {id:'B1', c:'bo', n:1, wait:true},
-       {id:'E2', c:'fi', n:1, wait:true}
+  // The Sixth Wonder (fs2/SM1-08). The rebels besiege the Enif station. The
+  // Cato beams her, fighters and bombers come in waves, each when the one
+  // before is down. When the last wave falls the Colossus jumps in. The two
+  // transports are not docked to the station (her model has no dock data): they
+  // lie beside her and jump away by themselves.
+  64:{name:'The Sixth Wonder', noCapAnswer:true, allyFleet:['fiperseus','bomedusa'], ship:'fiperseus', fac:'ntf', o:'clear', live:12, hunt:'EN',
+      ziel:'Protect Enif Station',
+      zielKurz:'Enif Station', zielZu:'EN', zielCol:'protect',
+      brief:{text:'Enif Station is under attack by rebel forces. The civilian evacuation is under way. Defend the station with Alpha and destroy the fighters and warships besieging it. Intercept all bomber warheads before they reach the base. Allied reinforcements will arrive as soon as resources allow.',
+             ziele:['Protect Enif Station', 'Protect Transports']}, u:[
+       {id:'A2', c:'fi', n:1, size:2, spr:'fiperseus', side:'ally', label:'Alpha'},
+       {id:'BE', c:'fi', n:1, size:3, spr:'fiperseus', side:'ally', label:'Beta'},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiserapis', side:'ally', label:'Epsilon'},
+       {id:'EN', mark:'protect', c:'in', n:1, spr:'inarcadia', ally:'ter_enif', side:'ally', hurt:0.82, x:200, y:275, still:true, noWarp:true},
+       {id:'MA', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:250, y:195, still:true, noWarp:true, label:'GTT Mannheim'},
+       {id:'CY', mark:'protect', c:'fr', n:1, spr:'frtriton', side:'ally', x:250, y:355, still:true, noWarp:true, label:'GTFr Calypso'},
+       // The besiegers.
+       {id:'CT', mark:'destroy', c:'cr', n:1, spr:'ntfcrleviathan', fac:'ntf', x:470, y:235, still:true, noWarp:true, noFlee:true,
+        beamFocus:'EN', fireOnly:true, label:'NTC Cato'},
+       {id:'PI', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', hurt:0.56, x:420, y:200, label:'Pisces'},
+       {id:'LE', c:'bo', n:1, size:3, spr:'bozeus', fac:'ntf', wait:true, warpIn:true, x:520, y:200, label:'Leo'},
+       {id:'VI', c:'bo', n:1, size:3, spr:'bozeus', fac:'ntf', wait:true, warpIn:true, x:520, y:340, label:'Virgo'},
+       {id:'AR', c:'bo', n:1, size:3, spr:'bozeus', fac:'ntf', wait:true, warpIn:true, x:540, y:260, label:'Aries'},
+       {id:'TA', c:'fi', n:1, size:3, spr:'filoki', fac:'ntf', wait:true, warpIn:true, x:540, y:300, label:'Taurus'},
+       {id:'GE', c:'bo', n:1, size:3, spr:'bozeus', fac:'ntf', wait:true, warpIn:true, x:520, y:240, label:'Gemini'},
+       {id:'HW', mark:'destroy', c:'co', n:1, spr:'ntfcodeimos', fac:'ntf', wait:true, hurt:0.63, x:480, y:320, still:true, noFlee:true, label:'NTCv Hawkwood'},
+       {id:'CQ', mark:'destroy', c:'cr', n:1, spr:'ntfcrleviathan', fac:'ntf', wait:true, x:500, y:200, still:true, noFlee:true, label:'NTC Conquest'},
+       {id:'DL', mark:'destroy', c:'co', n:1, spr:'ntfcodeimos', fac:'ntf', wait:true, x:500, y:350, still:true, noFlee:true, label:'NTCv Dauntless'},
+       // The Colossus when the last wave is down; the pods when the station is nearly gone.
+       {id:'CO', c:'de', n:1, spr:'sdcolossus', ally:'colossus_story', side:'ally', wait:true, warpIn:true, label:'GTVA Colossus'},
+       {id:'PD', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, t:0,  from:'EN', cross:2.9, x:200, y:275, hp:2, label:'Escape pod'},
+       {id:'PD', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, t:3,  from:'EN', cross:2.9, x:200, y:275, hp:2, label:'Escape pod'},
+       {id:'PD', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, t:6,  from:'EN', cross:2.9, x:200, y:275, hp:2, label:'Escape pod'},
+       {id:'PD', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, t:9,  from:'EN', cross:2.9, x:200, y:275, hp:2, label:'Escape pod'},
+       {id:'PD', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, t:12, from:'EN', cross:2.9, x:200, y:275, hp:2, label:'Escape pod'},
+       {id:'PD', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, t:15, from:'EN', cross:2.9, x:200, y:275, hp:2, label:'Escape pod'}
      ], ev:[
-       {t:'sek', a:10, w:'einwarpen', a2:'B1'},
-       {t:'sek', a:16, w:'einwarpen', a2:'N2'},
-       {t:'sek', a:24, w:'einwarpen', a2:'E2'},
-       {t:'subsystem', a:'K1', b:'engines', w:'zielerfuellt', a2:'NTF CRUISER STOPPED'},
-       {t:'subsystem', a:'K1', b:'engines', w:'meldung', a2:'the ntf crew surrenders'},
-       {t:'subsystem', a:'K1', b:'engines', w:'kulisse', a2:'K1'},
-       {t:'verlaesst', a:'K1', w:'zielverfehlt', a2:'THE NTF CRUISER GOT AWAY'}
+       {t:'sek', a:1, w:'nebenziel', a2:'Protect Transports', kurz:'Transports', zu:'MA+CY', soll:2, zaehl:'heil', col:'protect'},
+       {t:'da', a:'CT', w:'nebenziel', a2:'Destroy Cato', kurz:'Cato', zu:'CT', col:'destroy'},
+       {t:'da', a:'PI', w:'nebenziel', a2:'Destroy Pisces', kurz:'Pisces', zu:'PI', col:'destroy'},
+       {t:'da', a:'LE', w:'nebenziel', a2:'Destroy Leo', kurz:'Leo', zu:'LE', col:'destroy'},
+       {t:'da', a:'VI', w:'nebenziel', a2:'Destroy Virgo', kurz:'Virgo', zu:'VI', col:'destroy'},
+       {t:'da', a:'AR', w:'nebenziel', a2:'Destroy Aries', kurz:'Aries', zu:'AR', col:'destroy'},
+       {t:'da', a:'TA', w:'nebenziel', a2:'Destroy Taurus', kurz:'Taurus', zu:'TA', col:'destroy'},
+       {t:'da', a:'GE', w:'nebenziel', a2:'Destroy Gemini', kurz:'Gemini', zu:'GE', col:'destroy'},
+       {t:'da', a:'HW', w:'nebenziel', a2:'Destroy Hawkwood', kurz:'Hawkwood', zu:'HW', col:'destroy'},
+       {t:'da', a:'CQ', w:'nebenziel', a2:'Destroy Conquest', kurz:'Conquest', zu:'CQ', col:'destroy'},
+       {t:'da', a:'DL', w:'nebenziel', a2:'Destroy Dauntless', kurz:'Dauntless', zu:'DL', col:'destroy'},
+       // The transports go on their own.
+       {t:'sek', a:30, w:'raus', a2:'CY'},
+       {t:'sek', a:60, w:'raus', a2:'MA'},
+       // The waves, each when the one before is down - and only while the Colossus is not here.
+       {t:'alleZerstoert', a:'PI', d:10, solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'LE'},
+       {t:'alleZerstoert', a:'LE', d:30, solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'VI'},
+       {t:'alleZerstoert', a:'VI', d:15, solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'AR'},
+       {t:'alleZerstoert', a:'AR', d:8, solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'TA'},
+       {t:'alleZerstoert', a:'TA', d:10, solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'GE'},
+       // The Cato falls: the Hawkwood. The Hawkwood falls before the Colossus
+       // is here: the Conquest and the Dauntless.
+       {t:'vernichtet', a:'CT', d:10, w:'einwarpen', a2:'HW'},
+       {t:'vernichtet', a:'HW', solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'CQ'},
+       {t:'vernichtet', a:'HW', solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'DL'},
+       // The last wave is down: the Colossus - if the station still stands.
+       {t:'alleZerstoert', a:'GE', d:5, w:'einwarpen', a2:'CO'},
+       // The station nearly gone and no Colossus yet: the pods.
+       {t:'rumpfUnter', a:'EN', b:20, solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'PD'},
+       // The end. The station is lost: the cruisers are not stopped.
+       {t:'vernichtet', a:'EN', w:'zielverfehlt', a2:'Enif Station is lost'},
+       {t:'vernichtet', a:'EN', w:'nachschub', a2:'ende'},
+       {t:'vernichtet', a:'EN', d:8, w:'abzug', a2:'', hold:true},
+       // Or the Colossus is here and every rebel cruiser that came is down.
+       {t:'alleZerstoert', a:'CT+HW', wenn:{t:'da', a:'CO'}, solange:{t:'da', a:'CQ'}, w:'nachschub', a2:'ende'},
+       {t:'alleZerstoert', a:'CT+HW', d:3, wenn:{t:'da', a:'CO'}, solange:{t:'da', a:'CQ'}, w:'abzug', a2:'', hold:true},
+       {t:'alleZerstoert', a:'CT+HW+CQ+DL', wenn:{t:'da', a:'CO'}, w:'nachschub', a2:'ende'},
+       {t:'alleZerstoert', a:'CT+HW+CQ+DL', d:3, wenn:{t:'da', a:'CO'}, w:'abzug', a2:'', hold:true}
      ]},
 
-  65:{name:'The Buoy Chain', fac:'shivan', o:'clear', live:5, mod:'nebula', hunt:'P1',
-      ziel:'PROTECT THE BUOYS - AT LEAST THREE', u:[
-       // Pharos buoys chart the nebula. Shivan bombers go for them one
-       // after another.
-       {id:'P1', c:'fr', n:1, spr:'inpharos', side:'ally', x:200, y:150, hp:2.5},
-       {id:'P2', c:'fr', n:1, spr:'inpharos', side:'ally', x:330, y:380, hp:2.5},
-       {id:'P3', c:'fr', n:1, spr:'inpharos', side:'ally', x:470, y:180, hp:2.5},
-       {id:'P4', c:'fr', n:1, spr:'inpharos', side:'ally', x:600, y:360, hp:2.5},
-       {id:'E1', c:'fi', n:1},
-       {id:'B1', c:'bo', n:1},
-       {id:'B2', c:'bo', n:1, wait:true},
-       {id:'B3', c:'bo', n:2, wait:true}
+  // Into the Maelstrom (fs2/SM1-09). A supply convoy crosses the asteroid field
+  // to the Capella node. Eleven sentry guns lie in the field and wake when
+  // somebody comes close; shooting one brings fighters and bombers. The
+  // Maelstrom shows up and beams the convoy. The convoy ships jump in the node
+  // (their model has no dock data, so no haulers); the Colossus comes in at the
+  // top when the last of them is through, and the mission ends five seconds later.
+  65:{name:'Into the Maelstrom', noCapAnswer:true, allyFleet:['fiperseus','bomedusa'], ship:'fiperseus', fac:'ntf', o:'clear', live:12,
+      nodes:[{id:'CP', x:770, y:275, label:'Capella Node'}], hunt:'PA+AV+JO',
+      ziel:'Protect the convoy',
+      zielKurz:'Convoy', zielZu:'PA+AV+JO', zielSoll:3, zielZaehl:'heil', zielCol:'protect',
+      brief:{text:'A supply convoy must cross the asteroid field to the Capella jump node where the GTVA Colossus will meet it. Rebel forces are active in the area. Escort the Parracombe, Avila and Jooyun.',
+             ziele:['Protect the convoy', 'Destroy the sentry guns', 'Destroy enemy fighters', 'Destroy enemy bombers']}, u:[
+       {id:'R1', c:'ast', n:40, spread:1},
+       {id:'A2', c:'fi', n:1, size:3, spr:'fiperseus', side:'ally', label:'Alpha'},
+       // The convoy, left to right.
+       {id:'PA', mark:'protect', c:'fr', n:1, spr:'frtriton', side:'ally', x:60, y:225, cross:0.12, toNode:'CP', hullMul:0.4, label:'GTFr Parracombe'},
+       {id:'PK', c:'fc', n:1, spr:'fctctri', side:'ally', ride:'PA', label:'TC-TRI'},
+       {id:'AV', mark:'protect', c:'fr', n:1, spr:'gmzephyrus', side:'ally', x:40, y:275, cross:0.12, toNode:'CP', hullMul:0.4, label:'GTG Avila'},
+       {id:'JO', mark:'protect', c:'fr', n:1, spr:'gmanuket', side:'ally', x:60, y:325, cross:0.12, toNode:'CP', hullMul:0.4, label:'GVG Jooyun'},
+       {id:'KA', c:'fi', n:1, size:4, spr:'fiserapis', side:'ally', label:'Kappa'},
+       // The sentry guns, asleep until somebody comes close.
+       {id:'S1', mark:'destroy', c:'sg', n:1, spr:'sgalastor', fac:'ntf', hidden:true, x:230, y:180},
+       {id:'S2', mark:'destroy', c:'sg', n:1, spr:'sgalastor', fac:'ntf', hidden:true, x:250, y:380},
+       {id:'S3', mark:'destroy', c:'sg', n:1, spr:'sgalastor', fac:'ntf', hidden:true, x:300, y:270},
+       {id:'S4', mark:'destroy', c:'sg', n:1, spr:'sgalastor', fac:'ntf', hidden:true, x:340, y:200},
+       {id:'S5', mark:'destroy', c:'sg', n:1, spr:'sgalastor', fac:'ntf', hidden:true, x:360, y:350},
+       {id:'S6', mark:'destroy', c:'sg', n:1, spr:'sgalastor', fac:'ntf', hidden:true, x:400, y:290},
+       {id:'S7', mark:'destroy', c:'sg', n:1, spr:'sgalastor', fac:'ntf', hidden:true, x:450, y:170},
+       {id:'S8', mark:'destroy', c:'sg', n:1, spr:'sgalastor', fac:'ntf', hidden:true, x:470, y:380},
+       {id:'S9', mark:'destroy', c:'sg', n:1, spr:'sgalastor', fac:'ntf', hidden:true, x:520, y:260},
+       {id:'S14', mark:'destroy', c:'sg', n:1, spr:'sgalastor', fac:'ntf', hidden:true, x:600, y:200},
+       {id:'S17', mark:'destroy', c:'sg', n:1, spr:'sgalastor', fac:'ntf', hidden:true, x:620, y:340},
+       // The rebel waves: each comes with a gun that falls.
+       {id:'CA', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', x:380, y:230, label:'Capricorn'},
+       {id:'PI', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, warpIn:true, x:420, y:200, label:'Pisces'},
+       {id:'LI', c:'bo', n:1, size:3, spr:'bomedusa', fac:'ntf', wait:true, warpIn:true, x:420, y:340, label:'Libra'},
+       {id:'GE', c:'bo', n:1, size:3, spr:'bomedusa', fac:'ntf', wait:true, warpIn:true, x:520, y:200, label:'Gemini'},
+       {id:'AQ', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, warpIn:true, x:520, y:340, label:'Aquarius'},
+       {id:'CN', c:'bo', n:1, size:3, spr:'bomedusa', fac:'ntf', wait:true, warpIn:true, x:600, y:260, label:'Cancer'},
+       {id:'AI', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', wait:true, warpIn:true, x:620, y:300, label:'Aries'},
+       {id:'MS', mark:'destroy', c:'cr', n:1, spr:'ntfcrfenris', fac:'ntf', wait:true, x:560, y:275, still:true, noFlee:true, beamFocus:'PA>AV>JO', fireOnly:true, hullMul:3, beamMul:7, label:'NTC Maelstrom'},
+       // Parapet and Theta come with her.
+       {id:'PP', c:'co', n:1, spr:'codeimos', side:'ally', wait:true, warpIn:true, x:300, y:275, still:true, stay:true, label:'GTCv Parapet'},
+       {id:'TH', c:'fi', n:1, size:3, spr:'fiperseus', side:'ally', wait:true, label:'Theta'},
+       {id:'CO', c:'de', n:1, spr:'sdcolossus', ally:'colossus_story', side:'ally', wait:true, warpIn:true, label:'GTVA Colossus'}
      ], ev:[
-       {t:'sek', a:5,  w:'nachschub', a2:'an'},
-       {t:'sek', a:22, w:'einwarpen', a2:'B2'},
-       {t:'sek', a:45, w:'einwarpen', a2:'B3'},
-       {t:'sek', a:45, w:'mehr', a2:'1'},
-       {t:'sek', a:60, w:'nachschub', a2:'aus'},
-       {t:'alleZerstoert', a:'P1', w:'jagd', a2:'P2'},
-       {t:'alleZerstoert', a:'P2', w:'jagd', a2:'P3'},
-       {t:'alleZerstoert', a:'P3', w:'jagd', a2:'P4'},
-       {t:'alleZerstoert', a:'B1+B2+B3', w:'zielerfuellt', a2:'THE BUOY CHAIN STANDS', lostMax:1},
-       // Done means done: no more wings, and what is left pulls out (v168).
-       {t:'alleZerstoert', a:'B1+B2+B3', w:'meldung', a2:'the shivans are pulling out', lostMax:1},
-       {t:'alleZerstoert', a:'B1+B2+B3', w:'abzug', a2:'', lostMax:1},
-       {t:'verloren', a:2, w:'zielverfehlt', a2:'TOO MANY BUOYS LOST'}
+       {t:'sek', a:1, w:'nebenziel', a2:'Destroy all sentry guns', kurz:'Sentry guns', zu:'S1+S2+S3+S4+S5+S6+S7+S8+S9+S14+S17', soll:11, zaehl:'vernichtet', col:'destroy'},
+       {t:'da', a:'CA', w:'nebenziel', a2:'Destroy Capricorn', kurz:'Capricorn', zu:'CA', col:'destroy'},
+       {t:'da', a:'PI', w:'nebenziel', a2:'Destroy Pisces', kurz:'Pisces', zu:'PI', col:'destroy'},
+       {t:'da', a:'LI', w:'nebenziel', a2:'Destroy Libra', kurz:'Libra', zu:'LI', col:'destroy'},
+       {t:'da', a:'GE', w:'nebenziel', a2:'Destroy Gemini', kurz:'Gemini', zu:'GE', col:'destroy'},
+       {t:'da', a:'AQ', w:'nebenziel', a2:'Destroy Aquarius', kurz:'Aquarius', zu:'AQ', col:'destroy'},
+       {t:'da', a:'CN', w:'nebenziel', a2:'Destroy Cancer', kurz:'Cancer', zu:'CN', col:'destroy'},
+       {t:'da', a:'AI', w:'nebenziel', a2:'Destroy Aries', kurz:'Aries', zu:'AI', col:'destroy'},
+       {t:'da', a:'MS', w:'nebenziel', a2:'Destroy Maelstrom', kurz:'Maelstrom', zu:'MS', col:'destroy'},
+       // The guns wake when somebody comes close.
+       {t:'allyNahe', a:'S1', b:70, w:'aufdecken', a2:'S1'}, {t:'allyNahe', a:'S2', b:70, w:'aufdecken', a2:'S2'},
+       {t:'allyNahe', a:'S3', b:70, w:'aufdecken', a2:'S3'}, {t:'allyNahe', a:'S4', b:70, w:'aufdecken', a2:'S4'},
+       {t:'allyNahe', a:'S5', b:70, w:'aufdecken', a2:'S5'}, {t:'allyNahe', a:'S6', b:70, w:'aufdecken', a2:'S6'},
+       {t:'allyNahe', a:'S7', b:70, w:'aufdecken', a2:'S7'}, {t:'allyNahe', a:'S8', b:70, w:'aufdecken', a2:'S8'},
+       {t:'allyNahe', a:'S9', b:70, w:'aufdecken', a2:'S9'}, {t:'allyNahe', a:'S14', b:70, w:'aufdecken', a2:'S14'},
+       {t:'allyNahe', a:'S17', b:70, w:'aufdecken', a2:'S17'},
+       // A gun that falls calls a wave.
+       {t:'anzahlUnter', a:'S1+S2+S3+S4+S5+S6', b:6, w:'einwarpen', a2:'PI'},
+       {t:'anzahlUnter', a:'S1+S2+S3+S4+S5+S6', b:6, d:4, w:'einwarpen', a2:'LI'},
+       {t:'anzahlUnter', a:'S7+S8+S9', b:3, w:'einwarpen', a2:'GE'},
+       {t:'anzahlUnter', a:'S7+S8+S9', b:3, d:4, w:'einwarpen', a2:'AQ'},
+       {t:'anzahlUnter', a:'S14+S17', b:2, w:'einwarpen', a2:'CN'},
+       {t:'anzahlUnter', a:'S14+S17', b:2, d:4, w:'einwarpen', a2:'AI'},
+       // The Maelstrom comes when somebody gets close to the far guns; the beams are for the convoy.
+       {t:'allyNahe', a:'S9', b:110, w:'einwarpen', a2:'MS'},
+       {t:'da', a:'MS', w:'einwarpen', a2:'PP'},
+       {t:'da', a:'MS', d:3, w:'einwarpen', a2:'TH'},
+       // The Colossus when the convoy is through (or what is left of it).
+       {t:'verlaesst', a:'PA+AV+JO', d:2, w:'einwarpen', a2:'CO'},
+       {t:'alleZerstoert', a:'PA+AV+JO', w:'zielEnde', a2:'The convoy', einmal:true},
+       // The end: five seconds after the Colossus is in, or the convoy is lost.
+       {t:'da', a:'CO', d:5, w:'kulisse', a2:'S1'},
+       {t:'da', a:'CO', d:5, w:'kulisse', a2:'S2'},
+       {t:'da', a:'CO', d:5, w:'kulisse', a2:'S3'},
+       {t:'da', a:'CO', d:5, w:'kulisse', a2:'S4'},
+       {t:'da', a:'CO', d:5, w:'kulisse', a2:'S5'},
+       {t:'da', a:'CO', d:5, w:'kulisse', a2:'S6'},
+       {t:'da', a:'CO', d:5, w:'kulisse', a2:'S7'},
+       {t:'da', a:'CO', d:5, w:'kulisse', a2:'S8'},
+       {t:'da', a:'CO', d:5, w:'kulisse', a2:'S9'},
+       {t:'da', a:'CO', d:5, w:'kulisse', a2:'S14'},
+       {t:'da', a:'CO', d:5, w:'kulisse', a2:'S17'},
+       {t:'da', a:'CO', d:5, w:'zielEnde', a2:'The convoy', einmal:true},
+       {t:'da', a:'CO', d:5, w:'nachschub', a2:'ende'},
+       {t:'da', a:'CO', d:8, w:'abzug', a2:'', hold:true},
+       {t:'alleZerstoert', a:'PA+AV+JO', w:'kulisse', a2:'S1'},
+       {t:'alleZerstoert', a:'PA+AV+JO', w:'kulisse', a2:'S2'},
+       {t:'alleZerstoert', a:'PA+AV+JO', w:'kulisse', a2:'S3'},
+       {t:'alleZerstoert', a:'PA+AV+JO', w:'kulisse', a2:'S4'},
+       {t:'alleZerstoert', a:'PA+AV+JO', w:'kulisse', a2:'S5'},
+       {t:'alleZerstoert', a:'PA+AV+JO', w:'kulisse', a2:'S6'},
+       {t:'alleZerstoert', a:'PA+AV+JO', w:'kulisse', a2:'S7'},
+       {t:'alleZerstoert', a:'PA+AV+JO', w:'kulisse', a2:'S8'},
+       {t:'alleZerstoert', a:'PA+AV+JO', w:'kulisse', a2:'S9'},
+       {t:'alleZerstoert', a:'PA+AV+JO', w:'kulisse', a2:'S14'},
+       {t:'alleZerstoert', a:'PA+AV+JO', w:'kulisse', a2:'S17'},
+       {t:'alleZerstoert', a:'PA+AV+JO', w:'nachschub', a2:'ende'},
+       {t:'alleZerstoert', a:'PA+AV+JO', d:5, w:'abzug', a2:'', hold:true}
      ]},
 
-  66:{name:'Convoy in the Nebula', fac:'shivan', o:'protect', live:5, mod:'nebula', hunt:'T1',
-      ziel:'GET THE CONVOY THROUGH - AT LEAST THREE', u:[
-       // Four freighters cross from left to right through a Shivan patrol.
-       {id:'T1', c:'fr', n:1, spr:'frposeidon', side:'ally', t:2,  y:180, cross:0.42},
-       {id:'T2', c:'fr', n:1, spr:'frposeidon', side:'ally', t:10, y:330, cross:0.42},
-       {id:'T3', c:'fr', n:1, spr:'frposeidon', side:'ally', t:18, y:230, cross:0.42},
-       {id:'T4', c:'fr', n:1, spr:'frposeidon', side:'ally', t:26, y:390, cross:0.42},
-       {id:'K1', c:'cr', n:1, spr:'crcain', x:560, y:140, still:true, noFlee:true},
-       {id:'E1', c:'fi', n:2},
-       {id:'B1', c:'bo', n:1, wait:true}
+  // Feint! Parry! Riposte! (fs2/SM1-10). A feint to lure the rebel destroyer
+  // Repulse into a trap. Two rebel cruisers lie behind a fighter screen. The
+  // Rampart and the bombers hold off the cruisers until the screen is down and
+  // leave them again at the bottom of their hull; when both are low the
+  // Repulse jumps in, then the Colossus, and the Repulse rams her. Without
+  // engines she cannot (Silvio, 14.12.2026).
+  66:{name:'Feint! Parry! Riposte!', noCapAnswer:true, allyFleet:['fiperseus','bomedusa'], ship:'fiperseus', fac:'ntf', o:'clear', live:14,
+      hunt:'RM',
+      ziel:'Destroy fighter escort',
+      zielKurz:'Fighter escort', zielZu:'CP+SC+GM', zielSoll:12, zielZaehl:'abschuss', zielCol:'destroy',
+      brief:{text:'The Alliance will take the Colossus on the offensive. We will lure Rear Admiral Koth into a trap by attacking two rebel cruisers and their fighter escort. Destroy the escort first so the Rampart and our bombers can strike. Do not destroy the cruisers before the Repulse arrives.',
+             ziele:['Destroy fighter escort', 'Defend the Rampart', 'Destroy Koth\'s battle group']}, u:[
+       {id:'A2', c:'fi', n:1, size:3, spr:'fiperseus', side:'ally', label:'Alpha'},
+       {id:'RM', mark:'protect', c:'cr', n:1, spr:'crleviathan', side:'ally', x:200, y:275, still:true, noWarp:true, stay:true, label:'GTC Rampart'},
+       {id:'EP', c:'fi', n:1, size:3, spr:'fiperseus', side:'ally', wait:true, warpIn:true, label:'Epsilon'},
+       {id:'ZE', c:'bo', n:1, size:2, spr:'bomedusa', side:'ally', wait:true, warpIn:true, label:'Zeta'},
+       {id:'IO', c:'bo', n:1, size:2, spr:'bomedusa', side:'ally', wait:true, warpIn:true, label:'Iota'},
+       // The cruisers hold their fire until somebody hits them; ours leave them alone until the screen is down.
+       {id:'MA', mark:'destroy', c:'cr', n:1, spr:'ntfcrfenris', fac:'ntf', x:500, y:200, still:true, noWarp:true, noFlee:true, noFire:true, spare:true, label:'NTC Majestic'},
+       {id:'RE', mark:'destroy', c:'cr', n:1, spr:'ntfcrfenris', fac:'ntf', x:500, y:350, still:true, noWarp:true, noFlee:true, noFire:true, spare:true, label:'NTC Refute'},
+       {id:'CP', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', x:430, y:200, label:'Capricorn'},
+       {id:'SC', c:'fi', n:1, size:6, spr:'fiherc', fac:'ntf', x:450, y:275, label:'Scorpio'},
+       {id:'GM', c:'fi', n:1, size:3, spr:'fiherc', fac:'ntf', x:430, y:350, label:'Gemini'},
+       // The trap.
+       {id:'RP', mark:'destroy', c:'de', n:1, spr:'ntfdeorion', fac:'ntf', wait:true, x:600, y:130, still:true, noFlee:true, label:'NTD Repulse'},
+       {id:'AI', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, warpIn:true, x:560, y:250, label:'Aries'},
+       {id:'LB', c:'fi', n:1, size:4, spr:'filoki', fac:'ntf', wait:true, warpIn:true, x:560, y:300, label:'Libra'},
+       {id:'CO', c:'de', n:1, spr:'sdcolossus', ally:'colossus_story', side:'ally', wait:true, warpIn:true, label:'GTVA Colossus'}
      ], ev:[
-       {t:'sek', a:6, w:'einwarpen', a2:'B1'},
-       {t:'sek', a:8, w:'nachschub', a2:'an'},
-       {t:'alleZerstoert', a:'T1', w:'jagd', a2:'T2'},
-       {t:'alleZerstoert', a:'T2', w:'jagd', a2:'T3'},
-       {t:'alleZerstoert', a:'T3', w:'jagd', a2:'T4'},
-       {t:'verlaesst', a:'T1', w:'meldung', a2:'a freighter is through - {saved} safe so far'},
-       {t:'verlaesst', a:'T2', w:'meldung', a2:'a freighter is through - {saved} safe so far'},
-       {t:'verlaesst', a:'T3', w:'meldung', a2:'a freighter is through - {saved} safe so far'},
-       {t:'verlaesst', a:'T4', w:'meldung', a2:'a freighter is through - {saved} safe so far'},
-       {t:'gerettet', a:3, w:'zielerfuellt', a2:'CONVOY THROUGH'},
-       {t:'verloren', a:2, w:'zielverfehlt', a2:'TOO MANY FREIGHTERS LOST'},
-       {t:'alleZerstoert', a:'T1+T2+T3+T4', w:'nachschub', a2:'aus'}
+       {t:'da', a:'RM', w:'nebenziel', a2:'Defend the Rampart', kurz:'Rampart', zu:'RM', col:'protect'},
+       {t:'da', a:'MA', w:'nebenziel', a2:'Destroy Majestic', kurz:'Majestic', zu:'MA', col:'destroy'},
+       {t:'da', a:'RE', w:'nebenziel', a2:'Destroy Refute', kurz:'Refute', zu:'RE', col:'destroy'},
+       {t:'da', a:'CP', w:'nebenziel', a2:'Destroy Capricorn', kurz:'Capricorn', zu:'CP', col:'destroy'},
+       {t:'da', a:'SC', w:'nebenziel', a2:'Destroy Scorpio', kurz:'Scorpio', zu:'SC', col:'destroy'},
+       {t:'da', a:'GM', w:'nebenziel', a2:'Destroy Gemini', kurz:'Gemini', zu:'GM', col:'destroy'},
+       {t:'da', a:'RP', w:'nebenziel', a2:'Destroy Repulse', kurz:'Repulse', zu:'RP', col:'destroy'},
+       {t:'da', a:'CO', w:'nebenziel', a2:'Repulse engines', kurz:'Repulse engines', zu:'RP', sub:'engines', col:'disable'},
+       {t:'da', a:'AI', w:'nebenziel', a2:'Destroy Aries', kurz:'Aries', zu:'AI', col:'destroy'},
+       {t:'da', a:'LB', w:'nebenziel', a2:'Destroy Libra', kurz:'Libra', zu:'LB', col:'destroy'},
+       // The cruisers fire once they are hit.
+       {t:'beschossen', a:'MA', w:'feuerFrei', a2:'MA'},
+       {t:'beschossen', a:'MA', w:'feuerFrei', a2:'RE'},
+       {t:'beschossen', a:'RE', w:'feuerFrei', a2:'RE'},
+       {t:'beschossen', a:'RE', w:'feuerFrei', a2:'MA'},
+       // Epsilon: Alpha's wingmen are down, or Libra is here.
+       {t:'anzahlUnter', a:'A2', b:1, w:'einwarpen', a2:'EP'},
+       {t:'da', a:'LB', w:'einwarpen', a2:'EP'},
+       // The screen is down: the bombers come and the cruisers are free to hit.
+       {t:'alleZerstoert', a:'CP+SC+GM', w:'freigeben', a2:'MA'},
+       {t:'alleZerstoert', a:'CP+SC+GM', w:'freigeben', a2:'RE'},
+       {t:'alleZerstoert', a:'CP+SC+GM', d:2, w:'einwarpen', a2:'ZE'},
+       {t:'alleZerstoert', a:'CP+SC+GM', d:4, w:'einwarpen', a2:'IO'},
+       // At the bottom of their hull our ships leave them alone.
+       {t:'rumpfUnter', a:'MA', b:28, w:'schonen', a2:'MA'},
+       {t:'rumpfUnter', a:'RE', b:28, w:'schonen', a2:'RE'},
+       // Both low: the Repulse jumps in. (Or one is gone.)
+       {t:'rumpfUnter', a:'MA', b:30, wenn:{t:'rumpfUnter', a:'RE', b:30}, w:'einwarpen', a2:'RP'},
+       {t:'vernichtet', a:'MA', solange:{t:'da', a:'RP'}, w:'einwarpen', a2:'RP'},
+       {t:'vernichtet', a:'RE', solange:{t:'da', a:'RP'}, w:'einwarpen', a2:'RP'},
+       {t:'da', a:'RP', d:22, w:'einwarpen', a2:'AI'},
+       {t:'alleZerstoert', a:'AI', d:12, w:'einwarpen', a2:'LB'},
+       // Fifteen seconds later the Colossus; the Repulse goes for her.
+       {t:'da', a:'RP', d:15, w:'einwarpen', a2:'CO'},
+       {t:'da', a:'CO', d:3, w:'rammen', a2:'RP:1.0'},
+       // The end: Majestic Refute and Repulse are down. Nothing more comes.
+       {t:'alleZerstoert', a:'MA+RE+RP', w:'nachschub', a2:'ende'},
+       {t:'alleZerstoert', a:'MA+RE+RP', d:4, w:'abzug', a2:'', hold:true}
      ]},
 
+  // ── FS2 ROUND 2 END
+
+  // ── SHIVAN CYCLE (67-) ─────────────────────────────────────────
   // ── BLOCK B: THE LUCIFER (67-75) ─────────────────────────────
   67:{name:'The Gas Miners', fac:'shivan', o:'clear', live:5, mod:'nebula', giveSec:'tag',
       ziel:'DESTROY THE GAS MINERS', u:[
@@ -10131,6 +10379,16 @@ function countLeft(ids){
     if(id && (EV_LEFT[id] || EV_FLED[id])) n++;
   return n;
 }
+// FS2 round 2 (M61): how many of the ids are safe - still in the field or
+// gone through a jump in one piece. A pair of corvettes where one falls and
+// the other escapes then reads 1 of 2 (a partial success), where 'uebrig'
+// would drop with the jump.
+function countSafe(ids){
+  let n = 0;
+  for(const id of String(ids||'').split('+'))
+    if(id && (byId(id).length > 0 || EV_LEFT[id] || EV_FLED[id])) n++;
+  return n;
+}
 // F173 (M39): how many containers are safe - carried off by one of our
 // freighters (not by a pirate), or still standing when the reinforcements
 // arrived ('sichern').
@@ -10252,6 +10510,17 @@ function evTrig(ev){
     // v329 (M22): the player's cover in a disguise mission is gone - by a
     // hit on one of theirs (blowCover) or by an auffliegen effect. Both
     // ways into the fight run through this one trigger.
+    // FS2 round 2 (M65): any ship of ours - or the player - is within b raster
+    // points of a ship with this id (the sentry guns that wake when somebody
+    // comes close).
+    case 'allyNahe': {
+      const _r = (ev.b || 70)*FIELD_K;
+      return byId(ev.a).some(function(u){
+        if(u.dead) return false;
+        if(GS==='playing' && Math.hypot(u.x-player.x, u.y-player.y) < _r) return true;
+        return allies.some(function(o){ return !o.dead && !(o.warp>0) && o.type!=='container' && !o.ride && Math.hypot(u.x-o.x, u.y-o.y) < _r; });
+      });
+    }
     case 'aufgeflogen':  return waveDisguise && disguiseBlown;
     // v240: on the field, or was. With d: "at the latest N seconds after
     // she arrived" - the FS1 wings that come when the last one is down,
@@ -10610,6 +10879,25 @@ function evFire(ev){
       // she shoots at everything like any armed ship (fireOnly and beamFocus off).
       for(const id of String(arg||'').split('+')) for(const u of byId(id)){ u.fireOnly = false; u.beamFocus = ''; }
       break;
+    case 'rammen': {
+      // FS2 round 2 (M66): a hostile capital ship goes on a ram course for the
+      // nearest big ship of ours ('id:speed'). Without engines she cannot.
+      const _r = String(arg||'').split(':');
+      for(const u of byId(_r[0])){ u.capRam = parseFloat(_r[1])||1.0; u.noFlee = true; u.targetX = null; u.still = false; }
+      break;
+    }
+    case 'schonen':
+      // FS2 round 2 (M66): our ships leave her alone from here on, whatever
+      // hit her before (the trap cruisers at the bottom of their hull).
+      for(const u of byId(arg)){ u.spare = true; u.wasHit = false; }
+      break;
+    case 'fokus': {
+      // FS2 round 2 (M62): the ship's guns are tied to a new list, 'id:list'
+      // (the Ravana goes for the Delacroix first, then the Champion).
+      const _f = String(arg||'').split(':');
+      for(const u of byId(_f[0])){ u.beamFocus = _f[1]||''; u.fireOnly = !!_f[1]; }
+      break;
+    }
     case 'andocken':
       // FS2 round 1 (M55): the convoy that was told to wait (dockLater) is
       // given its dock order now. Several ids with '+'.
@@ -10633,7 +10921,8 @@ function evFire(ev){
     case 'freigeben':
       // The capture is off - her captors are gone. Now she can die. The
       // same for a ship that was only held alive (noKill).
-      for(const u of byId(arg)){ u.captureLock = false; u.keepAlive = false; }
+      // FS2 round 2 (M66): also a ship the escorts were told to spare.
+      for(const u of byId(arg)){ u.captureLock = false; u.keepAlive = false; u.spare = false; }
       break;
     case 'ruf':
       // From now on this ship no longer blocks the support call.
@@ -11095,6 +11384,8 @@ function scriptUnit(u, fac, q){
              // Demon could neither be made to hold out nor told whom to
              // shoot at.
              hullMul:u.hullMul, beamFocus:u.beamFocus, fireOnly:u.fireOnly,
+             // FS2 round 2: her beams hit harder (the Ravana in M61, M62)
+             beamMul:u.beamMul, subMul:u.subMul,
              // F162 (M33): faceRight, the mirror of faceLeft above.
              faceRight:u.faceRight,
              // STR round 3 (M50): a timed crossing to the right for a hostile

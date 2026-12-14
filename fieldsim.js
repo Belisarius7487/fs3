@@ -10793,3 +10793,22 @@ fs2run('M59 A Lion at the Door: a realistic player', 59, {kps:2, maxSec:600, tra
 fs2run('M59 A Lion at the Door: the player out of it', 59, {idle:true, maxSec:600, track:['BH','VI','CA','LI','LE','AR','AQ','SC','GO','FA','FB','FC','FD','CT','DA','DE','EP']});
 fs2run('M60 Mystery of the Trinity: a realistic player', 60, {kps:2, maxSec:600, track:['TR','DI','W1','W2','W3','W4','W5','W6','W7','W8','W9','WA','WB','WC','WD','WE','WF','WG','WH','WI','WJ','WK','WL','WM','WN','WO','WP','ZE','KA','IO'], extra:`if(k===600){const t=byId('TR')[0]; if(t){player.x=t.x-60*FIELD_K; player.y=t.y;}}`});
 fs2run('M56 The Place of Chariots: a realistic player', 56, {kps:2, maxSec:400, track:['BO','IC','F1','F2','F3','CA','AQ','AR','PI','VI','DM'], extra:`if(k%1500===0) tl.push('bo '+sec0()+' '+JSON.stringify(Object.keys((byId('BO')[0]||{})._chunkT||{}))+' ic:'+JSON.stringify((byId('IC')[0]||{}).hidden)); if(k%1500===0) tl.push('flags '+sec0()+' '+Object.keys(EV_FLAG).join(',')+' T:'+['T1','T2','T3'].map(i=>byId(i).length+'/'+(byId(i)[0]&&byId(i)[0].scanned)).join(' '));if(k%100===0){ const ids=['S1','S2','S3','S4','S5','S6','S7','S8','T1','T2','T3']; ids.forEach((id,n)=>{ const u=byId(id)[0]; if(u && !u.scanned && sec0()>20+n*4) u.scanned=true; }); if(EV_FLAG.trans) for(const u of byId('BO')) u.hp=Math.max(0,u.hp-u.maxHp*0.02); }`+dpsCode({F1:6,F2:6,F3:6})});
+// FS2 round 2 (M61-M66)
+const R2_61 = ['LY','AC','AS','VI','LI','PI','TA','GE','SC','IB','AQ','CN','RA'];
+fs2run('M61 The Great Hunt: a realistic player', 61, {kps:2, maxSec:480, track:R2_61, extra:dpsCode({AS:1.2,IB:1.2})});
+fs2run('M61 The Great Hunt: the player out of it', 61, {idle:true, maxSec:480, track:R2_61});
+const R2_62 = ['DE','CH','RV','BA','AS','NA','KH','HE','PZ','MM'];
+fs2run('M62 The Ravana Sortie: a realistic player', 62, {kps:2, maxSec:480, track:R2_62, extra:dpsCode({RV:0.5,PZ:1.2,MM:1.2})});
+fs2run('M62 The Ravana Sortie: the player out of it', 62, {idle:true, maxSec:480, track:R2_62});
+const R2_63 = ['RV','KH','HE','YA','SO','VG','TA','CA','LB','LE','GE','SC','AQ','SG'];
+fs2run('M63 Slaying Ravana: a realistic player', 63, {kps:2, maxSec:600, track:R2_63, extra:dpsCode({RV:1.5})});
+fs2run('M63 Slaying Ravana: the player out of it', 63, {idle:true, maxSec:600, track:R2_63});
+const R2_64 = ['EN','MA','CY','CT','HW','CQ','DL','PI','LE','VI','AR','TA','GE','CO','PD'];
+fs2run('M64 The Sixth Wonder: a realistic player', 64, {kps:2, maxSec:600, track:R2_64, extra:dpsCode({CT:1.2,HW:1.5,CQ:1.2,DL:1.5})});
+fs2run('M64 The Sixth Wonder: the player out of it', 64, {idle:true, maxSec:600, track:R2_64});
+const R2_65 = ['PA','AV','JO','PK','KA','CA','PI','LI','GE','AQ','CN','AI','MS','PP','TH','CO'];
+fs2run('M65 Into the Maelstrom: a realistic player', 65, {kps:2, maxSec:600, track:R2_65, extra:dpsCode({MS:1.2}) + `if(k%100===0) for(const e of enemies) if(e.type==='sentry' && !e.dead && !e.hidden && Math.random()<0.015) e.hp=0;`});
+fs2run('M65 Into the Maelstrom: the player out of it', 65, {idle:true, maxSec:600, track:R2_65});
+const R2_66 = ['RM','MA','RE','CP','SC','GM','RP','AI','LB','ZE','IO','EP','CO'];
+fs2run('M66 Feint! Parry! Riposte!: a realistic player', 66, {kps:2, maxSec:600, track:R2_66, extra:dpsCode({RP:1.0})});
+fs2run('M66 Feint! Parry! Riposte!: the player out of it', 66, {idle:true, maxSec:600, track:R2_66});

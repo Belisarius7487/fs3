@@ -1934,6 +1934,15 @@ function shivanGasSight(o, shooter){
   if(o === player) return player.ship !== STEALTH_HULL && playerSeen();
   return true;
 }
+// FS2 round 2 (Silvio, 14.12.2026): in a nebula no sensor holds a lock, but a
+// capital ship is big enough for any other capital's heavy beams to find. Only
+// the large beams: the anti-fighter beams stay blind. Hidden and untouchable
+// ships stay out of it, as with a lock.
+function gasLargeSight(o){
+  if(!nebulaOn() || empOut>0 || !o || o.hidden || !isLargeShip(o)) return false;
+  if(o.invuln && !o.shieldShow) return false;
+  return true;
+}
 // ── TAG (v169) ──────────────────────────────────────────────
 // A ship hit by a TAG missile can be held by our beams for TAG_TIME steps,
 // nebula or not; a marked gas miner or freighter counts as a target for
@@ -1969,14 +1978,14 @@ function beamTargets(e, wantLarge){
       // Untouchable ships are left alone - unless the player has tagged one
       // (v170: the Hecate answers a TAG on the Lucifer, on her shield).
       if(o.invuln && !tagged(o) && !o.shieldShow) continue;
-      if(!canLockOn(o) && !(!wantLarge && awacsSees(o)) && !tagged(o)) continue;
+      if(!canLockOn(o) && !(!wantLarge && awacsSees(o)) && !tagged(o) && !(wantLarge && gasLargeSight(o))) continue;
       if(wantLarge ? (isLargeShip(o) || (tagged(o) && !isSmallShip(o))) : isSmallShip(o)) out.push(o);
     }
   } else {
     if(!wantLarge && !e.noPlayer && GS==='playing' && player.hp>0 && (canLockOn(player) || shivanGasSight(player, e))) out.push(player);
     for(const o of allies){
       if(o.dead || o.warp>0 || o.ignored) continue;     // F174: the Ratna (M40)
-      if(!canLockOn(o) && !shivanGasSight(o, e)) continue;
+      if(!canLockOn(o) && !shivanGasSight(o, e) && !(wantLarge && gasLargeSight(o))) continue;
       if(wantLarge ? isLargeShip(o) : isSmallShip(o)) out.push(o);
     }
   }

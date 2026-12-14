@@ -1651,6 +1651,14 @@ const ALLY_DEFS = {
   // Joint Terran and Vasudan project, so she belongs to neither column.
   colossus:       {cls:'destroyer', fac:'gtva',    spr:'sdcolossus',   label:'GTVA Colossus',
                    ticket:'colossus', colossus:true, era:['fs2']},
+  // FS2 round 2 (M64): the Enif station the rebels besiege. A station of
+  // the Arcadia type, tougher than a Tombaugh.
+  ter_enif:       {cls:'destroyer', fac:'terran',  spr:'inarcadia',    label:'GTI Enif Station',
+                   stay:true, hullMul:1.35},
+  // FS2 round 2 (M66): the Colossus of a written mission - in the field
+  // for as long as the mission lasts, no clock (Silvio, 14.12.2026).
+  colossus_story: {cls:'destroyer', fac:'gtva', spr:'sdcolossus', label:'GTVA Colossus',
+                   colossus:true, noClock:true, stay:true, era:['fs2']},
   // Mission use only, never on the call menu (not in ALLY_ORDER): an NTF
   // Deimos coming over, still in NTF markings.
   ntf_deimos:     {cls:'corvette',  fac:'terran',  spr:'ntfcodeimos',  label:'NTF Deimos'},
@@ -1871,7 +1879,7 @@ function mkAlly(id){
     fT:60, fR:70, pat:0, dead:false, sc:colSc, ang:0,
     warp:geo.warp, warpMax:geo.warp,
     colossus:!!d.colossus,
-    lifeT:d.colossus?COLOSSUS_TIME*TICK_HZ:0,
+    lifeT:(d.colossus && !d.noClock)?COLOSSUS_TIME*TICK_HZ:0,
     flip: needsFlip(spr, false)     // escorts face right
   };
   // A platform is already in place and does not move.

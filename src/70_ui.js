@@ -1132,6 +1132,8 @@ function objTally(o){
   // escort button judged by how many of the convoy got away, where
   // 'uebrig' would drop again on every successful jump out.
   else if(o.zaehl === 'durch' && typeof countLeft === 'function') n = countLeft(o.zu);
+  // FS2 round 2: 'heil' - still in the field or through in one piece.
+  else if(o.zaehl === 'heil' && typeof countSafe === 'function') n = countSafe(o.zu);
   // F153: counted by ship, not by id - an order against fighter wings.
   else if(o.zaehl === 'abschuss' && typeof countShipsDown === 'function') n = countShipsDown(o.zu);
   // F149 round 5: counted by scan point, for a hull read system by system.
