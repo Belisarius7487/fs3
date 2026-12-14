@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F200 | **FS2 Runde 2 (M61 bis M66)**: The Great Hunt, The Ravana Sortie (neue Zusatzmission, Name vorläufig), Slaying Ravana, The Sixth Wonder, Into the Maelstrom, Feint! Parry! Riposte!; dazu schwere Strahlen von Großkampfschiffen im Nebel | v521 |
+| F200 | **FS2 Runde 2 (M61 bis M66)**: The Great Hunt, Painting Madness (neue Zusatzmission), Slaying Ravana, The Sixth Wonder, Into the Maelstrom, Feint! Parry! Riposte!; dazu schwere Strahlen von Großkampfschiffen im Nebel | v522 |
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
 | F169 | **Die sechs Waffen, die der STR-Strang braucht** (Silvio, 3.12.2026: „Ich würde nur die Waffen nehmen, die eine Mission auch wirklich braucht" und „Gerne alle auf einmal einbauen statt in 3 verschiedenen Bauzyklen"). Aus den Waffenvorräten der 18 STR-Missionen ausgelesen; alles andere, was der Spieler dort fliegt, hat FS3 schon aus dem FS1-Strang. Waffen, die nur Gegner oder Geschütztürme tragen (Unknown Bomb, Barracuda, Fang, Serkr, UD-1 Volz, VLL-9, Fusion Mortar), fallen weg. **Leech Cannon:** im Original saugt sie Energie ab, bei uns haben Gegner keine Energieverwaltung — Silvio, 3.12.2026: Möglichkeit A („Ich würde auch A empfehlen"), also der Getroffene setzt mit dem Feuern aus, **und** zusätzlich „dann darf sie gerne auch Schilde unten halten" | v408 |
 | F167 | **GTI- und GTVA-Logo für die Stränge STR und FS2** (Silvio hat sie am 2.12.2026 nachgereicht). Das GTA-Logo für FS1 ist schon abgenommen. Neu ist außerdem, dass das Emblem in Breite **und** Höhe ins Fenster eingepasst wird — GTI und GTVA sind gedrungener als das GTA und wären sonst oben und unten angeschnitten | v406 |
@@ -66,7 +66,7 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
 
-## F200 — FS2 Runde 2 (M61 bis M66), v521, 14.12.2026, Urteil offen
+## F200 — FS2 Runde 2 (M61 bis M66), v522, 14.12.2026, Urteil offen
 
 Nach `fs2/Runde2-Entwurf.md`. Alte Missionen 61 bis 66 (Shivaner-Zyklus) sind ersetzt; der Shivaner-Zyklus beginnt jetzt bei 67 (`CYCLES`, `shipsim` liest die Grenze jetzt aus `CYCLES`). Die Missionen laufen im NTF-Zyklus (`fac:'ntf'`, Gegner tragen `fac:'shivan'` je Einheit).
 
@@ -75,7 +75,7 @@ Nach `fs2/Runde2-Entwurf.md`. Alte Missionen 61 bis 66 (Shivaner-Zyklus) sind er
 **Neu im Code:** Zähler `heil` (lebt noch oder ist heil gesprungen, `countSafe`); Auslöser `allyNahe` (Schiff oder Spieler nahe an einer Kennung, Fracht ausgenommen); Wirkungen `fokus` (`'id:Liste'`, Geschütze an neue Ziele binden), `rammen` (`'id:Tempo'`, Rammkurs eines Gegners, ohne Triebwerke geht es nicht), `schonen` (unsere Schiffe lassen sie in Ruhe), `freigeben` löscht jetzt auch `spare`; Feindzweig von `put` reicht `beamMul` und `subMul` weiter; Verbündeter `colossus_story` (Colossus ohne 60-s-Uhr, bleibt) und `ter_enif` (Enif-Station).
 
 **Annahmen (mit Silvio nicht besprochen):**
-- M62: Name vorläufig „The Ravana Sortie". Khenmu und Heisenberg kommen mit 85 % und 80 % Hülle (Entwurf sagt nur „beschädigt"). Ravana: Hülle 15-fach, Strahlen 3-fach, Untergrenze nicht gebaut (wie vereinbart zuerst messen). Ihre Geschütze liegen erst auf der Delacroix, dann auf der Champion, danach frei.
+- M62: heißt „Painting Madness" (Silvio). Khenmu und Heisenberg kommen mit 85 % und 80 % Hülle (Entwurf sagt nur „beschädigt"). Ravana: Hülle 15-fach, Strahlen 3-fach, Untergrenze nicht gebaut (wie vereinbart zuerst messen). Ihre Geschütze liegen erst auf der Delacroix, dann auf der Champion, danach frei.
 - M64: Mannheim und Calypso docken nicht an die Station an (das Modell hat keine Andockpunkte), sie liegen daneben und springen nach 30 s bzw. 60 s ab. Fluchtkapseln starten aus der Station bei unter 20 % Hülle, solange die Colossus fehlt; sie haben keinen eigenen Auftrag.
 - M65: Der Konvoi springt im Capella-Knoten ab (Gasschürfer und Triton haben keine Andockpunkte, also keine Hauler und kein Ablösen des Containers). Die Colossus kommt oben ins Feld, wenn der Konvoi durch ist; 5 s später endet die Mission. Die Sentry Guns liegen unsichtbar im Feld und erwachen, wenn ein eigenes Schiff nahe kommt; beim Missionsende werden die übrigen Kulisse.
 - M66: Majestic und Refute schweigen, bis sie getroffen werden; Rampart und Bomber schonen sie bis zum Fall des Jägergeleits und wieder unter 28 % Hülle (`schonen`). Repulse kommt, wenn beide unter 30 % sind; die Colossus 15 s später, 3 s danach rammt die Repulse sie (ohne Triebwerke nicht).

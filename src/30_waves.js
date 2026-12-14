@@ -9425,13 +9425,13 @@ const SCRIPT_WAVES = {
        {t:'alleZerstoert', a:'LY+AC', d:3, w:'abzug', a2:'', hold:true}
      ]},
 
-  // The Ravana Sortie (new, Silvio 14.12.2026; the name is open). The GTD
+  // Painting Madness (new, Silvio 14.12.2026). The GTD
   // Delacroix and the GTC Champion jump in with the player. The Ravana is too
   // strong: her beams are held on the Delacroix first and the Champion next.
   // When the Delacroix is down the damaged Khenmu and Heisenberg come and
   // pull back at 40 and 50 percent of their hull; the mission ends when both
   // have gone. A Lilith and a Rakshasa follow the Ravana in when she is hurt.
-  62:{name:'The Ravana Sortie', noCapAnswer:true, allyFleet:['fihercmk2','bomedusa'], ship:'fihercmk2', fac:'ntf', o:'clear', live:12, mod:'nebula',
+  62:{name:'Painting Madness', noCapAnswer:true, allyFleet:['fihercmk2','bomedusa'], ship:'fihercmk2', fac:'ntf', o:'clear', live:12, mod:'nebula',
       ziel:'Protect Delacroix', zielKurz:'Delacroix', zielZu:'DE', zielCol:'protect',
       brief:{text:'Alpha wing is sortied to destroy the Shivan destroyer Ravana. The GTD Delacroix and the GTC Champion will support the attack. Additional support is on its way.',
              ziele:['Protect Delacroix', 'Protect Champion', 'Destroy Ravana']}, u:[

@@ -10798,8 +10798,8 @@ const R2_61 = ['LY','AC','AS','VI','LI','PI','TA','GE','SC','IB','AQ','CN','RA']
 fs2run('M61 The Great Hunt: a realistic player', 61, {kps:2, maxSec:480, track:R2_61, extra:dpsCode({AS:1.2,IB:1.2})});
 fs2run('M61 The Great Hunt: the player out of it', 61, {idle:true, maxSec:480, track:R2_61});
 const R2_62 = ['DE','CH','RV','BA','AS','NA','KH','HE','PZ','MM'];
-fs2run('M62 The Ravana Sortie: a realistic player', 62, {kps:2, maxSec:480, track:R2_62, extra:dpsCode({RV:0.5,PZ:1.2,MM:1.2})});
-fs2run('M62 The Ravana Sortie: the player out of it', 62, {idle:true, maxSec:480, track:R2_62});
+fs2run('M62 Painting Madness: a realistic player', 62, {kps:2, maxSec:480, track:R2_62, extra:dpsCode({RV:0.5,PZ:1.2,MM:1.2})});
+fs2run('M62 Painting Madness: the player out of it', 62, {idle:true, maxSec:480, track:R2_62});
 const R2_63 = ['RV','KH','HE','YA','SO','VG','TA','CA','LB','LE','GE','SC','AQ','SG'];
 fs2run('M63 Slaying Ravana: a realistic player', 63, {kps:2, maxSec:600, track:R2_63, extra:dpsCode({RV:1.5})});
 fs2run('M63 Slaying Ravana: the player out of it', 63, {idle:true, maxSec:600, track:R2_63});
