@@ -9609,16 +9609,17 @@ const SCRIPT_WAVES = {
        // The waves, each when the one before is down - and only while the Colossus is not here.
        {t:'alleZerstoert', a:'PI', d:10, solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'LE'},
        {t:'alleZerstoert', a:'LE', d:30, solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'VI'},
-       {t:'alleZerstoert', a:'VI', d:15, solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'AR'},
-       {t:'alleZerstoert', a:'AR', d:8, solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'TA'},
-       {t:'alleZerstoert', a:'TA', d:10, solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'GE'},
+       {t:'alleZerstoert', a:'VI', d:15, w:'einwarpen', a2:'AR'},
+       {t:'alleZerstoert', a:'AR', d:8, w:'einwarpen', a2:'TA'},
+       {t:'alleZerstoert', a:'TA', d:10, w:'einwarpen', a2:'GE'},
        // The Cato falls: the Hawkwood. The Hawkwood falls before the Colossus
        // is here: the Conquest and the Dauntless.
        {t:'vernichtet', a:'CT', d:10, w:'einwarpen', a2:'HW'},
        {t:'vernichtet', a:'HW', solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'CQ'},
        {t:'vernichtet', a:'HW', solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'DL'},
-       // The last wave is just arriving: the Colossus jumps in while it is still fighting - if the station still stands.
-       {t:'da', a:'TA', d:3, w:'einwarpen', a2:'CO'},
+       // The Colossus comes while the rebel cruisers are still there (Silvio, 14.12.2026): 8 s after the Conquest, or with the last wave if the Hawkwood still lives - if the station still stands.
+       {t:'da', a:'CQ', d:8, w:'einwarpen', a2:'CO'},
+       {t:'da', a:'TA', d:3, solange:{t:'vernichtet', a:'HW'}, w:'einwarpen', a2:'CO'},
        // The station nearly gone and no Colossus yet: the pods.
        {t:'rumpfUnter', a:'EN', b:20, solange:{t:'da', a:'CO'}, w:'einwarpen', a2:'PD'},
        // The end. The station is lost: the cruisers are not stopped.
