@@ -1058,3 +1058,4 @@ Noch nichts behoben. Vor dem Bau die Originaldateien (`fs2/`) zu Ankunftsorten, 
 - M65: „Absolutes chaos bei den Flugbahnen und der Wegfindung der Gasminer. In der Originalmission warpt die Parapet am Sprungknoten rein und nicht hinter dem Konvoi. Auch die gegnerischen Kreuzer warpen durch den Sprungknoten rein und fahren dann in Richtung Konvoi."
 - M66: „In dieser Mission geht einfach alles schief. Die Rampart ist nicht zu retten und die Repulse explodiert sobald die Colossus reinwarpt, weil sie auf derselben Bahn liegt."
 - Allgemein: Silvio zweifelt, dass die Originaldateien über Namen und Schiffsarten hinaus geprüft werden; dieselben Fehler wie in früheren Missionen kehren wieder.
+- Stand 14.12.: M66 behoben in v523 (Repulse jetzt unten im Feld, die Colossus kommt oben und berührt sie nicht beim Einwarpen; gemessen: Repulse fällt nach 25 s, Colossus 96 %, Rampart überlebt mit 14 %). Übrige Punkte offen.
