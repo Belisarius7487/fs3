@@ -7297,7 +7297,7 @@
     "tempo_m_s": 174.1,
     "reichweite_m": 870.0
    },
-   "ziele_vorschlag": "Kreuzer und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Shivan Dead",
@@ -7473,7 +7473,7 @@
     "tempo_m_s": 232.1,
     "reichweite_m": 2785.0
    },
-   "ziele_vorschlag": "Kreuzer und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Shivan Super Laser",
@@ -7536,7 +7536,7 @@
     "tempo_m_s": 483.6,
     "reichweite_m": 2418.0
    },
-   "ziele_vorschlag": "Kreuzer und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Shivan Uber Laser",
@@ -7596,7 +7596,7 @@
     "tempo_m_s": 677.0,
     "reichweite_m": 3385.0
    },
-   "ziele_vorschlag": "Kreuzer und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Shrapnel",
@@ -8236,7 +8236,7 @@
     "tempo_m_s": 338.5,
     "reichweite_m": 4062.0
    },
-   "ziele_vorschlag": "Kreuzer und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Terran Turret",
@@ -8267,7 +8267,7 @@
     "tempo_m_s": 531.9,
     "reichweite_m": 2660.0
    },
-   "ziele_vorschlag": "Kreuzer und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Terran Turret Weak",
@@ -8298,7 +8298,7 @@
     "tempo_m_s": 531.9,
     "reichweite_m": 2660.0
    },
-   "ziele_vorschlag": "Kreuzer und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "TerSlash",
@@ -8810,7 +8810,7 @@
     "tempo_m_s": 338.5,
     "reichweite_m": 4062.0
    },
-   "ziele_vorschlag": "Kreuzer und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Vasudan Light Laser",
@@ -8870,7 +8870,7 @@
     "tempo_m_s": 531.9,
     "reichweite_m": 2660.0
    },
-   "ziele_vorschlag": "Kreuzer und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Vasudan Turret Weak",
@@ -8901,7 +8901,7 @@
     "tempo_m_s": 531.9,
     "reichweite_m": 2660.0
    },
-   "ziele_vorschlag": "Kreuzer und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "VLL-9 Laser",

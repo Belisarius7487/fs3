@@ -255,8 +255,9 @@ def conv_weapon(rec, src, mvrange):
         ziele = 'Kleinschiffe'
     elif 'huge' in low:
         ziele = 'Großkampfschiffe, Stationen'
-    elif 'big ship' in low:
-        ziele = 'Kreuzer und größer'
+    # 'Big Ship' is not a target kind: FreeSpace's Big_only flag means only
+    # big ships may arm the weapon (weapon_flags.h). Silvio, 15.12.2026:
+    # correct it - such turrets take every target.
     elif 'bomber+' in low:
         ziele = 'Bomber und größer'
     else:

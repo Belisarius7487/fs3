@@ -186,17 +186,17 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | Serkr | Bombe | 689.7 (2000.0) | 183.8 | 4594.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
 | Serkr#short | Bombe | 689.7 (2000.0) | 183.8 | 2894.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
 | SGreen | Strahl | 72.4 (210.0) | None | None | 45.0 | 0.3 | Großkampfschiffe, Stationen |
-| Shivan Cluster | Geschoss | 20.7 (60.0) | 174.1 | 870.0 | 20.0 | 0.0 | Kreuzer und größer |
+| Shivan Cluster | Geschoss | 20.7 (60.0) | 174.1 | 870.0 | 20.0 | 0.0 | alle |
 | Shivan Dead | Geschoss | 0.0 (0.0) | 58.0 | 580.0 | 1.0 | 0.0 | alle |
 | Shivan Heavy Laser | Geschoss | 5.2 (15.0) | 918.8 | 1838.0 | 0.5 | 0.4 | alle |
 | Shivan Light Laser | Geschoss | 2.8 (8.0) | 870.4 | 1741.0 | 0.3 | 0.3 | alle |
 | Shivan Live | Geschoss | 0.0 (0.0) | 580.3 | 5803.0 | 1.0 | 0.0 | alle |
 | Shivan Mega Laser | Geschoss | 10.3 (30.0) | 773.7 | 1161.0 | 0.75 | 0.9 | alle |
-| Shivan Megafunk Turret | Geschoss | 44.8 (130.0) | 232.1 | 2785.0 | 3.4 | 0.3 | Kreuzer und größer |
+| Shivan Megafunk Turret | Geschoss | 44.8 (130.0) | 232.1 | 2785.0 | 3.4 | 0.3 | alle |
 | Shivan Super Laser | Geschoss | 5172.4 (15000.0) | 1934.2 | 58027.0 | 10.0 | 0.3 | Großkampfschiffe, Stationen |
-| Shivan Turret Laser | Geschoss | 20.7 (60.0) | 483.6 | 2418.0 | 1.2 | 0.3 | Kreuzer und größer |
+| Shivan Turret Laser | Geschoss | 20.7 (60.0) | 483.6 | 2418.0 | 1.2 | 0.3 | alle |
 | Shivan Uber Laser | Geschoss | 25.9 (75.0) | 1160.5 | 2321.0 | 1.0 | 1.2 | alle |
-| Shivan Weak Turret Laser | Geschoss | 6.9 (20.0) | 677.0 | 3385.0 | 0.7 | 0.3 | Kreuzer und größer |
+| Shivan Weak Turret Laser | Geschoss | 6.9 (20.0) | 677.0 | 3385.0 | 0.7 | 0.3 | alle |
 | Shrapnel | Geschoss | 3.4 (10.0) | 338.5 | 338.0 | 0.5 | 0.0 | alle |
 | SRed | Strahl | 69.0 (200.0) | None | None | 25.0 | 0.3 | Großkampfschiffe, Stationen |
 | SSLBeam | Strahl | 293.1 (850.0) | None | None | 10.0 | 0.3 | Großkampfschiffe, Stationen |
@@ -216,9 +216,9 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | Targeting Laser | Strahl | 0.0 (0.0) | None | None | 0.2 | 0.2 | alle |
 | Tempest | Geschoss | 15.5 (45.0) | 696.3 | 1253.0 | 0.3 | 0.0 | alle |
 | Tempest D | Geschoss | 14.5 (42.0) | 696.3 | 975.0 | 0.35 | 0.0 | alle |
-| Terran Huge Turret | Geschoss | 34.5 (100.0) | 338.5 | 4062.0 | 3.0 | 0.3 | Kreuzer und größer |
-| Terran Turret | Geschoss | 12.1 (35.0) | 531.9 | 2660.0 | 1.0 | 0.3 | Kreuzer und größer |
-| Terran Turret Weak | Geschoss | 12.1 (35.0) | 531.9 | 2660.0 | 1.0 | 0.3 | Kreuzer und größer |
+| Terran Huge Turret | Geschoss | 34.5 (100.0) | 338.5 | 4062.0 | 3.0 | 0.3 | alle |
+| Terran Turret | Geschoss | 12.1 (35.0) | 531.9 | 2660.0 | 1.0 | 0.3 | alle |
+| Terran Turret Weak | Geschoss | 12.1 (35.0) | 531.9 | 2660.0 | 1.0 | 0.3 | alle |
 | TerSlash | Strahl | 120.7 (350.0) | None | None | 10.0 | 0.3 | Großkampfschiffe, Stationen |
 | Tornado | Rakete | 8.6 (25.0) | 444.9 | 3114.0 | 2.5 | 0.0 | alle |
 | Tornado D | Rakete | 6.9 (20.0) | 444.9 | 3114.0 | 3.0 | 0.0 | alle |
@@ -234,10 +234,10 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | Unknown Bomb | Bombe | 517.2 (1500.0) | 116.1 | 2901.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
 | Unknown Megabomb | Bombe | 1103.4 (3200.0) | 96.7 | 2901.0 | 30.0 | 0.0 | Großkampfschiffe, Stationen |
 | Vasudan Flux Cannon | Geschoss | 172.4 (500.0) | 154.7 | 2321.0 | 5.0 | 0.0 | Großkampfschiffe, Stationen |
-| Vasudan Huge Turret | Geschoss | 34.5 (100.0) | 338.5 | 4062.0 | 3.0 | 0.3 | Kreuzer und größer |
+| Vasudan Huge Turret | Geschoss | 34.5 (100.0) | 338.5 | 4062.0 | 3.0 | 0.3 | alle |
 | Vasudan Light Laser | Geschoss | 1.7 (5.0) | 580.3 | 1741.0 | 0.5 | 0.3 | alle |
-| Vasudan Turret | Geschoss | 12.1 (35.0) | 531.9 | 2660.0 | 1.0 | 0.3 | Kreuzer und größer |
-| Vasudan Turret Weak | Geschoss | 12.1 (35.0) | 531.9 | 2660.0 | 1.0 | 0.3 | Kreuzer und größer |
+| Vasudan Turret | Geschoss | 12.1 (35.0) | 531.9 | 2660.0 | 1.0 | 0.3 | alle |
+| Vasudan Turret Weak | Geschoss | 12.1 (35.0) | 531.9 | 2660.0 | 1.0 | 0.3 | alle |
 | VLL-9 Laser | Geschoss | 3.4 (10.0) | 580.3 | 1741.0 | 0.5 | 0.3 | alle |
 | VSlash | Strahl | 258.6 (750.0) | None | None | 10.0 | 0.3 | Großkampfschiffe, Stationen |
 
