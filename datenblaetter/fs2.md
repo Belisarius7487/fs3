@@ -216,5 +216,4 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 
 ## Lücken (nicht in den Tabellen gefunden, Silvio fragen)
 
-- `inabydos` (GVI Abydos): nicht in den Tabellen gefunden
 - `suphidias` (ohne Tabellenname): nicht in den Tabellen gefunden

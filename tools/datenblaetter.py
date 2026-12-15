@@ -75,7 +75,8 @@ MISSION_NAMES = {
 # (searched fs2/*.fs2 for their class names: Chronos 0, Karnak 0, Polaris is
 # only a star system there).
 STRAND_FIRST = {('inastbase', 'str'): ['Terran Asteroid Base']}   # STR missions use the Terran base, not the NTF Boadicea
-NOT_IN_FS2 = {'frchronos', 'inkarnak', 'inpolaris', 'inpolarispylon'}
+NOT_IN_FS2 = {'frchronos', 'inkarnak', 'inpolaris', 'inpolarispylon', 'inabydos'}
+NOT_IN_FS1 = {'inabydos'}           # the Abydos is our own station for STR M46
 # Table names that differ from the mount tag.
 NAME_FIX = {
     'fihercmk2': ['GTF Hercules Mark II'],
@@ -291,7 +292,8 @@ def main():
     for strand in ('fs1', 'str', 'fs2'):
         ships, gaps = [], []
         for key, v in sorted(keys.items()):
-            if strand not in v['eras'] or (strand == 'fs2' and key in NOT_IN_FS2):
+            if strand not in v['eras'] or (strand == 'fs2' and key in NOT_IN_FS2) \
+                    or (strand == 'fs1' and key in NOT_IN_FS1):
                 continue
             size = (sizes.get(key) or {}).get('draw')
             rec, src = None, None
