@@ -192,6 +192,29 @@ scenario('Waffenziele m=97: guns and beams by allowed targets', 'm=97', `
   r.outOfReachNothing = gunTarget(li, 'K', pt, 10) === null;
   return r;`);
 
+// F202 part 5 (GRUNDREGELN 4): the player's bolts carry the sheet's damage
+// per bolt and its speed; his bank refires at the sheet's beat.
+scenario('Spielerwaffen m=97: bolts and refire from the sheet', 'm=97', `
+  const r = {};
+  draw();
+  const bb = window._briefBtnRect;
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(TICK_HZ);
+  player.en = 1e6; player.enMax = 1e6;
+  const b0 = firingBanks()[0];
+  const w = priDefP(b0.key), rec = gunSheet(w.name);
+  r.weaponHasSheet = !!rec;
+  const n0 = pBullets.length;
+  b0.t = 0;
+  pShootBanks();
+  const nb = pBullets.slice(n0);
+  r.boltsLeft = nb.length > 0;
+  r.damagePerBolt = nb.length > 0 && nb.every(q => Math.abs(q.dmg - rec.dmg) < 1e-9);
+  r.boltSpeed = nb.length > 0 && Math.abs(Math.hypot(nb[0].vx, nb[0].vy) - rec.v*3.75/TICK_HZ) < 1e-6;
+  r.refire = b0.t === Math.round(rec.rof*TICK_HZ);
+  r.weapon = w.name;
+  return r;`);
+
 // F178: in M3 the Omega comes only after the field is clear AND P1 is
 // scanned, and she loads P1 (not K1).
 scenario('F178 M3 Omega nimmt gescannte Kiste', 'm=3', `

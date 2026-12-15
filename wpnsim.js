@@ -104,6 +104,10 @@ function entMounts(e){ return [{x:e.x, y:e.y}]; }
 function nearestEnemy(){ return FLAK_TARGET; }
 function capGunTarget(){ return FLAK_TARGET; }
 function gunTarget(){ return FLAK_TARGET; }   // F202: the turret's pick (57x_guns.js), stubbed the same way
+// F202: wpnsim checks how the guns work (banks, bursts, swarms, flak walls)
+// on the game's own weapon lists; the data sheet values are checked in the
+// real game (fieldsim 'Waffenziele', 'Spielerwaffen').
+function priSheet(){ return null; }
 function subOK(){ return true; }
 function rndR(r){ return (r[0]+r[1])/2; }
 // Locking and impact. LOCK_OK stands for the nebula and the EMP storm: off,

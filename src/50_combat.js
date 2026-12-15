@@ -1174,7 +1174,9 @@ function pShootWith(wp, ms){
   const nx=Math.cos(a), ny=Math.sin(a);
   sndPlay(wp.snd || PRI_SND[wp.key] || 'wpn_prometheus', player.x);
   // A FS2 gun counts its life in steps; the game's own guns their reach.
-  const life=wp.life || (wp.range ? Math.max(1, Math.round(wp.range/wp.spd)) : 0);
+  // F202 (GRUNDREGELN 4): damage per bolt, speed and reach from the sheet.
+  const ws=priSheet(wp);
+  const life=ws&&ws.life ? ws.life : (wp.life || (wp.range ? Math.max(1, Math.round(wp.range/wp.spd)) : 0));
   const all=mountList(player.ship,player.x,player.y,playerSc(),flip,'primary',player.ang||0);
   let pts=all;
   if(all && all.length>=2 && ms) pts=all.filter(function(p,i){ return i % ms.of === ms.bank; });
@@ -1184,7 +1186,7 @@ function pShootWith(wp, ms){
   // A fast round is drawn longer, so its hit test spans what it flies.
   // v209: TEMPO_K - the bolt flies faster for the same time, so it is
   // longer in the world as well (the same length on the screen as in v207)
-  const bw=Math.round(Math.max(14, wp.spd*1.3)*TEMPO_K), vs=wp.spd*TEMPO_K;
+  const vs=(ws&&ws.spd) ? ws.spd : wp.spd*TEMPO_K, bw=Math.round(Math.max(14*TEMPO_K, vs*1.3));
   function throwFrom(px, py, d){
     for(let k=0;k<n;k++){
       const ja = (n===1) ? a : a + (k/(n-1) - 0.5)*wp.spread
@@ -1197,7 +1199,7 @@ function pShootWith(wp, ms){
     }
   }
   if(pts&&pts.length){
-    const d=volleyTotal(all.length)*wp.dmg/pts.length;
+    const d=ws ? ws.dmg : volleyTotal(all.length)*wp.dmg/pts.length;   // F202: per bolt
     for(const p of pts) throwFrom(p.x, p.y, d);
     STATS.shots++;
     return;

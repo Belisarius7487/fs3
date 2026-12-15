@@ -21221,7 +21221,9 @@ function pShootWith(wp, ms){
   const nx=Math.cos(a), ny=Math.sin(a);
   sndPlay(wp.snd || PRI_SND[wp.key] || 'wpn_prometheus', player.x);
   // A FS2 gun counts its life in steps; the game's own guns their reach.
-  const life=wp.life || (wp.range ? Math.max(1, Math.round(wp.range/wp.spd)) : 0);
+  // F202 (GRUNDREGELN 4): damage per bolt, speed and reach from the sheet.
+  const ws=priSheet(wp);
+  const life=ws&&ws.life ? ws.life : (wp.life || (wp.range ? Math.max(1, Math.round(wp.range/wp.spd)) : 0));
   const all=mountList(player.ship,player.x,player.y,playerSc(),flip,'primary',player.ang||0);
   let pts=all;
   if(all && all.length>=2 && ms) pts=all.filter(function(p,i){ return i % ms.of === ms.bank; });
@@ -21231,7 +21233,7 @@ function pShootWith(wp, ms){
   // A fast round is drawn longer, so its hit test spans what it flies.
   // v209: TEMPO_K - the bolt flies faster for the same time, so it is
   // longer in the world as well (the same length on the screen as in v207)
-  const bw=Math.round(Math.max(14, wp.spd*1.3)*TEMPO_K), vs=wp.spd*TEMPO_K;
+  const vs=(ws&&ws.spd) ? ws.spd : wp.spd*TEMPO_K, bw=Math.round(Math.max(14*TEMPO_K, vs*1.3));
   function throwFrom(px, py, d){
     for(let k=0;k<n;k++){
       const ja = (n===1) ? a : a + (k/(n-1) - 0.5)*wp.spread
@@ -21244,7 +21246,7 @@ function pShootWith(wp, ms){
     }
   }
   if(pts&&pts.length){
-    const d=volleyTotal(all.length)*wp.dmg/pts.length;
+    const d=ws ? ws.dmg : volleyTotal(all.length)*wp.dmg/pts.length;   // F202: per bolt
     for(const p of pts) throwFrom(p.x, p.y, d);
     STATS.shots++;
     return;
@@ -24208,16 +24210,18 @@ function aiGunVolley(e, t, lo, pts, spread, ahead, rk){
   }
   let next = Infinity;
   for(const k in banks){
-    const w = priDef(k), wait = aiWait(w);
+    const w0 = priDef(k), ws = priSheet(w0);
+    // F202 (GRUNDREGELN 4): the same sheet values the player's guns use.
+    const w = ws ? Object.assign({}, w0, {_sh:true}) : w0, wait = (ws && ws.wait) ? ws.wait : aiWait(w);
     if(e.mT[k] && e.mT[k] > fc){ next = Math.min(next, e.mT[k] - fc); continue; }
     const cost = aiEnCost(w);
     if(e.en < cost){ next = Math.min(next, Math.max(1, Math.ceil((cost - e.en) / e.enRe))); continue; }
     e.en -= cost;
     e.mT[k] = fc + wait; next = Math.min(next, wait);
-    const spd = aiBoltSpd(w);      // v209: already times TEMPO_K (EBULLET_SPD)
-    const life = w.range ? Math.max(1, Math.round(w.range*TEMPO_K/spd)) : 0;
+    const spd = (ws && ws.spd) ? ws.spd : aiBoltSpd(w);      // v209: already times TEMPO_K (EBULLET_SPD)
+    const life = (ws && ws.life) ? ws.life : (w.range ? Math.max(1, Math.round(w.range*TEMPO_K/spd)) : 0);
     const pk = w.pellets || 1;
-    const d = dpb * (w.dmg || 1) * wait / (ref * (w.rate || 1));
+    const d = ws ? ws.dmg : dpb * (w.dmg || 1) * wait / (ref * (w.rate || 1));
     for(const i of banks[k]){
       const aim = (ahead!=null) ? ahead : leadAngle(pts[i].x, pts[i].y, t, spd);
       for(let j=0;j<pk;j++){
@@ -24236,7 +24240,7 @@ function aiBolt(e, x, y, a, spd, d, life, w){
   const vx = Math.cos(a)*spd, vy = Math.sin(a)*spd;
   const fuse = w.fuse ? Math.max(1, Math.round(w.fuse*TEMPO_K/spd)) : 0;   // v209: TEMPO_K
   if(e.side === 'ally'){
-    pBullets.push({x:x, y:y, vx:vx, vy:vy, w:w.pellets ? 8 : 11, h:4, dmg:d*2, ally:true, fac:e.faction,
+    pBullets.push({x:x, y:y, vx:vx, vy:vy, w:w.pellets ? 8 : 11, h:4, dmg:w._sh ? d : d*2, ally:true, fac:e.faction,   // F202: sheet damage is the same for both sides
                    pLife:life, fuse:fuse, wpn:fuse ? w.key : undefined,
                    col:w.col, glow:w.glow});
   } else {
@@ -24998,7 +25002,8 @@ function pShootBanks(){
     const w = priDefP(b.key);
     if(player.en < w.en){ if(!fired) player.enEmptyT = 20; continue; }
     player.en -= w.en;
-    b.t = w.wait;
+    const _ws = priSheet(w);           // F202: refire from the sheet
+    b.t = (_ws && _ws.wait) ? _ws.wait : w.wait;
     pShootWith(w, bankMounts(b));
     fired = true;
   }
@@ -25759,6 +25764,19 @@ function gunTarget(e, z, p, rng){
     if(!e.noPlayer && GS === 'playing' && playerSeen() && (canLockOn(player) || nebulaOn())) consider(player);
   }
   return best;
+}
+
+// Fighter and bomber guns (the player's banks and the AI's): damage per
+// bolt, bolt speed (game units a step), life in steps and refire in steps
+// from the weapon's sheet record. null: the weapon has none.
+function priSheet(w){
+  if(!w) return null;
+  const s = gunSheet(w.name);
+  if(!s || !s.dmg) return null;
+  const spd = s.v ? s.v*SHEET_UPM/TICK_HZ : null;
+  return {dmg: s.dmg, spd: spd,
+          life: (spd && s.rng) ? Math.max(1, Math.round(s.rng*SHEET_UPM/spd)) : 0,
+          wait: s.rof ? Math.max(1, Math.round(s.rof*TICK_HZ)) : null};
 }
 
 // ── 3D MODELS (v191) ─────────────────────────────────────────

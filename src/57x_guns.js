@@ -86,3 +86,16 @@ function gunTarget(e, z, p, rng){
   }
   return best;
 }
+
+// Fighter and bomber guns (the player's banks and the AI's): damage per
+// bolt, bolt speed (game units a step), life in steps and refire in steps
+// from the weapon's sheet record. null: the weapon has none.
+function priSheet(w){
+  if(!w) return null;
+  const s = gunSheet(w.name);
+  if(!s || !s.dmg) return null;
+  const spd = s.v ? s.v*SHEET_UPM/TICK_HZ : null;
+  return {dmg: s.dmg, spd: spd,
+          life: (spd && s.rng) ? Math.max(1, Math.round(s.rng*SHEET_UPM/spd)) : 0,
+          wait: s.rof ? Math.max(1, Math.round(s.rof*TICK_HZ)) : null};
+}

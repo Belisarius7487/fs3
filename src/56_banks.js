@@ -572,7 +572,8 @@ function pShootBanks(){
     const w = priDefP(b.key);
     if(player.en < w.en){ if(!fired) player.enEmptyT = 20; continue; }
     player.en -= w.en;
-    b.t = w.wait;
+    const _ws = priSheet(w);           // F202: refire from the sheet
+    b.t = (_ws && _ws.wait) ? _ws.wait : w.wait;
     pShootWith(w, bankMounts(b));
     fired = true;
   }

@@ -134,16 +134,18 @@ function aiGunVolley(e, t, lo, pts, spread, ahead, rk){
   }
   let next = Infinity;
   for(const k in banks){
-    const w = priDef(k), wait = aiWait(w);
+    const w0 = priDef(k), ws = priSheet(w0);
+    // F202 (GRUNDREGELN 4): the same sheet values the player's guns use.
+    const w = ws ? Object.assign({}, w0, {_sh:true}) : w0, wait = (ws && ws.wait) ? ws.wait : aiWait(w);
     if(e.mT[k] && e.mT[k] > fc){ next = Math.min(next, e.mT[k] - fc); continue; }
     const cost = aiEnCost(w);
     if(e.en < cost){ next = Math.min(next, Math.max(1, Math.ceil((cost - e.en) / e.enRe))); continue; }
     e.en -= cost;
     e.mT[k] = fc + wait; next = Math.min(next, wait);
-    const spd = aiBoltSpd(w);      // v209: already times TEMPO_K (EBULLET_SPD)
-    const life = w.range ? Math.max(1, Math.round(w.range*TEMPO_K/spd)) : 0;
+    const spd = (ws && ws.spd) ? ws.spd : aiBoltSpd(w);      // v209: already times TEMPO_K (EBULLET_SPD)
+    const life = (ws && ws.life) ? ws.life : (w.range ? Math.max(1, Math.round(w.range*TEMPO_K/spd)) : 0);
     const pk = w.pellets || 1;
-    const d = dpb * (w.dmg || 1) * wait / (ref * (w.rate || 1));
+    const d = ws ? ws.dmg : dpb * (w.dmg || 1) * wait / (ref * (w.rate || 1));
     for(const i of banks[k]){
       const aim = (ahead!=null) ? ahead : leadAngle(pts[i].x, pts[i].y, t, spd);
       for(let j=0;j<pk;j++){
@@ -162,7 +164,7 @@ function aiBolt(e, x, y, a, spd, d, life, w){
   const vx = Math.cos(a)*spd, vy = Math.sin(a)*spd;
   const fuse = w.fuse ? Math.max(1, Math.round(w.fuse*TEMPO_K/spd)) : 0;   // v209: TEMPO_K
   if(e.side === 'ally'){
-    pBullets.push({x:x, y:y, vx:vx, vy:vy, w:w.pellets ? 8 : 11, h:4, dmg:d*2, ally:true, fac:e.faction,
+    pBullets.push({x:x, y:y, vx:vx, vy:vy, w:w.pellets ? 8 : 11, h:4, dmg:w._sh ? d : d*2, ally:true, fac:e.faction,   // F202: sheet damage is the same for both sides
                    pLife:life, fuse:fuse, wpn:fuse ? w.key : undefined,
                    col:w.col, glow:w.glow});
   } else {
