@@ -59,7 +59,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
         if(best && (best.type === 'fighter' || best.type === 'bomber')) best.hp = 0;
         else if(best) damageEnemy(best, 1e6, best.x, best.y, true, 'laser', null);
       }
-      if(s === MAXS - 2 && TYPESON) log.push(enemies.map(e => e.uid + ':' + e.type + ':cap' + e.capture + ':subs' + (e.subs ? e.subs.map(x => x.id + x.dead).join('/') : '-')).join(' '));
+      if(s === MAXS - 2 && TYPESON) log.push(enemies.map(e => e.uid + ':sh' + e.maxSh + ':subs' + (e.subs ? e.subs.map(x => x.id + x.dead).join('/') : '-')).join(' '));
       if(TRACK && s % 10 === 0){ const t = allies.concat(enemies).find(e => e.uid === TRACK); if(t) log.push('  track ' + t.uid + ' s' + s + ' x' + Math.round(t.x) + ' y' + Math.round(t.y) + ' v' + (t.v||0).toFixed(2) + ' bef ' + JSON.stringify(t.bef) + ' warp' + t.warp + ' out' + t.warpOut + ' hp' + Math.round(t.hp) + ' type ' + t.type + ' dockTo ' + t.dockTo + ' land ' + t.land + ' carrier ' + t.carrier + ' launch ' + t.launchFrom + ' ride ' + t.rideId + ' drone ' + t.drone + ' crossing ' + t.crossing + ' rollT ' + t.rollT); }
       const sn = snap(), key = JSON.stringify(sn);
       if(key !== last){ log.push(s + 1 + ' s  foes ' + JSON.stringify(sn.c) + '  ours ' + JSON.stringify(sn.a)); last = key; }

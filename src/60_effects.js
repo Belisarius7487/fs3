@@ -1521,6 +1521,7 @@ function update(){
                                _sp.spr || rnd(allySmallPool(_bo, !_bo && ((currentEra!=='fs1' && currentEra!=='str') || allyRace()==='vasudan'))), _sp.y);
         // Nobody carries a shield in subspace, ours neither (v171).
         if(_a && waveMod==='subspace'){ _a.maxSh = 0; _a.sh = 0; }
+        if(_a && _sp.noShield){ _a.maxSh = 0; _a.sh = 0; _a.noShield = true; }
         if(_a && _sp.disguised) _a.disguised = true;
         // F164 (M34): Delta wing carries Harbingers, as the original says.
         if(_a && _sp.bomb && typeof allyBombCfg === 'function'){

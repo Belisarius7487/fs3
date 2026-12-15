@@ -40,7 +40,7 @@ function applySheet(o){
   o.maxHp = rec.h;
   o.hp = rec.h*hf;
   const sf = (o.maxSh > 0 && o.sh != null) ? Math.max(0, Math.min(1, o.sh/o.maxSh)) : 1;
-  o.maxSh = rec.s || 0;
+  o.maxSh = o.noShield ? 0 : (rec.s || 0);   // the original file marks her no-shields
   o.sh = o.maxSh*sf;
   o.cls = rec.c;
   sheetSubs(o, rec);
