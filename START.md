@@ -2,8 +2,9 @@
 
 Browserspiel FS3 für die HLP-Community. Silvio Walther ist kreativer Leiter, kein Programmierer, Antworten auf Deutsch in einfacher Sprache. **Sein wichtigstes Ziel: so wenig Nutzungsguthaben wie möglich verbrauchen.** Kurze Sitzungen, kurze Antworten, nichts Großes einlesen, Simulationen nur für die geänderten Missionen und nicht wiederholt. Standardmodell neuer Threads: Sonnet; Opus nur für schwere Missionslogik.
 
-## Stand (11.12.2026)
+## Stand (15.12.2026)
 
+- **15.12.2026: Grundsatzgespräch, `GRUNDREGELN.md` von Silvio abgenommen. Gilt ab sofort vor allem anderen.** Alle Schiffs-, Waffen- und Verhaltenswerte nur global, Missionen aus den .fs2-Originalen. Alle Missionen werden neu gebaut, Reihenfolge in GRUNDREGELN.md Abschnitt 11 (nächster Schritt 2: Datenblätter je Strang). Nichts bauen ohne Silvios Go.
 - **14.12.2026: v524, FS2 Runde 2 (M61 bis M66 = F200) gebaut, Urteil offen.** Schwere Strahlen von Großkampfschiffen funktionieren im Nebel. Alte Shivaner-Missionen 61–66 entfernt, Shivaner-Zyklus ab 67. Annahmen und neue Felder: OFFENE_FEHLER.md F200.
 - **13.12.2026: v508, FS2-Ark Runde 1 (M55 bis M60) von Silvio abgenommen (F196 bis F199 archiviert).** Neue Felder/Wirkungen: `dockLater`, `andocken`, `fokusAus`, `brocken`, `innenAus`, Auslöser `nahe`; Einheitenfelder `noDraw`, `crossFrom`, `cruiseMul`, `vyMul`, `pinY`, `escLeft`, `depthHost`. Nächster Schritt: Runde 2 (SM1-06..10 = M61 bis M65) erst auf Silvios Wunsch.
 - **13.12.2026: v491 gebaut, STR Runde 4 (M52 Blood of the Innocents, M53 Abandon Hope, M54 Last Stand = F195, Urteil offen). Der STR-Strang ist damit komplett (M35 bis M54), der NTF-Zyklus beginnt bei 55. F195 (M52 bis M54) von Silvio inhaltlich abgenommen (13.12.2026, v496, archiviert); der STR-Strang ist fertig. Als Nächstes: FS2-Strang planen, nur auf Silvios Zeichen.** Modelle: `runde4-modelle.zip` (inkarnak) in `fs3-build` entpacken.
@@ -36,6 +37,7 @@ Quellcode **nur unter `src/` suchen und ändern** (`grep -rn "name" src/`), nie 
 
 | Datei | Wann |
 |---|---|
+| `GRUNDREGELN.md` | Globale Regeln für Werte, Verhalten, Missionen und Prüfung. Vor jeder Arbeit an Mechanik oder Missionen lesen. Widerspricht eine Entscheidung Silvios einer Regel: sofort sagen, nachfragen, Folgen aufzeigen |
 | `CLAUDE.md` (15 KB) | Arbeitsregeln, Ablauf, Missionsprüfliste (Abschnitt 8). Vor dem Bauen einer Mission Abschnitte 1, 2, 8 lesen |
 | `OFFENE_FEHLER.md` | Nur der Abschnitt „Lage“ (Zeile 18–70) und der Abschnitt des Punktes, an dem man arbeitet |
 | `archiv/OFFENE_FEHLER_ARCHIV.md` (großes Archiv, abgenommene und alte Punkte) | nur wenn ein Punkt ausdrücklich darauf verweist |
