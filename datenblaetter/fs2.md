@@ -1,6 +1,6 @@
 # Datenblätter FS2 (und freier Bereich)
 
-Erzeugt von `tools/datenblaetter.py` aus den Originaltabellen im Repo. **Entwurf, Umrechnungsfaktoren und Zielarten noch nicht von Silvio abgenommen.**
+Erzeugt von `tools/datenblaetter.py` aus den Originaltabellen im Repo. Von Silvio abgenommen am 15.12.2026.
 
 Zeichengröße in Metern = Breite, wie das Spiel das Schiff heute zeichnet (nicht maßstabsgetreu). Spielfeld: 1821 m breit.
 
@@ -35,11 +35,11 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | fcvac4 | VAC 4 | Fracht | 16.6 | 413.8 (1200.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | fcvac5 | VAC 5 | Fracht | 25.4 | 413.8 (1200.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | suphidias | GTDr Phidias | Frachter | 10.0 | 51.7 (150.0) | 0.0 | 106.4 (55.0) | 5.12 | 50.0 | Türme: RepairBeam×3 |
-| frposeidon | GTFR Poseidon | Frachter | 24.1 | 689.7 (2000.0) | 0.0 | 96.7 (50.0) | 0.853 | 0.0 | Türme: Subach HL-7×4 |
-| frtriton | GTFR Triton | Frachter | 148.6 | 1724.1 (5000.0) | 0.0 | 58.0 (30.0) | 0.853 | 0.0 | Türme: Standard Flak×1, Subach HL-7×1 |
+| frposeidon | GTFr Poseidon | Frachter | 24.1 | 689.7 (2000.0) | 0.0 | 96.7 (50.0) | 0.853 | 0.0 | Türme: Subach HL-7×4 |
+| frtriton | GTFr Triton | Frachter | 148.6 | 1724.1 (5000.0) | 0.0 | 58.0 (30.0) | 0.853 | 0.0 | Türme: Standard Flak×1, Subach HL-7×1 |
 | frbes | GVFr Bes | Frachter | 26.9 | 1551.7 (4500.0) | 0.0 | 96.7 (50.0) | 0.512 | 0.0 | Türme: Terran Turret×2 |
 | frsatis | GVFr Satis | Frachter | 46.6 | 1724.1 (5000.0) | 0.0 | 96.7 (50.0) | 0.512 | 0.0 | Türme: Terran Turret×5 |
-| frmaat | PVFR Ma'at | Frachter | 45.5 | 1551.7 (4500.0) | 0.0 | 96.7 (50.0) | 0.512 | 0.0 | Türme: Mekhu HL-7×1, Terran Turret×2 |
+| frmaat | PVFr Ma'at | Frachter | 45.5 | 1551.7 (4500.0) | 0.0 | 96.7 (50.0) | 0.512 | 0.0 | Türme: Mekhu HL-7×1, Terran Turret×2 |
 | frasmodeus | SFr Asmodeus | Frachter | 53.6 | 2758.6 (8000.0) | 0.0 | 96.7 (50.0) | 0.512 | 0.0 | Türme: Shivan Heavy Laser×1, Shivan Light Laser×2, Standard Flak×1 |
 | frdis | SFr Dis | Frachter | 127.4 | 1724.1 (5000.0) | 0.0 | 96.7 (50.0) | 0.512 | 0.0 | Türme: Shivan Light Laser×4 |
 | frmephisto | SFr Mephisto | Frachter | 60.2 | 1724.1 (5000.0) | 0.0 | 96.7 (50.0) | 0.512 | 0.0 | Türme: Shivan Light Laser×4 |

@@ -174,6 +174,16 @@ def subsystems(rec):
     return gen, turrets
 
 
+def display_name(n):
+    """Silvio, 15.12.2026: the prefix is GTFr, GTCv, GTDr (lower-case last
+    letter), never GTFR; only the Colossus has GTVA. The tables mix both."""
+    parts = n.split(' ', 1)
+    t = parts[0]
+    if len(t) >= 4 and ((t[-1] == 'R' and t[-2] in 'FD') or (t[-1] == 'V' and t[-2] == 'C')):
+        t = t[:-1] + t[-1].lower()
+    return t + (' ' + parts[1] if len(parts) > 1 else '')
+
+
 def build_ship(key, rec, src, size):
     f = dict(rec['f'])
     if key == 'sdlucifer' and LUCIFER_SHIELD_FS1 is not None:
@@ -195,7 +205,7 @@ def build_ship(key, rec, src, size):
     sb = [canon(x) for x in re.findall(r'"([^"]+)"', f.get('$Default SBanks', ''))]
     sbcap = [int(x) for x in re.findall(r'\d+', f.get('$SBank Capacity', ''))]
     d = {
-        'key': key, 'name': rec['name'], 'klasse': kl, 'quelle': src,
+        'key': key, 'name': display_name(rec['name']), 'klasse': kl, 'quelle': src,
         'zeichengroesse_m': round(size / SIZE_UPM, 1) if size else None,
         'zeichengroesse_einheiten': round(size, 1) if size else None,
         'original': {
@@ -360,7 +370,7 @@ def main():
 def write_md(strand, data):
     nm = {'fs1': 'FS1', 'str': 'Silent Threat: Reborn', 'fs2': 'FS2 (und freier Bereich)'}[strand]
     L = ['# Datenblätter %s' % nm, '',
-         'Erzeugt von `tools/datenblaetter.py` aus den Originaltabellen im Repo. **Entwurf, Umrechnungsfaktoren und Zielarten noch nicht von Silvio abgenommen.**', '',
+         'Erzeugt von `tools/datenblaetter.py` aus den Originaltabellen im Repo. Von Silvio abgenommen am 15.12.2026.', '',
          'Zeichengröße in Metern = Breite, wie das Spiel das Schiff heute zeichnet (nicht maßstabsgetreu). Spielfeld: %d m breit.' % data['faktoren']['spielfeld_breite_m'], '',
          'Umrechnung: Tempo ×%.3f, Wendigkeit ×%.3f, Hülle, Schild und Schaden ×%.3f (ein gemeinsamer Faktor). Die Originalwerte stehen daneben.' % (
              data['faktoren']['tempo_spiel_m_s_je_original_m_s'], data['faktoren']['wendigkeit'], data['faktoren']['huelle_schild_schaden']), '',

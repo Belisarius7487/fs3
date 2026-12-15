@@ -1,6 +1,6 @@
 # Datenblätter FS1
 
-Erzeugt von `tools/datenblaetter.py` aus den Originaltabellen im Repo. **Entwurf, Umrechnungsfaktoren und Zielarten noch nicht von Silvio abgenommen.**
+Erzeugt von `tools/datenblaetter.py` aus den Originaltabellen im Repo. Von Silvio abgenommen am 15.12.2026.
 
 Zeichengröße in Metern = Breite, wie das Spiel das Schiff heute zeichnet (nicht maßstabsgetreu). Spielfeld: 1821 m breit.
 

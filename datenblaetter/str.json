@@ -2712,7 +2712,7 @@
   },
   {
    "key": "frmaat",
-   "name": "PVFR Ma'at",
+   "name": "PVFr Ma'at",
    "klasse": "Frachter",
    "quelle": "STR-Tabelle",
    "zeichengroesse_m": 45.5,
@@ -2826,7 +2826,7 @@
   },
   {
    "key": "frposeidon",
-   "name": "GTFR Poseidon",
+   "name": "GTFr Poseidon",
    "klasse": "Frachter",
    "quelle": "STR-Tabelle",
    "zeichengroesse_m": 24.1,

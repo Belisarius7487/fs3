@@ -4274,7 +4274,7 @@
   },
   {
    "key": "frmaat",
-   "name": "PVFR Ma'at",
+   "name": "PVFr Ma'at",
    "klasse": "Frachter",
    "quelle": "FS2-Tabelle",
    "zeichengroesse_m": 45.5,
@@ -4388,7 +4388,7 @@
   },
   {
    "key": "frposeidon",
-   "name": "GTFR Poseidon",
+   "name": "GTFr Poseidon",
    "klasse": "Frachter",
    "quelle": "FS2-Tabelle",
    "zeichengroesse_m": 24.1,
@@ -4502,7 +4502,7 @@
   },
   {
    "key": "frtriton",
-   "name": "GTFR Triton",
+   "name": "GTFr Triton",
    "klasse": "Frachter",
    "quelle": "FS2-Tabelle",
    "zeichengroesse_m": 148.6,
