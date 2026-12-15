@@ -3867,7 +3867,18 @@ function platformCharging(self){
 // own: only the stretch from the mount to the edge of the firing ship's
 // own hull. That part is drawn again on top of her, so the beam leaves
 // the ship that fires it instead of disappearing under her.
-function drawBeamRays(e, own) {
+// F204 (Silvio, 15.12.2026: an anti-fighter beam on him was drawn behind
+// the Colossus he flew over and hit him all the same): small ships are
+// always in front of capital ships, so a beam on a small ship is drawn over
+// all hulls (top = true, after the ships) - not under them, and not as the
+// stretch over her own hull. A turret on her far flank still starts under
+// her own hull: the ray begins where it leaves her outline.
+function beamOnSmall(b){
+  const t = b && b.tgt;
+  if(!t) return false;
+  return t === player || !(typeof gunIsBig === 'function' ? gunIsBig(t) : !t.small);
+}
+function drawBeamRays(e, own, top) {
   if(!e.beams || e.warpOut>0) return;
   for(const b of e.beams) {
     // v198: the far flank (Weg 3) - no stretch on top of the hull; the glow
@@ -3878,9 +3889,11 @@ function drawBeamRays(e, own) {
     if(b.state!=='firing') continue;
     // v259 (F76): drawn in 3D with the hulls (f3dBeamPass) - not here
     if(typeof f3dBeam3D === 'function' && f3dBeam3D(e, b)){
-      if(!own){ F3D_BEAMS.push({e: e, b: b}); if(hid) drawBeamOrb(e, b); }
+      if(!own && !top){ F3D_BEAMS.push({e: e, b: b}); if(hid) drawBeamOrb(e, b); }
       continue;
     }
+    if(!!top !== beamOnSmall(b)) continue;      // F204: in its own pass
+    if(top && own) continue;
     const col=beamColE(e, b.large);
     let ang = b.type==='slash' ? b.curAngle : b.angle;
     const mpF=mountPosV(e,b);                  // v209: where it is drawn
@@ -3897,18 +3910,25 @@ function drawBeamRays(e, own) {
     // the hard edge (Silvio)
     // v260 (F78): an anchored beam drawn flat runs on through her and
     // beyond, under her hull, as before - only its direction is the anchor's
-    const len = own ? ownRunSmooth(e, b, mpF.x, mpF.y, ang) : Math.max(ancLen, 3500/CAM.z);   // F189: runs on past the picture
+    let len = own ? ownRunSmooth(e, b, mpF.x, mpF.y, ang) : Math.max(ancLen, 3500/CAM.z);   // F189: runs on past the picture
     const g = fxG();                           // v209: v207 widths on the screen
     if(len <= 0) continue;
-    const ex=mpF.x+Math.cos(ang)*len, ey=mpF.y+Math.sin(ang)*len;
+    let sx = mpF.x, sy = mpF.y;
+    if(top && hid){
+      // F204: from the far flank - begins where it leaves her outline
+      const run = Math.max(0, hullRunFine(e, mpF.x, mpF.y, ang));
+      sx += Math.cos(ang)*run; sy += Math.sin(ang)*run; len -= run;
+      if(len <= 0) continue;
+    }
+    const ex=sx+Math.cos(ang)*len, ey=sy+Math.sin(ang)*len;
     const flicker=0.92+0.08*Math.sin(fc*0.8);
     // v213 (Silvio: too plain, plainly 2D): a soft profile with light
     // running along it (drawBeamRay, 61_glow.js); a little wider while the
     // shot builds up and as it dies away
     const bw = (b.large?7.5:3.6)*g;
     const fade = own ? Math.max(10, bw*5) : 0;     // v215: a longer fade
-    drawBeamRay(mpF.x, mpF.y, ang, own ? len + fade : len, bw*flicker, col, 0.95, fc, bw, fade);
-    if(hid) drawBeamOrb(e, b);
+    drawBeamRay(sx, sy, ang, own ? len + fade : len, bw*flicker, col, 0.95, fc, bw, fade);
+    if(hid && !top) drawBeamOrb(e, b);
   }
 }
 

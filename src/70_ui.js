@@ -222,6 +222,11 @@ function draw(){
     try{ drawFsPortals(function(p){ return !_onField.has(p.e) && f3dFront(p.e); }); }catch(ep){ ctx.restore(); ctx.globalAlpha=1; }
   }
   ctx.shadowBlur=0;ctx.shadowColor='transparent';
+  // F204: beams on small ships, over every hull
+  for(const e of SHIPS_ON_FIELD){
+    try{ drawBeamRays(e, false, true); }catch(eb){ ctx.restore(); }
+  }
+  ctx.globalAlpha=1;
   drawShots(false);
 
   try{

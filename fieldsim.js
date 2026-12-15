@@ -370,6 +370,29 @@ scenario('Schadensbild in Stuecken m=89: same picture, small part', 'm=89', `
   r.samePicture = diff <= 50 && big === 0;
   return {marks: r.marks, firstNotWhole: r.firstNotWhole, newMark: r.newMark, partOnly: r.partOnly, smallPart: r.smallPart, bigUntouched: r.bigUntouched, samePicture: r.samePicture, partShare: r.partShare, diffPixels: r.diffPixels, maxDiff: mx, over32: big};`);
 
+// F204: a beam on the player is drawn over all hulls (after the ships),
+// not under them; one on a capital ship stays under the hulls.
+scenario('Strahl auf Kleinschiff vorne m=89', 'm=89', `
+  FS.step(1);
+  const e = enemies.find(o => o.uid === 'SJ'), co = allies.find(o => o.uid === 'CO');
+  const b = e.beams && e.beams[0];
+  if(!b) return {beam: false};
+  for(const q of e.beams) q.state = 'cooldown';
+  b.state = 'firing'; b.anc = null;
+  let n = 0; const real = drawBeamRay;
+  drawBeamRay = function(){ n++; };
+  const count = (top, own) => { n = 0; drawBeamRays(e, own, top); return n; };
+  b.tgt = player;
+  const r = {beam: true};
+  r.smallNotUnder = count(false, false) === 0;
+  r.smallOnTop = count(true, false) === 1;
+  r.smallNotOverOwnAgain = count(false, true) === 0;
+  b.tgt = co;
+  r.bigUnder = count(false, false) === 1;
+  r.bigNotOnTop = count(true, false) === 0;
+  drawBeamRay = real; b.state = 'cooldown';
+  return r;`);
+
 // F178: in M3 the Omega comes only after the field is clear AND P1 is
 // scanned, and she loads P1 (not K1).
 scenario('F178 M3 Omega nimmt gescannte Kiste', 'm=3', `
