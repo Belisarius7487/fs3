@@ -2645,6 +2645,56 @@
    }
   },
   {
+   "key": "inabydos",
+   "name": "GVI Abydos",
+   "klasse": "Station",
+   "quelle": "STR-Tabelle",
+   "zeichengroesse_m": 378.4,
+   "zeichengroesse_einheiten": 1419,
+   "original": {
+    "laenge_m": null,
+    "huelle": 45000.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     200.0,
+     200.0,
+     200.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 100.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cruiser",
+     "in tech database"
+    ],
+    "punkte": 350.0
+   },
+   "spiel": {
+    "huelle": 15517.2,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": null
+   },
+   "unterbereiche_prozent": {
+    "communication": 12.5,
+    "weapons": 22.5
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Terran Turret": 12,
+    "Heavy Flak": 1
+   }
+  },
+  {
    "key": "inarcadia",
    "name": "GTI Arcadia",
    "klasse": "Station",
@@ -2681,7 +2731,7 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
-    "wendigkeit_rad_s": 0.064
+    "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {
     "sensors": 5.0,
@@ -2733,7 +2783,7 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 67.7,
-    "wendigkeit_rad_s": 0.128
+    "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {
     "sensors": 2.0,
@@ -2788,7 +2838,7 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
-    "wendigkeit_rad_s": 0.064
+    "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {
     "sensors": 5.0,
@@ -2840,7 +2890,7 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
-    "wendigkeit_rad_s": 0.064
+    "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {
     "sensors": 5.0,
@@ -2890,7 +2940,7 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
-    "wendigkeit_rad_s": 0.64
+    "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {},
    "standard_primaer": [],
@@ -2935,7 +2985,7 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
-    "wendigkeit_rad_s": 0.64
+    "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {},
    "standard_primaer": [],
@@ -2980,7 +3030,7 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
-    "wendigkeit_rad_s": 0.64
+    "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {},
    "standard_primaer": [],
@@ -8416,13 +8466,6 @@
   }
  ],
  "luecken": [
-  {
-   "key": "inabydos",
-   "namen": [
-    "GVI Abydos"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
   {
    "key": "suphidias",
    "namen": [],

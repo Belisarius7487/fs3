@@ -1,0 +1,79 @@
+#Ship Classes
+
+$Name:				GVI Abydos
+$Short name:			ZodOutpost
+$Species:			Vasudan
++Tech Description:
+XSTR("The GVI Abydos is a small, multi-purpose Vasudan installation with a diverse history of service dating back to the Terran-Vasudan war. Originally developed for deployment in high-risk contested systems, the Abydos soon proved remarkably versatile, and, following the end of the Great War, was re-purposed for both civilian and military use, most famously as dormitory stations in the immediate aftermath of the destruction of Vasuda Prime.
+
+Today, the Abydos is deployed in a number of roles, both civilian and military. The more far more common civilian stations are restricted to plasma weapons, and many are entirely disarmed, while modern combat-equipped variants of the station utilize a unique single burst anti-fighter beam, which produces a high intensity, low duration plasma beam to accommodate the aging reactors limited ability to maintain the high power requirements of more typical multi-shot weapons of this sort. However, these variants are becoming rarer as the Vasudans begin the slow process of replacing many of the aging Abydos with more modern and more capable Memphis-class stations.", 3062)
+$end_multi_text
+$POF file:				ZodOP.pof
+$Detail distance:			(0, 7500, 20000, 40000)
+$Show damage:			NO
+$Density:				1
+$Damp:				0.2
+$Rotdamp:				0.2
+$Max Velocity:			0.0, 0.0, 0.0
+$Rotation time:			200.0, 200.0, 200.0
+$Rear Velocity:			0.0
+$Forward accel:			0.0
+$Forward decel:			0.0
+$Slide accel:			0.0
+$Slide decel:			0.0
+$Expl inner rad:			120.0
+$Expl outer rad:			600.0
+$Expl damage:			150.0
+$Expl blast:			600.0
+$Expl Propagates:			NO
+$Shockwave Speed:			0
+$Shockwave Count:			0
+$Default PBanks:			()
+$Default SBanks:			()
+$SBank Capacity:			()
+$Shields:				0
+$Power Output:			1.0
+$Max Oclk Speed:			0.0
+$Max Weapon Eng:			100.0
+$Hitpoints:				45000
+$Flags:				( "cruiser" "in tech database" )
+$AI Class:				Captain
+$Afterburner:			NO
+$Countermeasures:			0
+$Scan time:				1300
+$EngineSnd:				191
+$Closeup_pos:			0.0, 0.0, -455
+$Closeup_zoom:			0.5
+$Score:				350
+$Subsystem:                     Turret01, 3, 5.0
+	$Default PBanks:			( "Terran Turret" )
+$Subsystem:                     Turret02, 3, 5.0
+	$Default PBanks:			( "Terran Turret" )
+$Subsystem:                     Turret03, 3, 5.0
+	$Default PBanks:			( "Terran Turret" )
+$Subsystem:                     Turret04, 3, 5.0
+	$Default PBanks:			( "Terran Turret" )
+$Subsystem:                     Turret05, 3, 5.0
+	$Default PBanks:			( "Terran Turret" )
+$Subsystem:                     Turret06, 3, 5.0
+	$Default PBanks:			( "Terran Turret" )
+$Subsystem:                     Turret07, 3, 5.0
+	$Default PBanks:			( "Terran Turret" )
+$Subsystem:                     Turret08, 3, 5.0
+	$Default PBanks:			( "Terran Turret" )
+$Subsystem:                     Turret09, 3, 5.0
+	$Default PBanks:			( "Terran Turret" )
+$Subsystem:                     Turret10, 3, 5.0
+	$Default PBanks:			( "Terran Turret" )
+$Subsystem:                     Turret11, 3, 5.0
+	$Default PBanks:			( "Terran Turret" )
+$Subsystem:                     Turret12, 3, 5.0
+	$Default PBanks:			( "Terran Turret" )
+$Subsystem:                     Turret13, 8, 5.0
+	$Default PBanks:			( "Heavy Flak" )
+$Subsystem:                     communication,  12.5, 0.0
+$Subsystem:                     weapons,        22.5, 0.0
+$Subsystem:                     Sensors01,        5, 0.0
+$Subsystem:                     Sensors02,        5, 0.0
+
+#End

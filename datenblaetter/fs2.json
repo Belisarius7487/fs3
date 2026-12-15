@@ -4290,7 +4290,7 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
-    "wendigkeit_rad_s": 0.064
+    "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {
     "sensors": 5.0,
@@ -4341,7 +4341,7 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 67.7,
-    "wendigkeit_rad_s": 0.128
+    "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {
     "sensors": 2.0,
@@ -4396,7 +4396,7 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
-    "wendigkeit_rad_s": 0.064
+    "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {},
    "standard_primaer": [],
@@ -4441,7 +4441,7 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
-    "wendigkeit_rad_s": 0.064
+    "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {},
    "standard_primaer": [],
@@ -4486,7 +4486,7 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
-    "wendigkeit_rad_s": 0.064
+    "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {},
    "standard_primaer": [],
@@ -4530,7 +4530,7 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
-    "wendigkeit_rad_s": 0.64
+    "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {},
    "standard_primaer": [],

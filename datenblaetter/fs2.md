@@ -95,12 +95,12 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | gmanuket | GVG Anuket | Sonstiges | 101.4 | 1379.3 (4000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: Akheton SDG×1, Standard Flak×2, Subach HL-7×2, Terran Turret Weak×4 |
 | sunephthys | GVS Nephthys | Sonstiges | 34.0 | 172.4 (500.0) | 172.4 | 135.4 (70.0) | 4.267 | 0.0 |  |
 | gmrahu | SSG Rahu | Sonstiges | 74.2 | 5172.4 (15000.0) | 0.0 | 48.4 (25.0) | 0.128 | 100.0 | Türme: Shivan Heavy Laser×3 |
-| inarcadia | GTI Arcadia | Station | 790.4 | 34482.8 (100000.0) | 0.0 | 0.0 (0.0) | 0.064 | 100.0 | Türme: FighterKiller×5, Terran Turret×19 |
-| inpharos | GTNB Pharos | Station | 26.8 | 34.5 (100.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
-| inknossos45deg | Knossos | Station | 978.4 | 344827.6 (1000000.0) | 0.0 | 0.0 (0.0) | 0.064 | 100.0 |  |
-| inknossosfront | Knossos | Station | 978.4 | 344827.6 (1000000.0) | 0.0 | 0.0 (0.0) | 0.064 | 100.0 |  |
-| inastbase | NTF Boadicea | Station | 345.6 | 62069.0 (180000.0) | 0.0 | 67.7 (35.0) | 0.128 | 100.0 | Türme: BGreen×3, MX-52×3, Piranha×4, Standard Flak×2, Terran Huge Turret×7, Terran Turret×21 |
-| incommnode | Shivan Comm Node | Station | 181.6 | 13793.1 (40000.0) | 0.0 | 0.0 (0.0) | 0.064 | 100.0 |  |
+| inarcadia | GTI Arcadia | Station | 790.4 | 34482.8 (100000.0) | 0.0 | 0.0 (0.0) | None | 100.0 | Türme: FighterKiller×5, Terran Turret×19 |
+| inpharos | GTNB Pharos | Station | 26.8 | 34.5 (100.0) | 0.0 | 0.0 (0.0) | None | 0.0 |  |
+| inknossos45deg | Knossos | Station | 978.4 | 344827.6 (1000000.0) | 0.0 | 0.0 (0.0) | None | 100.0 |  |
+| inknossosfront | Knossos | Station | 978.4 | 344827.6 (1000000.0) | 0.0 | 0.0 (0.0) | None | 100.0 |  |
+| inastbase | NTF Boadicea | Station | 345.6 | 62069.0 (180000.0) | 0.0 | 67.7 (35.0) | None | 100.0 | Türme: BGreen×3, MX-52×3, Piranha×4, Standard Flak×2, Terran Huge Turret×7, Terran Turret×21 |
+| incommnode | Shivan Comm Node | Station | 181.6 | 13793.1 (40000.0) | 0.0 | 0.0 (0.0) | None | 100.0 |  |
 | trargo | GTT Argo | Transporter | 82.1 | 4655.2 (13500.0) | 0.0 | 58.0 (30.0) | 3.2 | 0.0 | Türme: Terran Turret×2 |
 | trelysium | GTT Elysium | Transporter | 22.7 | 1206.9 (3500.0) | 0.0 | 77.4 (40.0) | 3.2 | 0.0 | Türme: Subach HL-7×1 |
 | trisis | GVT Isis | Transporter | 25.9 | 1724.1 (5000.0) | 0.0 | 67.7 (35.0) | 3.2 | 0.0 | Türme: Mekhu HL-7×2 |

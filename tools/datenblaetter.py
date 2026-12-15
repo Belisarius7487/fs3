@@ -50,7 +50,7 @@ SH = {
     'fs2': dict(ships=[T('fs2/tables/ships.tbl')]),
 }
 STR_SHIPS = [T('str/tables/str-hulks-shp.tbm'), T('str/tables/str-shivan-shp.tbm'),
-             T('str/tables/str-invisible-shp.tbm')]
+             T('str/tables/str-invisible-shp.tbm'), T('str/tables/Abydos-shp.tbm')]
 WEAPONS = {
     'fs1': [T('fs1/tables/tables/weapons.tbl')],
     'fs2': [T('fs2/tables/weapons_retail.tbl')],
@@ -209,7 +209,7 @@ def build_ship(key, rec, src, size):
             'schild': round(sh_use * HP_K, 1),
             'schild_hinweis': shield_note,
             'tempo_m_s': round(vmax * SPEED_K, 1),
-            'wendigkeit_rad_s': round(TURN_K * 2 * math.pi / rot[0], 3) if rot[0] else None,
+            'wendigkeit_rad_s': round(TURN_K * 2 * math.pi / rot[0], 3) if rot[0] and kl != 'Station' else None,   # stations stand still
         },
         'unterbereiche_prozent': gen,
         'standard_primaer': pb, 'standard_sekundaer': sb, 'sekundaer_vorrat': sbcap,
