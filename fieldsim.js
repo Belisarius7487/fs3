@@ -169,6 +169,29 @@ scenario('Befehle m=97: waypoints, chase, stay, depart, edge, Colossus', 'm=97',
   r.colossusBowInField = !!co_ && co_.x + ordHalfLen(co_) <= MW + 1 && co_.x - ordHalfLen(co_) >= -1;
   return r;`);
 
+// F202 part 5 (GRUNDREGELN 4): a gun takes only the targets its weapon may
+// hit, with the sheet's damage; large beams never pick small craft.
+scenario('Waffenziele m=97: guns and beams by allowed targets', 'm=97', `
+  const r = {};
+  draw();
+  const bb = window._briefBtnRect;
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(2*TICK_HZ);
+  const li = byId('LI')[0];
+  player.x = li.x - 600; player.y = li.y; player.hp = 1e6; player.maxHp = 1e6;
+  const pt = {x:li.x, y:li.y};
+  const big = gunTarget(li, 'G', pt, Infinity), small = gunTarget(li, 'K', pt, Infinity);
+  r.bigGunTakesCapital = !!big && gunIsBig(big);
+  r.flakTakesSmall = small === player;
+  r.anyGunTakesNearest = gunTarget(li, 'A', pt, Infinity) === player;
+  r.largeBeamNoSmall = beamTargets(li, true).every(o => gunIsBig(o)) && beamTargets(li, true).length > 0;
+  r.aaaBeamOnlySmall = beamTargets(li, false).every(o => !gunIsBig(o)) && beamTargets(li, false).indexOf(player) >= 0;
+  const sh = gunShot({name:'Terran Turret', rate:1, spd:4.5, dmg:8, admg:18});
+  const rec = SHEETS.fs2.w['Terran Turret'];
+  r.sheetDamage = !!rec && sh.dmg === rec.dmg && sh.admg === rec.dmg;
+  r.outOfReachNothing = gunTarget(li, 'K', pt, 10) === null;
+  return r;`);
+
 // F178: in M3 the Omega comes only after the field is clear AND P1 is
 // scanned, and she loads P1 (not K1).
 scenario('F178 M3 Omega nimmt gescannte Kiste', 'm=3', `

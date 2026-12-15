@@ -2273,10 +2273,12 @@ function allyFire(a){
   for(let i=0;i<pts.length && i<a.gunT.length;i++){
     if(--a.gunT[i] <= 0){
       // Each mount carries its own gun (57_turrets.js) at its own beat.
-      const g = capGun(a, i);
-      a.gunT[i] = (rndR(cfg.rate) * g.rate * corneredMult(a))|0;
+      const g0 = capGun(a, i);
+      // F202 (GRUNDREGELN 4): the weapon's sheet record (57x_guns.js).
+      const g = gunShot(g0), _gz = gunZ(g0);
+      a.gunT[i] = gunWait(g0, (rndR(cfg.rate) * g.rate * corneredMult(a))|0);
       // A bomb on its way in comes first (point defence).
-      const tg = pdTarget(a, pts[i], true) || nearestEnemy(pts[i].x, pts[i].y);
+      const tg = ((_gz === 'A' || _gz === 'K') ? pdTarget(a, pts[i], true) : null) || gunTarget(a, _gz, pts[i], gunRange(g0));
       if(!tg) continue;                 // kein Ziel, kein Schuss
       // v201: the escorts' turrets too only fire into the half they face,
       // and turn to their target

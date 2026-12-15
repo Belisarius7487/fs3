@@ -1981,14 +1981,18 @@ function beamTargets(e, wantLarge){
       // (v170: the Hecate answers a TAG on the Lucifer, on her shield).
       if(o.invuln && !tagged(o) && !o.shieldShow) continue;
       if(!canLockOn(o) && !(!wantLarge && awacsSees(o)) && !tagged(o) && !(wantLarge && gasLargeSight(o))) continue;
-      if(wantLarge ? (isLargeShip(o) || (tagged(o) && !isSmallShip(o))) : isSmallShip(o)) out.push(o);
+      // F202 (GRUNDREGELN 4): large beams at capital ships and stations,
+      // anti-fighter beams at everything else (gunIsBig, 57x_guns.js).
+      if(o.type==='container') continue;
+      if(wantLarge ? gunIsBig(o) : !gunIsBig(o)) out.push(o);
     }
   } else {
     if(!wantLarge && !e.noPlayer && GS==='playing' && player.hp>0 && (canLockOn(player) || shivanGasSight(player, e))) out.push(player);
     for(const o of allies){
       if(o.dead || o.warp>0 || o.ignored) continue;     // F174: the Ratna (M40)
       if(!canLockOn(o) && !shivanGasSight(o, e) && !(wantLarge && gasLargeSight(o))) continue;
-      if(wantLarge ? isLargeShip(o) : isSmallShip(o)) out.push(o);
+      if(o.type==='container') continue;
+      if(wantLarge ? gunIsBig(o) : !gunIsBig(o)) out.push(o);   // F202
     }
   }
   return out;
@@ -3037,7 +3041,8 @@ function flakFire(e, ally){
   const pts = entMounts(e,'primary');
   if(!pts || !pts.length) return;
   const p  = pts[(Math.random()*pts.length)|0];
-  const tg = ally ? nearestEnemy(p.x, p.y) : capGunTarget(e);
+  // F202: flak takes small craft only (GRUNDREGELN 4).
+  const tg = gunTarget(e, 'K', p, Infinity);
   if(!tg) return;
   const ang  = Math.atan2(tg.y-p.y, tg.x-p.x);
   const want = Math.hypot(tg.x-p.x, tg.y-p.y);
@@ -3069,7 +3074,7 @@ function flakTurrets(e, ally, fl){
     if(--e.flakTs[i] > 0) continue;
     e.flakTs[i] = (rndR(FLAK_RATE)*fl[i].fk.rate/boost)|0;
     const p0 = pts[i];
-    const tg = ally ? nearestEnemy(p0.x, p0.y) : capGunTarget(e);
+    const tg = gunTarget(e, 'K', p0, Infinity);   // F202: flak at small craft only
     if(!tg) continue;
     if(typeof mountCanAim === 'function' && !mountCanAim(e, fl[i], p0.x, p0.y, tg.x, tg.y)){ e.flakTs[i] = 15; continue; }
     // v263 (F82): the shell leaves from where the turret is seen, in the
@@ -3110,13 +3115,16 @@ function capitalFire(e){
     for(let i=0;i<pts.length && i<e.gunT.length;i++){
       if(--e.gunT[i] <= 0){
         // Each mount carries its own gun (57_turrets.js) at its own beat.
-        const g = capGun(e, i);
-        e.gunT[i] = (rndR(cfg.rate) * g.rate * (e.fireBoost||1) * corneredMult(e))|0;
+        const g0 = capGun(e, i);
+        // F202 (GRUNDREGELN 4): refire, damage, reach and allowed targets
+        // from the weapon's sheet record (57x_guns.js).
+        const g = gunShot(g0), _gz = gunZ(g0);
+        e.gunT[i] = gunWait(g0, (rndR(cfg.rate) * g.rate * (e.fireBoost||1) * corneredMult(e))|0);
         const eScat = subOK(e,'sensors') ? 1 : 4;   // blind gunnery sprays
-        // A bomb on its way in comes first (point defence), then the
-        // usual target. Turrets cover the full circle.
-        const bomb = pdTarget(e, pts[i], false);
-        const gt = bomb || capGunTarget(e);
+        // A bomb on its way in comes first (point defence), for a gun that
+        // may take small targets, then the nearest foe it may hit.
+        const bomb = (_gz === 'A' || _gz === 'K') ? pdTarget(e, pts[i], false) : null;
+        const gt = bomb || gunTarget(e, _gz, pts[i], gunRange(g0));
         if(!gt) continue;
         // v198: a turret facing away from the target holds its fire
         const _md = _mp && _mp[i];

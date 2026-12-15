@@ -103,6 +103,7 @@ var FLAK_TARGET = null;
 function entMounts(e){ return [{x:e.x, y:e.y}]; }
 function nearestEnemy(){ return FLAK_TARGET; }
 function capGunTarget(){ return FLAK_TARGET; }
+function gunTarget(){ return FLAK_TARGET; }   // F202: the turret's pick (57x_guns.js), stubbed the same way
 function subOK(){ return true; }
 function rndR(r){ return (r[0]+r[1])/2; }
 // Locking and impact. LOCK_OK stands for the nebula and the EMP storm: off,
