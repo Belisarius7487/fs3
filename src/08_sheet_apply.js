@@ -43,8 +43,37 @@ function applySheet(o){
   o.maxSh = rec.s || 0;
   o.sh = o.maxSh*sf;
   o.cls = rec.c;
+  sheetSubs(o, rec);
   o.spd = sheetStep(rec);
   o.turn = sheetTurn(rec);
+}
+
+// GRUNDREGELN 7: a subsystem's strength is its share of the hull from the
+// sheet (FreeSpace's percentage); a system the sheet gives no share keeps
+// the game's class share. Communication is only there when a job of the
+// mission names it for this ship - it has no effect of its own.
+const SHEET_SUB_CODE = {weapons:'we', engines:'en', sensors:'se', navigation:'na', communication:'co'};
+function sheetCommNeeded(o){
+  if(!o.uid || typeof EV === 'undefined') return false;
+  const id = String(o.uid);
+  return EV.some(function(ev){
+    const sys = String(ev.b || '') + '+' + String(ev.sub || '');
+    if(sys.indexOf('communication') < 0) return false;
+    return String(ev.a || '').split('+').indexOf(id) >= 0 || String(ev.zu || '').split('+').indexOf(id) >= 0;
+  });
+}
+function sheetSubs(o, rec){
+  if(!o.subs || !o.subs.length || o.reactorOnly) return;
+  if(!sheetCommNeeded(o)) o.subs = o.subs.filter(function(q){ return q.id !== 'communication'; });
+  const cf = (typeof SUB_HP_FRAC !== 'undefined' && SUB_HP_FRAC[o.type]) || 0.10;
+  for(const q of o.subs){
+    const code = SHEET_SUB_CODE[q.id];
+    if(!code) continue;
+    const pct = rec.sub && rec.sub[code];
+    const f = q.maxHp > 0 ? Math.max(0, Math.min(1, q.hp/q.maxHp)) : 1;
+    q.maxHp = Math.max(1, rec.h*(pct ? pct/100 : cf));
+    q.hp = q.dead ? 0 : q.maxHp*f;
+  }
 }
 
 function sheetTick(){

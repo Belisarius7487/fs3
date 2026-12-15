@@ -45,6 +45,7 @@ def strand(name):
             'k': w['art'], 'z': TGT.get(w.get('ziele_vorschlag'), 'A'), 'dmg': g.get('schaden'),
             'v': g.get('tempo_m_s'), 'rng': g.get('reichweite_m'), 'rof': o.get('feuerpause_s'),
             'snd': [o.get('start_klang'), o.get('treffer_klang'), o.get('strahl_klang')],
+            'bd': o.get('strahl_dauer_s'),
         }
     return {'f': d['faktoren'], 's': ships, 'w': weps}
 
@@ -60,7 +61,8 @@ def main():
           '// secondaries and their stock, t default turrets, sub subsystem shares.\n'
           '// Weapon records: k kind, z allowed targets (A all, G capital ships and\n'
           '// stations, C cruisers and up, K small craft, R own ships - repair),\n'
-          '// dmg, v speed, rng range in m, rof refire in s, snd sounds.\n'
+          '// dmg (a beam: per 170 ms as in FreeSpace), v speed, rng range in m, rof\n'
+          '// refire in s, snd sounds, bd beam duration in s.\n'
           'const SHEETS = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     open(os.path.join(R, 'src', '06_sheets.js'), 'w', encoding='utf-8').write(js)
     print('src/06_sheets.js: %d bytes, %s' % (len(js), ', '.join(

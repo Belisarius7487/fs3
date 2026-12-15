@@ -336,8 +336,13 @@ function f3dMounts(key, m){
              c.flak.push(Object.assign(pos(q), {fk: {rate: f.rate, dmg: f.dmg}, wasBeam: q[6]})); }
       continue;
     }
-    c.beams.push(Object.assign(pos(q), {muz: F3D_MUZZLE[key] || 0, mz: (F3D_MZ[key] || {})[q[7]] || null, large: w.large, type: w.type, dmg: w.dmg,
-      chargeT: w.chargeT, fireT: w.fireT, coolT: w.coolT}));
+    // F202 (GRUNDREGELN 4): damage and firing time from the sheet. FreeSpace
+    // deals a beam's damage every 170 ms (BEAM_DAMAGE_TIME, beam.h), so a
+    // step of ours (10 ms) takes a seventeenth of it.
+    const bs = (typeof gunSheet === 'function') ? gunSheet(q[6]) : null;
+    c.beams.push(Object.assign(pos(q), {muz: F3D_MUZZLE[key] || 0, mz: (F3D_MZ[key] || {})[q[7]] || null, large: w.large, type: w.type,
+      dmg: (bs && bs.dmg) ? bs.dmg*10/170 : w.dmg,
+      chargeT: w.chargeT, fireT: (bs && bs.bd) ? Math.round(bs.bd*TICK_HZ) : w.fireT, coolT: w.coolT}));
   }
   // F40 (v252): in FS1 a turret carries the gun FS1 gave her, not the FS2
   // one of the MediaVP model (fs1Gun below).

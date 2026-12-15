@@ -2081,6 +2081,9 @@ function enemyCapAlive(){
   return false;
 }
 function tickComms(){
+  // F202 (GRUNDREGELN 7): communication has no effect of its own - a cut
+  // radio room no longer stops the enemy's reinforcements.
+  return;
   if(commsCut) return;
   if(enemyRadioAlive()){ commsSeen = true; return; }
   if(!enemyCapAlive()) return;

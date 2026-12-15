@@ -2279,8 +2279,9 @@ function initSubsystems(e){
 // beam battery at this rate would cut down an escort before it arrived.
 const CORNERED_RATE = 0.667;     // multiplier on the reload, so half again as fast
 function corneredMult(e){
-  if(!e || !e.subs) return 1;
-  return (subOK(e,'navigation') && subOK(e,'communication')) ? 1 : CORNERED_RATE;
+  // F202 (GRUNDREGELN 7): losing navigation or communication has no effect
+  // on her guns any more.
+  return 1;
 }
 
 function subOK(e, id){
@@ -2359,10 +2360,11 @@ const SATH_ARMS = 2;              // the two mounted furthest forward
 
 // Effective beam damage. Kept as a function rather than baked in because
 // the Lucifer's depends on whether her shield is still standing.
+const BEAM_BLIND_SPREAD = 0.5;   // rad, the whole cone of a blind beam (F202)
 function beamDmg(e, b){
   let d = b.dmg;
   if(e.img===LUCI_HULL && !(e.bShield>0)) d *= LUCI_BEAM_UNSHIELDED;
-  if(e.beamMul) d *= e.beamMul;
+  // F202 (GRUNDREGELN 3): no mission factor on weapons - beamMul is gone.
   return d;
 }
 const LUCI_REACTORS = 5;
@@ -3754,6 +3756,8 @@ function updateBeams(e) {
         const mp=mountPos(e,b);
         const tg=b.tgt;
         b.angle=Math.atan2(tg.y-mp.y, tg.x-mp.x);
+        // F202 (GRUNDREGELN 7): sensors out - beams aim much worse too.
+        if(!subOK(e,'sensors')) b.angle += (Math.random()-0.5)*BEAM_BLIND_SPREAD;
         if(b.mz){ if(b._aimA == null){ b._aimA = b.angle; b._aimD = Math.max(600, Math.hypot(tg.x-mp.x, tg.y-mp.y)); } b.angle = b._aimA; }   // F188: the beam leaves along the barrel
         if(b.type==='slash') {
           b.sweepDir=Math.random()<0.5?1:-1;

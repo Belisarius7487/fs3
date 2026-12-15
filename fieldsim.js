@@ -215,6 +215,44 @@ scenario('Spielerwaffen m=97: bolts and refire from the sheet', 'm=97', `
   r.weapon = w.name;
   return r;`);
 
+// F202 part 6 (GRUNDREGELN 7): engines out - she stands but can still jump;
+// navigation out - she flies on but cannot jump; weapons out - silent;
+// communication only where a job names it; strength from the sheet's share.
+scenario('Subsysteme m=97: engines, navigation, weapons, communication', 'm=97', `
+  const r = {};
+  draw();
+  const bb = window._briefBtnRect;
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(2*TICK_HZ);
+  const g = id => byId(id)[0];
+  const kill = (o, id) => { const q = o.subs.find(s => s.id === id); if(q){ q.hp = 0; q.dead = true; } return !!q; };
+  const or = g('OR'), mo = g('MO'), li = g('LI');
+  r.noCommWithoutJob = !li.subs.some(q => q.id === 'communication');
+  const rec = li._sheet, wq = li.subs.find(q => q.id === 'weapons');
+  r.subFromSheet = !!rec && !!wq && (!rec.sub.we || Math.abs(wq.maxHp - rec.h*rec.sub.we/100) < 1e-6);
+  kill(or, 'engines');
+  mo.keepAlive = true; mo.hp = mo.maxHp*100; mo.maxHp *= 100;   // nobody's guns decide this one
+  kill(mo, 'navigation');
+  FS.step(25*TICK_HZ);
+  const x0 = or.x, y0 = or.y;
+  FS.step(3*TICK_HZ);
+  r.enginesOutStands = Math.hypot(or.x - x0, or.y - y0) < 1;
+  or.bef = {t:'depart'};
+  FS.step(TICK_HZ);
+  r.enginesOutStillJumps = !!EV_LEFT['OR'];
+  FS.step(30*TICK_HZ);
+  r.navOutNoJump = !EV_LEFT['MO'] && !!g('MO');
+  r.moState = g('MO') ? 'there' : (EV_LEFT['MO'] ? 'left' : 'destroyed');
+  r.navOutStillFlies = (g('MO') || {}).v > 0;
+  kill(li, 'weapons');
+  let fired = 0;
+  const cgs = window.capGunShot;
+  window.capGunShot = function(e){ if(e === li) fired++; return cgs.apply(this, arguments); };
+  FS.step(6*TICK_HZ);
+  window.capGunShot = cgs;
+  r.weaponsOutSilent = fired === 0 && !(li.beams || []).some(b => b.state === 'firing');
+  return r;`);
+
 // F178: in M3 the Omega comes only after the field is clear AND P1 is
 // scanned, and she loads P1 (not K1).
 scenario('F178 M3 Omega nimmt gescannte Kiste', 'm=3', `

@@ -2077,6 +2077,9 @@ function bossCallWing(boss, type, size){
 }
 
 function updateBossCalls(){
+  // F202 (GRUNDREGELN 5, 7, 8): ships come only by the mission's own
+  // chains, never by a call of their own; communication has no effect.
+  return;
   // Jammed, nobody calls (v169).
   if(jammerAlive()) return;
   for(const e of enemies){
@@ -2137,6 +2140,9 @@ function capAnswerGoHome(){
 }
 
 function updateCapResponse(){
+  // F202 (GRUNDREGELN 5, 7, 8): ships come only by the mission's own
+  // chains, never by a call of their own; communication has no effect.
+  return;
   capAnswerGoHome();
   if(typeof missionNoCapAnswer !== 'undefined' && missionNoCapAnswer) return;   // FS2 round 1: only what the mission scripts
   if(capBomberCd>0){ capBomberCd--; return; }
@@ -2525,6 +2531,9 @@ const DISARM_FLEE = {cruiser:12, corvette:18, destroyer:25};
 // starts once, and an existing deadline is never overwritten: a Runner
 // wave ship keeps the shorter of the two.
 function checkDisarmFlee(e){
+  // F202 (GRUNDREGELN 5 and 7): only her order moves a ship; losing her
+  // weapons silences her guns and nothing more.
+  return;
   // noFlee is set on the target of a disable job. Fleeing when disarmed is
   // right for a warship that has lost its guns; it is wrong when losing
   // the guns is half of what the player was asked to do.
