@@ -4,6 +4,8 @@ Browserspiel FS3 für die HLP-Community. Silvio Walther ist kreativer Leiter, ke
 
 ## Stand (15.12.2026)
 
+- **15.12.2026 Schritt 5 (Neubau aus den .fs2, Runde 1): FS1 M1 bis M5 neu gebaut (v538 M1-M3, v539 M4+M5), Urteil von Silvio offen (F206 in OFFENE_FEHLER.md).** Entwurf: `/mnt/project-files/umbau/neubau/Runde1-Entwurf.md`; Werkzeuge `tools/abbildung.py` (Lageplan/Faktor aus .fs2), `tools/neubausim.js` (Durchspielen: `node tools/neubausim.js <logic> <M> [K] [Sek] [idle|spare]`). Neue Bausteine: Befehl `befehl`, Auslöser `spielerUeber`/`abgesprungen`, `wp` mit `dep`.
+
 - **15.12.2026 Schritt 2 (Datenblätter) ERLEDIGT: liegen in `datenblaetter/` (fs1, str, fs2; `README.md` dort). Silvio hat sie am 15.12.2026 abgenommen. Nächster Schritt 3: Spielmechanik umbauen (nur auf Silvios Go). Kürzel: GTFr, GTDr, GTCv, nur Colossus GTVA.**
 - **15.12.2026: Grundsatzgespräch, `GRUNDREGELN.md` von Silvio abgenommen. Gilt ab sofort vor allem anderen.** Alle Schiffs-, Waffen- und Verhaltenswerte nur global, Missionen aus den .fs2-Originalen. Alle Missionen werden neu gebaut, Reihenfolge in GRUNDREGELN.md Abschnitt 11 (nächster Schritt 2: Datenblätter je Strang). Nichts bauen ohne Silvios Go.
 - **14.12.2026: v524, FS2 Runde 2 (M61 bis M66 = F200) gebaut, Urteil offen.** Schwere Strahlen von Großkampfschiffen funktionieren im Nebel. Alte Shivaner-Missionen 61–66 entfernt, Shivaner-Zyklus ab 67. Annahmen und neue Felder: OFFENE_FEHLER.md F200.

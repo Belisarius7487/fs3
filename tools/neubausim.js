@@ -26,7 +26,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
   await page.waitForTimeout(300);
   await page.evaluate(HELPERS + '\nFS.fakeImages(); launchGame();');
   await page.waitForTimeout(200);
-  const out = await page.evaluate(({K, MAXS, idle, spare, TYPESON}) => {
+  const out = await page.evaluate(({K, MAXS, idle, spare, TYPESON, TRACK}) => {
     const log = []; let last = '', idleRun = 0, idleMax = 0, idleAt = 0, endT = -1;
     const snap = () => {
       const c = {};
@@ -47,14 +47,20 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
         for(const e of enemies) if((e.type === 'fighter' || e.type === 'bomber') && !(e.warp > 0) && !e.invuln){
           const d = (e.x - 60)**2 + (e.y - HUD_H - 60)**2; if(d < bd){ bd = d; best = e; }
         }
+        // a ship to be taken (capture): the strong player shoots her engines out, never the hull
+        if(!best) for(const e of enemies) if(e.type === 'freighter' && e.subs && !e.dead && subOK(e, 'engines')){
+          for(const x of e.subs) if(x.id === 'engines'){ x.dead = true; x.hp = 0; }
+          best = null; break;
+        }
         // no small craft left: the strong player goes for a freighter (mode 'spare' leaves them)
-        if(!best && !spare) for(const e of enemies) if((e.type === 'freighter' || e.type === 'transport' || e.mark === 'destroy') && e.type !== 'fighter' && e.type !== 'bomber' && e.type !== 'container' && !(e.warp > 0) && !e.invuln){
+        if(!best && !spare) for(const e of enemies) if((e.type === 'freighter' || e.type === 'transport' || e.mark === 'destroy') && !e.subs && e.type !== 'fighter' && e.type !== 'bomber' && e.type !== 'container' && !(e.warp > 0) && !e.invuln){
           const d = (e.x - 60)**2 + (e.y - HUD_H - 60)**2; if(d < bd){ bd = d; best = e; }
         }
         if(best && (best.type === 'fighter' || best.type === 'bomber')) best.hp = 0;
         else if(best) damageEnemy(best, 1e6, best.x, best.y, true, 'laser', null);
       }
-      if(s === 45 && TYPESON) log.push(enemies.map(e => e.uid + ':' + e.type + ':hp' + e.hp + ':inv' + e.invuln + ':warp' + e.warp + ':dead' + e.dead + ':rollT' + e.rollT).join(' '));
+      if(s === MAXS - 2 && TYPESON) log.push(enemies.map(e => e.uid + ':' + e.type + ':cap' + e.capture + ':subs' + (e.subs ? e.subs.map(x => x.id + x.dead).join('/') : '-')).join(' '));
+      if(TRACK && s % 10 === 0){ const t = allies.concat(enemies).find(e => e.uid === TRACK); if(t) log.push('  track ' + t.uid + ' s' + s + ' x' + Math.round(t.x) + ' y' + Math.round(t.y) + ' v' + (t.v||0).toFixed(2) + ' bef ' + JSON.stringify(t.bef) + ' warp' + t.warp + ' out' + t.warpOut + ' hp' + Math.round(t.hp) + ' type ' + t.type + ' dockTo ' + t.dockTo + ' land ' + t.land + ' carrier ' + t.carrier + ' launch ' + t.launchFrom + ' ride ' + t.rideId + ' drone ' + t.drone + ' crossing ' + t.crossing + ' rollT ' + t.rollT); }
       const sn = snap(), key = JSON.stringify(sn);
       if(key !== last){ log.push(s + 1 + ' s  foes ' + JSON.stringify(sn.c) + '  ours ' + JSON.stringify(sn.a)); last = key; }
       const nFoe = Object.keys(sn.c).length;
@@ -63,7 +69,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
     }
     const dbg = (typeof EV !== 'undefined' ? EV.filter(e => !e.done).map(e => e.t + ':' + e.a + '>' + e.w + (e.wa||e.a2||'')) : []).slice(0, 40);
     return {dbg, log, idleMax, idleAt, endT, objs: MLOG.objs.map(o => (o.side || 'main') + ': ' + o.txt + ' = ' + o.st), lines: MLOG.log.map(l => l.txt)};
-  }, {K, MAXS, idle: mode === 'idle', spare: mode === 'spare', TYPESON: !!process.env.TYPES});
+  }, {K, MAXS, idle: mode === 'idle', spare: mode === 'spare', TYPESON: !!process.env.TYPES, TRACK: process.env.TRACK || ''});
   console.log(out.log.join('\n'));
   if(process.env.DBG) console.log('OPEN EVENTS', out.dbg.join(' | '));
   console.log('\nEND at', out.endT, 's   longest empty field:', out.idleMax, 's (from ' + out.idleAt + ' s)');

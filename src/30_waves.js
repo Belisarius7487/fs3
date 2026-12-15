@@ -3608,6 +3608,12 @@ const SCRIPT_WAVES = {
        {id:'SC4', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:764.0, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
        {id:'SC4', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:759.4, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
        {id:'SC4', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:739.5, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC5', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:764.0, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC5', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:759.4, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC5', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:739.5, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC6', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:764.0, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC6', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:759.4, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC6', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:739.5, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
        {id:'OF', mark:'protect', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, label:'GTC Orff', x:761.7, y:254.0, bef:{t:'wp', p:[[591.0,253.5],[578.3,254.0],[681.5,179.8],[698.2,254.0]]}}
      ], ev:[
        {t:'sek', a:11, w:'befehl', wa:'W1', bef:{t:'chase', z:'AR'}},
@@ -3643,17 +3649,22 @@ const SCRIPT_WAVES = {
        {t:'anzahlUnter', a:'SC+S3', b:2, w:'einwarpen', a2:'SC2'},
        {t:'anzahlUnter', a:'SC2', b:2, w:'einwarpen', a2:'SC3'},
        {t:'anzahlUnter', a:'SC3', b:2, w:'einwarpen', a2:'SC4'},
+       // more waves while the Omega is still loading (no idle time)
+       {t:'anzahlUnter', a:'SC4', b:2, solange:{t:'verlaesst', a:'OM'}, w:'einwarpen', a2:'SC5'},
+       {t:'anzahlUnter', a:'SC5', b:2, solange:{t:'verlaesst', a:'OM'}, w:'einwarpen', a2:'SC6'},
        // the Orff 4 s after Scorpio 3 is down
        {t:'vernichtet', a:'S3', d:4, w:'einwarpen', a2:'OF'},
        {t:'da', a:'OF', w:'befehl', wa:'SC', bef:{t:'chase', z:'OF'}},
        {t:'da', a:'OF', w:'befehl', wa:'SC2', bef:{t:'chase', z:'OF'}},
        {t:'da', a:'OF', w:'befehl', wa:'SC3', bef:{t:'chase', z:'OF'}},
        {t:'da', a:'OF', w:'befehl', wa:'SC4', bef:{t:'chase', z:'OF'}},
+       {t:'da', a:'OF', w:'befehl', wa:'SC5', bef:{t:'chase', z:'OF'}},
+       {t:'da', a:'OF', w:'befehl', wa:'SC6', bef:{t:'chase', z:'OF'}},
        {t:'da', a:'OF', w:'befehl', wa:'S3', bef:{t:'chase', z:'OF'}},
        {t:'da', a:'OF', d:4, w:'raus', a2:'EP'},
        {t:'da', a:'OF', w:'zielerfuellt', a2:'The area is secure'},
        // end: Orff here, Omega gone, all buttons decided
-       // the containers stay as scenery once the Omega has gone
+       // the containers stay as scenery once the Omega has gone or fallen
        {t:'verlaesst', a:'OM', w:'kulisse', a2:'CG'},
        {t:'verlaesst', a:'OM', w:'kulisse', a2:'C1'},
        {t:'verlaesst', a:'OM', w:'kulisse', a2:'P1'},
@@ -3670,145 +3681,173 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'OF', w:'abzug', a2:''}
      ]},
 
-  // Avenging Angels (fs1/sm1-04a). Two transports run for it once fired
-  // on; with the Omega's engines and weapons down the Comet comes to take
-  // her. The Rasputin is the bonus. Both are capture targets: our wingmen
-  // leave them alone, and neither can die while she is to be taken.
-  // At the latest after 60/75 s they run anyway, so the mission ends
-  // even if nobody ever fires on them.
-  4: {name:'Avenging Angels', era:'fs1', orig:4, ship:'fivalyrie', fac:'hol', o:'clear', live:6,
-      ziel:'Disable Omega engines and weapons',
-      zielKurz:'Omega', zielZu:'O1',
+  // Avenging Angels (fs1/sm1-04a), rebuilt 15.12.2026 from the original file
+  // by the global rules (factor 0.27): the Omega and the Rasputin fly the
+  // freighter path and run when hurt; a disabled Omega (engines) is taken by
+  // the Comet, a disabled Rasputin by Intelligence (bonus).
+  4: {name:'Avenging Angels', era:'fs1', orig:4, ship:'fivalyrie', fac:'hol', o:'clear', live:30,
+      ziel:'Disable the Omega', zielKurz:'Omega', zielZu:'O1',
       brief:{text:'The GTT Omega is transporting defected Terran personnel and is to be taken '+
-                  'intact. Disable her engines and weapons so she cannot run. '+
+                  'intact. Disable her so she cannot run. '+
                   'The GTT Comet will board her. Cover the Comet until the Omega is ours.\n'+
                   'Intelligence assumes a Vasudan transport in the area. If you encounter it, '+
                   'try to disable it as well.',
-             ziele:['Disable Omega engines and weapons',
-                    'Cover the Comet']}, u:[
-       {id:'W1', c:'fi', n:1, size:3, spr:'fiapollo', side:'ally'},
-       {id:'O1', mark:'disable', c:'tr', n:1, spr:'trelysium', x:175, y:253, escape:0.15, escWarp:true,
-        escHit:true, escDelay:60, subs:'engines+weapons', capture:true, label:'GTT Omega'},
-       {id:'R1', c:'tr', n:1, spr:'trisis', x:175, y:297, escape:0.15, escWarp:true,
-        escHit:true, escDelay:75, subs:'engines+weapons', capture:true, label:'PVT Rasputin'},
-       {id:'E1', c:'fi', n:1, size:4, spr:'fiapollo', fac:'ntf', t:2, x:210, y:251},
-       {id:'E2', c:'fi', n:1, size:2, spr:'fihorus', t:2, x:210, y:299},
-       {id:'B1', c:'bo', n:1, size:1, spr:'boosiris', t:3, x:221, y:275},
-       {id:'T1', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:107, y:275, warpIn:true,
-        dockTo:'O1', dockHold:8, dockLabel:'BOARDING', wait:true, label:'GTT Comet'},
-       {id:'E3', c:'fi', n:1, size:2, spr:'fianubis', wait:true},
-       {id:'E4', c:'fi', n:1, size:2, spr:'fianubis', wait:true},
-       {id:'T2', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:107, y:291, warpIn:true,
-        dockTo:'R1', dockHold:8, dockLabel:'BOARDING', wait:true, label:'GT Intelligence 1'}
+             ziele:['Disable the Omega','Cover the Comet']}, u:[
+       {id:'WA', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:72.1, y:262.3, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN'}},
+       {id:'WA', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:65.8, y:243.6, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:49.2, y:166.0, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:41.9, y:175.8, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:35.1, y:157.3, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN'}},
+       {id:'O1', c:'tr', n:1, spr:'trelysium', x:745.0, y:303.3, mark:'disable', subs:'engines', capture:true, label:'GTT Omega', bef:{t:'none'}},
+       {id:'R1', c:'tr', n:1, spr:'trisis', x:503.3, y:284.5, subs:'engines', capture:true, hurt:0.5, label:'PVT Rasputin', bef:{t:'none'}},
+       {id:'TA', c:'fi', n:1, size:1, spr:'fiapollo', x:764.0, y:317.1, bef:{t:'guard', z:'O1'}},
+       {id:'TA', c:'fi', n:1, size:1, spr:'fiapollo', x:755.8, y:310.9, bef:{t:'guard', z:'O1'}},
+       {id:'TB', c:'fi', n:1, size:1, spr:'fiapollo', x:738.0, y:297.6, bef:{t:'chase', z:'player+WA+WB'}},
+       {id:'TB', c:'fi', n:1, size:1, spr:'fiapollo', x:728.5, y:290.6, bef:{t:'chase', z:'player+WA+WB'}},
+       {id:'HR', c:'fi', n:1, size:1, spr:'fihorus', x:505.0, y:281.7, bef:{t:'guard', z:'R1'}},
+       {id:'HR', c:'fi', n:1, size:1, spr:'fihorus', x:486.6, y:288.1, bef:{t:'guard', z:'R1'}},
+       {id:'OS', c:'bo', n:1, size:1, spr:'boosiris', x:489.0, y:285.3, bef:{t:'chase', z:'player+WA+WB+EPS+DL'}},
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:538.6, y:330.2, bef:{t:'chase', z:'WB'}},
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:531.9, y:330.2, bef:{t:'chase', z:'WB'}},
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:520.5, y:330.2, bef:{t:'chase', z:'WB'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:739.5, y:330.2, bef:{t:'chase', z:'O1'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:744.0, y:330.2, bef:{t:'chase', z:'O1'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:733.1, y:330.2, bef:{t:'chase', z:'O1'}},
+       {id:'EPS', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:517.9, y:330.2, bef:{t:'guard', z:'player'}},
+       {id:'EPS', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:517.5, y:330.2, bef:{t:'guard', z:'player'}},
+       {id:'EPS', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:502.8, y:330.2, bef:{t:'guard', z:'player'}},
+       {id:'EPS', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:499.7, y:330.2, bef:{t:'guard', z:'player'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:543.5, y:330.2, bef:{t:'guard', z:'player'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:542.0, y:330.2, bef:{t:'guard', z:'player'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:528.3, y:330.2, bef:{t:'guard', z:'player'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:528.9, y:330.2, bef:{t:'guard', z:'player'}},
+       {id:'T1', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, label:'GTT Comet', x:694.3, y:330.2, mark:'protect', warpIn:true, dockTo:'O1', dockHold:20, dockLabel:'BOARDING'},
+       {id:'T2', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, label:'GTT Intelligence', x:679.2, y:330.2, mark:'protect', warpIn:true, dockTo:'R1', dockHold:8, dockLabel:'BOARDING'},
+       {id:'T2E', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:682.7, y:318.8, bef:{t:'guard', z:'T2'}},
+       {id:'F1', c:'fr', n:1, spr:'frbast', x:518.9, y:270.8, t:2, label:'PVFr Bast', bef:{t:'wp', p:[[572.6,330.4],[553.3,330.4],[625.7,330.4],[653.8,330.4]], loop:true}},
+       {id:'F2', c:'fr', n:1, spr:'frmaat', x:515.9, y:283.5, t:2, label:'PVFr Ma\'at', bef:{t:'wp', p:[[572.6,330.4],[553.3,330.4],[625.7,330.4],[653.8,330.4]], loop:true}}
      ], ev:[
-       // F149: both bonuses are real objectives with their own buttons.
-       {t:'sek', a:4, w:'bonus', a2:'Disable the Rasputin as well',
-        kurz:'Rasputin', zu:'R1'},
-       // the Omega dead in space: the Comet and two Anubis
-       {t:'subsystem', a:'O1', b:'engines+weapons', w:'einwarpen', a2:'T1'},
-       {t:'subsystem', a:'O1', b:'engines+weapons', w:'einwarpen', a2:'E3'},
-       {t:'subsystem', a:'O1', b:'engines+weapons', w:'ziel', a2:'Cover the Comet',
-        kurz:'Comet', zu:'T1'},
-       // F89: disabled - her yellow frame goes out
-       {t:'subsystem', a:'O1', b:'engines+weapons', w:'markieren', a2:'O1:'},
+       // the Omega sets off at 12 s, the Rasputin at 20 s (the original 0 and 8, but the
+       // compressed field would give the player no time to get there)
+       {t:'sek', a:12, w:'befehl', wa:'O1', bef:{t:'wp', p:[[572.6,330.4],[553.3,330.4],[625.7,330.4],[653.8,330.4],[626.6,300.5],[627.9,319.0],[588.0,330.4],[508.5,337.0],[453.2,346.6]], dep:3}},
+       {t:'sek', a:20, w:'befehl', wa:'R1', bef:{t:'wp', p:[[572.6,330.4],[553.3,330.4],[625.7,330.4],[653.8,330.4],[626.6,300.5],[627.9,319.0],[588.0,330.4],[508.5,337.0],[453.2,346.6]], dep:3}},
+       // hull under 60: the Omega runs path 1 at once, the Rasputin 2 s later on path 2
+       {t:'rumpfUnter', a:'O1', b:60, w:'befehl', wa:'O1', bef:{t:'wp', p:[[626.6,300.5],[627.9,319.0],[588.0,330.4],[508.5,337.0],[453.2,346.6]], dep:3}},
+       {t:'rumpfUnter', a:'O1', b:60, d:2, w:'befehl', wa:'R1', bef:{t:'wp', p:[[567.8,295.2],[545.4,308.4],[562.0,330.4],[612.5,343.1],[673.1,348.4]], dep:3}},
+       {t:'zerstoert', a:'R1', d:8, w:'raus', a2:'F1'},
+       {t:'zerstoert', a:'R1', d:12, w:'raus', a2:'F2'},
+       // buttons
+       {t:'da', a:'R1', w:'bonus', a2:'Disable the Rasputin as well', kurz:'Rasputin', zu:'R1'},
+       {t:'sek', a:3, w:'nebenziel', a2:'Destroy the hostiles', kurz:'Hostiles', zu:'TA+TB+HR+OS+CN', soll:10, zaehl:'abschuss'},
+       // Cancer once the Rasputin is hurt or gone
+       {t:'rumpfUnter', a:'R1', b:70, w:'einwarpen', a2:'CN'},
+       {t:'zerstoert', a:'R1', w:'einwarpen', a2:'CN'},
+       // our reinforcements
+       {t:'vernichtet', a:'WA', d:4, w:'einwarpen', a2:'EPS'},
+       {t:'anzahlUnter', a:'WA+WB', b:3, w:'einwarpen', a2:'DL'},
+       // the Omega dead in space: the Comet 3 s later, Virgo 6 s after she is here
+       {t:'subsystem', a:'O1', b:'engines', d:3, w:'einwarpen', a2:'T1'},
+       {t:'subsystem', a:'O1', b:'engines', w:'markieren', a2:'O1:'},
+       {t:'da', a:'T1', w:'ziel', a2:'Cover the Comet', kurz:'Comet', zu:'T1'},
+       {t:'da', a:'T1', d:6, w:'einwarpen', a2:'VI'},
        {t:'angedockt', a:'T1', w:'kapern', a2:'O1'},
+       {t:'angedockt', a:'T1', d:4, w:'befehl', wa:'TB', bef:{t:'chase', z:'O1'}},
        {t:'angedockt', a:'T1', w:'zielerfuellt', a2:'GTT Omega captured'},
        {t:'vernichtet', a:'T1', w:'freigeben', a2:'O1'},
        {t:'vernichtet', a:'T1', w:'zielverfehlt', a2:'GTT Comet destroyed'},
        {t:'vernichtet', a:'T1', d:3, w:'raus', a2:'O1'},
-       {t:'vernichtet', a:'T1', d:4, w:'abzug', a2:''},
-       {t:'verlaesst', a:'O1', w:'zielverfehlt', a2:'The Omega got away'},
-       {t:'verlaesst', a:'O1', w:'abzug', a2:''},
-       // the Rasputin fired on: two more Anubis
-       {t:'beschossen', a:'R1', w:'einwarpen', a2:'E4'},
-       // bonus: the Rasputin dead in space, and Intelligence takes her
-       {t:'subsystem', a:'R1', b:'engines+weapons', w:'einwarpen', a2:'T2'},
-       // The first bonus is settled before the second one opens.
-       {t:'subsystem', a:'R1', b:'engines+weapons', w:'bonusOk', a2:'The Rasputin is dead in space'},
-       {t:'subsystem', a:'R1', b:'engines+weapons', w:'bonus', a2:'Protect GT Intelligence 1',
-        kurz:'GTT Intelligence', zu:'T2'},
+       {t:'verlaesst', a:'O1', solange:{t:'angedockt', a:'T1'}, w:'zielverfehlt', a2:'The Omega got away'},
+       {t:'vernichtet', a:'O1', w:'zielverfehlt', a2:'GTT Omega destroyed'},
+       // Rasputin disabled and alive: Intelligence 5 s later
+       {t:'subsystem', a:'R1', b:'engines', d:5, w:'einwarpen', a2:'T2'},
+       {t:'subsystem', a:'R1', b:'engines', d:5, w:'einwarpen', a2:'T2E'},
        {t:'angedockt', a:'T2', w:'kapern', a2:'R1'},
-       {t:'angedockt', a:'T2', w:'bonusOk', a2:'PVT Rasputin captured'},
-       {t:'vernichtet', a:'T2', w:'bonusFail', a2:'GT Intelligence 1 destroyed'},
+       {t:'verlaesst', a:'T2', wenn:{t:'angedockt', a:'T2'}, w:'bonusOk', a2:'PVT Rasputin captured', fuer:'Rasputin'},
+       {t:'vernichtet', a:'T2', w:'bonusFail', a2:'GT Intelligence destroyed', fuer:'Rasputin'},
        {t:'vernichtet', a:'T2', w:'freigeben', a2:'R1'},
-       {t:'vernichtet', a:'T2', d:3, w:'raus', a2:'R1'}
+       {t:'vernichtet', a:'T2', d:3, w:'raus', a2:'R1'},
+       {t:'zerstoert', a:'R1', solange:{t:'angedockt', a:'T2'}, w:'bonusFail', a2:'The Rasputin is lost', fuer:'Rasputin'},
+       // end: Omega settled (captured, gone or destroyed) and the Rasputin settled
+       {t:'verlaesst', a:'T1', wenn:[{t:'zerstoert', a:'R1'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
+       {t:'verlaesst', a:'T1', wenn:[{t:'zerstoert', a:'R1'}], w:'abzug', a2:''},
+       {t:'zerstoert', a:'R1', wenn:[{t:'verlaesst', a:'T1'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
+       {t:'zerstoert', a:'R1', wenn:[{t:'verlaesst', a:'T1'}], w:'abzug', a2:''},
+       {t:'zerstoert', a:'O1', solange:{t:'angedockt', a:'T1'}, wenn:[{t:'zerstoert', a:'R1'}], w:'abzug', a2:''},
+       {t:'zerstoert', a:'R1', wenn:[{t:'zerstoert', a:'O1'}], solange:{t:'angedockt', a:'T1'}, w:'abzug', a2:''}
      ]},
 
-  // Out of the Dark, Into the Night (fs1/sm1-05a). The Plato crosses the
-  // field; two Vasudan wings, the second with the Taurus. Then the
-  // unknowns: they go for the Vasudans first (feud), then the Plato. Unlike
-  // the original she can be saved. Under 20 % hull she launches a pod.
-  5: {name:'Out of the Dark, Into the Night', era:'fs1', orig:5, ship:'fiapollo', fac:'hol', o:'clear', live:6,
-      feud:true, ziel:'Protect the Plato',
-      zielKurz:'Plato', zielZu:'P1',
+  // Out of the Dark, Into the Night (fs1/sm1-05a), rebuilt 15.12.2026 from
+  // the original file by the global rules (factor 0.16, height limited at
+  // the field edge): the Plato flies to the jump node; two Vasudan wings and
+  // the Taurus, then the Shivan unknowns. No scripted deaths: the Plato
+  // falls only to the Shivans; under 20 % hull the Hermes starts.
+  5: {name:'Out of the Dark, Into the Night', era:'fs1', orig:5, ship:'fiapollo', fac:'hol', o:'clear', live:30,
+      nodes:[{id:'N1', x:763, y:261, label:'Ribos Jump Node'}],
+      ziel:'Protect the Plato', zielKurz:'Plato', zielZu:'P1',
       brief:{text:'Our job is to protect the science vessel GTSC Plato crossing this sector.\n'+
                   'Vasudans have ambushed this place before, so we are sent in to escort '+
                   'her through.',
              ziele:['Protect the Plato']}, u:[
-       {id:'W1', c:'fi', n:1, size:3, spr:'fiapollo', side:'ally'},
-       {id:'P1', mark:'protect', c:'cr', n:1, spr:'scfaustus', side:'ally', guard:true, crossSecs:120,
-        y:274, label:'GTSC Plato'},
-       {id:'E1', c:'fi', n:1, size:3, spr:'fianubis', t:4},
-       {id:'B1', c:'bo', n:1, size:1, spr:'boosiris', t:4},
-       {id:'E2', c:'fi', n:1, size:3, spr:'fianubis', wait:true},
-       {id:'B2', c:'bo', n:1, size:1, spr:'boosiris', wait:true},
-       {id:'K1', c:'cr', n:1, spr:'craten', wait:true, label:'PVC Taurus'},
-       {id:'S0', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true,
-        scan:true, scanFirst:true},
-       {id:'S1', c:'fi', n:1, size:2, spr:'fiscorpion', fac:'shivan', wait:true},
-       {id:'X1', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true},
-       {id:'S2', c:'fi', n:1, size:2, spr:'fiscorpion', fac:'shivan', wait:true},
-       {id:'X2', c:'bo', n:1, size:2, spr:'boshaitan', fac:'shivan', wait:true},
-       // F29 (v250): 2.9 a step (a pod launched at a ship is not scaled
-       // with the field), two thirds of the Apollo - the Hermes's 40 m/s
-       // against her 60. It was 0.45, a tenth of a fighter.
-       {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', cross:2.9, wait:true, at:'P1',
-        label:'Escape pod'}
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:59.4, y:257.7, noWarp:true, bef:{t:'guard', z:'P1'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:60.6, y:263.7, noWarp:true, bef:{t:'guard', z:'P1'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:75.8, y:260.8, noWarp:true, bef:{t:'guard', z:'P1'}},
+       {id:'P1', c:'cr', n:1, spr:'scfaustus', side:'ally', label:'GTSC Plato', x:59.7, y:260.9, mark:'protect', noWarp:true, bef:{t:'depart', node:'N1'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:194.3, y:232.7, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:200.9, y:231.5, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:194.6, y:232.7, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
+       {id:'AO', c:'bo', n:1, size:1, spr:'boosiris', x:198.3, y:231.5, noWarp:true, bef:{t:'chase', z:'P1'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:261.7, y:23.9, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:257.3, y:23.9, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:270.2, y:23.9, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:261.9, y:23.9, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
+       {id:'VO', c:'bo', n:1, size:1, spr:'boosiris', x:263.0, y:23.9, noWarp:true, bef:{t:'chase', z:'P1'}},
+       {id:'KA', c:'cr', n:1, spr:'craten', wait:true, label:'PVC Taurus', x:266.2, y:23.9, bef:{t:'chase', z:'P1'}},
+       {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:333.2, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
+       {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:319.0, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
+       {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:323.8, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
+       {id:'U4', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, x:342.6, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
+       {id:'US2', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
+       {id:'US2', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
+       {id:'U6', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
+       {id:'U6', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'P1', bef:{t:'guard', z:'P1'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'P1', bef:{t:'guard', z:'P1'}},
+       {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', cross:2.9, wait:true, at:'P1', label:'Escape pod'}
      ], ev:[
-       // second Vasudan wave, with the Taurus
-       {t:'alleZerstoert', a:'E1+B1', w:'einwarpen', a2:'E2'},
-       {t:'alleZerstoert', a:'E1+B1', w:'einwarpen', a2:'B2'},
-       {t:'alleZerstoert', a:'E1+B1', w:'einwarpen', a2:'K1'},
-       {t:'da', a:'E1+B1', d:30, w:'einwarpen', a2:'E2'},
-       {t:'da', a:'E1+B1', d:30, w:'einwarpen', a2:'B2'},
-       {t:'da', a:'E1+B1', d:30, w:'einwarpen', a2:'K1'},
-       // the unknowns
-       {t:'alleZerstoert', a:'E2+B2', w:'einwarpen', a2:'S0'},
-       {t:'alleZerstoert', a:'E2+B2', w:'einwarpen', a2:'S1'},
-       {t:'alleZerstoert', a:'E2+B2', w:'einwarpen', a2:'X1'},
-       {t:'da', a:'E2+B2', d:30, w:'einwarpen', a2:'S0'},
-       {t:'da', a:'E2+B2', d:30, w:'einwarpen', a2:'S1'},
-       {t:'da', a:'E2+B2', d:30, w:'einwarpen', a2:'X1'},
-       {t:'da', a:'S0', w:'nebenziel', a2:'Scan an unknown',
-        kurz:'Scan unknown fighter', zu:'S0', col:'none'},
-       {t:'da', a:'S0', d:20, w:'einwarpen', a2:'S2'},
-       {t:'da', a:'S0', d:20, w:'einwarpen', a2:'X2'},
-       {t:'gescannt', a:'S0', w:'nebenOk', a2:'Unknown scanned'},
-       {t:'gescannt', a:'S0', w:'bonus', a2:'Shoot down an unknown',
-        kurz:'Destroy 1 fighter', zu:'S0+S1+X1', soll:1, zaehl:'abschuss'},
-       {t:'anzahlUnter', a:'S0+S1+X1', b:4, w:'bonusOk', a2:'An unknown is down',
-        fuer:'Destroy 1 fighter'},
-       // under 20 %, or gone at once: the escape pod
+       // the Taurus 6 s after Virgo
+       {t:'sek', a:6, w:'einwarpen', a2:'KA'},
+       // first Virgo ship down: the unknowns are to be identified
+       {t:'anzahlUnter', a:'VI+VO', b:5, w:'nebenziel', a2:'Identify the unknowns', kurz:'Unknowns', zu:'US+U4', col:'none'},
+       {t:'nahe', a:'US+U4', b:22, w:'nebenOk', a2:'Unknowns identified', fuer:'Unknowns'},
+       {t:'nahe', a:'US2+U6', b:22, w:'nebenOk', a2:'Unknowns identified', fuer:'Unknowns'},
+       // first unknowns 5 s after the Taurus arrives (original 13), one more 2 s later
+       {t:'da', a:'KA', d:5, w:'einwarpen', a2:'US'},
+       {t:'da', a:'KA', d:7, w:'einwarpen', a2:'U4'},
+       {t:'da', a:'US', w:'bonus', a2:'Destroy an unknown', kurz:'Unknown', zu:'US+U4+US2+U6', soll:1, zaehl:'abschuss'},
+       {t:'anzahlUnter', a:'US+U4', b:4, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
+       {t:'anzahlUnter', a:'US2+U6', b:4, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
+       // second wave 6 s after the Taurus is down (original 25), around the Plato
+       {t:'vernichtet', a:'KA', d:6, w:'einwarpen', a2:'US2'},
+       {t:'vernichtet', a:'KA', d:6, w:'einwarpen', a2:'U6'},
+       // Delta when half of Alpha is down and no unknown has come yet
+       {t:'anzahlUnter', a:'W', b:2, solange:{t:'da', a:'US'}, w:'einwarpen', a2:'DL'},
+       // under 20 % hull or gone: the pod starts
        {t:'rumpfUnter', a:'P1', b:20, w:'einwarpen', a2:'H1'},
-       {t:'rumpfUnter', a:'P1', b:20, w:'meldung', a2:'The Plato launches an escape pod'},
        {t:'vernichtet', a:'P1', w:'einwarpen', a2:'H1'},
-       // F149 (Silvio, 26.11.2026): the pod is a bonus of its own, however
-       // she came to be launched - the Plato's hull or the Plato's death.
-       {t:'rumpfUnter', a:'P1', b:20, w:'bonus', a2:'Protect the escape pod',
-        kurz:'Escape pod', zu:'H1'},
-       {t:'verlaesst', a:'H1', w:'bonusOk', a2:'The escape pod is away',
-        fuer:'Escape pod'},
-       {t:'vernichtet', a:'H1', w:'bonusFail', a2:'The escape pod is lost',
-        fuer:'Escape pod'},
-       {t:'vernichtet', a:'P1', w:'ziel', a2:'Cover the escape pod',
-        kurz:'The pod', zu:'H1'},
+       {t:'da', a:'H1', w:'bonus', a2:'Protect the escape pod', kurz:'Escape pod', zu:'H1', col:'protect'},
+       {t:'verlaesst', a:'H1', w:'bonusOk', a2:'The escape pod is away', fuer:'Escape pod'},
+       {t:'vernichtet', a:'H1', w:'bonusFail', a2:'The escape pod is lost', fuer:'Escape pod'},
        // the ends - order counts: an 'abzug' closes every later event
        {t:'verlaesst', a:'P1', w:'zielerfuellt', a2:'The Plato is through'},
+       {t:'verlaesst', a:'P1', w:'nebenEnde', a2:'', fuer:'Unknowns'},
        {t:'verlaesst', a:'P1', w:'abzug', a2:''},
+       {t:'alleZerstoert', a:'P1', solange:{t:'da', a:'H1'}, w:'zielverfehlt', a2:'The Plato is lost'},
        {t:'vernichtet', a:'P1+H1', w:'zielverfehlt', a2:'The Plato and her pod are lost'},
        {t:'vernichtet', a:'P1+H1', w:'abzug', a2:''},
-       {t:'alleZerstoert', a:'P1+H1', w:'zielteil', a2:'The Plato is lost - her crew got away'},
-       {t:'alleZerstoert', a:'P1+H1', w:'abzug', a2:''}
+       {t:'vernichtet', a:'P1', wenn:{t:'verlaesst', a:'H1'}, w:'zielteil', a2:'The Plato is lost - her crew got away'},
+       {t:'vernichtet', a:'P1', wenn:{t:'verlaesst', a:'H1'}, w:'abzug', a2:''},
+       {t:'verlaesst', a:'H1', wenn:{t:'vernichtet', a:'P1'}, w:'zielteil', a2:'The Plato is lost - her crew got away'},
+       {t:'verlaesst', a:'H1', wenn:{t:'vernichtet', a:'P1'}, w:'abzug', a2:''}
      ]},
 
   // Paving the Way (fs1/sm1-06a). The Galatea near the edge, on her way to
