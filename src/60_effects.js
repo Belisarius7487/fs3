@@ -1221,6 +1221,7 @@ function update(){
     transFog = Math.min(1, transFog+0.05);
   }
   if(GS!=='playing')return;
+  sheetTick(); sheetPlayer();   // GRUNDREGELN 3: values from the data sheet
   if(!callMenu) runTime++;
   if(typeof tgtTick==='function') tgtTick();   // v210: the player's target and lock
   // Locked: the ship is committed to the jump. Everything else on the

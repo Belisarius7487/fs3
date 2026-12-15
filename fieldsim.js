@@ -105,6 +105,32 @@ function scenario(name, query, body, noLaunch){ scenarios.push({name, query, bod
 // 31 is Black Omega now, an FS1 mission, and the defecting Leviathan
 // they tested is gone from the list.
 
+// GRUNDREGELN 3 (step 3 of the rebuild, v525): every ship on the field
+// carries hull, shield, speed and turn rate of its strand's data sheet,
+// whatever path made it. M1 is FS1, M57 is FS2.
+for(const m of [1, 57]) scenario('Datenblatt M'+m+': every ship carries its sheet values', 'm='+m, `
+  const r = {};
+  draw();
+  const bb = window._briefBtnRect;
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(8*TICK_HZ);
+  const all = enemies.concat(allies).filter(o => o.img && o.hp > 0);
+  const t = SHEETS[sheetStrand()].s;
+  const bad = [];
+  let seen = 0;
+  for(const o of all){
+    const rec = t[o.img]; if(!rec) continue; seen++;
+    if(Math.abs(o.maxHp - rec.h) > 0.5 || Math.abs((o.maxSh||0) - (rec.s||0)) > 0.5
+       || Math.abs(o.spd - rec.v*3.75/TICK_HZ) > 1e-6) bad.push(o.img);
+  }
+  r.shipsSeen = seen > 0;
+  r.allFromSheet = bad.length === 0;
+  r.strand = sheetStrand() === (${m} === 1 ? 'fs1' : 'fs2');
+  const rp = SHEETS[sheetStrand()].s[player.ship];
+  r.playerFromSheet = !!rp && Math.abs(player.maxHp - rp.h) < 0.5 && Math.abs(player.spd - rp.v*3.75/TICK_HZ) < 1e-6;
+  if(bad.length) console.log('not from sheet: ' + bad.join(' '));
+  return r;`);
+
 // F178: in M3 the Omega comes only after the field is clear AND P1 is
 // scanned, and she loads P1 (not K1).
 scenario('F178 M3 Omega nimmt gescannte Kiste', 'm=3', `

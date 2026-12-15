@@ -2819,6 +2819,7 @@ function shipStats(key){
 function applyShip(key, keep){
   const s = shipStats(key);
   player.ship   = key;
+  player._sheetKey = null;          // sheetPlayer() puts the sheet values on next step
   // v211: the hull's FS speed (smallSpd, TEMPO_K included), else as before
   player.spd    = s.spd*TEMPO_K;     // v211: s.spd is the FS speed (rosters, SMALL_VEL)
   player.mvx = 0; player.mvy = 0;     // a new hull starts at rest
