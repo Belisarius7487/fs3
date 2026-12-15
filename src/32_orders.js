@@ -34,10 +34,22 @@ function ordLeftHull(o){ return typeof spriteFacing === 'function' && spriteFaci
 function ordNose(o){ return ordWrap((o.ang || 0) + ((!!o.flip !== ordLeftHull(o)) ? Math.PI : 0)); }
 // How she is drawn for a heading: poseFor() works for a hull that faces
 // right in its picture; a left-facing hull mirrors the flip.
+// F205 (Silvio: the Deimos "dreht sich nicht auf die andere Seite, sondern
+// snapt"): the mirrored picture is the hull rolled half round her length.
+// A small craft rolls through it on her own (f3dTurnRoll); every other hull
+// takes the half roll as frRollP, like a freighter (frPose, 31_dock.js), and
+// rolls back out of it at her own turn rate (frRollStep). Mounts, beams and
+// subsystems roll with her (rollC).
 function ordPose(o){
-  const L = ordLeftHull(o);
-  const p = poseFor(o.head, !!o.flip !== L);
+  const L = ordLeftHull(o), was = !!o.flip;
+  const p = poseFor(o.head, was !== L);
   o.ang = p.ang; o.flip = (p.flip !== L);
+  if(o.flip !== was && !(typeof f3dSmall === 'function' && f3dSmall(F3D_ALIAS[o.img] || o.img))){
+    let r = (o.frRollP || 0) + 1;
+    if(r > 1) r -= 2;
+    o.frRollP = r;
+  }
+  if(typeof rollSync === 'function') rollSync(o);
 }
 function ordField(){
   return {x0:0, x1:MW, y0:HUD_H, y1:MH};     // the same box clampToField used

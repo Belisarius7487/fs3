@@ -33,6 +33,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
 | F202 | **Umbau Schritt 3: Spielmechanik nach GRUNDREGELN.md** (Plan in 8 Teilen von Silvio am 15.12.2026 abgenommen; alles auf einmal umgestellt, alte Missionen laufen bis zum Neubau nicht richtig). Teile 1 bis 8 gebaut, auch Raketen/Bomben aus dem Blatt; Testmission Schritt 4 gebaut (`&m=99` alle Klassen, `&m=89` Riesen), Sonderwerte je Schiffstyp entfernt (nur Datenblatt), Urteil offen | v525–v536 |
+| F205 | **Großkampfschiffe drehen nicht, sie „snappen“** (Deimos in `&m=99`): beim Richtungswechsel springt das Bild auf die andere Seite. Gebaut: sie rollen sichtbar um ihre Länge herum, im Tempo ihrer Wendigkeit, Urteil offen | v537 |
 | F200 | **FS2 Runde 2 (M61 bis M66)**: The Great Hunt, Painting Madness (neue Zusatzmission), Slaying Ravana, The Sixth Wonder, Into the Maelstrom, Feint! Parry! Riposte!; dazu schwere Strahlen von Großkampfschiffen im Nebel | v522 |
 | F201 | **Silvios Kritik an FS2 Runde 2 (v522), 14.12.2026**: siehe Abschnitt F201, noch nichts behoben | v522 |
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
@@ -67,6 +68,14 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
+
+## F205 — Großkampfschiffe drehen nicht, sie snappen (v537, 15.12.2026)
+
+Silvio, 15.12.2026: „Bei der Deimos in M99 hab ich noch einen Fehler entdeckt und der betrifft vielleicht auch andere Großkampfschiffe. Die Deimos fährt ja ziemlich straight nach oben und dann nach links. Sie dreht sich dann nicht auf die andere Seite, sondern snapt“
+
+Ursache: Das neue Flugmodell (`ordPose`, `src/32_orders.js`) spiegelt das Bild, sobald die Nase über die Senkrechte kommt (`poseFor`, Bauch bleibt unten). Kleinschiffe rollen dabei sichtbar um ihre Länge (`f3dTurnRoll`, nur Kleinschiffe), Frachter im alten Andockablauf ebenso (`frRollP`, F177). Großkampfschiffe und Frachter im neuen Flugmodell bekamen keine Rolle, ihr Bild sprang.
+
+Gebaut (v537): `ordPose` gibt jedem Rumpf, der nicht als Kleinschiff rollt, beim Spiegeln dieselbe halbe Rolle wie den Frachtern (`frRollP`); sie läuft im Tempo seiner Wendigkeit aus dem Datenblatt zurück (`frRollStep`). Geschütze, Strahlansätze und Subsysteme rollen mit (`rollC`). Prüfung „F205: capital ships roll round, no snap m=99“, rot gegen v536.
 
 ## F202 — Umbau Schritt 3: Spielmechanik nach GRUNDREGELN.md (ab v525, 15.12.2026)
 

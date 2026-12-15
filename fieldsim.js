@@ -318,6 +318,31 @@ const NO_TOUCH = `
 scenario('Testmission m=99: all classes, no hull touches at the start', 'm=99', 'const NEED = 8;' + NO_TOUCH);
 scenario('Testmission m=89: the giants, no hull touches at the start', 'm=89', 'const NEED = 2;' + NO_TOUCH);
 
+// F205 (v537): a capital ship whose nose comes round past the vertical is
+// drawn mirrored; that is the hull rolled half round her length. She must
+// roll through it (frRollP starts at a half roll and runs back) instead of
+// snapping. Small craft roll on their own in 3D (f3dTurnRoll) and are left out.
+scenario('F205: capital ships roll round, no snap m=99', 'm=99', `
+  const big = o => !o.dead && ordFlies(o) && !f3dSmall(F3D_ALIAS[o.img] || o.img);
+  const last = new Map(); let flips = 0, snaps = 0, dmFlips = 0, maxStep = 0, moving = 0, still = 0;
+  const rollT = [];
+  for(let i = 0; i < 45*TICK_HZ; i++){
+    FS.step(1);
+    for(const o of enemies.concat(allies)){
+      if(!big(o)) { last.delete(o); continue; }
+      const L = last.get(o), r = o.frRollP || 0;
+      if(L){
+        if(L.fl !== !!o.flip){ flips++; if(o.uid === 'DM') dmFlips++; if(Math.abs(r) < 0.9) snaps++; o._f205 = i; rollT.push(o.uid + ' flips at ' + (i/TICK_HZ).toFixed(1) + ' s, full roll ' + (Math.PI/(2*o.turn*TICK_HZ)).toFixed(1) + ' s'); }
+        else if(L.r){ maxStep = Math.max(maxStep, Math.abs(r - L.r)); if(Math.abs(r) < Math.abs(L.r)) moving++; else still++; }
+        if(L.r && !r && o._f205 != null) rollT.push(o.uid + ' ' + ((i - o._f205)/TICK_HZ).toFixed(1) + ' s');
+      }
+      last.set(o, {fl: !!o.flip, r: r});
+    }
+  }
+  return {deimosTurns: dmFlips > 0, flips: flips, noSnap: snaps === 0, rollsOn: moving > 0 && still === 0,
+          smooth: maxStep < 0.05, rolls: rollT.join(', ')};
+`);
+
 // F203 (v532): the damage picture of a giant is drawn again only where a
 // mark changed. The picture must come out exactly as a whole build would
 // draw it, and the part sent up must be much smaller than the picture.

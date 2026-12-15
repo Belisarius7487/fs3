@@ -215,7 +215,9 @@ function frPose(o){
 // dock or lying docked.
 function frRollStep(o){
   if(!o.frRollP) return;
-  const st = (frFlies(o) ? frTurn(o) : DK_TURN)/Math.PI;
+  // F205: a ship of the new flight model rolls the half turn in the time
+  // she takes to turn a quarter (sheet turn rate): a Deimos about 12 s
+  const st = (frFlies(o) ? frTurn(o) : (o._ord && o.turn > 0) ? 2*o.turn : DK_TURN)/Math.PI;
   o.frRollP = Math.abs(o.frRollP) <= st ? 0 : o.frRollP - Math.sign(o.frRollP)*st;
   rollSync(o);
 }
