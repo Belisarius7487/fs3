@@ -99,3 +99,9 @@ function priSheet(w){
           life: (spd && s.rng) ? Math.max(1, Math.round(s.rng*SHEET_UPM/spd)) : 0,
           wait: s.rof ? Math.max(1, Math.round(s.rof*TICK_HZ)) : null};
 }
+// Missiles and bombs: damage per round from the weapon's sheet record, the
+// same for both sides; without a record the weapon's own value.
+function secDmg(w, fallback){
+  const s = w ? gunSheet(w.name) : null;
+  return (s && s.dmg) ? s.dmg : fallback;
+}

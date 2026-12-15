@@ -213,6 +213,9 @@ scenario('Spielerwaffen m=97: bolts and refire from the sheet', 'm=97', `
   r.boltSpeed = nb.length > 0 && Math.abs(Math.hypot(nb[0].vx, nb[0].vy) - rec.v*3.75/TICK_HZ) < 1e-6;
   r.refire = b0.t === Math.round(rec.rof*TICK_HZ);
   r.weapon = w.name;
+  const sw = secDefP(player.sec);
+  r.secondaryFromSheet = !!gunSheet(sw.name) && secDmg(sw, -1) === gunSheet(sw.name).dmg;
+  r.secondary = sw.name;
   return r;`);
 
 // F202 part 6 (GRUNDREGELN 7): engines out - she stands but can still jump;

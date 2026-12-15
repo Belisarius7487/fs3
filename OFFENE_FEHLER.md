@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F202 | **Umbau Schritt 3: Spielmechanik nach GRUNDREGELN.md** (Plan in 8 Teilen von Silvio am 15.12.2026 abgenommen; alles auf einmal umgestellt, alte Missionen laufen bis zum Neubau nicht richtig). Teile 1 bis 8 gebaut (offen: Raketen/Bomben aus dem Blatt, Testmission Schritt 4) | v525–v529 |
+| F202 | **Umbau Schritt 3: Spielmechanik nach GRUNDREGELN.md** (Plan in 8 Teilen von Silvio am 15.12.2026 abgenommen; alles auf einmal umgestellt, alte Missionen laufen bis zum Neubau nicht richtig). Teile 1 bis 8 gebaut, auch Raketen/Bomben aus dem Blatt (offen: Testmission Schritt 4) | v525–v529 |
 | F200 | **FS2 Runde 2 (M61 bis M66)**: The Great Hunt, Painting Madness (neue Zusatzmission), Slaying Ravana, The Sixth Wonder, Into the Maelstrom, Feint! Parry! Riposte!; dazu schwere Strahlen von Großkampfschiffen im Nebel | v522 |
 | F201 | **Silvios Kritik an FS2 Runde 2 (v522), 14.12.2026**: siehe Abschnitt F201, noch nichts behoben | v522 |
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |

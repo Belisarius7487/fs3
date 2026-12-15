@@ -24469,11 +24469,12 @@ function aiSecondary(e, x, y, lo, sec){
         w:bomb?16:(w.swarm?12:18), h:bomb?16:(w.swarm?4:6), sec:true, type:bomb?'bomb':'missile',
         homing:!!w.homing, life:w.life, target:tgt, swarm:!!w.swarm, ally:true, fac:e.faction,
         wv:(st ? st.wv : undefined), wvR:(st ? st.wvR : undefined),
-        dmg:w.dmg, wpn:key, burst:!!w.burst, auto:!!w.burst, salvo:salvo});
+        dmg:secDmg(w, w.dmg), wpn:key, burst:!!w.burst, auto:!!w.burst, salvo:salvo});   // F202: sheet damage
     } else {
       // The enemy's own scale: its old launcher damage, weighted like the
       // player's version against the MX-64.
-      const d = sec.dmg * (key==='tornado' ? 0.4 : (bomb ? (key==='stiletto' ? 1.0 : 1.2) : (key==='infyrno' ? 0.8 : 1)));
+      // F202 (GRUNDREGELN 4): the sheet's damage, the same as ours.
+      const d = secDmg(w, sec.dmg * (key==='tornado' ? 0.4 : (bomb ? (key==='stiletto' ? 1.0 : 1.2) : (key==='infyrno' ? 0.8 : 1))));
       const spd = (bomb ? Math.min(sec.spd, w.spd) : sec.spd * (key==='infyrno' ? 1.3 : 1))*TEMPO_K;   // v209
       const b = {x:px, y:py, vx:Math.cos(a)*spd, vy:Math.sin(a)*spd,
         w:bomb?15:(w.swarm?8:11), h:bomb?15:(w.swarm?4:6), big:false, faction:e.faction||'ntf',
@@ -25925,6 +25926,12 @@ function priSheet(w){
   return {dmg: s.dmg, spd: spd,
           life: (spd && s.rng) ? Math.max(1, Math.round(s.rng*SHEET_UPM/spd)) : 0,
           wait: s.rof ? Math.max(1, Math.round(s.rof*TICK_HZ)) : null};
+}
+// Missiles and bombs: damage per round from the weapon's sheet record, the
+// same for both sides; without a record the weapon's own value.
+function secDmg(w, fallback){
+  const s = w ? gunSheet(w.name) : null;
+  return (s && s.dmg) ? s.dmg : fallback;
 }
 
 // ── 3D MODELS (v191) ─────────────────────────────────────────
@@ -29446,7 +29453,7 @@ function fireSecondary(){
         vx:Math.cos(a)*wp.spd*TEMPO_K, vy:Math.sin(a)*wp.spd*TEMPO_K,
         w:12, h:4, sec:true, type:'missile', homing:true, life:wp.life,
         maxSpd:wp.spd, turn:wp.turn, f:wp.f, wd:wp, aspect:true, wv:st.wv, wvR:st.wvR,
-        target:lockOn, sub:lockSub, swarm:true, salvo:id, dmg:wp.dmg, wpn:wp.key, burst:false});
+        target:lockOn, sub:lockSub, swarm:true, salvo:id, dmg:secDmg(wp, wp.dmg), wpn:wp.key, burst:false});   // F202
     }
     return;
   }
@@ -29458,7 +29465,7 @@ function fireSecondary(){
     w:bomb?16:18, h:bomb?16:6, sec:true,
     type:bomb?'bomb':'missile', homing:!!wp.homing, aspect:aspect, heat:heat, cone:wp.cone, life:wp.life,
     maxSpd:wp.spd, turn:wp.turn, f:wp.f, wd:wp,
-    target:aspect ? lockOn : hTgt, sub:aspect ? lockSub : hSub, dmg:wp.dmg, wpn:wp.key, burst:!!wp.burst});
+    target:aspect ? lockOn : hTgt, sub:aspect ? lockSub : hSub, dmg:secDmg(wp, wp.dmg), wpn:wp.key, burst:!!wp.burst});   // F202
 }
 
 // Held secondary button: the next round leaves as soon as the launcher is

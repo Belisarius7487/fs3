@@ -347,7 +347,7 @@ function fireSecondary(){
         vx:Math.cos(a)*wp.spd*TEMPO_K, vy:Math.sin(a)*wp.spd*TEMPO_K,
         w:12, h:4, sec:true, type:'missile', homing:true, life:wp.life,
         maxSpd:wp.spd, turn:wp.turn, f:wp.f, wd:wp, aspect:true, wv:st.wv, wvR:st.wvR,
-        target:lockOn, sub:lockSub, swarm:true, salvo:id, dmg:wp.dmg, wpn:wp.key, burst:false});
+        target:lockOn, sub:lockSub, swarm:true, salvo:id, dmg:secDmg(wp, wp.dmg), wpn:wp.key, burst:false});   // F202
     }
     return;
   }
@@ -359,7 +359,7 @@ function fireSecondary(){
     w:bomb?16:18, h:bomb?16:6, sec:true,
     type:bomb?'bomb':'missile', homing:!!wp.homing, aspect:aspect, heat:heat, cone:wp.cone, life:wp.life,
     maxSpd:wp.spd, turn:wp.turn, f:wp.f, wd:wp,
-    target:aspect ? lockOn : hTgt, sub:aspect ? lockSub : hSub, dmg:wp.dmg, wpn:wp.key, burst:!!wp.burst});
+    target:aspect ? lockOn : hTgt, sub:aspect ? lockSub : hSub, dmg:secDmg(wp, wp.dmg), wpn:wp.key, burst:!!wp.burst});   // F202
 }
 
 // Held secondary button: the next round leaves as soon as the launcher is

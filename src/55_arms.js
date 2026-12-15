@@ -245,11 +245,12 @@ function aiSecondary(e, x, y, lo, sec){
         w:bomb?16:(w.swarm?12:18), h:bomb?16:(w.swarm?4:6), sec:true, type:bomb?'bomb':'missile',
         homing:!!w.homing, life:w.life, target:tgt, swarm:!!w.swarm, ally:true, fac:e.faction,
         wv:(st ? st.wv : undefined), wvR:(st ? st.wvR : undefined),
-        dmg:w.dmg, wpn:key, burst:!!w.burst, auto:!!w.burst, salvo:salvo});
+        dmg:secDmg(w, w.dmg), wpn:key, burst:!!w.burst, auto:!!w.burst, salvo:salvo});   // F202: sheet damage
     } else {
       // The enemy's own scale: its old launcher damage, weighted like the
       // player's version against the MX-64.
-      const d = sec.dmg * (key==='tornado' ? 0.4 : (bomb ? (key==='stiletto' ? 1.0 : 1.2) : (key==='infyrno' ? 0.8 : 1)));
+      // F202 (GRUNDREGELN 4): the sheet's damage, the same as ours.
+      const d = secDmg(w, sec.dmg * (key==='tornado' ? 0.4 : (bomb ? (key==='stiletto' ? 1.0 : 1.2) : (key==='infyrno' ? 0.8 : 1))));
       const spd = (bomb ? Math.min(sec.spd, w.spd) : sec.spd * (key==='infyrno' ? 1.3 : 1))*TEMPO_K;   // v209
       const b = {x:px, y:py, vx:Math.cos(a)*spd, vy:Math.sin(a)*spd,
         w:bomb?15:(w.swarm?8:11), h:bomb?15:(w.swarm?4:6), big:false, faction:e.faction||'ntf',
