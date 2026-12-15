@@ -393,6 +393,14 @@ scenario('Strahl auf Kleinschiff vorne m=89', 'm=89', `
   drawBeamRay = real; b.state = 'cooldown';
   return r;`);
 
+// F202 (Silvio, 15.12.2026, "Ja, nur Datenblatt"): no 2x on the Sathanas'
+// arm beams, no faster anti-fighter beams - every beam as mounted.
+scenario('F202: Sathanas beams as the sheet says m=89', 'm=89', `
+  FS.step(1);
+  const e = enemies.find(o => o.uid === 'SJ'), raw = mountsFor('sdsathanas').beams;
+  return {beams: !!(e && e.beams && e.beams.length),
+          asSheet: !!e && e.beams.every((b,i)=>b.dmg === raw[i].dmg && b.chargeT === raw[i].chargeT && b.coolT === raw[i].coolT && b.fireT === raw[i].fireT)};`);
+
 // F178: in M3 the Omega comes only after the field is clear AND P1 is
 // scanned, and she loads P1 (not K1).
 scenario('F178 M3 Omega nimmt gescannte Kiste', 'm=3', `
@@ -3233,12 +3241,15 @@ scenario('v175: no FS1 rule without the Lucifer', 'm=73', `
   FS.step(20);
   return {off: waveFs1===false && poolFor('fi_sh')!==FS1_SHIVAN.fighters};`);
 
-scenario('v175: the Lucifer holds her beams three times as long', 'm=69', `
+// v175 rule (Lucifer beams 3x as long, all Shivan beams static) replaced
+// by Silvio's decision of 15.12.2026 (F202, "Ja, nur Datenblatt"): every
+// beam carries its sheet values, as mounted - nothing added per hull.
+scenario('F202: the Lucifer fires her beams as the sheet says', 'm=69', `
   FS.step(200);
   const l = FS.ids('L1')[0];
-  const raw = mountsFor('sdlucifer').beams.map(b=>b.fireT||120);
-  const r = {longer: !!l && l.beams.every((b,i)=>b.fireT === Math.round(raw[i]*LUCI_FIRE_MUL)),
-             static: !!l && l.beams.every(b=>b.type==='static')};
+  const raw = mountsFor('sdlucifer').beams;
+  const r = {asSheet: !!l && l.beams.every((b,i)=>b.fireT === raw[i].fireT && b.chargeT === raw[i].chargeT && b.coolT === raw[i].coolT && b.dmg === raw[i].dmg),
+             typeAsMounted: !!l && l.beams.every((b,i)=>b.type === raw[i].type)};
   const h0 = FS.ids('A1')[0].hp;
   FS.step(3000);
   r.hecateHurt = FS.ids('A1')[0].hp < h0;

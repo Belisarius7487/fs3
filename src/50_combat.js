@@ -2353,20 +2353,16 @@ const LUCI_HULL = 'sdlucifer';
 const LUCI_SHIELD = 6000;
 // She carries only two beams, so once the shield is gone the second half
 // of the fight was weaker than the first. Now the reverse.
-const LUCI_BEAM_UNSHIELDED = 2.6;
-const LUCI_FIRE_MUL = 3;          // her beams fire 3x as long (v175)
-const SATH_HULL = 'sdsathanas';
-// The Sathanas' arm beams are her main armament and were rated no higher
-// than an ordinary heavy turret.
-const SATH_ARM_MULT = 2.0;
-const SATH_ARMS = 2;              // the two mounted furthest forward
+// F202 (Silvio, 15.12.2026, "Ja, nur Datenblatt"): the special values of
+// single hulls are gone - Lucifer beams 3x as long and 2.6x without her
+// shield, Sathanas arm beams 2x, every Shivan beam static, anti-fighter
+// beams charging and cooling faster. Every beam carries its sheet values.
 
 // Effective beam damage. Kept as a function rather than baked in because
 // the Lucifer's depends on whether her shield is still standing.
 const BEAM_BLIND_SPREAD = 0.5;   // rad, the whole cone of a blind beam (F202)
 function beamDmg(e, b){
   let d = b.dmg;
-  if(e.img===LUCI_HULL && !(e.bShield>0)) d *= LUCI_BEAM_UNSHIELDED;
   // F202 (GRUNDREGELN 3): no mission factor on weapons - beamMul is gone.
   return d;
 }
@@ -3569,21 +3565,6 @@ function drawThrusters(key, cx, cy, sc, flip, faction, intensity, ang, e){
 }
 
 
-// The two beams mounted furthest forward on a Sathanas sit at the tips of
-// her arms, which is the pair the player sees reaching out to the left of
-// the screen. Applied here so it survives any later change to her mounts.
-function boostSathanasArms(e){
-  if(e.img!=='sdsathanas' || !e.beams) return;
-  const arms = e.beams.filter(function(b){ return b.large; })
-                      .sort(function(a,b){ return b.dx-a.dx; })
-                      .slice(0, SATH_ARMS);
-  for(const b of arms) b.dmg *= SATH_ARM_MULT;
-}
-
-// Antijaegerstrahlen: kuerzere Ladezeit, kuerzere Pause. Die schweren
-// Strahlen bleiben unangetastet - die sind gegen Grosskampfschiffe
-// ausgelegt und halten gegen Jaeger ohnehin das Feuer.
-const AF_CHARGE_MUL = 0.55, AF_COOL_MUL = 0.60;
 function initBeams(e){
   // Nothing in FS1 carries a beam except the Lucifer, and she asks for it
   // with keepBeams. The ship is not left toothless: capitalFire() works
@@ -3599,22 +3580,8 @@ function initBeams(e){
     // jit stretches or compresses this beam's cycle permanently,
     // so two turrets do not stay locked in step forever
     const jit = 0.72 + Math.random()*0.62;
-    // Antijaegerstrahlen laden kuerzer und pausieren kuerzer. Bei einem
-    // Zyklus von ueber fuenfzehn Sekunden nimmt ein Jaeger sie kaum als
-    // Bedrohung wahr.
-    const af = !d.large;
     return {
       ...d,
-      // Shivans have no slash beams (Silvio, v173): every Shivan beam,
-      // anti-fighter ones included, fires static. Damage values unchanged.
-      type: (e.faction==='shivan') ? 'static' : d.type,
-      // The Lucifer holds her beams on far longer (Silvio, v175): at 1.2 s
-      // a burst every capital ship outlasted her.
-      // The Sathanas' main beams the same (Silvio, v179).
-      fireT: (e.img===LUCI_HULL || (e.img===SATH_HULL && d.large))
-             ? Math.round((d.fireT||120)*LUCI_FIRE_MUL) : d.fireT,
-      chargeT: Math.round((d.chargeT||400) * (af?AF_CHARGE_MUL:1)),
-      coolT:   Math.round((d.coolT||400)   * (af?AF_COOL_MUL:1)),
       state:'idle',
       jit: jit,
       // start point spread freely across the whole cycle
@@ -3622,7 +3589,6 @@ function initBeams(e){
       angle:0, curAngle:0, sweepDir:1,
     };
   });
-  boostSathanasArms(e);
 }
 
 // F188: the muzzle of a barrelled beam turret as her model is drawn (set
