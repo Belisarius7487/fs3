@@ -60,11 +60,22 @@ WEAPONS = {
 # Keys that are in HULL_LEN (40_world.js) but not in the mount file, with the
 # strand they appear in and their table name where we know it.
 EXTRA = {
-    'fiangel':   dict(eras=['fs1'], names=['GTF Angel']),
-    'inastbase': dict(eras=['fs2'], names=['NTF Boadicea']),
-    'incheops':  dict(eras=['str'], names=[]),
+    'fiangel':   dict(eras=['fs1', 'str'], names=['GTF Angel']),
+    'inastbase': dict(eras=['fs2', 'str'], names=['NTF Boadicea', 'Terran Asteroid Base']),
+    'incheops':  dict(eras=['str'], names=['Vasudan Asteroid Base']),
     'suphidias': dict(eras=['fs1', 'str', 'fs2'], names=[]),
 }
+# Mission classes found in the original mission files (checked 15.12.2026)
+# for hulls the mount tags name differently.
+MISSION_NAMES = {
+    'inpharos': ['Terran NavBuoy'], 'inknossos45deg': ['Knossos'], 'inknossosfront': ['Knossos'],
+    'incommnode': ['Shivan Comm Node'],
+}
+# Hulls the mount file lists for FS2 although no FS2 mission uses them
+# (searched fs2/*.fs2 for their class names: Chronos 0, Karnak 0, Polaris is
+# only a star system there).
+STRAND_FIRST = {('inastbase', 'str'): ['Terran Asteroid Base']}   # STR missions use the Terran base, not the NTF Boadicea
+NOT_IN_FS2 = {'frchronos', 'inkarnak', 'inpolaris', 'inpolarispylon'}
 # Table names that differ from the mount tag.
 NAME_FIX = {
     'fihercmk2': ['GTF Hercules Mark II'],
@@ -78,7 +89,7 @@ NAME_FIX = {
 
 
 def names_for(key, tags):
-    out = list(NAME_FIX.get(key, []))
+    out = list(NAME_FIX.get(key, [])) + list(MISSION_NAMES.get(key, []))
     for t in tags:
         m = re.match(r'^(\S+) or (\S+) (.+)$', t)
         if m:
@@ -271,19 +282,23 @@ def main():
     LUCIFER_SHIELD_FS1 = num(ships_t['fs1']['sd lucifer']['f'].get('$Shields'))
     keys = {k: dict(eras=v['eras'], names=names_for(k, v.get('tags', []))) for k, v in mounts.items()}
     for k, v in EXTRA.items():
-        keys.setdefault(k, v)
+        if k in keys:
+            keys[k]['names'] += v['names']
+            keys[k]['eras'] = sorted(set(keys[k]['eras']) | set(v['eras']))
+        else:
+            keys[k] = v
 
     for strand in ('fs1', 'str', 'fs2'):
         ships, gaps = [], []
         for key, v in sorted(keys.items()):
-            if strand not in v['eras']:
+            if strand not in v['eras'] or (strand == 'fs2' and key in NOT_IN_FS2):
                 continue
             size = (sizes.get(key) or {}).get('draw')
             rec, src = None, None
             order = [strand] if strand != 'str' else ['str', 'fs1']
             for tb in order:
                 tbl = ships_t[tb]
-                for n in v['names']:
+                for n in STRAND_FIRST.get((key, strand), []) + v['names']:
                     if n.lower() in tbl and tbl[n.lower()]['f'].get('$Hitpoints') is not None \
                             or n.lower() in tbl and tbl[n.lower()]['f'].get('$Max Velocity'):
                         rec = tbl[n.lower()]

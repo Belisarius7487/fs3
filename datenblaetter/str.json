@@ -1493,6 +1493,62 @@
    "standard_tuerme": {}
   },
   {
+   "key": "fiangel",
+   "name": "GTF Angel",
+   "klasse": "Jäger",
+   "quelle": "FS1-Tabelle (STR hat ihn nicht, Bestätigung offen)",
+   "zeichengroesse_m": 21.0,
+   "zeichengroesse_einheiten": 78.8,
+   "original": {
+    "laenge_m": 16.0,
+    "huelle": 200.0,
+    "schild": 200.0,
+    "tempo_m_s": 65.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "beschl": 1.0,
+    "bremse": 0.5,
+    "daempfung": 0.3,
+    "drehdaempfung": 0.27,
+    "waffenenergie": 100.0,
+    "energieleistung": 2.0,
+    "nachbrenner_m_s": 105.0,
+    "flags": [
+     "player_ship",
+     "fighter",
+     "in tech database multi"
+    ],
+    "punkte": 10.0
+   },
+   "spiel": {
+    "huelle": 69.0,
+    "schild": 69.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 125.7,
+    "wendigkeit_rad_s": 3.2
+   },
+   "unterbereiche_prozent": {
+    "communication": 10.0,
+    "navigation": 10.0,
+    "sensors": 10.0,
+    "weapons": 20.0
+   },
+   "standard_primaer": [
+    "ML-16 Laser"
+   ],
+   "standard_sekundaer": [
+    "Fury"
+   ],
+   "sekundaer_vorrat": [
+    40
+   ],
+   "standard_tuerme": {}
+  },
+  {
    "key": "fianubis",
    "name": "PVF Anubis",
    "klasse": "Jäger",
@@ -2638,6 +2694,113 @@
    "standard_tuerme": {
     "Terran Turret": 19,
     "FighterKiller": 5
+   }
+  },
+  {
+   "key": "inastbase",
+   "name": "NTF Boadicea",
+   "klasse": "Station",
+   "quelle": "STR-Tabelle",
+   "zeichengroesse_m": 345.6,
+   "zeichengroesse_einheiten": 1296,
+   "original": {
+    "laenge_m": null,
+    "huelle": 180000.0,
+    "schild": 0.0,
+    "tempo_m_s": 35.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     100.0,
+     100.0,
+     80.0
+    ],
+    "beschl": 8.0,
+    "bremse": 4.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 2.0,
+    "waffenenergie": 100.0,
+    "energieleistung": 100.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cruiser",
+     "big damage"
+    ],
+    "punkte": 100.0
+   },
+   "spiel": {
+    "huelle": 62069.0,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 67.7,
+    "wendigkeit_rad_s": 0.128
+   },
+   "unterbereiche_prozent": {
+    "sensors": 2.0,
+    "navigation": 1.5,
+    "weapons": 2.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Terran Huge Turret": 7,
+    "BGreen": 3,
+    "Standard Flak": 2,
+    "Terran Turret": 21,
+    "Piranha": 4,
+    "MX-52": 3
+   }
+  },
+  {
+   "key": "incheops",
+   "name": "Vasudan Asteroid Base",
+   "klasse": "Station",
+   "quelle": "FS1-Tabelle (STR hat ihn nicht, Bestätigung offen)",
+   "zeichengroesse_m": 443.0,
+   "zeichengroesse_einheiten": 1661.2,
+   "original": {
+    "laenge_m": null,
+    "huelle": 100000.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     200.0,
+     200.0,
+     200.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 100.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "capital",
+     "big damage",
+     "in tech database multi"
+    ],
+    "punkte": 1000.0
+   },
+   "spiel": {
+    "huelle": 34482.8,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.064
+   },
+   "unterbereiche_prozent": {
+    "sensors": 5.0,
+    "weapons": 5.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Vasudan Turret": 5,
+    "Vasudan Huge Turret": 4,
+    "FighterKiller": 3
    }
   },
   {
@@ -8258,11 +8421,6 @@
    "namen": [
     "GVI Abydos"
    ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
-   "key": "incheops",
-   "namen": [],
    "grund": "nicht in den Tabellen gefunden"
   },
   {

@@ -4361,6 +4361,140 @@
    }
   },
   {
+   "key": "incommnode",
+   "name": "Shivan Comm Node",
+   "klasse": "Station",
+   "quelle": "FS2-Tabelle",
+   "zeichengroesse_m": 181.6,
+   "zeichengroesse_einheiten": 681,
+   "original": {
+    "laenge_m": null,
+    "huelle": 40000.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     200.0,
+     200.0,
+     200.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 100.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "dont collide invisible",
+     "knossos"
+    ],
+    "punkte": 300.0
+   },
+   "spiel": {
+    "huelle": 13793.1,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.064
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "inknossos45deg",
+   "name": "Knossos",
+   "klasse": "Station",
+   "quelle": "FS2-Tabelle",
+   "zeichengroesse_m": 978.4,
+   "zeichengroesse_einheiten": 3669.0,
+   "original": {
+    "laenge_m": null,
+    "huelle": 1000000.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     200.0,
+     200.0,
+     200.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 100.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "dont collide invisible",
+     "big damage",
+     "knossos"
+    ],
+    "punkte": 0.0
+   },
+   "spiel": {
+    "huelle": 344827.6,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.064
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "inknossosfront",
+   "name": "Knossos",
+   "klasse": "Station",
+   "quelle": "FS2-Tabelle",
+   "zeichengroesse_m": 978.4,
+   "zeichengroesse_einheiten": 3669.0,
+   "original": {
+    "laenge_m": null,
+    "huelle": 1000000.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     200.0,
+     200.0,
+     200.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 100.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "dont collide invisible",
+     "big damage",
+     "knossos"
+    ],
+    "punkte": 0.0
+   },
+   "spiel": {
+    "huelle": 344827.6,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.064
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
    "key": "inpharos",
    "name": "GTNB Pharos",
    "klasse": "Station",
@@ -8341,60 +8475,9 @@
  ],
  "luecken": [
   {
-   "key": "frchronos",
-   "namen": [
-    "GTFr Chronos"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
    "key": "inabydos",
    "namen": [
     "GVI Abydos"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
-   "key": "incommnode",
-   "namen": [
-    "Unknown Device"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
-   "key": "inkarnak",
-   "namen": [
-    "PVI Karnak"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
-   "key": "inknossos45deg",
-   "namen": [
-    "ancients",
-    "kulisse"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
-   "key": "inknossosfront",
-   "namen": [
-    "ancients",
-    "kulisse"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
-   "key": "inpolaris",
-   "namen": [
-    "GTI Polaris Extension"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
-   "key": "inpolarispylon",
-   "namen": [
-    "GTI Polaris Pylon"
    ],
    "grund": "nicht in den Tabellen gefunden"
   },

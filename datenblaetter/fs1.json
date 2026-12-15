@@ -2557,6 +2557,51 @@
    }
   },
   {
+   "key": "inpharos",
+   "name": "Terran NavBuoy",
+   "klasse": "Station",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 26.8,
+   "zeichengroesse_einheiten": 100.5,
+   "original": {
+    "laenge_m": null,
+    "huelle": 100.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "no_collide",
+     "navbuoy",
+     "in tech database"
+    ],
+    "punkte": 2.0
+   },
+   "spiel": {
+    "huelle": 34.5,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
    "key": "inpolaris",
    "name": "GTI Polaris Extension",
    "klasse": "Station",
@@ -5924,13 +5969,6 @@
    "key": "inabydos",
    "namen": [
     "GVI Abydos"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
-   "key": "inpharos",
-   "namen": [
-    "GTNB Pharos"
    ],
    "grund": "nicht in den Tabellen gefunden"
   },

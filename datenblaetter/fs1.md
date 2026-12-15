@@ -63,6 +63,7 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | inpolaris | GTI Polaris Extension | Station | 232.0 | 1724.1 (5000.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | inpolarispylon | GTI Polaris Pylon | Station | 232.0 | 1724.1 (5000.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | inkarnak | PVI Karnak | Station | 1091.2 | 68965.5 (200000.0) | 0.0 | 0.0 (0.0) | 0.064 | 100.0 | Türme: FighterKiller×17, Vasudan Turret×21 |
+| inpharos | Terran NavBuoy | Station | 26.8 | 34.5 (100.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | trelysium | GTT Elysium | Transporter | 22.7 | 1206.9 (3500.0) | 0.0 | 77.4 (40.0) | 3.2 | 0.0 | Türme: ML-16 Laser×1 |
 | trisis | PVT Isis | Transporter | 25.9 | 1724.1 (5000.0) | 0.0 | 67.7 (35.0) | 3.2 | 0.0 | Türme: Avenger×2 |
 | trazrael | ST Azrael | Transporter | 44.2 | 689.7 (2000.0) | 0.0 | 106.4 (55.0) | 3.2 | 0.0 | Türme: Shivan Light Laser×3 |
@@ -169,5 +170,4 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 ## Lücken (nicht in den Tabellen gefunden, Silvio fragen)
 
 - `inabydos` (GVI Abydos): nicht in den Tabellen gefunden
-- `inpharos` (GTNB Pharos): nicht in den Tabellen gefunden
 - `suphidias` (ohne Tabellenname): nicht in den Tabellen gefunden

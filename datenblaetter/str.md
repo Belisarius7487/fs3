@@ -38,6 +38,7 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | sgwatchdog | GTSG Watchdog | Geschützturm | 9.0 | 6.9 (20.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 | Türme: Terran Turret×2 |
 | sgankh | GVSG Ankh | Geschützturm | 10.0 | 6.9 (20.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 | Türme: Terran Turret×2 |
 | sgtrident | SSG Trident | Geschützturm | 11.0 | 34.5 (100.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 | Türme: Shivan Heavy Laser×2 |
+| fiangel | GTF Angel | Jäger | 21.0 | 69.0 (200.0) | 69.0 | 125.7 (65.0) | 3.2 | 100.0 | ML-16 Laser, Fury |
 | fiapollo | GTF Apollo | Jäger | 21.0 | 82.8 (240.0) | 120.7 | 116.1 (60.0) | 4.0 | 100.0 | Avenger, ML-16 Laser, MX-50, MX-50 |
 | fiherc | GTF Hercules | Jäger | 20.0 | 86.2 (250.0) | 206.9 | 96.7 (50.0) | 3.2 | 150.0 | Subach HL-7, Prometheus R, Harpoon, Hornet |
 | filoki | GTF Loki | Jäger | 20.0 | 86.2 (250.0) | 137.9 | 145.1 (75.0) | 4.0 | 150.0 | Subach HL-7, Prometheus R, Harpoon |
@@ -66,7 +67,9 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | inpolaris | GTI Polaris Extension | Station | 232.0 | 1724.1 (5000.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | inpolarispylon | GTI Polaris Pylon | Station | 232.0 | 1724.1 (5000.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | inpharos | GTNB Pharos | Station | 26.8 | 34.5 (100.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
+| inastbase | NTF Boadicea | Station | 345.6 | 62069.0 (180000.0) | 0.0 | 67.7 (35.0) | 0.128 | 100.0 | Türme: BGreen×3, MX-52×3, Piranha×4, Standard Flak×2, Terran Huge Turret×7, Terran Turret×21 |
 | inkarnak | PVI Karnak | Station | 1091.2 | 68965.5 (200000.0) | 0.0 | 0.0 (0.0) | 0.064 | 100.0 | Türme: FighterKiller×17, Vasudan Turret×21 |
+| incheops | Vasudan Asteroid Base | Station | 443.0 | 34482.8 (100000.0) | 0.0 | 0.0 (0.0) | 0.064 | 100.0 | Türme: FighterKiller×3, Vasudan Huge Turret×4, Vasudan Turret×5 |
 | trelysium | GTT Elysium | Transporter | 22.7 | 1206.9 (3500.0) | 0.0 | 77.4 (40.0) | 3.2 | 0.0 | Türme: Subach HL-7×1 |
 | trisis | GVT Isis | Transporter | 25.9 | 1724.1 (5000.0) | 0.0 | 67.7 (35.0) | 3.2 | 0.0 | Türme: Mekhu HL-7×2 |
 | trazrael | ST Azrael | Transporter | 44.2 | 689.7 (2000.0) | 0.0 | 106.4 (55.0) | 3.2 | 0.0 | Türme: Shivan Light Laser×3 |
@@ -238,5 +241,4 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 ## Lücken (nicht in den Tabellen gefunden, Silvio fragen)
 
 - `inabydos` (GVI Abydos): nicht in den Tabellen gefunden
-- `incheops` (ohne Tabellenname): nicht in den Tabellen gefunden
 - `suphidias` (ohne Tabellenname): nicht in den Tabellen gefunden
