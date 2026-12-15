@@ -1,0 +1,277 @@
+// ── ORDERS: ONE FLIGHT MODEL FOR EVERY SHIP ──────────────────
+// GRUNDREGELN.md 2 and 5 (F202 parts 2 and 3). Where a ship goes is decided
+// by her order alone, the order from the original mission file:
+//   {t:'wp', p:[[x,y],...], loop:false}  fly the waypoints (grid points)
+//   {t:'chase', z:'ID'}                  go after ship ID
+//   {t:'stay'}                           hold where she is
+//   {t:'none'}                           no order (the default)
+//   {t:'depart', node:'ID'}              leave by jump, in that node or here
+//   {t:'ram', z:'ID'}                    ram ship ID
+// The behaviour of an order is the same for every ship. The class only acts
+// through the sheet values: top speed, acceleration and braking time, turn
+// rate and its run-up (inertia), fixed guns or turrets.
+//
+// Every ship flies along her nose: she turns towards where she wants to go
+// and moves where she points. Near the field edge she turns away in time
+// for her own turn rate; there is no wall. A ship whose turning circle does
+// not fit the field never turns; one too long for any way across the field
+// (the Colossus) stands. Only 'depart' takes a ship off the field, by jump.
+
+const ORD_EDGE_K = 1.25;       // look-ahead: this many turning radii ...
+const ORD_EDGE_PAD = 40;       // ... plus this many grid points of margin
+const ORD_SLOW_TURN = 0.35;    // heading off by more than this (rad): she slows to turn
+const ORD_TURN_MINV = 0.25;    // ... down to this share of her top speed
+const ORD_ARRIVE_M = 40;       // a waypoint counts as reached within this many metres ...
+const ORD_STANDOFF_M = 300;    // a turret ship on 'chase' stops this far off the target's hull
+const ORD_OUT_STEPS = 220;     // length of a jump out, as the vortex of the other paths
+let ORD_DEFS = {};             // uid -> order of the mission's unit (buildScripted)
+const ORD_TYPES = {fighter:1, bomber:1, freighter:1, cruiser:1, corvette:1, destroyer:1, boss:1};
+
+function ordWrap(a){ while(a > Math.PI) a -= 2*Math.PI; while(a < -Math.PI) a += 2*Math.PI; return a; }
+function ordLeftHull(o){ return typeof spriteFacing === 'function' && spriteFacing(o.img) === 'left'; }
+// Where her nose points, read from how she is drawn.
+function ordNose(o){ return ordWrap((o.ang || 0) + ((!!o.flip !== ordLeftHull(o)) ? Math.PI : 0)); }
+// How she is drawn for a heading: poseFor() works for a hull that faces
+// right in its picture; a left-facing hull mirrors the flip.
+function ordPose(o){
+  const L = ordLeftHull(o);
+  const p = poseFor(o.head, !!o.flip !== L);
+  o.ang = p.ang; o.flip = (p.flip !== L);
+}
+function ordField(){
+  return {x0:0, x1:MW, y0:HUD_H, y1:MH};     // the same box clampToField used
+}
+// Half her drawn length (sheet: Zeichengroesse, game units).
+function ordHalfLen(o){
+  if(o._sheet && o._sheet.L) return o._sheet.L/2;
+  return (typeof halfW === 'function') ? halfW(o) : 30;
+}
+function ordSmall(o){ return o.type === 'fighter' || o.type === 'bomber'; }
+function ordEngines(o){ return !(typeof hasSubsystems === 'function' && hasSubsystems(o) && !subOK(o, 'engines')); }
+
+// Does the new flight model drive her this step? Docking, cargo riding on a
+// carrier, launching from a bay, repair drones, the death roll and the
+// vortex phases keep their own drives.
+function ordFlies(o){
+  if(!o || o.dead || o.rollT != null || !ORD_TYPES[o.type]) return false;
+  if(o.warp > 0 || o.warpOut > 0) return false;
+  if(o.dockTo || o.dockedTo || o.drone || o.rideId || o.carrier || o.launchFrom || o.land) return false;
+  if(o.capRam || o.ramFoe) return false;
+  return true;
+}
+
+function ordInit(o){
+  if(o._ord) return;
+  o._ord = true;
+  if(!o.bef && o.uid && ORD_DEFS[o.uid]) o.bef = JSON.parse(JSON.stringify(ORD_DEFS[o.uid]));
+  if(!o.bef) o.bef = {t:'none'};
+  o.head = ordNose(o);
+  o.om = 0;
+  o.v = (o.bef.t === 'stay' || o.bef.t === 'none') && !ordSmall(o) ? 0 : (o.spd || 0)*0.5;
+  o.wpI = 0;
+  const f = ordField(), sp = o.spd || 0, tr = o.turn || 0;
+  // Giant hulls: a full turning circle taller than the field - she keeps
+  // her heading for the whole mission. Too long for the field at all - she
+  // stands (GRUNDREGELN 2).
+  o.noTurn = tr > 0 && sp > 0 && 2*sp/tr > (f.y1 - f.y0);
+  o.noWay = 2*ordHalfLen(o) >= (f.x1 - f.x0)*0.9;
+}
+
+// The one drive: turn towards hd at her turn rate with its run-up, then
+// move along the nose at a speed that runs towards vd with her
+// acceleration or braking time.
+function ordDrive(o, hd, vd, dist){
+  const rec = o._sheet || {};
+  if(o.noWay || !ordEngines(o)){ hd = o.head; vd = 0; }
+  if(o.noTurn) hd = o.head;
+  const sp = o.spd || 0, tr = o.turn || 0;
+  vd = Math.max(0, Math.min(sp, vd));
+  // A giant that cannot turn brakes so that her bow stops at the field
+  // edge (GRUNDREGELN 2: straight on along her nose, or standing).
+  if(o.noTurn && vd > 0){
+    const de = ordEdgeAhead(o) - ordHalfLen(o);
+    const dnr = sp / (Math.max(0.05, rec.b || 0.5)*TICK_HZ);
+    vd = Math.min(vd, Math.sqrt(2*dnr*Math.max(0, de)));
+  }
+  // A ship that must turn hard slows down to turn tighter; without this a
+  // slow-turning hull circles a point inside her turning circle for ever.
+  const off = Math.abs(ordWrap(hd - o.head));
+  if(off > ORD_SLOW_TURN) vd *= Math.max(ORD_TURN_MINV, Math.cos(Math.min(off, Math.PI/2)));
+  // A point inside her turning circle: she slows until the circle through
+  // it fits (radius d / 2 sin(off)); behind her she all but turns in place.
+  if(dist > 0 && off > 0.02){
+    const rNeed = off < Math.PI/2 ? dist/(2*Math.sin(off)) : dist*0.25;
+    vd = Math.min(vd, tr*rNeed);
+  }
+  // turning, with the run-up of the turn damping (seconds to full rate)
+  const al = tr / (Math.max(0.05, rec.dr || 0.1)*TICK_HZ);
+  const diff = ordWrap(hd - o.head);
+  const want = Math.sign(diff)*Math.min(tr, Math.sqrt(2*al*Math.abs(diff)));
+  o.om += Math.max(-al, Math.min(al, want - (o.om || 0)));
+  if(Math.abs(diff) < 1e-4 && Math.abs(o.om) <= al){ o.om = 0; o.head = hd; }
+  else o.head = ordWrap(o.head + o.om);
+  // speed: acceleration and braking times from the sheet
+  const up = sp / (Math.max(0.05, rec.a || 0.5)*TICK_HZ);
+  const dn = sp / (Math.max(0.05, rec.b || 0.5)*TICK_HZ);
+  o.v = (o.v || 0) + Math.max(-dn, Math.min(up, vd - (o.v || 0)));
+  if(o.v < 1e-4 && vd === 0) o.v = 0;
+  o.x += Math.cos(o.head)*o.v;
+  o.y += Math.sin(o.head)*o.v;
+  o.vx = Math.cos(o.head)*o.v; o.vy = Math.sin(o.head)*o.v;
+  ordPose(o);
+}
+
+// How far ahead along her nose the field ends, from her middle.
+function ordEdgeAhead(o){
+  const f = ordField(), c = Math.cos(o.head), n = Math.sin(o.head);
+  let t = 1e12;
+  if(c > 1e-6) t = Math.min(t, (f.x1 - o.x)/c); else if(c < -1e-6) t = Math.min(t, (f.x0 - o.x)/c);
+  if(n > 1e-6) t = Math.min(t, (f.y1 - o.y)/n); else if(n < -1e-6) t = Math.min(t, (f.y0 - o.y)/n);
+  return Math.max(0, t);
+}
+
+// GRUNDREGELN 2: no wall at the edge. If the ship would run out within her
+// turning radius she turns back towards the middle of the field, early
+// enough for her own turn rate.
+function ordEdge(o, hd){
+  if(!(o.v > 0) || o.noTurn) return hd;
+  const f = ordField(), tr = o.turn || 0.001, rec = o._sheet || {};
+  const cx = (f.x0 + f.x1)/2, cy = (f.y0 + f.y1)/2;
+  const home = Math.atan2(cy - o.y, cx - o.x);
+  // Once she has turned for the edge she holds that turn until her nose
+  // points back into the field, or she would swing back out at once.
+  if(o._edge){
+    if(Math.abs(ordWrap(o.head - home)) < 0.5) o._edge = false;
+    else return home;
+  }
+  // Turning radius, plus the way she makes while her turn runs up (turn
+  // damping, twice: out of one turn and into the other).
+  const R = o.v / tr;
+  const look = R*ORD_EDGE_K + o.v*(rec.dr || 0.1)*TICK_HZ*2 + ordHalfLen(o)*0.5 + ORD_EDGE_PAD*FIELD_K;
+  const px = o.x + Math.cos(o.head)*look, py = o.y + Math.sin(o.head)*look;
+  if(px > f.x0 && px < f.x1 && py > f.y0 && py < f.y1) return hd;
+  o._edge = true;
+  return home;
+}
+
+function ordTarget(o){
+  const z = o.bef && o.bef.z;
+  if(!z) return null;
+  const l = byId(z);
+  for(const t of l) if(t && !t.dead && t.hp > 0 && !(t.warp > 0)) return t;
+  return null;
+}
+
+function ordJumpOut(o){
+  o.warpMax = o.warpMax > 1 ? o.warpMax : ORD_OUT_STEPS;
+  o.warpOut = o.warpMax; o.warpX = o.x; o.warpY = o.y;
+  o._ordOut = true;
+  if(o.uid) EV_LEFT[o.uid] = true;
+  if(typeof plogEvent === 'function') plogEvent(plogName(o) + ' jumped out', o.side === 'ally' ? 'good' : 'bad');
+}
+
+// The ram: she runs straight at her target; hulls that bite are the blow
+// (the same blow as tickCapRam), and it costs her her life.
+function ordRamHit(o, t){
+  if(!hullsBite(o, t, CAP_RAM_BITE)) return false;
+  if(o.uid != null && typeof EV_RAM !== 'undefined') EV_RAM[o.uid] = true;
+  t.hp -= Math.max(1, Math.round((t.maxHp || 100)*RAM_PCT_CAPITAL));
+  hullHit(o.x, o.y);
+  triggerExpl(o.x, o.y, 'destroyer', o.faction, o);
+  spawnShock(o.x, o.y, 170, 3.0, 0.024);
+  o.dead = true; o.hp = 0;
+  return true;
+}
+
+// Moves her by her order. Returns the target a small craft fires at, or
+// null. Small craft on 'chase' or without an order fight as fighters do
+// (flySmall); everything else goes through ordDrive.
+function ordMove(o){
+  ordInit(o);
+  const b = o.bef, sp = o.spd || 0;
+  if(ordSmall(o) && (b.t === 'chase' || b.t === 'none')) return flySmall(o);
+  let hd = o.head, vd = 0;
+  if(b.t === 'wp' && b.p && b.p.length){
+    if(o.wpI >= b.p.length) o.wpI = b.loop ? 0 : b.p.length;
+    if(o.wpI < b.p.length){
+      const q = b.p[o.wpI], tx = q[0]*FIELD_K, ty = q[1]*FIELD_K;
+      const d = Math.hypot(tx - o.x, ty - o.y);
+      const last = !b.loop && o.wpI === b.p.length - 1;
+      const reach = Math.max(ORD_ARRIVE_M*SHEET_UPM, (o.v || 0)/Math.max(o.turn || 0.001, 1e-6)*0.6);
+      if(d < reach){ o.wpI++; }
+      hd = Math.atan2(ty - o.y, tx - o.x);
+      vd = sp; o._dist = d;
+      if(last){
+        // brake to stand on the last point
+        const rec = o._sheet || {};
+        const dn = sp / (Math.max(0.05, rec.b || 0.5)*TICK_HZ);
+        vd = Math.min(sp, Math.sqrt(2*dn*Math.max(0, d - ORD_ARRIVE_M*SHEET_UPM*0.5)));
+      }
+    }
+  } else if(b.t === 'chase' || b.t === 'ram'){
+    const t = ordTarget(o);
+    if(t){
+      const d = Math.hypot(t.x - o.x, t.y - o.y);
+      hd = Math.atan2(t.y - o.y, t.x - o.x);
+      vd = sp; o._dist = d;
+      if(b.t === 'chase' && d < ordHalfLen(o) + ordHalfLen(t) + ORD_STANDOFF_M*SHEET_UPM) vd = 0;
+      if(b.t === 'ram' && ordRamHit(o, t)) return null;
+    }
+  } else if(b.t === 'depart'){
+    const n = (b.node && typeof jnById === 'function') ? jnById(b.node) : null;
+    if(!n){ if(ordNavOK(o)) ordJumpOut(o); return null; }
+    const nx = n.x*FIELD_K, ny = n.y*FIELD_K;
+    hd = Math.atan2(ny - o.y, nx - o.x);
+    vd = sp;
+    // What has to land in the node is the vortex, which opens ahead of her
+    // bow (fsOutLead), not her hull (F160).
+    const lead = (typeof fsOutLead === 'function' && !ordSmall(o)) ? fsOutLead(o) : 0;
+    // She jumps once her bow points at the node and the vortex, that far
+    // ahead, falls inside it.
+    const nr = (typeof jnSize === 'function' ? jnSize() : 0)*0.5*JN_IN;
+    const dn = Math.hypot(nx - o.x, ny - o.y);
+    if(ordNavOK(o) && (dn <= nr || (Math.abs(ordWrap(hd - o.head)) < 0.15 && dn <= lead + nr))){ ordJumpOut(o); return null; }
+    ordDrive(o, hd, vd, dn);
+    return null;
+  }
+  ordDrive(o, ordEdge(o, hd), vd, o._edge ? 0 : (o._dist || 0));
+  o._dist = 0;
+  return null;
+}
+// GRUNDREGELN 7: without navigation she cannot jump.
+function ordNavOK(o){ return !(typeof hasSubsystems === 'function' && hasSubsystems(o) && !subOK(o, 'navigation')); }
+
+// One step of a hostile ship on the new model: shields, drive, guns.
+function ordEnemy(e){
+  if(e.shHit > 0) e.shHit--;
+  if(e.empT > 0) e.empT--;
+  if(e.shDelay > 0) e.shDelay--;
+  else if(e.maxSh && e.sh < e.maxSh) e.sh = Math.min(e.maxSh, e.sh + (e.shRe || SMALL_SH_RE));
+  const tgt = ordMove(e);
+  if(e.dead || e.warpOut > 0) return;
+  if(ordSmall(e)){
+    if(!coverHolds()){
+      if(--e.fT <= 0) smallFire(e, tgt || smallTarget(e));
+      turretTick(e, false);
+      fireSecondaries(e, WPN[e.type]);
+    }
+  } else if((e.type !== 'freighter' || freighterArmed(e)) && !e.captured){
+    if(e.beams === undefined){ e.beams = null; initBeams(e); }
+    if(!e.gunT) initWeapons(e);
+    capitalFire(e);
+  }
+}
+// One step of one of ours on the new model.
+function ordAlly(a){
+  const tg = ordMove(a);
+  if(a.dead || a.warpOut > 0) return;
+  if(ordSmall(a)){
+    if(a.disguised && coverHolds()) return;
+    if(--a.fT <= 0) smallFire(a, tg || smallTarget(a));
+    turretTick(a, false);
+    fireSecondaries(a, a.secCfg || WPN[a.type]);
+    return;
+  }
+  allyFire(a);
+  updateBeams(a);
+}

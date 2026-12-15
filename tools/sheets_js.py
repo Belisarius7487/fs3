@@ -31,7 +31,7 @@ def strand(name):
         g, o = s['spiel'], s['original']
         t = g.get('traegheit') or {}
         ships[s['key']] = {
-            'n': s['name'], 'c': CLS[s['klasse']], 'h': r(g['huelle'], 1), 's': r(g['schild'], 1),
+            'n': s['name'], 'c': CLS[s['klasse']], 'L': r(s.get('zeichengroesse_einheiten'), 1), 'h': r(g['huelle'], 1), 's': r(g['schild'], 1),
             'v': r(g['tempo_m_s'], 2), 'w': r(g['wendigkeit_rad_s'], 4),
             'a': t.get('beschleunigung'), 'b': t.get('bremse'), 'd': t.get('daempfung'),
             'dr': t.get('drehdaempfung'), 'e': o.get('waffenenergie'), 'er': o.get('energieleistung'),
@@ -53,7 +53,7 @@ def main():
     data = {k: strand(k) for k in ('fs1', 'str', 'fs2')}
     js = ('// ── DATA SHEETS ──────────────────────────────────────────────\n'
           '// Written by tools/sheets_js.py from datenblaetter/*.json - do not edit\n'
-          '// by hand. Ship records: n name, c class, h hull, s shield, v speed in\n'
+          '// by hand. Ship records: n name, c class, L drawn length in game units, h hull, s shield, v speed in\n'
           '// game m/s, w turn rate in rad/s, a/b/d/dr inertia (acceleration, brake,\n'
           '// damping, turn damping; FS table factors, bigger = more sluggish),\n'
           '// e/er weapon energy and its regeneration, p/q/qv default primaries,\n'

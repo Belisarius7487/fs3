@@ -72,7 +72,7 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 
 Plan (Silvio „passt“, 15.12.2026): 1 Datenblätter ins Spiel, 2 ein Flugmodell nach Befehl, 3 Spielfeldrand, 4 Vorbeiziehen/Kleinschiffe vorn, 5 Waffen nach Zielarten, 6 Subsysteme, 7 Flügelmänner und Schutzregeln, 8 Respawn; danach Testmission mit Lageplan (Schritt 4). Silvio: „Wir hatten bereits gesagt, das alle bereits gebauten Missionen mit den neuen Regeln neu gebaut und geprüft werden müssen.“ Kein Umschalter je Mission.
 
-- **Teil 1 (v525):** `tools/sheets_js.py` schreibt `src/06_sheets.js` aus `datenblaetter/*.json`. `src/08_sheet_apply.js`: `sheetTick()` setzt jedem Schiff im Feld einmal Hülle, Schild, Tempo und Wendigkeit aus dem Blatt seines Strangs (Schaden aus `hurt:` bleibt als Anteil). Spieler: Hülle, Schild, Tempo aus dem Blatt, Wendigkeit vorerst die alte (Frage an Silvio). Damit entfallen Klassenhülle, `capHullF`, `hullMul`, Zyklus-Wachstum und `AI_SPD_K` (Gegner flogen 12 % langsamer als der Spieler). Prüfung: fieldsim „Datenblatt M1/M57“ (gegen v524 rot).
+- **Teil 1 (v525):** `tools/sheets_js.py` schreibt `src/06_sheets.js` aus `datenblaetter/*.json`. `src/08_sheet_apply.js`: `sheetTick()` setzt jedem Schiff im Feld einmal Hülle, Schild, Tempo und Wendigkeit aus dem Blatt seines Strangs (Schaden aus `hurt:` bleibt als Anteil). Spieler: Hülle, Schild, Tempo und Wendigkeit aus dem Blatt (Silvio, 15.12.2026: „Ja, Wendigkeit aus dem Datenblatt“). Damit entfallen Klassenhülle, `capHullF`, `hullMul`, Zyklus-Wachstum und `AI_SPD_K` (Gegner flogen 12 % langsamer als der Spieler). Prüfung: fieldsim „Datenblatt M1/M57“ (gegen v524 rot).
 
 ## F200 — FS2 Runde 2 (M61 bis M66), v522, 14.12.2026, Urteil offen
 

@@ -3225,6 +3225,28 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'DD', w:'abzug', a2:'', hold:true}
       ]},
 
+  // Bench for the order flight model (F202, GRUNDREGELN 5), &m=97: every
+  // ship moves by her order alone. Orion on waypoints, Fenris chasing the
+  // Lilith, Lilith holding, Moloch departing through the node, Triton on a
+  // loop, an Aeolus sent at a point beyond the top edge (she must turn away
+  // in time instead of leaving) and the Colossus, which cannot move.
+  97:{name:'Test: Orders', ship:'fimyrmidon', pri:['subach'], sec:'harpoon', fac:'shivan', o:'clear', live:12,
+      ziel:'Watch them', nodes:[{id:'N1', x:760, y:120, label:'Test Node'}], u:[
+       {id:'OR', c:'de', n:1, spr:'deorionright', side:'ally', noWarp:true, x:120, y:420, label:'GTD Orion',
+        bef:{t:'wp', p:[[420,380],[640,300]]}},
+       {id:'FE', c:'cr', n:1, spr:'crfenris', side:'ally', noWarp:true, x:150, y:180, label:'GTC Fenris',
+        bef:{t:'chase', z:'LI'}},
+       {id:'LI', c:'cr', n:1, spr:'crlilith', fac:'shivan', noWarp:true, x:650, y:200, label:'SC Lilith', bef:{t:'stay'}},
+       {id:'MO', c:'co', n:1, spr:'comoloch', fac:'shivan', noWarp:true, x:520, y:120, label:'SCv Moloch',
+        bef:{t:'depart', node:'N1'}},
+       {id:'TR', c:'fr', n:1, spr:'frtriton', fac:'shivan', noWarp:true, x:400, y:250, label:'Triton',
+        bef:{t:'wp', p:[[600,250],[400,250]], loop:true}},
+       {id:'AE', c:'cr', n:1, spr:'craeolus', side:'ally', noWarp:true, x:300, y:300, label:'GTCv Aeolus',
+        bef:{t:'wp', p:[[300,-400]]}},
+       {id:'CO', c:'de', n:1, spr:'sdcolossus', ally:'colossus_story', side:'ally', noWarp:true, x:400, y:470, label:'GTVA Colossus',
+        bef:{t:'wp', p:[[700,470]]}}
+      ], ev:[]},
+
   // Test bench for capital ship deaths (F194, Silvio, 13.12.2026), reached
   // with &m=96. Ten capital ships in two rows, each with a sliver of hull and
   // no shield, that ignore the player and do not fire: one or two shots and
@@ -11566,6 +11588,10 @@ function buildScripted(def){
   missionAllyFleet = def.allyFleet || null;
   missionNoCapAnswer = !!def.noCapAnswer;
   for(const u of (def.u||[])) if(u.label) EV_LABEL[u.id] = String(u.label).toUpperCase();
+  // F202: each unit's order, read by uid when the ship first flies
+  // (ordInit) - no field copy on the many spawn paths can lose it.
+  ORD_DEFS = {};
+  for(const u of (def.u||[])) if(u.bef && u.id) ORD_DEFS[u.id] = u.bef;
   for(const u of (def.u||[])) if(u.mark) EV_MARK[u.id] = u.mark;
   // F153: how many ships an id stands for, straight from the mission's
   // own list. A wing is one id but three or four fighters, so a tally

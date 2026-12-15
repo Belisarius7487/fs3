@@ -131,6 +131,44 @@ for(const m of [1, 57]) scenario('Datenblatt M'+m+': every ship carries its shee
   if(bad.length) console.log('not from sheet: ' + bad.join(' '));
   return r;`);
 
+// F202 parts 2 and 3 (GRUNDREGELN 2 and 5): every ship moves by her order,
+// along her nose, and no wall keeps her in - she turns away herself.
+scenario('Befehle m=97: waypoints, chase, stay, depart, edge, Colossus', 'm=97', `
+  const r = {};
+  draw();
+  const bb = window._briefBtnRect;
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(TICK_HZ);
+  const g = id => byId(id)[0];
+  const p0 = {};
+  for(const id of ['OR','FE','LI','TR','AE','CO']){ const o = g(id); p0[id] = o ? {x:o.x, y:o.y, h:o.head} : null; }
+  let noseBad = 0, aeTop = 1e9, aeOut = false, trMin = 1e9, trMax = -1e9, orHead = [];
+  for(let k = 0; k < 60*TICK_HZ/10; k++){
+    FS.step(10);
+    for(const o of enemies.concat(allies)){
+      if(!o._ord || !(o.v > 0.05) || o.type==='fighter' || o.type==='bomber') continue;
+      const vh = Math.atan2(o.vy, o.vx), nh = ordNose(o);
+      if(Math.abs(ordWrap(vh - nh)) > 0.06) noseBad++;
+    }
+    const ae = g('AE'); if(ae){ aeTop = Math.min(aeTop, ae.y); if(ae.y < HUD_H || ae.x < 0 || ae.x > MW) aeOut = true; }
+    const tr = g('TR'); if(tr){ trMin = Math.min(trMin, tr.x); trMax = Math.max(trMax, tr.x); }
+  }
+  const d = id => { const o = g(id); return (o && p0[id]) ? Math.hypot(o.x - p0[id].x, o.y - p0[id].y) : -1; };
+  r.everyNoseLeads = noseBad === 0;
+  r.orionFlewToHerPoints = !!g('OR') && Math.hypot(g('OR').x - 640*FIELD_K, g('OR').y - 300*FIELD_K) < 300*FIELD_K && d('OR') > 200*FIELD_K;
+  r.lilithHolds = d('LI') >= 0 && d('LI') < 1;
+  r.fenrisClosedIn = !!g('FE') && !!g('LI') && Math.hypot(g('FE').x - g('LI').x, g('FE').y - g('LI').y) < Math.hypot(p0.FE.x - p0.LI.x, p0.FE.y - p0.LI.y) - 100*FIELD_K;
+  r.molochJumpedInNode = !!EV_LEFT['MO'];
+  r.tritonLoops = trMax - trMin > 120*FIELD_K;
+  r.aeolusStaysOnField = !aeOut;
+  // She is a giant whose turning circle does not fit (GRUNDREGELN 2): she
+  // never turns, runs straight along her nose and stops with her bow at
+  // the edge.
+  const co_ = g('CO');
+  r.colossusNeverTurns = !!co_ && co_.noTurn && Math.abs(ordWrap(co_.head - p0.CO.h)) < 1e-6;
+  r.colossusBowInField = !!co_ && co_.x + ordHalfLen(co_) <= MW + 1 && co_.x - ordHalfLen(co_) >= -1;
+  return r;`);
+
 // F178: in M3 the Omega comes only after the field is clear AND P1 is
 // scanned, and she loads P1 (not K1).
 scenario('F178 M3 Omega nimmt gescannte Kiste', 'm=3', `

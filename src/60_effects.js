@@ -1831,6 +1831,14 @@ function update(){
   for(let i=enemies.length-1;i>=0;i--){
     const e=enemies[i];
     if(e.rollT!=null) continue;        // dying: adrift, see deathRollTick()
+    // F202 (GRUNDREGELN 5): every ship flies by her order (32_orders.js).
+    if(e._ordOut && e.warpOut>0){ if(--e.warpOut<=0) enemies.splice(i,1); continue; }
+    if(ordFlies(e)){
+      ordEnemy(e);
+      if(e.dead){ enemies.splice(i,1); continue; }
+      updateBeams(e);
+      continue;
+    }
     if(e.type==='fighter'||e.type==='bomber'){
       // Withdrawing ('abzug'): through its vortex and gone.
       if(e.warpOut>0){ e.warpOut--; if(e.warpOut<=0) enemies.splice(i,1); continue; }

@@ -1347,6 +1347,8 @@ function unseenTarget(e){
   return e.wpt;
 }
 function smallTarget(e){
+  // F202: a 'chase' order names her target (GRUNDREGELN 6).
+  if(e.bef && e.bef.t==='chase' && typeof ordTarget==='function'){ const _ot = ordTarget(e); if(_ot) return _ot; }
   if(e.side==='ally'){
     // F163: nothing left to fight and the node is open - they make for it.
     const _nq = (typeof nodeRunPoint === 'function') ? nodeRunPoint() : null;

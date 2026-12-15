@@ -52,8 +52,8 @@ function sheetTick(){
   for(const a of allies) applySheet(a);
 }
 
-// The player's hull: hull, shield and top speed from the sheet. The turn
-// rate stays the player's own (mouse steering), see OFFENE_FEHLER F202.
+// The player's hull: hull, shield, top speed and turn rate from the sheet
+// (Silvio, 15.12.2026: the player turns as the sheet says, like everyone).
 function sheetPlayer(){
   if(typeof player === 'undefined' || !player || !player.ship) return;
   if(player._sheetKey === player.ship + '|' + sheetStrand()) return;
@@ -68,4 +68,5 @@ function sheetPlayer(){
   player.maxSh = rec.s || 0;
   player.sh = player.maxSh*sf;
   player.spd = sheetStep(rec);
+  player.turn = sheetTurn(rec);
 }

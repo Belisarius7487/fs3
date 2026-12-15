@@ -1034,6 +1034,9 @@ function clampToField(o, half){
   // (they stopped at an invisible wall above and below the mission area,
   // Silvio); flySmall() keeps them inside the world
   if(o.type === 'fighter' || o.type === 'bomber' || o.small) return;
+  // F202 (GRUNDREGELN 2): no wall for a ship on the new model - she turns
+  // away from the edge herself (ordEdge).
+  if(o._ord) return;
   const hh = (half != null) ? half : halfH(o);
   const top = HUD_H + hh, bot = MH - hh;
   if(top >= bot){ o.y = (HUD_H + MH)*0.5; return; }   // taller than the field
@@ -1186,6 +1189,9 @@ function separateCapitals(){
     for(let j=i+1;j<list.length;j++){
       const a=list[i], b=list[j];
       if(a.warp>0 || b.warp>0 || a.warpOut>0 || b.warpOut>0) continue;
+      // F202 (GRUNDREGELN 5): crossing capital ships pass in front of or
+      // behind one another; nobody is pushed aside.
+      if(a._ord || b._ord) continue;
       if(a.rollT!=null || b.rollT!=null) continue;   // a dying ship just drifts (v183)
       if(a.colossus || b.colossus) continue;   // she does not give way
       // STR round 4 (M53): the Hope on her ram course does not give way either.
@@ -2382,6 +2388,8 @@ function updateAllies(){
     }
     // v275 (F89): a repair drone flies its own job (64_repair.js).
     if(a.drone){ if(droneTick(a)) allies.splice(i,1); continue; }
+    // F202 (GRUNDREGELN 5): every ship flies by her order (32_orders.js).
+    if(ordFlies(a)){ ordAlly(a); if(a.dead) allies.splice(i,1); continue; }
     if(a.small){
       // F163: inside the node she is gone, the same jump the escorts make
       // (F136). She flew here on the pseudo waypoint nodeRunPoint gives her.
