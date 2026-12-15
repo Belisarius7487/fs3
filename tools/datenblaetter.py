@@ -213,6 +213,11 @@ def build_ship(key, rec, src, size):
             'schild': round(sh_use * HP_K, 1),
             'schild_hinweis': shield_note,
             'tempo_m_s': round(vmax * SPEED_K, 1),
+            # Inertia: the tables call these damp factors (bigger = slower, see the
+            # header of ships.tbl); no unit, so they are copied 1:1 and only their
+            # ratios matter.
+            'traegheit': {'beschleunigung': num(f.get('$Forward accel')), 'bremse': num(f.get('$Forward decel')),
+                          'daempfung': num(f.get('$Damp')), 'drehdaempfung': num(f.get('$Rotdamp'))},
             'wendigkeit_rad_s': round(TURN_K * 2 * math.pi / rot[0], 3) if rot[0] and kl != 'Station' else None,   # stations stand still
         },
         'unterbereiche_prozent': gen,
@@ -245,10 +250,13 @@ def conv_weapon(rec, src, mvrange):
     else:
         ziele = 'alle'
     # A beam has no flight: its reach is the table's targeting range, if any.
+    # Silvio 15.12.2026: missiles also fly at fighters and bombers.
+    if not beam and f.get('$Homing', '').upper().startswith('Y') and 'bomb' not in low:
+        ziele = 'alle'
     rng = (mvrange if beam else (vel * life if vel and life else None))
     d = {
         'name': rec['name'], 'quelle': src,
-        'art': 'Strahl' if beam else ('Rakete' if ('homing' in f and f['homing'].upper().startswith('Y')) or 'bomb' in low else 'Geschoss'),
+        'art': 'Strahl' if beam else ('Bombe' if 'bomb' in low else ('Rakete' if f.get('$Homing', '').upper().startswith('Y') else 'Geschoss')),
         'original': {
             'schaden': dmg, 'tempo_m_s': vel, 'lebensdauer_s': life, 'feuerpause_s': wait,
             'energie_je_schuss': num(f.get('$Energy Consumed')),

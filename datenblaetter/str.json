@@ -45,6 +45,12 @@
     "schild": 275.9,
     "schild_hinweis": "",
     "tempo_m_s": 77.4,
+    "traegheit": {
+     "beschleunigung": 4.0,
+     "bremse": 2.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.55
+    },
     "wendigkeit_rad_s": 2.133
    },
    "unterbereiche_prozent": {
@@ -109,6 +115,12 @@
     "schild": 172.4,
     "schild_hinweis": "",
     "tempo_m_s": 116.1,
+    "traegheit": {
+     "beschleunigung": 4.0,
+     "bremse": 2.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.55
+    },
     "wendigkeit_rad_s": 2.844
    },
    "unterbereiche_prozent": {
@@ -168,6 +180,12 @@
     "schild": 241.4,
     "schild_hinweis": "",
     "tempo_m_s": 96.7,
+    "traegheit": {
+     "beschleunigung": 4.0,
+     "bremse": 2.0,
+     "daempfung": 0.35,
+     "drehdaempfung": 0.55
+    },
     "wendigkeit_rad_s": 2.56
    },
    "unterbereiche_prozent": {
@@ -227,6 +245,12 @@
     "schild": 551.7,
     "schild_hinweis": "",
     "tempo_m_s": 116.1,
+    "traegheit": {
+     "beschleunigung": 4.0,
+     "bremse": 2.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.5
+    },
     "wendigkeit_rad_s": 2.133
    },
    "unterbereiche_prozent": {
@@ -291,6 +315,12 @@
     "schild": 206.9,
     "schild_hinweis": "",
     "tempo_m_s": 96.7,
+    "traegheit": {
+     "beschleunigung": 4.0,
+     "bremse": 2.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.55
+    },
     "wendigkeit_rad_s": 2.56
    },
    "unterbereiche_prozent": {
@@ -351,6 +381,12 @@
     "schild": 551.7,
     "schild_hinweis": "",
     "tempo_m_s": 116.1,
+    "traegheit": {
+     "beschleunigung": 4.0,
+     "bremse": 2.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.5
+    },
     "wendigkeit_rad_s": 2.133
    },
    "unterbereiche_prozent": {
@@ -416,6 +452,12 @@
     "schild": 344.8,
     "schild_hinweis": "",
     "tempo_m_s": 116.1,
+    "traegheit": {
+     "beschleunigung": 4.0,
+     "bremse": 2.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.5
+    },
     "wendigkeit_rad_s": 3.2
    },
    "unterbereiche_prozent": {
@@ -474,6 +516,12 @@
     "schild": 293.1,
     "schild_hinweis": "",
     "tempo_m_s": 87.0,
+    "traegheit": {
+     "beschleunigung": 4.0,
+     "bremse": 2.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.55
+    },
     "wendigkeit_rad_s": 2.327
    },
    "unterbereiche_prozent": {
@@ -537,6 +585,12 @@
     "schild": 155.2,
     "schild_hinweis": "",
     "tempo_m_s": 106.4,
+    "traegheit": {
+     "beschleunigung": 1.0,
+     "bremse": 0.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.55
+    },
     "wendigkeit_rad_s": 3.2
    },
    "unterbereiche_prozent": {
@@ -596,6 +650,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 48.4,
+    "traegheit": {
+     "beschleunigung": 10.0,
+     "bremse": 5.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 1.0
+    },
     "wendigkeit_rad_s": 0.116
    },
    "unterbereiche_prozent": {
@@ -647,6 +707,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 58.0,
+    "traegheit": {
+     "beschleunigung": 10.0,
+     "bremse": 10.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 1.0
+    },
     "wendigkeit_rad_s": 0.183
    },
    "unterbereiche_prozent": {
@@ -702,6 +768,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 38.7,
+    "traegheit": {
+     "beschleunigung": 10.0,
+     "bremse": 5.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 1.0
+    },
     "wendigkeit_rad_s": 0.32
    },
    "unterbereiche_prozent": {
@@ -756,6 +828,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 19.3,
+    "traegheit": {
+     "beschleunigung": 18.0,
+     "bremse": 7.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 1.0
+    },
     "wendigkeit_rad_s": 0.16
    },
    "unterbereiche_prozent": {
@@ -809,6 +887,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 38.7,
+    "traegheit": {
+     "beschleunigung": 10.0,
+     "bremse": 5.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 1.0
+    },
     "wendigkeit_rad_s": 0.116
    },
    "unterbereiche_prozent": {
@@ -863,6 +947,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 38.7,
+    "traegheit": {
+     "beschleunigung": 20.0,
+     "bremse": 10.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 1.5
+    },
     "wendigkeit_rad_s": 0.064
    },
    "unterbereiche_prozent": {
@@ -921,6 +1011,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 29.0,
+    "traegheit": {
+     "beschleunigung": 20.0,
+     "bremse": 10.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 1.5
+    },
     "wendigkeit_rad_s": 0.085
    },
    "unterbereiche_prozent": {
@@ -978,6 +1074,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 29.0,
+    "traegheit": {
+     "beschleunigung": 20.0,
+     "bremse": 10.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 1.5
+    },
     "wendigkeit_rad_s": 0.085
    },
    "unterbereiche_prozent": {
@@ -1035,6 +1137,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 29.0,
+    "traegheit": {
+     "beschleunigung": 20.0,
+     "bremse": 10.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 1.5
+    },
     "wendigkeit_rad_s": 0.085
    },
    "unterbereiche_prozent": {
@@ -1090,6 +1198,12 @@
     "schild": 34.5,
     "schild_hinweis": "",
     "tempo_m_s": 77.4,
+    "traegheit": {
+     "beschleunigung": 2.0,
+     "bremse": 1.5,
+     "daempfung": 0.1,
+     "drehdaempfung": 0.35
+    },
     "wendigkeit_rad_s": 3.2
    },
    "unterbereiche_prozent": {},
@@ -1134,6 +1248,12 @@
     "schild": 34.5,
     "schild_hinweis": "",
     "tempo_m_s": 77.4,
+    "traegheit": {
+     "beschleunigung": 2.0,
+     "bremse": 1.5,
+     "daempfung": 0.1,
+     "drehdaempfung": 0.35
+    },
     "wendigkeit_rad_s": 3.2
    },
    "unterbereiche_prozent": {},
@@ -1177,6 +1297,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": 0.64
    },
    "unterbereiche_prozent": {},
@@ -1220,6 +1346,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": 0.64
    },
    "unterbereiche_prozent": {},
@@ -1264,6 +1396,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": 0.64
    },
    "unterbereiche_prozent": {},
@@ -1308,6 +1446,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": 0.64
    },
    "unterbereiche_prozent": {},
@@ -1352,6 +1496,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": 0.64
    },
    "unterbereiche_prozent": {},
@@ -1396,6 +1546,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": 0.64
    },
    "unterbereiche_prozent": {},
@@ -1440,6 +1596,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": 0.64
    },
    "unterbereiche_prozent": {},
@@ -1484,6 +1646,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": 0.64
    },
    "unterbereiche_prozent": {},
@@ -1529,6 +1697,12 @@
     "schild": 69.0,
     "schild_hinweis": "",
     "tempo_m_s": 125.7,
+    "traegheit": {
+     "beschleunigung": 1.0,
+     "bremse": 0.5,
+     "daempfung": 0.3,
+     "drehdaempfung": 0.27
+    },
     "wendigkeit_rad_s": 3.2
    },
    "unterbereiche_prozent": {
@@ -1585,6 +1759,12 @@
     "schild": 69.0,
     "schild_hinweis": "",
     "tempo_m_s": 145.1,
+    "traegheit": {
+     "beschleunigung": 3.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.4
+    },
     "wendigkeit_rad_s": 4.267
    },
    "unterbereiche_prozent": {
@@ -1642,6 +1822,12 @@
     "schild": 120.7,
     "schild_hinweis": "",
     "tempo_m_s": 116.1,
+    "traegheit": {
+     "beschleunigung": 3.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.35
+    },
     "wendigkeit_rad_s": 4.0
    },
    "unterbereiche_prozent": {
@@ -1698,6 +1884,12 @@
     "schild": 327.6,
     "schild_hinweis": "",
     "tempo_m_s": 125.7,
+    "traegheit": {
+     "beschleunigung": 3.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.4
+    },
     "wendigkeit_rad_s": 3.657
    },
    "unterbereiche_prozent": {
@@ -1754,6 +1946,12 @@
     "schild": 241.4,
     "schild_hinweis": "",
     "tempo_m_s": 145.1,
+    "traegheit": {
+     "beschleunigung": 2.0,
+     "bremse": 0.75,
+     "daempfung": 0.1,
+     "drehdaempfung": 0.4
+    },
     "wendigkeit_rad_s": 5.12
    },
    "unterbereiche_prozent": {
@@ -1812,6 +2010,12 @@
     "schild": 206.9,
     "schild_hinweis": "",
     "tempo_m_s": 96.7,
+    "traegheit": {
+     "beschleunigung": 3.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.35
+    },
     "wendigkeit_rad_s": 3.2
    },
    "unterbereiche_prozent": {
@@ -1870,6 +2074,12 @@
     "schild": 79.3,
     "schild_hinweis": "",
     "tempo_m_s": 174.1,
+    "traegheit": {
+     "beschleunigung": 3.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.4
+    },
     "wendigkeit_rad_s": 3.765
    },
    "unterbereiche_prozent": {
@@ -1929,6 +2139,12 @@
     "schild": 137.9,
     "schild_hinweis": "",
     "tempo_m_s": 145.1,
+    "traegheit": {
+     "beschleunigung": 2.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.35
+    },
     "wendigkeit_rad_s": 4.0
    },
    "unterbereiche_prozent": {
@@ -1983,6 +2199,12 @@
     "schild": 172.4,
     "schild_hinweis": "",
     "tempo_m_s": 168.3,
+    "traegheit": {
+     "beschleunigung": 3.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.3
+    },
     "wendigkeit_rad_s": 4.0
    },
    "unterbereiche_prozent": {
@@ -2039,6 +2261,12 @@
     "schild": 206.9,
     "schild_hinweis": "",
     "tempo_m_s": 135.4,
+    "traegheit": {
+     "beschleunigung": 3.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.4
+    },
     "wendigkeit_rad_s": 6.4
    },
    "unterbereiche_prozent": {
@@ -2096,6 +2324,12 @@
     "schild": 200.0,
     "schild_hinweis": "",
     "tempo_m_s": 106.4,
+    "traegheit": {
+     "beschleunigung": 3.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.4
+    },
     "wendigkeit_rad_s": 3.2
    },
    "unterbereiche_prozent": {
@@ -2154,6 +2388,12 @@
     "schild": 69.0,
     "schild_hinweis": "",
     "tempo_m_s": 125.7,
+    "traegheit": {
+     "beschleunigung": 3.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.4
+    },
     "wendigkeit_rad_s": 4.741
    },
    "unterbereiche_prozent": {
@@ -2210,6 +2450,12 @@
     "schild": 131.0,
     "schild_hinweis": "",
     "tempo_m_s": 135.4,
+    "traegheit": {
+     "beschleunigung": 2.0,
+     "bremse": 1.5,
+     "daempfung": 0.1,
+     "drehdaempfung": 0.35
+    },
     "wendigkeit_rad_s": 4.267
    },
    "unterbereiche_prozent": {
@@ -2269,6 +2515,12 @@
     "schild": 69.0,
     "schild_hinweis": "",
     "tempo_m_s": 164.4,
+    "traegheit": {
+     "beschleunigung": 1.0,
+     "bremse": 0.5,
+     "daempfung": 0.3,
+     "drehdaempfung": 0.27
+    },
     "wendigkeit_rad_s": 3.657
    },
    "unterbereiche_prozent": {
@@ -2324,6 +2576,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 96.7,
+    "traegheit": {
+     "beschleunigung": 7.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.7
+    },
     "wendigkeit_rad_s": 0.512
    },
    "unterbereiche_prozent": {
@@ -2376,6 +2634,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 96.7,
+    "traegheit": {
+     "beschleunigung": 5.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.6
+    },
     "wendigkeit_rad_s": 0.512
    },
    "unterbereiche_prozent": {
@@ -2425,6 +2689,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 77.4,
+    "traegheit": {
+     "beschleunigung": 5.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.7
+    },
     "wendigkeit_rad_s": 0.512
    },
    "unterbereiche_prozent": {
@@ -2476,6 +2746,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 96.7,
+    "traegheit": {
+     "beschleunigung": 7.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.7
+    },
     "wendigkeit_rad_s": 0.512
    },
    "unterbereiche_prozent": {
@@ -2527,6 +2803,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 96.7,
+    "traegheit": {
+     "beschleunigung": 7.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.7
+    },
     "wendigkeit_rad_s": 0.512
    },
    "unterbereiche_prozent": {
@@ -2578,6 +2860,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 96.7,
+    "traegheit": {
+     "beschleunigung": 4.0,
+     "bremse": 1.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.7
+    },
     "wendigkeit_rad_s": 0.853
    },
    "unterbereiche_prozent": {
@@ -2629,6 +2917,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 96.7,
+    "traegheit": {
+     "beschleunigung": 7.0,
+     "bremse": 4.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.7
+    },
     "wendigkeit_rad_s": 0.512
    },
    "unterbereiche_prozent": {
@@ -2680,6 +2974,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {
@@ -2731,6 +3031,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {
@@ -2783,6 +3089,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 67.7,
+    "traegheit": {
+     "beschleunigung": 8.0,
+     "bremse": 4.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 2.0
+    },
     "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {
@@ -2838,6 +3150,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {
@@ -2890,6 +3208,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {
@@ -2940,6 +3264,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {},
@@ -2985,6 +3315,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {},
@@ -3030,6 +3366,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": null
    },
    "unterbereiche_prozent": {},
@@ -3074,6 +3416,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 48.4,
+    "traegheit": {
+     "beschleunigung": 10.0,
+     "bremse": 5.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 1.0
+    },
     "wendigkeit_rad_s": 0.107
    },
    "unterbereiche_prozent": {
@@ -3129,6 +3477,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 58.0,
+    "traegheit": {
+     "beschleunigung": 10.0,
+     "bremse": 5.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 1.0
+    },
     "wendigkeit_rad_s": 0.107
    },
    "unterbereiche_prozent": {
@@ -3181,6 +3535,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 29.0,
+    "traegheit": {
+     "beschleunigung": 20.0,
+     "bremse": 10.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 1.5
+    },
     "wendigkeit_rad_s": 0.064
    },
    "unterbereiche_prozent": {
@@ -3235,6 +3595,12 @@
     "schild": 275862.1,
     "schild_hinweis": "",
     "tempo_m_s": 29.0,
+    "traegheit": {
+     "beschleunigung": 20.0,
+     "bremse": 10.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 1.5
+    },
     "wendigkeit_rad_s": 0.064
    },
    "unterbereiche_prozent": {
@@ -3289,6 +3655,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": 0.64
    },
    "unterbereiche_prozent": {},
@@ -3335,6 +3707,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": 0.64
    },
    "unterbereiche_prozent": {},
@@ -3380,6 +3758,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": 0.64
    },
    "unterbereiche_prozent": {},
@@ -3426,6 +3810,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 0.0,
+    "traegheit": {
+     "beschleunigung": 0.0,
+     "bremse": 0.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.2
+    },
     "wendigkeit_rad_s": 0.64
    },
    "unterbereiche_prozent": {},
@@ -3472,6 +3862,12 @@
     "schild": 172.4,
     "schild_hinweis": "",
     "tempo_m_s": 135.4,
+    "traegheit": {
+     "beschleunigung": 2.0,
+     "bremse": 0.25,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.3
+    },
     "wendigkeit_rad_s": 4.267
    },
    "unterbereiche_prozent": {
@@ -3520,6 +3916,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 106.4,
+    "traegheit": {
+     "beschleunigung": 2.0,
+     "bremse": 1.0,
+     "daempfung": 0.1,
+     "drehdaempfung": 0.1
+    },
     "wendigkeit_rad_s": 5.12
    },
    "unterbereiche_prozent": {},
@@ -3566,6 +3968,12 @@
     "schild": 172.4,
     "schild_hinweis": "",
     "tempo_m_s": 135.4,
+    "traegheit": {
+     "beschleunigung": 2.0,
+     "bremse": 0.25,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.3
+    },
     "wendigkeit_rad_s": 4.267
    },
    "unterbereiche_prozent": {
@@ -3613,6 +4021,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 106.4,
+    "traegheit": {
+     "beschleunigung": 6.0,
+     "bremse": 1.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.6
+    },
     "wendigkeit_rad_s": 3.2
    },
    "unterbereiche_prozent": {
@@ -3663,6 +4077,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 77.4,
+    "traegheit": {
+     "beschleunigung": 6.0,
+     "bremse": 1.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.6
+    },
     "wendigkeit_rad_s": 3.2
    },
    "unterbereiche_prozent": {
@@ -3714,6 +4134,12 @@
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 67.7,
+    "traegheit": {
+     "beschleunigung": 6.0,
+     "bremse": 1.0,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.6
+    },
     "wendigkeit_rad_s": 3.2
    },
    "unterbereiche_prozent": {
@@ -3893,7 +4319,7 @@
   {
    "name": "Barracuda",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 1000.0,
     "tempo_m_s": 100.0,
@@ -4090,7 +4516,7 @@
   {
    "name": "Cluster Baby",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 60.0,
     "tempo_m_s": 175.0,
@@ -4121,7 +4547,7 @@
   {
    "name": "Cluster Baby Weak",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 30.0,
     "tempo_m_s": 175.0,
@@ -4152,7 +4578,7 @@
   {
    "name": "Cluster Bomb",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 60.0,
     "tempo_m_s": 160.0,
@@ -4184,7 +4610,7 @@
   {
    "name": "Cluster Bomb Baby",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 100.0,
     "tempo_m_s": 250.0,
@@ -4215,7 +4641,7 @@
   {
    "name": "Cluster Bomb#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 60.0,
     "tempo_m_s": 160.0,
@@ -4246,7 +4672,7 @@
   {
    "name": "Cyclops",
    "quelle": "STR-Tabelle",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 2000.0,
     "tempo_m_s": 95.0,
@@ -4280,7 +4706,7 @@
   {
    "name": "Cyclops#short",
    "quelle": "STR-Tabelle",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 2000.0,
     "tempo_m_s": 75.0,
@@ -4346,7 +4772,7 @@
   {
    "name": "D-Missile",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 1.0,
     "tempo_m_s": 80.0,
@@ -4381,7 +4807,7 @@
   {
    "name": "D-Missile#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 1.0,
     "tempo_m_s": 80.0,
@@ -4477,7 +4903,7 @@
   {
    "name": "EM Pulse",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 45.0,
     "tempo_m_s": 250.0,
@@ -4509,7 +4935,7 @@
   {
    "name": "EM Pulse#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 45.0,
     "tempo_m_s": 250.0,
@@ -4540,7 +4966,7 @@
   {
    "name": "EMP Adv.",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 45.0,
     "tempo_m_s": 275.0,
@@ -4572,7 +4998,7 @@
   {
    "name": "Enemy MX-50",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 15.0,
     "tempo_m_s": 150.0,
@@ -4601,7 +5027,7 @@
   {
    "name": "Enemy MX-50#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 15.0,
     "tempo_m_s": 150.0,
@@ -4630,7 +5056,7 @@
   {
    "name": "Enemy MX-64",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 30.0,
     "tempo_m_s": 150.0,
@@ -4690,7 +5116,7 @@
   {
    "name": "FighterKiller",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 100.0,
     "tempo_m_s": 190.0,
@@ -4716,12 +5142,12 @@
     "tempo_m_s": 367.5,
     "reichweite_m": 1838.0
    },
-   "ziele_vorschlag": "Kreuzer und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "FighterKiller#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 100.0,
     "tempo_m_s": 190.0,
@@ -4747,7 +5173,7 @@
     "tempo_m_s": 367.5,
     "reichweite_m": 1838.0
    },
-   "ziele_vorschlag": "Kreuzer und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Flail",
@@ -4909,7 +5335,7 @@
   {
    "name": "Harbinger",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 3200.0,
     "tempo_m_s": 50.0,
@@ -4943,7 +5369,7 @@
   {
    "name": "Harbinger#End",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 3200.0,
     "tempo_m_s": 90.0,
@@ -4976,7 +5402,7 @@
   {
    "name": "Harbinger#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 3200.0,
     "tempo_m_s": 50.0,
@@ -5009,7 +5435,7 @@
   {
    "name": "Harpoon",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 100.0,
     "tempo_m_s": 250.0,
@@ -5040,7 +5466,7 @@
   {
    "name": "Harpoon D",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 70.0,
     "tempo_m_s": 180.0,
@@ -5071,7 +5497,7 @@
   {
    "name": "Harpoon#Weak",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 60.0,
     "tempo_m_s": 250.0,
@@ -5166,7 +5592,7 @@
   {
    "name": "Helios",
    "quelle": "STR-Tabelle",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 6800.0,
     "tempo_m_s": 65.0,
@@ -5200,7 +5626,7 @@
   {
    "name": "Hornet",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 25.0,
     "tempo_m_s": 190.0,
@@ -5231,7 +5657,7 @@
   {
    "name": "Hornet D",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 18.0,
     "tempo_m_s": 190.0,
@@ -5262,7 +5688,7 @@
   {
    "name": "Hornet#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 25.0,
     "tempo_m_s": 190.0,
@@ -5291,7 +5717,7 @@
   {
    "name": "Hornet#Weak",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 15.0,
     "tempo_m_s": 190.0,
@@ -5320,7 +5746,7 @@
   {
    "name": "Hornet#Weak#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 15.0,
     "tempo_m_s": 190.0,
@@ -5411,7 +5837,7 @@
   {
    "name": "Interceptor",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 150.0,
     "tempo_m_s": 250.0,
@@ -5442,7 +5868,7 @@
   {
    "name": "Interceptor#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 150.0,
     "tempo_m_s": 250.0,
@@ -5471,7 +5897,7 @@
   {
    "name": "Interceptor#Weak",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 60.0,
     "tempo_m_s": 250.0,
@@ -5502,7 +5928,7 @@
   {
    "name": "Interceptor#Weak#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 60.0,
     "tempo_m_s": 250.0,
@@ -6056,7 +6482,7 @@
   {
    "name": "MX-50",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 25.0,
     "tempo_m_s": 150.0,
@@ -6088,7 +6514,7 @@
   {
    "name": "MX-50#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 25.0,
     "tempo_m_s": 150.0,
@@ -6117,7 +6543,7 @@
   {
    "name": "MX-52",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 25.0,
     "tempo_m_s": 150.0,
@@ -6143,12 +6569,12 @@
     "tempo_m_s": 290.1,
     "reichweite_m": 2031.0
    },
-   "ziele_vorschlag": "Kreuzer und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Phoenix V",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 350.0,
     "tempo_m_s": 175.0,
@@ -6175,12 +6601,12 @@
     "tempo_m_s": 338.5,
     "reichweite_m": 3385.0
    },
-   "ziele_vorschlag": "Bomber und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Phoenix V#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 350.0,
     "tempo_m_s": 175.0,
@@ -6206,7 +6632,7 @@
     "tempo_m_s": 338.5,
     "reichweite_m": 3385.0
    },
-   "ziele_vorschlag": "Bomber und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Piranha",
@@ -6428,7 +6854,7 @@
   {
    "name": "Rebel Bomb",
    "quelle": "STR-Tabelle",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 400.0,
     "tempo_m_s": 95.0,
@@ -6492,7 +6918,7 @@
   {
    "name": "Rockeye",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 45.0,
     "tempo_m_s": 190.0,
@@ -6524,7 +6950,7 @@
   {
    "name": "Rockeye D",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 45.0,
     "tempo_m_s": 190.0,
@@ -6618,7 +7044,7 @@
   {
    "name": "S_Cluster Baby",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 35.0,
     "tempo_m_s": 175.0,
@@ -6649,7 +7075,7 @@
   {
    "name": "S_Cluster Baby Weak",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 30.0,
     "tempo_m_s": 175.0,
@@ -6680,7 +7106,7 @@
   {
    "name": "S_Cluster Bomb Baby",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 35.0,
     "tempo_m_s": 250.0,
@@ -6743,7 +7169,7 @@
   {
    "name": "Serkr",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 2000.0,
     "tempo_m_s": 95.0,
@@ -6777,7 +7203,7 @@
   {
    "name": "Serkr#short",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 2000.0,
     "tempo_m_s": 95.0,
@@ -7305,7 +7731,7 @@
   {
    "name": "Stiletto",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 775.0,
     "tempo_m_s": 150.0,
@@ -7339,7 +7765,7 @@
   {
    "name": "Stiletto II",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 775.0,
     "tempo_m_s": 220.0,
@@ -7367,12 +7793,12 @@
     "tempo_m_s": 425.5,
     "reichweite_m": 10638.0
    },
-   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Stiletto#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 775.0,
     "tempo_m_s": 150.0,
@@ -7503,7 +7929,7 @@
   {
    "name": "Swarmer",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 60.0,
     "tempo_m_s": 250.0,
@@ -7529,12 +7955,12 @@
     "tempo_m_s": 483.6,
     "reichweite_m": 2418.0
    },
-   "ziele_vorschlag": "Kreuzer und größer"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Synaptic",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 60.0,
     "tempo_m_s": 90.0,
@@ -7567,7 +7993,7 @@
   {
    "name": "Synaptic#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 60.0,
     "tempo_m_s": 90.0,
@@ -7630,7 +8056,7 @@
   {
    "name": "TAG-B",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 10.0,
     "tempo_m_s": 325.0,
@@ -7661,7 +8087,7 @@
   {
    "name": "TAG-C",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 10.0,
     "tempo_m_s": 205.0,
@@ -7910,7 +8336,7 @@
   {
    "name": "Tornado",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 25.0,
     "tempo_m_s": 230.0,
@@ -7943,7 +8369,7 @@
   {
    "name": "Tornado D",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 20.0,
     "tempo_m_s": 230.0,
@@ -8005,7 +8431,7 @@
   {
    "name": "Trebuchet",
    "quelle": "STR-Tabelle",
-   "art": "Geschoss",
+   "art": "Rakete",
    "original": {
     "schaden": 350.0,
     "tempo_m_s": 280.0,
@@ -8033,12 +8459,12 @@
     "tempo_m_s": 541.6,
     "reichweite_m": 9748.0
    },
-   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+   "ziele_vorschlag": "alle"
   },
   {
    "name": "Tsunami",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 1500.0,
     "tempo_m_s": 60.0,
@@ -8072,7 +8498,7 @@
   {
    "name": "Tsunami#Shivan",
    "quelle": "FS1-Tabelle (STR hat sie nicht, Bestätigung offen)",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 1500.0,
     "tempo_m_s": 60.0,
@@ -8260,7 +8686,7 @@
   {
    "name": "Unknown Bomb",
    "quelle": "STR-Tabelle",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 1500.0,
     "tempo_m_s": 60.0,
@@ -8293,7 +8719,7 @@
   {
    "name": "Unknown Megabomb",
    "quelle": "STR-Tabelle",
-   "art": "Rakete",
+   "art": "Bombe",
    "original": {
     "schaden": 3200.0,
     "tempo_m_s": 50.0,

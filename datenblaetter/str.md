@@ -93,58 +93,58 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | Akheton SDG | Geschoss | 10.3 (30.0) | 967.1 | 1451.0 | 0.35 | 1.6 | alle |
 | Avenger | Geschoss | 5.5 (16.0) | 1015.5 | 1929.0 | 0.25 | 0.3 | alle |
 | Banshee | Geschoss | 9.0 (26.0) | 1257.2 | 1886.0 | 0.4 | 1.6 | alle |
-| Barracuda | Rakete | 344.8 (1000.0) | 193.4 | 5803.0 | 10.0 | 0.0 | Großkampfschiffe, Stationen |
+| Barracuda | Bombe | 344.8 (1000.0) | 193.4 | 5803.0 | 10.0 | 0.0 | Großkampfschiffe, Stationen |
 | BFGreen | Strahl | 655.2 (1900.0) | None | None | 35.0 | 0.3 | Großkampfschiffe, Stationen |
 | BFRed | Strahl | 724.1 (2100.0) | None | None | 10.0 | 0.3 | Großkampfschiffe, Stationen |
 | BGreen | Strahl | 413.8 (1200.0) | None | None | 30.0 | 0.3 | Großkampfschiffe, Stationen |
 | BVas | Strahl | 379.3 (1100.0) | None | None | 24.0 | 0.3 | Großkampfschiffe, Stationen |
 | Circe | Geschoss | 15.5 (45.0) | 870.4 | 2611.0 | 0.4 | 1.0 | alle |
-| Cluster Baby | Geschoss | 20.7 (60.0) | 338.5 | 2031.0 | 0.5 | 0.0 | alle |
-| Cluster Baby Weak | Geschoss | 10.3 (30.0) | 338.5 | 2708.0 | 0.5 | 0.0 | alle |
-| Cluster Bomb | Geschoss | 20.7 (60.0) | 309.5 | 1547.0 | 5.0 | 0.0 | alle |
-| Cluster Bomb Baby | Geschoss | 34.5 (100.0) | 483.6 | 145.0 | 0.5 | 0.0 | alle |
-| Cluster Bomb#Shivan | Geschoss | 20.7 (60.0) | 309.5 | 1547.0 | 5.0 | 0.0 | alle |
-| Cyclops | Rakete | 689.7 (2000.0) | 183.8 | 4594.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
-| Cyclops#short | Rakete | 689.7 (2000.0) | 145.1 | 3627.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
+| Cluster Baby | Rakete | 20.7 (60.0) | 338.5 | 2031.0 | 0.5 | 0.0 | alle |
+| Cluster Baby Weak | Rakete | 10.3 (30.0) | 338.5 | 2708.0 | 0.5 | 0.0 | alle |
+| Cluster Bomb | Rakete | 20.7 (60.0) | 309.5 | 1547.0 | 5.0 | 0.0 | alle |
+| Cluster Bomb Baby | Rakete | 34.5 (100.0) | 483.6 | 145.0 | 0.5 | 0.0 | alle |
+| Cluster Bomb#Shivan | Rakete | 20.7 (60.0) | 309.5 | 1547.0 | 5.0 | 0.0 | alle |
+| Cyclops | Bombe | 689.7 (2000.0) | 183.8 | 4594.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
+| Cyclops#short | Bombe | 689.7 (2000.0) | 145.1 | 3627.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
 | D-Advanced | Geschoss | 8.6 (25.0) | 1112.2 | 1668.0 | 0.6 | 0.75 | alle |
-| D-Missile | Rakete | 0.3 (1.0) | 154.7 | 2321.0 | 5.0 | 0.0 | Großkampfschiffe, Stationen |
-| D-Missile#Shivan | Rakete | 0.3 (1.0) | 154.7 | 2321.0 | 5.0 | 0.0 | Großkampfschiffe, Stationen |
+| D-Missile | Bombe | 0.3 (1.0) | 154.7 | 2321.0 | 5.0 | 0.0 | Großkampfschiffe, Stationen |
+| D-Missile#Shivan | Bombe | 0.3 (1.0) | 154.7 | 2321.0 | 5.0 | 0.0 | Großkampfschiffe, Stationen |
 | Debug Laser | Geschoss | 3.8 (11.0) | 406.2 | 1219.0 | 0.2 | 0.0 | alle |
 | Disruptor | Geschoss | 5.2 (15.0) | 918.8 | 1240.0 | 0.3 | 0.25 | alle |
-| EM Pulse | Geschoss | 15.5 (45.0) | 483.6 | 2418.0 | 2.0 | 0.0 | alle |
-| EM Pulse#Shivan | Geschoss | 15.5 (45.0) | 483.6 | 2418.0 | 2.0 | 0.0 | alle |
-| EMP Adv. | Geschoss | 15.5 (45.0) | 531.9 | 2660.0 | 2.0 | 0.0 | alle |
-| Enemy MX-50 | Geschoss | 5.2 (15.0) | 290.1 | 3482.0 | 0.75 | 0.0 | alle |
-| Enemy MX-50#Shivan | Geschoss | 5.2 (15.0) | 290.1 | 3482.0 | 0.75 | 0.0 | alle |
-| Enemy MX-64 | Geschoss | 10.3 (30.0) | 290.1 | 3482.0 | 0.75 | 0.0 | alle |
+| EM Pulse | Rakete | 15.5 (45.0) | 483.6 | 2418.0 | 2.0 | 0.0 | alle |
+| EM Pulse#Shivan | Rakete | 15.5 (45.0) | 483.6 | 2418.0 | 2.0 | 0.0 | alle |
+| EMP Adv. | Rakete | 15.5 (45.0) | 531.9 | 2660.0 | 2.0 | 0.0 | alle |
+| Enemy MX-50 | Rakete | 5.2 (15.0) | 290.1 | 3482.0 | 0.75 | 0.0 | alle |
+| Enemy MX-50#Shivan | Rakete | 5.2 (15.0) | 290.1 | 3482.0 | 0.75 | 0.0 | alle |
+| Enemy MX-64 | Rakete | 10.3 (30.0) | 290.1 | 3482.0 | 0.75 | 0.0 | alle |
 | Fang | Geschoss | 6.9 (20.0) | 580.3 | 1015.0 | 0.35 | 0.0 | alle |
-| FighterKiller | Geschoss | 34.5 (100.0) | 367.5 | 1838.0 | 8.0 | 0.0 | Kreuzer und größer |
-| FighterKiller#Shivan | Geschoss | 34.5 (100.0) | 367.5 | 1838.0 | 8.0 | 0.0 | Kreuzer und größer |
+| FighterKiller | Rakete | 34.5 (100.0) | 367.5 | 1838.0 | 8.0 | 0.0 | alle |
+| FighterKiller#Shivan | Rakete | 34.5 (100.0) | 367.5 | 1838.0 | 8.0 | 0.0 | alle |
 | Flail | Geschoss | 1.0 (3.0) | 1934.2 | 2321.0 | 0.15 | 0.1 | alle |
 | Fury | Geschoss | 10.3 (30.0) | 580.3 | 1741.0 | 0.3 | 0.0 | alle |
 | Fury#Shivan | Geschoss | 10.3 (30.0) | 580.3 | 1741.0 | 0.3 | 0.0 | alle |
 | Fusion Mortar | Geschoss | 27.6 (80.0) | 193.4 | 3868.0 | 1.0 | 0.0 | Großkampfschiffe, Stationen |
 | Green Beam | Strahl | 69.0 (200.0) | None | None | 10.0 | 0.3 | Großkampfschiffe, Stationen |
-| Harbinger | Rakete | 1103.4 (3200.0) | 96.7 | 2901.0 | 30.0 | 0.0 | Großkampfschiffe, Stationen |
-| Harbinger#End | Rakete | 1103.4 (3200.0) | 174.1 | 3482.0 | 10.0 | 0.0 | Großkampfschiffe, Stationen |
-| Harbinger#Shivan | Rakete | 1103.4 (3200.0) | 96.7 | 2901.0 | 30.0 | 0.0 | Großkampfschiffe, Stationen |
-| Harpoon | Geschoss | 34.5 (100.0) | 483.6 | 2418.0 | 2.0 | 0.0 | alle |
-| Harpoon D | Geschoss | 24.1 (70.0) | 348.2 | 1741.0 | 3.5 | 0.0 | alle |
-| Harpoon#Weak | Geschoss | 20.7 (60.0) | 483.6 | 2418.0 | 3.0 | 0.0 | alle |
+| Harbinger | Bombe | 1103.4 (3200.0) | 96.7 | 2901.0 | 30.0 | 0.0 | Großkampfschiffe, Stationen |
+| Harbinger#End | Bombe | 1103.4 (3200.0) | 174.1 | 3482.0 | 10.0 | 0.0 | Großkampfschiffe, Stationen |
+| Harbinger#Shivan | Bombe | 1103.4 (3200.0) | 96.7 | 2901.0 | 30.0 | 0.0 | Großkampfschiffe, Stationen |
+| Harpoon | Rakete | 34.5 (100.0) | 483.6 | 2418.0 | 2.0 | 0.0 | alle |
+| Harpoon D | Rakete | 24.1 (70.0) | 348.2 | 1741.0 | 3.5 | 0.0 | alle |
+| Harpoon#Weak | Rakete | 20.7 (60.0) | 483.6 | 2418.0 | 3.0 | 0.0 | alle |
 | Havoc | Geschoss | 20.7 (60.0) | 386.8 | 2321.0 | 1.0 | 0.0 | alle |
 | Heavy Flak | Geschoss | 17.2 (50.0) | 1450.7 | 2176.0 | 1.5 | 0.0 | Kleinschiffe |
-| Helios | Rakete | 2344.8 (6800.0) | 125.7 | 3772.0 | 30.0 | 0.0 | Großkampfschiffe, Stationen |
-| Hornet | Geschoss | 8.6 (25.0) | 367.5 | 2573.0 | 2.0 | 0.0 | alle |
-| Hornet D | Geschoss | 6.2 (18.0) | 367.5 | 2573.0 | 2.0 | 0.0 | alle |
-| Hornet#Shivan | Geschoss | 8.6 (25.0) | 367.5 | 2573.0 | 2.0 | 0.0 | alle |
-| Hornet#Weak | Geschoss | 5.2 (15.0) | 367.5 | 2205.0 | 2.0 | 0.0 | alle |
-| Hornet#Weak#Shivan | Geschoss | 5.2 (15.0) | 367.5 | 2205.0 | 2.0 | 0.0 | alle |
+| Helios | Bombe | 2344.8 (6800.0) | 125.7 | 3772.0 | 30.0 | 0.0 | Großkampfschiffe, Stationen |
+| Hornet | Rakete | 8.6 (25.0) | 367.5 | 2573.0 | 2.0 | 0.0 | alle |
+| Hornet D | Rakete | 6.2 (18.0) | 367.5 | 2573.0 | 2.0 | 0.0 | alle |
+| Hornet#Shivan | Rakete | 8.6 (25.0) | 367.5 | 2573.0 | 2.0 | 0.0 | alle |
+| Hornet#Weak | Rakete | 5.2 (15.0) | 367.5 | 2205.0 | 2.0 | 0.0 | alle |
+| Hornet#Weak#Shivan | Rakete | 5.2 (15.0) | 367.5 | 2205.0 | 2.0 | 0.0 | alle |
 | Infyrno | Geschoss | 51.7 (150.0) | 232.1 | 1625.0 | 5.0 | 0.0 | alle |
 | Infyrno D | Geschoss | 34.5 (100.0) | 319.1 | 2234.0 | 5.0 | 0.0 | alle |
-| Interceptor | Geschoss | 51.7 (150.0) | 483.6 | 2418.0 | 2.0 | 0.0 | alle |
-| Interceptor#Shivan | Geschoss | 51.7 (150.0) | 483.6 | 2418.0 | 2.0 | 0.0 | alle |
-| Interceptor#Weak | Geschoss | 20.7 (60.0) | 483.6 | 2418.0 | 3.0 | 0.0 | alle |
-| Interceptor#Weak#Shivan | Geschoss | 20.7 (60.0) | 483.6 | 2418.0 | 3.0 | 0.0 | alle |
+| Interceptor | Rakete | 51.7 (150.0) | 483.6 | 2418.0 | 2.0 | 0.0 | alle |
+| Interceptor#Shivan | Rakete | 51.7 (150.0) | 483.6 | 2418.0 | 2.0 | 0.0 | alle |
+| Interceptor#Weak | Rakete | 20.7 (60.0) | 483.6 | 2418.0 | 3.0 | 0.0 | alle |
+| Interceptor#Weak#Shivan | Rakete | 20.7 (60.0) | 483.6 | 2418.0 | 3.0 | 0.0 | alle |
 | Lamprey | Geschoss | 4.8 (14.0) | 870.4 | 1741.0 | 0.3 | 1.2 | alle |
 | Leech Cannon | Geschoss | 0.3 (1.0) | 870.4 | 1741.0 | 0.3 | 0.4 | alle |
 | Long Range Flak | Geschoss | 6.9 (20.0) | 1450.7 | 6093.0 | 0.5 | 0.0 | Kleinschiffe |
@@ -161,11 +161,11 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | ML-16 Laser | Geschoss | 1.7 (5.0) | 870.4 | 1741.0 | 0.2 | 0.2 | alle |
 | Morning Star | Geschoss | 2.4 (7.0) | 1934.2 | 3868.0 | 0.15 | 0.8 | alle |
 | MorningStar D | Geschoss | 2.4 (7.0) | 1934.2 | 3868.0 | 0.17 | 0.8 | alle |
-| MX-50 | Geschoss | 8.6 (25.0) | 290.1 | 2901.0 | 0.75 | 0.0 | alle |
-| MX-50#Shivan | Geschoss | 8.6 (25.0) | 290.1 | 2901.0 | 0.75 | 0.0 | alle |
-| MX-52 | Geschoss | 8.6 (25.0) | 290.1 | 2031.0 | 30.0 | 0.0 | Kreuzer und größer |
-| Phoenix V | Geschoss | 120.7 (350.0) | 338.5 | 3385.0 | 5.0 | 0.0 | Bomber und größer |
-| Phoenix V#Shivan | Geschoss | 120.7 (350.0) | 338.5 | 3385.0 | 5.0 | 0.0 | Bomber und größer |
+| MX-50 | Rakete | 8.6 (25.0) | 290.1 | 2901.0 | 0.75 | 0.0 | alle |
+| MX-50#Shivan | Rakete | 8.6 (25.0) | 290.1 | 2901.0 | 0.75 | 0.0 | alle |
+| MX-52 | Rakete | 8.6 (25.0) | 290.1 | 2031.0 | 30.0 | 0.0 | alle |
+| Phoenix V | Rakete | 120.7 (350.0) | 338.5 | 3385.0 | 5.0 | 0.0 | alle |
+| Phoenix V#Shivan | Rakete | 120.7 (350.0) | 338.5 | 3385.0 | 5.0 | 0.0 | alle |
 | Piranha | Geschoss | 34.5 (100.0) | 174.1 | 696.0 | 5.0 | 0.0 | alle |
 | Prometheus | Geschoss | 6.9 (20.0) | 870.4 | 1741.0 | 0.3 | 0.4 | alle |
 | Prometheus A | Geschoss | 10.3 (30.0) | 1450.7 | 2901.0 | 0.35 | 1.0 | alle |
@@ -173,18 +173,18 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | Prometheus R | Geschoss | 6.2 (18.0) | 870.4 | 1741.0 | 0.45 | 0.6 | alle |
 | Prometheus S | Geschoss | 10.3 (30.0) | 1450.7 | 2901.0 | 0.35 | 1.0 | alle |
 | Railgun | Geschoss | 10.3 (30.0) | 1934.2 | 2901.0 | 2.0 | 5.0 | alle |
-| Rebel Bomb | Rakete | 137.9 (400.0) | 183.8 | 4594.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
+| Rebel Bomb | Bombe | 137.9 (400.0) | 183.8 | 4594.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
 | RepairBeam | Strahl | 0.0 (0.0) | None | None | 3.0 | 0.3 | eigene Schiffe (Reparatur) |
-| Rockeye | Geschoss | 15.5 (45.0) | 367.5 | 3675.0 | 0.5 | 0.0 | alle |
-| Rockeye D | Geschoss | 15.5 (45.0) | 367.5 | 3675.0 | 1.5 | 0.0 | alle |
+| Rockeye | Rakete | 15.5 (45.0) | 367.5 | 3675.0 | 0.5 | 0.0 | alle |
+| Rockeye D | Rakete | 15.5 (45.0) | 367.5 | 3675.0 | 1.5 | 0.0 | alle |
 | S-AAA-Weak | Strahl | 1.7 (5.0) | None | None | 5.0 | 0.3 | Kleinschiffe |
 | S-Breaker | Geschoss | 13.8 (40.0) | 773.7 | 3095.0 | 0.3 | 0.2 | alle |
-| S_Cluster Baby | Geschoss | 12.1 (35.0) | 338.5 | 2031.0 | 0.5 | 0.0 | alle |
-| S_Cluster Baby Weak | Geschoss | 10.3 (30.0) | 338.5 | 2708.0 | 0.5 | 0.0 | alle |
-| S_Cluster Bomb Baby | Geschoss | 12.1 (35.0) | 483.6 | 145.0 | 0.5 | 0.0 | alle |
+| S_Cluster Baby | Rakete | 12.1 (35.0) | 338.5 | 2031.0 | 0.5 | 0.0 | alle |
+| S_Cluster Baby Weak | Rakete | 10.3 (30.0) | 338.5 | 2708.0 | 0.5 | 0.0 | alle |
+| S_Cluster Bomb Baby | Rakete | 12.1 (35.0) | 483.6 | 145.0 | 0.5 | 0.0 | alle |
 | SAAA | Strahl | 3.1 (9.0) | None | None | 5.0 | 0.3 | Kleinschiffe |
-| Serkr | Rakete | 689.7 (2000.0) | 183.8 | 4594.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
-| Serkr#short | Rakete | 689.7 (2000.0) | 183.8 | 2894.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
+| Serkr | Bombe | 689.7 (2000.0) | 183.8 | 4594.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
+| Serkr#short | Bombe | 689.7 (2000.0) | 183.8 | 2894.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
 | SGreen | Strahl | 72.4 (210.0) | None | None | 45.0 | 0.3 | Großkampfschiffe, Stationen |
 | Shivan Cluster | Geschoss | 20.7 (60.0) | 174.1 | 870.0 | 20.0 | 0.0 | Kreuzer und größer |
 | Shivan Dead | Geschoss | 0.0 (0.0) | 58.0 | 580.0 | 1.0 | 0.0 | alle |
@@ -201,18 +201,18 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | SRed | Strahl | 69.0 (200.0) | None | None | 25.0 | 0.3 | Großkampfschiffe, Stationen |
 | SSLBeam | Strahl | 293.1 (850.0) | None | None | 10.0 | 0.3 | Großkampfschiffe, Stationen |
 | Standard Flak | Geschoss | 10.3 (30.0) | 1354.0 | 2031.0 | 0.15 | 0.0 | Kleinschiffe |
-| Stiletto | Rakete | 267.2 (775.0) | 290.1 | 4352.0 | 2.0 | 0.0 | Großkampfschiffe, Stationen |
-| Stiletto II | Geschoss | 267.2 (775.0) | 425.5 | 10638.0 | 2.0 | 0.0 | Großkampfschiffe, Stationen |
-| Stiletto#Shivan | Rakete | 267.2 (775.0) | 290.1 | 4352.0 | 2.0 | 0.0 | Großkampfschiffe, Stationen |
+| Stiletto | Bombe | 267.2 (775.0) | 290.1 | 4352.0 | 2.0 | 0.0 | Großkampfschiffe, Stationen |
+| Stiletto II | Rakete | 267.2 (775.0) | 425.5 | 10638.0 | 2.0 | 0.0 | alle |
+| Stiletto#Shivan | Bombe | 267.2 (775.0) | 290.1 | 4352.0 | 2.0 | 0.0 | Großkampfschiffe, Stationen |
 | Subach HL-7 | Geschoss | 5.2 (15.0) | 870.4 | 1741.0 | 0.2 | 0.2 | alle |
 | Subach HL-D | Geschoss | 5.2 (15.0) | 870.4 | 1741.0 | 0.2 | 0.2 | alle |
 | SVas | Strahl | 120.7 (350.0) | None | None | 20.0 | 0.3 | Großkampfschiffe, Stationen |
-| Swarmer | Geschoss | 20.7 (60.0) | 483.6 | 2418.0 | 15.0 | 0.0 | Kreuzer und größer |
-| Synaptic | Rakete | 20.7 (60.0) | 174.1 | 435.0 | 5.0 | 0.0 | alle |
-| Synaptic#Shivan | Rakete | 20.7 (60.0) | 174.1 | 435.0 | 5.0 | 0.0 | alle |
+| Swarmer | Rakete | 20.7 (60.0) | 483.6 | 2418.0 | 15.0 | 0.0 | alle |
+| Synaptic | Bombe | 20.7 (60.0) | 174.1 | 435.0 | 5.0 | 0.0 | alle |
+| Synaptic#Shivan | Bombe | 20.7 (60.0) | 174.1 | 435.0 | 5.0 | 0.0 | alle |
 | TAG-A | Geschoss | 0.3 (1.0) | 773.7 | 3868.0 | 3.0 | 0.0 | alle |
-| TAG-B | Geschoss | 3.4 (10.0) | 628.6 | 3143.0 | 8.0 | 0.0 | alle |
-| TAG-C | Geschoss | 3.4 (10.0) | 396.5 | 5155.0 | 8.0 | 0.0 | alle |
+| TAG-B | Rakete | 3.4 (10.0) | 628.6 | 3143.0 | 8.0 | 0.0 | alle |
+| TAG-C | Rakete | 3.4 (10.0) | 396.5 | 5155.0 | 8.0 | 0.0 | alle |
 | Targeting Laser | Strahl | 0.0 (0.0) | None | None | 0.2 | 0.2 | alle |
 | Tempest | Geschoss | 15.5 (45.0) | 696.3 | 1253.0 | 0.3 | 0.0 | alle |
 | Tempest D | Geschoss | 14.5 (42.0) | 696.3 | 975.0 | 0.35 | 0.0 | alle |
@@ -220,19 +220,19 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | Terran Turret | Geschoss | 12.1 (35.0) | 531.9 | 2660.0 | 1.0 | 0.3 | Kreuzer und größer |
 | Terran Turret Weak | Geschoss | 12.1 (35.0) | 531.9 | 2660.0 | 1.0 | 0.3 | Kreuzer und größer |
 | TerSlash | Strahl | 120.7 (350.0) | None | None | 10.0 | 0.3 | Großkampfschiffe, Stationen |
-| Tornado | Geschoss | 8.6 (25.0) | 444.9 | 3114.0 | 2.5 | 0.0 | alle |
-| Tornado D | Geschoss | 6.9 (20.0) | 444.9 | 3114.0 | 3.0 | 0.0 | alle |
+| Tornado | Rakete | 8.6 (25.0) | 444.9 | 3114.0 | 2.5 | 0.0 | alle |
+| Tornado D | Rakete | 6.9 (20.0) | 444.9 | 3114.0 | 3.0 | 0.0 | alle |
 | Training | Geschoss | 1.7 (5.0) | 386.8 | 1547.0 | 0.5 | 0.3 | alle |
-| Trebuchet | Geschoss | 120.7 (350.0) | 541.6 | 9748.0 | 6.0 | 0.0 | Großkampfschiffe, Stationen |
-| Tsunami | Rakete | 517.2 (1500.0) | 116.1 | 2901.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
-| Tsunami#Shivan | Rakete | 517.2 (1500.0) | 116.1 | 2901.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
+| Trebuchet | Rakete | 120.7 (350.0) | 541.6 | 9748.0 | 6.0 | 0.0 | alle |
+| Tsunami | Bombe | 517.2 (1500.0) | 116.1 | 2901.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
+| Tsunami#Shivan | Bombe | 517.2 (1500.0) | 116.1 | 2901.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
 | Type One | Geschoss | None (None) | 58.0 | None | 0.5 | None | alle |
 | UD-1 Volz | Geschoss | 5.2 (15.0) | 870.4 | 1741.0 | 0.3 | 0.5 | alle |
 | UD-8 Kayser | Geschoss | 9.7 (28.0) | 1257.2 | 1886.0 | 0.25 | 1.2 | alle |
 | UD-D Kayser | Geschoss | 9.7 (28.0) | 1257.2 | 1886.0 | 0.3 | 3.0 | alle |
 | ULTRA Anti-Fighter Beam | Strahl | 10.3 (30.0) | None | None | 2.2 | 0.1 | Kleinschiffe |
-| Unknown Bomb | Rakete | 517.2 (1500.0) | 116.1 | 2901.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
-| Unknown Megabomb | Rakete | 1103.4 (3200.0) | 96.7 | 2901.0 | 30.0 | 0.0 | Großkampfschiffe, Stationen |
+| Unknown Bomb | Bombe | 517.2 (1500.0) | 116.1 | 2901.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
+| Unknown Megabomb | Bombe | 1103.4 (3200.0) | 96.7 | 2901.0 | 30.0 | 0.0 | Großkampfschiffe, Stationen |
 | Vasudan Flux Cannon | Geschoss | 172.4 (500.0) | 154.7 | 2321.0 | 5.0 | 0.0 | Großkampfschiffe, Stationen |
 | Vasudan Huge Turret | Geschoss | 34.5 (100.0) | 338.5 | 4062.0 | 3.0 | 0.3 | Kreuzer und größer |
 | Vasudan Light Laser | Geschoss | 1.7 (5.0) | 580.3 | 1741.0 | 0.5 | 0.3 | alle |
