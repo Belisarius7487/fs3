@@ -3437,140 +3437,237 @@ const SCRIPT_WAVES = {
   // and colours; ramsOnContact() keeps the Hammer of Light's doctrine off
   // them. No home ship in these three: no rearm (F22).
 
-  // Eve of Destruction (fs1/sm1-01a). Four wings of Anubis against the
-  // Orff; she is lost, the mission is lost.
-  1: {name:'Eve of Destruction', era:'fs1', orig:1, ship:'fiapollo', fac:'hol', o:'clear', live:6,
+  // Eve of Destruction (fs1/sm1-01a), rebuilt 15.12.2026 from the original
+  // file by the global rules (GRUNDREGELN, Silvio's draft of round 1):
+  // positions from tools/abbildung.py (factor 1.0), orders and trigger chains
+  // from the file, the seconds n new. The Orff stands still (no order);
+  // five Anubis wings come one after the other, Leo (the original's Hard
+  // wing) always; the Delta wing arrives when the last of them is down.
+  // A wing that jumps out on its own clock counts as gone like a destroyed
+  // one (Silvio, 15.12.2026). No Distress Beacon: there is no model for it.
+  1: {name:'Eve of Destruction', era:'fs1', orig:1, ship:'fiapollo', fac:'hol', o:'clear', live:20,
       ziel:'Protect the GTC Orff',
       zielKurz:'GTC Orff', zielZu:'A1',
       brief:{text:'Vasudan fighters are attacking the GTC Orff. We are her only escort. '+
                   'Protect the Cruiser.',
              ziele:['Protect the GTC Orff']}, u:[
-       {id:'A1', mark:'protect', c:'cr', n:1, spr:'crfenris', side:'ally', guard:true, still:true,
-        x:178, y:278, label:'GTC Orff'},
-       {id:'W1', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', label:'Alpha 2'},
-       {id:'E1', c:'fi', n:1, size:2, spr:'fianubis', t:5},
-       {id:'E2', c:'fi', n:1, size:2, spr:'fianubis', wait:true},
-       {id:'E3', c:'fi', n:1, size:3, spr:'fianubis', wait:true},
-       {id:'E4', c:'fi', n:1, size:3, spr:'fianubis', wait:true}
+       {id:'A1', c:'cr', n:1, spr:'crfenris', side:'ally', label:'GTC Orff', x:155.9, y:248.4, mark:'protect', noWarp:true, bef:{t:'stay', h:0}},
+       {id:'W1', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', label:'Alpha 2', x:156.2, y:248.4, bef:{t:'wp', p:[[207.7,248.3],[344.3,248.3],[440.4,248.3],[582.7,248.3]]}},
+       {id:'V', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:683.5, y:284.3, bef:{t:'chase', z:'A1'}},
+       {id:'V', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:694.0, y:301.7, bef:{t:'chase', z:'A1'}},
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:457.3, y:248.4, bef:{t:'chase', z:'A1'}},
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:444.2, y:248.4, bef:{t:'chase', z:'A1'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:383.3, y:204.1, bef:{t:'chase', z:'A1'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:398.3, y:211.7, bef:{t:'chase', z:'A1'}},
+       {id:'AR3', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:391.1, y:219.6, bef:{t:'chase', z:'A1'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:732.5, y:248.4, bef:{t:'chase', z:'A1'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:728.4, y:248.4, bef:{t:'chase', z:'A1'}},
+       {id:'PI3', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:710.7, y:248.4, bef:{t:'chase', z:'A1'}},
+       {id:'LE', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:147.1, y:248.4, bef:{t:'chase', z:'A1'}},
+       {id:'LE', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:170.9, y:248.4, bef:{t:'chase', z:'A1'}},
+       {id:'LE', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:197.6, y:248.4, bef:{t:'chase', z:'A1'}},
+       {id:'DE', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:206.9, y:248.4, bef:{t:'guard', z:'A1'}},
+       {id:'DE', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:213.3, y:248.4, bef:{t:'guard', z:'A1'}}
      ], ev:[
-       {t:'alleZerstoert', a:'E1', w:'einwarpen', a2:'E2'},
-       {t:'da', a:'E1', d:30, w:'einwarpen', a2:'E2'},
-       {t:'alleZerstoert', a:'E2', w:'einwarpen', a2:'E3'},
-       {t:'da', a:'E2', d:30, w:'einwarpen', a2:'E3'},
-       {t:'alleZerstoert', a:'E3', d:3, w:'einwarpen', a2:'E4'},
-       {t:'da', a:'E3', d:30, w:'einwarpen', a2:'E4'},
-       {t:'alleZerstoert', a:'E1+E2+E3+E4', w:'zielerfuellt', a2:'All attackers destroyed'},
+       // the chain: n in seconds (original in the draft)
+       {t:'sek', a:5, w:'einwarpen', a2:'V'},
+       {t:'anzahlUnter', a:'V', b:2, d:4, w:'einwarpen', a2:'CN'},
+       {t:'sek', a:36, w:'einwarpen', a2:'CN'},
+       {t:'anzahlUnter', a:'CN', b:2, d:5, w:'einwarpen', a2:'AR'},
+       {t:'anzahlUnter', a:'CN', b:2, d:5, w:'einwarpen', a2:'AR3'},
+       {t:'sek', a:90, w:'einwarpen', a2:'AR'},
+       {t:'sek', a:90, w:'einwarpen', a2:'AR3'},
+       {t:'alleZerstoert', a:'AR+AR3', d:4, w:'einwarpen', a2:'PI'},
+       {t:'alleZerstoert', a:'AR+AR3', d:4, w:'einwarpen', a2:'PI3'},
+       {t:'anzahlUnter', a:'AR+AR3', b:3, d:4, w:'einwarpen', a2:'LE'},
+       {t:'alleZerstoert', a:'PI+PI3+LE', d:4, w:'einwarpen', a2:'DE'},
+       // the wings that are still there jump out on their clock
+       {t:'sek', a:90, w:'raus', a2:'V'},
+       {t:'sek', a:135, w:'raus', a2:'CN'},
+       {t:'sek', a:180, w:'raus', a2:'AR'},
+       {t:'sek', a:180, w:'raus', a2:'AR3'},
+       // Alpha 2 flies her path until the first Vasudans arrive, then hunts
+       {t:'da', a:'V', w:'befehl', wa:'W1', bef:{t:'none'}},
+       // one Anubis of the later wings goes for the player while he is healthy
+       {t:'spielerUeber', b:80, wenn:{t:'da', a:'AR3'}, w:'befehl', wa:'AR3', bef:{t:'chase', z:'player'}},
+       {t:'spielerUeber', b:60, wenn:{t:'da', a:'PI3'}, w:'befehl', wa:'PI3', bef:{t:'chase', z:'player'}},
+       // the second button, once the first Vasudans are here
+       {t:'da', a:'V', w:'nebenziel', a2:'Destroy the Vasudan fighters',
+        kurz:'Vasudan fighters', zu:'V+CN+AR+AR3+PI+PI3+LE', soll:13, zaehl:'abschuss'},
+       {t:'alleZerstoert', a:'V+CN+AR+AR3+PI+PI3+LE', w:'nebenEnde', a2:'', fuer:'Vasudan fighters'},
+       // the ends - order counts: an 'abzug' closes every later event
+       {t:'da', a:'DE', w:'zielerfuellt', a2:'The Orff is safe'},
+       // over once both buttons are decided: the Delta is here and the
+       // Vasudans are all down or gone (whichever comes last)
+       {t:'da', a:'DE', wenn:{t:'alleZerstoert', a:'V+CN+AR+AR3+PI+PI3+LE'}, w:'abzug', a2:''},
+       {t:'alleZerstoert', a:'V+CN+AR+AR3+PI+PI3+LE', wenn:{t:'da', a:'DE'}, w:'abzug', a2:''},
        {t:'vernichtet', a:'A1', w:'zielverfehlt', a2:'GTC Orff destroyed'},
        {t:'vernichtet', a:'A1', w:'abzug', a2:''}
      ]},
 
-  // The Field of Battle (fs1/sm1-02a). Four wings in a still asteroid
-  // field, two of them at once from two sides; with three Vasudans left
-  // their ace comes for the player - always, not only for a healthy one.
-  2: {name:'The Field of Battle', era:'fs1', orig:2, ship:'fiapollo', fac:'hol', o:'clear', live:8, stillRocks:true,
+  // The Field of Battle (fs1/sm1-02a), rebuilt 15.12.2026 from the original
+  // file by the global rules: the twelve Anubis stand silent (play dead) in
+  // their four places, as spread in height as the original has them
+  // (factor 0.23); a wing wakes when one of ours comes near and hunts Alpha.
+  // The ace comes when nine of the twelve are down (the Hard condition of the
+  // original always holds, Silvio 15.12.2026).
+  2: {name:'The Field of Battle', era:'fs1', orig:2, ship:'fiapollo', fac:'hol', o:'clear', live:20, stillRocks:true,
       ziel:'Destroy all Vasudan fighters',
-      zielKurz:'Vasudan fighters', zielZu:'E1+E2+E3+E4+S1',
-      zielSoll:13, zielZaehl:'abschuss',
+      zielKurz:'Vasudan fighters', zielZu:'AR+CN+PI+VI',
+      zielSoll:12, zielZaehl:'abschuss',
       brief:{text:'Vasudan fighters are hiding inside the asteroid field. '+
                   'Sweep the area and destroy them all.',
              ziele:['Destroy all Vasudan fighters']}, u:[
        {id:'R1', c:'ast', n:70, spread:1},
-       {id:'W1', c:'fi', n:1, size:3, spr:'fiapollo', side:'ally'},
-       {id:'E1', c:'fi', n:1, size:3, spr:'fianubis', t:5, x:171, y:249},
-       {id:'E2', c:'fi', n:1, size:3, spr:'fianubis', t:5, x:171, y:301},
-       {id:'E3', c:'fi', n:1, size:3, spr:'fianubis', wait:true},
-       {id:'E4', c:'fi', n:1, size:3, spr:'fianubis', wait:true},
-       {id:'S1', c:'fi', n:1, size:1, spr:'fiseth', wait:true, label:'Vasudan ace'}
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:75.6, y:205.4, bef:{t:'guard', z:'player'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:53.1, y:205.4, bef:{t:'guard', z:'player'}},
+       {id:'W4', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:60.4, y:205.4, bef:{t:'guard', z:'player'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:435.0, y:464.3, noWarp:true, bef:{t:'stay'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:432.3, y:464.3, noWarp:true, bef:{t:'stay'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:441.0, y:464.3, noWarp:true, bef:{t:'stay'}},
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', x:592.0, y:41.4, noWarp:true, bef:{t:'stay'}},
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', x:598.1, y:41.4, noWarp:true, bef:{t:'stay'}},
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', x:598.8, y:41.4, noWarp:true, bef:{t:'stay'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', x:350.0, y:252.4, noWarp:true, bef:{t:'stay'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', x:372.2, y:252.4, noWarp:true, bef:{t:'stay'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', x:373.5, y:252.4, noWarp:true, bef:{t:'stay'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:738.7, y:329.4, noWarp:true, bef:{t:'stay'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:736.7, y:329.4, noWarp:true, bef:{t:'stay'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:746.1, y:329.4, noWarp:true, bef:{t:'stay'}},
+       {id:'AC', c:'fi', n:1, size:1, spr:'fiseth', wait:true, label:'Vasudan ace', x:436.4, y:270.7, bef:{t:'stay'}}
      ], ev:[
-       {t:'alleZerstoert', a:'E1', w:'einwarpen', a2:'E3'},
-       {t:'alleZerstoert', a:'E2', w:'einwarpen', a2:'E3'},
-       {t:'da', a:'E1+E2', d:30, w:'einwarpen', a2:'E3'},
-       {t:'alleZerstoert', a:'E1+E2', w:'einwarpen', a2:'E4'},
-       {t:'alleZerstoert', a:'E3', w:'einwarpen', a2:'E4'},
-       {t:'da', a:'E3', d:30, w:'einwarpen', a2:'E4'},
-       {t:'anzahlUnter', a:'E1+E2+E3+E4', b:4, w:'einwarpen', a2:'S1'},
-       {t:'anzahlUnter', a:'E1+E2+E3+E4', b:4, w:'meldung', a2:'A Vasudan ace is coming for you'},
-       {t:'anzahlUnter', a:'E1+E2+E3+E4', b:4, w:'bonus', a2:'Shoot down the ace',
-        kurz:'The ace', zu:'S1'},
-       {t:'vernichtet', a:'S1', w:'bonusOk', a2:'The ace is down'},
-       {t:'alleZerstoert', a:'E1+E2+E3+E4+S1', w:'zielerfuellt', a2:'All Vasudans destroyed'}
+       // a wing wakes when one of ours is within 1250 m of the original
+       // (290 m here) and goes for Alpha
+       {t:'allyNahe', a:'AR', b:127, w:'befehl', wa:'AR', bef:{t:'chase', z:'player+W+W4'}},
+       {t:'allyNahe', a:'AR', b:127, w:'merken', a2:'awake'},
+       {t:'allyNahe', a:'CN', b:127, w:'befehl', wa:'CN', bef:{t:'chase', z:'player+W+W4'}},
+       {t:'allyNahe', a:'CN', b:127, w:'merken', a2:'awake'},
+       {t:'allyNahe', a:'PI', b:127, w:'befehl', wa:'PI', bef:{t:'chase', z:'player+W+W4'}},
+       {t:'allyNahe', a:'PI', b:127, w:'merken', a2:'awake'},
+       {t:'allyNahe', a:'VI', b:127, w:'befehl', wa:'VI', bef:{t:'chase', z:'player+W+W4'}},
+       {t:'allyNahe', a:'VI', b:127, w:'merken', a2:'awake'},
+       // nobody found anything after 54 s: Alpha 4 leads the way to Cancer
+       {t:'sek', a:54, solange:{t:'gemerkt', a:'awake'}, w:'befehl', wa:'W4', bef:{t:'chase', z:'CN'}},
+       // the ace: nine of twelve down; he hunts Alpha 1 once he is near
+       {t:'anzahlUnter', a:'AR+CN+PI+VI', b:4, w:'einwarpen', a2:'AC'},
+       {t:'nahe', a:'AC', b:127, w:'befehl', wa:'AC', bef:{t:'chase', z:'player'}},
+       {t:'da', a:'AC', w:'bonus', a2:'Shoot down the Vasudan ace',
+        kurz:'The ace', zu:'AC'},
+       {t:'vernichtet', a:'AC', w:'bonusOk', a2:'The ace is down', fuer:'The ace'},
+       {t:'alleZerstoert', a:'AR+CN+PI+VI', w:'zielerfuellt', a2:'All Vasudans destroyed'},
+       // over when both buttons are decided
+       {t:'alleZerstoert', a:'AR+CN+PI+VI+AC', w:'abzug', a2:''}
      ]},
 
-  // Small Deadly Space (fs1/sm1-03a). Two freighters make off with a
-  // container each; once the field is clear the transport Omega comes for the
-  // agreed one and is covered while she loads. One container holds the
-  // weapon prototype (bonus: scan it). Containers stand with the enemy
-  // (playerOnly): Vasudan fire is for us, ours goes through - only the
-  // player can hit one.
-  3: {name:'Small Deadly Space', era:'fs1', orig:3, ship:'fiapollo', fac:'hol', o:'clear', live:6,
-      ziel:'Intercept Vasudans',
-      // F149: a counted destroy objective - a freighter that gets away is
-      // not counted, so the button shows the partial success honestly.
-      zielKurz:'Freighters', zielZu:'F1+F2', zielSoll:2, zielZaehl:'vernichtet',
+  // Small Deadly Space (fs1/sm1-03a), rebuilt 15.12.2026 from the original
+  // file by the global rules (factor 0.57): two Vasudan freighters go for
+  // the containers, the Omega comes for the prototype once the field is
+  // clear, Scorpio hunts her and the Orff ends it.
+  3: {name:'Small Deadly Space', era:'fs1', orig:3, ship:'fiapollo', fac:'hol', o:'clear', live:30,
+      ziel:'Secure the area', zielKurz:'Secure area',
       brief:{text:'Vasudans are raiding our cargo depots and try to steal what\'s ours. '+
                   'Destroy any strike craft you encounter and keep our cargo safe.\n'+
                   'The GTT Omega will then warp in and recover the most important freight. '+
                   'Cover her until she leaves.',
-             ziele:['Intercept Vasudans',
-                    'Cover the Omega']}, u:[
-       {id:'W1', c:'fi', n:1, size:3, spr:'fiapollo', side:'ally'},
-       {id:'K1', c:'fc', n:1, spr:'fcvc3', x:159, y:268},
-       {id:'C1', c:'fc', n:1, spr:'fcvc3', x:203, y:234},
-       {id:'C2', c:'fc', n:1, spr:'fcvc3', x:203, y:306},
-       {id:'P1', c:'fc', n:1, spr:'fcvc3', scan:true, x:238, y:268},
-       {id:'X1', c:'fc', n:1, spr:'fcvc3', x:257, y:325},
-       {id:'F1', mark:'destroy', c:'fr', n:1, spr:'frbast', t:2, x:282, y:224, dockTo:'C1', escape:0.25, label:'PVFr Bast'},
-       {id:'F2', mark:'destroy', c:'fr', n:1, spr:'frmaat', t:2, x:282, y:316, dockTo:'C2', escape:0.25, label:'PVFr Ma\'at'},
-       {id:'E1', c:'fi', n:1, size:3, spr:'fianubis', t:4},
-       {id:'E2', c:'fi', n:1, size:2, spr:'fianubis', t:4},
-       {id:'E3', c:'fi', n:1, size:2, spr:'fianubis', wait:true},
-       {id:'T1', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally', x:112, y:268, warpIn:true,
-        dockTo:'P1', dockHold:20, dockLabel:'LOADING', wait:true, jumpIfEmpty:true, label:'GTT Omega'},
-       {id:'E4', c:'fi', n:1, size:3, spr:'fianubis', wait:true},
-       {id:'E5', c:'fi', n:1, size:3, spr:'fianubis', wait:true}
+             ziele:['Secure the area','Destroy the freighters','Protect the cargo','Find the weapon prototype']}, u:[
+       {id:'W1', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:37.9, y:189.8, bef:{t:'guard', z:'player'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:41.1, y:189.8, bef:{t:'guard', z:'player'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:35.1, y:189.8, bef:{t:'guard', z:'player'}},
+       {id:'DE', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:248.4, y:254.0, bef:{t:'none'}},
+       {id:'DE', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:235.1, y:254.0, bef:{t:'none'}},
+       {id:'CG', c:'fc', n:1, spr:'fcvc3', x:658.2, y:254.0, noWarp:true},
+       {id:'CG', c:'fc', n:1, spr:'fcvc3', x:630.1, y:254.0, noWarp:true},
+       {id:'CG', c:'fc', n:1, spr:'fcvc3', x:636.8, y:254.0, noWarp:true},
+       {id:'CG', c:'fc', n:1, spr:'fcvc3', x:640.3, y:254.0, noWarp:true},
+       {id:'CG', c:'fc', n:1, spr:'fcvac4', x:605.9, y:254.0, noWarp:true},
+       {id:'CG', c:'fc', n:1, spr:'fcvc3', x:612.2, y:254.0, noWarp:true},
+       {id:'C5', c:'fc', n:1, spr:'fcvc3', x:633.8, y:254.0, noWarp:true},
+       {id:'P1', c:'fc', n:1, spr:'fcvac4', x:655.6, y:254.0, scan:true, noWarp:true},
+       {id:'C1', c:'fc', n:1, spr:'fcvc3', x:654.4, y:225.5, noWarp:true},
+       {id:'F2', mark:'destroy', c:'fr', n:1, spr:'frmaat', t:2, x:628.7, y:236.0, dockTo:'C5', escape:0.25, escWarp:true, escHit:true, escDelay:25, label:'PVFr Ma\'at'},
+       {id:'F1', mark:'destroy', c:'fr', n:1, spr:'frbast', t:2, x:611.6, y:217.7, label:'PVFr Bast', bef:{t:'wp', p:[[652.5,312.4],[649.4,279.0],[606.4,179.3]], dep:45}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:613.3, y:254.0, noWarp:true, bef:{t:'guard', z:'F1'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:619.0, y:254.0, noWarp:true, bef:{t:'guard', z:'F1'}},
+       {id:'AR3', c:'fi', n:1, size:1, spr:'fianubis', x:629.1, y:254.0, noWarp:true, bef:{t:'guard', z:'F1'}},
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', x:682.1, y:174.4, noWarp:true, bef:{t:'wp', p:[[591.0,253.5],[578.3,254.0],[681.5,179.8],[698.2,254.0]]}},
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', x:680.8, y:174.4, noWarp:true, bef:{t:'wp', p:[[591.0,253.5],[578.3,254.0],[681.5,179.8],[698.2,254.0]]}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:688.0, y:240.6, bef:{t:'guard', z:'F2'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:700.4, y:240.6, bef:{t:'guard', z:'F2'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:541.0, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:551.1, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'OM', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, label:'GTT Omega', x:450.5, y:254.0, warpIn:true, dockTo:'P1', dockHold:20, dockLabel:'LOADING', jumpIfEmpty:true, mark:'protect'},
+       {id:'SC', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:764.0, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:759.4, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'S3', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:739.5, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC2', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:764.0, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC2', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:759.4, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC2', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:739.5, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC3', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:764.0, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC3', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:759.4, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC3', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:739.5, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC4', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:764.0, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC4', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:759.4, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'SC4', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:739.5, y:254.0, bef:{t:'chase', z:'player+W1+EP+DE'}},
+       {id:'OF', mark:'protect', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, label:'GTC Orff', x:761.7, y:254.0, bef:{t:'wp', p:[[591.0,253.5],[578.3,254.0],[681.5,179.8],[698.2,254.0]]}}
      ], ev:[
-       // F149: a real bonus with its own button, not just a message.
-       {t:'sek', a:4, w:'bonus', a2:'Scan the container with the weapon prototype',
-        kurz:'Scan container', zu:'P1', col:'none'},
-       {t:'gescannt', a:'P1', w:'bonusOk', a2:'Weapon prototype found'},
-       // a freighter gone, whichever way: two more Anubis
-       {t:'zerstoert', a:'F1', w:'einwarpen', a2:'E3'},
-       {t:'zerstoert', a:'F2', w:'einwarpen', a2:'E3'},
-       {t:'verlaesst', a:'F1', w:'einwarpen', a2:'E3'},
-       {t:'verlaesst', a:'F2', w:'einwarpen', a2:'E3'},
-       // got away with her container: a partial success
-       {t:'verlaesst', a:'F1', w:'meldung', a2:'The Bast got away with her container'},
-       {t:'verlaesst', a:'F2', w:'meldung', a2:'The Ma\'at got away with her container'},
-       {t:'vernichtet', a:'F1+F2', w:'zielerfuellt', a2:'Both freighters stopped'},
-       {t:'alleZerstoert', a:'F1+F2', w:'ziel', a2:'Destroy the Vasudan fighters',
-        kurz:'Fighters', zu:'E1+E2+E3', soll:7, zaehl:'abschuss'},
-       // F178: the Omega takes the scanned container (P1) and only comes once
-       // the field is clear and P1 has been scanned
-       {t:'alleZerstoert', a:'E1+E2+E3+F1+F2', wenn:{t:'gescannt', a:'P1'}, w:'einwarpen', a2:'T1'},
-       {t:'alleZerstoert', a:'E1+E2+E3+F1+F2', wenn:{t:'gescannt', a:'P1'}, w:'ziel', a2:'Cover the Omega',
-        kurz:'Omega', zu:'T1'},
-       // the scan target shot: nothing left to recover, so the Omega never comes
-       {t:'vernichtet', a:'P1', w:'zielverfehlt', a2:'Container lost'},
-       {t:'vernichtet', a:'P1', w:'kulisse', a2:'K1'},
-       {t:'vernichtet', a:'P1', w:'kulisse', a2:'X1'},
-       {t:'vernichtet', a:'P1', w:'kulisse', a2:'C1'},
-       {t:'vernichtet', a:'P1', w:'kulisse', a2:'C2'},
-       {t:'vernichtet', a:'P1', w:'abzug', a2:''},
-       {t:'da', a:'T1', d:5,  w:'einwarpen', a2:'E4'},
-       {t:'da', a:'T1', d:15, w:'einwarpen', a2:'E5'},
-       // F56 (v256): the container shot before she has loaded - she jumps
-       // out at once and the mission ends as a failure
-       {t:'leer', a:'T1', w:'zielverfehlt', a2:'Container lost'},
-       {t:'verlaesst', a:'T1', wenn:{t:'angedockt', a:'T1'}, w:'zielerfuellt', a2:'The Omega is away'},
-       {t:'verlaesst', a:'T1', w:'kulisse', a2:'P1'},
-       {t:'verlaesst', a:'T1', w:'kulisse', a2:'X1'},
-       {t:'verlaesst', a:'T1', w:'kulisse', a2:'K1'},
-       {t:'verlaesst', a:'T1', w:'abzug', a2:''},
-       {t:'vernichtet', a:'T1', w:'zielverfehlt', a2:'GTT Omega destroyed'},
-       {t:'vernichtet', a:'T1', w:'kulisse', a2:'P1'},
-       {t:'vernichtet', a:'T1', w:'kulisse', a2:'X1'},
-       {t:'vernichtet', a:'T1', w:'kulisse', a2:'K1'},
-       {t:'vernichtet', a:'T1', w:'abzug', a2:''}
+       {t:'sek', a:11, w:'befehl', wa:'W1', bef:{t:'chase', z:'AR'}},
+       {t:'sek', a:11, w:'befehl', wa:'EP', bef:{t:'chase', z:'CN'}},
+       // Cancer follows its path first, then hunts any of ours
+       {t:'sek', a:30, w:'befehl', wa:'CN', bef:{t:'chase', z:'player+W1+EP+DE'}},
+       // buttons
+       {t:'sek', a:3, w:'nebenziel', a2:'Destroy the freighters', kurz:'Freighters', zu:'F1+F2', soll:2, zaehl:'vernichtet'},
+       {t:'anzahlUnter', a:'F1+F2', b:1, w:'nebenEnde', a2:'', fuer:'Freighters'},
+       {t:'sek', a:3, w:'nebenziel', a2:'Protect the cargo', kurz:'Cargo', zu:'CG+C5+P1', col:'protect'},
+       {t:'anzahlUnter', a:'CG+C5+P1', b:8, w:'nebenFail', a2:'Cargo lost', fuer:'Cargo'},
+       {t:'sek', a:4, w:'bonus', a2:'Find the weapon prototype', kurz:'Prototype', zu:'P1', col:'none'},
+       {t:'gescannt', a:'P1', w:'bonusOk', a2:'Weapon prototype found', fuer:'Prototype'},
+       // Virgo comes when one Aries is down or a freighter is hurt
+       {t:'anzahlUnter', a:'AR', b:2, w:'einwarpen', a2:'VI'},
+       {t:'rumpfUnter', a:'F2', b:70, w:'einwarpen', a2:'VI'},
+       {t:'rumpfUnter', a:'F1', b:80, w:'einwarpen', a2:'VI'},
+       {t:'da', a:'VI', w:'merken', a2:'virgo'},
+       // Pisces 5 s after a freighter jumped out
+       {t:'verlaesst', a:'F1', d:5, w:'einwarpen', a2:'PI'},
+       {t:'verlaesst', a:'F2', d:5, w:'einwarpen', a2:'PI'},
+       {t:'da', a:'PI', w:'nebenziel', a2:'Destroy the second wave', kurz:'Second wave', zu:'PI', soll:2, zaehl:'abschuss'},
+       {t:'alleZerstoert', a:'PI', w:'nebenEnde', a2:'', fuer:'Second wave'},
+       // the Omega: field clear and both freighters gone
+       {t:'vernichtet', a:'F1+F2', wenn:{t:'alleZerstoert', a:'AR+AR3+CN+VI'}, d:2, w:'einwarpen', a2:'OM'},
+       {t:'alleZerstoert', a:'PI', wenn:[{t:'alleZerstoert', a:'AR+AR3+CN+VI'},{t:'anzahlUnter', a:'F1+F2', b:1}], d:2, w:'einwarpen', a2:'OM'},
+       {t:'anzahlUnter', a:'F1+F2', b:1, wenn:[{t:'alleZerstoert', a:'AR+AR3+CN+VI'},{t:'alleZerstoert', a:'PI'}], d:2, w:'einwarpen', a2:'OM'},
+       // prototype not scanned by the time she docks
+       {t:'angedockt', a:'OM', d:3, solange:{t:'gescannt', a:'P1'}, w:'bonusFail', a2:'Prototype not found', fuer:'Prototype'},
+       // Scorpio: 6 s after she docks, unless the Orff is there already
+       {t:'da', a:'OM', d:3, solange:{t:'da', a:'OF'}, w:'einwarpen', a2:'SC'},
+       {t:'da', a:'OM', d:3, solange:{t:'da', a:'OF'}, w:'einwarpen', a2:'S3'},
+       {t:'anzahlUnter', a:'SC+S3', b:2, w:'einwarpen', a2:'SC2'},
+       {t:'anzahlUnter', a:'SC2', b:2, w:'einwarpen', a2:'SC3'},
+       {t:'anzahlUnter', a:'SC3', b:2, w:'einwarpen', a2:'SC4'},
+       // the Orff 4 s after Scorpio 3 is down
+       {t:'vernichtet', a:'S3', d:4, w:'einwarpen', a2:'OF'},
+       {t:'da', a:'OF', w:'befehl', wa:'SC', bef:{t:'chase', z:'OF'}},
+       {t:'da', a:'OF', w:'befehl', wa:'SC2', bef:{t:'chase', z:'OF'}},
+       {t:'da', a:'OF', w:'befehl', wa:'SC3', bef:{t:'chase', z:'OF'}},
+       {t:'da', a:'OF', w:'befehl', wa:'SC4', bef:{t:'chase', z:'OF'}},
+       {t:'da', a:'OF', w:'befehl', wa:'S3', bef:{t:'chase', z:'OF'}},
+       {t:'da', a:'OF', d:4, w:'raus', a2:'EP'},
+       {t:'da', a:'OF', w:'zielerfuellt', a2:'The area is secure'},
+       // end: Orff here, Omega gone, all buttons decided
+       // the containers stay as scenery once the Omega has gone
+       {t:'verlaesst', a:'OM', w:'kulisse', a2:'CG'},
+       {t:'verlaesst', a:'OM', w:'kulisse', a2:'C1'},
+       {t:'verlaesst', a:'OM', w:'kulisse', a2:'P1'},
+       {t:'verlaesst', a:'OM', w:'kulisse', a2:'C5'},
+       {t:'verlaesst', a:'OM', wenn:[{t:'da', a:'OF'}], w:'abzug', a2:''},
+       {t:'da', a:'OF', wenn:[{t:'verlaesst', a:'OM'}], w:'abzug', a2:''},
+       {t:'vernichtet', a:'OM', w:'zielverfehlt', a2:'GTT Omega destroyed'},
+       {t:'vernichtet', a:'OM', w:'kulisse', a2:'CG'},
+       {t:'vernichtet', a:'OM', w:'kulisse', a2:'C1'},
+       {t:'vernichtet', a:'OM', w:'kulisse', a2:'P1'},
+       {t:'vernichtet', a:'OM', w:'kulisse', a2:'C5'},
+       {t:'vernichtet', a:'OM', w:'abzug', a2:''},
+       {t:'vernichtet', a:'OF', w:'zielverfehlt', a2:'GTC Orff destroyed'},
+       {t:'vernichtet', a:'OF', w:'abzug', a2:''}
      ]},
 
   // Avenging Angels (fs1/sm1-04a). Two transports run for it once fired
@@ -10366,7 +10463,7 @@ const CAT_FAC = {fi:1, bo:1, cr:1, co:1, de:1, in:1};
 // Ein Ausloeser wie "X zerstoert" braucht zwei Auskuenfte: war X jemals
 // da, und ist es jetzt weg. Ohne das Erste feuert jeder Ausloeser
 // sofort, weil zu Wellenbeginn nichts existiert.
-let EV = [], EV_HELD = {}, EV_SEEN = {}, EV_LEFT = {}, EV_DOCK = {}, EV_EMPTY = {};
+let EV = [], EV_HELD = {}, EV_SEEN = {}, EV_LEFT = {}, EV_GONE = {}, EV_DOCK = {}, EV_EMPTY = {};
 // v275 (F89): repaired by Phidias drones (ship id) / the repair given up (transport id)
 let EV_REPAIRED = {}, EV_REPFAIL = {};
 // EV_TAKEN: captured ('kapern'). EV_FLED: jumped out on a deadline.
@@ -10417,7 +10514,7 @@ let evReinfGap = EV_REINF_GAP;
 const EV_REINF_GAP_MIN = 240;
 
 function evReset(){
-  EV = []; EV_HELD = {}; EV_SEEN = {}; EV_LEFT = {}; EV_DOCK = {}; EV_EMPTY = {}; EV_POS = {};
+  EV = []; EV_HELD = {}; EV_SEEN = {}; EV_LEFT = {}; EV_GONE = {}; EV_DOCK = {}; EV_EMPTY = {}; EV_POS = {};
   if(typeof DK_PLAN !== 'undefined') DK_PLAN = {wave: null, g: {}};   // F99: containers placed afresh
   EV_REPAIRED = {}; EV_REPFAIL = {};
   DRIVE_Q = []; DRIVE_NEXT = 0;
@@ -10614,6 +10711,11 @@ function evTrig(ev){
       const _r = (ev.b || 120)*FIELD_K;
       return GS==='playing' && byId(ev.a).some(function(u){ return !u.dead && Math.hypot(u.x-player.x, u.y-player.y) < _r; });
     }
+    // FS1 rebuild (M1): the player's hull is above b percent (the original
+    // sends a wing for him only while he is healthy).
+    // FS1 rebuild: how many ships of these ids have jumped out (b, default 1).
+    case 'abgesprungen': return evIds(ev.a).reduce(function(n, id){ return n + (EV_GONE[id]||0); }, 0) >= (ev.b || 1);
+    case 'spielerUeber': return GS==='playing' && player.maxHp > 0 && (player.hp/player.maxHp)*100 > (ev.b || 50);
     // v329 (M22): the player's cover in a disguise mission is gone - by a
     // hit on one of theirs (blowCover) or by an auffliegen effect. Both
     // ways into the fight run through this one trigger.
@@ -10720,6 +10822,14 @@ function evFire(ev){
                 spawnQ.sort(function(a,b){ return a.time-b.time; }); }
       break;
     }
+    // FS1 rebuild: a new order (GRUNDREGELN 5) for every ship of this id, the
+    // order itself in ev.bef - also for a ship that is not on the field yet.
+    case 'befehl':
+      if(ev.bef){
+        ORD_DEFS[arg] = JSON.parse(JSON.stringify(ev.bef));
+        for(const u of byId(arg)){ u.bef = JSON.parse(JSON.stringify(ev.bef)); u.wpI = 0; u._edge = false; }
+      }
+      break;
     case 'auftrag':
       waveObj = arg;
       // Der Banner liest den Zustand des Feldes; die Erfolgsmeldung des
@@ -10731,7 +10841,7 @@ function evFire(ev){
       break;
     case 'raus':
       // a ship in her death roll does not jump any more (v199)
-      for(const u of byId(arg)){ if(u.rollT != null) continue; u.warpMax = u.warpMax > 1 ? u.warpMax : 100; u.warpOut = u.warpMax; EV_LEFT[arg] = true; }
+      for(const u of byId(arg)){ if(u.rollT != null) continue; if(!(u.warpOut > 0)) EV_GONE[arg] = (EV_GONE[arg]||0) + 1; u.warpMax = u.warpMax > 1 ? u.warpMax : 100; u.warpOut = u.warpMax; EV_LEFT[arg] = true; }
       break;
     case 'antriebAus':
       // Silvio, 4.12.2026: "nach und nach, nicht jedes gleichzeitig" - a
@@ -11786,7 +11896,7 @@ function buildScripted(def){
     if(u.replace) EV_REPL[u.id] = {u:u, mul:u.replace, hp:u.hp||1};
   }
   EV = (def.ev||[]).map(function(e){
-    return {t:e.t, a:e.a, b:e.b, w:e.w, wa:e.wa, lostMax:e.lostMax, again:e.again, d:e.d, wenn:e.wenn, solange:e.solange, hold:e.hold,
+    return {t:e.t, a:e.a, b:e.b, w:e.w, wa:e.wa, bef:e.bef, lostMax:e.lostMax, again:e.again, d:e.d, wenn:e.wenn, solange:e.solange, hold:e.hold,
             // F148: what an objective's button in the bar needs. This copy
             // takes the fields one by one, so a new one has to be named
             // here or it never reaches the event that fires.

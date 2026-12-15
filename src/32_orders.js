@@ -79,6 +79,8 @@ function ordInit(o){
   if(!o.bef && o.uid && ORD_DEFS[o.uid]) o.bef = JSON.parse(JSON.stringify(ORD_DEFS[o.uid]));
   if(!o.bef) o.bef = {t:'none'};
   o.head = ordNose(o);
+  // The order may give her heading at the start (the nose of the original file).
+  if(o.bef.h != null && !ordSmall(o)){ o.head = o.bef.h; ordPose(o); }
   o.om = 0;
   o.v = (o.bef.t === 'stay' || o.bef.t === 'none') && !ordSmall(o) ? 0 : (o.spd || 0)*0.5;
   o.wpI = 0;
@@ -170,6 +172,20 @@ function ordEdge(o, hd){
 function ordTarget(o){
   const z = o.bef && o.bef.z;
   if(!z) return null;
+  // the player is not a unit with an id: 'player' names him (FS1 rebuild, M1)
+  if(z === 'player') return (player && !player.dead && player.hp > 0) ? player : null;
+  // several ids joined with '+' (a whole wing, the player included): the nearest of them
+  if(z.indexOf('+') >= 0){
+    let best = null, bd = 1e18;
+    for(const id of z.split('+')){
+      const l = id === 'player' ? [player] : byId(id);
+      for(const t of l) if(t && !t.dead && t.hp > 0 && !(t.warp > 0)){
+        const d = (t.x - o.x)*(t.x - o.x) + (t.y - o.y)*(t.y - o.y);
+        if(d < bd){ bd = d; best = t; }
+      }
+    }
+    return best;
+  }
   const l = byId(z);
   for(const t of l) if(t && !t.dead && t.hp > 0 && !(t.warp > 0)) return t;
   return null;
@@ -179,7 +195,7 @@ function ordJumpOut(o){
   o.warpMax = o.warpMax > 1 ? o.warpMax : ORD_OUT_STEPS;
   o.warpOut = o.warpMax; o.warpX = o.x; o.warpY = o.y;
   o._ordOut = true;
-  if(o.uid) EV_LEFT[o.uid] = true;
+  if(o.uid){ EV_LEFT[o.uid] = true; EV_GONE[o.uid] = (EV_GONE[o.uid]||0) + 1; }
   if(typeof plogEvent === 'function') plogEvent(plogName(o) + ' jumped out', o.side === 'ally' ? 'good' : 'bad');
 }
 
@@ -246,6 +262,11 @@ function ordMove(o){
     if(ordNavOK(o) && (dn <= nr || (Math.abs(ordWrap(hd - o.head)) < 0.15 && dn <= lead + nr))){ ordJumpOut(o); return null; }
     ordDrive(o, hd, vd, dn);
     return null;
+  }
+  // dep: s seconds after the last waypoint she jumps out (freighters)
+  if(b.t === 'wp' && b.dep != null && !b.loop && b.p && o.wpI >= b.p.length){
+    o._depT = (o._depT || 0) + 1;
+    if(o._depT >= b.dep*TICK_HZ && ordNavOK(o)){ ordJumpOut(o); return null; }
   }
   ordDrive(o, ordEdge(o, hd), vd, o._edge ? 0 : (o._dist || 0));
   o._dist = 0;

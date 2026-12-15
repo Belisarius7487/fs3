@@ -14,7 +14,7 @@ are listed as 'neutral' and left out of the axis."""
 import re, sys, json, math, os
 from PIL import Image, ImageDraw, ImageFont
 
-FIELD_W, FIELD_H = 1821.0, 1015.0          # metres (datenblaetter: Spielfeld 1821 m breit; 800x446 units)
+FIELD_W, FIELD_H = 1820.0, 1123.0          # metres (Lageplan of the test bench: field 1820 m x 1123 m)
 MARGIN = 80.0
 
 def load(path):

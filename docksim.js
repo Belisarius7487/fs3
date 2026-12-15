@@ -239,8 +239,9 @@ check('nothing reported as cargo', msgs('NO CARGO') === 0 && msgs('LEFT EMPTY') 
 // ── 10. Freighter count from the mission data ─────────────────
 begin('10 freighter count follows the containers');
 const cnt = (m, id) => api.scriptUnitsResolved(api.SCRIPT_WAVES[m]).find(u => u.id === id);
-// v253: M9 is an FS1 mission now; M3's freighters each fetch one container.
-check('M003: one container, one freighter each', cnt(3, 'F1').n === 1 && cnt(3, 'C1').pickup);
+// v253: M9 is an FS1 mission now. M3 rebuilt 15.12.2026: only the Ma'at fetches a
+// container (Cargo 5); the Bast runs at once without one, as in the original.
+check('M003: one container, one freighter', cnt(3, 'F2').n === 1 && cnt(3, 'C5').pickup);
 // The rule on a def of its own, so it no longer hangs on one mission:
 // "The Pickup" carried this case until v333, where mission 23 became the
 // FS1 mission "Evangelist" and the old one was dropped. Three containers,
