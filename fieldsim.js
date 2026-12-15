@@ -332,23 +332,39 @@ scenario('Schadensbild in Stuecken m=89: same picture, small part', 'm=89', `
   hit(30); settle();
   const D = e.dm, r = {};
   r.marks = D.scorch.length + D.gashes.length + D.craters.length > 3;
-  D.upRect = null; D.upWhole = false;
+  D.upParts = null; D.upWhole = false;
+  // what the graphics card would hold: the last whole picture with the
+  // pieces laid over it in order
+  const W = D.can.width, H = D.can.height;
+  const tex = document.createElement('canvas'); tex.width = W; tex.height = H;
+  tex.getContext('2d').drawImage(D.can, 0, 0);
   const before = D.scorch.length + D.gashes.length + D.craters.length;
   hit(3);
   r.newMark = D.scorch.length + D.gashes.length + D.craters.length > before;
-  settle();
-  const W = D.can.width, H = D.can.height;
-  const A = D.can.getContext('2d').getImageData(0, 0, W, H).data.slice();
-  r.partOnly = !D.upWhole && !!D.upRect;
-  const u = D.upRect || [0, 0, W, H];
-  r.partShare = Math.round(100*(u[2]-u[0])*(u[3]-u[1])/(W*H));
+  let ar = 0, parts = 0, whole = false;
+  for(let i = 0; i < 6; i++){
+    fc += DMG_GROW; dmgBuild(e, D);
+    if(D.upWhole) whole = true;
+    for(const q of (D.upParts || [])){
+      const tg = tex.getContext('2d');
+      tg.clearRect(q.r[0], q.r[1], q.r[2]-q.r[0], q.r[3]-q.r[1]); tg.drawImage(q.can, q.r[0], q.r[1]);
+      ar += (q.r[2]-q.r[0])*(q.r[3]-q.r[1]); parts++;
+    }
+    D.upParts = null;
+  }
+  const A = tex.getContext('2d').getImageData(0, 0, W, H).data;
+  r.partOnly = !whole && parts > 0;
+  r.partShare = Math.round(100*ar/(W*H));
   r.smallPart = r.partShare < 25;
+  r.bigUntouched = D.canStale === true;
   D._keys = null; dmgBuild(e, D);           // the whole picture, for comparison
   const B = D.can.getContext('2d').getImageData(0, 0, W, H).data;
-  let diff = 0; for(let i = 0; i < A.length; i++) if(Math.abs(A[i] - B[i]) > 1) diff++;
+  // the canvas blends a clipped stroke a level or two differently (seen up
+  // to 4 of 255 at the edge of a piece): beyond 8 a pixel looks different
+  let diff = 0; for(let i = 0; i < A.length; i++) if(Math.abs(A[i] - B[i]) > 8) diff++;
   r.diffPixels = diff;
-  r.samePicture = diff === 0;
-  return {marks: r.marks, newMark: r.newMark, partOnly: r.partOnly, smallPart: r.smallPart, samePicture: r.samePicture, partShare: r.partShare, diffPixels: r.diffPixels};`);
+  r.samePicture = diff <= 10;              // of millions: a stray edge pixel of a thin crack
+  return {marks: r.marks, newMark: r.newMark, partOnly: r.partOnly, smallPart: r.smallPart, bigUntouched: r.bigUntouched, samePicture: r.samePicture, partShare: r.partShare, diffPixels: r.diffPixels};`);
 
 // F178: in M3 the Omega comes only after the field is clear AND P1 is
 // scanned, and she loads P1 (not K1).

@@ -2262,8 +2262,14 @@ function dmgMarkKey(m, kind){
 function dmgMarkBox(m, kind, w, h){
   const cx = (m.u*0.5+0.5)*w, cy = (m.v*0.5+0.5)*h;
   let r;
-  if(kind === 's') r = Math.min(m.r*h, DMG_MARK_MAX)*1.6*(1 + (m.len||0));
-  else if(kind === 'g') r = m.L*h*1.1;
+  if(kind === 's') r = Math.min(m.r*h, DMG_MARK_MAX)*((m.len||0) + 2);   // the streak runs r*len back, its splashes reach 1.7 r
+  else if(kind === 'g'){
+    // the soot, and the farthest point of the tear and its cracks
+    let far = m.L*0.8;
+    const sh = m.sh, seen = function(p){ if(p) far = Math.max(far, Math.hypot(p.x, p.y)); };
+    if(sh){ sh.top.forEach(seen); sh.bot.forEach(seen); sh.mid.forEach(seen); for(const c of sh.cracks) c.forEach(seen); }
+    r = far*h*1.05 + m.Wd*h*0.5;
+  }
   else r = h*0.07*2.3;
   r += 2;
   return [cx - r, cy - r, cx + r, cy + r];
@@ -2274,6 +2280,23 @@ function dmgMarkBox(m, kind, w, h){
 // rest stays as it is. Looks the same; a giant's picture is millions of
 // pixels and went up whole up to four times a second.
 const DMG_PART_MAX = 0.5;      // a change bigger than this share of the picture: build it whole
+const DMG_PART_RECTS = 24;     // more separate pieces than this: build and send it whole
+// Adds a box to a list of boxes, merging it with every box it overlaps.
+function dmgRectAdd(list, r){
+  let m = r.slice(), out = list.slice(), again = true;
+  while(again){
+    again = false;
+    for(let i = out.length - 1; i >= 0; i--){
+      const q = out[i];
+      if(q[0] < m[2] && m[0] < q[2] && q[1] < m[3] && m[1] < q[3]){
+        m = [Math.min(m[0], q[0]), Math.min(m[1], q[1]), Math.max(m[2], q[2]), Math.max(m[3], q[3])];
+        out.splice(i, 1); again = true;
+      }
+    }
+  }
+  out.push(m);
+  return out;
+}
 function dmgBuild(e, D){
   if(typeof perfNote === 'function') perfNote('damage picture ' + e.img);   // v214
   const img = IMGS[e.img], w = img.width*e.sc, h = img.height*e.sc;
@@ -2289,45 +2312,75 @@ function dmgBuild(e, D){
   // sprite under them, no dark windows (they are the sprite's) - cut to
   // her outline at the end. The 3D hull lies under it on the field.
   D.gl3 = gl3;
-  // what changed since the last build
-  const keys = new Map();
-  let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
-  const grow = function(b){ bx0 = Math.min(bx0, b[0]); by0 = Math.min(by0, b[1]); bx1 = Math.max(bx1, b[2]); by1 = Math.max(by1, b[3]); };
+  // what changed since the last build: one box per changed mark
+  const keys = new Map(), boxes = [];
   const look = function(list, kind){
     for(const m of list){
       const key = dmgMarkKey(m, kind), box = dmgMarkBox(m, kind, w, h);
       keys.set(m, {key: key, box: box});
       const was = D._keys && D._keys.get(m);
-      if(!was || was.key !== key){ grow(box); if(was) grow(was.box); }
+      if(!was || was.key !== key){ boxes.push(box); if(was) boxes.push(was.box); }
     }
   };
   look(D.scorch, 's'); look(D.gashes, 'g'); look(D.craters, 'c');
-  if(D._keys) D._keys.forEach(function(v, m){ if(!keys.has(m)) grow(v.box); });   // a mark gone
+  if(D._keys) D._keys.forEach(function(v, m){ if(!keys.has(m)) boxes.push(v.box); });   // a mark gone
   D._keys = keys;
-  let px0 = 0, py0 = 0, px1 = pw, py1 = ph;
+  // in pixels, overlapping boxes merged
+  let rects = [];
   if(!whole){
-    if(bx1 < bx0){ D.dirty = false; D.built = fc; return; }   // nothing looks different
-    px0 = Math.max(0, Math.floor(bx0*pw/w) - 1); py0 = Math.max(0, Math.floor(by0*ph/h) - 1);
-    px1 = Math.min(pw, Math.ceil(bx1*pw/w) + 1); py1 = Math.min(ph, Math.ceil(by1*ph/h) + 1);
-    if(px1 <= px0 || py1 <= py0){ D.dirty = false; D.built = fc; return; }
-    if((px1 - px0)*(py1 - py0) > DMG_PART_MAX*pw*ph) whole = true;
+    for(const b of boxes){
+      let r = [Math.max(0, Math.floor(b[0]*pw/w) - 1), Math.max(0, Math.floor(b[1]*ph/h) - 1),
+               Math.min(pw, Math.ceil(b[2]*pw/w) + 1), Math.min(ph, Math.ceil(b[3]*ph/h) + 1)];
+      if(r[2] <= r[0] || r[3] <= r[1]) continue;
+      rects = dmgRectAdd(rects, r);
+    }
+    if(!rects.length){ D.dirty = false; D.built = fc; return; }   // nothing looks different
+    let area = 0; for(const r of rects) area += (r[2]-r[0])*(r[3]-r[1]);
+    if(area > DMG_PART_MAX*pw*ph || rects.length > DMG_PART_RECTS) whole = true;
   }
-  if(whole){ px0 = 0; py0 = 0; px1 = pw; py1 = ph; D.upWhole = true; D.upRect = null; }
+  if(whole){ D.upWhole = true; D.upParts = null; }
   else if(!D.upWhole){
-    const u = D.upRect;
-    D.upRect = u ? [Math.min(u[0], px0), Math.min(u[1], py0), Math.max(u[2], px1), Math.max(u[3], py1)] : [px0, py0, px1, py1];
+    // F203: each piece is painted on a small canvas of its own and sent up
+    // from there. The big picture is not touched: reading pieces back out
+    // of it (v532) stalled every frame it happened in. It is painted whole
+    // again the next time the whole picture is needed.
+    const parts = (D.upParts || []).filter(function(q){
+      return !rects.some(function(r){ return r[0] <= q.r[0] && r[1] <= q.r[1] && r[2] >= q.r[2] && r[3] >= q.r[3]; }); });
+    for(const r of rects){
+      const c = document.createElement('canvas');
+      c.width = r[2] - r[0]; c.height = r[3] - r[1];
+      const pg = c.getContext('2d');
+      pg.setTransform(pw/w, 0, 0, ph/h, -r[0], -r[1]);
+      dmgPaint(e, D, pg, img, w, h, k, gl3, [r[0]*w/pw, r[1]*h/ph, r[2]*w/pw, r[3]*h/ph]);
+      parts.push({r: r, can: c});
+    }
+    if(parts.length > DMG_PART_RECTS) D.upWhole = true;
+    D.upParts = D.upWhole ? null : parts;
+    D.canStale = true;
+    D.dirty = false; D.built = fc;
+    return;
   }
+  // the whole picture
+  D.canStale = false;
   const g = D.can.getContext('2d');
   g.save();
-  if(!whole){ g.beginPath(); g.rect(px0, py0, px1 - px0, py1 - py0); g.clip(); }
   g.setTransform(pw/w, 0, 0, ph/h, 0, 0);       // drawn in game units
-  if(!whole){
-    // the clip was set in pixels; draw in game units within it
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(px0, py0, px1 - px0, py1 - py0);
-    g.setTransform(pw/w, 0, 0, ph/h, 0, 0);
-  }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-  if(whole) g.clearRect(0, 0, w, h);
+  g.clearRect(0, 0, w, h);
+  dmgPaint(e, D, g, img, w, h, k, gl3, null);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  g.restore();
+  D.dirty = false; D.built = fc;
+}
+// Paints the marks on g (set up in game units of the picture). only: a box
+// [x0,y0,x1,y1] in those units - marks outside it are left out.
+function dmgPaint(e, D, g, img, w, h, k, gl3, only){
+  const away = function(m, kind){
+    if(!only) return false;
+    const b = dmgMarkBox(m, kind, w, h);
+    return b[2] < only[0] || b[0] > only[2] || b[3] < only[1] || b[1] > only[3];
+  };
   if(!gl3) g.drawImage(img, 0, 0, w, h);
   // dark windows
   const inf = D.inf, kx = w/img.width, ky = h/img.height;
@@ -2340,6 +2393,7 @@ function dmgBuild(e, D){
   g.globalCompositeOperation = gl3 ? 'source-over' : 'source-atop';
   // scoring: a streak of small splashes along the line the shot came in
   for(const s of D.scorch){
+    if(away(s, 's')) continue;
     // a hit marks a few metres of plating, whatever the ship's size
     // v275 (F89): fix - how far a repair drone's beam has faded it (0..1)
     const gt = Math.min(1, (fc - s.t0)/DMG_GROW)*(1 - (s.fix||0)), r = Math.min(s.r*h, DMG_MARK_MAX);
@@ -2360,6 +2414,7 @@ function dmgBuild(e, D){
   const unit = Math.max(0.35, 1/k);              // about one screen pixel
   // tears
   for(const gs of D.gashes){
+    if(away(gs, 'g')) continue;
     // v275 (F89): faded by a repair beam or as the hull comes back
     const ga = gs.fixed ? 0 : 1 - (gs.fix||0);
     if(ga <= 0) continue;
@@ -2402,6 +2457,7 @@ function dmgBuild(e, D){
   g.globalAlpha = 1;
   // craters: a charred pit
   for(const c of D.craters){
+    if(away(c, 'c')) continue;
     const gt = Math.min(1, (fc - c.t0)/DMG_GROW);
     const cx = (c.u*0.5+0.5)*w, cy = (c.v*0.5+0.5)*h, r = h*0.07*(0.4+0.6*gt);
     const gr = g.createRadialGradient(cx, cy, r*0.5, cx, cy, r*2.2);
@@ -2413,10 +2469,6 @@ function dmgBuild(e, D){
     g.strokeStyle = 'rgba(205,198,186,0.45)'; g.lineWidth = unit; g.stroke();
   }
   if(gl3) clipToHull(g, e.img, img, w, h);
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.globalCompositeOperation = 'source-over';
-  g.restore();
-  D.dirty = false; D.built = fc;
 }
 function dmgK(e){
   return Math.max(1, Math.min(RES_X, 1/Math.max(0.05, e.sc), DMG_K_MAX));
@@ -2991,7 +3043,7 @@ function hulkPieces(src, sw, sh, k, poly, cuts){
 function dmgBreakup(e){
   const img = IMGS[e.img]; if(!img) return false;
   const D = dmgState(e);
-  if(D){ D.dead = D.inf.zones.length; D.dying.length = 0; dmgBuild(e, D); }
+  if(D){ D.dead = D.inf.zones.length; D.dying.length = 0; D._keys = null; dmgBuild(e, D); }   // F203: whole, the pieces are not in it
   const src = (D && D.can) ? D.can : img;
   const w = img.width*e.sc, h = img.height*e.sc, k = D ? (D.k||dmgK(e)) : dmgK(e);
   const n = e.type==='cruiser' ? 2 + (Math.random()<0.5 ? 1 : 0)

@@ -1751,15 +1751,19 @@ function f3dDmgBind(e, L){
   // the marks: uploaded again when they were drawn again
   if(!D.t3 || D.t3.gl !== gl || D.t3b !== D.built){
     // F203 (v532): only the part that was drawn again goes up
-    const r = D.upRect, t = D.t3;
+    const ps = D.upParts, t = D.t3;
     const same = t && t.gl === gl && !D.upWhole && t.w === D.can.width && t.h === D.can.height;
-    if(same && r){
+    if(same && ps && ps.length){
+      // F203: only the pieces that were painted again go up
       gl.activeTexture(gl.TEXTURE5);
       gl.bindTexture(gl.TEXTURE_2D, t.t);
-      const part = D.can.getContext('2d').getImageData(r[0], r[1], r[2] - r[0], r[3] - r[1]);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, r[0], r[1], gl.RGBA, gl.UNSIGNED_BYTE, part);
-    } else if(!same) D.t3 = f3dDmgTex(t, D.can);   // same and no part: nothing new to send
-    D.t3b = D.built; D.upRect = null; D.upWhole = false;
+      for(const q of ps) gl.texSubImage2D(gl.TEXTURE_2D, 0, q.r[0], q.r[1], gl.RGBA, gl.UNSIGNED_BYTE, q.can);
+    } else if(!same){
+      // the whole picture is needed: it must be painted whole first
+      if(D.canStale){ D._keys = null; dmgBuild(e, D); }
+      D.t3 = f3dDmgTex(t, D.can);
+    }
+    D.t3b = D.built; D.upParts = null; D.upWhole = false;
   }
   // model (normalised) -> the sprite's box, as f3dMat and f3dMounts place her
   const vw = F3D_VIEW[e.img] || 0, cv = Math.cos(vw), sv = Math.sin(vw);
