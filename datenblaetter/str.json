@@ -2996,7 +2996,7 @@
    "original": {
     "laenge_m": null,
     "huelle": 800000.0,
-    "schild": 0.0,
+    "schild": 800000.0,
     "tempo_m_s": 15.0,
     "tempo_rueck_m_s": 0.0,
     "drehzeit_s": [
@@ -3019,7 +3019,7 @@
    },
    "spiel": {
     "huelle": 275862.1,
-    "schild": 0.0,
+    "schild": 275862.1,
     "schild_hinweis": "",
     "tempo_m_s": 29.0,
     "wendigkeit_rad_s": 0.064

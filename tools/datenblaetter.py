@@ -37,6 +37,9 @@ FIELD_W_M = 6827 / SIZE_UPM                                  # field width in me
 # Classes without shields (GRUNDREGELN 3) - the Lucifer is the only exception.
 NO_SHIELD_CLASSES = {'Kreuzer', 'Korvette', 'Zerstörer', 'Überschwer', 'Station'}
 SHIELD_EXCEPTION = {'sdlucifer'}
+# Silvio 15.12.2026: the Lucifer's shield is the FS1 table's value in every
+# strand (the FS2 table lists 0).
+LUCIFER_SHIELD_FS1 = None
 
 # Sources per strand. 'order' = tables whose values win from first to last;
 # a ship found only in a later table is marked so Silvio can confirm it.
@@ -151,7 +154,9 @@ def subsystems(rec):
 
 
 def build_ship(key, rec, src, size):
-    f = rec['f']
+    f = dict(rec['f'])
+    if key == 'sdlucifer' and LUCIFER_SHIELD_FS1 is not None:
+        f['$Shields'] = str(LUCIFER_SHIELD_FS1)
     kl = klass(key, f)
     vmax = (triple(f.get('$Max Velocity', '')) or [0, 0, 0])[2]
     rot = triple(f.get('$Rotation time', '')) or [None] * 3
@@ -259,6 +264,8 @@ def main():
     mv = {r['name'].lower(): num(r['f'].get('+Weapon Range'))
           for r in parse(T('fs2/tables/mv_root-wep.tbm'))}
 
+    global LUCIFER_SHIELD_FS1
+    LUCIFER_SHIELD_FS1 = num(ships_t['fs1']['sd lucifer']['f'].get('$Shields'))
     keys = {k: dict(eras=v['eras'], names=names_for(k, v.get('tags', []))) for k, v in mounts.items()}
     for k, v in EXTRA.items():
         keys.setdefault(k, v)

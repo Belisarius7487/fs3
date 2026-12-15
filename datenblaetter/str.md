@@ -75,7 +75,7 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | deorionright | GTD Orion | Zerstörer | 438.0 | 34482.8 (100000.0) | 0.0 | 29.0 (15.0) | 0.085 | 100.0 | Türme: AAAf×3, BGreen×3, TerSlash×3, Terran Huge Turret×12, Terran Turret×3 |
 | detyphon | GVD Typhon | Zerstörer | 462.6 | 41379.3 (120000.0) | 0.0 | 29.0 (15.0) | 0.085 | 100.0 | Türme: AAAf×2, BVas×2, FighterKiller×4, Standard Flak×5, Terran Huge Turret×2 |
 | dedemon | SD Demon | Zerstörer | 459.8 | 55172.4 (160000.0) | 0.0 | 38.7 (20.0) | 0.064 | 100.0 | Türme: FighterKiller×5, LRed×2, SAAA×2, SRed×1, Shivan Megafunk Turret×2, Shivan Turret Laser×10, Standard Flak×4 |
-| sdlucifer | SD Lucifer | Zerstörer | 587.4 | 275862.1 (800000.0) | 0.0 | 29.0 (15.0) | 0.064 | 100.0 | Türme: FighterKiller×2, SRed×2, Shivan Cluster×2, Shivan Turret Laser×11 |
+| sdlucifer | SD Lucifer | Zerstörer | 587.4 | 275862.1 (800000.0) | 275862.1 | 29.0 (15.0) | 0.064 | 100.0 | Türme: FighterKiller×2, SRed×2, Shivan Cluster×2, Shivan Turret Laser×11 |
 
 \* Schild laut Tabelle vorhanden, nach Grundregel 3 aber 0 (Großkampfschiffe ohne Schilde, Lucifer ausgenommen).
 
