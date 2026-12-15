@@ -71,6 +71,9 @@ NAME_FIX = {
     'gmrahu': ['SSG Rahu'],
     'sgankh': ['GVSG Ankh', 'PVSG Ankh'],
     'epra': ['GVEP Ra', 'PVEP Ra'],
+    # Silvio 15.12.2026: NTF capital ships take their GTVA counterparts' values.
+    'ntfcodeimos': ['GTCv Deimos'], 'ntfcraeolus': ['GTC Aeolus'], 'ntfcrfenris': ['GTC Fenris'],
+    'ntfcrleviathan': ['GTC Leviathan'], 'ntfdehecate': ['GTD Hecate'], 'ntfdeorion': ['GTD Orion'],
 }
 
 

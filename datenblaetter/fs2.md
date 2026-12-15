@@ -68,12 +68,16 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | fimanticore | SF Manticore | Jäger | 15.5 | 34.5 (100.0) | 172.4 | 168.3 (87.0) | 4.0 | 100.0 | Shivan Mega Laser, Harpoon, Rockeye |
 | fimara | SF Mara | Jäger | 17.8 | 69.0 (200.0) | 213.8 | 135.4 (70.0) | 4.267 | 150.0 | Shivan Mega Laser, Shivan Heavy Laser, Trebuchet, Hornet |
 | codeimos | GTCv Deimos | Korvette | 175.4 | 27586.2 (80000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: AAAf×4, Piranha×2, Standard Flak×6, TerSlash×4, Terran Huge Turret×4, Terran Turret×6 |
+| ntfcodeimos | GTCv Deimos | Korvette | 175.4 | 27586.2 (80000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: AAAf×4, Piranha×2, Standard Flak×6, TerSlash×4, Terran Huge Turret×4, Terran Turret×6 |
 | cosobek | GVCv Sobek | Korvette | 153.6 | 27586.2 (80000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: AAAf×4, Standard Flak×5, Terran Huge Turret×3, Terran Turret×8, VSlash×2 |
 | coiceni | NTF Iceni | Korvette | 231.6 | 31034.5 (90000.0) | 0.0 | 67.7 (35.0) | 0.128 | 100.0 | Türme: BGreen×3, MX-52×2, Piranha×2, Standard Flak×2, Terran Huge Turret×7, Terran Turret×9 |
 | comoloch | SCv Moloch | Korvette | 176.8 | 27586.2 (80000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: Heavy Flak×1, MX-52×2, Piranha×1, SRed×3, Shivan Cluster×1, Shivan Turret Laser×5, Standard Flak×3 |
 | craeolus | GTC Aeolus | Kreuzer | 86.4 | 13103.4 (38000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: AAAf×2, SGreen×2, Standard Flak×6, Terran Huge Turret×2 |
+| ntfcraeolus | GTC Aeolus | Kreuzer | 86.4 | 13103.4 (38000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: AAAf×2, SGreen×2, Standard Flak×6, Terran Huge Turret×2 |
 | crfenris | GTC Fenris | Kreuzer | 82.6 | 3448.3 (10000.0) | 0.0 | 38.7 (20.0) | 0.32 | 100.0 | Türme: AAAf×2, Fusion Mortar×1, LTerSlash×1, Terran Turret×5 |
+| ntfcrfenris | GTC Fenris | Kreuzer | 82.6 | 3448.3 (10000.0) | 0.0 | 38.7 (20.0) | 0.32 | 100.0 | Türme: AAAf×2, Fusion Mortar×1, LTerSlash×1, Terran Turret×5 |
 | crleviathan | GTC Leviathan | Kreuzer | 82.6 | 12069.0 (35000.0) | 0.0 | 19.3 (10.0) | 0.16 | 100.0 | Türme: AAAf×4, Fusion Mortar×1, SGreen×1, Terran Turret×3 |
+| ntfcrleviathan | GTC Leviathan | Kreuzer | 82.6 | 12069.0 (35000.0) | 0.0 | 19.3 (10.0) | 0.16 | 100.0 | Türme: AAAf×4, Fusion Mortar×1, SGreen×1, Terran Turret×3 |
 | mehippocrates | GTM Hippocrates | Kreuzer | 116.0 | 3448.3 (10000.0) | 0.0 | 38.7 (20.0) | 0.32 | 100.0 | Türme: AAAf×1, LTerSlash×1, Terran Turret×3 |
 | scfaustus | GTSC Faustus | Kreuzer | 64.4 | 1034.5 (3000.0) | 0.0 | 48.4 (25.0) | 0.107 | 100.0 | Türme: Akheton SDG×1, Rockeye×1, Subach HL-7×3, Tempest×1, Terran Turret Weak×3 |
 | sgmjolnir | GTSG Mjolnir | Kreuzer | 53.6 | 862.1 (2500.0) | 0.0 * | 0.0 (0.0) | 0.0 | 100.0 | Türme: MjolnirBeam×1 |
@@ -99,8 +103,10 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | trisis | GVT Isis | Transporter | 25.9 | 1724.1 (5000.0) | 0.0 | 67.7 (35.0) | 3.2 | 0.0 | Türme: Mekhu HL-7×2 |
 | trazrael | ST Azrael | Transporter | 44.2 | 689.7 (2000.0) | 0.0 | 106.4 (55.0) | 3.2 | 0.0 | Türme: Shivan Light Laser×3 |
 | dehecate | GTD Hecate | Zerstörer | 466.8 | 34482.8 (100000.0) | 0.0 | 29.0 (15.0) | 0.085 | 100.0 | Türme: AAAf×6, BGreen×1, Heavy Flak×2, Long Range Flak×2, Standard Flak×6, TerSlash×4, Terran Huge Turret×1, Terran Turret×5 |
+| ntfdehecate | GTD Hecate | Zerstörer | 466.8 | 34482.8 (100000.0) | 0.0 | 29.0 (15.0) | 0.085 | 100.0 | Türme: AAAf×6, BGreen×1, Heavy Flak×2, Long Range Flak×2, Standard Flak×6, TerSlash×4, Terran Huge Turret×1, Terran Turret×5 |
 | deorionleft | GTD Orion | Zerstörer | 438.0 | 34482.8 (100000.0) | 0.0 | 29.0 (15.0) | 0.085 | 100.0 | Türme: AAAf×3, BGreen×3, TerSlash×3, Terran Huge Turret×12, Terran Turret×3 |
 | deorionright | GTD Orion | Zerstörer | 438.0 | 34482.8 (100000.0) | 0.0 | 29.0 (15.0) | 0.085 | 100.0 | Türme: AAAf×3, BGreen×3, TerSlash×3, Terran Huge Turret×12, Terran Turret×3 |
+| ntfdeorion | GTD Orion | Zerstörer | 438.0 | 34482.8 (100000.0) | 0.0 | 29.0 (15.0) | 0.085 | 100.0 | Türme: AAAf×3, BGreen×3, TerSlash×3, Terran Huge Turret×12, Terran Turret×3 |
 | dehatshepsut | GVD Hatshepsut | Zerstörer | 457.2 | 46551.7 (135000.0) | 0.0 | 29.0 (15.0) | 0.085 | 100.0 | Türme: AAAf×4, BVas×3, Fusion Mortar×5, SVas×1, Standard Flak×11, Terran Huge Turret×6 |
 | detyphon | GVD Typhon | Zerstörer | 462.6 | 41379.3 (120000.0) | 0.0 | 29.0 (15.0) | 0.085 | 100.0 | Türme: AAAf×2, BVas×2, FighterKiller×4, Standard Flak×5, Terran Huge Turret×2 |
 | dedemon | SD Demon | Zerstörer | 459.8 | 55172.4 (160000.0) | 0.0 | 38.7 (20.0) | 0.064 | 100.0 | Türme: FighterKiller×5, LRed×2, SAAA×2, SRed×1, Shivan Megafunk Turret×2, Shivan Turret Laser×10, Standard Flak×4 |
@@ -215,10 +221,4 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 - `inknossosfront` (ancients, kulisse): nicht in den Tabellen gefunden
 - `inpolaris` (GTI Polaris Extension): nicht in den Tabellen gefunden
 - `inpolarispylon` (GTI Polaris Pylon): nicht in den Tabellen gefunden
-- `ntfcodeimos` (NTCv Deimos): nicht in den Tabellen gefunden
-- `ntfcraeolus` (NTC Aeolus): nicht in den Tabellen gefunden
-- `ntfcrfenris` (NTC Fenris): nicht in den Tabellen gefunden
-- `ntfcrleviathan` (NTC Leviathan): nicht in den Tabellen gefunden
-- `ntfdehecate` (NTD Hecate): nicht in den Tabellen gefunden
-- `ntfdeorion` (NTD Orion): nicht in den Tabellen gefunden
 - `suphidias` (ohne Tabellenname): nicht in den Tabellen gefunden

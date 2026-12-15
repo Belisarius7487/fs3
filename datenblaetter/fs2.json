@@ -4457,6 +4457,336 @@
    }
   },
   {
+   "key": "ntfcodeimos",
+   "name": "GTCv Deimos",
+   "klasse": "Korvette",
+   "quelle": "FS2-Tabelle",
+   "zeichengroesse_m": 175.4,
+   "zeichengroesse_einheiten": 657.8,
+   "original": {
+    "laenge_m": null,
+    "huelle": 80000.0,
+    "schild": 0.0,
+    "tempo_m_s": 30.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     100.0,
+     100.0,
+     80.0
+    ],
+    "beschl": 8.0,
+    "bremse": 4.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 2.0,
+    "waffenenergie": 100.0,
+    "energieleistung": 100.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "big damage",
+     "corvette"
+    ],
+    "punkte": 800.0
+   },
+   "spiel": {
+    "huelle": 27586.2,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 58.0,
+    "wendigkeit_rad_s": 0.128
+   },
+   "unterbereiche_prozent": {
+    "sensors": 5.0,
+    "navigation": 5.0,
+    "weapons": 5.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Terran Huge Turret": 4,
+    "Standard Flak": 6,
+    "AAAf": 4,
+    "TerSlash": 4,
+    "Terran Turret": 6,
+    "Piranha": 2
+   }
+  },
+  {
+   "key": "ntfcraeolus",
+   "name": "GTC Aeolus",
+   "klasse": "Kreuzer",
+   "quelle": "FS2-Tabelle",
+   "zeichengroesse_m": 86.4,
+   "zeichengroesse_einheiten": 324,
+   "original": {
+    "laenge_m": null,
+    "huelle": 38000.0,
+    "schild": 0.0,
+    "tempo_m_s": 30.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     100.0,
+     100.0,
+     80.0
+    ],
+    "beschl": 8.0,
+    "bremse": 4.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 2.0,
+    "waffenenergie": 100.0,
+    "energieleistung": 100.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cruiser"
+    ],
+    "punkte": 500.0
+   },
+   "spiel": {
+    "huelle": 13103.4,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 58.0,
+    "wendigkeit_rad_s": 0.128
+   },
+   "unterbereiche_prozent": {
+    "sensors": 5.0,
+    "navigation": 5.0,
+    "weapons": 5.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Terran Huge Turret": 2,
+    "Standard Flak": 6,
+    "AAAf": 2,
+    "SGreen": 2
+   }
+  },
+  {
+   "key": "ntfcrfenris",
+   "name": "GTC Fenris",
+   "klasse": "Kreuzer",
+   "quelle": "FS2-Tabelle",
+   "zeichengroesse_m": 82.6,
+   "zeichengroesse_einheiten": 309.8,
+   "original": {
+    "laenge_m": null,
+    "huelle": 10000.0,
+    "schild": 0.0,
+    "tempo_m_s": 20.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     40.0,
+     40.0,
+     40.0
+    ],
+    "beschl": 10.0,
+    "bremse": 5.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.0,
+    "waffenenergie": 100.0,
+    "energieleistung": 90.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cruiser",
+     "in tech database"
+    ],
+    "punkte": 100.0
+   },
+   "spiel": {
+    "huelle": 3448.3,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 38.7,
+    "wendigkeit_rad_s": 0.32
+   },
+   "unterbereiche_prozent": {
+    "sensors": 4.0,
+    "communication": 4.0,
+    "navigation": 4.0,
+    "weapons": 4.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Terran Turret": 5,
+    "LTerSlash": 1,
+    "AAAf": 2,
+    "Fusion Mortar": 1
+   }
+  },
+  {
+   "key": "ntfcrleviathan",
+   "name": "GTC Leviathan",
+   "klasse": "Kreuzer",
+   "quelle": "FS2-Tabelle",
+   "zeichengroesse_m": 82.6,
+   "zeichengroesse_einheiten": 309.8,
+   "original": {
+    "laenge_m": null,
+    "huelle": 35000.0,
+    "schild": 0.0,
+    "tempo_m_s": 10.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     80.0,
+     130.0,
+     100.0
+    ],
+    "beschl": 18.0,
+    "bremse": 7.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.0,
+    "waffenenergie": 100.0,
+    "energieleistung": 90.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cruiser",
+     "in tech database"
+    ],
+    "punkte": 200.0
+   },
+   "spiel": {
+    "huelle": 12069.0,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 19.3,
+    "wendigkeit_rad_s": 0.16
+   },
+   "unterbereiche_prozent": {
+    "sensors": 4.0,
+    "communication": 4.0,
+    "navigation": 4.0,
+    "weapons": 14.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Terran Turret": 3,
+    "SGreen": 1,
+    "AAAf": 4,
+    "Fusion Mortar": 1
+   }
+  },
+  {
+   "key": "ntfdehecate",
+   "name": "GTD Hecate",
+   "klasse": "Zerstörer",
+   "quelle": "FS2-Tabelle",
+   "zeichengroesse_m": 466.8,
+   "zeichengroesse_einheiten": 1750.5,
+   "original": {
+    "laenge_m": null,
+    "huelle": 100000.0,
+    "schild": 0.0,
+    "tempo_m_s": 15.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     150.0,
+     150.0,
+     150.0
+    ],
+    "beschl": 20.0,
+    "bremse": 10.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.5,
+    "waffenenergie": 100.0,
+    "energieleistung": 100.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "capital",
+     "big damage",
+     "in tech database"
+    ],
+    "punkte": 1300.0
+   },
+   "spiel": {
+    "huelle": 34482.8,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 29.0,
+    "wendigkeit_rad_s": 0.085
+   },
+   "unterbereiche_prozent": {
+    "navigation": 5.0,
+    "weapons": 5.0,
+    "sensors": 5.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Heavy Flak": 2,
+    "AAAf": 6,
+    "Terran Huge Turret": 1,
+    "Long Range Flak": 2,
+    "Standard Flak": 6,
+    "Terran Turret": 5,
+    "BGreen": 1,
+    "TerSlash": 4
+   }
+  },
+  {
+   "key": "ntfdeorion",
+   "name": "GTD Orion",
+   "klasse": "Zerstörer",
+   "quelle": "FS2-Tabelle",
+   "zeichengroesse_m": 438.0,
+   "zeichengroesse_einheiten": 1642.5,
+   "original": {
+    "laenge_m": null,
+    "huelle": 100000.0,
+    "schild": 0.0,
+    "tempo_m_s": 15.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     150.0,
+     150.0,
+     150.0
+    ],
+    "beschl": 20.0,
+    "bremse": 10.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.5,
+    "waffenenergie": 100.0,
+    "energieleistung": 100.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "capital",
+     "big damage",
+     "in tech database"
+    ],
+    "punkte": 1000.0
+   },
+   "spiel": {
+    "huelle": 34482.8,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 29.0,
+    "wendigkeit_rad_s": 0.085
+   },
+   "unterbereiche_prozent": {
+    "navigation": 5.0,
+    "communication": 5.0,
+    "weapons": 15.0,
+    "sensors": 5.0,
+    "engines": 35.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "BGreen": 3,
+    "Terran Huge Turret": 12,
+    "TerSlash": 3,
+    "AAAf": 3,
+    "Terran Turret": 3
+   }
+  },
+  {
    "key": "scfaustus",
    "name": "GTSC Faustus",
    "klasse": "Kreuzer",
@@ -8065,48 +8395,6 @@
    "key": "inpolarispylon",
    "namen": [
     "GTI Polaris Pylon"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
-   "key": "ntfcodeimos",
-   "namen": [
-    "NTCv Deimos"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
-   "key": "ntfcraeolus",
-   "namen": [
-    "NTC Aeolus"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
-   "key": "ntfcrfenris",
-   "namen": [
-    "NTC Fenris"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
-   "key": "ntfcrleviathan",
-   "namen": [
-    "NTC Leviathan"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
-   "key": "ntfdehecate",
-   "namen": [
-    "NTD Hecate"
-   ],
-   "grund": "nicht in den Tabellen gefunden"
-  },
-  {
-   "key": "ntfdeorion",
-   "namen": [
-    "NTD Orion"
    ],
    "grund": "nicht in den Tabellen gefunden"
   },
