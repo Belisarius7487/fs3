@@ -1351,6 +1351,8 @@ function unseenTarget(e){
 function smallTarget(e){
   // F202: a 'chase' order names her target (GRUNDREGELN 6).
   if(e.bef && e.bef.t==='chase' && typeof ordTarget==='function'){ const _ot = ordTarget(e); if(_ot) return _ot; }
+  // F202 (GRUNDREGELN 6): our small craft protect the blue-marked ships.
+  if(e.side==='ally' && typeof protTarget==='function' && !(e.bef && e.bef.t==='chase')){ const _pt = protTarget(e); if(_pt) return _pt; }
   if(e.side==='ally'){
     // F163: nothing left to fight and the node is open - they make for it.
     const _nq = (typeof nodeRunPoint === 'function') ? nodeRunPoint() : null;
@@ -1569,6 +1571,7 @@ function runPoint(e, t){
 }
 function flySmall(e){
   const t=smallTarget(e);
+  e._tgt = t;                       // F202: who she is after (protAttackers)
   // v323 (M21): a small craft taken out of the fight (kulisse) stays where
   // she is. Scenery only stopped her firing, not her flying, so the
   // captured Dragon kept dogfighting and the Charon chased her about.

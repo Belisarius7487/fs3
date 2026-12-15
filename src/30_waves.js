@@ -3250,6 +3250,18 @@ const SCRIPT_WAVES = {
         bef:{t:'wp', p:[[700,470]]}}
       ], ev:[]},
 
+  // Bench for the protection rules (F202, GRUNDREGELN 6), &m=98: four
+  // wingmen, two blue-marked transports standing still; three bombers go
+  // for P1, two fighters for P2. Most of the wingmen should be on P1.
+  98:{name:'Test: Protect', ship:'fimyrmidon', pri:['subach'], sec:'harpoon', fac:'shivan', o:'clear', live:12,
+      ziel:'Watch them', u:[
+       {id:'W1', c:'fi', n:1, size:4, spr:'fimyrmidon', side:'ally', x:120, y:280, label:'Alpha'},
+       {id:'P1', mark:'protect', c:'fr', n:1, spr:'frtriton', side:'ally', noWarp:true, x:300, y:150, label:'Triton 1', bef:{t:'stay'}},
+       {id:'P2', mark:'protect', c:'fr', n:1, spr:'frtriton', side:'ally', noWarp:true, x:300, y:400, label:'Triton 2', bef:{t:'stay'}},
+       {id:'EB', c:'bo', n:1, size:3, spr:'boseraphim', fac:'shivan', x:620, y:150, bef:{t:'chase', z:'P1'}},
+       {id:'EF', c:'fi', n:1, size:2, spr:'fimanticore', fac:'shivan', x:620, y:400, bef:{t:'chase', z:'P2'}}
+      ], ev:[]},
+
   // Test bench for capital ship deaths (F194, Silvio, 13.12.2026), reached
   // with &m=96. Ten capital ships in two rows, each with a sliver of hull and
   // no shield, that ignore the player and do not fire: one or two shots and

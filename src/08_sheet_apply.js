@@ -85,9 +85,12 @@ function sheetTick(){
 // (Silvio, 15.12.2026: the player turns as the sheet says, like everyone).
 function sheetPlayer(){
   if(typeof player === 'undefined' || !player || !player.ship) return;
-  if(player._sheetKey === player.ship + '|' + sheetStrand()) return;
+  // Read again every mission, so nothing else (the old cycle growth of
+  // nextWave) can change his hull between missions.
+  const key = player.ship + '|' + sheetStrand() + '|' + wave;
+  if(player._sheetKey === key) return;
   const rec = sheetOf(player.ship);
-  player._sheetKey = player.ship + '|' + sheetStrand();
+  player._sheetKey = key;
   if(!rec){ SHEET_MISSING[player.ship] = true; return; }
   const hf = player.maxHp > 0 ? player.hp/player.maxHp : 1;
   const sf = player.maxSh > 0 ? player.sh/player.maxSh : 1;

@@ -7,6 +7,7 @@
 //   {t:'none'}                           no order (the default)
 //   {t:'depart', node:'ID'}              leave by jump, in that node or here
 //   {t:'ram', z:'ID'}                    ram ship ID
+//   {t:'guard', z:'ID'}                  protect ship ID (small craft: her attackers)
 // The behaviour of an order is the same for every ship. The class only acts
 // through the sheet values: top speed, acceleration and braking time, turn
 // rate and its run-up (inertia), fixed guns or turrets.
@@ -189,7 +190,7 @@ function ordRamHit(o, t){
 function ordMove(o){
   ordInit(o);
   const b = o.bef, sp = o.spd || 0;
-  if(ordSmall(o) && (b.t === 'chase' || b.t === 'none')) return flySmall(o);
+  if(ordSmall(o) && (b.t === 'chase' || b.t === 'none' || b.t === 'guard')) return flySmall(o);
   let hd = o.head, vd = 0;
   if(b.t === 'wp' && b.p && b.p.length){
     if(o.wpI >= b.p.length) o.wpI = b.loop ? 0 : b.p.length;
@@ -208,7 +209,7 @@ function ordMove(o){
         vd = Math.min(sp, Math.sqrt(2*dn*Math.max(0, d - ORD_ARRIVE_M*SHEET_UPM*0.5)));
       }
     }
-  } else if(b.t === 'chase' || b.t === 'ram'){
+  } else if(b.t === 'chase' || b.t === 'ram' || b.t === 'guard'){
     const t = ordTarget(o);
     if(t){
       const d = Math.hypot(t.x - o.x, t.y - o.y);
@@ -274,4 +275,87 @@ function ordAlly(a){
   }
   allyFire(a);
   updateBeams(a);
+}
+
+// ── WINGMEN AND PROTECTED SHIPS ──────────────────────────────
+// GRUNDREGELN 6 (F202 part 7). Our small craft protect the ships the
+// mission marks blue (PROTECT), actively: they go for the foes that attack
+// such a ship, or close in on her, before those get their run in.
+//   1. A 'guard' order from the original names her ship: that one.
+//   2. Otherwise the most threatened protected ship; a bomber weighs far
+//      more than a fighter.
+//   3. Threatened alike: the wingmen share out evenly.
+//   4. A wingman stays with her ship until no foe attacks it any more
+//      (destroyed, jumped out or turned away), then chooses again.
+// With no protected ship in danger she flies her own order.
+const PROT_W_BOMBER = 5, PROT_W_FIGHTER = 1, PROT_W_CAPITAL = 3;
+const PROT_NEAR_M = 700;       // a foe this close to a protected ship counts as attacking it
+
+function protShips(){
+  const out = [];
+  for(const a of allies){
+    if(a.dead || a.warp > 0 || a.warpOut > 0 || a.small) continue;
+    if(missionMark(a) === MARK_WORDS.protect || a.guard) out.push(a);
+  }
+  return out;
+}
+// The foes attacking ship p: those that aim at her, and those that came
+// close enough to start their run.
+function protAttackers(p){
+  const out = [];
+  const near = PROT_NEAR_M*SHEET_UPM + ordHalfLen(p);
+  for(const e of enemies){
+    if(e.dead || e.warp > 0 || e.warpOut > 0 || e.scenery || e.type === 'asteroid' || e.type === 'container') continue;
+    const at = e._tgt === p || (e.beams && e.beams.some(function(b){ return b.tgt === p; }));
+    if(at || Math.hypot(e.x - p.x, e.y - p.y) < near) out.push(e);
+  }
+  return out;
+}
+function protWeight(e){
+  if(e.type === 'bomber') return PROT_W_BOMBER;
+  if(e.type === 'fighter') return PROT_W_FIGHTER;
+  return gunIsBig(e) ? PROT_W_CAPITAL : PROT_W_FIGHTER;
+}
+// Picks her protected ship (rules 1 to 4) and returns the foe she goes for,
+// or null when no protected ship is under attack.
+function protTarget(w){
+  if(w.side !== 'ally' || !ordSmall(w)) return null;
+  const ships = protShips();
+  // 1. her order names the ship
+  if(w.bef && w.bef.t === 'guard'){
+    const g = ordTarget(w);
+    w._guard = g;
+    if(!g) return null;
+    return protPick(w, g);
+  }
+  if(!ships.length){ w._guard = null; return null; }
+  // 4. she keeps her ship while it is attacked
+  if(w._guard && ships.indexOf(w._guard) >= 0){
+    const t = protPick(w, w._guard);
+    if(t) return t;
+  }
+  // 2 and 3: the threat on each ship, shared by the wingmen already on it
+  let best = null, bs = 0;
+  for(const p of ships){
+    let th = 0;
+    for(const e of protAttackers(p)) th += protWeight(e);
+    if(!th) continue;
+    let on = 0;
+    for(const a of allies) if(a !== w && a._guard === p && !a.dead) on++;
+    const sc = th/(on + 1);
+    if(sc > bs){ bs = sc; best = p; }
+  }
+  w._guard = best;
+  return best ? protPick(w, best) : null;
+}
+// Among the foes on her ship: a bomber before a fighter, the nearer first.
+function protPick(w, p){
+  let best = null, bs = -1;
+  for(const e of protAttackers(p)){
+    if(gunIsBig(e)) continue;              // a wingman does not dogfight a cruiser
+    const d = Math.hypot(e.x - w.x, e.y - w.y);
+    const s = protWeight(e)*1e6 - d;
+    if(s > bs){ bs = s; best = e; }
+  }
+  return best;
 }

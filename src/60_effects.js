@@ -1015,30 +1015,50 @@ function playerDie(){STATS.livesLost++; player.mvx=0; player.mvy=0;
   plogSync();}           // the refill is no repair
 
 
-// How far out beside the named ship he comes back, in world units: clear of
-// her hull and of the swarm on her, within one run of her reactors.
-const RESPAWN_OUT = 1400;
+// F202 (GRUNDREGELN 8): the player comes back on his own side, the left, at
+// the height of his wing - or, with no wing left, of the ship of the most
+// important open job - and clear of every foe. Candidates are tried from
+// that height outwards; the first one that keeps RESPAWN_SAFE_M from all
+// foes wins, else the one that keeps the most.
+const RESPAWN_SAFE_M = 400;
+const RESPAWN_X = 80;                 // grid points from the left edge
+function respawnHeight(){
+  const wing = allies.filter(function(a){
+    return (a.type === 'fighter' || a.type === 'bomber') && !a.dead && !(a.warp > 0) && !(a.warpOut > 0) && !a.drone;
+  });
+  if(wing.length){ let y = 0; for(const a of wing) y += a.y; return y/wing.length; }
+  const o = (typeof mlogOpen === 'function') ? mlogOpen() : null;
+  if(o && o.zu){
+    for(const id of String(o.zu).split('+'))
+      for(const t of byId(id)) if(!t.dead && t.y != null) return t.y;
+  }
+  return null;
+}
 function respawnPoint(){
-  const def = {x:80*FIELD_K, y:MH/2};
-  if(typeof waveRespawn === 'undefined' || !waveRespawn) return def;
-  const list = (typeof byId === 'function') ? byId(waveRespawn) : null;
-  if(!list || !list.length) return def;
-  const t = list[0];
-  if(t.x == null || t.y == null) return def;
-  const half = (IMGS[t.img] ? IMGS[t.img].width*t.sc*0.5 : 0);
-  // The playing field itself (0 to MW), not the world: WX0 reaches about 150
-  // grid points left of the field, which is where ships fly in from - clamped
-  // to that, he came back off the left of the picture again.
-  const lo = 60, hi = MW - 60;
-  // Both sides of her, each held inside the field, and the one that keeps
-  // more of the standoff wins. Taking the left side first and only flipping
-  // when it fell off the field put him back at the far edge once she was
-  // past the middle - which is the very thing this is for.
-  const a = Math.max(lo, Math.min(hi, t.x - half - RESPAWN_OUT));
-  const b = Math.max(lo, Math.min(hi, t.x + half + RESPAWN_OUT));
-  const ga = Math.abs(a - t.x) - half, gb = Math.abs(b - t.x) - half;
-  return {x: (ga >= gb) ? a : b,
-          y: Math.max(WY0 + 60, Math.min(WY1 - 60, t.y))};
+  const f = ordField();
+  const y0 = respawnHeight();
+  const yc = (y0 == null) ? (f.y0 + f.y1)/2 : Math.max(f.y0 + 60, Math.min(f.y1 - 60, y0));
+  const foes = enemies.filter(function(e){ return !e.dead && !(e.warp > 0) && e.type !== 'asteroid' && e.type !== 'container'; });
+  const clear = function(x, y){
+    let m = Infinity;
+    for(const e of foes) m = Math.min(m, Math.hypot(e.x - x, e.y - y) - ordHalfLen(e));
+    return m;
+  };
+  const safe = RESPAWN_SAFE_M*SHEET_UPM;
+  let best = null, bm = -Infinity;
+  const step = 40*FIELD_K;
+  for(let k = 0; k <= 12; k++){
+    for(const sg of (k ? [1, -1] : [1])){
+      const y = yc + sg*k*step;
+      if(y < f.y0 + 60 || y > f.y1 - 60) continue;
+      for(const gx of [RESPAWN_X, RESPAWN_X*0.5, RESPAWN_X*2]){
+        const x = gx*FIELD_K, m = clear(x, y);
+        if(m >= safe) return {x:x, y:y};
+        if(m > bm){ bm = m; best = {x:x, y:y}; }
+      }
+    }
+  }
+  return best || {x:RESPAWN_X*FIELD_K, y:yc};
 }
 
 function launchGame(){

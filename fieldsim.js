@@ -253,6 +253,47 @@ scenario('Subsysteme m=97: engines, navigation, weapons, communication', 'm=97',
   r.weaponsOutSilent = fired === 0 && !(li.beams || []).some(b => b.state === 'firing');
   return r;`);
 
+// F202 part 7 (GRUNDREGELN 6): wingmen go to the most threatened protected
+// ship (bombers weigh more), the rest share out, and each takes an attacker
+// of her own ship.
+scenario('Schutzregeln m=98: wingmen to the threatened ships', 'm=98', `
+  const r = {};
+  draw();
+  const bb = window._briefBtnRect;
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  for(const id of ['P1','P2']) for(const o of byId(id)){ o.hp = o.maxHp = 1e7; }
+  FS.step(6*TICK_HZ);
+  const p1 = byId('P1')[0], p2 = byId('P2')[0];
+  const w = allies.filter(a => a.small && a.type === 'fighter' && !a.dead);
+  const on1 = w.filter(a => a._guard === p1).length, on2 = w.filter(a => a._guard === p2).length;
+  r.wingmen = w.length;
+  r.split = on1 + '/' + on2;
+  r.moreOnBombers = on1 > on2;
+  r.eachOnAnAttacker = w.every(a => !a._guard || (a._tgt && protAttackers(a._guard).indexOf(a._tgt) >= 0));
+  return r;`);
+
+// F202 part 8 (GRUNDREGELN 8): after a death he comes back on the left, at
+// the height of his wing, clear of every foe.
+scenario('Respawn m=98: left, by his wing, clear of foes', 'm=98', `
+  const r = {};
+  draw();
+  const bb = window._briefBtnRect;
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(4*TICK_HZ);
+  lives = 5;
+  // a foe parked right where he would come back by default
+  const foe = enemies.find(e => e.type === 'fighter' || e.type === 'bomber');
+  const wing = allies.filter(a => a.type === 'fighter' && !a.dead);
+  let wy = 0; for(const a of wing) wy += a.y; wy /= wing.length;
+  foe.x = 80*FIELD_K; foe.y = Math.max(HUD_H + 60, Math.min(MH - 60, wy)); foe.vx = foe.vy = 0;
+  const f0 = {x:foe.x, y:foe.y};
+  playerDie();
+  r.onTheLeft = player.x < MW*0.25;
+  r.nearWingHeight = Math.abs(player.y - wy) < 600*FIELD_K/8.534*3.75;
+  r.clearOfFoes = enemies.filter(e => !e.dead && !(e.warp > 0)).every(e => Math.hypot(e.x - player.x, e.y - player.y) - ordHalfLen(e) >= RESPAWN_SAFE_M*SHEET_UPM - 1);
+  r.wingWasThere = wing.length > 0;
+  return r;`);
+
 // F178: in M3 the Omega comes only after the field is clear AND P1 is
 // scanned, and she loads P1 (not K1).
 scenario('F178 M3 Omega nimmt gescannte Kiste', 'm=3', `

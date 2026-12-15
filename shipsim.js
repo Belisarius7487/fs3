@@ -857,8 +857,11 @@ ok('nextWave scales from the hull base, not from 100', src.includes('player.maxH
 // the hull refill or the placement goes missing.
 ok('respawn restores the full hull', src.includes('player.hp=player.maxHp;') &&
    /player\.x=_rp\.x;player\.y=_rp\.y;/.test(src));
-ok('and he comes back at the left edge unless the mission names a ship',
-   /function respawnPoint\(\)\{[\s\S]{0,240}?x:80\*FIELD_K/.test(src));
+// F202 (GRUNDREGELN 8, Silvio 15.12.2026): he comes back on the left, at
+// the height of his wing or of the main open job, clear of foes. Measured in
+// the real game by fieldsim 'Respawn m=98'.
+ok('and he comes back on the left, by his wing or his job, clear of foes',
+   /function respawnPoint\(\)\{[\s\S]{0,400}?respawnHeight\(\)/.test(src) && /RESPAWN_SAFE_M/.test(src));
 
 console.log('\n' + (fails ? fails+' FAILED' : 'all passed'));
 process.exit(fails?1:0);
