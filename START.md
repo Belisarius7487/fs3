@@ -4,6 +4,7 @@ Browserspiel FS3 für die HLP-Community. Silvio Walther ist kreativer Leiter, ke
 
 ## Stand (15.12.2026)
 
+- **15.12.2026 Schritt 2 (Datenblätter): Entwurf liegt in `datenblaetter/` (fs1, str, fs2; `README.md` dort). Faktoren, Zielarten und Lücken warten auf Silvios Abnahme.**
 - **15.12.2026: Grundsatzgespräch, `GRUNDREGELN.md` von Silvio abgenommen. Gilt ab sofort vor allem anderen.** Alle Schiffs-, Waffen- und Verhaltenswerte nur global, Missionen aus den .fs2-Originalen. Alle Missionen werden neu gebaut, Reihenfolge in GRUNDREGELN.md Abschnitt 11 (nächster Schritt 2: Datenblätter je Strang). Nichts bauen ohne Silvios Go.
 - **14.12.2026: v524, FS2 Runde 2 (M61 bis M66 = F200) gebaut, Urteil offen.** Schwere Strahlen von Großkampfschiffen funktionieren im Nebel. Alte Shivaner-Missionen 61–66 entfernt, Shivaner-Zyklus ab 67. Annahmen und neue Felder: OFFENE_FEHLER.md F200.
 - **13.12.2026: v508, FS2-Ark Runde 1 (M55 bis M60) von Silvio abgenommen (F196 bis F199 archiviert).** Neue Felder/Wirkungen: `dockLater`, `andocken`, `fokusAus`, `brocken`, `innenAus`, Auslöser `nahe`; Einheitenfelder `noDraw`, `crossFrom`, `cruiseMul`, `vyMul`, `pinY`, `escLeft`, `depthHost`. Nächster Schritt: Runde 2 (SM1-06..10 = M61 bis M65) erst auf Silvios Wunsch.

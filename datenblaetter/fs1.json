@@ -1,0 +1,5943 @@
+{
+ "strang": "fs1",
+ "faktoren": {
+  "tempo_spiel_m_s_je_original_m_s": 1.9342,
+  "wendigkeit": 2.0372,
+  "huelle_schild_schaden": 0.3448,
+  "spielfeld_breite_m": 1821.0,
+  "einheiten_je_meter": 3.75
+ },
+ "schiffe": [
+  {
+   "key": "boamun",
+   "name": "PVB Amun",
+   "klasse": "Bomber",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 30.0,
+   "zeichengroesse_einheiten": 112.5,
+   "original": {
+    "laenge_m": 30.0,
+    "huelle": 625.0,
+    "schild": 800.0,
+    "tempo_m_s": 40.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     6.0,
+     5.5,
+     10.0
+    ],
+    "beschl": 4.0,
+    "bremse": 2.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.55,
+    "waffenenergie": 100.0,
+    "energieleistung": 3.5,
+    "nachbrenner_m_s": 80.0,
+    "flags": [
+     "player_ship",
+     "bomber",
+     "in tech database"
+    ],
+    "punkte": 20.0
+   },
+   "spiel": {
+    "huelle": 215.5,
+    "schild": 275.9,
+    "schild_hinweis": "",
+    "tempo_m_s": 77.4,
+    "wendigkeit_rad_s": 2.133
+   },
+   "unterbereiche_prozent": {
+    "communication": 5.0,
+    "navigation": 5.0,
+    "sensors": 5.0,
+    "weapons": 15.0
+   },
+   "standard_primaer": [
+    "Banshee",
+    "Avenger"
+   ],
+   "standard_sekundaer": [
+    "Tsunami",
+    "Synaptic",
+    "Synaptic"
+   ],
+   "sekundaer_vorrat": [
+    60,
+    60,
+    80
+   ],
+   "standard_tuerme": {
+    "Banshee": 2
+   }
+  },
+  {
+   "key": "boathena",
+   "name": "GTB Athena",
+   "klasse": "Bomber",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 20.0,
+   "zeichengroesse_einheiten": 75,
+   "original": {
+    "laenge_m": 20.0,
+    "huelle": 250.0,
+    "schild": 500.0,
+    "tempo_m_s": 60.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     4.5,
+     4.5,
+     5.0
+    ],
+    "beschl": 4.0,
+    "bremse": 2.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.55,
+    "waffenenergie": 100.0,
+    "energieleistung": 3.0,
+    "nachbrenner_m_s": 120.0,
+    "flags": [
+     "player_ship",
+     "default_player_ship",
+     "bomber",
+     "in tech database multi"
+    ],
+    "punkte": 15.0
+   },
+   "spiel": {
+    "huelle": 86.2,
+    "schild": 172.4,
+    "schild_hinweis": "",
+    "tempo_m_s": 116.1,
+    "wendigkeit_rad_s": 2.844
+   },
+   "unterbereiche_prozent": {
+    "navigation": 10.0,
+    "weapons": 20.0,
+    "sensors": 10.0
+   },
+   "standard_primaer": [
+    "Avenger",
+    "Flail"
+   ],
+   "standard_sekundaer": [
+    "Phoenix V",
+    "Stiletto"
+   ],
+   "sekundaer_vorrat": [
+    80,
+    80
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "bomedusa",
+   "name": "GTB Medusa",
+   "klasse": "Bomber",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 36.0,
+   "zeichengroesse_einheiten": 135,
+   "original": {
+    "laenge_m": 36.0,
+    "huelle": 350.0,
+    "schild": 700.0,
+    "tempo_m_s": 50.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     5.0,
+     4.5,
+     5.0
+    ],
+    "beschl": 4.0,
+    "bremse": 2.0,
+    "daempfung": 0.35,
+    "drehdaempfung": 0.55,
+    "waffenenergie": 100.0,
+    "energieleistung": 4.0,
+    "nachbrenner_m_s": 100.0,
+    "flags": [
+     "player_ship",
+     "default_player_ship",
+     "bomber",
+     "in tech database multi"
+    ],
+    "punkte": 17.0
+   },
+   "spiel": {
+    "huelle": 120.7,
+    "schild": 241.4,
+    "schild_hinweis": "",
+    "tempo_m_s": 96.7,
+    "wendigkeit_rad_s": 2.56
+   },
+   "unterbereiche_prozent": {
+    "navigation": 10.0,
+    "weapons": 20.0,
+    "sensors": 10.0
+   },
+   "standard_primaer": [
+    "Avenger"
+   ],
+   "standard_sekundaer": [
+    "Hornet",
+    "MX-50",
+    "Tsunami"
+   ],
+   "sekundaer_vorrat": [
+    40,
+    80,
+    80
+   ],
+   "standard_tuerme": {
+    "Avenger": 1
+   }
+  },
+  {
+   "key": "bonephilim",
+   "name": "SB Nephilim",
+   "klasse": "Bomber",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 42.6,
+   "zeichengroesse_einheiten": 159.8,
+   "original": {
+    "laenge_m": null,
+    "huelle": 500.0,
+    "schild": 1600.0,
+    "tempo_m_s": 60.0,
+    "tempo_rueck_m_s": 12.0,
+    "drehzeit_s": [
+     6.0,
+     6.0,
+     6.0
+    ],
+    "beschl": 4.0,
+    "bremse": 2.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.5,
+    "waffenenergie": 100.0,
+    "energieleistung": 4.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "bomber",
+     "in tech database multi"
+    ],
+    "punkte": 20.0
+   },
+   "spiel": {
+    "huelle": 172.4,
+    "schild": 551.7,
+    "schild_hinweis": "",
+    "tempo_m_s": 116.1,
+    "wendigkeit_rad_s": 2.133
+   },
+   "unterbereiche_prozent": {
+    "sensors": 10.0,
+    "communication": 10.0,
+    "weapons": 15.0,
+    "navigation": 5.0
+   },
+   "standard_primaer": [
+    "Shivan Light Laser"
+   ],
+   "standard_sekundaer": [
+    "MX-50#Shivan",
+    "Synaptic#Shivan",
+    "Phoenix V#Shivan",
+    "MX-50#Shivan"
+   ],
+   "sekundaer_vorrat": [
+    40,
+    40,
+    40,
+    40
+   ],
+   "standard_tuerme": {
+    "Shivan Light Laser": 2
+   }
+  },
+  {
+   "key": "boosiris",
+   "name": "PVB Osiris",
+   "klasse": "Bomber",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 40.0,
+   "zeichengroesse_einheiten": 150,
+   "original": {
+    "laenge_m": 40.0,
+    "huelle": 600.0,
+    "schild": 600.0,
+    "tempo_m_s": 50.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     5.0,
+     5.0,
+     5.0
+    ],
+    "beschl": 4.0,
+    "bremse": 2.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.55,
+    "waffenenergie": 100.0,
+    "energieleistung": 3.0,
+    "nachbrenner_m_s": 100.0,
+    "flags": [
+     "player_ship",
+     "bomber",
+     "in tech database multi"
+    ],
+    "punkte": 17.0
+   },
+   "spiel": {
+    "huelle": 206.9,
+    "schild": 206.9,
+    "schild_hinweis": "",
+    "tempo_m_s": 96.7,
+    "wendigkeit_rad_s": 2.56
+   },
+   "unterbereiche_prozent": {
+    "weapons": 15.0,
+    "sensors": 5.0,
+    "navigation": 5.0,
+    "communication": 5.0
+   },
+   "standard_primaer": [
+    "Avenger"
+   ],
+   "standard_sekundaer": [
+    "Synaptic",
+    "Stiletto",
+    "Phoenix V"
+   ],
+   "sekundaer_vorrat": [
+    40,
+    40,
+    20
+   ],
+   "standard_tuerme": {
+    "Prometheus": 2
+   }
+  },
+  {
+   "key": "boshaitan",
+   "name": "SB Shaitan",
+   "klasse": "Bomber",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 28.0,
+   "zeichengroesse_einheiten": 105,
+   "original": {
+    "laenge_m": null,
+    "huelle": 400.0,
+    "schild": 1000.0,
+    "tempo_m_s": 60.0,
+    "tempo_rueck_m_s": 15.0,
+    "drehzeit_s": [
+     4.0,
+     3.0,
+     10.0
+    ],
+    "beschl": 4.0,
+    "bremse": 2.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.5,
+    "waffenenergie": 100.0,
+    "energieleistung": 3.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "bomber",
+     "in tech database multi"
+    ],
+    "punkte": 15.0
+   },
+   "spiel": {
+    "huelle": 137.9,
+    "schild": 344.8,
+    "schild_hinweis": "",
+    "tempo_m_s": 116.1,
+    "wendigkeit_rad_s": 3.2
+   },
+   "unterbereiche_prozent": {
+    "sensors": 10.0,
+    "communication": 10.0,
+    "weapons": 15.0,
+    "navigation": 5.0
+   },
+   "standard_primaer": [
+    "Shivan Light Laser",
+    "Shivan Heavy Laser"
+   ],
+   "standard_sekundaer": [
+    "MX-50#Shivan"
+   ],
+   "sekundaer_vorrat": [
+    40
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "boursa",
+   "name": "GTB Ursa",
+   "klasse": "Bomber",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 40.2,
+   "zeichengroesse_einheiten": 150.8,
+   "original": {
+    "laenge_m": 41.0,
+    "huelle": 550.0,
+    "schild": 850.0,
+    "tempo_m_s": 45.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     5.5,
+     6.0,
+     6.0
+    ],
+    "beschl": 4.0,
+    "bremse": 2.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.55,
+    "waffenenergie": 150.0,
+    "energieleistung": 4.5,
+    "nachbrenner_m_s": 90.0,
+    "flags": [
+     "player_ship",
+     "default_player_ship",
+     "bomber",
+     "in tech database multi"
+    ],
+    "punkte": 20.0
+   },
+   "spiel": {
+    "huelle": 189.7,
+    "schild": 293.1,
+    "schild_hinweis": "",
+    "tempo_m_s": 87.0,
+    "wendigkeit_rad_s": 2.327
+   },
+   "unterbereiche_prozent": {
+    "navigation": 10.0,
+    "weapons": 20.0,
+    "sensors": 10.0
+   },
+   "standard_primaer": [
+    "Avenger",
+    "Avenger"
+   ],
+   "standard_sekundaer": [
+    "MX-50",
+    "Synaptic",
+    "Tsunami"
+   ],
+   "sekundaer_vorrat": [
+    80,
+    80,
+    80
+   ],
+   "standard_tuerme": {
+    "Banshee": 1
+   }
+  },
+  {
+   "key": "craten",
+   "name": "PVC Aten",
+   "klasse": "Kreuzer",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 78.0,
+   "zeichengroesse_einheiten": 292.5,
+   "original": {
+    "laenge_m": null,
+    "huelle": 18000.0,
+    "schild": 0.0,
+    "tempo_m_s": 25.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     110.0,
+     110.0,
+     75.0
+    ],
+    "beschl": 10.0,
+    "bremse": 5.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.0,
+    "waffenenergie": 100.0,
+    "energieleistung": 90.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cruiser",
+     "in tech database"
+    ],
+    "punkte": 150.0
+   },
+   "spiel": {
+    "huelle": 6206.9,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 48.4,
+    "wendigkeit_rad_s": 0.116
+   },
+   "unterbereiche_prozent": {
+    "sensors": 5.0,
+    "navigation": 5.0,
+    "weapons": 5.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Avenger": 2,
+    "Vasudan Turret": 4
+   }
+  },
+  {
+   "key": "crcain",
+   "name": "SC Cain",
+   "klasse": "Kreuzer",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 70.0,
+   "zeichengroesse_einheiten": 262.5,
+   "original": {
+    "laenge_m": null,
+    "huelle": 20000.0,
+    "schild": 0.0,
+    "tempo_m_s": 30.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     70.0,
+     70.0,
+     50.0
+    ],
+    "beschl": 10.0,
+    "bremse": 10.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.0,
+    "waffenenergie": 100.0,
+    "energieleistung": 90.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cruiser",
+     "in tech database multi"
+    ],
+    "punkte": 150.0
+   },
+   "spiel": {
+    "huelle": 6896.6,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 58.0,
+    "wendigkeit_rad_s": 0.183
+   },
+   "unterbereiche_prozent": {
+    "sensors": 5.0,
+    "communication": 5.0,
+    "weapons": 7.0,
+    "navigation": 5.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Shivan Light Laser": 4,
+    "Shivan Heavy Laser": 3,
+    "FighterKiller#Shivan": 2
+   }
+  },
+  {
+   "key": "crfenris",
+   "name": "GTC Fenris",
+   "klasse": "Kreuzer",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 82.6,
+   "zeichengroesse_einheiten": 309.8,
+   "original": {
+    "laenge_m": null,
+    "huelle": 8000.0,
+    "schild": 0.0,
+    "tempo_m_s": 20.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     40.0,
+     40.0,
+     40.0
+    ],
+    "beschl": 10.0,
+    "bremse": 5.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.0,
+    "waffenenergie": 100.0,
+    "energieleistung": 90.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cruiser",
+     "in tech database"
+    ],
+    "punkte": 100.0
+   },
+   "spiel": {
+    "huelle": 2758.6,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 38.7,
+    "wendigkeit_rad_s": 0.32
+   },
+   "unterbereiche_prozent": {
+    "sensors": 4.0,
+    "communication": 4.0,
+    "navigation": 4.0,
+    "weapons": 4.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Terran Turret": 8,
+    "Fusion Mortar": 1
+   }
+  },
+  {
+   "key": "crleviathan",
+   "name": "GTC Leviathan",
+   "klasse": "Kreuzer",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 82.6,
+   "zeichengroesse_einheiten": 309.8,
+   "original": {
+    "laenge_m": null,
+    "huelle": 35000.0,
+    "schild": 0.0,
+    "tempo_m_s": 10.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     80.0,
+     130.0,
+     100.0
+    ],
+    "beschl": 18.0,
+    "bremse": 7.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.0,
+    "waffenenergie": 100.0,
+    "energieleistung": 90.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cruiser",
+     "in tech database"
+    ],
+    "punkte": 300.0
+   },
+   "spiel": {
+    "huelle": 12069.0,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 19.3,
+    "wendigkeit_rad_s": 0.16
+   },
+   "unterbereiche_prozent": {
+    "sensors": 4.0,
+    "communication": 4.0,
+    "navigation": 4.0,
+    "weapons": 14.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Terran Turret": 8,
+    "FighterKiller": 1
+   }
+  },
+  {
+   "key": "crlilith",
+   "name": "SC Lilith",
+   "klasse": "Kreuzer",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 70.0,
+   "zeichengroesse_einheiten": 262.5,
+   "original": {
+    "laenge_m": null,
+    "huelle": 75000.0,
+    "schild": 0.0,
+    "tempo_m_s": 20.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     110.0,
+     110.0,
+     75.0
+    ],
+    "beschl": 10.0,
+    "bremse": 5.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.0,
+    "waffenenergie": 100.0,
+    "energieleistung": 90.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cruiser",
+     "in tech database multi"
+    ],
+    "punkte": 450.0
+   },
+   "spiel": {
+    "huelle": 25862.1,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 38.7,
+    "wendigkeit_rad_s": 0.116
+   },
+   "unterbereiche_prozent": {
+    "sensors": 5.0,
+    "communication": 3.0,
+    "weapons": 10.0,
+    "navigation": 2.5
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Shivan Turret Laser": 6,
+    "Shivan Heavy Laser": 1,
+    "Shivan Cluster": 2
+   }
+  },
+  {
+   "key": "dedemon",
+   "name": "SD Demon",
+   "klasse": "Zerstörer",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 459.8,
+   "zeichengroesse_einheiten": 1724.2,
+   "original": {
+    "laenge_m": null,
+    "huelle": 100000.0,
+    "schild": 0.0,
+    "tempo_m_s": 20.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     200.0,
+     200.0,
+     200.0
+    ],
+    "beschl": 20.0,
+    "bremse": 10.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.5,
+    "waffenenergie": 100.0,
+    "energieleistung": 100.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "capital",
+     "big damage",
+     "in tech database multi"
+    ],
+    "punkte": 2000.0
+   },
+   "spiel": {
+    "huelle": 34482.8,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 38.7,
+    "wendigkeit_rad_s": 0.064
+   },
+   "unterbereiche_prozent": {
+    "navigation": 4.0,
+    "weapons": 10.0,
+    "sensors": 10.0,
+    "communication": 2.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Shivan Turret Laser": 18,
+    "Shivan Megafunk Turret": 3,
+    "FighterKiller#Shivan": 5
+   }
+  },
+  {
+   "key": "deorionleft",
+   "name": "GTD Orion",
+   "klasse": "Zerstörer",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 438.0,
+   "zeichengroesse_einheiten": 1642.5,
+   "original": {
+    "laenge_m": null,
+    "huelle": 100000.0,
+    "schild": 0.0,
+    "tempo_m_s": 15.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     150.0,
+     150.0,
+     150.0
+    ],
+    "beschl": 20.0,
+    "bremse": 10.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.5,
+    "waffenenergie": 100.0,
+    "energieleistung": 100.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "capital",
+     "big damage",
+     "in tech database"
+    ],
+    "punkte": 1750.0
+   },
+   "spiel": {
+    "huelle": 34482.8,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 29.0,
+    "wendigkeit_rad_s": 0.085
+   },
+   "unterbereiche_prozent": {
+    "navigation": 5.0,
+    "communication": 5.0,
+    "weapons": 15.0,
+    "sensors": 5.0,
+    "engines": 35.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Terran Huge Turret": 15,
+    "Terran Turret": 11
+   }
+  },
+  {
+   "key": "deorionright",
+   "name": "GTD Orion",
+   "klasse": "Zerstörer",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 438.0,
+   "zeichengroesse_einheiten": 1642.5,
+   "original": {
+    "laenge_m": null,
+    "huelle": 100000.0,
+    "schild": 0.0,
+    "tempo_m_s": 15.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     150.0,
+     150.0,
+     150.0
+    ],
+    "beschl": 20.0,
+    "bremse": 10.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.5,
+    "waffenenergie": 100.0,
+    "energieleistung": 100.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "capital",
+     "big damage",
+     "in tech database"
+    ],
+    "punkte": 1750.0
+   },
+   "spiel": {
+    "huelle": 34482.8,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 29.0,
+    "wendigkeit_rad_s": 0.085
+   },
+   "unterbereiche_prozent": {
+    "navigation": 5.0,
+    "communication": 5.0,
+    "weapons": 15.0,
+    "sensors": 5.0,
+    "engines": 35.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Terran Huge Turret": 15,
+    "Terran Turret": 11
+   }
+  },
+  {
+   "key": "detyphon",
+   "name": "PVD Typhon",
+   "klasse": "Zerstörer",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 462.6,
+   "zeichengroesse_einheiten": 1734.8,
+   "original": {
+    "laenge_m": null,
+    "huelle": 120000.0,
+    "schild": 0.0,
+    "tempo_m_s": 15.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     150.0,
+     150.0,
+     150.0
+    ],
+    "beschl": 20.0,
+    "bremse": 10.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.5,
+    "waffenenergie": 100.0,
+    "energieleistung": 100.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "capital",
+     "big damage",
+     "in tech database"
+    ],
+    "punkte": 2000.0
+   },
+   "spiel": {
+    "huelle": 41379.3,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 29.0,
+    "wendigkeit_rad_s": 0.085
+   },
+   "unterbereiche_prozent": {
+    "navigation": 5.0,
+    "weapons": 5.0,
+    "sensors": 5.0,
+    "communication": 5.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Vasudan Huge Turret": 5,
+    "Vasudan Turret": 4,
+    "FighterKiller": 6
+   }
+  },
+  {
+   "key": "ephermes",
+   "name": "GTEP Hermes",
+   "klasse": "Rettungskapsel",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 14.0,
+   "zeichengroesse_einheiten": 52.5,
+   "original": {
+    "laenge_m": null,
+    "huelle": 200.0,
+    "schild": 100.0,
+    "tempo_m_s": 40.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "beschl": 2.0,
+    "bremse": 1.5,
+    "daempfung": 0.1,
+    "drehdaempfung": 0.35,
+    "waffenenergie": 50.0,
+    "energieleistung": 2.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "escapepod",
+     "in tech database"
+    ],
+    "punkte": 10.0
+   },
+   "spiel": {
+    "huelle": 69.0,
+    "schild": 34.5,
+    "schild_hinweis": "",
+    "tempo_m_s": 77.4,
+    "wendigkeit_rad_s": 3.2
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "epra",
+   "name": "PVEP Ra",
+   "klasse": "Rettungskapsel",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 23.0,
+   "zeichengroesse_einheiten": 86.2,
+   "original": {
+    "laenge_m": null,
+    "huelle": 200.0,
+    "schild": 100.0,
+    "tempo_m_s": 40.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "beschl": 2.0,
+    "bremse": 1.5,
+    "daempfung": 0.1,
+    "drehdaempfung": 0.35,
+    "waffenenergie": 50.0,
+    "energieleistung": 2.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "escapepod",
+     "in tech database"
+    ],
+    "punkte": 10.0
+   },
+   "spiel": {
+    "huelle": 69.0,
+    "schild": 34.5,
+    "schild_hinweis": "",
+    "tempo_m_s": 77.4,
+    "wendigkeit_rad_s": 3.2
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fcsac2",
+   "name": "SAC 2",
+   "klasse": "Fracht",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 13.1,
+   "zeichengroesse_einheiten": 49.2,
+   "original": {
+    "laenge_m": null,
+    "huelle": 1200.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cargo",
+     "in tech database multi"
+    ],
+    "punkte": 0.0
+   },
+   "spiel": {
+    "huelle": 413.8,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fcsc5",
+   "name": "SC 5",
+   "klasse": "Fracht",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 16.6,
+   "zeichengroesse_einheiten": 62.2,
+   "original": {
+    "laenge_m": null,
+    "huelle": 300.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cargo",
+     "in tech database multi"
+    ],
+    "punkte": 0.0
+   },
+   "spiel": {
+    "huelle": 103.4,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fctac1",
+   "name": "TAC 1",
+   "klasse": "Fracht",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 27.8,
+   "zeichengroesse_einheiten": 104.2,
+   "original": {
+    "laenge_m": null,
+    "huelle": 1200.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cargo",
+     "in tech database"
+    ],
+    "punkte": 5.0
+   },
+   "spiel": {
+    "huelle": 413.8,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fctc2",
+   "name": "TC 2",
+   "klasse": "Fracht",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 16.6,
+   "zeichengroesse_einheiten": 62.2,
+   "original": {
+    "laenge_m": null,
+    "huelle": 300.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cargo",
+     "in tech database"
+    ],
+    "punkte": 0.0
+   },
+   "spiel": {
+    "huelle": 103.4,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fctsc2",
+   "name": "TSC 2",
+   "klasse": "Fracht",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 16.6,
+   "zeichengroesse_einheiten": 62.2,
+   "original": {
+    "laenge_m": null,
+    "huelle": 600.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cargo",
+     "in tech database"
+    ],
+    "punkte": 0.0
+   },
+   "spiel": {
+    "huelle": 206.9,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fcttc1",
+   "name": "TTC 1",
+   "klasse": "Fracht",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 12.5,
+   "zeichengroesse_einheiten": 46.8,
+   "original": {
+    "laenge_m": null,
+    "huelle": 800.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cargo",
+     "in tech database"
+    ],
+    "punkte": 5.0
+   },
+   "spiel": {
+    "huelle": 275.9,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fcvac4",
+   "name": "VAC 4",
+   "klasse": "Fracht",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 16.6,
+   "zeichengroesse_einheiten": 62.2,
+   "original": {
+    "laenge_m": null,
+    "huelle": 1200.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cargo",
+     "in tech database"
+    ],
+    "punkte": 3.0
+   },
+   "spiel": {
+    "huelle": 413.8,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fcvc3",
+   "name": "VC 3",
+   "klasse": "Fracht",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 16.6,
+   "zeichengroesse_einheiten": 62.2,
+   "original": {
+    "laenge_m": null,
+    "huelle": 300.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cargo",
+     "in tech database"
+    ],
+    "punkte": 0.0
+   },
+   "spiel": {
+    "huelle": 103.4,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fiangel",
+   "name": "GTF Angel",
+   "klasse": "Jäger",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 21.0,
+   "zeichengroesse_einheiten": 78.8,
+   "original": {
+    "laenge_m": 16.0,
+    "huelle": 200.0,
+    "schild": 200.0,
+    "tempo_m_s": 65.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "beschl": 1.0,
+    "bremse": 0.5,
+    "daempfung": 0.3,
+    "drehdaempfung": 0.27,
+    "waffenenergie": 100.0,
+    "energieleistung": 2.0,
+    "nachbrenner_m_s": 105.0,
+    "flags": [
+     "player_ship",
+     "fighter",
+     "in tech database multi"
+    ],
+    "punkte": 10.0
+   },
+   "spiel": {
+    "huelle": 69.0,
+    "schild": 69.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 125.7,
+    "wendigkeit_rad_s": 3.2
+   },
+   "unterbereiche_prozent": {
+    "communication": 10.0,
+    "navigation": 10.0,
+    "sensors": 10.0,
+    "weapons": 20.0
+   },
+   "standard_primaer": [
+    "ML-16 Laser"
+   ],
+   "standard_sekundaer": [
+    "Fury"
+   ],
+   "sekundaer_vorrat": [
+    40
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fianubis",
+   "name": "PVF Anubis",
+   "klasse": "Jäger",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 23.0,
+   "zeichengroesse_einheiten": 86.2,
+   "original": {
+    "laenge_m": 17.0,
+    "huelle": 160.0,
+    "schild": 200.0,
+    "tempo_m_s": 75.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     3.0,
+     3.0,
+     2.5
+    ],
+    "beschl": 3.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.4,
+    "waffenenergie": 100.0,
+    "energieleistung": 2.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "player_ship",
+     "fighter",
+     "in tech database"
+    ],
+    "punkte": 6.0
+   },
+   "spiel": {
+    "huelle": 55.2,
+    "schild": 69.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 145.1,
+    "wendigkeit_rad_s": 4.267
+   },
+   "unterbereiche_prozent": {
+    "communication": 10.0,
+    "sensors": 5.0,
+    "weapons": 25.0,
+    "navigation": 5.0
+   },
+   "standard_primaer": [
+    "ML-16 Laser"
+   ],
+   "standard_sekundaer": [
+    "Fury"
+   ],
+   "sekundaer_vorrat": [
+    60
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fiapollo",
+   "name": "GTF Apollo",
+   "klasse": "Jäger",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 21.0,
+   "zeichengroesse_einheiten": 78.8,
+   "original": {
+    "laenge_m": 21.0,
+    "huelle": 240.0,
+    "schild": 350.0,
+    "tempo_m_s": 60.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     3.2,
+     3.2,
+     6.0
+    ],
+    "beschl": 3.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.35,
+    "waffenenergie": 100.0,
+    "energieleistung": 2.0,
+    "nachbrenner_m_s": 140.0,
+    "flags": [
+     "player_ship",
+     "default_player_ship",
+     "fighter",
+     "in tech database"
+    ],
+    "punkte": 10.0
+   },
+   "spiel": {
+    "huelle": 82.8,
+    "schild": 120.7,
+    "schild_hinweis": "",
+    "tempo_m_s": 116.1,
+    "wendigkeit_rad_s": 4.0
+   },
+   "unterbereiche_prozent": {
+    "navigation": 10.0,
+    "sensors": 10.0,
+    "weapons": 20.0
+   },
+   "standard_primaer": [
+    "Avenger",
+    "ML-16 Laser"
+   ],
+   "standard_sekundaer": [
+    "MX-50",
+    "MX-50"
+   ],
+   "sekundaer_vorrat": [
+    40,
+    40
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fibasilisk",
+   "name": "SF Basilisk",
+   "klasse": "Jäger",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 21.5,
+   "zeichengroesse_einheiten": 80.6,
+   "original": {
+    "laenge_m": null,
+    "huelle": 100.0,
+    "schild": 950.0,
+    "tempo_m_s": 65.0,
+    "tempo_rueck_m_s": 20.0,
+    "drehzeit_s": [
+     3.5,
+     3.5,
+     4.0
+    ],
+    "beschl": 3.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.4,
+    "waffenenergie": 150.0,
+    "energieleistung": 2.25,
+    "nachbrenner_m_s": 110.0,
+    "flags": [
+     "fighter",
+     "in tech database multi"
+    ],
+    "punkte": 12.0
+   },
+   "spiel": {
+    "huelle": 34.5,
+    "schild": 327.6,
+    "schild_hinweis": "",
+    "tempo_m_s": 125.7,
+    "wendigkeit_rad_s": 3.657
+   },
+   "unterbereiche_prozent": {
+    "sensors": 10.0,
+    "weapons": 15.0,
+    "navigation": 5.0
+   },
+   "standard_primaer": [
+    "Shivan Mega Laser",
+    "Shivan Heavy Laser"
+   ],
+   "standard_sekundaer": [
+    "Phoenix V#Shivan",
+    "Hornet#Shivan"
+   ],
+   "sekundaer_vorrat": [
+    80,
+    80
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fidragon",
+   "name": "SF Dragon",
+   "klasse": "Jäger",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 16.8,
+   "zeichengroesse_einheiten": 62.8,
+   "original": {
+    "laenge_m": null,
+    "huelle": 100.0,
+    "schild": 700.0,
+    "tempo_m_s": 75.0,
+    "tempo_rueck_m_s": 30.0,
+    "drehzeit_s": [
+     2.5,
+     2.0,
+     2.0
+    ],
+    "beschl": 2.0,
+    "bremse": 0.75,
+    "daempfung": 0.1,
+    "drehdaempfung": 0.4,
+    "waffenenergie": 100.0,
+    "energieleistung": 2.0,
+    "nachbrenner_m_s": 150.0,
+    "flags": [
+     "fighter",
+     "in tech database multi"
+    ],
+    "punkte": 25.0
+   },
+   "spiel": {
+    "huelle": 34.5,
+    "schild": 241.4,
+    "schild_hinweis": "",
+    "tempo_m_s": 145.1,
+    "wendigkeit_rad_s": 5.12
+   },
+   "unterbereiche_prozent": {
+    "sensors": 10.0,
+    "communication": 10.0,
+    "weapons": 15.0,
+    "navigation": 5.0
+   },
+   "standard_primaer": [
+    "Shivan Heavy Laser",
+    "Shivan Heavy Laser"
+   ],
+   "standard_sekundaer": [
+    "Interceptor#Shivan"
+   ],
+   "sekundaer_vorrat": [
+    20
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fiherc",
+   "name": "GTF Hercules",
+   "klasse": "Jäger",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 20.0,
+   "zeichengroesse_einheiten": 75,
+   "original": {
+    "laenge_m": 20.0,
+    "huelle": 250.0,
+    "schild": 600.0,
+    "tempo_m_s": 50.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     4.0,
+     4.5,
+     4.0
+    ],
+    "beschl": 3.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.35,
+    "waffenenergie": 150.0,
+    "energieleistung": 3.0,
+    "nachbrenner_m_s": 120.0,
+    "flags": [
+     "player_ship",
+     "default_player_ship",
+     "fighter",
+     "in tech database multi"
+    ],
+    "punkte": 12.0
+   },
+   "spiel": {
+    "huelle": 86.2,
+    "schild": 206.9,
+    "schild_hinweis": "",
+    "tempo_m_s": 96.7,
+    "wendigkeit_rad_s": 3.2
+   },
+   "unterbereiche_prozent": {
+    "sensors": 10.0,
+    "weapons": 10.0,
+    "navigation": 10.0
+   },
+   "standard_primaer": [
+    "Avenger",
+    "Disruptor"
+   ],
+   "standard_sekundaer": [
+    "Interceptor",
+    "Fury"
+   ],
+   "sekundaer_vorrat": [
+    60,
+    60
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fihorus",
+   "name": "PVF Horus",
+   "klasse": "Jäger",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 26.0,
+   "zeichengroesse_einheiten": 97.5,
+   "original": {
+    "laenge_m": 19.0,
+    "huelle": 120.0,
+    "schild": 200.0,
+    "tempo_m_s": 90.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     3.5,
+     4.0,
+     3.8
+    ],
+    "beschl": 3.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.4,
+    "waffenenergie": 100.0,
+    "energieleistung": 2.0,
+    "nachbrenner_m_s": 170.0,
+    "flags": [
+     "player_ship",
+     "fighter",
+     "in tech database multi"
+    ],
+    "punkte": 10.0
+   },
+   "spiel": {
+    "huelle": 41.4,
+    "schild": 69.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 174.1,
+    "wendigkeit_rad_s": 3.657
+   },
+   "unterbereiche_prozent": {
+    "weapons": 15.0,
+    "navigation": 5.0,
+    "sensors": 5.0
+   },
+   "standard_primaer": [
+    "Avenger",
+    "Flail"
+   ],
+   "standard_sekundaer": [
+    "MX-50",
+    "Phoenix V"
+   ],
+   "sekundaer_vorrat": [
+    40,
+    40
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fimanticore",
+   "name": "SF Manticore",
+   "klasse": "Jäger",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 15.5,
+   "zeichengroesse_einheiten": 58.1,
+   "original": {
+    "laenge_m": null,
+    "huelle": 100.0,
+    "schild": 500.0,
+    "tempo_m_s": 87.0,
+    "tempo_rueck_m_s": 25.0,
+    "drehzeit_s": [
+     3.2,
+     3.2,
+     3.2
+    ],
+    "beschl": 3.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.3,
+    "waffenenergie": 100.0,
+    "energieleistung": 1.5,
+    "nachbrenner_m_s": 155.0,
+    "flags": [
+     "fighter",
+     "in tech database multi"
+    ],
+    "punkte": 12.0
+   },
+   "spiel": {
+    "huelle": 34.5,
+    "schild": 172.4,
+    "schild_hinweis": "",
+    "tempo_m_s": 168.3,
+    "wendigkeit_rad_s": 4.0
+   },
+   "unterbereiche_prozent": {
+    "sensors": 10.0,
+    "weapons": 15.0,
+    "navigation": 5.0
+   },
+   "standard_primaer": [
+    "Shivan Mega Laser"
+   ],
+   "standard_sekundaer": [
+    "Interceptor#Shivan",
+    "MX-50#Shivan"
+   ],
+   "sekundaer_vorrat": [
+    40,
+    40
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fiscorpion",
+   "name": "SF Scorpion",
+   "klasse": "Jäger",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 17.3,
+   "zeichengroesse_einheiten": 64.9,
+   "original": {
+    "laenge_m": null,
+    "huelle": 180.0,
+    "schild": 600.0,
+    "tempo_m_s": 70.0,
+    "tempo_rueck_m_s": 20.0,
+    "drehzeit_s": [
+     2.0,
+     2.0,
+     2.0
+    ],
+    "beschl": 3.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.4,
+    "waffenenergie": 100.0,
+    "energieleistung": 2.0,
+    "nachbrenner_m_s": 140.0,
+    "flags": [
+     "fighter",
+     "in tech database multi"
+    ],
+    "punkte": 10.0
+   },
+   "spiel": {
+    "huelle": 62.1,
+    "schild": 206.9,
+    "schild_hinweis": "",
+    "tempo_m_s": 135.4,
+    "wendigkeit_rad_s": 6.4
+   },
+   "unterbereiche_prozent": {
+    "sensors": 10.0,
+    "communication": 10.0,
+    "weapons": 15.0,
+    "navigation": 5.0
+   },
+   "standard_primaer": [
+    "Shivan Light Laser",
+    "Shivan Heavy Laser"
+   ],
+   "standard_sekundaer": [
+    "MX-50#Shivan"
+   ],
+   "sekundaer_vorrat": [
+    40
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fiseth",
+   "name": "PVF Seth",
+   "klasse": "Jäger",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 20.0,
+   "zeichengroesse_einheiten": 75,
+   "original": {
+    "laenge_m": 16.0,
+    "huelle": 280.0,
+    "schild": 580.0,
+    "tempo_m_s": 55.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     4.0,
+     5.0,
+     5.0
+    ],
+    "beschl": 3.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.4,
+    "waffenenergie": 100.0,
+    "energieleistung": 3.0,
+    "nachbrenner_m_s": 130.0,
+    "flags": [
+     "player_ship",
+     "fighter",
+     "in tech database"
+    ],
+    "punkte": 12.0
+   },
+   "spiel": {
+    "huelle": 96.6,
+    "schild": 200.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 106.4,
+    "wendigkeit_rad_s": 3.2
+   },
+   "unterbereiche_prozent": {
+    "weapons": 15.0,
+    "navigation": 5.0,
+    "sensors": 5.0
+   },
+   "standard_primaer": [
+    "ML-16 Laser",
+    "Avenger"
+   ],
+   "standard_sekundaer": [
+    "MX-50",
+    "Stiletto"
+   ],
+   "sekundaer_vorrat": [
+    40,
+    80
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fitoth",
+   "name": "PVF Thoth",
+   "klasse": "Jäger",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 17.0,
+   "zeichengroesse_einheiten": 63.8,
+   "original": {
+    "laenge_m": 17.0,
+    "huelle": 200.0,
+    "schild": 200.0,
+    "tempo_m_s": 65.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     2.7,
+     2.7,
+     3.0
+    ],
+    "beschl": 3.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.4,
+    "waffenenergie": 150.0,
+    "energieleistung": 2.5,
+    "nachbrenner_m_s": 130.0,
+    "flags": [
+     "player_ship",
+     "fighter",
+     "in tech database multi"
+    ],
+    "punkte": 14.0
+   },
+   "spiel": {
+    "huelle": 69.0,
+    "schild": 69.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 125.7,
+    "wendigkeit_rad_s": 4.741
+   },
+   "unterbereiche_prozent": {
+    "weapons": 15.0,
+    "sensors": 5.0,
+    "navigation": 5.0
+   },
+   "standard_primaer": [
+    "Prometheus"
+   ],
+   "standard_sekundaer": [
+    "Interceptor"
+   ],
+   "sekundaer_vorrat": [
+    80
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fiulysses",
+   "name": "GTF Ulysses",
+   "klasse": "Jäger",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 16.0,
+   "zeichengroesse_einheiten": 60,
+   "original": {
+    "laenge_m": 16.0,
+    "huelle": 180.0,
+    "schild": 380.0,
+    "tempo_m_s": 70.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     3.0,
+     2.6,
+     5.0
+    ],
+    "beschl": 2.0,
+    "bremse": 1.5,
+    "daempfung": 0.1,
+    "drehdaempfung": 0.35,
+    "waffenenergie": 80.0,
+    "energieleistung": 2.0,
+    "nachbrenner_m_s": 150.0,
+    "flags": [
+     "player_ship",
+     "default_player_ship",
+     "fighter",
+     "in tech database multi"
+    ],
+    "punkte": 12.0
+   },
+   "spiel": {
+    "huelle": 62.1,
+    "schild": 131.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 135.4,
+    "wendigkeit_rad_s": 4.267
+   },
+   "unterbereiche_prozent": {
+    "communication": 10.0,
+    "navigation": 10.0,
+    "weapons": 20.0,
+    "sensors": 10.0,
+    "engines": 35.0
+   },
+   "standard_primaer": [
+    "Avenger",
+    "ML-16 Laser"
+   ],
+   "standard_sekundaer": [
+    "MX-50"
+   ],
+   "sekundaer_vorrat": [
+    40
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "fivalyrie",
+   "name": "GTF Valkyrie",
+   "klasse": "Jäger",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 21.0,
+   "zeichengroesse_einheiten": 78.8,
+   "original": {
+    "laenge_m": 16.0,
+    "huelle": 200.0,
+    "schild": 200.0,
+    "tempo_m_s": 85.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     3.5,
+     3.5,
+     3.5
+    ],
+    "beschl": 1.0,
+    "bremse": 0.5,
+    "daempfung": 0.3,
+    "drehdaempfung": 0.27,
+    "waffenenergie": 100.0,
+    "energieleistung": 2.0,
+    "nachbrenner_m_s": 165.0,
+    "flags": [
+     "player_ship",
+     "default_player_ship",
+     "fighter",
+     "in tech database multi"
+    ],
+    "punkte": 10.0
+   },
+   "spiel": {
+    "huelle": 69.0,
+    "schild": 69.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 164.4,
+    "wendigkeit_rad_s": 3.657
+   },
+   "unterbereiche_prozent": {
+    "communication": 10.0,
+    "navigation": 10.0,
+    "sensors": 10.0,
+    "weapons": 20.0
+   },
+   "standard_primaer": [
+    "ML-16 Laser",
+    "Prometheus"
+   ],
+   "standard_sekundaer": [
+    "MX-50"
+   ],
+   "sekundaer_vorrat": [
+    60
+   ],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "frasmodeus",
+   "name": "SFr Asmodeus",
+   "klasse": "Frachter",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 53.6,
+   "zeichengroesse_einheiten": 201.0,
+   "original": {
+    "laenge_m": null,
+    "huelle": 8000.0,
+    "schild": 0.0,
+    "tempo_m_s": 50.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     25.0,
+     25.0,
+     25.0
+    ],
+    "beschl": 7.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.7,
+    "waffenenergie": 0.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "freighter",
+     "in tech database multi"
+    ],
+    "punkte": 30.0
+   },
+   "spiel": {
+    "huelle": 2758.6,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 96.7,
+    "wendigkeit_rad_s": 0.512
+   },
+   "unterbereiche_prozent": {
+    "sensors": 10.0,
+    "weapons": 15.0,
+    "navigation": 5.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Shivan Light Laser": 2,
+    "Disruptor": 1,
+    "Shivan Heavy Laser": 1
+   }
+  },
+  {
+   "key": "frbast",
+   "name": "PVFr Bast",
+   "klasse": "Frachter",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 38.3,
+   "zeichengroesse_einheiten": 143.7,
+   "original": {
+    "laenge_m": null,
+    "huelle": 2000.0,
+    "schild": 0.0,
+    "tempo_m_s": 50.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     25.0,
+     25.0,
+     25.0
+    ],
+    "beschl": 5.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.6,
+    "waffenenergie": 0.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "freighter",
+     "in tech database"
+    ],
+    "punkte": 20.0
+   },
+   "spiel": {
+    "huelle": 689.7,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 96.7,
+    "wendigkeit_rad_s": 0.512
+   },
+   "unterbereiche_prozent": {
+    "communication": 5.0,
+    "engines": 25.0,
+    "navigation": 5.0,
+    "sensors": 5.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "frchronos",
+   "name": "GTFr Chronos",
+   "klasse": "Frachter",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 64.2,
+   "zeichengroesse_einheiten": 240.9,
+   "original": {
+    "laenge_m": null,
+    "huelle": 10000.0,
+    "schild": 0.0,
+    "tempo_m_s": 40.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     25.0,
+     25.0,
+     25.0
+    ],
+    "beschl": 5.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.7,
+    "waffenenergie": 0.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "freighter",
+     "in tech database"
+    ],
+    "punkte": 20.0
+   },
+   "spiel": {
+    "huelle": 3448.3,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 77.4,
+    "wendigkeit_rad_s": 0.512
+   },
+   "unterbereiche_prozent": {
+    "communication": 5.0,
+    "navigation": 5.0,
+    "weapons": 10.0,
+    "sensors": 10.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Avenger": 1
+   }
+  },
+  {
+   "key": "frmaat",
+   "name": "PVFr Ma'at",
+   "klasse": "Frachter",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 45.5,
+   "zeichengroesse_einheiten": 170.8,
+   "original": {
+    "laenge_m": null,
+    "huelle": 4500.0,
+    "schild": 0.0,
+    "tempo_m_s": 50.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     25.0,
+     25.0,
+     25.0
+    ],
+    "beschl": 7.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.7,
+    "waffenenergie": 0.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "freighter",
+     "in tech database"
+    ],
+    "punkte": 10.0
+   },
+   "spiel": {
+    "huelle": 1551.7,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 96.7,
+    "wendigkeit_rad_s": 0.512
+   },
+   "unterbereiche_prozent": {
+    "communication": 5.0,
+    "navigation": 5.0,
+    "sensors": 5.0,
+    "weapons": 15.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Vasudan Turret": 2,
+    "Avenger": 1
+   }
+  },
+  {
+   "key": "frmephisto",
+   "name": "SFr Mephisto",
+   "klasse": "Frachter",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 60.2,
+   "zeichengroesse_einheiten": 225.9,
+   "original": {
+    "laenge_m": null,
+    "huelle": 5000.0,
+    "schild": 0.0,
+    "tempo_m_s": 50.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     25.0,
+     25.0,
+     25.0
+    ],
+    "beschl": 7.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.7,
+    "waffenenergie": 0.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "freighter",
+     "in tech database multi"
+    ],
+    "punkte": 30.0
+   },
+   "spiel": {
+    "huelle": 1724.1,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 96.7,
+    "wendigkeit_rad_s": 0.512
+   },
+   "unterbereiche_prozent": {
+    "sensors": 10.0,
+    "communication": 10.0,
+    "weapons": 15.0,
+    "navigation": 5.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Shivan Light Laser": 4
+   }
+  },
+  {
+   "key": "frposeidon",
+   "name": "GTFr Poseidon",
+   "klasse": "Frachter",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 24.1,
+   "zeichengroesse_einheiten": 90.3,
+   "original": {
+    "laenge_m": null,
+    "huelle": 2000.0,
+    "schild": 0.0,
+    "tempo_m_s": 50.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     15.0,
+     15.0,
+     15.0
+    ],
+    "beschl": 4.0,
+    "bremse": 1.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.7,
+    "waffenenergie": 0.0,
+    "energieleistung": 30.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "freighter",
+     "in tech database"
+    ],
+    "punkte": 20.0
+   },
+   "spiel": {
+    "huelle": 689.7,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 96.7,
+    "wendigkeit_rad_s": 0.853
+   },
+   "unterbereiche_prozent": {
+    "communication": 10.0,
+    "navigation": 5.0,
+    "weapons": 20.0,
+    "sensors": 10.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Avenger": 4
+   }
+  },
+  {
+   "key": "frsatis",
+   "name": "PVFr Satis",
+   "klasse": "Frachter",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 46.6,
+   "zeichengroesse_einheiten": 174.7,
+   "original": {
+    "laenge_m": null,
+    "huelle": 5000.0,
+    "schild": 0.0,
+    "tempo_m_s": 50.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     25.0,
+     25.0,
+     25.0
+    ],
+    "beschl": 7.0,
+    "bremse": 4.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.7,
+    "waffenenergie": 0.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "freighter",
+     "in tech database"
+    ],
+    "punkte": 20.0
+   },
+   "spiel": {
+    "huelle": 1724.1,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 96.7,
+    "wendigkeit_rad_s": 0.512
+   },
+   "unterbereiche_prozent": {
+    "communication": 5.0,
+    "navigation": 5.0,
+    "sensors": 5.0,
+    "weapons": 15.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Vasudan Turret": 5
+   }
+  },
+  {
+   "key": "inarcadia",
+   "name": "GTI Arcadia",
+   "klasse": "Station",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 790.4,
+   "zeichengroesse_einheiten": 2964.0,
+   "original": {
+    "laenge_m": null,
+    "huelle": 100000.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     200.0,
+     200.0,
+     200.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 100.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "capital",
+     "big damage",
+     "in tech database"
+    ],
+    "punkte": 1000.0
+   },
+   "spiel": {
+    "huelle": 34482.8,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.064
+   },
+   "unterbereiche_prozent": {
+    "sensors": 5.0,
+    "weapons": 5.0,
+    "communication": 5.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Terran Turret": 19,
+    "FighterKiller": 5
+   }
+  },
+  {
+   "key": "inkarnak",
+   "name": "PVI Karnak",
+   "klasse": "Station",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 1091.2,
+   "zeichengroesse_einheiten": 4092,
+   "original": {
+    "laenge_m": null,
+    "huelle": 200000.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     200.0,
+     200.0,
+     200.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 100.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "capital",
+     "big damage",
+     "in tech database"
+    ],
+    "punkte": 2000.0
+   },
+   "spiel": {
+    "huelle": 68965.5,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.064
+   },
+   "unterbereiche_prozent": {
+    "sensors": 5.0,
+    "weapons": 5.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Vasudan Turret": 21,
+    "FighterKiller": 17
+   }
+  },
+  {
+   "key": "inpolaris",
+   "name": "GTI Polaris Extension",
+   "klasse": "Station",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 232.0,
+   "zeichengroesse_einheiten": 870,
+   "original": {
+    "laenge_m": null,
+    "huelle": 5000.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "drydock",
+     "capital",
+     "in tech database multi"
+    ],
+    "punkte": 100.0
+   },
+   "spiel": {
+    "huelle": 1724.1,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "inpolarispylon",
+   "name": "GTI Polaris Pylon",
+   "klasse": "Station",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 232.0,
+   "zeichengroesse_einheiten": 870,
+   "original": {
+    "laenge_m": null,
+    "huelle": 5000.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "drydock",
+     "capital",
+     "in tech database multi"
+    ],
+    "punkte": 100.0
+   },
+   "spiel": {
+    "huelle": 1724.1,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "scfaustus",
+   "name": "GTSC Faustus",
+   "klasse": "Kreuzer",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 64.4,
+   "zeichengroesse_einheiten": 241.5,
+   "original": {
+    "laenge_m": null,
+    "huelle": 3000.0,
+    "schild": 0.0,
+    "tempo_m_s": 25.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     120.0,
+     120.0,
+     100.0
+    ],
+    "beschl": 10.0,
+    "bremse": 5.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.0,
+    "waffenenergie": 100.0,
+    "energieleistung": 20.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "cruiser",
+     "in tech database"
+    ],
+    "punkte": 50.0
+   },
+   "spiel": {
+    "huelle": 1034.5,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 48.4,
+    "wendigkeit_rad_s": 0.107
+   },
+   "unterbereiche_prozent": {
+    "navigation": 10.0,
+    "communication": 10.0,
+    "weapons": 10.0,
+    "sensors": 10.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Terran Turret Weak": 2,
+    "ML-16 Laser": 4
+   }
+  },
+  {
+   "key": "sdlucifer",
+   "name": "SD Lucifer",
+   "klasse": "Zerstörer",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 587.4,
+   "zeichengroesse_einheiten": 2202.8,
+   "original": {
+    "laenge_m": null,
+    "huelle": 800000.0,
+    "schild": 800000.0,
+    "tempo_m_s": 15.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     200.0,
+     200.0,
+     200.0
+    ],
+    "beschl": 20.0,
+    "bremse": 10.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 1.5,
+    "waffenenergie": 100.0,
+    "energieleistung": 100.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "capital",
+     "big damage",
+     "in tech database multi"
+    ],
+    "punkte": 5000.0
+   },
+   "spiel": {
+    "huelle": 275862.1,
+    "schild": 275862.1,
+    "schild_hinweis": "",
+    "tempo_m_s": 29.0,
+    "wendigkeit_rad_s": 0.064
+   },
+   "unterbereiche_prozent": {
+    "navigation": 4.0,
+    "weapons": 1.0,
+    "sensors": 10.0,
+    "communication": 2.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "SSLBeam": 2,
+    "Shivan Turret Laser": 11,
+    "FighterKiller#Shivan": 2,
+    "Shivan Cluster": 2
+   }
+  },
+  {
+   "key": "sgankh",
+   "name": "PVSG Ankh",
+   "klasse": "Geschützturm",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 10.0,
+   "zeichengroesse_einheiten": 37.5,
+   "original": {
+    "laenge_m": null,
+    "huelle": 20.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "sentrygun",
+     "in tech database"
+    ],
+    "punkte": 4.0
+   },
+   "spiel": {
+    "huelle": 6.9,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Vasudan Turret": 2
+   }
+  },
+  {
+   "key": "sgcerberus",
+   "name": "GTSG Cerberus",
+   "klasse": "Geschützturm",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 9.0,
+   "zeichengroesse_einheiten": 33.8,
+   "original": {
+    "laenge_m": null,
+    "huelle": 150.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "sentrygun",
+     "in tech database"
+    ],
+    "punkte": 6.0
+   },
+   "spiel": {
+    "huelle": 51.7,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Avenger": 2
+   }
+  },
+  {
+   "key": "sgtrident",
+   "name": "SSG Trident",
+   "klasse": "Geschützturm",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 11.0,
+   "zeichengroesse_einheiten": 41.2,
+   "original": {
+    "laenge_m": null,
+    "huelle": 100.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "sentrygun",
+     "in tech database multi"
+    ],
+    "punkte": 5.0
+   },
+   "spiel": {
+    "huelle": 34.5,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Shivan Heavy Laser": 2
+   }
+  },
+  {
+   "key": "sgwatchdog",
+   "name": "GTSG Watchdog",
+   "klasse": "Geschützturm",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 9.0,
+   "zeichengroesse_einheiten": 33.8,
+   "original": {
+    "laenge_m": null,
+    "huelle": 20.0,
+    "schild": 0.0,
+    "tempo_m_s": 0.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "beschl": 0.0,
+    "bremse": 0.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.2,
+    "waffenenergie": 0.0,
+    "energieleistung": 0.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "sentrygun",
+     "in tech database"
+    ],
+    "punkte": 3.0
+   },
+   "spiel": {
+    "huelle": 6.9,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 0.0,
+    "wendigkeit_rad_s": 0.64
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Terran Turret": 2
+   }
+  },
+  {
+   "key": "sucentaur",
+   "name": "GTS Centaur",
+   "klasse": "Sonstiges",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 26.0,
+   "zeichengroesse_einheiten": 97.5,
+   "original": {
+    "laenge_m": null,
+    "huelle": 500.0,
+    "schild": 500.0,
+    "tempo_m_s": 70.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     3.0,
+     3.0,
+     3.0
+    ],
+    "beschl": 2.0,
+    "bremse": 0.25,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.3,
+    "waffenenergie": 0.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "repair_rearm",
+     "in tech database"
+    ],
+    "punkte": 50.0
+   },
+   "spiel": {
+    "huelle": 172.4,
+    "schild": 172.4,
+    "schild_hinweis": "",
+    "tempo_m_s": 135.4,
+    "wendigkeit_rad_s": 4.267
+   },
+   "unterbereiche_prozent": {
+    "communication": 30.0,
+    "engines": 50.0,
+    "sensors": 10.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "suscarab",
+   "name": "PVS Scarab",
+   "klasse": "Sonstiges",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 27.0,
+   "zeichengroesse_einheiten": 101.2,
+   "original": {
+    "laenge_m": null,
+    "huelle": 500.0,
+    "schild": 500.0,
+    "tempo_m_s": 70.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     3.0,
+     3.0,
+     3.0
+    ],
+    "beschl": 2.0,
+    "bremse": 0.25,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.3,
+    "waffenenergie": 0.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "repair_rearm",
+     "in tech database"
+    ],
+    "punkte": 50.0
+   },
+   "spiel": {
+    "huelle": 172.4,
+    "schild": 172.4,
+    "schild_hinweis": "",
+    "tempo_m_s": 135.4,
+    "wendigkeit_rad_s": 4.267
+   },
+   "unterbereiche_prozent": {
+    "communication": 30.0,
+    "engines": 50.0,
+    "sensors": 10.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
+   "key": "trazrael",
+   "name": "ST Azrael",
+   "klasse": "Transporter",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 44.2,
+   "zeichengroesse_einheiten": 165.6,
+   "original": {
+    "laenge_m": null,
+    "huelle": 2000.0,
+    "schild": 0.0,
+    "tempo_m_s": 55.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     4.0,
+     7.0,
+     10.0
+    ],
+    "beschl": 6.0,
+    "bremse": 1.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.6,
+    "waffenenergie": 0.0,
+    "energieleistung": 8.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "transport",
+     "in tech database multi"
+    ],
+    "punkte": 15.0
+   },
+   "spiel": {
+    "huelle": 689.7,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 106.4,
+    "wendigkeit_rad_s": 3.2
+   },
+   "unterbereiche_prozent": {
+    "sensors": 10.0,
+    "weapons": 15.0,
+    "navigation": 5.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Shivan Light Laser": 3
+   }
+  },
+  {
+   "key": "trelysium",
+   "name": "GTT Elysium",
+   "klasse": "Transporter",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 22.7,
+   "zeichengroesse_einheiten": 85.0,
+   "original": {
+    "laenge_m": null,
+    "huelle": 3500.0,
+    "schild": 0.0,
+    "tempo_m_s": 40.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     4.0,
+     7.0,
+     6.0
+    ],
+    "beschl": 6.0,
+    "bremse": 1.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.6,
+    "waffenenergie": 0.0,
+    "energieleistung": 8.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "transport",
+     "in tech database"
+    ],
+    "punkte": 10.0
+   },
+   "spiel": {
+    "huelle": 1206.9,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 77.4,
+    "wendigkeit_rad_s": 3.2
+   },
+   "unterbereiche_prozent": {
+    "navigation": 15.0,
+    "communication": 5.0,
+    "sensors": 10.0,
+    "weapons": 10.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "ML-16 Laser": 1
+   }
+  },
+  {
+   "key": "trisis",
+   "name": "PVT Isis",
+   "klasse": "Transporter",
+   "quelle": "FS1-Tabelle",
+   "zeichengroesse_m": 25.9,
+   "zeichengroesse_einheiten": 97.1,
+   "original": {
+    "laenge_m": null,
+    "huelle": 5000.0,
+    "schild": 0.0,
+    "tempo_m_s": 35.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     4.0,
+     7.0,
+     10.0
+    ],
+    "beschl": 6.0,
+    "bremse": 1.0,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.6,
+    "waffenenergie": 0.0,
+    "energieleistung": 2.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "transport",
+     "in tech database"
+    ],
+    "punkte": 15.0
+   },
+   "spiel": {
+    "huelle": 1724.1,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 67.7,
+    "wendigkeit_rad_s": 3.2
+   },
+   "unterbereiche_prozent": {
+    "communication": 5.0,
+    "navigation": 5.0,
+    "sensors": 5.0,
+    "weapons": 15.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "Avenger": 2
+   }
+  }
+ ],
+ "waffen": [
+  {
+   "name": "Akheton SDG",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 30.0,
+    "tempo_m_s": 500.0,
+    "lebensdauer_s": 1.5,
+    "feuerpause_s": 0.35,
+    "energie_je_schuss": 1.6,
+    "faktor_huelle": 0.0,
+    "faktor_schild": 0.5,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 750.0,
+    "flags": [
+     "player allowed",
+     "Puncture"
+    ],
+    "start_klang": "77",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 10.3,
+    "tempo_m_s": 967.1,
+    "reichweite_m": 1451.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Avenger",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 16.0,
+    "tempo_m_s": 525.0,
+    "lebensdauer_s": 1.9,
+    "feuerpause_s": 0.25,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.25,
+    "faktor_schild": 0.85,
+    "faktor_unterbereich": 0.35,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed"
+    ],
+    "start_klang": "162",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 5.5,
+    "tempo_m_s": 1015.5,
+    "reichweite_m": 1929.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Banshee",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 26.0,
+    "tempo_m_s": 650.0,
+    "lebensdauer_s": 1.5,
+    "feuerpause_s": 0.4,
+    "energie_je_schuss": 1.6,
+    "faktor_huelle": 0.7,
+    "faktor_schild": 1.2,
+    "faktor_unterbereich": 0.35,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed"
+    ],
+    "start_klang": "164",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 9.0,
+    "tempo_m_s": 1257.2,
+    "reichweite_m": 1886.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Barracuda",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 1000.0,
+    "tempo_m_s": 100.0,
+    "lebensdauer_s": 30.0,
+    "feuerpause_s": 10.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.1,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Bomb",
+     "Huge",
+     "player allowed"
+    ],
+    "start_klang": "96",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 344.8,
+    "tempo_m_s": 193.4,
+    "reichweite_m": 5803.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Cluster Baby",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 35.0,
+    "tempo_m_s": 175.0,
+    "lebensdauer_s": 6.0,
+    "feuerpause_s": 0.5,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 1050.0,
+    "flags": [
+     "child"
+    ],
+    "start_klang": "94",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 12.1,
+    "tempo_m_s": 338.5,
+    "reichweite_m": 2031.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Cluster Baby Weak",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 30.0,
+    "tempo_m_s": 175.0,
+    "lebensdauer_s": 8.0,
+    "feuerpause_s": 0.5,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 1400.0,
+    "flags": [
+     "child"
+    ],
+    "start_klang": "94",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 10.3,
+    "tempo_m_s": 338.5,
+    "reichweite_m": 2708.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Cluster Bomb",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 60.0,
+    "tempo_m_s": 160.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 5.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.75,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed",
+     "Spawn Cluster Bomb Baby,8"
+    ],
+    "start_klang": "93",
+    "treffer_klang": "101",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 20.7,
+    "tempo_m_s": 309.5,
+    "reichweite_m": 1547.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Cluster Bomb Baby",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 35.0,
+    "tempo_m_s": 250.0,
+    "lebensdauer_s": 0.3,
+    "feuerpause_s": 0.5,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 75.0,
+    "flags": [
+     "child"
+    ],
+    "start_klang": "94",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 12.1,
+    "tempo_m_s": 483.6,
+    "reichweite_m": 145.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Cluster Bomb#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 60.0,
+    "tempo_m_s": 160.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 5.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.75,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Spawn S_Cluster Bomb Baby,8"
+    ],
+    "start_klang": "93",
+    "treffer_klang": "101",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 20.7,
+    "tempo_m_s": 309.5,
+    "reichweite_m": 1547.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "D-Advanced",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 25.0,
+    "tempo_m_s": 575.0,
+    "lebensdauer_s": 1.5,
+    "feuerpause_s": 0.6,
+    "energie_je_schuss": 0.75,
+    "faktor_huelle": 0.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed",
+     "Puncture"
+    ],
+    "start_klang": "165",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 8.6,
+    "tempo_m_s": 1112.2,
+    "reichweite_m": 1668.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "D-Missile",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 1.0,
+    "tempo_m_s": 80.0,
+    "lebensdauer_s": 15.0,
+    "feuerpause_s": 5.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 0.0,
+    "faktor_schild": 0.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Huge",
+     "Bomb",
+     "No Dumbfire",
+     "Electronics",
+     "player allowed"
+    ],
+    "start_klang": "89",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 0.3,
+    "tempo_m_s": 154.7,
+    "reichweite_m": 2321.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "D-Missile#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 1.0,
+    "tempo_m_s": 80.0,
+    "lebensdauer_s": 15.0,
+    "feuerpause_s": 5.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 0.0,
+    "faktor_schild": 0.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Huge",
+     "Bomb",
+     "No Dumbfire",
+     "Electronics"
+    ],
+    "start_klang": "89",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 0.3,
+    "tempo_m_s": 154.7,
+    "reichweite_m": 2321.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Debug Laser",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 11.0,
+    "tempo_m_s": 210.0,
+    "lebensdauer_s": 3.0,
+    "feuerpause_s": 0.2,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [],
+    "start_klang": "163",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 3.8,
+    "tempo_m_s": 406.2,
+    "reichweite_m": 1219.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Disruptor",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 15.0,
+    "tempo_m_s": 475.0,
+    "lebensdauer_s": 1.35,
+    "feuerpause_s": 0.3,
+    "energie_je_schuss": 0.25,
+    "faktor_huelle": 0.5,
+    "faktor_schild": 0.1,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Puncture",
+     "in tech database",
+     "player allowed"
+    ],
+    "start_klang": "165",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 5.2,
+    "tempo_m_s": 918.8,
+    "reichweite_m": 1240.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "EM Pulse",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 45.0,
+    "tempo_m_s": 250.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 2.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.8,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed",
+     "EMP"
+    ],
+    "start_klang": "118",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 15.5,
+    "tempo_m_s": 483.6,
+    "reichweite_m": 2418.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "EM Pulse#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 45.0,
+    "tempo_m_s": 250.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 2.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.8,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "EMP"
+    ],
+    "start_klang": "118",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 15.5,
+    "tempo_m_s": 483.6,
+    "reichweite_m": 2418.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Enemy MX-50",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 15.0,
+    "tempo_m_s": 150.0,
+    "lebensdauer_s": 12.0,
+    "feuerpause_s": 0.75,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.4,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [],
+    "start_klang": "87",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 5.2,
+    "tempo_m_s": 290.1,
+    "reichweite_m": 3482.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Enemy MX-50#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 15.0,
+    "tempo_m_s": 150.0,
+    "lebensdauer_s": 12.0,
+    "feuerpause_s": 0.75,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.4,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [],
+    "start_klang": "87",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 5.2,
+    "tempo_m_s": 290.1,
+    "reichweite_m": 3482.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Fang",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 20.0,
+    "tempo_m_s": 300.0,
+    "lebensdauer_s": 1.75,
+    "feuerpause_s": 0.35,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.5,
+    "faktor_unterbereich": 0.6,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed"
+    ],
+    "start_klang": "90",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 6.9,
+    "tempo_m_s": 580.3,
+    "reichweite_m": 1015.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "FighterKiller",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 100.0,
+    "tempo_m_s": 190.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 8.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.8,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 950.0,
+    "flags": [
+     "Big Ship"
+    ],
+    "start_klang": "91",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 34.5,
+    "tempo_m_s": 367.5,
+    "reichweite_m": 1838.0
+   },
+   "ziele_vorschlag": "Kreuzer und größer"
+  },
+  {
+   "name": "FighterKiller#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 100.0,
+    "tempo_m_s": 190.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 8.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.8,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Big Ship"
+    ],
+    "start_klang": "91",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 34.5,
+    "tempo_m_s": 367.5,
+    "reichweite_m": 1838.0
+   },
+   "ziele_vorschlag": "Kreuzer und größer"
+  },
+  {
+   "name": "Flail",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 3.0,
+    "tempo_m_s": 1000.0,
+    "lebensdauer_s": 1.2,
+    "feuerpause_s": 0.15,
+    "energie_je_schuss": 0.1,
+    "faktor_huelle": 0.5,
+    "faktor_schild": 4.0,
+    "faktor_unterbereich": 0.2,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed"
+    ],
+    "start_klang": "166",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 1.0,
+    "tempo_m_s": 1934.2,
+    "reichweite_m": 2321.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Fury",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 30.0,
+    "tempo_m_s": 300.0,
+    "lebensdauer_s": 3.0,
+    "feuerpause_s": 0.3,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.5,
+    "faktor_unterbereich": 0.6,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "in tech database",
+     "player allowed"
+    ],
+    "start_klang": "90",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 10.3,
+    "tempo_m_s": 580.3,
+    "reichweite_m": 1741.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Fury#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 30.0,
+    "tempo_m_s": 300.0,
+    "lebensdauer_s": 3.0,
+    "feuerpause_s": 0.3,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.5,
+    "faktor_unterbereich": 0.6,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [],
+    "start_klang": "90",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 10.3,
+    "tempo_m_s": 580.3,
+    "reichweite_m": 1741.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Fusion Mortar",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 80.0,
+    "tempo_m_s": 100.0,
+    "lebensdauer_s": 20.0,
+    "feuerpause_s": 1.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 2000.0,
+    "flags": [
+     "Big Ship",
+     "Huge"
+    ],
+    "start_klang": "102",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 27.6,
+    "tempo_m_s": 193.4,
+    "reichweite_m": 3868.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Harbinger",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 3200.0,
+    "tempo_m_s": 50.0,
+    "lebensdauer_s": 30.0,
+    "feuerpause_s": 30.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.01,
+    "faktor_unterbereich": 16.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Bomb",
+     "Huge",
+     "No Dumbfire",
+     "player allowed"
+    ],
+    "start_klang": "97",
+    "treffer_klang": "101",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 1103.4,
+    "tempo_m_s": 96.7,
+    "reichweite_m": 2901.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Harbinger#End",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 3200.0,
+    "tempo_m_s": 90.0,
+    "lebensdauer_s": 20.0,
+    "feuerpause_s": 10.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 0.5,
+    "faktor_schild": 0.01,
+    "faktor_unterbereich": 20.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Bomb",
+     "Huge",
+     "No Dumbfire"
+    ],
+    "start_klang": "97",
+    "treffer_klang": "101",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 1103.4,
+    "tempo_m_s": 174.1,
+    "reichweite_m": 3482.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Harbinger#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 3200.0,
+    "tempo_m_s": 50.0,
+    "lebensdauer_s": 30.0,
+    "feuerpause_s": 30.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.01,
+    "faktor_unterbereich": 16.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Bomb",
+     "Huge",
+     "No Dumbfire"
+    ],
+    "start_klang": "97",
+    "treffer_klang": "101",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 1103.4,
+    "tempo_m_s": 96.7,
+    "reichweite_m": 2901.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Havoc",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 60.0,
+    "tempo_m_s": 200.0,
+    "lebensdauer_s": 6.0,
+    "feuerpause_s": 1.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed",
+     "Spawn Shrapnel,15",
+     "Remote Detonate"
+    ],
+    "start_klang": "90",
+    "treffer_klang": "117",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 20.7,
+    "tempo_m_s": 386.8,
+    "reichweite_m": 2321.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Hornet",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 25.0,
+    "tempo_m_s": 190.0,
+    "lebensdauer_s": 7.0,
+    "feuerpause_s": 2.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 2.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 0.3,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 1330.0,
+    "flags": [
+     "player allowed"
+    ],
+    "start_klang": "102",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 8.6,
+    "tempo_m_s": 367.5,
+    "reichweite_m": 2573.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Hornet#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 25.0,
+    "tempo_m_s": 190.0,
+    "lebensdauer_s": 7.0,
+    "feuerpause_s": 2.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 2.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 0.3,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [],
+    "start_klang": "102",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 8.6,
+    "tempo_m_s": 367.5,
+    "reichweite_m": 2573.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Hornet#Weak",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 15.0,
+    "tempo_m_s": 190.0,
+    "lebensdauer_s": 6.0,
+    "feuerpause_s": 2.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.2,
+    "faktor_unterbereich": 0.3,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 1140.0,
+    "flags": [
+     "player allowed"
+    ],
+    "start_klang": "102",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 5.2,
+    "tempo_m_s": 367.5,
+    "reichweite_m": 2205.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Hornet#Weak#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 15.0,
+    "tempo_m_s": 190.0,
+    "lebensdauer_s": 6.0,
+    "feuerpause_s": 2.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.2,
+    "faktor_unterbereich": 0.3,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [],
+    "start_klang": "102",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 5.2,
+    "tempo_m_s": 367.5,
+    "reichweite_m": 2205.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Interceptor",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 150.0,
+    "tempo_m_s": 250.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 2.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.8,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed"
+    ],
+    "start_klang": "91",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 51.7,
+    "tempo_m_s": 483.6,
+    "reichweite_m": 2418.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Interceptor#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 150.0,
+    "tempo_m_s": 250.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 2.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.8,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [],
+    "start_klang": "91",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 51.7,
+    "tempo_m_s": 483.6,
+    "reichweite_m": 2418.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Interceptor#Weak",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 60.0,
+    "tempo_m_s": 250.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 3.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.8,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed"
+    ],
+    "start_klang": "91",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 20.7,
+    "tempo_m_s": 483.6,
+    "reichweite_m": 2418.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Interceptor#Weak#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 60.0,
+    "tempo_m_s": 250.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 3.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.8,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [],
+    "start_klang": "91",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 20.7,
+    "tempo_m_s": 483.6,
+    "reichweite_m": 2418.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Leech Cannon",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 1.0,
+    "tempo_m_s": 450.0,
+    "lebensdauer_s": 2.0,
+    "feuerpause_s": 0.3,
+    "energie_je_schuss": 0.4,
+    "faktor_huelle": 0.1,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 0.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed",
+     "esuck",
+     "particle spew"
+    ],
+    "start_klang": "84",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 0.3,
+    "tempo_m_s": 870.4,
+    "reichweite_m": 1741.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "LRSSLBeam",
+   "quelle": "FS1-Tabelle",
+   "art": "Strahl",
+   "original": {
+    "schaden": 850.0,
+    "tempo_m_s": 1000.0,
+    "lebensdauer_s": 30.0,
+    "feuerpause_s": 10.0,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": 0.0,
+    "strahl_dauer_s": 3.0,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Big Ship",
+     "Huge",
+     "beam"
+    ],
+    "start_klang": "125",
+    "treffer_klang": "88",
+    "strahl_klang": "178"
+   },
+   "spiel": {
+    "schaden": 293.1,
+    "tempo_m_s": null,
+    "reichweite_m": null
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "ML-16 Laser",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 5.0,
+    "tempo_m_s": 450.0,
+    "lebensdauer_s": 2.0,
+    "feuerpause_s": 0.2,
+    "energie_je_schuss": 0.2,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.1,
+    "faktor_unterbereich": 0.3,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "in tech database",
+     "player allowed"
+    ],
+    "start_klang": "167",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 1.7,
+    "tempo_m_s": 870.4,
+    "reichweite_m": 1741.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "MX-50",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 25.0,
+    "tempo_m_s": 150.0,
+    "lebensdauer_s": 10.0,
+    "feuerpause_s": 0.75,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.4,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "in tech database",
+     "player allowed"
+    ],
+    "start_klang": "87",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 8.6,
+    "tempo_m_s": 290.1,
+    "reichweite_m": 2901.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "MX-50#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 25.0,
+    "tempo_m_s": 150.0,
+    "lebensdauer_s": 10.0,
+    "feuerpause_s": 0.75,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.4,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [],
+    "start_klang": "87",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 8.6,
+    "tempo_m_s": 290.1,
+    "reichweite_m": 2901.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Phoenix V",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 350.0,
+    "tempo_m_s": 175.0,
+    "lebensdauer_s": 10.0,
+    "feuerpause_s": 5.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.5,
+    "faktor_unterbereich": 0.8,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed",
+     "Bomber+"
+    ],
+    "start_klang": "92",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 120.7,
+    "tempo_m_s": 338.5,
+    "reichweite_m": 3385.0
+   },
+   "ziele_vorschlag": "Bomber und größer"
+  },
+  {
+   "name": "Phoenix V#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 350.0,
+    "tempo_m_s": 175.0,
+    "lebensdauer_s": 10.0,
+    "feuerpause_s": 5.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.5,
+    "faktor_unterbereich": 0.8,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Bomber+"
+    ],
+    "start_klang": "92",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 120.7,
+    "tempo_m_s": 338.5,
+    "reichweite_m": 3385.0
+   },
+   "ziele_vorschlag": "Bomber und größer"
+  },
+  {
+   "name": "Prometheus",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 20.0,
+    "tempo_m_s": 450.0,
+    "lebensdauer_s": 2.0,
+    "feuerpause_s": 0.3,
+    "energie_je_schuss": 0.4,
+    "faktor_huelle": 1.3,
+    "faktor_schild": 0.7,
+    "faktor_unterbereich": 0.35,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed"
+    ],
+    "start_klang": "68",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 6.9,
+    "tempo_m_s": 870.4,
+    "reichweite_m": 1741.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Prometheus A",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 30.0,
+    "tempo_m_s": 750.0,
+    "lebensdauer_s": 2.0,
+    "feuerpause_s": 0.35,
+    "energie_je_schuss": 1.0,
+    "faktor_huelle": 0.9,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 0.35,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed"
+    ],
+    "start_klang": "80",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 10.3,
+    "tempo_m_s": 1450.7,
+    "reichweite_m": 2901.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Prometheus R",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 18.0,
+    "tempo_m_s": 450.0,
+    "lebensdauer_s": 2.0,
+    "feuerpause_s": 0.45,
+    "energie_je_schuss": 0.6,
+    "faktor_huelle": 1.1,
+    "faktor_schild": 0.8,
+    "faktor_unterbereich": 0.35,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 900.0,
+    "flags": [
+     "player allowed"
+    ],
+    "start_klang": "79",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 6.2,
+    "tempo_m_s": 870.4,
+    "reichweite_m": 1741.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Railgun",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 30.0,
+    "tempo_m_s": 1000.0,
+    "lebensdauer_s": 1.5,
+    "feuerpause_s": 2.0,
+    "energie_je_schuss": 5.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed"
+    ],
+    "start_klang": "169",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 10.3,
+    "tempo_m_s": 1934.2,
+    "reichweite_m": 2901.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "S-Breaker",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 40.0,
+    "tempo_m_s": 400.0,
+    "lebensdauer_s": 4.0,
+    "feuerpause_s": 0.3,
+    "energie_je_schuss": 0.2,
+    "faktor_huelle": 0.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 0.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed"
+    ],
+    "start_klang": "168",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 13.8,
+    "tempo_m_s": 773.7,
+    "reichweite_m": 3095.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "S_Cluster Baby",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 35.0,
+    "tempo_m_s": 175.0,
+    "lebensdauer_s": 6.0,
+    "feuerpause_s": 0.5,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "child"
+    ],
+    "start_klang": "94",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 12.1,
+    "tempo_m_s": 338.5,
+    "reichweite_m": 2031.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "S_Cluster Baby Weak",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 30.0,
+    "tempo_m_s": 175.0,
+    "lebensdauer_s": 8.0,
+    "feuerpause_s": 0.5,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "child"
+    ],
+    "start_klang": "94",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 10.3,
+    "tempo_m_s": 338.5,
+    "reichweite_m": 2708.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "S_Cluster Bomb Baby",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 35.0,
+    "tempo_m_s": 250.0,
+    "lebensdauer_s": 0.3,
+    "feuerpause_s": 0.5,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "child"
+    ],
+    "start_klang": "94",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 12.1,
+    "tempo_m_s": 483.6,
+    "reichweite_m": 145.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Serkr",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 2000.0,
+    "tempo_m_s": 95.0,
+    "lebensdauer_s": 25.0,
+    "feuerpause_s": 20.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.02,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Bomb",
+     "Huge",
+     "No Dumbfire",
+     "player allowed"
+    ],
+    "start_klang": "96",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 689.7,
+    "tempo_m_s": 183.8,
+    "reichweite_m": 4594.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Serkr#short",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 2000.0,
+    "tempo_m_s": 95.0,
+    "lebensdauer_s": 15.75,
+    "feuerpause_s": 20.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.02,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Bomb",
+     "Huge",
+     "No Dumbfire",
+     "player allowed"
+    ],
+    "start_klang": "96",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 689.7,
+    "tempo_m_s": 183.8,
+    "reichweite_m": 2894.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Shivan Cluster",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 60.0,
+    "tempo_m_s": 90.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 20.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.75,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 450.0,
+    "flags": [
+     "Big Ship",
+     "Spawn S_Cluster Baby Weak,8",
+     "Bomb",
+     "Remote Detonate"
+    ],
+    "start_klang": "93",
+    "treffer_klang": "101",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 20.7,
+    "tempo_m_s": 174.1,
+    "reichweite_m": 870.0
+   },
+   "ziele_vorschlag": "Kreuzer und größer"
+  },
+  {
+   "name": "Shivan Heavy Laser",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 15.0,
+    "tempo_m_s": 475.0,
+    "lebensdauer_s": 2.0,
+    "feuerpause_s": 0.5,
+    "energie_je_schuss": 0.4,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 950.0,
+    "flags": [],
+    "start_klang": "103",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 5.2,
+    "tempo_m_s": 918.8,
+    "reichweite_m": 1838.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Shivan Light Laser",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 8.0,
+    "tempo_m_s": 450.0,
+    "lebensdauer_s": 2.0,
+    "feuerpause_s": 0.3,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 900.0,
+    "flags": [],
+    "start_klang": "100",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 2.8,
+    "tempo_m_s": 870.4,
+    "reichweite_m": 1741.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Shivan Mega Laser",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 30.0,
+    "tempo_m_s": 400.0,
+    "lebensdauer_s": 1.5,
+    "feuerpause_s": 0.75,
+    "energie_je_schuss": 0.9,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.6,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 600.0,
+    "flags": [],
+    "start_klang": "108",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 10.3,
+    "tempo_m_s": 773.7,
+    "reichweite_m": 1161.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Shivan Megafunk Turret",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 130.0,
+    "tempo_m_s": 120.0,
+    "lebensdauer_s": 12.0,
+    "feuerpause_s": 3.4,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.5,
+    "faktor_schild": 0.25,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 1400.0,
+    "flags": [
+     "Big Ship"
+    ],
+    "start_klang": "46",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 44.8,
+    "tempo_m_s": 232.1,
+    "reichweite_m": 2785.0
+   },
+   "ziele_vorschlag": "Kreuzer und größer"
+  },
+  {
+   "name": "Shivan Super Laser",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 15000.0,
+    "tempo_m_s": 1000.0,
+    "lebensdauer_s": 30.0,
+    "feuerpause_s": 10.0,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 30000.0,
+    "flags": [
+     "Big Ship",
+     "Huge"
+    ],
+    "start_klang": "114",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 5172.4,
+    "tempo_m_s": 1934.2,
+    "reichweite_m": 58027.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Shivan Turret Laser",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 60.0,
+    "tempo_m_s": 250.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 1.2,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 1250.0,
+    "flags": [
+     "Big Ship"
+    ],
+    "start_klang": "114",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 20.7,
+    "tempo_m_s": 483.6,
+    "reichweite_m": 2418.0
+   },
+   "ziele_vorschlag": "Kreuzer und größer"
+  },
+  {
+   "name": "Shivan Uber Laser",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 75.0,
+    "tempo_m_s": 600.0,
+    "lebensdauer_s": 2.0,
+    "feuerpause_s": 1.0,
+    "energie_je_schuss": 1.2,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.7,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [],
+    "start_klang": "108",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 25.9,
+    "tempo_m_s": 1160.5,
+    "reichweite_m": 2321.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Shivan Weak Turret Laser",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 20.0,
+    "tempo_m_s": 350.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 0.7,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 1750.0,
+    "flags": [
+     "Big Ship"
+    ],
+    "start_klang": "103",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 6.9,
+    "tempo_m_s": 677.0,
+    "reichweite_m": 3385.0
+   },
+   "ziele_vorschlag": "Kreuzer und größer"
+  },
+  {
+   "name": "Shrapnel",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 10.0,
+    "tempo_m_s": 175.0,
+    "lebensdauer_s": 1.0,
+    "feuerpause_s": 0.5,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 0.2,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "child"
+    ],
+    "start_klang": "94",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 3.4,
+    "tempo_m_s": 338.5,
+    "reichweite_m": 338.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "SSLBeam",
+   "quelle": "FS1-Tabelle",
+   "art": "Strahl",
+   "original": {
+    "schaden": 850.0,
+    "tempo_m_s": 1000.0,
+    "lebensdauer_s": 30.0,
+    "feuerpause_s": 10.0,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": 0.0,
+    "strahl_dauer_s": 3.0,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Big Ship",
+     "Huge",
+     "beam"
+    ],
+    "start_klang": "125",
+    "treffer_klang": "88",
+    "strahl_klang": "178"
+   },
+   "spiel": {
+    "schaden": 293.1,
+    "tempo_m_s": null,
+    "reichweite_m": null
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Standard Flak",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 30.0,
+    "tempo_m_s": 700.0,
+    "lebensdauer_s": 1.5,
+    "feuerpause_s": 0.15,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 1.0,
+    "faktor_unterbereich": 0.2,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 1050.0,
+    "flags": [
+     "Big Ship",
+     "Flak",
+     "particle spew"
+    ],
+    "start_klang": "116",
+    "treffer_klang": "117",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 10.3,
+    "tempo_m_s": 1354.0,
+    "reichweite_m": 2031.0
+   },
+   "ziele_vorschlag": "Kleinschiffe"
+  },
+  {
+   "name": "Stiletto",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 775.0,
+    "tempo_m_s": 150.0,
+    "lebensdauer_s": 15.0,
+    "feuerpause_s": 2.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 0.01,
+    "faktor_schild": 0.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Huge",
+     "Puncture",
+     "player allowed",
+     "Bomb"
+    ],
+    "start_klang": "95",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 267.2,
+    "tempo_m_s": 290.1,
+    "reichweite_m": 4352.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Stiletto#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 775.0,
+    "tempo_m_s": 150.0,
+    "lebensdauer_s": 15.0,
+    "feuerpause_s": 2.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 0.01,
+    "faktor_schild": 0.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Huge",
+     "Puncture",
+     "Bomb"
+    ],
+    "start_klang": "95",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 267.2,
+    "tempo_m_s": 290.1,
+    "reichweite_m": 4352.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Swarmer",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 60.0,
+    "tempo_m_s": 250.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 15.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.8,
+    "faktor_unterbereich": 0.5,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 1250.0,
+    "flags": [
+     "Big Ship"
+    ],
+    "start_klang": "91",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 20.7,
+    "tempo_m_s": 483.6,
+    "reichweite_m": 2418.0
+   },
+   "ziele_vorschlag": "Kreuzer und größer"
+  },
+  {
+   "name": "Synaptic",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 60.0,
+    "tempo_m_s": 90.0,
+    "lebensdauer_s": 2.5,
+    "feuerpause_s": 5.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.75,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed",
+     "Spawn Cluster Baby,15",
+     "Bomb"
+    ],
+    "start_klang": "93",
+    "treffer_klang": "101",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 20.7,
+    "tempo_m_s": 174.1,
+    "reichweite_m": 435.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Synaptic#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 60.0,
+    "tempo_m_s": 90.0,
+    "lebensdauer_s": 2.5,
+    "feuerpause_s": 5.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.75,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Spawn S_Cluster Baby,15",
+     "Bomb"
+    ],
+    "start_klang": "93",
+    "treffer_klang": "101",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 20.7,
+    "tempo_m_s": 174.1,
+    "reichweite_m": 435.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Terran Huge Turret",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 100.0,
+    "tempo_m_s": 175.0,
+    "lebensdauer_s": 12.0,
+    "feuerpause_s": 3.0,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.25,
+    "faktor_schild": 0.5,
+    "faktor_unterbereich": 0.75,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 2100.0,
+    "flags": [
+     "Big Ship"
+    ],
+    "start_klang": "111",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 34.5,
+    "tempo_m_s": 338.5,
+    "reichweite_m": 4062.0
+   },
+   "ziele_vorschlag": "Kreuzer und größer"
+  },
+  {
+   "name": "Terran Turret",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 35.0,
+    "tempo_m_s": 275.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 1.0,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.25,
+    "faktor_schild": 0.85,
+    "faktor_unterbereich": 0.75,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 1375.0,
+    "flags": [
+     "Big Ship"
+    ],
+    "start_klang": "110",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 12.1,
+    "tempo_m_s": 531.9,
+    "reichweite_m": 2660.0
+   },
+   "ziele_vorschlag": "Kreuzer und größer"
+  },
+  {
+   "name": "Terran Turret Weak",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 35.0,
+    "tempo_m_s": 275.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 1.0,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.25,
+    "faktor_schild": 0.15,
+    "faktor_unterbereich": 0.15,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 1375.0,
+    "flags": [
+     "Big Ship"
+    ],
+    "start_klang": "162",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 12.1,
+    "tempo_m_s": 531.9,
+    "reichweite_m": 2660.0
+   },
+   "ziele_vorschlag": "Kreuzer und größer"
+  },
+  {
+   "name": "Training",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 5.0,
+    "tempo_m_s": 200.0,
+    "lebensdauer_s": 4.0,
+    "feuerpause_s": 0.5,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.2,
+    "faktor_unterbereich": 0.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 800.0,
+    "flags": [],
+    "start_klang": "68",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 1.7,
+    "tempo_m_s": 386.8,
+    "reichweite_m": 1547.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Tsunami",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 1500.0,
+    "tempo_m_s": 60.0,
+    "lebensdauer_s": 25.0,
+    "feuerpause_s": 20.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.02,
+    "faktor_unterbereich": 2.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Bomb",
+     "Huge",
+     "No Dumbfire",
+     "player allowed"
+    ],
+    "start_klang": "96",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 517.2,
+    "tempo_m_s": 116.1,
+    "reichweite_m": 2901.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Tsunami#Shivan",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 1500.0,
+    "tempo_m_s": 60.0,
+    "lebensdauer_s": 25.0,
+    "feuerpause_s": 20.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.02,
+    "faktor_unterbereich": 2.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Bomb",
+     "Huge",
+     "No Dumbfire"
+    ],
+    "start_klang": "96",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 517.2,
+    "tempo_m_s": 116.1,
+    "reichweite_m": 2901.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Type One",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": null,
+    "tempo_m_s": 30.0,
+    "lebensdauer_s": null,
+    "feuerpause_s": 0.5,
+    "energie_je_schuss": null,
+    "faktor_huelle": null,
+    "faktor_schild": null,
+    "faktor_unterbereich": null,
+    "lenkung": null,
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [],
+    "start_klang": "99",
+    "treffer_klang": null,
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": null,
+    "tempo_m_s": 58.0,
+    "reichweite_m": null
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "UD-1 Volz",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 15.0,
+    "tempo_m_s": 450.0,
+    "lebensdauer_s": 2.0,
+    "feuerpause_s": 0.3,
+    "energie_je_schuss": 0.5,
+    "faktor_huelle": 0.9,
+    "faktor_schild": 0.8,
+    "faktor_unterbereich": 0.3,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed",
+     "stream"
+    ],
+    "start_klang": "100",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 5.2,
+    "tempo_m_s": 870.4,
+    "reichweite_m": 1741.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Unknown Bomb",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 1500.0,
+    "tempo_m_s": 60.0,
+    "lebensdauer_s": 25.0,
+    "feuerpause_s": 20.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.0,
+    "faktor_unterbereich": 2.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 1500.0,
+    "flags": [
+     "Bomb",
+     "Huge",
+     "No Dumbfire"
+    ],
+    "start_klang": "96",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 517.2,
+    "tempo_m_s": 116.1,
+    "reichweite_m": 2901.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Unknown Megabomb",
+   "quelle": "FS1-Tabelle",
+   "art": "Rakete",
+   "original": {
+    "schaden": 3200.0,
+    "tempo_m_s": 50.0,
+    "lebensdauer_s": 30.0,
+    "feuerpause_s": 30.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.0,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "YES",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 1500.0,
+    "flags": [
+     "Bomb",
+     "Huge",
+     "No Dumbfire"
+    ],
+    "start_klang": "97",
+    "treffer_klang": "101",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 1103.4,
+    "tempo_m_s": 96.7,
+    "reichweite_m": 2901.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Vasudan Flux Cannon",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 500.0,
+    "tempo_m_s": 80.0,
+    "lebensdauer_s": 15.0,
+    "feuerpause_s": 5.0,
+    "energie_je_schuss": 0.0,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.1,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 1200.0,
+    "flags": [
+     "Big Ship",
+     "Huge"
+    ],
+    "start_klang": "102",
+    "treffer_klang": "88",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 172.4,
+    "tempo_m_s": 154.7,
+    "reichweite_m": 2321.0
+   },
+   "ziele_vorschlag": "Großkampfschiffe, Stationen"
+  },
+  {
+   "name": "Vasudan Huge Turret",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 100.0,
+    "tempo_m_s": 175.0,
+    "lebensdauer_s": 12.0,
+    "feuerpause_s": 3.0,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.25,
+    "faktor_schild": 0.5,
+    "faktor_unterbereich": 0.75,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Big Ship"
+    ],
+    "start_klang": "111",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 34.5,
+    "tempo_m_s": 338.5,
+    "reichweite_m": 4062.0
+   },
+   "ziele_vorschlag": "Kreuzer und größer"
+  },
+  {
+   "name": "Vasudan Light Laser",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 5.0,
+    "tempo_m_s": 300.0,
+    "lebensdauer_s": 3.0,
+    "feuerpause_s": 0.5,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.2,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": 900.0,
+    "flags": [],
+    "start_klang": "107",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 1.7,
+    "tempo_m_s": 580.3,
+    "reichweite_m": 1741.0
+   },
+   "ziele_vorschlag": "alle"
+  },
+  {
+   "name": "Vasudan Turret",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 35.0,
+    "tempo_m_s": 275.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 1.0,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.25,
+    "faktor_schild": 0.85,
+    "faktor_unterbereich": 0.75,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Big Ship"
+    ],
+    "start_klang": "110",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 12.1,
+    "tempo_m_s": 531.9,
+    "reichweite_m": 2660.0
+   },
+   "ziele_vorschlag": "Kreuzer und größer"
+  },
+  {
+   "name": "Vasudan Turret Weak",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 35.0,
+    "tempo_m_s": 275.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 1.0,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.25,
+    "faktor_schild": 0.15,
+    "faktor_unterbereich": 0.15,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "Big Ship"
+    ],
+    "start_klang": "162",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 12.1,
+    "tempo_m_s": 531.9,
+    "reichweite_m": 2660.0
+   },
+   "ziele_vorschlag": "Kreuzer und größer"
+  },
+  {
+   "name": "VLL-9 Laser",
+   "quelle": "FS1-Tabelle",
+   "art": "Geschoss",
+   "original": {
+    "schaden": 10.0,
+    "tempo_m_s": 300.0,
+    "lebensdauer_s": 3.0,
+    "feuerpause_s": 0.5,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 1.0,
+    "faktor_schild": 0.1,
+    "faktor_unterbereich": 1.0,
+    "lenkung": "NO",
+    "strahl_typ": null,
+    "strahl_dauer_s": null,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "player allowed"
+    ],
+    "start_klang": "107",
+    "treffer_klang": "85",
+    "strahl_klang": null
+   },
+   "spiel": {
+    "schaden": 3.4,
+    "tempo_m_s": 580.3,
+    "reichweite_m": 1741.0
+   },
+   "ziele_vorschlag": "alle"
+  }
+ ],
+ "luecken": [
+  {
+   "key": "inabydos",
+   "namen": [
+    "GVI Abydos"
+   ],
+   "grund": "nicht in den Tabellen gefunden"
+  },
+  {
+   "key": "inpharos",
+   "namen": [
+    "GTNB Pharos"
+   ],
+   "grund": "nicht in den Tabellen gefunden"
+  },
+  {
+   "key": "suphidias",
+   "namen": [],
+   "grund": "nicht in den Tabellen gefunden"
+  }
+ ]
+}

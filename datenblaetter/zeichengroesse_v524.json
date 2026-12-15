@@ -1,0 +1,656 @@
+{
+ "SIZE_UPM": 3.75,
+ "MW": 800,
+ "keys": {
+  "boamun": {
+   "draw": 112.5,
+   "len": 30,
+   "inMounts": true
+  },
+  "boartemis": {
+   "draw": 135,
+   "len": 36,
+   "inMounts": true
+  },
+  "boartemisdh": {
+   "draw": 135,
+   "len": 36,
+   "inMounts": true
+  },
+  "boathena": {
+   "draw": 75,
+   "len": 20,
+   "inMounts": true
+  },
+  "bobakha": {
+   "draw": 67.5,
+   "len": 18,
+   "inMounts": true
+  },
+  "boboanerges": {
+   "draw": 127.5,
+   "len": 34,
+   "inMounts": true
+  },
+  "bomedusa": {
+   "draw": 135,
+   "len": 36,
+   "inMounts": true
+  },
+  "bonahema": {
+   "draw": 140.25,
+   "len": 37.4,
+   "inMounts": true
+  },
+  "bonephilim": {
+   "draw": 159.75,
+   "len": 53,
+   "inMounts": true
+  },
+  "boosiris": {
+   "draw": 150,
+   "len": 40,
+   "inMounts": true
+  },
+  "bosekhmet": {
+   "draw": 86.25,
+   "len": 23,
+   "inMounts": true
+  },
+  "boseraphim": {
+   "draw": 163.42499999999998,
+   "len": 57.9,
+   "inMounts": true
+  },
+  "boshaitan": {
+   "draw": 105,
+   "len": 28,
+   "inMounts": true
+  },
+  "botaurvi": {
+   "draw": 112.5,
+   "len": 30,
+   "inMounts": true
+  },
+  "boursa": {
+   "draw": 150.75,
+   "len": 41,
+   "inMounts": true
+  },
+  "bozeus": {
+   "draw": 75,
+   "len": 20,
+   "inMounts": true
+  },
+  "cacharybdis": {
+   "draw": 255.75,
+   "len": 181,
+   "inMounts": true
+  },
+  "casetekh": {
+   "draw": 262.5,
+   "len": 190,
+   "inMounts": true
+  },
+  "codeimos": {
+   "draw": 657.75,
+   "len": 717,
+   "inMounts": true
+  },
+  "coiceni": {
+   "draw": 868.5000000000001,
+   "len": 998,
+   "inMounts": true
+  },
+  "comoloch": {
+   "draw": 663,
+   "len": 724,
+   "inMounts": true
+  },
+  "cosobek": {
+   "draw": 576.0000000000001,
+   "len": 608,
+   "inMounts": true
+  },
+  "craeolus": {
+   "draw": 324,
+   "len": 272,
+   "inMounts": true
+  },
+  "craten": {
+   "draw": 292.5,
+   "len": 230,
+   "inMounts": true
+  },
+  "crcain": {
+   "draw": 262.5,
+   "len": 190,
+   "inMounts": true
+  },
+  "crfenris": {
+   "draw": 309.75,
+   "len": 253,
+   "inMounts": true
+  },
+  "crleviathan": {
+   "draw": 309.75,
+   "len": 253,
+   "inMounts": true
+  },
+  "crlilith": {
+   "draw": 262.5,
+   "len": 190,
+   "inMounts": true
+  },
+  "crmentu": {
+   "draw": 361.5,
+   "len": 322,
+   "inMounts": true
+  },
+  "crrakshasa": {
+   "draw": 381.75000000000006,
+   "len": 349,
+   "inMounts": true
+  },
+  "dedemon": {
+   "draw": 1724.25,
+   "len": 2139,
+   "inMounts": true
+  },
+  "dehatshepsut": {
+   "draw": 1714.5000000000002,
+   "len": 2126,
+   "inMounts": true
+  },
+  "dehecate": {
+   "draw": 1750.5,
+   "len": 2174,
+   "inMounts": true
+  },
+  "deorionleft": {
+   "draw": 1642.5,
+   "len": 2030,
+   "inMounts": true
+  },
+  "deorionright": {
+   "draw": 1642.5,
+   "len": 2030,
+   "inMounts": true
+  },
+  "deravana": {
+   "draw": 1879.5000000000002,
+   "len": 2346,
+   "inMounts": true
+  },
+  "detyphon": {
+   "draw": 1734.75,
+   "len": 2153,
+   "inMounts": true
+  },
+  "ephermes": {
+   "draw": 52.5,
+   "len": 14,
+   "inMounts": true
+  },
+  "epra": {
+   "draw": 86.25,
+   "len": 23,
+   "inMounts": true
+  },
+  "fcmeson": {
+   "draw": 670.428,
+   "len": 372,
+   "inMounts": true
+  },
+  "fcsac2": {
+   "draw": 49.230000000000004,
+   "len": 27,
+   "inMounts": true
+  },
+  "fcsac3": {
+   "draw": 460.20599999999996,
+   "len": 243,
+   "inMounts": true
+  },
+  "fcsc5": {
+   "draw": 62.181126,
+   "len": 20,
+   "inMounts": true
+  },
+  "fctac1": {
+   "draw": 104.238,
+   "len": 58,
+   "inMounts": true
+  },
+  "fctc2": {
+   "draw": 62.172,
+   "len": 35,
+   "inMounts": true
+  },
+  "fctctri": {
+   "draw": 457.75800000000004,
+   "len": 249,
+   "inMounts": true
+  },
+  "fctsc2": {
+   "draw": 62.172,
+   "len": 35,
+   "inMounts": true
+  },
+  "fcttc1": {
+   "draw": 46.800000000000004,
+   "len": 26,
+   "inMounts": true
+  },
+  "fcvac4": {
+   "draw": 62.15543999999999,
+   "len": 25,
+   "inMounts": true
+  },
+  "fcvac5": {
+   "draw": 95.4,
+   "len": 53,
+   "inMounts": true
+  },
+  "fcvc3": {
+   "draw": 62.159328,
+   "len": 12,
+   "inMounts": true
+  },
+  "fiaeshma": {
+   "draw": 112.5,
+   "len": 30,
+   "inMounts": true
+  },
+  "fianubis": {
+   "draw": 86.25,
+   "len": 23,
+   "inMounts": true
+  },
+  "fiapollo": {
+   "draw": 78.75,
+   "len": 21,
+   "inMounts": true
+  },
+  "fiares": {
+   "draw": 75,
+   "len": 20,
+   "inMounts": true
+  },
+  "fiastaroth": {
+   "draw": 78.75,
+   "len": 21,
+   "inMounts": true
+  },
+  "fibasilisk": {
+   "draw": 80.625,
+   "len": 21.5,
+   "inMounts": true
+  },
+  "fidragon": {
+   "draw": 62.8425,
+   "len": 12.6,
+   "inMounts": true
+  },
+  "fierinyes": {
+   "draw": 63.75,
+   "len": 17,
+   "inMounts": true
+  },
+  "fiherc": {
+   "draw": 75,
+   "len": 20,
+   "inMounts": true
+  },
+  "fihercmk2": {
+   "draw": 63.75,
+   "len": 17,
+   "inMounts": true
+  },
+  "fihorus": {
+   "draw": 97.5,
+   "len": 26,
+   "inMounts": true
+  },
+  "filoki": {
+   "draw": 75,
+   "len": 20,
+   "inMounts": true
+  },
+  "fimanticore": {
+   "draw": 58.125,
+   "len": 15.5,
+   "inMounts": true
+  },
+  "fimara": {
+   "draw": 66.75,
+   "len": 17.8,
+   "inMounts": true
+  },
+  "fimyrmidon": {
+   "draw": 60,
+   "len": 16,
+   "inMounts": true
+  },
+  "fipegasus": {
+   "draw": 71.25,
+   "len": 19,
+   "inMounts": true
+  },
+  "fiperseus": {
+   "draw": 63.75,
+   "len": 17,
+   "inMounts": true
+  },
+  "fiptah": {
+   "draw": 63.75,
+   "len": 17,
+   "inMounts": true
+  },
+  "fiscorpion": {
+   "draw": 64.875,
+   "len": 17.3,
+   "inMounts": true
+  },
+  "fiserapis": {
+   "draw": 52.5,
+   "len": 14,
+   "inMounts": true
+  },
+  "fiseth": {
+   "draw": 75,
+   "len": 20,
+   "inMounts": true
+  },
+  "fitauret": {
+   "draw": 65.625,
+   "len": 17.5,
+   "inMounts": true
+  },
+  "fitoth": {
+   "draw": 63.75,
+   "len": 17,
+   "inMounts": true
+  },
+  "fiulysses": {
+   "draw": 60,
+   "len": 16,
+   "inMounts": true
+  },
+  "fivalyrie": {
+   "draw": 78.75,
+   "len": 21,
+   "inMounts": true
+  },
+  "frasmodeus": {
+   "draw": 200.952,
+   "len": 123,
+   "inMounts": true
+  },
+  "frbast": {
+   "draw": 143.65872000000002,
+   "len": 38,
+   "inMounts": true
+  },
+  "frbes": {
+   "draw": 100.8,
+   "len": 56,
+   "inMounts": true
+  },
+  "frchronos": {
+   "draw": 240.858,
+   "len": 164,
+   "inMounts": true
+  },
+  "frdis": {
+   "draw": 477.702,
+   "len": 317,
+   "inMounts": true
+  },
+  "frmaat": {
+   "draw": 170.784,
+   "len": 56,
+   "inMounts": true
+  },
+  "frmephisto": {
+   "draw": 225.89560799999998,
+   "len": 54,
+   "inMounts": true
+  },
+  "frposeidon": {
+   "draw": 90.27,
+   "len": 67,
+   "inMounts": true
+  },
+  "frsatis": {
+   "draw": 174.726,
+   "len": 107,
+   "inMounts": true
+  },
+  "frtriton": {
+   "draw": 557.352,
+   "len": 313,
+   "inMounts": true
+  },
+  "gmanuket": {
+   "draw": 380.25,
+   "len": 347,
+   "inMounts": true
+  },
+  "gmrahu": {
+   "draw": 278.25,
+   "len": 211,
+   "inMounts": true
+  },
+  "gmzephyrus": {
+   "draw": 300,
+   "len": 240,
+   "inMounts": true
+  },
+  "inarcadia": {
+   "draw": 2964.0000000000005,
+   "len": 3792,
+   "inMounts": true
+  },
+  "incommnode": {
+   "draw": 681,
+   "len": 748,
+   "inMounts": true
+  },
+  "inknossos45deg": {
+   "draw": 3669.0000000000005,
+   "len": 4732,
+   "inMounts": true
+  },
+  "inknossosfront": {
+   "draw": 3669.0000000000005,
+   "len": 4732,
+   "inMounts": true
+  },
+  "inpharos": {
+   "draw": 100.5,
+   "len": 40,
+   "inMounts": true
+  },
+  "fiangel": {
+   "draw": 78.75,
+   "len": 21,
+   "inMounts": false
+  },
+  "scimhotep": {
+   "draw": 270.75,
+   "len": 201,
+   "inMounts": true
+  },
+  "inkarnak": {
+   "draw": 4092,
+   "len": 5296,
+   "inMounts": true
+  },
+  "inpolaris": {
+   "draw": 870,
+   "len": 1000,
+   "inMounts": true
+  },
+  "inpolarispylon": {
+   "draw": 870,
+   "len": 1000,
+   "inMounts": true
+  },
+  "inabydos": {
+   "draw": 1419,
+   "len": 313,
+   "inMounts": true
+  },
+  "incheops": {
+   "draw": 1661.25,
+   "len": 2055,
+   "inMounts": false
+  },
+  "inastbase": {
+   "draw": 1296,
+   "len": 1568,
+   "inMounts": false
+  },
+  "mehippocrates": {
+   "draw": 435,
+   "len": 420,
+   "inMounts": true
+  },
+  "ntfcodeimos": {
+   "draw": 657.75,
+   "len": 717,
+   "inMounts": true
+  },
+  "ntfcraeolus": {
+   "draw": 324,
+   "len": 272,
+   "inMounts": true
+  },
+  "ntfcrfenris": {
+   "draw": 309.75,
+   "len": 253,
+   "inMounts": true
+  },
+  "ntfcrleviathan": {
+   "draw": 309.75,
+   "len": 253,
+   "inMounts": true
+  },
+  "ntfdehecate": {
+   "draw": 1750.5,
+   "len": 2174,
+   "inMounts": true
+  },
+  "ntfdeorion": {
+   "draw": 1642.5,
+   "len": 2030,
+   "inMounts": true
+  },
+  "scfaustus": {
+   "draw": 241.50000000000003,
+   "len": 162,
+   "inMounts": true
+  },
+  "sdcolossus": {
+   "draw": 4744.5,
+   "len": 6166,
+   "inMounts": true
+  },
+  "sdhades": {
+   "draw": 2673.0000000000005,
+   "len": 3404,
+   "inMounts": true
+  },
+  "sdlucifer": {
+   "draw": 2202.75,
+   "len": 2777,
+   "inMounts": true
+  },
+  "sdsathanas": {
+   "draw": 4603.500000000001,
+   "len": 5978,
+   "inMounts": true
+  },
+  "sgalastor": {
+   "draw": 48.75,
+   "len": 13,
+   "inMounts": true
+  },
+  "sgankh": {
+   "draw": 37.5,
+   "len": 10,
+   "inMounts": true
+  },
+  "sgbelial": {
+   "draw": 82.5,
+   "len": 22,
+   "inMounts": true
+  },
+  "sgcerberus": {
+   "draw": 33.75,
+   "len": 9,
+   "inMounts": true
+  },
+  "sgmjolnir": {
+   "draw": 201,
+   "len": 108,
+   "inMounts": true
+  },
+  "sgtrident": {
+   "draw": 41.25,
+   "len": 11,
+   "inMounts": true
+  },
+  "sgwatchdog": {
+   "draw": 33.75,
+   "len": 9,
+   "inMounts": true
+  },
+  "sucentaur": {
+   "draw": 97.5,
+   "len": 26,
+   "inMounts": true
+  },
+  "suhygeia": {
+   "draw": 120,
+   "len": 32,
+   "inMounts": true
+  },
+  "sunephthys": {
+   "draw": 127.5,
+   "len": 34,
+   "inMounts": true
+  },
+  "suscarab": {
+   "draw": 101.25,
+   "len": 27,
+   "inMounts": true
+  },
+  "suphidias": {
+   "draw": 37.5,
+   "len": 10,
+   "inMounts": false
+  },
+  "trargo": {
+   "draw": 307.8,
+   "len": 171,
+   "inMounts": true
+  },
+  "trazrael": {
+   "draw": 165.6,
+   "len": 46,
+   "inMounts": true
+  },
+  "trelysium": {
+   "draw": 85.01486400000002,
+   "len": 32,
+   "inMounts": true
+  },
+  "trisis": {
+   "draw": 97.05888,
+   "len": 27,
+   "inMounts": true
+  }
+ }
+}
