@@ -297,6 +297,27 @@ scenario('Respawn m=98: left, by his wing, clear of foes', 'm=98', `
   r.wingWasThere = wing.length > 0;
   return r;`);
 
+// F202 step 4: the test missions start with every class in the field and
+// no two hulls touching (GRUNDREGELN, start positions). The height comes
+// from the hull's own side view (OUTLINES rows), as the Lageplan draws it.
+const NO_TOUCH = `
+  FS.step(1);
+  const hh = o => { const ol = (typeof OUTLINES !== 'undefined') ? OUTLINES[o.img] : null, L = ordHalfLen(o);
+    const rows = ol && ol.map && ol.map.rows; if(!rows) return L*(ol && ol.ratio || 0.25);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    rows.forEach((q, i) => { if(q && q.length){ x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[1]); y0 = Math.min(y0, i); y1 = Math.max(y1, i); } });
+    return L*(y1 - y0)/Math.max(1, x1 - x0); };
+  const big = [].concat(allies, enemies).filter(o => o.uid && !o.dead && o.type !== 'fighter' && o.type !== 'bomber');
+  const r = {shipsThere: big.length >= NEED, noneTouch: true};
+  for(let i = 0; i < big.length; i++) for(let j = i + 1; j < big.length; j++){
+    const a = big[i], b = big[j];
+    if(Math.abs(a.x - b.x) < ordHalfLen(a) + ordHalfLen(b) && Math.abs(a.y - b.y) < hh(a) + hh(b)) r.noneTouch = false;
+  }
+  r.allInField = big.every(o => o.y > HUD_H && o.y < MH && o.x > 0 && o.x < MW);
+  return r;`;
+scenario('Testmission m=99: all classes, no hull touches at the start', 'm=99', 'const NEED = 8;' + NO_TOUCH);
+scenario('Testmission m=89: the giants, no hull touches at the start', 'm=89', 'const NEED = 2;' + NO_TOUCH);
+
 // F178: in M3 the Omega comes only after the field is clear AND P1 is
 // scanned, and she loads P1 (not K1).
 scenario('F178 M3 Omega nimmt gescannte Kiste', 'm=3', `

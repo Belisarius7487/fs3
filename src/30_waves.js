@@ -3262,6 +3262,58 @@ const SCRIPT_WAVES = {
        {id:'EF', c:'fi', n:1, size:2, spr:'fimanticore', fac:'shivan', x:620, y:400, bef:{t:'chase', z:'P2'}}
       ], ev:[]},
 
+  // Test mission "All classes" (F202 step 4, Silvio approved the draft
+  // 15.12.2026), &m=99: every class but the giants flies and fights by the
+  // new rules from the data sheets. Everything is in the field from the
+  // start, no two hulls touch. Not part of the campaign; deliberately not
+  // balanced. The giants have their own bench, &m=89: Colossus, Sathanas and
+  // Arcadia together are taller than the field.
+  99:{name:'Test: All classes', ship:'fimyrmidon', pri:['subach'], sec:'harpoon', fac:'shivan', o:'clear', live:12,
+      ziel:'Watch the rules', nodes:[{id:'N1', x:770, y:200, label:'Test Node'}],
+      zielKurz:'Cargo 1', zielZu:'CG', u:[
+       {id:'W1', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', x:40, y:200, label:'Alpha'},
+       {id:'CG', mark:'protect', c:'fr', n:1, spr:'frtriton', side:'ally', noWarp:true, x:110, y:200, label:'Cargo 1',
+        bef:{t:'depart', node:'N1'}},
+       {id:'FE', c:'cr', n:1, spr:'crfenris', side:'ally', noWarp:true, x:300, y:160, label:'GTC Fenris',
+        bef:{t:'chase', z:'CA'}},
+       {id:'DM', c:'co', n:1, spr:'codeimos', side:'ally', noWarp:true, x:360, y:280, label:'GTCv Deimos',
+        bef:{t:'wp', p:[[660,170]]}},
+       {id:'OR', c:'de', n:1, spr:'deorionright', side:'ally', noWarp:true, x:150, y:110, label:'GTD Orion',
+        bef:{t:'stay'}},
+       {id:'ST', c:'in', n:1, spr:'inarcadia', ally:'ter_tombaugh', side:'ally', still:true, noWarp:true, x:130, y:372, label:'Arcadia'},
+       {id:'EF', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', x:700, y:110, bef:{t:'chase', z:'W1'}},
+       {id:'EB', c:'bo', n:1, size:2, spr:'boseraphim', fac:'shivan', x:720, y:280, bef:{t:'chase', z:'CG'}},
+       {id:'CA', c:'cr', n:1, spr:'crcain', fac:'shivan', noWarp:true, x:560, y:130, label:'SC Cain',
+        bef:{t:'wp', p:[[480,-300]]}},
+       {id:'MO', c:'co', n:1, spr:'comoloch', fac:'shivan', noWarp:true, x:620, y:300, label:'SCv Moloch',
+        bef:{t:'wp', p:[[260,190]]}},
+       {id:'DE', mark:'destroy', c:'de', n:1, spr:'dedemon', fac:'shivan', noWarp:true, x:660, y:425, label:'SD Demon',
+        bef:{t:'chase', z:'OR'}}
+      ], ev:[
+       {t:'sek', a:0, w:'nebenziel', a2:'Destroy the SD Demon', kurz:'SD Demon', zu:'DE'},
+       {t:'vernichtet', a:'DE', w:'nebenOk', a2:'The Demon is down'},
+       {t:'verlaesst', a:'CG', w:'zielerfuellt', a2:'Cargo 1 is through'},
+       {t:'vernichtet', a:'CG', w:'zielverfehlt', a2:'Cargo 1 is lost'},
+       // the mission ends once both buttons are decided (GRUNDREGELN)
+       {t:'vernichtet', a:'DE', wenn:{t:'verlaesst', a:'CG'}, w:'abzug', a2:''},
+       {t:'vernichtet', a:'DE', wenn:{t:'vernichtet', a:'CG'}, w:'abzug', a2:''},
+       {t:'verlaesst', a:'CG', wenn:{t:'vernichtet', a:'DE'}, w:'abzug', a2:''},
+       {t:'vernichtet', a:'CG', wenn:{t:'vernichtet', a:'DE'}, w:'abzug', a2:''}
+      ]},
+
+  // Test bench for the giants (F202 step 4), &m=89: the Colossus runs
+  // straight along the bottom and never turns, the Sathanas has no order
+  // and stands and fights above her. A few fighters on each side.
+  89:{name:'Test: Giants', ship:'fimyrmidon', pri:['subach'], sec:'harpoon', fac:'shivan', o:'clear', live:12,
+      ziel:'Watch the rules', u:[
+       {id:'W1', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', x:60, y:250, label:'Alpha'},
+       {id:'CO', c:'de', n:1, spr:'sdcolossus', ally:'colossus_story', side:'ally', noWarp:true, x:300, y:402, label:'GTVA Colossus',
+        bef:{t:'wp', p:[[760,402]]}},
+       {id:'SJ', c:'sd', n:1, spr:'sdsathanas', fac:'shivan', noWarp:true, still:true, x:500, y:152, label:'SJ Sathanas',
+        bef:{t:'none'}},
+       {id:'EF', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', x:720, y:320, bef:{t:'chase', z:'W1'}}
+      ], ev:[]},
+
   // Test bench for capital ship deaths (F194, Silvio, 13.12.2026), reached
   // with &m=96. Ten capital ships in two rows, each with a sliver of hull and
   // no shield, that ignore the player and do not fire: one or two shots and
