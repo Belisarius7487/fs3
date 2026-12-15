@@ -25,6 +25,7 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | fcttc1 | TTC 1 | Fracht | 12.5 | 275.9 (800.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | fcvac4 | VAC 4 | Fracht | 16.6 | 413.8 (1200.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | fcvc3 | VC 3 | Fracht | 16.6 | 103.4 (300.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
+| suphidias | GTDr Phidias | Frachter | 10.0 | 51.7 (150.0) | 0.0 | 106.4 (55.0) | 5.12 | 50.0 | Türme: RepairBeam×3 |
 | frchronos | GTFr Chronos | Frachter | 64.2 | 3448.3 (10000.0) | 0.0 | 77.4 (40.0) | 0.512 | 0.0 | Türme: Avenger×1 |
 | frposeidon | GTFr Poseidon | Frachter | 24.1 | 689.7 (2000.0) | 0.0 | 96.7 (50.0) | 0.853 | 0.0 | Türme: Avenger×4 |
 | frbast | PVFr Bast | Frachter | 38.3 | 689.7 (2000.0) | 0.0 | 96.7 (50.0) | 0.512 | 0.0 |  |
@@ -127,6 +128,7 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | Prometheus A | Geschoss | 10.3 (30.0) | 1450.7 | 2901.0 | 0.35 | 1.0 | alle |
 | Prometheus R | Geschoss | 6.2 (18.0) | 870.4 | 1741.0 | 0.45 | 0.6 | alle |
 | Railgun | Geschoss | 10.3 (30.0) | 1934.2 | 2901.0 | 2.0 | 5.0 | alle |
+| RepairBeam | Strahl | 0.0 (0.0) | None | None | 3.0 | 0.3 | eigene Schiffe (Reparatur) |
 | S-Breaker | Geschoss | 13.8 (40.0) | 773.7 | 3095.0 | 0.3 | 0.2 | alle |
 | S_Cluster Baby | Geschoss | 12.1 (35.0) | 338.5 | 2031.0 | 0.5 | 0.0 | alle |
 | S_Cluster Baby Weak | Geschoss | 10.3 (30.0) | 338.5 | 2708.0 | 0.5 | 0.0 | alle |
@@ -169,4 +171,4 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 
 ## Lücken (nicht in den Tabellen gefunden, Silvio fragen)
 
-- `suphidias` (ohne Tabellenname): nicht in den Tabellen gefunden
+- keine

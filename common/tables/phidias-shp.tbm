@@ -1,0 +1,60 @@
+#Ship Classes
+; Source: Blue Planet TDWID dev environment (tdwid-shp.tbm), record GTDr Phidias, unchanged.
+
+$Name: GTDr Phidias
+$Short name: CDrone
+$Species: Terran
++Tech Description:
+Officially designated the Phidias by the GTA, this service craft has been in service since early years of space exploration before the formation of the GTA. The success and the historical importance of the Phidias is well-founded. It was the first ship designed to construct complex designs in space. Prior to the deployment of the Phidias, all spacecrafts were constructed on Earth and then launched into space, but this became impractical and prohibitively expensive. Engineers, scientists, and corporations took part in the design of the Phidias in order to maximize efficiency and versatility. Initially, the Phidias were manually operated, but technological advancements have gradually replaced those with the more-modular and cost-effective drone variants in the core systems. As a result, the Phidias became the most widely distributed spacecraft in the GTA. Because of the large number of contractors and variations, the Phidias has many brands depending on the owner. No other equipment has been able to compete against the Phidias successfully.
+$end_multi_text
+$POF file: phidias.pof
+$Detail distance: (0, 80, 300, 500)
+$Show damage: YES
+$Density: 0.1
+$Damp: 0.1
+$Rotdamp: 0.1
+$Max Velocity: 10.0, 10.0, 55.0
+$Rotation time: 2.5, 2.5, 2.5
+$Rear Velocity: 0.0
+$Forward accel: 2.0
+$Forward decel: 1.0
+$Slide accel: 4.0
+$Slide decel: 3.0
+$Expl inner rad: 15.0
+$Expl outer rad: 25.0
+$Expl damage: 10.0
+$Expl blast: 15.0
+$Expl Propagates: NO
+$Shockwave Speed: 0.0
+$Default PBanks: ( )
+$Default SBanks: ( )
+$SBank Capacity: ( )
+$Shields: 0
+$Shield Color: 100 100 255
+$Power Output: 2.0
+$Max Oclk Speed: 55.0
+$Max Weapon Eng: 50.0
+$Hitpoints: 150
+$Armor Type: LightArmor
+$Flags: ( "freighter" "in tech database" )
+$AI Class: Captain
+$Afterburner: NO
+$Countermeasures: 0
+$Scan time: 1000
+$EngineSnd: 135
+$Closeup_pos: 0.0, 0.0, -30
+$Closeup_zoom: 0.5
+$Score: 10
+$Thruster Normal Flame:			thruster01
+$Thruster Afterburner Flame:	thruster01a
+$Radar Image 2D: radar-smallship
+$Subsystem: turret01,0.833,1.0
+$Default PBanks: ( "RepairBeam" )
+$Flags:				( "untargetable" )
+$Subsystem: turret02,0.833,1.0
+$Default PBanks: ( "RepairBeam" )
+$Flags:				( "untargetable" )
+$Subsystem: turret03,0.833,1.0
+$Default PBanks: ( "RepairBeam" )
+$Flags:				( "untargetable" )
+

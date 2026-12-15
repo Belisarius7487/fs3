@@ -27,6 +27,7 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | fcttc1 | TTC 1 | Fracht | 12.5 | 275.9 (800.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | fcvac4 | VAC 4 | Fracht | 16.6 | 413.8 (1200.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | fcvc3 | VC 3 | Fracht | 16.6 | 103.4 (300.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
+| suphidias | GTDr Phidias | Frachter | 10.0 | 51.7 (150.0) | 0.0 | 106.4 (55.0) | 5.12 | 50.0 | Türme: RepairBeam×3 |
 | frposeidon | GTFR Poseidon | Frachter | 24.1 | 689.7 (2000.0) | 0.0 | 96.7 (50.0) | 0.853 | 0.0 | Türme: Subach HL-7×4 |
 | frchronos | GTFr Chronos | Frachter | 64.2 | 3448.3 (10000.0) | 0.0 | 77.4 (40.0) | 0.512 | 0.0 | Türme: Avenger×1 |
 | frsatis | GVFr Satis | Frachter | 46.6 | 1724.1 (5000.0) | 0.0 | 96.7 (50.0) | 0.512 | 0.0 | Türme: Terran Turret×5 |
@@ -173,6 +174,7 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | Prometheus S | Geschoss | 10.3 (30.0) | 1450.7 | 2901.0 | 0.35 | 1.0 | alle |
 | Railgun | Geschoss | 10.3 (30.0) | 1934.2 | 2901.0 | 2.0 | 5.0 | alle |
 | Rebel Bomb | Rakete | 137.9 (400.0) | 183.8 | 4594.0 | 20.0 | 0.0 | Großkampfschiffe, Stationen |
+| RepairBeam | Strahl | 0.0 (0.0) | None | None | 3.0 | 0.3 | eigene Schiffe (Reparatur) |
 | Rockeye | Geschoss | 15.5 (45.0) | 367.5 | 3675.0 | 0.5 | 0.0 | alle |
 | Rockeye D | Geschoss | 15.5 (45.0) | 367.5 | 3675.0 | 1.5 | 0.0 | alle |
 | S-AAA-Weak | Strahl | 1.7 (5.0) | None | None | 5.0 | 0.3 | Kleinschiffe |
@@ -241,4 +243,4 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 
 ## Lücken (nicht in den Tabellen gefunden, Silvio fragen)
 
-- `suphidias` (ohne Tabellenname): nicht in den Tabellen gefunden
+- keine

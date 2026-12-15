@@ -5411,6 +5411,52 @@
    "standard_tuerme": {}
   },
   {
+   "key": "suphidias",
+   "name": "GTDr Phidias",
+   "klasse": "Frachter",
+   "quelle": "FS2-Tabelle",
+   "zeichengroesse_m": 10.0,
+   "zeichengroesse_einheiten": 37.5,
+   "original": {
+    "laenge_m": null,
+    "huelle": 150.0,
+    "schild": 0.0,
+    "tempo_m_s": 55.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     2.5,
+     2.5,
+     2.5
+    ],
+    "beschl": 2.0,
+    "bremse": 1.0,
+    "daempfung": 0.1,
+    "drehdaempfung": 0.1,
+    "waffenenergie": 50.0,
+    "energieleistung": 2.0,
+    "nachbrenner_m_s": null,
+    "flags": [
+     "freighter",
+     "in tech database"
+    ],
+    "punkte": 10.0
+   },
+   "spiel": {
+    "huelle": 51.7,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 106.4,
+    "wendigkeit_rad_s": 5.12
+   },
+   "unterbereiche_prozent": {},
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {
+    "RepairBeam": 3
+   }
+  },
+  {
    "key": "trargo",
    "name": "GTT Argo",
    "klasse": "Transporter",
@@ -7119,6 +7165,37 @@
    "ziele_vorschlag": "Großkampfschiffe, Stationen"
   },
   {
+   "name": "RepairBeam",
+   "quelle": "FS2-Tabelle",
+   "art": "Strahl",
+   "original": {
+    "schaden": 0.0,
+    "tempo_m_s": 1600.0,
+    "lebensdauer_s": 5.0,
+    "feuerpause_s": 3.0,
+    "energie_je_schuss": 0.3,
+    "faktor_huelle": 0.0,
+    "faktor_schild": 0.0,
+    "faktor_unterbereich": 0.0,
+    "lenkung": "NO",
+    "strahl_typ": 3.0,
+    "strahl_dauer_s": 5.0,
+    "reichweite_tabelle_m": null,
+    "flags": [
+     "beam"
+    ],
+    "start_klang": "171",
+    "treffer_klang": "171",
+    "strahl_klang": "162"
+   },
+   "spiel": {
+    "schaden": 0.0,
+    "tempo_m_s": null,
+    "reichweite_m": null
+   },
+   "ziele_vorschlag": "eigene Schiffe (Reparatur)"
+  },
+  {
    "name": "Rockeye",
    "quelle": "FS2-Tabelle",
    "art": "Geschoss",
@@ -8473,11 +8550,5 @@
    "ziele_vorschlag": "Großkampfschiffe, Stationen"
   }
  ],
- "luecken": [
-  {
-   "key": "suphidias",
-   "namen": [],
-   "grund": "nicht in den Tabellen gefunden"
-  }
- ]
+ "luecken": []
 }

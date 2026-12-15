@@ -44,17 +44,21 @@ LUCIFER_SHIELD_FS1 = None
 # Sources per strand. 'order' = tables whose values win from first to last;
 # a ship found only in a later table is marked so Silvio can confirm it.
 T = lambda *p: os.path.join(R, *p)
+# The Phidias repair drone and its repair beam come from the Blue Planet
+# development tables (common/tables), the same record in every strand.
+COMMON_SHIPS = [T('common/tables/phidias-shp.tbm')]
+COMMON_WEAPONS = [T('common/tables/phidias-wep.tbm')]
 SH = {
     'fs1': dict(ships=[T('fs1/tables/tables/ships.tbl'), T('fs1/tables/fs1_additional-shp.tbm'),
-                       T('fs1/tables/fs1_loadout-shp.tbm')]),
-    'fs2': dict(ships=[T('fs2/tables/ships.tbl')]),
+                       T('fs1/tables/fs1_loadout-shp.tbm')] + COMMON_SHIPS),
+    'fs2': dict(ships=[T('fs2/tables/ships.tbl')] + COMMON_SHIPS),
 }
 STR_SHIPS = [T('str/tables/str-hulks-shp.tbm'), T('str/tables/str-shivan-shp.tbm'),
-             T('str/tables/str-invisible-shp.tbm'), T('str/tables/Abydos-shp.tbm')]
+             T('str/tables/str-invisible-shp.tbm'), T('str/tables/Abydos-shp.tbm')] + COMMON_SHIPS
 WEAPONS = {
-    'fs1': [T('fs1/tables/tables/weapons.tbl')],
-    'fs2': [T('fs2/tables/weapons_retail.tbl')],
-    'str': [T('str/tables/str-shivan-wep.tbm')],
+    'fs1': [T('fs1/tables/tables/weapons.tbl')] + COMMON_WEAPONS,
+    'fs2': [T('fs2/tables/weapons_retail.tbl')] + COMMON_WEAPONS,
+    'str': [T('str/tables/str-shivan-wep.tbm')] + COMMON_WEAPONS,
 }
 
 # Keys that are in HULL_LEN (40_world.js) but not in the mount file, with the
@@ -63,7 +67,7 @@ EXTRA = {
     'fiangel':   dict(eras=['fs1', 'str'], names=['GTF Angel']),
     'inastbase': dict(eras=['fs2', 'str'], names=['NTF Boadicea', 'Terran Asteroid Base']),
     'incheops':  dict(eras=['str'], names=['Vasudan Asteroid Base']),
-    'suphidias': dict(eras=['fs1', 'str', 'fs2'], names=[]),
+    'suphidias': dict(eras=['fs1', 'str', 'fs2'], names=['GTDr Phidias']),
 }
 # Mission classes found in the original mission files (checked 15.12.2026)
 # for hulls the mount tags name differently.
@@ -228,7 +232,9 @@ def conv_weapon(rec, src, mvrange):
     wait = num(f.get('$Fire Wait'))
     beam = '$BeamInfo' in f or 'beam' in low
     # Target kinds: proposal from the original flags, to be confirmed.
-    if beam and bt == 3 or 'flak' in low:
+    if dmg == 0 and 'repair' in rec['name'].lower():
+        ziele = 'eigene Schiffe (Reparatur)'
+    elif beam and bt == 3 or 'flak' in low:
         ziele = 'Kleinschiffe'
     elif 'huge' in low:
         ziele = 'Großkampfschiffe, Stationen'
