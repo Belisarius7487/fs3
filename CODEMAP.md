@@ -56,7 +56,7 @@ git add CODEMAP.md
 ## Full index
 
 <!-- AUTO:START -->
-Generated from `hlp_shooter_v531_logic.html` by `codemap.py` — do not edit by hand.
+Generated from `hlp_shooter_v532_logic.html` by `codemap.py` — do not edit by hand.
 
 ### DATA SHEETS (line 46)
 - data: `SHEETS`
@@ -312,1557 +312,1559 @@ Generated from `hlp_shooter_v531_logic.html` by `codemap.py` — do not edit by 
 - `dmgTick()` 3354 — Per frame: lights, tears and the blasts follow the hull.
 - `dmgPreset()` 3412 — The damage a ship already has when she first appears: scoring over the
 - `dmgGashPath()` 3425 — A tear's outline as a path, its width opening over DMG_GROW steps.
-- `dmgBuild()` 3436 — The lasting picture: sprite, dark windows, scoring, tears, craters.
-- `dmgK()` 3541
-- `drawShipE()` 3546
-- `dmgGlow()` 3586
-- `dmgStamp()` 3595
-- `dmgFx()` 3602 — The glow on the hull: one small canvas over the damaged stretch,
-- `dmgFxDraw()` 3646 — On the hull: hot edges cooling to embers, fire inside the tears, arcs.
-- `dmgEmitAll()` 3705 — Called once per tick for every ship that carries damage.
-- `dmgTrack()` 3711 — Every big ship's velocity over the last tick, whether she is damaged…
-- `dmgEmit()` 3717
-- `dmgEmitAt()` 3730
-- `dmgDrawPart()` 3790
-- data: `DMG_SCORCH_STEP`, `DMG_GROW`, `DMG_LIGHTS_FROM`, `DMG_GASH_FROM`, `DMG_BLAST_BELOW`, `DMG_ARCS_BELOW`, `DMG_NEAR_ENGINE`, `DMG_K_MAX`, `DMG_MARK_MAX`, `DMG_GASH_MAX`, `DMG_INFO`, `DMG_REBUILD_STEPS`, `DMG_GLOW`
+- `dmgMarkKey()` 3439 — F203 (v532): what a mark looks like now, and the box it covers (game
+- `dmgMarkBox()` 3443
+- `dmgBuild()` 3458
+- `dmgK()` 3602
+- `drawShipE()` 3607
+- `dmgGlow()` 3647
+- `dmgStamp()` 3656
+- `dmgFx()` 3663 — The glow on the hull: one small canvas over the damaged stretch,
+- `dmgFxDraw()` 3707 — On the hull: hot edges cooling to embers, fire inside the tears, arcs.
+- `dmgEmitAll()` 3766 — Called once per tick for every ship that carries damage.
+- `dmgTrack()` 3772 — Every big ship's velocity over the last tick, whether she is damaged…
+- `dmgEmit()` 3778
+- `dmgEmitAt()` 3791
+- `dmgDrawPart()` 3851
+- data: `DMG_SCORCH_STEP`, `DMG_GROW`, `DMG_LIGHTS_FROM`, `DMG_GASH_FROM`, `DMG_BLAST_BELOW`, `DMG_ARCS_BELOW`, `DMG_NEAR_ENGINE`, `DMG_K_MAX`, `DMG_MARK_MAX`, `DMG_GASH_MAX`, `DMG_INFO`, `DMG_PART_MAX`, `DMG_REBUILD_STEPS`, `DMG_GLOW`
 
-### DEATH OF A CAPITAL SHIP (v183, Silvio) (line 3859)
-- `deathRollLen()` 3878
-- `deathRollable()` 3886 — Can this ship die the long way?
-- `startDeathRoll()` 3893
-- `capSizeK()` 3915 — cruisers right, destroyers and installations too big). 1 = cruiser si…
-- `deathRollTick()` 3926 — One tick of the roll, for enemies and allies alike. True when she is
-- `hulkWorld()` 4000 — A world point from a point in the ship's picture (game units from the
-- `hulkCut()` 4005 — A jagged line from one side of a box to the other, used as a fracture.
-- `hulkPieces()` 4021 — Sections from a source picture: the part inside poly (in the source's…
-- `dmgBreakup()` 4111 — She breaks. Called from triggerExpl() for a ship that has rolled.
-- `pushHulk()` 4154
-- `splitPiece()` 4162 — Break a piece (a section or a bit of wreckage) in two along a jagged…
-- `hulkSplit()` 4186 — A section breaks in two at a later explosion; a small one ends in wre…
-- `wreckFrom()` 4206 — Wreckage from a broken ship: the usual debris, but cut from her own
-- `wreckSplit()` 4215 — One of those pieces of wreckage comes apart (from updateDebris()).
-- `tickHulks()` 4231
-- `H_FIELD()` 4253
-- `drawHulks()` 4254
-- `dmgThrust()` 4271 — How a nozzle burns, given the damage (thruster t of ship e, index i).
+### DEATH OF A CAPITAL SHIP (v183, Silvio) (line 3920)
+- `deathRollLen()` 3939
+- `deathRollable()` 3947 — Can this ship die the long way?
+- `startDeathRoll()` 3954
+- `capSizeK()` 3976 — cruisers right, destroyers and installations too big). 1 = cruiser si…
+- `deathRollTick()` 3987 — One tick of the roll, for enemies and allies alike. True when she is
+- `hulkWorld()` 4061 — A world point from a point in the ship's picture (game units from the
+- `hulkCut()` 4066 — A jagged line from one side of a box to the other, used as a fracture.
+- `hulkPieces()` 4082 — Sections from a source picture: the part inside poly (in the source's…
+- `dmgBreakup()` 4172 — She breaks. Called from triggerExpl() for a ship that has rolled.
+- `pushHulk()` 4215
+- `splitPiece()` 4223 — Break a piece (a section or a bit of wreckage) in two along a jagged…
+- `hulkSplit()` 4247 — A section breaks in two at a later explosion; a small one ends in wre…
+- `wreckFrom()` 4267 — Wreckage from a broken ship: the usual debris, but cut from her own
+- `wreckSplit()` 4276 — One of those pieces of wreckage comes apart (from updateDebris()).
+- `tickHulks()` 4292
+- `H_FIELD()` 4314
+- `drawHulks()` 4315
+- `dmgThrust()` 4332 — How a nozzle burns, given the damage (thruster t of ship e, index i).
 - data: `HULK_SPLIT_MIN`, `HULKS`, `WRECK_MIN`
 
-### ERAS (line 4300)
-- `eraKeepsBeams()` 4377
-- `eraWave()` 4391
-- `allyRace()` 4395 — v240: the race the player's own wingmen and charges belong to. In the
-- `eraRule()` 4401
-- `eraPool()` 4405
-- `allySmallPool()` 4416 — Our fighters or bombers: in the FS1 strand only hulls of the era that
-- `eraShieldsOff()` 4435 — True while the fleet has not been given shields yet.
-- `shieldPen()` 4443 — How much of a hit a shield really loses. One everywhere except against
-- `resetPlayerShield()` 4456 — The one place the player's shield is set. There were two, and only one
+### ERAS (line 4361)
+- `eraKeepsBeams()` 4438
+- `eraWave()` 4452
+- `allyRace()` 4456 — v240: the race the player's own wingmen and charges belong to. In the
+- `eraRule()` 4462
+- `eraPool()` 4466
+- `allySmallPool()` 4477 — Our fighters or bombers: in the FS1 strand only hulls of the era that
+- `eraShieldsOff()` 4496 — True while the fleet has not been given shields yet.
+- `shieldPen()` 4504 — How much of a hit a shield really loses. One everywhere except against
+- `resetPlayerShield()` 4517 — The one place the player's shield is set. There were two, and only one
 - data: `ERA_POOLS`, `ERA_POOL_FAC`, `ERA_RULES`, `ERA_BEAM_KEEP`, `currentEra`, `waveFeud`, `missionOrig`, `missionNoCapAnswer`, `missionAllyFleet`, `FS1_ALLY_INTRO`
 
-### FS1 CAMPAIGN (line 4460)
-- `fs1First()` 4474 — FS1_PLAN steht weiter unten. Beim Laden darauf zuzugreifen wuerde das
-- `practiceTickets()` 4487 — v202: there are no tickets any more (support costs points); kept as a
-- `fs1ShipsUpTo()` 4502
-- `campReset()` 4513
-- `buildFS1Wave()` 4587
+### FS1 CAMPAIGN (line 4521)
+- `fs1First()` 4535 — FS1_PLAN steht weiter unten. Beim Laden darauf zuzugreifen wuerde das
+- `practiceTickets()` 4548 — v202: there are no tickets any more (support costs points); kept as a
+- `fs1ShipsUpTo()` 4563
+- `campReset()` 4574
+- `buildFS1Wave()` 4648
 - data: `SCRIPT_MATCH`, `SCRIPT_ONE`, `FS1_MATCH`, `FS1_MODE`, `FS1_FIRST_RAW`, `practiceMode`, `PRACTICE_TICKETS`, `FS1_SHIPS`, `CAMP`, `RUNNER_PENALTY`, `RUNNER_HP_MUL`, `FS1_PLAN`
 
-### DEATH (line 4676)
-- `killEnemy()` 4686
+### DEATH (line 4737)
+- `killEnemy()` 4747
 - data: `CARGO_SHOCK`
 
-### WING GATING (line 4707)
-- `liveThreatCount()` 4718 — Scenery does not count as work. Without this a standing asteroid field
+### WING GATING (line 4768)
+- `liveThreatCount()` 4779 — Scenery does not count as work. Without this a standing asteroid field
 - data: `gateWings`, `gateWing`, `GATE_RETRY`
 
-### DISABLE INSTEAD OF DESTROY (line 4726)
-- `disableDone()` 4731
+### DISABLE INSTEAD OF DESTROY (line 4787)
+- `disableDone()` 4792
 - data: `disableTarget`
 
-### SCANNING (line 4737)
-- `tickScan()` 4748
+### SCANNING (line 4798)
+- `tickScan()` 4809
 - data: `SCAN_R`, `SCAN_TIME`, `SCAN_DECAY`, `scanUnderFire`
 
-### SUBSYSTEM SCAN (line 4779)
-- `tickSubScan()` 4784
-- `drawSubScan()` 4824
-- `drawScanRing()` 4849
+### SUBSYSTEM SCAN (line 4840)
+- `tickSubScan()` 4845
+- `drawSubScan()` 4885
+- `drawScanRing()` 4910
 - data: `SUB_SCAN_R`
 
-### DEFECTORS (line 4875)
-- `protectType()` 4896 — Welcher Typzweig einen Schuetzling traegt. Frachtcontainer bleiben
-- `setDockOrder()` 4904 — The dock order of a protected ship, from a spawn record or (FS2 round…
-- `spawnProtected()` 4919
-- `spawnDefector()` 5028
-- `defect()` 5034
-- `defectCap()` 5054
-- `evPending()` 5105 — Steht noch ein Ereignis aus, das Schiffe ins Feld bringt oder die Sei…
-- `escPending()` 5145 — Ist noch ein Fluechtling unterwegs? Dann laeuft die Welle, auch wenn
-- `queueHolds()` 5152 — Is anything still queued that the wave has to wait for? Scenery that
-- `queueHolds()` 5158 — Is anything still queued that the wave has to wait for? Scenery that
-- `crossPending()` 5162
-- `dockPoint()` 5183 — Weltkoordinaten des ersten Andockpunkts eines Schiffs.
-- `dockOffset()` 5198 — Offset of a ship's first dock point from its centre.
-- `unitAlive()` 5203 — Still in one of the two lists and not dead.
-- `idPending()` 5207 — Are ships of this id still on their way into the field?
-- `cargoOurs()` 5217 — F107 (v292): only cargo meant for one of ours is a loss. A container…
-- `cargoLost()` 5221
-- `claimCargo()` 5232 — byId() alone always answered with the first ship, which is how two
-- `leaveEmpty()` 5248 — Decided: a freighter whose container is gone leaves empty. It does not
-- `cargoStillWanted()` 5276 — Is anybody still able to come for this container? A living freighter
-- `carryCargo()` 5285 — Moves carried cargo so that both dock points meet. Runs after all
-- `cargoDockUp()` 5319 — F97 (v281): where a held container sits - as in tickRiders, on the
-- `cargoSeat()` 5327
-- `dropCargo()` 5337 — Decided: cargo dies with its carrier. The carrier was already counted
-- `dockPartner()` 5350 — while both are in the same jump, the larger one leads - her vortex is
-- `tickDockWarp()` 5363
-- `dockPointN()` 5385 — v253: a dock point of a ship by its number (dockPoint is the first).
-- `tickRiders()` 5397 — v253: cargo riding on a freighter from the start (ride/slot). It stays
-- `tickCarry()` 5470
-- `faceTurn()` 5503
-- `tickFaceTurns()` 5509
-- `tickDocking()` 5535
-- `tickCapRam()` 5705
-- `tickAllyRam()` 5752 — STR round 4 (M53 Abandon Hope, Silvio 13.12.2026): a capital ship of…
-- `tickDeathRoll()` 5783
-- `portalPoint()` 5810 — A point inside the visible half of the Knossos ring. Read off the
-- `portalMiddle()` 5821 — The middle of the ring, for a ship too large to come out anywhere else
-- `portalArrive()` 5827
-- `tickEscapers()` 5845
+### DEFECTORS (line 4936)
+- `protectType()` 4957 — Welcher Typzweig einen Schuetzling traegt. Frachtcontainer bleiben
+- `setDockOrder()` 4965 — The dock order of a protected ship, from a spawn record or (FS2 round…
+- `spawnProtected()` 4980
+- `spawnDefector()` 5089
+- `defect()` 5095
+- `defectCap()` 5115
+- `evPending()` 5166 — Steht noch ein Ereignis aus, das Schiffe ins Feld bringt oder die Sei…
+- `escPending()` 5206 — Ist noch ein Fluechtling unterwegs? Dann laeuft die Welle, auch wenn
+- `queueHolds()` 5213 — Is anything still queued that the wave has to wait for? Scenery that
+- `queueHolds()` 5219 — Is anything still queued that the wave has to wait for? Scenery that
+- `crossPending()` 5223
+- `dockPoint()` 5244 — Weltkoordinaten des ersten Andockpunkts eines Schiffs.
+- `dockOffset()` 5259 — Offset of a ship's first dock point from its centre.
+- `unitAlive()` 5264 — Still in one of the two lists and not dead.
+- `idPending()` 5268 — Are ships of this id still on their way into the field?
+- `cargoOurs()` 5278 — F107 (v292): only cargo meant for one of ours is a loss. A container…
+- `cargoLost()` 5282
+- `claimCargo()` 5293 — byId() alone always answered with the first ship, which is how two
+- `leaveEmpty()` 5309 — Decided: a freighter whose container is gone leaves empty. It does not
+- `cargoStillWanted()` 5337 — Is anybody still able to come for this container? A living freighter
+- `carryCargo()` 5346 — Moves carried cargo so that both dock points meet. Runs after all
+- `cargoDockUp()` 5380 — F97 (v281): where a held container sits - as in tickRiders, on the
+- `cargoSeat()` 5388
+- `dropCargo()` 5398 — Decided: cargo dies with its carrier. The carrier was already counted
+- `dockPartner()` 5411 — while both are in the same jump, the larger one leads - her vortex is
+- `tickDockWarp()` 5424
+- `dockPointN()` 5446 — v253: a dock point of a ship by its number (dockPoint is the first).
+- `tickRiders()` 5458 — v253: cargo riding on a freighter from the start (ride/slot). It stays
+- `tickCarry()` 5531
+- `faceTurn()` 5564
+- `tickFaceTurns()` 5570
+- `tickDocking()` 5596
+- `tickCapRam()` 5766
+- `tickAllyRam()` 5813 — STR round 4 (M53 Abandon Hope, Silvio 13.12.2026): a capital ship of…
+- `tickDeathRoll()` 5844
+- `portalPoint()` 5871 — A point inside the visible half of the Knossos ring. Read off the
+- `portalMiddle()` 5882 — The middle of the ring, for a ship too large to come out anywhere else
+- `portalArrive()` 5888
+- `tickEscapers()` 5906
 - data: `DEFECT_MIN_HULL`, `crossDone`, `escTotal`, `FACE_TURN_STEPS`, `DOCK_ROLL_STEPS`, `portalOn`, `PORTAL_X`, `portalIn`, `PORTAL_Y`, `PORTAL_SPREAD`
 
-### ESCAPE PODS INTO A HANGAR (F89, v268, v269) (line 5961)
-- `podBayPt()` 5979 — A point of a bay path in world units, placed like dockPoint() places a
-- `podPaths()` 5985
-- `podBay()` 5990 — Fallback without bay paths: the middle of her belly.
-- `podAround()` 5997 — Where to steer to reach (gx, gy) without crossing her hull: round the
-- `podHangar()` 6013 — Before that the pod has no hangar and keeps crossing; if the ship is
-- `podLandAim()` 6021 — F142: turn a crossing pod onto her approach. Her crossing has to go,…
-- `podFly()` 6028 — Returns true when the pod is inside and has to leave the list.
+### ESCAPE PODS INTO A HANGAR (F89, v268, v269) (line 6022)
+- `podBayPt()` 6040 — A point of a bay path in world units, placed like dockPoint() places a
+- `podPaths()` 6046
+- `podBay()` 6051 — Fallback without bay paths: the middle of her belly.
+- `podAround()` 6058 — Where to steer to reach (gx, gy) without crossing her hull: round the
+- `podHangar()` 6074 — Before that the pod has no hangar and keeps crossing; if the ship is
+- `podLandAim()` 6082 — F142: turn a crossing pod onto her approach. Her crossing has to go,…
+- `podFly()` 6089 — Returns true when the pod is inside and has to leave the list.
 - data: `POD_SPEED`, `POD_TURN`, `POD_IN_T`, `POD_BAY`, `POD_BELOW`, `POD_TURN_IN`, `POD_CATCH`, `POD_IN_DEPTH`
 
-### ESCAPE PODS OUT OF A HANGAR (F130, M24) (line 6111)
-- `podLaunchSet()` 6118
-- `podFree()` 6145 — She is clear: hand her over to the ordinary crossing flight.
-- `podLaunch()` 6156
-- `nodeJumpPending()` 6214 — the field went clear, so the wave was over wherever he happened to be.
-- `nodeRunPoint()` 6219 — F163: where our own small craft go once nothing is left to fight (Sil…
-- `_n_label()` 6231
-- `tickLoops()` 6241 — F177 (v426, Silvio, 5.12.2026: freighters fly "wie die Jaeger im Spiel
-- `tickCrossGuards()` 6251
-- `enemyRadioAlive()` 6366
-- `enemyCapAlive()` 6377 — Lebt noch ein Grosskampfschiff? Ohne eines gibt es keinen Funkraum, d…
-- `tickComms()` 6382
-- `tickDefectors()` 6403
+### ESCAPE PODS OUT OF A HANGAR (F130, M24) (line 6172)
+- `podLaunchSet()` 6179
+- `podFree()` 6206 — She is clear: hand her over to the ordinary crossing flight.
+- `podLaunch()` 6217
+- `nodeJumpPending()` 6275 — the field went clear, so the wave was over wherever he happened to be.
+- `nodeRunPoint()` 6280 — F163: where our own small craft go once nothing is left to fight (Sil…
+- `_n_label()` 6292
+- `tickLoops()` 6302 — F177 (v426, Silvio, 5.12.2026: freighters fly "wie die Jaeger im Spiel
+- `tickCrossGuards()` 6312
+- `enemyRadioAlive()` 6427
+- `enemyCapAlive()` 6438 — Lebt noch ein Grosskampfschiff? Ohne eines gibt es keinen Funkraum, d…
+- `tickComms()` 6443
+- `tickDefectors()` 6464
 - data: `POD_OUT_T`, `JN_IN`, `playerJumpNode`, `commsCut`, `commsSeen`
 
-### STANDING ASTEROID FIELD (line 6414)
-- `seedStaticField()` 6419 — Rocks that turn but do not travel. Everything mkEnemy('ast') builds
+### STANDING ASTEROID FIELD (line 6475)
+- `seedStaticField()` 6480 — Rocks that turn but do not travel. Everything mkEnemy('ast') builds
 
-### SPAWN OPTIONS (line 6432)
-- `applySpawnOpts()` 6436 — Anything a queue entry wants to say about the ship it produces, appli…
+### SPAWN OPTIONS (line 6493)
+- `applySpawnOpts()` 6497 — Anything a queue entry wants to say about the ship it produces, appli…
 
-### TEST WAVES (line 6796)
-- `testShip()` 6814
-- `testWing()` 6832
-- `buildTestWave()` 6841
+### TEST WAVES (line 6857)
+- `testShip()` 6875
+- `testWing()` 6893
+- `buildTestWave()` 6902
 - data: `UI_SHIPS_MATCH`, `TEST_SHIP_MATCH`, `UI_SHIPS`, `UI_TICKETS`, `UI_START_PTS`, `UI_WEAPONS`, `TEST_MATCH`, `TEST_MODE`, `TEST_FIRST`, `bossAlive`
 
-### SMALL CRAFT VALUES (v185) (line 6961)
-- `aiSpd()` 7019
-- `aiTurn()` 7020
-- `smallSpd()` 7023 — Top speed of a small craft in points per step, TEMPO_K included; null
-- `smallStats()` 7032 — One small craft's starting values. kind is 'fighter' or 'bomber'; a h…
+### SMALL CRAFT VALUES (v185) (line 7022)
+- `aiSpd()` 7080
+- `aiTurn()` 7081
+- `smallSpd()` 7084 — Top speed of a small craft in points per step, TEMPO_K included; null
+- `smallStats()` 7093 — One small craft's starting values. kind is 'fighter' or 'bomber'; a h…
 - data: `SMALL_TBL`, `SMALL_VEL`, `SMALL_SPD_ANCHOR`, `AI_SPD_K`, `SMALL_ROT`, `AI_TURN_ANCHOR`, `SMALL_SH_RE`
 
-### PLAYER SHIPS (line 7037)
+### PLAYER SHIPS (line 7098)
 - data: `PLAYER_SHIPS`
 
-### CYCLES (line 7057)
-- `cycleTabs()` 7123
-- `facShips()` 7125 — Roster indices of one fleet, in its unlock order.
-- `shipIsOpen()` 7132 — Is this roster entry open? Without tabs the roster opens from the top;
-- `cycleAt()` 7137
-- `enterCycle()` 7144 — Puts the run into a cycle: its roster, its support columns, and its
+### CYCLES (line 7118)
+- `cycleTabs()` 7184
+- `facShips()` 7186 — Roster indices of one fleet, in its unlock order.
+- `shipIsOpen()` 7193 — Is this roster entry open? Without tabs the roster opens from the top;
+- `cycleAt()` 7198
+- `enterCycle()` 7205 — Puts the run into a cycle: its roster, its support columns, and its
 - data: `ROSTER_HOL`, `ROSTER_NTF`, `ROSTER_FS1`, `CYCLES`, `cycleNow`, `cycleBase`, `shipUnlockedFac`
 
-### WAVE ARCHETYPES (line 7161)
+### WAVE ARCHETYPES (line 7222)
 - data: `WAVE_LIVE_SHIVAN`, `WAVE_TIER_WINGS`, `WAVE_TIER_LIVE`, `waveLive`, `allyWingWanted`, `waveObj`, `LBL_TOT`, `waveHunt`, `astStill`, `objSeenOnce`, `HUNT_SHARE`, `waveHuntShare`, `waveRespawn`, `fleeTotal`
 
-### STATISTIK (line 7209)
-- `statsReset()` 7231
-- `statKill()` 7232
+### STATISTIK (line 7270)
+- `statsReset()` 7292
+- `statKill()` 7293
 - data: `STATS_ZERO`, `STATS`, `ICENI_HULL`, `ICENI_GROWTH`, `icenEscapes`, `WAVE_CYCLE`
 
-### ACHSE 1: KOMPOSITION — wer kommt, sonst nichts (line 7271)
+### ACHSE 1: KOMPOSITION — wer kommt, sonst nichts (line 7332)
 - data: `COMPOS`
 
-### ACHSE 2: AUFTRAG — was zu tun ist (line 7325)
+### ACHSE 2: AUFTRAG — was zu tun ist (line 7386)
 - data: `OBJ`
 
-### VERTRAEGLICHKEITSMATRIX (line 7340)
-- `objFits()` 7369
+### VERTRAEGLICHKEITSMATRIX (line 7401)
+- `objFits()` 7430
 - data: `ALL_K`, `OBJ_OK`
 
-### HANDGESETZTE FOLGE (line 7371)
+### HANDGESETZTE FOLGE (line 7432)
 - data: `WAVE_SEQ`, `SEQ_LEN`
 
-### BOSSFENSTER (line 7404)
-- `rollNextBoss()` 7410
-- `factionOf()` 7417 — Fraktion. Der Hammer of Light kommt mit v83; bis dahin faellt er auf…
-- `rollWave()` 7422
+### BOSSFENSTER (line 7465)
+- `rollNextBoss()` 7471
+- `factionOf()` 7478 — Fraktion. Der Hammer of Light kommt mit v83; bis dahin faellt er auf…
+- `rollWave()` 7483
 - data: `BOSS_GAP_MIN`, `lastBossWave`, `lastK`
 
-### HAMMER OF LIGHT (line 7435)
+### HAMMER OF LIGHT (line 7496)
 - data: `SCRIPT_WAVES`
 
-### GESCHRIEBENE WELLEN (line 14615)
+### GESCHRIEBENE WELLEN (line 14676)
 - data: `ALLY_ID`, `NTF_HULL`, `INSTALLATIONS`, `CAT_FIX`, `CAT_FAC`
 
-### Zustand der benannten Einheiten (line 14664)
-- `missionTimerLeft()` 14706
-- `evReset()` 14718
-- `byId()` 14727
-- `evTrigAll()` 14738 — wenn: every one of them has to hold. solange: any one of them holds t…
-- `evTrigAny()` 14743
-- `evSeen()` 14748
-- `countShipsDown()` 14753 — F153 (Silvio, 27.11.2026): how many ships of these ids are down,
-- `countDestroyed()` 14764 — F149: how many of these ids are destroyed - read exactly as the
-- `countAlive()` 14774 — F149: how many of the ids are still in the field, and how many of them
-- `countLeft()` 14782 — F149: how many of the ids made it out of the field in one piece - a
-- `countSafe()` 14792 — FS2 round 2 (M61): how many of the ids are safe - still in the field…
-- `countSecured()` 14801 — F173 (M39): how many containers are safe - carried off by one of our
-- `countScanned()` 14809
-- `noteScanned()` 14823 — noteScanned keeps the scan in EV_FLAG (cleared with each wave) the
-- `countSubScanned()` 14834 — F149 round 5: how many scan points of these ids are read. A hull that…
-- `countReactorsDown()` 14853 — F164 (M34): the reactors already shot out on a reactorOnly hull. Once…
-- `evIds()` 14867 — A trigger may name several ids joined with '+'.
-- `evWillDefect()` 14870 — Ist fuer diese Kennung ein Seitenwechsel vorgesehen? Dann bekommt sie
+### Zustand der benannten Einheiten (line 14725)
+- `missionTimerLeft()` 14767
+- `evReset()` 14779
+- `byId()` 14788
+- `evTrigAll()` 14799 — wenn: every one of them has to hold. solange: any one of them holds t…
+- `evTrigAny()` 14804
+- `evSeen()` 14809
+- `countShipsDown()` 14814 — F153 (Silvio, 27.11.2026): how many ships of these ids are down,
+- `countDestroyed()` 14825 — F149: how many of these ids are destroyed - read exactly as the
+- `countAlive()` 14835 — F149: how many of the ids are still in the field, and how many of them
+- `countLeft()` 14843 — F149: how many of the ids made it out of the field in one piece - a
+- `countSafe()` 14853 — FS2 round 2 (M61): how many of the ids are safe - still in the field…
+- `countSecured()` 14862 — F173 (M39): how many containers are safe - carried off by one of our
+- `countScanned()` 14870
+- `noteScanned()` 14884 — noteScanned keeps the scan in EV_FLAG (cleared with each wave) the
+- `countSubScanned()` 14895 — F149 round 5: how many scan points of these ids are read. A hull that…
+- `countReactorsDown()` 14914 — F164 (M34): the reactors already shot out on a reactorOnly hull. Once…
+- `evIds()` 14928 — A trigger may name several ids joined with '+'.
+- `evWillDefect()` 14931 — Ist fuer diese Kennung ein Seitenwechsel vorgesehen? Dann bekommt sie
 - data: `EV`, `EV_REPAIRED`, `EV_TAKEN`, `DRIVE_Q`, `DRIVE_GAP`, `EV_HIT`, `EV_POS`, `EV_LABEL`, `EV_MARK`, `EV_PLAN`, `EV_FLAG`, `EV_RAM`, `evReinf`, `evReinfFac`, `missionTimer`, `MISSED_JUMP_PENALTY`, `missedJumps`, `EV_REPL`, `EV_REINF_GAP`, `evReinfGap`, `EV_REINF_GAP_MIN`
 
-### Ausloeser (line 14876)
-- `evTrig()` 14877
+### Ausloeser (line 14937)
+- `evTrig()` 14938
 
-### Wirkungen (line 14992)
-- `evMeta()` 14997 — F148: the extra fields an objective may carry for its button in the b…
-- `evFire()` 15002
-- `tickRamming()` 15517 — Geprueft wird gegen das Ziel, das es sich gesucht hat - nicht gegen
-- `ramBlast()` 15557 — Eigene Explosion: da geht ein Schiff mit Bomben an Bord hoch. Groesser
-- `tickReplace()` 15575 — A replaced unit is sent in again once it has been destroyed - not whe…
-- `tickEvents()` 15593
+### Wirkungen (line 15053)
+- `evMeta()` 15058 — F148: the extra fields an objective may carry for its button in the b…
+- `evFire()` 15063
+- `tickRamming()` 15578 — Geprueft wird gegen das Ziel, das es sich gesucht hat - nicht gegen
+- `ramBlast()` 15618 — Eigene Explosion: da geht ein Schiff mit Bomben an Bord hoch. Groesser
+- `tickReplace()` 15636 — A replaced unit is sent in again once it has been destroyed - not whe…
+- `tickEvents()` 15654
 - data: `EV_LOST_GUARDS`
 
-### Aus einer geschriebenen Welle eine Warteschlange machen (line 15683)
-- `scriptUnit()` 15684
-- `scriptUnitsResolved()` 15923 — Containers someone is sent to fetch are marked as pickups, so one tha…
-- `missionHasCapitalAlly()` 15938
-- `buildScripted()` 15944
-- `scriptFoe()` 16113
-- `getWaveDef()` 16126
-- `typeRole()` 16313
-- `typeFac()` 16314
+### Aus einer geschriebenen Welle eine Warteschlange machen (line 15744)
+- `scriptUnit()` 15745
+- `scriptUnitsResolved()` 15984 — Containers someone is sent to fetch are marked as pickups, so one tha…
+- `missionHasCapitalAlly()` 15999
+- `buildScripted()` 16005
+- `scriptFoe()` 16174
+- `getWaveDef()` 16187
+- `typeRole()` 16374
+- `typeFac()` 16375
 - data: `CAP_ALLY_CLASS`, `missionFoe`, `SMALL_TYPES`, `WING_TYPES`, `WING_MIN`, `WING_STAGGER`, `WING_SPACING`, `wingSeq`, `FAC_SFX`, `FAC_TAG`, `ROLE_KEY`
 
-### FS1 SHIVANS WITH THE LUCIFER (v175) (line 16315)
-- `wingExtra()` 16327
+### FS1 SHIVANS WITH THE LUCIFER (v175) (line 16376)
+- `wingExtra()` 16388
 - data: `waveFs1`, `FS1_SHIVAN`, `FS1_SWARM_EXTRA`
 
-### DISGUISE (M78, v177) (line 16328)
-- `coverHolds()` 16338 — Still in disguise, ours included: nobody fires, nobody is shot at.
-- `blowCover()` 16339
-- `poolFor()` 16345
-- `smallCap()` 16369
-- `liveSmallCount()` 16371 — Ships still in their warp vortex count: they are already committed.
+### DISGUISE (M78, v177) (line 16389)
+- `coverHolds()` 16399 — Still in disguise, ours included: nobody fires, nobody is shot at.
+- `blowCover()` 16400
+- `poolFor()` 16406
+- `smallCap()` 16430
+- `liveSmallCount()` 16432 — Ships still in their warp vortex count: they are already committed.
 - data: `waveDisguise`, `waveCoverNeutral`, `waveNoSupport`, `LIVE_SMALL_MAX`, `LIVE_SMALL_RETRY`
 
-### DOCKING FROM THE MODELS (F99, v283) (line 16377)
-- `dkOut()` 16421 — Only a hull of fighter size counts: there her depth is of the same or…
-- `dkList()` 16428
-- `dkHas()` 16430 — Has this hull dock data from its model (the new form)?
-- `dkHalf()` 16431
-- `dkIsCargo()` 16432
-- `dkInPlane()` 16435 — A dock facing straight into or out of the picture (the Faustus' port…
-- `dkPick()` 16438 — Which of her docks a ship uses: a container is taken on her cargo doc…
-- `dkRideIndex()` 16449 — Cargo riding from the start (ride/slot): slot n is her n-th cargo doc…
-- `dkRight()` 16460 — Is she drawn facing right (the 3D model's yaw, f3dMat)?
-- `dkAngDiff()` 16465 — Shortest way round from one angle to another.
-- `dkFlies()` 16478
-- `flyCrLen()` 16491
-- `flyLikeFighter()` 16512 — She looks where she is going and turns into her course. The length ma…
-- `dkSteersHerself()` 16528 — F156 (v386): once she is off the dock and bound for a jump node, dkFly
-- `dkCastOffTurn()` 16544 — while she sat alongside, the docking flow turned her picture and left
-- `dkFly()` 16551 — True once she is there.
-- `frTurn()` 16568
-- `frFlies()` 16572
-- `frPose()` 16579 — Draw her from her heading. Past the vertical poseFor mirrors her, so…
-- `frRollStep()` 16592 — Once a step for every ship (tickCarry): the roll out of a mirrored po…
-- `rollSync()` 16600 — rollC from both rolls: the half roll of a dock (rollV, F51) and the o…
-- `frSteer()` 16610 — Close to the point she slows enough that her curve still reaches it
-- `dkPose()` 16628
-- `dkGrid()` 16650
-- `dkClear()` 16657 — How far the hull reaches out beyond the dock's plane (field units).
-- `dkMeet()` 16672
-- `dkDepthOf()` 16740 — A hull's own height along the way its dock faces (field units): a
-- `dkMustRoll()` 16748 — Must she roll half round to meet this dock? Her dock and the target's
-- `dkNeedsUpsideDown()` 16759
-- `dkPlanFor()` 16766
-- `dkPlaceCargo()` 16786 — A container as it is placed: upside down if its plan says so.
-- `dkSeat()` 16801
-- `dkApproach()` 16817 — One step of her way to the dock. True once she is in contact.
-- `dkCastOff()` 16956 — Casting off (abdocken): she slides back out along the dock path before
-- `dkCastOffStep()` 16963
-- `dkPairInfo()` 16974 — For the checks (docksim): how a freighter of key dk and a container of
+### DOCKING FROM THE MODELS (F99, v283) (line 16438)
+- `dkOut()` 16482 — Only a hull of fighter size counts: there her depth is of the same or…
+- `dkList()` 16489
+- `dkHas()` 16491 — Has this hull dock data from its model (the new form)?
+- `dkHalf()` 16492
+- `dkIsCargo()` 16493
+- `dkInPlane()` 16496 — A dock facing straight into or out of the picture (the Faustus' port…
+- `dkPick()` 16499 — Which of her docks a ship uses: a container is taken on her cargo doc…
+- `dkRideIndex()` 16510 — Cargo riding from the start (ride/slot): slot n is her n-th cargo doc…
+- `dkRight()` 16521 — Is she drawn facing right (the 3D model's yaw, f3dMat)?
+- `dkAngDiff()` 16526 — Shortest way round from one angle to another.
+- `dkFlies()` 16539
+- `flyCrLen()` 16552
+- `flyLikeFighter()` 16573 — She looks where she is going and turns into her course. The length ma…
+- `dkSteersHerself()` 16589 — F156 (v386): once she is off the dock and bound for a jump node, dkFly
+- `dkCastOffTurn()` 16605 — while she sat alongside, the docking flow turned her picture and left
+- `dkFly()` 16612 — True once she is there.
+- `frTurn()` 16629
+- `frFlies()` 16633
+- `frPose()` 16640 — Draw her from her heading. Past the vertical poseFor mirrors her, so…
+- `frRollStep()` 16653 — Once a step for every ship (tickCarry): the roll out of a mirrored po…
+- `rollSync()` 16661 — rollC from both rolls: the half roll of a dock (rollV, F51) and the o…
+- `frSteer()` 16671 — Close to the point she slows enough that her curve still reaches it
+- `dkPose()` 16689
+- `dkGrid()` 16711
+- `dkClear()` 16718 — How far the hull reaches out beyond the dock's plane (field units).
+- `dkMeet()` 16733
+- `dkDepthOf()` 16801 — A hull's own height along the way its dock faces (field units): a
+- `dkMustRoll()` 16809 — Must she roll half round to meet this dock? Her dock and the target's
+- `dkNeedsUpsideDown()` 16820
+- `dkPlanFor()` 16827
+- `dkPlaceCargo()` 16847 — A container as it is placed: upside down if its plan says so.
+- `dkSeat()` 16862
+- `dkApproach()` 16878 — One step of her way to the dock. True once she is in contact.
+- `dkCastOff()` 17017 — Casting off (abdocken): she slides back out along the dock path before
+- `dkCastOffStep()` 17024
+- `dkPairInfo()` 17035 — For the checks (docksim): how a freighter of key dk and a container of
 - data: `DK_SLIDE`, `DK_MARGIN`, `DK_AIR`, `DK_PERSP`, `DK_DEPTH_STEPS`, `DK_TURN`, `DK_FLY_LEN`, `FLY_CR_LEN`, `FLY_KIND`, `FR_ROT`, `FR_ROT_KIND`, `FR_MIN_FWD`, `DK_CLIP_M`, `DK_WALL`, `DK_PLAN`, `DK_SEAT_IN`
 
-### ORDERS: ONE FLIGHT MODEL FOR EVERY SHIP (line 16986)
-- `ordWrap()` 17016
-- `ordLeftHull()` 17017
-- `ordNose()` 17019 — Where her nose points, read from how she is drawn.
-- `ordPose()` 17022 — How she is drawn for a heading: poseFor() works for a hull that faces
-- `ordField()` 17027
-- `ordHalfLen()` 17031 — Half her drawn length (sheet: Zeichengroesse, game units).
-- `ordSmall()` 17035
-- `ordEngines()` 17036
-- `ordFlies()` 17041 — Does the new flight model drive her this step? Docking, cargo riding…
-- `ordInit()` 17049
-- `ordDrive()` 17069 — The one drive: turn towards hd at her turn rate with its run-up, then
-- `ordEdgeAhead()` 17111 — How far ahead along her nose the field ends, from her middle.
-- `ordEdge()` 17122 — GRUNDREGELN 2: no wall at the edge. If the ship would run out within…
-- `ordTarget()` 17143
-- `ordJumpOut()` 17151
-- `ordRamHit()` 17161 — The ram: she runs straight at her target; hulls that bite are the blow
-- `ordMove()` 17175 — Moves her by her order. Returns the target a small craft fires at, or
-- `ordNavOK()` 17228 — GRUNDREGELN 7: without navigation she cannot jump.
-- `ordEnemy()` 17231 — One step of a hostile ship on the new model: shields, drive, guns.
-- `ordAlly()` 17251 — One step of one of ours on the new model.
+### ORDERS: ONE FLIGHT MODEL FOR EVERY SHIP (line 17047)
+- `ordWrap()` 17077
+- `ordLeftHull()` 17078
+- `ordNose()` 17080 — Where her nose points, read from how she is drawn.
+- `ordPose()` 17083 — How she is drawn for a heading: poseFor() works for a hull that faces
+- `ordField()` 17088
+- `ordHalfLen()` 17092 — Half her drawn length (sheet: Zeichengroesse, game units).
+- `ordSmall()` 17096
+- `ordEngines()` 17097
+- `ordFlies()` 17102 — Does the new flight model drive her this step? Docking, cargo riding…
+- `ordInit()` 17110
+- `ordDrive()` 17130 — The one drive: turn towards hd at her turn rate with its run-up, then
+- `ordEdgeAhead()` 17172 — How far ahead along her nose the field ends, from her middle.
+- `ordEdge()` 17183 — GRUNDREGELN 2: no wall at the edge. If the ship would run out within…
+- `ordTarget()` 17204
+- `ordJumpOut()` 17212
+- `ordRamHit()` 17222 — The ram: she runs straight at her target; hulls that bite are the blow
+- `ordMove()` 17236 — Moves her by her order. Returns the target a small craft fires at, or
+- `ordNavOK()` 17289 — GRUNDREGELN 7: without navigation she cannot jump.
+- `ordEnemy()` 17292 — One step of a hostile ship on the new model: shields, drive, guns.
+- `ordAlly()` 17312 — One step of one of ours on the new model.
 - data: `ORD_EDGE_K`, `ORD_EDGE_PAD`, `ORD_SLOW_TURN`, `ORD_TURN_MINV`, `ORD_ARRIVE_M`, `ORD_STANDOFF_M`, `ORD_OUT_STEPS`, `ORD_DEFS`, `ORD_TYPES`
 
-### WINGMEN AND PROTECTED SHIPS (line 17265)
-- `protShips()` 17279
-- `protAttackers()` 17289 — The foes attacking ship p: those that aim at her, and those that came
-- `protWeight()` 17299
-- `protTarget()` 17306 — Picks her protected ship (rules 1 to 4) and returns the foe she goes…
-- `protPick()` 17337 — Among the foes on her ship: a bomber before a fighter, the nearer fir…
+### WINGMEN AND PROTECTED SHIPS (line 17326)
+- `protShips()` 17340
+- `protAttackers()` 17350 — The foes attacking ship p: those that aim at her, and those that came
+- `protWeight()` 17360
+- `protTarget()` 17367 — Picks her protected ship (rules 1 to 4) and returns the foe she goes…
+- `protPick()` 17398 — Among the foes on her ship: a bomber before a fighter, the nearer fir…
 - data: `PROT_W_BOMBER`, `PROT_NEAR_M`
 
-### GROESSE UND ZAEHIGKEIT AUS DER RUMPFLAENGE (line 17351)
-- `hullClass()` 17426 — Die NTF-Praefixregel schlaegt bis hierher durch: ntfdeorion traegt se…
-- `hullWidth()` 17435 — v208: real size. The length in metres times SIZE_UPM (10_core.js); the
-- `hullWidthOld()` 17480
-- `smallWidth()` 17498 — Breite eines Jaegers oder Bombers. Klassenwert, sofern kein eigener
-- `worldForWave()` 17510
-- `hullWidthIn()` 17549 — mw: the mission area to measure against, for the one caller that know…
-- `hullScale()` 17553
-- `hullPoints()` 17573
-- `mkEnemy()` 17579
+### GROESSE UND ZAEHIGKEIT AUS DER RUMPFLAENGE (line 17412)
+- `hullClass()` 17487 — Die NTF-Praefixregel schlaegt bis hierher durch: ntfdeorion traegt se…
+- `hullWidth()` 17496 — v208: real size. The length in metres times SIZE_UPM (10_core.js); the
+- `hullWidthOld()` 17541
+- `smallWidth()` 17559 — Breite eines Jaegers oder Bombers. Klassenwert, sofern kein eigener
+- `worldForWave()` 17571
+- `hullWidthIn()` 17610 — mw: the mission area to measure against, for the one caller that know…
+- `hullScale()` 17614
+- `hullPoints()` 17634
+- `mkEnemy()` 17640
 - data: `HULL_LEN`, `HULL_LEN_EST`, `SIZE_K`, `SIZE_CLASS_MUL`, `SIZE_REF_L`, `SIZE_FIXED`, `SIZE_KEY_MUL`, `SIZE_CLASS_FIXED`, `SIZE_CLASS_MIN`, `SIZE_DRAW_CLASS_MUL`, `FREIGHT_SCALE`, `FREIGHT_PPM`, `FREIGHT_KEY_MUL`, `CAP_L0`, `COLOSSUS_HULL`, `NC_K`
 
-### DAMAGE (line 17787)
+### DAMAGE (line 17848)
 - data: `DMG_F`
 
-### POINTS (v202, Silvio) (line 17799)
-- `awardPts()` 17807
-- `payShieldPts()` 17814 — Her shield points, once, as she dies.
-- `hullLockFloor()` 17823
-- `damageEnemy()` 17827
-- `hullCol()` 17973 — One reading for hull condition everywhere: the player's bar in the HUD
+### POINTS (v202, Silvio) (line 17860)
+- `awardPts()` 17868
+- `payShieldPts()` 17875 — Her shield points, once, as she dies.
+- `hullLockFloor()` 17884
+- `damageEnemy()` 17888
+- `hullCol()` 18034 — One reading for hull condition everywhere: the player's bar in the HUD
 - data: `SCORE_FRAC`, `PREY_HIT`, `HULL_CRIT`
 
-### SHIELD BUBBLE (line 17983)
-- `shieldBubble()` 17990 — Draws a shield bubble around a point. frac is the remaining
-- `hullShieldCol()` 18035
-- `hullShieldSkin()` 18040
-- `hullShield()` 18074 — Draws it; false if there is no skin (then the old bubble is drawn).
-- `addShieldFlare()` 18095 — The shield is the ship's own outline, not an ellipse laid over it. The
-- `drawLuciShield()` 18104
-- `drawReactors()` 18116 — Reactors are only worth marking while the shield is up, since after t…
+### SHIELD BUBBLE (line 18044)
+- `shieldBubble()` 18051 — Draws a shield bubble around a point. frac is the remaining
+- `hullShieldCol()` 18096
+- `hullShieldSkin()` 18101
+- `hullShield()` 18135 — Draws it; false if there is no skin (then the old bubble is drawn).
+- `addShieldFlare()` 18156 — The shield is the ship's own outline, not an ellipse laid over it. The
+- `drawLuciShield()` 18165
+- `drawReactors()` 18177 — Reactors are only worth marking while the shield is up, since after t…
 - data: `SH_FLASH`, `HULL_SH`, `HULL_SH_W`
 
-### RUMPFANZEIGE (line 18139)
-- `hullSegCount()` 18144
+### RUMPFANZEIGE (line 18200)
+- `hullSegCount()` 18205
 - data: `HB_SEG_W`
 
-### HULL BAND (line 18148)
-- `hullBandCol()` 18156 — Green through yellow to red, smoothly rather than in steps.
-- `hullBandPath()` 18163
-- `drawHullBlocks()` 18169
-- `toggleSubMarks()` 18226
-- `drawSubName()` 18228 — The name over a bracket.
-- `drawSubsystems()` 18254 — Now the picked one carries its name wherever the player is and wherev…
-- `drawSubMsgs()` 18297
-- `drawShield()` 18310
-- `drawHoldRing()` 18325
-- `drawPlayerShield()` 18355
+### HULL BAND (line 18209)
+- `hullBandCol()` 18217 — Green through yellow to red, smoothly rather than in steps.
+- `hullBandPath()` 18224
+- `drawHullBlocks()` 18230
+- `toggleSubMarks()` 18287
+- `drawSubName()` 18289 — The name over a bracket.
+- `drawSubsystems()` 18315 — Now the picked one carries its name wherever the player is and wherev…
+- `drawSubMsgs()` 18358
+- `drawShield()` 18371
+- `drawHoldRing()` 18386
+- `drawPlayerShield()` 18416
 - data: `HB_H`, `SUB_CORNERS`, `subMarksOn`, `SUB_MSG_LOG`, `HOLD_RING_MIN`
 
-### STATION KEEPING (line 18367)
-- `clampToField()` 18379 — Nothing should ever slide off the top or bottom edge. The old per cla…
-- `isCapital()` 18394
-- `spriteBox()` 18407
-- `hullBox()` 18444 — Der sichtbare Rumpf eines Schiffs in Weltkoordinaten. Der Mittelpunkt…
-- `hullsTouch()` 18454 — ein Kreis laesst ein Schiff hoch ueber einem anderen explodieren, weil
-- `hullDepth()` 18461 — Wie tief zwei Rumpfe ineinander stehen, in Punkten, je Achse. Negativ
-- `hullsBite()` 18472 — Steckt a wirklich in b? Ein Rechteck um ein Schiff, das nicht
-- `halfH()` 18476
-- `halfW()` 18480
-- `capitalsOnField()` 18490
-- `assignStation()` 18498 — Pick the height with the largest clearance to everyone else.
-- `separateCapitals()` 18533 — Gentle mutual push so drifting ships do not slide into each other.
+### STATION KEEPING (line 18428)
+- `clampToField()` 18440 — Nothing should ever slide off the top or bottom edge. The old per cla…
+- `isCapital()` 18455
+- `spriteBox()` 18468
+- `hullBox()` 18505 — Der sichtbare Rumpf eines Schiffs in Weltkoordinaten. Der Mittelpunkt…
+- `hullsTouch()` 18515 — ein Kreis laesst ein Schiff hoch ueber einem anderen explodieren, weil
+- `hullDepth()` 18522 — Wie tief zwei Rumpfe ineinander stehen, in Punkten, je Achse. Negativ
+- `hullsBite()` 18533 — Steckt a wirklich in b? Ein Rechteck um ein Schiff, das nicht
+- `halfH()` 18537
+- `halfW()` 18541
+- `capitalsOnField()` 18551
+- `assignStation()` 18559 — Pick the height with the largest clearance to everyone else.
+- `separateCapitals()` 18594 — Gentle mutual push so drifting ships do not slide into each other.
 - data: `CAPITAL_GAP`, `SEPARATE_FORCE`, `SPR_BOX`, `CAPITAL_MIN_GAP`
 
-### VASUDAN PRESENCE (line 18596)
-- `inJump()` 18641 — True while the player is in the middle of a jump and not flying.
-- `jumpDark()` 18648 — Wie dunkel das Feld gerade ist, 0 bis 1. Die Blende selbst und der
-- `jumpScale()` 18654
-- `spawnGuardShip()` 18661
-- `spawnVasReinforcement()` 18688
-- `updateVasudan()` 18701
+### VASUDAN PRESENCE (line 18657)
+- `inJump()` 18702 — True while the player is in the middle of a jump and not flying.
+- `jumpDark()` 18709 — Wie dunkel das Feld gerade ist, 0 bis 1. Die Blende selbst und der
+- `jumpScale()` 18715
+- `spawnGuardShip()` 18722
+- `spawnVasReinforcement()` 18749
+- `updateVasudan()` 18762
 - data: `guardWanted`, `reinfAt`, `GUARD_HULL_FRAC`, `GUARD_PENALTY`, `ESCAPE_PENALTY`, `PROTECT_CROSS_SPD`, `guardClass`, `astAim`, `TRANS_EDGE_PAD`, `AST_STREAM_MEAN`, `AST_STREAM_JIT`, `transitSecs`, `TRANS_CLEAR`, `TRANS_OUT`, `TRANS_IN`, `arriveT`, `transFog`, `REINF_SIZE`
 
-### SUPPORT TICKETS (line 18747)
-- `spawnTicket()` 18809
-- `maybeDropTicket()` 18815 — Called the moment an enemy dies, from both kill paths.
-- `updateItems()` 18836
-- `drawTicketMsgs()` 18888 — F89: the ticket texts ("+1 ...") are gone; the score box in the bar
-- `drawGlowIcon()` 18896 — The shadow follows the silhouette, so repeated draws build a rim that
-- `drawItems()` 18909
+### SUPPORT TICKETS (line 18808)
+- `spawnTicket()` 18870
+- `maybeDropTicket()` 18876 — Called the moment an enemy dies, from both kill paths.
+- `updateItems()` 18897
+- `drawTicketMsgs()` 18949 — F89: the ticket texts ("+1 ...") are gone; the score box in the bar
+- `drawGlowIcon()` 18957 — The shadow follows the silhouette, so repeated draws build a rim that
+- `drawItems()` 18970
 - data: `tickets`, `CALLED_CAP`, `MISSION_NODES`, `TICKET_START`, `TICKET_ORDER`, `TICKET_ABBR`, `TICKET_ICON`, `REPAIR_COL`, `TICKET_SHARE`, `BOMBER_TICKET_CHANCE`, `REPAIR_DROP_BOMBER`, `REPAIR_DROP_FIGHTER`, `REPAIR_PCT`, `LIFE_DROP_BOMBER`, `LIFE_DROP_FIGHTER`, `LIVES_MAX`, `ITEMS`, `ITEM_LIFE`, `ITEM_DRIFT`, `ITEM_R`, `MAGNET_R`, `MAGNET_PULL`, `MAGNET_MAX`, `ITEM_MARGIN`, `ticketFlash`, `TICKET_MSGS`, `TICKET_NAME`
 
-### ESCORTS (line 18974)
-- `allyLabel()` 18984 — The Vasudan fleet is GTVA (GV) in the FS2 era and was Parliamentary (…
-- `allyFacOn()` 19088
-- `eraAllows()` 19100 — v237, Silvio: "Im FS1-Block kommen auch nur FS1-Aera Schiffe vor. Die
-- `callCols()` 19107 — One column per active faction, in ALLY_ORDER order. With a single
-- `allyTicket()` 19124 — Which ticket a menu entry spends.
-- `canRefine()` 19134 — v202: gone with the tickets.
-- `refineTicket()` 19135
-- `allyCost()` 19148 — v202 (Silvio): a ship is called with points - as many as her hull. Wh…
-- `allyAffordable()` 19152
-- `allyRefunds()` 19156 — The hull the called ships still have, back as points as the wave is w…
-- `allyReady()` 19173 — Only capital escorts count towards the one at a time rule. Fighter and
-- `anyTicket()` 19187 — v202: anything the points can pay for
-- `allyHull()` 19193 — What an escort's hull is, for the ship and for the support menu alike.
-- `mkAlly()` 19196
-- `countAllySmall()` 19268
-- `countEnemyBombers()` 19271
-- `hasAllyCapital()` 19274
-- `mkAllySmall()` 19281 — One escort fighter or bomber. Same flight model as the enemy small
-- `worthScrambling()` 19327 — F143 (Silvio, 25.11.2026, M28): "wenn die Faustus rauswarpt, warpt im…
-- `launchAllyWing()` 19335
-- `sendCapBombers()` 19352 — Enemy bombers sent in answer to a called capital ship.
-- `sendInterceptors()` 19379
-- `liveEnemySmall()` 19404
-- `bossCallWing()` 19411
-- `updateBossCalls()` 19426
-- `capResponseHost()` 19451 — v241 (F23): in the FS1 strand the mission's own capital ships are par…
-- `capAnswerGoHome()` 19466
-- `updateCapResponse()` 19489
-- `callAlly()` 19518
-- `playerOnly()` 19561 — Only the player may damage these. Allied weapons never pick them as a
-- `neutralLike()` 19574 — In the FS1 strand a freighter is the enemy: the Bast (no guns) was pi…
-- `escortSpares()` 19586 — scanned first, disabled, or boarded (the Faustus, the Arcadia). Before
-- `nearestEnemy()` 19595
-- `allyFire()` 19613
-- `updateAllies()` 19656
-- `fleePenalty()` 19864
-- `checkDisarmFlee()` 19880 — Weapons gone means the ship has no reason left to stay. The clock only
-- `runFlee()` 19900
-- `fleeingEnemies()` 19934 — Every capital ship still counting down. Two can run at once, and one
-- `fleeingEnemy()` 19940
-- `reapEnemies()` 19947 — Safety net: enemies killed by escort beams are not
+### ESCORTS (line 19035)
+- `allyLabel()` 19045 — The Vasudan fleet is GTVA (GV) in the FS2 era and was Parliamentary (…
+- `allyFacOn()` 19149
+- `eraAllows()` 19161 — v237, Silvio: "Im FS1-Block kommen auch nur FS1-Aera Schiffe vor. Die
+- `callCols()` 19168 — One column per active faction, in ALLY_ORDER order. With a single
+- `allyTicket()` 19185 — Which ticket a menu entry spends.
+- `canRefine()` 19195 — v202: gone with the tickets.
+- `refineTicket()` 19196
+- `allyCost()` 19209 — v202 (Silvio): a ship is called with points - as many as her hull. Wh…
+- `allyAffordable()` 19213
+- `allyRefunds()` 19217 — The hull the called ships still have, back as points as the wave is w…
+- `allyReady()` 19234 — Only capital escorts count towards the one at a time rule. Fighter and
+- `anyTicket()` 19248 — v202: anything the points can pay for
+- `allyHull()` 19254 — What an escort's hull is, for the ship and for the support menu alike.
+- `mkAlly()` 19257
+- `countAllySmall()` 19329
+- `countEnemyBombers()` 19332
+- `hasAllyCapital()` 19335
+- `mkAllySmall()` 19342 — One escort fighter or bomber. Same flight model as the enemy small
+- `worthScrambling()` 19388 — F143 (Silvio, 25.11.2026, M28): "wenn die Faustus rauswarpt, warpt im…
+- `launchAllyWing()` 19396
+- `sendCapBombers()` 19413 — Enemy bombers sent in answer to a called capital ship.
+- `sendInterceptors()` 19440
+- `liveEnemySmall()` 19465
+- `bossCallWing()` 19472
+- `updateBossCalls()` 19487
+- `capResponseHost()` 19512 — v241 (F23): in the FS1 strand the mission's own capital ships are par…
+- `capAnswerGoHome()` 19527
+- `updateCapResponse()` 19550
+- `callAlly()` 19579
+- `playerOnly()` 19622 — Only the player may damage these. Allied weapons never pick them as a
+- `neutralLike()` 19635 — In the FS1 strand a freighter is the enemy: the Bast (no guns) was pi…
+- `escortSpares()` 19647 — scanned first, disabled, or boarded (the Faustus, the Arcadia). Before
+- `nearestEnemy()` 19656
+- `allyFire()` 19674
+- `updateAllies()` 19717
+- `fleePenalty()` 19925
+- `checkDisarmFlee()` 19941 — Weapons gone means the ship has no reason left to stay. The clock only
+- `runFlee()` 19961
+- `fleeingEnemies()` 19995 — Every capital ship still counting down. Two can run at once, and one
+- `fleeingEnemy()` 20001
+- `reapEnemies()` 20008 — Safety net: enemies killed by escort beams are not
 - data: `ALLY_DEFS`, `COLOSSUS_TIME`, `COLOSSUS_HULL_MULT`, `ALLY_ORDER`, `ALLY_KEYS`, `ALLY_TER_N`, `ALLY_SPECIAL`, `ALLY_SPECIAL_KEY`, `ALLY_FAC_ON`, `REFINE_COST`, `REFINE_UP`, `allyCd`, `callMenu`, `ALLY_WING_SIZE`, `ALLY_WING_MAX`, `ALLY_WING_CD`, `CAP_BOMBER_WAVES`, `CAP_BOMBER_SIZE`, `CAP_BOMBER_DELAY`, `capBomberLeft`, `capBomberCd`, `INTERCEPT_SIZE`, `INTERCEPT_DELAY`, `BOSS_CALL_GAP`, `BOSS_CALL_FI`, `BOSS_CALL_BO`, `CAP_ANSWER_HOME_S`, `capAnswerHomeT`, `FLEE_PENALTY`, `DISARM_FLEE`
 
-### ASTEROID IMPACTS (line 19962)
-- `astRamDmg()` 19972
-- `astBreaks()` 19977
-- `astProbe()` 19984
-- `updateAsteroidImpacts()` 19989
+### ASTEROID IMPACTS (line 20023)
+- `astRamDmg()` 20033
+- `astBreaks()` 20038
+- `astProbe()` 20045
+- `updateAsteroidImpacts()` 20050
 - data: `AST_SC_MIN`, `AST_PCT_MIN`, `AST_PROBE`
 
-### WRECKAGE (line 20034)
-- `rollWaveMod()` 20070
-- `nebulaOn()` 20081 — An EMP storm no longer happens in clear space: it is a nebula
-- `fireRange()` 20084 — Sight and lock range. The nebula is the reason this is a function.
-- `ambushX()` 20096 — Normally small craft arrive at the right edge. Under an ambush a share
+### WRECKAGE (line 20095)
+- `rollWaveMod()` 20131
+- `nebulaOn()` 20142 — An EMP storm no longer happens in clear space: it is a nebula
+- `fireRange()` 20145 — Sight and lock range. The nebula is the reason this is a function.
+- `ambushX()` 20157 — Normally small craft arrive at the right edge. Under an ambush a share
 - data: `MOD_NONE`, `MOD_LIST`, `MOD_LABEL`, `MOD_FIRST_WAVE`, `MOD_CHANCE`, `NEB_TINTS`, `nebTint`, `waveMod`, `empOut`, `EMP_WARN`, `empWarn`, `empBolts`, `debris`, `DEBRIS_MAX`, `DEBRIS_HP`, `DEB_PCT_MIN`, `DEB_SMALL_PX`
 
-### SUBSPACE BOMB RAIDS (line 20101)
-- `launchBombRaid()` 20122
-- `portalBomb()` 20139 — Gleiche Werte wie eine abgefeuerte Bombe: 26 Schaden, 1 Trefferpunkt,
+### SUBSPACE BOMB RAIDS (line 20162)
+- `launchBombRaid()` 20183
+- `portalBomb()` 20200 — Gleiche Werte wie eine abgefeuerte Bombe: 26 Schaden, 1 Trefferpunkt,
 - data: `BOMB_PORTALS`, `bombRaidLeft`, `BOMB_RAID_MAX`, `BOMB_RAID_FIRST_WAVE`, `BOMB_RAID_FIRST`, `BOMB_RAID_JIT`, `BOMB_RAID_GAP`, `PORTAL_LIFE`, `PORTAL_BOMBS`, `PORTAL_MIN`, `PORTAL_X_MIN`, `PORTAL_STAGGER`
 
-### SETEKH (v169) (line 20148)
-- `jammerAlive()` 20158
-- `ssbSpot()` 20163
-- `tickSetekhBombs()` 20174
-- `updateBombPortals()` 20186
-- `drawBombPortals()` 20218 — Dasselbe Frame-Blatt und dieselbe Auf/Halte/Zu-Kurve wie beim Wirbel
+### SETEKH (v169) (line 20209)
+- `jammerAlive()` 20219
+- `ssbSpot()` 20224
+- `tickSetekhBombs()` 20235
+- `updateBombPortals()` 20247
+- `drawBombPortals()` 20279 — Dasselbe Frame-Blatt und dieselbe Auf/Halte/Zu-Kurve wie beim Wirbel
 - data: `SSB_MIN_D`, `SSB_GAP`, `SSB_DMG`, `ssbOn`
 
-### ASTEROIDEN (line 20241)
-- `buildAsteroids()` 20253
-- `rockLightPaint()` 20340 — kind 0 the shadow on the far side, kind 1 the rim towards the light
-- `rockLightCellX()` 20353 — where a picture lies on the sheet: the shadows in the upper half, the…
-- `rockLightCellY()` 20354
-- `rockLightSheet()` 20355
-- `rockLightBake()` 20382 — {s: the sheet, x, yd, ym: the two cells} or null (then drawn the old…
-- `drawRockLight()` 20390
-- `debSpan()` 20433
-- `impactBase()` 20442
-- `debRamDmg()` 20446
-- `debBox()` 20453 — Rotation safe coarse box: a piece tumbles, so the long side is used on
-- `onDebris()` 20461 — Mask lookup restricted to one cut out. The parent mask is reused with
-- `pushDebris()` 20481
-- `tornOutline()` 20491 — A rectangular cut reads as a rectangle, which is the one thing a torn
-- `inOutline()` 20502
-- `cutCoverage()` 20523 — How much solid hull sits inside a candidate rectangle. A rectangle ov…
-- `cutPiece()` 20535
-- `spawnWreck()` 20565 — Fed from triggerExpl, so every death path leaves a wreck without each
-- `seedWreckField()` 20589 — A field that was fought over before the player ever arrived.
-- `breakDebris()` 20601
-- `updateDebris()` 20624
-- `debrisEatsBolt()` 20698 — Bolts from either side stop at wreckage. It is cover, and it is cover
-- `outlinePath()` 20712
-- `drawEmpHudGlitch()` 20736
+### ASTEROIDEN (line 20302)
+- `buildAsteroids()` 20314
+- `rockLightPaint()` 20401 — kind 0 the shadow on the far side, kind 1 the rim towards the light
+- `rockLightCellX()` 20414 — where a picture lies on the sheet: the shadows in the upper half, the…
+- `rockLightCellY()` 20415
+- `rockLightSheet()` 20416
+- `rockLightBake()` 20443 — {s: the sheet, x, yd, ym: the two cells} or null (then drawn the old…
+- `drawRockLight()` 20451
+- `debSpan()` 20494
+- `impactBase()` 20503
+- `debRamDmg()` 20507
+- `debBox()` 20514 — Rotation safe coarse box: a piece tumbles, so the long side is used on
+- `onDebris()` 20522 — Mask lookup restricted to one cut out. The parent mask is reused with
+- `pushDebris()` 20542
+- `tornOutline()` 20552 — A rectangular cut reads as a rectangle, which is the one thing a torn
+- `inOutline()` 20563
+- `cutCoverage()` 20584 — How much solid hull sits inside a candidate rectangle. A rectangle ov…
+- `cutPiece()` 20596
+- `spawnWreck()` 20626 — Fed from triggerExpl, so every death path leaves a wreck without each
+- `seedWreckField()` 20650 — A field that was fought over before the player ever arrived.
+- `breakDebris()` 20662
+- `updateDebris()` 20685
+- `debrisEatsBolt()` 20759 — Bolts from either side stop at wreckage. It is cover, and it is cover
+- `outlinePath()` 20773
+- `drawEmpHudGlitch()` 20797
 - data: `AST_VARIANTS`, `AST_BAKE_PX`, `AST_RIM`, `AST_TEX`, `AST_LQ`, `AST_LCOLS`, `AST_LROWS`, `IMPACT_CAP_HULL`, `DEB_AMB_VX`, `DEB_DRAG`, `DEB_MAX_PX`, `EMP_RIGHT_KEEP`, `EMP_TIME_Y`, `EMP_TIME_X`, `SHOCKS`, `SHOCK_DECAY`, `shakeT`, `SHAKE_ON`
 
-### THE LUCIFER'S END (v170) (line 20796)
-- `luciFinale()` 20802
-- `tickFinale()` 20811
-- `addShake()` 20829
-- `bombBlast()` 20839 — Every bomb detonation, wherever it happens. This used to be written o…
+### THE LUCIFER'S END (v170) (line 20857)
+- `luciFinale()` 20863
+- `tickFinale()` 20872
+- `addShake()` 20890
+- `bombBlast()` 20900 — Every bomb detonation, wherever it happens. This used to be written o…
 - data: `WHITEOUT_T`, `whiteOut`, `FINALE`, `SHOCK_LIFE`, `SHOCK_SPARK_PER`
 
-### DANGER ZONES (v170) (line 20857)
-- `addDanger()` 20864
-- `tickDanger()` 20865
-- `dangerNear()` 20866
-- `waveBlob()` 20887
-- `waveShape()` 20895
-- `waveR()` 20911 — Radius factor at an angle. The outline starts nearly round and grows
-- `waveXY()` 20919 — Point of the ring at an angle and radius, with the ring tilted into t…
-- `waveB()` 20927 — Strength of the front at an angle, 0.4 .. 1.
-- `spawnShockVis()` 20934 — F194: a wave as a picture only (the FS animation): what the drawn rin…
-- `spawnShock()` 20940
-- `shockPush()` 20969
-- `updateShocks()` 20982
-- `applyPush()` 21008 — The shove itself: a decaying offset, so the push reads as being thrown
-- `updatePushes()` 21014
-- `drawShocks()` 21024 — The wave was only ever a rule before: it pushed things and did damage
-- `drawJumpVortex()` 21162
-- `drawNebulaFog()` 21209
-- `makeEmpBolt()` 21250 — Ein Bogen. Die Richtung wird frei ueber den vollen Kreis gewuerfelt u…
-- `tickEmpBolts()` 21284
-- `drawEmpWarn()` 21298 — Announcement. Yellow-orange discharges run through the haze for
-- `drawEmpFX()` 21338 — The storm is visible on the glass as well as in the instruments: a
-- `drawDebris()` 21362
+### DANGER ZONES (v170) (line 20918)
+- `addDanger()` 20925
+- `tickDanger()` 20926
+- `dangerNear()` 20927
+- `waveBlob()` 20948
+- `waveShape()` 20956
+- `waveR()` 20972 — Radius factor at an angle. The outline starts nearly round and grows
+- `waveXY()` 20980 — Point of the ring at an angle and radius, with the ring tilted into t…
+- `waveB()` 20988 — Strength of the front at an angle, 0.4 .. 1.
+- `spawnShockVis()` 20995 — F194: a wave as a picture only (the FS animation): what the drawn rin…
+- `spawnShock()` 21001
+- `shockPush()` 21030
+- `updateShocks()` 21043
+- `applyPush()` 21069 — The shove itself: a decaying offset, so the push reads as being thrown
+- `updatePushes()` 21075
+- `drawShocks()` 21085 — The wave was only ever a rule before: it pushed things and did damage
+- `drawJumpVortex()` 21223
+- `drawNebulaFog()` 21270
+- `makeEmpBolt()` 21311 — Ein Bogen. Die Richtung wird frei ueber den vollen Kreis gewuerfelt u…
+- `tickEmpBolts()` 21345
+- `drawEmpWarn()` 21359 — Announcement. Yellow-orange discharges run through the haze for
+- `drawEmpFX()` 21399 — The storm is visible on the glass as well as in the instruments: a
+- `drawDebris()` 21423
 - data: `DANGER`, `DANGER_MARGIN`, `WAVEFXV`, `WAVEFX`, `WAVE_BLOB`
 
-### SHOOTING (line 21404)
-- `pShoot()` 21405
-- `pShootWith()` 21411 — The volley carries the damage a full volley of this hull always carri…
-- `eSmall()` 21456 — With no angle given this behaves as before, which is what capital ship
-- `eBig()` 21466 — The heavy round. With an angle it leaves towards the target like every
-- `eSpread()` 21472
+### SHOOTING (line 21465)
+- `pShoot()` 21466
+- `pShootWith()` 21472 — The volley carries the damage a full volley of this hull always carri…
+- `eSmall()` 21517 — With no angle given this behaves as before, which is what capital ship
+- `eBig()` 21527 — The heavy round. With an angle it leaves towards the target like every
+- `eSpread()` 21533
 
-### SMALL SHIP FLIGHT (line 21478)
-- `isSmallEnemy()` 21485 — Fighters and bombers fly by heading: they turn towards where they want
-- `sideOf()` 21489 — Own side, used for separation and for handing out attack slots.
-- `nearestFoe()` 21495 — Nearest enemy ship of a different faction. Only asked while waveFeud…
-- `nearestOf()` 21507
-- `focusCount()` 21536
-- `claimTarget()` 21548 — Picks target unless it is already crowded, in which case the next best
+### SMALL SHIP FLIGHT (line 21539)
+- `isSmallEnemy()` 21546 — Fighters and bombers fly by heading: they turn towards where they want
+- `sideOf()` 21550 — Own side, used for separation and for handing out attack slots.
+- `nearestFoe()` 21556 — Nearest enemy ship of a different faction. Only asked while waveFeud…
+- `nearestOf()` 21568
+- `focusCount()` 21597
+- `claimTarget()` 21609 — Picks target unless it is already crowded, in which case the next best
 - data: `FOCUS_MAX`
 
-### PTAH (v170) (line 21568)
-- `playerSeen()` 21575
-- `unseenTarget()` 21581
-- `smallTarget()` 21591
-- `huntNearest()` 21684 — F185: the nearest ship of a hunt list ('A+B+C') still in the field.
-- `allyTargetOk()` 21695 — One of ours an enemy fighter may pick (F184): in the field, out of her
-- `assignAttackRoles()` 21702 — Hands out the attack slots. Whoever is closest to its target gets to…
-- `wingLeader()` 21741
-- `wingSlot()` 21749
+### PTAH (v170) (line 21629)
+- `playerSeen()` 21636
+- `unseenTarget()` 21642
+- `smallTarget()` 21652
+- `huntNearest()` 21745 — F185: the nearest ship of a hunt list ('A+B+C') still in the field.
+- `allyTargetOk()` 21756 — One of ours an enemy fighter may pick (F184): in the field, out of her
+- `assignAttackRoles()` 21763 — Hands out the attack slots. Whoever is closest to its target gets to…
+- `wingLeader()` 21802
+- `wingSlot()` 21810
 - data: `PTAH_HULL`, `PTAH_SEEN`, `ALLY_TARGET_SHARE`, `ALLY_SHARE_NOW`, `FLY_TURN_ACC`, `FLY_ACC`, `FLY_CRUISE`, `FLY_PASS`, `FLY_SLIDE`, `RUN_OFF_MIN`, `RUN_SIDE_D`, `JINK_T`, `JINK_P`, `FORM_BACK`
 
-### STRAFING RUNS ON LARGE SHIPS (v179, Silvio) (line 21758)
-- `bigClear()` 21769 — Clear of a hull: half its length and a margin, from its centre.
-- `bigTarget()` 21770
-- `aimReactor()` 21780 — On a hull where only a reactor can be hurt, the run goes AT a reactor…
-- `aimPointOn()` 21800 — Where a small ship aims on its target: a reactor where that is the on…
-- `runPoint()` 21804
-- `flySmall()` 21812
-- `noseOnHull()` 22001 — Returns true when the line ahead meets the hull within range.
-- `smallFire()` 22026 — Guns only bear within a cone ahead, and the further out the target si…
+### STRAFING RUNS ON LARGE SHIPS (v179, Silvio) (line 21819)
+- `bigClear()` 21830 — Clear of a hull: half its length and a margin, from its centre.
+- `bigTarget()` 21831
+- `aimReactor()` 21841 — On a hull where only a reactor can be hurt, the run goes AT a reactor…
+- `aimPointOn()` 21861 — Where a small ship aims on its target: a reactor where that is the on…
+- `runPoint()` 21865
+- `flySmall()` 21873
+- `noseOnHull()` 22062 — Returns true when the line ahead meets the hull within range.
+- `smallFire()` 22087 — Guns only bear within a cone ahead, and the further out the target si…
 - data: `BIG_RUN_U`, `BIG_BREAK`, `BIG_PASS_FI`, `BIG_TURN_WIDE`, `HULL_AIM_LEN`, `HULL_BURST`
 
-### TARGETING (line 22089)
-- `isSmallShip()` 22099
-- `isLargeShip()` 22102
-- `targetRadius()` 22111 — How large is the target for a beam hit test?
-- `canLockOn()` 22126
+### TARGETING (line 22150)
+- `isSmallShip()` 22160
+- `isLargeShip()` 22163
+- `targetRadius()` 22172 — How large is the target for a beam hit test?
+- `canLockOn()` 22187
 - data: `allies`, `LARGE_BEAM_HOLDS_FIRE`, `STEALTH_HULL`, `LOCKLESS_HULLS`
 
-### AWACS (v165) (line 22147)
-- `awacsSees()` 22153
-- `drawAwacsRings()` 22161
-- `shivanGasSight()` 22177
-- `gasLargeSight()` 22188 — FS2 round 2 (Silvio, 14.12.2026): in a nebula no sensor holds a lock,…
+### AWACS (v165) (line 22208)
+- `awacsSees()` 22214
+- `drawAwacsRings()` 22222
+- `shivanGasSight()` 22238
+- `gasLargeSight()` 22249 — FS2 round 2 (Silvio, 14.12.2026): in a nebula no sensor holds a lock,…
 - data: `AWACS_R`, `SHIVAN_GAS_BEAMS`
 
-### TAG (v169) (line 22193)
-- `tagged()` 22198
-- `drawTagMark()` 22199
-- `beamTargets()` 22220
-- `pickBeamTarget()` 22247 — Nearest target to the turret position.
-- `beamCanAim()` 22272
-- `targetAlive()` 22275
-- `beamHits()` 22286
+### TAG (v169) (line 22254)
+- `tagged()` 22259
+- `drawTagMark()` 22260
+- `beamTargets()` 22281
+- `pickBeamTarget()` 22308 — Nearest target to the turret position.
+- `beamCanAim()` 22333
+- `targetAlive()` 22336
+- `beamHits()` 22347
 - data: `TAG_TIME`, `BEAM_REACH`
 
-### SUBSYSTEMS (line 22299)
-- `subRadius()` 22342 — Ohne eigenen Radius bleibt alles wie bisher: 8.5 % der Schiffsbreite,
-- `maskCentre()` 22371
-- `maskSolid()` 22384
-- `hullRay()` 22393 — Outermost solid pixel along a ray, then stepped back inwards until the
-- `hullRayNear()` 22430 — Ranks every point on the rim by how close it lies to the wanted direc…
-- `subPositions()` 22460
-- `hasSubsystems()` 22502
-- `initSubsystems()` 22507
-- `corneredMult()` 22524
-- `subOK()` 22530
-- `subPos()` 22536
-- `subAt()` 22552 — Where two circles overlap, the hit goes to the subsystem whose centre…
-- `subHit()` 22567 — Applies a hit that may have landed on a subsystem. Returns the damage
+### SUBSYSTEMS (line 22360)
+- `subRadius()` 22403 — Ohne eigenen Radius bleibt alles wie bisher: 8.5 % der Schiffsbreite,
+- `maskCentre()` 22432
+- `maskSolid()` 22445
+- `hullRay()` 22454 — Outermost solid pixel along a ray, then stepped back inwards until the
+- `hullRayNear()` 22491 — Ranks every point on the rim by how close it lies to the wanted direc…
+- `subPositions()` 22521
+- `hasSubsystems()` 22563
+- `initSubsystems()` 22568
+- `corneredMult()` 22585
+- `subOK()` 22591
+- `subPos()` 22597
+- `subAt()` 22613 — Where two circles overlap, the hit goes to the subsystem whose centre…
+- `subHit()` 22628 — Applies a hit that may have landed on a subsystem. Returns the damage
 - data: `SUB_HP_FRAC`, `DISABLE_HULL_FLOOR`, `DOCK_SPD`, `DOCK_NEAR`, `DEATH_ROLL`, `DEATH_ROLL_GAP`, `DISABLE_SUB_FRAC`, `SUB_HULL_BLEED`, `SUB_NAME_PX`, `SUB_DEFS`, `SUB_POS`, `MASK_MID`, `SUB_SEP_LEVELS`, `SUB_FAN`, `CORNERED_RATE`, `SUB_MSGS`
 
-### LUCIFER SHIELD (line 22586)
-- `beamDmg()` 22607
-- `initLuciShield()` 22629
-- `reactorPos()` 22645 — World position of a reactor, following the hull the same way mounts d…
-- `reactorAt()` 22657 — Returns the reactor an impact landed on, or null.
-- `nearestReactor()` 22670 — The live reactor nearest to a point - where a bomb aimed at her goes.
+### LUCIFER SHIELD (line 22647)
+- `beamDmg()` 22668
+- `initLuciShield()` 22690
+- `reactorPos()` 22706 — World position of a reactor, following the hull the same way mounts d…
+- `reactorAt()` 22718 — Returns the reactor an impact landed on, or null.
+- `nearestReactor()` 22731 — The live reactor nearest to a point - where a bomb aimed at her goes.
 - data: `LUCI_HULL`, `LUCI_SHIELD`, `LUCI_BEAM_UNSHIELDED`, `LUCI_FIRE_MUL`, `SATH_HULL`, `SATH_ARM_MULT`, `SATH_ARMS`, `BEAM_BLIND_SPREAD`, `LUCI_REACTORS`, `LUCI_REACTOR_HP`, `LUCI_REACTOR_HP_SUB`, `LUCI_REACTOR_CUT`, `LUCI_REACTOR_R`, `LUCI_REACTOR_MOUNTS`, `SHIELD_MULT`, `LUCI_REACTOR_R_SEC`
 
-### BEAM IMPACTS (line 22681)
-- `hasMask()` 22690
-- `hullTrace()` 22693 — Walks the beam and finds the first and last hull point.
-- `addScorch()` 22714 — Store the scorch in sprite coordinates so it sticks to the hull.
-- `tickScorch()` 22737
-- `heatColor()` 22748 — The colour deliberately does not depend on who fired.
-- `drawScorch()` 22764
-- `beamAnchor()` 22796 — F63 (v258): where a beam from (mx,my) at ang first strikes ship o, ke…
-- `beamAncPt()` 22803 — The anchor now, as a point of her hull outline in the plane.
-- `beamImpact()` 22809
-- `beamImpactAt()` 22818
+### BEAM IMPACTS (line 22742)
+- `hasMask()` 22751
+- `hullTrace()` 22754 — Walks the beam and finds the first and last hull point.
+- `addScorch()` 22775 — Store the scorch in sprite coordinates so it sticks to the hull.
+- `tickScorch()` 22798
+- `heatColor()` 22809 — The colour deliberately does not depend on who fired.
+- `drawScorch()` 22825
+- `beamAnchor()` 22857 — F63 (v258): where a beam from (mx,my) at ang first strikes ship o, ke…
+- `beamAncPt()` 22864 — The anchor now, as a point of her hull outline in the plane.
+- `beamImpact()` 22870
+- `beamImpactAt()` 22879
 - data: `SCORCH_MAX`, `SCORCH_LIFE`
 
-### BEAM SYSTEM (line 22903)
-- `beamColE()` 22910 — Colours by faction and beam type
-- `beamCol()` 22914
+### BEAM SYSTEM (line 22964)
+- `beamColE()` 22971 — Colours by faction and beam type
+- `beamCol()` 22975
 
-### BALANCE (line 22943)
-- `cycleMult()` 22950
-- `capHull()` 22954 — Small craft grow too since v185 (smallStats), as the player always di…
-- `capHullF()` 22979
+### BALANCE (line 23004)
+- `cycleMult()` 23011
+- `capHull()` 23015 — Small craft grow too since v185 (smallStats), as the player always di…
+- `capHullF()` 23040
 - data: `CYCLE_HULL_GROWTH`, `FS2_CAP_HULL`, `CAP_HULL_F`, `CAP_HULL_MIN`, `HULL`, `SHIELD`
 
-### ENEMY ARMAMENT (line 23017)
-- `freighterArmed()` 23045 — One without stays a target only the player may shoot (playerOnly).
-- `rndR()` 23060
-- `initWeapons()` 23063 — Gives every mount its own timer, randomly offset.
-- `eSecondary()` 23074 — Sluggish but homing secondary weapon.
-- `initSecAmmo()` 23095
-- `fireSecondaries()` 23102 — Fire secondaries, each launcher on its own clock.
-- `aSecondary()` 23153 — F164 (M34): the firing ship comes along now. The homing code has expe…
-- `focusBlocks()` 23187 — F142 (M28): a ship with fireOnly shoots at what stands in her beamFoc…
-- `capGunTarget()` 23192
-- `flakHas()` 23235
-- `flakBurst()` 23245 — The shrapnel. An allied gun throws it into the player's list so it bi…
-- `flakReach()` 23264 — Where the wall stands: as far out as the target, inside the two limit…
-- `flakFire()` 23275
-- `flakTurrets()` 23314 — v199: every flak turret of the model on its own beat, at the rate and
-- `holdsFire()` 23351 — F174 (M44): a hostile ship standing hidden in the EMP field is silent
-- `capitalFire()` 23354
-- `turretTick()` 23421
-- `freighterGuns()` 23475
-- `eVolleyDmg()` 23507
-- `volleyDmg()` 23514
-- `playerInertia()` 23546
-- `playerThrust()` 23553 — How hard the drive burns: with the speed along the nose, for the flam…
-- `ramsOnContact()` 23578 — Both the contact test and the double chevron over the ship read this,…
-- `shipBound()` 23618
-- `poseFor()` 23643 — Turns a heading into a draw angle and a mirror flag. curFlip is the
-- `leadAngle()` 23660 — Where to shoot so a moving target and the bolt arrive together.
-- `playerSc()` 23666
-- `f103Mounts()` 23682
-- `mountsFor()` 23698
-- `spriteFacing()` 23703
-- `needsFlip()` 23709 — wantLeft = true for enemies, false for the player and escorts.
-- `mountList()` 23714 — Returns world coordinates for every mount of one category.
-- `entMounts()` 23725
-- `volley()` 23729 — Picks n points from a mount list, rotating across fire cycles.
+### ENEMY ARMAMENT (line 23078)
+- `freighterArmed()` 23106 — One without stays a target only the player may shoot (playerOnly).
+- `rndR()` 23121
+- `initWeapons()` 23124 — Gives every mount its own timer, randomly offset.
+- `eSecondary()` 23135 — Sluggish but homing secondary weapon.
+- `initSecAmmo()` 23156
+- `fireSecondaries()` 23163 — Fire secondaries, each launcher on its own clock.
+- `aSecondary()` 23214 — F164 (M34): the firing ship comes along now. The homing code has expe…
+- `focusBlocks()` 23248 — F142 (M28): a ship with fireOnly shoots at what stands in her beamFoc…
+- `capGunTarget()` 23253
+- `flakHas()` 23296
+- `flakBurst()` 23306 — The shrapnel. An allied gun throws it into the player's list so it bi…
+- `flakReach()` 23325 — Where the wall stands: as far out as the target, inside the two limit…
+- `flakFire()` 23336
+- `flakTurrets()` 23375 — v199: every flak turret of the model on its own beat, at the rate and
+- `holdsFire()` 23412 — F174 (M44): a hostile ship standing hidden in the EMP field is silent
+- `capitalFire()` 23415
+- `turretTick()` 23482
+- `freighterGuns()` 23536
+- `eVolleyDmg()` 23568
+- `volleyDmg()` 23575
+- `playerInertia()` 23607
+- `playerThrust()` 23614 — How hard the drive burns: with the speed along the nose, for the flam…
+- `ramsOnContact()` 23639 — Both the contact test and the double chevron over the ship read this,…
+- `shipBound()` 23679
+- `poseFor()` 23704 — Turns a heading into a draw angle and a mirror flag. curFlip is the
+- `leadAngle()` 23721 — Where to shoot so a moving target and the bolt arrive together.
+- `playerSc()` 23727
+- `f103Mounts()` 23743
+- `mountsFor()` 23759
+- `spriteFacing()` 23764
+- `needsFlip()` 23770 — wantLeft = true for enemies, false for the player and escorts.
+- `mountList()` 23775 — Returns world coordinates for every mount of one category.
+- `entMounts()` 23786
+- `volley()` 23790 — Picks n points from a mount list, rotating across fire cycles.
 - data: `WPN`, `SEC_AMMO_FIGHTER`, `CAP_NEBULA_SIGHT`, `FLAK_TYPES`, `FLAK_RATE`, `FLAK_SPD`, `FLAK_DIST`, `FLAK_MIN`, `FLAK_EDGE_KEEP`, `FLAK_SHARDS`, `FLAK_SHARD_DMG`, `FLAK_SHARD_SPD`, `FLAK_SHARD_RANGE`, `TURRET_WPN`, `FREIGHTER_GUNS`, `FREIGHTER_GUN_RATE`, `E_VOLLEY_BASE`, `E_VOLLEY_PER_EXTRA`, `VOLLEY_BASE`, `VOLLEY_PER_EXTRA`, `PLAYER_W_FIGHTER`, `PLAYER_W_BOMBER`, `PLAYER_SPD_FIGHTER`, `PLAYER_SPD_BOMBER`, `AIM_DEAD`, `PLAYER_TURN`, `HOLD_R_MULT`, `HOLD_R_MIN`, `HOLD_BAND`, `INERTIA_T_FAST`, `INERTIA_BRAKE`, `EFIGHTER_SPD`, `EFIGHTER_TURN`, `ATTACK_QUOTA`, `RAM_PCT_CAPITAL`, `RAM_PCT_BOMBER`, `RAM_PCT_FIGHTER`, `RAM_OVERLAP`, `CAP_RAM_BITE`, `CAP_RAM_CLIMB`, `ATTACK_BREAK`, `ATTACK_PASS`, `ATTACK_PASS_FI`, `STAND_BAND`, `SEP_R`, `SEP_PUSH`, `EDGE_M`, `EDGE_F`, `BOUND_MIN`, `EFIRE_CONE`, `EFIRE_RANGE`, `EBULLET_SPD`, `ESPREAD_NEAR`, `KEEP_UPRIGHT`, `FLIP_HYST`, `F103_MNT`
 
-### ENGINE PLUMES (line 23736)
-- `thrusterCol()` 23738 — White at the core, faction colour outside.
-- `drawThrusters()` 23761 — e: the ship, when its damage should show in the flames (v180).
-- `boostSathanasArms()` 23815 — The two beams mounted furthest forward on a Sathanas sit at the tips…
-- `initBeams()` 23827
-- `muzzleNow()` 23870 — F188: the muzzle of a barrelled beam turret as her model is drawn (set
-- `mountPos()` 23874
-- `mountDepth()` 23903 — v209: where the beam turret is drawn - her mount moved through the
-- `mountPosV()` 23908
-- `warpFiring()` 23919 — fireInWarp: once a third of her is out of the vortex she opens fire
-- `updateBeams()` 23922
-- `platformCharging()` 24092 — Is another gun platform on this side early in its charge?
-- `drawBeamRays()` 24110 — own: only the stretch from the mount to the edge of the firing ship's
-- `drawnHullRun()` 24158 — v214: how far a ray from (x,y) at angle a runs over ship e's hull as…
-- `hullRunFine()` 24174
-- `ownRunSmooth()` 24185
-- `ownHullRun()` 24194 — How far a ray from (x,y) at angle a runs before it leaves the box of
-- `drawBeams()` 24210 — Charge glow and muzzle orb, on top of the firing ship, together with
-- `warpBeamOrbs()` 24223 — v198 (Silvio: the Sathanas firing on her way through the Knossos had
-- `drawBeamOrb()` 24230 — The charge glow or the muzzle orb of one beam turret.
+### ENGINE PLUMES (line 23797)
+- `thrusterCol()` 23799 — White at the core, faction colour outside.
+- `drawThrusters()` 23822 — e: the ship, when its damage should show in the flames (v180).
+- `boostSathanasArms()` 23876 — The two beams mounted furthest forward on a Sathanas sit at the tips…
+- `initBeams()` 23888
+- `muzzleNow()` 23931 — F188: the muzzle of a barrelled beam turret as her model is drawn (set
+- `mountPos()` 23935
+- `mountDepth()` 23964 — v209: where the beam turret is drawn - her mount moved through the
+- `mountPosV()` 23969
+- `warpFiring()` 23980 — fireInWarp: once a third of her is out of the vortex she opens fire
+- `updateBeams()` 23983
+- `platformCharging()` 24153 — Is another gun platform on this side early in its charge?
+- `drawBeamRays()` 24171 — own: only the stretch from the mount to the edge of the firing ship's
+- `drawnHullRun()` 24219 — v214: how far a ray from (x,y) at angle a runs over ship e's hull as…
+- `hullRunFine()` 24235
+- `ownRunSmooth()` 24246
+- `ownHullRun()` 24255 — How far a ray from (x,y) at angle a runs before it leaves the box of
+- `drawBeams()` 24271 — Charge glow and muzzle orb, on top of the firing ship, together with
+- `warpBeamOrbs()` 24284 — v198 (Silvio: the Sathanas firing on her way through the Knossos had
+- `drawBeamOrb()` 24291 — The charge glow or the muzzle orb of one beam turret.
 - data: `AF_CHARGE_MUL`, `HULL_GAP`
 
-### ARMS OF THE OTHER SHIPS (line 24278)
-- `aiLoadout()` 24344
-- `aiBoltSpd()` 24372 — The AI's bolt speed: its own base speed, scaled like the player's gun.
-- `aiWait()` 24387
-- `aiEnCost()` 24388
-- `aiEnergy()` 24390 — The store: filled at the first shot, recharged by the steps gone sinc…
-- `aiGunVolley()` 24400
-- `aiBolt()` 24439 — One bolt. Allied bolts go into the player's list, enemy bolts into th…
-- `eShards()` 24456 — Enemy shrapnel: a star of short lived bolts (Dante, Infyrno).
-- `aiCapTarget()` 24467 — The capital ship a bomb is meant for: the nearest one of the other si…
-- `aiSmallTarget()` 24481 — The nearest target of the other side for a missile.
-- `aiSecondary()` 24496 — One launch of the secondary. false: nothing worth it in sight (a
-- `aiBurstCheck()` 24550
+### ARMS OF THE OTHER SHIPS (line 24339)
+- `aiLoadout()` 24405
+- `aiBoltSpd()` 24433 — The AI's bolt speed: its own base speed, scaled like the player's gun.
+- `aiWait()` 24448
+- `aiEnCost()` 24449
+- `aiEnergy()` 24451 — The store: filled at the first shot, recharged by the steps gone sinc…
+- `aiGunVolley()` 24461
+- `aiBolt()` 24500 — One bolt. Allied bolts go into the player's list, enemy bolts into th…
+- `eShards()` 24517 — Enemy shrapnel: a star of short lived bolts (Dante, Infyrno).
+- `aiCapTarget()` 24528 — The capital ship a bomb is meant for: the nearest one of the other si…
+- `aiSmallTarget()` 24542 — The nearest target of the other side for a missile.
+- `aiSecondary()` 24557 — One launch of the secondary. false: nothing worth it in sight (a
+- `aiBurstCheck()` 24611
 - data: `LOADOUT`, `AI_PRIMARIES`, `AI_SECONDARIES`, `AI_SEC_RATE`, `AI_REF_BEAT`, `AI_BURST_REACH`
 
-### HULLS: armour and traits of the capital ships (line 24560)
-- `armorClass()` 24601
-- `hullMul()` 24608 — The share of a hit that reaches the hull. src: 'gun' (a fighter's or
-- `eSrc()` 24618 — Where an enemy round came from, for hullMul().
-- `hullTraitsOnce()` 24625 — Traits that change how a ship moves, applied once.
+### HULLS: armour and traits of the capital ships (line 24621)
+- `armorClass()` 24662
+- `hullMul()` 24669 — The share of a hit that reaches the hull. src: 'gun' (a fighter's or
+- `eSrc()` 24679 — Where an enemy round came from, for hullMul().
+- `hullTraitsOnce()` 24686 — Traits that change how a ship moves, applied once.
 - data: `ARMOR`, `ARMOR_SHARD`, `HULL_ARMOR`, `ARMOR_BY_TYPE`, `HULL_TRAITS`
 
-### WEAPON BANKS (v186) (line 24632)
-- `pSpd()` 24657
-- `shipBanks()` 24888
+### WEAPON BANKS (v186) (line 24693)
+- `pSpd()` 24718
+- `shipBanks()` 24949
 - data: `MPS_TO_PX`, `PROJ_MIN`, `BLAST_PX_PER_M`, `BOLT_SPD_MAX`, `EN_STORE_K`, `EN_REGEN_K`, `PRI_ANCHOR`, `MIS_ANCHOR`, `BOMB_ANCHOR`, `FR_BASE_STEPS`, `ARSENAL_P`, `ARSENAL_S`, `SHIP_BANKS`, `BANKS_FALLBACK`
 
-### FS1 BANKS (v240, F21) (line 24893)
-- `armsStrand()` 24943 — F169 (v408): STR runs on the same rail. It plays after the Great War,…
-- `fs1Arms()` 24948
-- `armsHas()` 24951 — Is this weapon part of the strand being flown? FS1 flies the FS1 guns;
-- `armsDates()` 24960 — The unlock dates of the strand being flown: STR has its own, read from
-- `fs1Def()` 24964
-- `allyBombCfg()` 24979 — F164 (v402): with the generic 5 to 9 seconds a wing of four emptied i…
-- `fs1Out()` 24989 — Is this FS1 weapon out yet, for the player (who 'p') or the computer
-- `fs1Carried()` 25003 — The weapon actually carried for a table entry: the entry, or what sta…
-- `fs1Grown()` 25014
-- `fs1Banks()` 25021 — The banks of a hull in the FS1 strand, for the player. Its default fi…
-- `fs1AiLoadout()` 25038 — The computer's loadout in the FS1 strand (aiLoadout, 55_arms.js): the
+### FS1 BANKS (v240, F21) (line 24954)
+- `armsStrand()` 25004 — F169 (v408): STR runs on the same rail. It plays after the Great War,…
+- `fs1Arms()` 25009
+- `armsHas()` 25012 — Is this weapon part of the strand being flown? FS1 flies the FS1 guns;
+- `armsDates()` 25021 — The unlock dates of the strand being flown: STR has its own, read from
+- `fs1Def()` 25025
+- `allyBombCfg()` 25040 — F164 (v402): with the generic 5 to 9 seconds a wing of four emptied i…
+- `fs1Out()` 25050 — Is this FS1 weapon out yet, for the player (who 'p') or the computer
+- `fs1Carried()` 25064 — The weapon actually carried for a table entry: the entry, or what sta…
+- `fs1Grown()` 25075
+- `fs1Banks()` 25082 — The banks of a hull in the FS1 strand, for the player. Its default fi…
+- `fs1AiLoadout()` 25099 — The computer's loadout in the FS1 strand (aiLoadout, 55_arms.js): the
 - data: `FS1_FITS`, `FS1_STANDIN`, `FS1_GROWN`
 
-### BANK STATE (line 25095)
-- `fitKey()` 25111 — FS1 weapons do not go into an FS2 rack and the other way round.
-- `bankAmmoMax()` 25112
-- `priDefP()` 25117
-- `secDefP()` 25118
-- `fitFor()` 25120 — The default fit of a hull, or what the player made of it this run.
-- `setBanks()` 25126 — Puts a fit onto the player. keepSec: fractions of each rack to keep.
-- `bankModes()` 25143 — How many primary modes the fitted banks give: one per bank, plus link…
-- `firingBanks()` 25148 — The banks that fire in the current mode.
-- `selSecBank()` 25154
-- `syncLegacyWeapons()` 25157 — The old single-weapon fields, still read by the practice log, the han…
-- `cyclePrimary()` 25168 — dir -1 (v207): the previous one (FS2: comma)
-- `cycleSecondary()` 25180 — Mouse wheel down / E: the next secondary bank.
-- `weaponNameP()` 25188
-- `bankTick()` 25191 — Every step: the store recharges and the bank clocks run down.
-- `pShootBanks()` 25199 — Returns true when something left the barrels.
-- `bankMounts()` 25215 — Which barrels a bank fires from. With two banks the mounts are shared
+### BANK STATE (line 25156)
+- `fitKey()` 25172 — FS1 weapons do not go into an FS2 rack and the other way round.
+- `bankAmmoMax()` 25173
+- `priDefP()` 25178
+- `secDefP()` 25179
+- `fitFor()` 25181 — The default fit of a hull, or what the player made of it this run.
+- `setBanks()` 25187 — Puts a fit onto the player. keepSec: fractions of each rack to keep.
+- `bankModes()` 25204 — How many primary modes the fitted banks give: one per bank, plus link…
+- `firingBanks()` 25209 — The banks that fire in the current mode.
+- `selSecBank()` 25215
+- `syncLegacyWeapons()` 25218 — The old single-weapon fields, still read by the practice log, the han…
+- `cyclePrimary()` 25229 — dir -1 (v207): the previous one (FS2: comma)
+- `cycleSecondary()` 25241 — Mouse wheel down / E: the next secondary bank.
+- `weaponNameP()` 25249
+- `bankTick()` 25252 — Every step: the store recharges and the bank clocks run down.
+- `pShootBanks()` 25260 — Returns true when something left the barrels.
+- `bankMounts()` 25276 — Which barrels a bank fires from. With two banks the mounts are shared
 - data: `FITS`, `armsNow`, `PMODE_PREF`
 
-### MISSION FITS (line 25221)
-- `missionSec()` 25225 — A mission that needs a certain weapon puts it into a bank, as FS2
-- `missionPri()` 25236 — v253: a gun the mission hands out goes into the first primary bank (t…
-- `arsenalKey()` 25251
+### MISSION FITS (line 25282)
+- `missionSec()` 25286 — A mission that needs a certain weapon puts it into a bank, as FS2
+- `missionPri()` 25297 — v253: a gun the mission hands out goes into the first primary bank (t…
+- `arsenalKey()` 25312
 - data: `OLD_SEC_KEY`
 
-### UNLOCKS (line 25253)
-- `weaponOpenFor()` 25256 — Standard fit always, everything else the hull may carry by points
-- `bankChoices()` 25263 — What a bank may take: the hull's allowed list, plus the game's own gu…
-- `nextChoice()` 25277 — The next weapon a bank can be switched to (rearm list). Skips what is
+### UNLOCKS (line 25314)
+- `weaponOpenFor()` 25317 — Standard fit always, everything else the hull may carry by points
+- `bankChoices()` 25324 — What a bank may take: the hull's allowed list, plus the game's own gu…
+- `nextChoice()` 25338 — The next weapon a bank can be switched to (rearm list). Skips what is
 
-### EMP (line 25285)
-- `empBurst()` 25289
+### EMP (line 25346)
+- `empBurst()` 25350
 - data: `EMP_R`
 
-### LEECH (F169, v408) (line 25297)
-- `leechHit()` 25308
+### LEECH (F169, v408) (line 25358)
+- `leechHit()` 25369
 - data: `LEECH_UP`
 
-### BLAST (v190) (line 25314)
-- `boxDist()` 25320 — A bomb goes off over an area, as in FS2: full damage out to the inner
-- `blastFall()` 25324
-- `warheadBlast()` 25325
+### BLAST (v190) (line 25375)
+- `boxDist()` 25381 — A bomb goes off over an area, as in FS2: full damage out to the inner
+- `blastFall()` 25385
+- `warheadBlast()` 25386
 
-### CAPITAL SHIP TURRETS (line 25355)
-- `capGun()` 25378
-- `raceOf()` 25393
-- `raceCol()` 25403
-- `gunCol()` 25412 — The colours of one turret's shot: her race's (kept as its own name for
-- `capGunShot()` 25419 — hidE (v201): fired from the far flank of ship hidE - drawn under her
-- `capShotZ()` 25438 — v260 (F76 step 3): how deep under the play plane a round leaves her
-- `capSeenPt()` 25448 — v263 (F82): where a turret is seen - at her depth, through the view -…
-- `shotsView()` 25463 — The rounds still rising, drawn at their depth (on) and set back (off)…
-- `tickCapBursts()` 25480
-- `capGunBolt()` 25492
+### CAPITAL SHIP TURRETS (line 25416)
+- `capGun()` 25439
+- `raceOf()` 25454
+- `raceCol()` 25464
+- `gunCol()` 25473 — The colours of one turret's shot: her race's (kept as its own name for
+- `capGunShot()` 25480 — hidE (v201): fired from the far flank of ship hidE - drawn under her
+- `capShotZ()` 25499 — v260 (F76 step 3): how deep under the play plane a round leaves her
+- `capSeenPt()` 25509 — v263 (F82): where a turret is seen - at her depth, through the view -…
+- `shotsView()` 25524 — The rounds still rising, drawn at their depth (on) and set back (off)…
+- `tickCapBursts()` 25541
+- `capGunBolt()` 25553
 - data: `CAP_GUNS`, `CAP_HEAVY`, `CAP_TRIPLE`, `RACE_COL`, `FS1_GUN_COL`, `SHOT_RISE`, `CAP_BURST_GAP`, `CAP_BURSTS`
 
-### POINT DEFENCE (line 25506)
-- `pdTarget()` 25511
-- `pdHit()` 25531 — (The escorts' rounds are in the player's list and already stop enemy
+### POINT DEFENCE (line 25567)
+- `pdTarget()` 25572
+- `pdHit()` 25592 — (The escorts' rounds are in the player's list and already stop enemy
 - data: `PD_RANGE`
 
-### LASERS (line 25546)
-- `drawLaser()` 25552
-- `laserSpark()` 25605 — Where a bolt strikes: a small spray in its own colour.
-- `hotOf()` 25617 — White hot centre that goes with a colour, for bolts that bring only
+### LASERS (line 25607)
+- `drawLaser()` 25613
+- `laserSpark()` 25666 — Where a bolt strikes: a small spray in its own colour.
+- `hotOf()` 25678 — White hot centre that goes with a colour, for bolts that bring only
 - data: `LASER_SPARK_CAP`
 
-### CAPITAL SHIP DRIFT (line 25623)
-- `capDrift()` 25628 — Capital ships patrol up and down. Their drift used to flip at the edg…
-- `capSteer()` 25644 — Turn a capital ship's drift towards a side (+1 down, -1 up). v211: a
+### CAPITAL SHIP DRIFT (line 25684)
+- `capDrift()` 25689 — Capital ships patrol up and down. Their drift used to flip at the edg…
+- `capSteer()` 25705 — Turn a capital ship's drift towards a side (+1 down, -1 up). v211: a
 
-### CAPITAL SHIP LANES (v211, Silvio) (line 25650)
-- `capCruise()` 25677
-- `capHalt()` 25708 — The stop itself stays as abrupt as the game has always made it: a hold
-- `capAcc()` 25709
-- `capBow()` 25723
-- `capHolds()` 25725 — held where she is by her task in the mission
-- `capMovers()` 25742
-- `laneBlockers()` 25749 — big things that stand: a ship or installation she must turn before
-- `laneHalf()` 25766 — Her lane is the band she is in when she takes station - no sliding
-- `laneInit()` 25767
-- `laneLimit()` 25774 — where her middle has to stop going in direction d
-- `capLane()` 25788
-- `capTurnSettle()` 25846 — v227 did all of that in ONE frame, and that is what Silvio then saw:…
-- `capTurnStep()` 25867
+### CAPITAL SHIP LANES (v211, Silvio) (line 25711)
+- `capCruise()` 25738
+- `capHalt()` 25769 — The stop itself stays as abrupt as the game has always made it: a hold
+- `capAcc()` 25770
+- `capBow()` 25784
+- `capHolds()` 25786 — held where she is by her task in the mission
+- `capMovers()` 25803
+- `laneBlockers()` 25810 — big things that stand: a ship or installation she must turn before
+- `laneHalf()` 25827 — Her lane is the band she is in when she takes station - no sliding
+- `laneInit()` 25828
+- `laneLimit()` 25835 — where her middle has to stop going in direction d
+- `capLane()` 25849
+- `capTurnSettle()` 25907 — v227 did all of that in ONE frame, and that is what Silvio then saw:…
+- `capTurnStep()` 25928
 - data: `CAP_VEL`, `CAP_VEL_TYPE`, `CAP_TURN_S`, `LANE_GAP`, `LANE_EDGE`, `LANE_SQ_MIN`, `LANE_MIN`, `CAP_ACC_S`
 
-### GUNS BY THE DATA SHEET (line 25881)
-- `gunSheet()` 25894
-- `gunRec()` 25904
-- `gunZ()` 25907 — Allowed targets of a gun. A beam mount turned railgun (FS1, v237) kee…
-- `gunIsBig()` 25913
-- `gunAllows()` 25918
-- `gunRange()` 25924
-- `gunShot()` 25930 — Shot values from the sheet: damage the same for both sides, the bolt
-- `gunWait()` 25941 — Steps until the gun fires again: the sheet's refire, a little spread.
-- `gunTarget()` 25948 — The foe a gun of ship e at point p takes: the nearest in reach whose
-- `priSheet()` 25973 — Fighter and bomber guns (the player's banks and the AI's): damage per
-- `secDmg()` 25984 — Missiles and bombs: damage per round from the weapon's sheet record,…
+### GUNS BY THE DATA SHEET (line 25942)
+- `gunSheet()` 25955
+- `gunRec()` 25965
+- `gunZ()` 25968 — Allowed targets of a gun. A beam mount turned railgun (FS1, v237) kee…
+- `gunIsBig()` 25974
+- `gunAllows()` 25979
+- `gunRange()` 25985
+- `gunShot()` 25991 — Shot values from the sheet: damage the same for both sides, the bolt
+- `gunWait()` 26002 — Steps until the gun fires again: the sheet's refire, a little spread.
+- `gunTarget()` 26009 — The foe a gun of ship e at point p takes: the nearest in reach whose
+- `priSheet()` 26034 — Fighter and bomber guns (the player's banks and the AI's): damage per
+- `secDmg()` 26045 — Missiles and bombs: damage per round from the weapon's sheet record,…
 - data: `GUN_BIG_TYPES`, `GUN_BIG_CLS`, `GUN_SHEET_IX`
 
-### 3D MODELS (v191) (line 25989)
-- `m3dInit()` 26013
-- `m3dLevel()` 26086 — One detail level: the parts as GPU buffers, plus the textures they us…
-- `m3dModel()` 26131
-- `m3dFree()` 26138 — Gives a level's buffers and textures back to the graphics card.
-- `m3dTrim()` 26148 — Keeps the M3D_KEEP hulls shown last, frees the rest. A hull still
-- `m3dMat()` 26161
-- `m3dPersp()` 26170
-- `m3dDraw()` 26176 — Draws the hull into the box (x, y, w, h) of the 2D screen. False when
-- `m3dStill()` 26255
-- `m3dEndFrame()` 26270 — Called once per frame after everything is drawn: a model that was not
-- `m3dView()` 26281
-- `m3dWheel()` 26301
+### 3D MODELS (v191) (line 26050)
+- `m3dInit()` 26074
+- `m3dLevel()` 26147 — One detail level: the parts as GPU buffers, plus the textures they us…
+- `m3dModel()` 26192
+- `m3dFree()` 26199 — Gives a level's buffers and textures back to the graphics card.
+- `m3dTrim()` 26209 — Keeps the M3D_KEEP hulls shown last, frees the rest. A hull still
+- `m3dMat()` 26222
+- `m3dPersp()` 26231
+- `m3dDraw()` 26237 — Draws the hull into the box (x, y, w, h) of the 2D screen. False when
+- `m3dStill()` 26316
+- `m3dEndFrame()` 26331 — Called once per frame after everything is drawn: a model that was not
+- `m3dView()` 26342
+- `m3dWheel()` 26362
 - data: `M3D_BASE`, `M3D_REV`, `M3D_FOV`, `M3D_SPIN`, `M3D_YAW0`, `M3D_PITCH0`, `M3D_ZOOM_HI`, `M3D_ZOOM_MAX`, `M3D_KEEP`, `M3D`, `M3D_STILL`, `M3D_VIEW`, `M3D_EASE_SPIN`
 
-### CAPITAL SHIPS IN 3D ON THE FIELD (v196) (line 26305)
-- `f3dSmall()` 26366
-- `f3dFront()` 26371 — F97 (v280): not cargo, not sentry guns and nothing held by a ship - a
+### CAPITAL SHIPS IN 3D ON THE FIELD (v196) (line 26366)
+- `f3dSmall()` 26427
+- `f3dFront()` 26432 — F97 (v280): not cargo, not sentry guns and nothing held by a ship - a
 - data: `F3D_KEYS`, `F3D_SMALL`, `F3D_SMALLSET`, `F3D_ALIAS`, `F3D_VIEW`, `F3D_ROLL`, `F3D_MUZZLE`, `F3D_MZ`, `F3D_GANIM`, `F3D_FOV`, `F3D_L1`, `F3D`
 
-### TURRETS FROM THE MODELS (v198, v199) (line 26422)
-- `fs1Gun()` 26564
-- `beamDpsTick()` 26589
-- `railFor()` 26593
-- `f3dMounts()` 26601
-- `f3dFresh()` 26686
-- `f3dOn()` 26687
-- `f3dBow()` 26689 — Which way the bow points on the screen: +1 right, -1 left.
-- `mountHid()` 26692 — A turret on the flank turned away from the player (Weg 3): it fires,…
-- `mountCanAim()` 26702
-- `f3dKey()` 26713
-- `f3dInit()` 26718
-- `f3dFile()` 26810 — v201: a model file, from what the loading page already fetched
-- `f3dFetchBin()` 26818
-- `f3dLevel()` 26827
+### TURRETS FROM THE MODELS (v198, v199) (line 26483)
+- `fs1Gun()` 26625
+- `beamDpsTick()` 26650
+- `railFor()` 26654
+- `f3dMounts()` 26662
+- `f3dFresh()` 26747
+- `f3dOn()` 26748
+- `f3dBow()` 26750 — Which way the bow points on the screen: +1 right, -1 left.
+- `mountHid()` 26753 — A turret on the flank turned away from the player (Weg 3): it fires,…
+- `mountCanAim()` 26763
+- `f3dKey()` 26774
+- `f3dInit()` 26779
+- `f3dFile()` 26871 — v201: a model file, from what the loading page already fetched
+- `f3dFetchBin()` 26879
+- `f3dLevel()` 26888
 - data: `F3D_WPN`, `F3D_GUNS`, `F3D_MNT`, `FS1_GUN_SWAP`, `FS1_GUN_HULL`, `F3D_GUN_SND`, `BEAM_IDLE_AVG`, `RAIL_ANCHOR_DMG`, `RAIL_ANCHOR_DPS`, `F3D_FRAME`, `F3D_FOV_SLACK`
 
-### UPLOADS AND LOADING UP FRONT (v200) (line 26939)
-- `f3dNow()` 26946
-- `f3dUpload()` 26947
-- `f3dPump()` 26951
-- `f3dPreload()` 26962
-- `f3dWarm()` 26980 — Every loaded ship drawn once, out of sight: the graphics driver sets a
-- `f3dWarmFx()` 27000 — F104 (v301): the vortex sheet (2304 x 2304) and its glow went onto the
+### UPLOADS AND LOADING UP FRONT (v200) (line 27000)
+- `f3dNow()` 27007
+- `f3dUpload()` 27008
+- `f3dPump()` 27012
+- `f3dPreload()` 27023
+- `f3dWarm()` 27041 — Every loaded ship drawn once, out of sight: the graphics driver sets a
+- `f3dWarmFx()` 27061 — F104 (v301): the vortex sheet (2304 x 2304) and its glow went onto the
 - data: `F3D_UPQ`, `F3D_PUMP`, `F3D_UP_MS`, `F3D_PRE`
 
-### ONE LOADING BAR (v201) (line 27014)
-- `f3dBoxUp()` 27025 — True while the loading bar is still on screen, in either of its two
-- `f3dLoadBoxShow()` 27028
-- `f3dPreloadBar()` 27067 — The bar on the title screen while the ships load.
-- `f3dModel()` 27087 — v201: the field loads the full level only (it is loaded up front now);
-- `f3dReadyLevel()` 27095
-- `f3dMat()` 27100
-- `f3dOwnRoll()` 27159 — The roll a hull takes on her own as she turns (f3dTurnRoll) - a small
-- `f3dTurnRoll()` 27172
-- `f3dPlayer()` 27203
-- `f3dEyeD()` 27222 — v209: the eye's height over the play plane, in world units (f3dVP)
-- `f3dPersp()` 27230 — v209: a world point at height z over the play plane (negative: under
-- `f3dCargoHost()` 27244 — v254 (F47, Silvio: "Frachter und Container stehen hintereinander"): c…
-- `f3dCargoZ()` 27263
-- `f3dMidZ()` 27277
-- `hullPt()` 27292 — v209: a point on a hull (in the plane, as the game has it) moved to
-- `hullView()` 27304 — v210 (Silvio): hits land where the hull is drawn. A capital ship's
-- `hullUnPt()` 27318 — a point in the plane (a shot) -> the point of her 2D outline drawn th…
-- `hullFxBegin()` 27334 — z (v260): a depth of her own for these effects - a point on her surfa…
-- `hullFxBack()` 27343
-- `hullFxEnd()` 27347
-- `hullSurfPt()` 27358 — v260 (F77): the point of her surface the camera looks at, above the p…
-- `hullFxView()` 27375 — on: every hull-bound effect to where the camera shows her depth now;
-- `f3dVP()` 27383
-- `f3dBox()` 27410 — F104 (v296): the part of the screen a batch covers, in screen units,…
-- `f3dRender()` 27426
+### ONE LOADING BAR (v201) (line 27075)
+- `f3dBoxUp()` 27086 — True while the loading bar is still on screen, in either of its two
+- `f3dLoadBoxShow()` 27089
+- `f3dPreloadBar()` 27128 — The bar on the title screen while the ships load.
+- `f3dModel()` 27148 — v201: the field loads the full level only (it is loaded up front now);
+- `f3dReadyLevel()` 27156
+- `f3dMat()` 27161
+- `f3dOwnRoll()` 27220 — The roll a hull takes on her own as she turns (f3dTurnRoll) - a small
+- `f3dTurnRoll()` 27233
+- `f3dPlayer()` 27264
+- `f3dEyeD()` 27283 — v209: the eye's height over the play plane, in world units (f3dVP)
+- `f3dPersp()` 27291 — v209: a world point at height z over the play plane (negative: under
+- `f3dCargoHost()` 27305 — v254 (F47, Silvio: "Frachter und Container stehen hintereinander"): c…
+- `f3dCargoZ()` 27324
+- `f3dMidZ()` 27338
+- `hullPt()` 27353 — v209: a point on a hull (in the plane, as the game has it) moved to
+- `hullView()` 27365 — v210 (Silvio): hits land where the hull is drawn. A capital ship's
+- `hullUnPt()` 27379 — a point in the plane (a shot) -> the point of her 2D outline drawn th…
+- `hullFxBegin()` 27395 — z (v260): a depth of her own for these effects - a point on her surfa…
+- `hullFxBack()` 27404
+- `hullFxEnd()` 27408
+- `hullSurfPt()` 27419 — v260 (F77): the point of her surface the camera looks at, above the p…
+- `hullFxView()` 27436 — on: every hull-bound effect to where the camera shows her depth now;
+- `f3dVP()` 27444
+- `f3dBox()` 27471 — F104 (v296): the part of the screen a batch covers, in screen units,…
+- `f3dRender()` 27487
 - data: `F3D_BOX`, `F3D_ROLL_RATE`, `F3D_BANK_K`, `F3D_PL`, `HULLFX`
 
-### BEAMS IN 3D (v259, F76) (line 27563)
-- `f3dBeamFrame()` 27576
-- `f3dBeam3D()` 27579 — Is this beam drawn in 3D? Both ships drawn from their models, the beam
-- `f3dInvAff()` 27587 — 4x4 column-major affine: inverse of its 3x3 and the point through it
-- `f3dToLocal()` 27595
-- `f3dFromLocal()` 27599
-- `f3dRayHitLocal()` 27608 — Where the ray from A towards B (world) first meets her hull (L.cpu, t…
-- `f3dRayHitsLocal()` 27614 — v260 (F78): the nearest and the farthest crossing of her hull along t…
-- `f3dTurretTop()` 27650 — F189 (Silvio, 11.12.2026, Demon): a beam turret's beam starts at the…
-- `f3dBeamEnds()` 27670
-- `f3dBeamSeen()` 27739 — the beam vanished at her edge and the sparks burst in the middle of h…
-- `f3dFlatSeen()` 27772 — The same for a beam drawn flat in the plane (a barrelled turret, or n…
-- `f3dCanvasTex()` 27789
-- `f3dBand()` 27805 — A band from P0 to P1 (world), half widths w0 and w1 across the view,
+### BEAMS IN 3D (v259, F76) (line 27624)
+- `f3dBeamFrame()` 27637
+- `f3dBeam3D()` 27640 — Is this beam drawn in 3D? Both ships drawn from their models, the beam
+- `f3dInvAff()` 27648 — 4x4 column-major affine: inverse of its 3x3 and the point through it
+- `f3dToLocal()` 27656
+- `f3dFromLocal()` 27660
+- `f3dRayHitLocal()` 27669 — Where the ray from A towards B (world) first meets her hull (L.cpu, t…
+- `f3dRayHitsLocal()` 27675 — v260 (F78): the nearest and the farthest crossing of her hull along t…
+- `f3dTurretTop()` 27711 — F189 (Silvio, 11.12.2026, Demon): a beam turret's beam starts at the…
+- `f3dBeamEnds()` 27731
+- `f3dBeamSeen()` 27800 — the beam vanished at her edge and the sparks burst in the middle of h…
+- `f3dFlatSeen()` 27833 — The same for a beam drawn flat in the plane (a barrelled turret, or n…
+- `f3dCanvasTex()` 27850
+- `f3dBand()` 27866 — A band from P0 to P1 (world), half widths w0 and w1 across the view,
 - data: `F3D_BEAMS`, `F3D_BEAM_BG`, `F3D_CVTEX`, `F3D_BEAM_ARR`
 
-### WHERE A BEAM STRIKES AND LEAVES, IN 3D (v261, F79, F80) (line 27815)
-- `f3dGlowCanvas()` 27825
-- `f3dRnd()` 27846 — a fixed random number for (i, k)
-- `f3dBandA()` 27848 — A band with its own alpha at each end.
-- `f3dSpot()` 27858 — A glow facing the camera (the camera looks straight down), r its radi…
-- `f3dToEye()` 27863 — A point moved a little towards the eye, so a glow on her surface lies…
-- `f3dBeamHitFx()` 27869 — The entry and exit of one beam into the lists of quads by texture
-- `f3dBeamPass()` 27925 — The beams of this picture into the batch just drawn (f3dRender).
+### WHERE A BEAM STRIKES AND LEAVES, IN 3D (v261, F79, F80) (line 27876)
+- `f3dGlowCanvas()` 27886
+- `f3dRnd()` 27907 — a fixed random number for (i, k)
+- `f3dBandA()` 27909 — A band with its own alpha at each end.
+- `f3dSpot()` 27919 — A glow facing the camera (the camera looks straight down), r its radi…
+- `f3dToEye()` 27924 — A point moved a little towards the eye, so a glow on her surface lies…
+- `f3dBeamHitFx()` 27930 — The entry and exit of one beam into the lists of quads by texture
+- `f3dBeamPass()` 27986 — The beams of this picture into the batch just drawn (f3dRender).
 - data: `F3D_GLOWCV`, `BEAM_EXIT_LEN`, `BEAM_EXIT_OPEN`, `BEAM_EXIT_SPARKS`, `F3D_FXID`
 
-### DAMAGE ON THE MODEL (v204) (line 28027)
-- `f3dDmgTex()` 28034 — Silvio (M38): the damage of a ship drawn from her model lies on her
-- `f3dDmgBind()` 28047
+### DAMAGE ON THE MODEL (v204) (line 28088)
+- `f3dDmgTex()` 28095 — Silvio (M38): the damage of a ship drawn from her model lies on her
+- `f3dDmgBind()` 28109
 
-### MOVING PARTS (v201) (line 28072)
-- `f3dM4()` 28080
-- `f3dRotAbout()` 28087 — turn by a about axis u through point p (column-major)
-- `f3dDot()` 28097
-- `f3dCross()` 28098
-- `f3dRestFw()` 28103 — the base's rest heading: the bow (+z) across the turret's normal, or…
-- `f3dAimPoints()` 28110
-- `f3dAim()` 28139
-- `f3dChunkBoom()` 28146 — M56: the matrix of a shell chunk that has broken away, age seconds ag…
-- `f3dChunkMat()` 28155
-- `f3dNodeMats()` 28163
-- `f3dMuzzles()` 28245 — F188: where each muzzle of a beam turret is as the model is drawn now,
-- `f3dNorm()` 28263
-- `f3dVis()` 28266 — Whether a ship is drawn here this frame, and how: the same decisions…
-- `f3dBuildMask()` 28291 — The model's side view as a hit map, in the sprite's box (as wide as t…
-- `f3dRollMask()` 28355
-- `f3dMask()` 28384
-- `f3dFieldPrep()` 28408 — v202: the field pass in two halves. f3dFieldPrep() picks the ships dr…
-- `f3dFlush()` 28422
-- `f3dFieldPass()` 28466 — All at once (tests and older callers): the ships drawn from a model.
-- `f3dShipTop()` 28474 — After the 3D hulls, in the ship loop's order: what she has taken (the
-- `f3dDamage()` 28489
+### MOVING PARTS (v201) (line 28145)
+- `f3dM4()` 28153
+- `f3dRotAbout()` 28160 — turn by a about axis u through point p (column-major)
+- `f3dDot()` 28170
+- `f3dCross()` 28171
+- `f3dRestFw()` 28176 — the base's rest heading: the bow (+z) across the turret's normal, or…
+- `f3dAimPoints()` 28183
+- `f3dAim()` 28212
+- `f3dChunkBoom()` 28219 — M56: the matrix of a shell chunk that has broken away, age seconds ag…
+- `f3dChunkMat()` 28228
+- `f3dNodeMats()` 28236
+- `f3dMuzzles()` 28318 — F188: where each muzzle of a beam turret is as the model is drawn now,
+- `f3dNorm()` 28336
+- `f3dVis()` 28339 — Whether a ship is drawn here this frame, and how: the same decisions…
+- `f3dBuildMask()` 28364 — The model's side view as a hit map, in the sprite's box (as wide as t…
+- `f3dRollMask()` 28428
+- `f3dMask()` 28457
+- `f3dFieldPrep()` 28481 — v202: the field pass in two halves. f3dFieldPrep() picks the ships dr…
+- `f3dFlush()` 28495
+- `f3dFieldPass()` 28539 — All at once (tests and older callers): the ships drawn from a model.
+- `f3dShipTop()` 28547 — After the 3D hulls, in the ship loop's order: what she has taken (the
+- `f3dDamage()` 28562
 - data: `F3D_TURN_BASE`, `F3D_AIM_HOLD`, `F3D_RSTEPS`, `F3D_RMASK`, `F3D_MASKED`, `MASKS3D`
 
-### BREAKING UP IN 3D (v202) (line 28495)
-- `f3dM3()` 28503
-- `f3dMulV()` 28505 — x' = A * x, A 3x3 column-major
-- `f3dMulA()` 28506
-- `f3dAxisRot()` 28513 — rotation about unit axis u by a, 3x3 column-major
-- `f3dBreakup()` 28521 — She breaks into her debris. False when she has no model on the field…
-- `f3dWreckAsk()` 28563
-- `f3dWreckSeed()` 28568
-- `f3dTickHulks()` 28615
-- `f3dHulkItem()` 28641 — v204: the pieces as items of the ship loop's batches, each at the pla…
-- `f3dHulksOn()` 28650
-- `f3dDrawHulks()` 28652 — all of them at once (tests, older callers)
+### BREAKING UP IN 3D (v202) (line 28568)
+- `f3dM3()` 28576
+- `f3dMulV()` 28578 — x' = A * x, A 3x3 column-major
+- `f3dMulA()` 28579
+- `f3dAxisRot()` 28586 — rotation about unit axis u by a, 3x3 column-major
+- `f3dBreakup()` 28594 — She breaks into her debris. False when she has no model on the field…
+- `f3dWreckAsk()` 28636
+- `f3dWreckSeed()` 28641
+- `f3dTickHulks()` 28688
+- `f3dHulkItem()` 28714 — v204: the pieces as items of the ship loop's batches, each at the pla…
+- `f3dHulksOn()` 28723
+- `f3dDrawHulks()` 28725 — all of them at once (tests, older callers)
 - data: `F3D_HULKS`, `F3D_WRECK`
 
-### SHIELDS AS IN FREESPACE (v205) (line 28658)
-- `f3dShLoad()` 28681
-- `f3dShMesh()` 28744 — The shield mesh of one hull in the model's own space (as its level is
-- `f3dPlayerOn()` 28772 — v205: the player's hull is drawn from her model this frame
-- `f3dShieldHit()` 28776
-- `f3dShRay()` 28787 — Where a hit lies on the mesh (v206): the part of the shield the viewer
-- `f3dShPlace()` 28804
-- `f3dShDraw()` 28833 — The shield of one ship, right after her hull (f3dRender): her hull is…
+### SHIELDS AS IN FREESPACE (v205) (line 28731)
+- `f3dShLoad()` 28754
+- `f3dShMesh()` 28817 — The shield mesh of one hull in the model's own space (as its level is
+- `f3dPlayerOn()` 28845 — v205: the player's hull is drawn from her model this frame
+- `f3dShieldHit()` 28849
+- `f3dShRay()` 28860 — Where a hit lies on the mesh (v206): the part of the shield the viewer
+- `f3dShPlace()` 28877
+- `f3dShDraw()` 28906 — The shield of one ship, right after her hull (f3dRender): her hull is…
 - data: `F3D_SH_DUR`, `F3D_SH_FRAMES`, `F3D_SH_SP`, `F3D_SH_MAX`, `F3D_SH`
 
-### ENGINE FLAMES AND WARP IN 3D (v208) (line 28885)
-- `f3dFxProg()` 28891
-- `f3dFxTex()` 28922
-- `f3dFxDraw()` 28948 — Draws quads (6 corners each: x, y, z, u, v, alpha) with the fx progra…
-- `f3dQuad()` 28966 — One quad into arr at corner k: centre c, half axes a and b (world), t…
-- `f3dThLoad()` 28991
-- `f3dDrawsThr()` 29001 — Drawn from her model this frame, flames and all (drawThrusters leaves
-- `f3dThMag()` 29007 — How hard her engines run, 0..1 and a little over for the player's bur…
-- `f3dThDraw()` 29018
-- `f3dWarpLoad()` 29079
-- `f3dWarp()` 29103 — pz (v258, F68): the depth of the ship going through it. Her model lies
+### ENGINE FLAMES AND WARP IN 3D (v208) (line 28958)
+- `f3dFxProg()` 28964
+- `f3dFxTex()` 28995
+- `f3dFxDraw()` 29021 — Draws quads (6 corners each: x, y, z, u, v, alpha) with the fx progra…
+- `f3dQuad()` 29039 — One quad into arr at corner k: centre c, half axes a and b (world), t…
+- `f3dThLoad()` 29064
+- `f3dDrawsThr()` 29074 — Drawn from her model this frame, flames and all (drawThrusters leaves
+- `f3dThMag()` 29080 — How hard her engines run, 0..1 and a little over for the player's bur…
+- `f3dThDraw()` 29091
+- `f3dWarpLoad()` 29152
+- `f3dWarp()` 29176 — pz (v258, F68): the depth of the ship going through it. Her model lies
 - data: `F3D_FX`, `F3D_ID`, `F3D_FXTEX`, `F3D_TH`, `F3D_TH_SP`, `F3D_TH_GLOW`, `F3D_TH_LEN`, `F3D_TH_ARR`, `F3D_WP`, `F3D_WP_GLOW`
 
-### HIT EFFECTS (line 29159)
-- `spkRGB()` 29184
-- `spkGunRamp()` 29187
-- `spark()` 29198 — One spark. spd is in screen pixels a step (times fxG, so a burst looks
-- `sparkFlash()` 29205 — The point of impact itself: a hard white core and a tight bloom, a few
-- `sparkBurst()` 29210 — A burst. dir: heading the sparks are thrown along (null: all round),
-- `spkBack()` 29227 — Back off the surface: the reverse of the shot's heading.
-- `hullHitNew()` 29228
-- `shieldHitNew()` 29232
-- `laserHitNew()` 29237
-- `beamHitNew()` 29245 — Called every step a beam holds on a hull: a steady white-hot point th…
-- `sparkDebris()` 29266 — F190: the sparks of a blast (and of a missile or bomb striking) - the
-- `shieldHit()` 29279
-- `shieldHitOld()` 29284
-- `hullHit()` 29294
-- `hullHitOld()` 29298
-- `laserHit()` 29308
-- `laserHitOld()` 29312
-- `secMount()` 29326
-- `liveBurstRound()` 29333 — The one Infyrno in the air, if there is one.
-- `burstRound()` 29337
-- `swarmTargets()` 29362 — Who the missiles of one Tornado salvo go for: the nearest n targets t…
-- `swarmRetarget()` 29375 — A swarm missile whose target is gone looks again: first for the neare…
-- `swarmHolds()` 29390 — A target is still worth flying at while it is on the field, alive and
+### HIT EFFECTS (line 29232)
+- `spkRGB()` 29257
+- `spkGunRamp()` 29260
+- `spark()` 29271 — One spark. spd is in screen pixels a step (times fxG, so a burst looks
+- `sparkFlash()` 29278 — The point of impact itself: a hard white core and a tight bloom, a few
+- `sparkBurst()` 29283 — A burst. dir: heading the sparks are thrown along (null: all round),
+- `spkBack()` 29300 — Back off the surface: the reverse of the shot's heading.
+- `hullHitNew()` 29301
+- `shieldHitNew()` 29305
+- `laserHitNew()` 29310
+- `beamHitNew()` 29318 — Called every step a beam holds on a hull: a steady white-hot point th…
+- `sparkDebris()` 29339 — F190: the sparks of a blast (and of a missile or bomb striking) - the
+- `shieldHit()` 29352
+- `shieldHitOld()` 29357
+- `hullHit()` 29367
+- `hullHitOld()` 29371
+- `laserHit()` 29381
+- `laserHitOld()` 29385
+- `secMount()` 29399
+- `liveBurstRound()` 29406 — The one Infyrno in the air, if there is one.
+- `burstRound()` 29410
+- `swarmTargets()` 29435 — Who the missiles of one Tornado salvo go for: the nearest n targets t…
+- `swarmRetarget()` 29448 — A swarm missile whose target is gone looks again: first for the neare…
+- `swarmHolds()` 29463 — A target is still worth flying at while it is on the field, alive and
 - data: `CAPFX`, `HITFX_NEW`, `SPK_HOT`, `SPK_COLD`, `SPK_RGB`, `SPK_GUN`
 
-### SWARM WEAVE (F171, v410) (line 29393)
-- `swarmWeave()` 29419
-- `swarmSeat()` 29443 — Where the k-th round of a swarm of n leaves the rail, at which point…
-- `aspectTarget()` 29455 — bigFirst: Trebuchet, Cyclops, Stiletto II look among the capital ships
-- `fireSecondary()` 29473
-- `secHoldTick()` 29530
-- `updateSecBullets()` 29535
+### SWARM WEAVE (F171, v410) (line 29466)
+- `swarmWeave()` 29492
+- `swarmSeat()` 29516 — Where the k-th round of a swarm of n leaves the rail, at which point…
+- `aspectTarget()` 29528 — bigFirst: Trebuchet, Cyclops, Stiletto II look among the capital ships
+- `fireSecondary()` 29546
+- `secHoldTick()` 29603
+- `updateSecBullets()` 29608
 - data: `SWARM_WEAVE`, `SWARM_CALM`, `swarmSalvo`, `CLUSTER_CHILD`, `SEC_HOLD`
 
-### EXPLOSIONSSYSTEM (line 29716)
-- `lerpRGB()` 29720 — Helper: RGB interpolation for gradients
-- `spawnFireball()` 29727 — Erweiterte Partikel: sq=Quadrat, ring=Schockwelle, fb=Fireball-Disc
-- `spawnRing()` 29736
-- `spawnDebris()` 29746
-- `spawnSmoke()` 29762
-- `scheduleExpl()` 29783 — H (v227): her hull, as fxHull() gives it - length, beam and the cosin…
-- `tickBlastFuses()` 29801
-- `triggerExpl()` 29812
-- `triggerExplBody()` 29822
-- `fxCapBlast()` 29965
-- `tickExplQueue()` 30013
+### EXPLOSIONSSYSTEM (line 29789)
+- `lerpRGB()` 29793 — Helper: RGB interpolation for gradients
+- `spawnFireball()` 29800 — Erweiterte Partikel: sq=Quadrat, ring=Schockwelle, fb=Fireball-Disc
+- `spawnRing()` 29809
+- `spawnDebris()` 29819
+- `spawnSmoke()` 29835
+- `scheduleExpl()` 29856 — H (v227): her hull, as fxHull() gives it - length, beam and the cosin…
+- `tickBlastFuses()` 29874
+- `triggerExpl()` 29885
+- `triggerExplBody()` 29895
+- `fxCapBlast()` 30038
+- `tickExplQueue()` 30086
 - data: `EXPL_Q`, `EXPL_NOW`, `BIG_BLAST`, `BIG_BLAST_FUSE`, `BLAST_FUSE`, `SUB_DRIFT_X0`, `SUB_DRIFT_EXIT_V`, `BIG_BANG`, `FX_CAP_CFG`, `FX_CAP_LEN`
 
-### COLLISION (line 30103)
-- `overlap()` 30104
-- `rotExtent()` 30110 — A rotated sprite covers more of the screen than its own width and
-- `eBox()` 30121 — F104 (v291): the box is kept on the ship and reused while nothing it
-- `pBox()` 30147
-- `playerDie()` 30154
-- `respawnHeight()` 30183
-- `respawnPoint()` 30195
-- `launchGame()` 30222
-- `nextWave()` 30263
+### COLLISION (line 30176)
+- `overlap()` 30177
+- `rotExtent()` 30183 — A rotated sprite covers more of the screen than its own width and
+- `eBox()` 30194 — F104 (v291): the box is kept on the ship and reused while nothing it
+- `pBox()` 30220
+- `playerDie()` 30227
+- `respawnHeight()` 30256
+- `respawnPoint()` 30268
+- `launchGame()` 30295
+- `nextWave()` 30336
 - data: `RESPAWN_SAFE_M`, `RESPAWN_X`
 
-### UPDATE (line 30352)
-- `update()` 30353
+### UPDATE (line 30425)
+- `update()` 30426
 
-### HIT SPARK BENCH (F190, &m=95) (line 31309)
-- `fxDemoTick()` 31316
+### HIT SPARK BENCH (F190, &m=95) (line 31382)
+- `fxDemoTick()` 31389
 - data: `FXD_N`
 
-### SOFT LIGHT (v213, Silvio: effects package, part 1) (line 31341)
-- `glowRGB()` 31349 — a CSS colour as [r, g, b] (0..255), read once through a 1x1 canvas
-- `glowSprite()` 31377
-- `glowWarm()` 31423
-- `glowAdd()` 31442 — F104 (v295): one glow while the caller holds 'lighter' - no switching
-- `glowAt()` 31449 — Draws one glow, centred, rx by ry (radii), turned by ang. Additive.
+### SOFT LIGHT (v213, Silvio: effects package, part 1) (line 31414)
+- `glowRGB()` 31422 — a CSS colour as [r, g, b] (0..255), read once through a 1x1 canvas
+- `glowSprite()` 31450
+- `glowWarm()` 31496
+- `glowAdd()` 31515 — F104 (v295): one glow while the caller holds 'lighter' - no switching
+- `glowAt()` 31522 — Draws one glow, centred, rx by ry (radii), turned by ang. Additive.
 - data: `GLOW_SPR`, `GLOW_Q`, `GLOW_WARM`
 
-### BEAMS (v213) (line 31462)
-- `beamTex()` 31469
-- `beamFlow()` 31487 — bands along the beam: a strip that repeats, soft light and dark
-- `drawBeamRay()` 31507 — the last stretch (world units) fades out, for the piece over her hull.
-- `drawBeamGlowOrb()` 31537 — The orb at a beam turret: layered soft glows, a white-hot heart and a
+### BEAMS (v213) (line 31535)
+- `beamTex()` 31542
+- `beamFlow()` 31560 — bands along the beam: a strip that repeats, soft light and dark
+- `drawBeamRay()` 31580 — the last stretch (world units) fades out, for the piece over her hull.
+- `drawBeamGlowOrb()` 31610 — The orb at a beam turret: layered soft glows, a white-hot heart and a
 - data: `BEAM_TEX`
 
-### BEAM CHARGE PARTICLES (v213, Silvio) (line 31546)
-- `chargeSpawn()` 31553
-- `chargeTick()` 31559
-- `drawChargeParts()` 31569
+### BEAM CHARGE PARTICLES (v213, Silvio) (line 31619)
+- `chargeSpawn()` 31626
+- `chargeTick()` 31632
+- `drawChargeParts()` 31642
 - data: `CHARGE_PARTS`, `CHARGE_CAP`
 
-### STARS (v213, Silvio) (line 31586)
-- `starLayers()` 31593
+### STARS (v213, Silvio) (line 31659)
+- `starLayers()` 31666
 - data: `STAR_LAYERS`
 
-### LAG LOG (v214, Silvio) (line 31632)
-- `perfNow()` 31643
-- `perfNote()` 31646 — never lets an error out: it is called from the loaders, and a throw
-- `perfFrame()` 31654 — Called once per frame by the main loop: the frame's length and how mu…
-- `perfTick()` 31678 — Once per step: ships starting to warp in or out (no hook needed in the
-- `perfLines()` 31690 — The lines for one wave of the practice log.
+### LAG LOG (v214, Silvio) (line 31705)
+- `perfNow()` 31716
+- `perfNote()` 31719 — never lets an error out: it is called from the loaders, and a throw
+- `perfFrame()` 31727 — Called once per frame by the main loop: the frame's length and how mu…
+- `perfTick()` 31751 — Once per step: ships starting to warp in or out (no hook needed in the
+- `perfLines()` 31763 — The lines for one wave of the practice log.
 - data: `PERF_LAG_MS`, `PERF_LOOK_MS`, `PERF_EV_MAX`, `PERF_EV`, `PERF_PREV`
 
-### FREESPACE EXPLOSIONS AND MISSILE TRAILS (v216, Paket E6/E8) (line 31705)
-- `fxAlphaFromBrightness()` 31749 — The MediaVP originals are not in the repository, so the sheets cannot…
-- `fxLoad()` 31763
-- `fxReady()` 31782
-- `fxFire()` 31790
-- `fxFlash()` 31808 — the flash of B: a white-hot glow that swells fast and dies away
-- `tickFxAnims()` 31811
-- `fxFrame()` 31815 — a frame of a sheet, centred at (x, y), d wide
-- `fxKeepAlive()` 31838
-- `drawFxAnims()` 31848
-- `drawFxSmoke()` 31869 — FS smoke instead of the grey disc: one cloud of PARTS (type 'smoke')
-- `fxCellWorld()` 31893 — Silvio, v230: a destroyer's last blast was still "vergroesserte
-- `fxHull()` 31903 — A ship's length and axis on the field (world units), for blasts that…
-- `fxOnHull()` 31909 — a point on her hull: t along her length (-0.5..0.5), u across (-0.5..…
+### FREESPACE EXPLOSIONS AND MISSILE TRAILS (v216, Paket E6/E8) (line 31778)
+- `fxAlphaFromBrightness()` 31822 — The MediaVP originals are not in the repository, so the sheets cannot…
+- `fxLoad()` 31836
+- `fxReady()` 31855
+- `fxFire()` 31863
+- `fxFlash()` 31881 — the flash of B: a white-hot glow that swells fast and dies away
+- `tickFxAnims()` 31884
+- `fxFrame()` 31888 — a frame of a sheet, centred at (x, y), d wide
+- `fxKeepAlive()` 31911
+- `drawFxAnims()` 31921
+- `drawFxSmoke()` 31942 — FS smoke instead of the grey disc: one cloud of PARTS (type 'smoke')
+- `fxCellWorld()` 31966 — Silvio, v230: a destroyer's last blast was still "vergroesserte
+- `fxHull()` 31976 — A ship's length and axis on the field (world units), for blasts that…
+- `fxOnHull()` 31982 — a point on her hull: t along her length (-0.5..0.5), u across (-0.5..…
 - data: `FX_SHEET_META`, `FX_SHEET_B64`, `FX_IMG`, `FX_OK`, `FX_ANIMS`, `FX_ANIM_CAP`, `FX_FB_K`, `FX_MIN_PX`, `LAG_TEST`, `FX_KEEP`
 
-### missile trails (line 31913)
-- `trailFeed()` 31919
-- `drawTrail()` 31938
+### missile trails (line 31986)
+- `trailFeed()` 31992
+- `drawTrail()` 32011
 - data: `TRAIL_LIFE`, `TRAIL_STEP`
 
-### PHIDIAS REPAIR DRONES (v275, F89) (line 31966)
-- `repairSetup()` 31994
-- `repTarget()` 32002
-- `repAlive()` 32006
-- `repRate()` 32008 — Hull points one beaming drone puts back per step.
-- `repJump()` 32009
-- `repLaunch()` 32014
-- `repairTick()` 32029 — Once a step: the transports with a repair job.
-- `repPickSpot()` 32069 — A place on her hull to work on: a damage mark no other drone has - ne…
-- `repSpotPt()` 32094
-- `repHoldPt()` 32099
-- `repBeam()` 32103
-- `droneTick()` 32109 — One step of a drone. true: it is gone (back aboard, or out at the edg…
-- `flyDrone()` 32161 — arrive: slows down on the last stretch.
-- `droneHover()` 32189 — At its place: almost still, drifting with her, the nose turning onto
+### PHIDIAS REPAIR DRONES (v275, F89) (line 32039)
+- `repairSetup()` 32067
+- `repTarget()` 32075
+- `repAlive()` 32079
+- `repRate()` 32081 — Hull points one beaming drone puts back per step.
+- `repJump()` 32082
+- `repLaunch()` 32087
+- `repairTick()` 32102 — Once a step: the transports with a repair job.
+- `repPickSpot()` 32142 — A place on her hull to work on: a damage mark no other drone has - ne…
+- `repSpotPt()` 32167
+- `repHoldPt()` 32172
+- `repBeam()` 32176
+- `droneTick()` 32182 — One step of a drone. true: it is gone (back aboard, or out at the edg…
+- `flyDrone()` 32234 — arrive: slows down on the last stretch.
+- `droneHover()` 32262 — At its place: almost still, drifting with her, the nose turning onto
 - data: `REP_HULL`, `REP_DRONES`, `REP_GAP`, `REP_HOLD_D`, `REP_ARRIVE`, `REP_LOST`, `REP_FADE_MIN`, `REP_BARE`, `REP_PTS`, `REP_SPREAD`
 
-### the beam on the field (line 32206)
-- `repFxLoad()` 32211
-- `drawRepairBeams()` 32220
-- `repSndTick()` 32270
+### the beam on the field (line 32279)
+- `repFxLoad()` 32284
+- `drawRepairBeams()` 32293
+- `repSndTick()` 32343
 - data: `REP_FX`, `REP_COL`, `REP_LOOP`
 
-### COLLECTED EFFECTS (F104, v304) (line 32279)
-- `fxbInit()` 32304
-- `fxbOn()` 32386
-- `fxbTile()` 32389 — null: the atlas is full.
-- `fxbAtlasReset()` 32409 — The atlas is full (hundreds of glow colours): start it again, empty.
-- `fxbBegin()` 32415
-- `fxbPut()` 32419 — One part: picture c centred on the world point (x, y), rx by ry (half
-- `fxbGlow()` 32444 — A soft glow, as glowAdd() draws it (61_glow.js).
-- `fxbFlush()` 32449 — Draws what was collected - one call - and copies the part of the pict…
-- `fxbWarm()` 32480 — Behind the title screen: the pictures the fights use go into the atlas
+### COLLECTED EFFECTS (F104, v304) (line 32352)
+- `fxbInit()` 32377
+- `fxbOn()` 32459
+- `fxbTile()` 32462 — null: the atlas is full.
+- `fxbAtlasReset()` 32482 — The atlas is full (hundreds of glow colours): start it again, empty.
+- `fxbBegin()` 32488
+- `fxbPut()` 32492 — One part: picture c centred on the world point (x, y), rx by ry (half
+- `fxbGlow()` 32517 — A soft glow, as glowAdd() draws it (61_glow.js).
+- `fxbFlush()` 32522 — Draws what was collected - one call - and copies the part of the pict…
+- `fxbWarm()` 32553 — Behind the title screen: the pictures the fights use go into the atlas
 - data: `FXB`, `FXB_MAXQ`, `FXB_AT`, `FXB_CELL`, `FXB_FL`, `FXB_SWITCH`, `FXB_V`, `FXB_DISC_R`
 
-### MISSION WARM-UP (F104, v307) (line 32491)
-- `missionWarmAsk()` 32512
-- `missionWarm()` 32513
+### MISSION WARM-UP (F104, v307) (line 32564)
+- `missionWarmAsk()` 32585
+- `missionWarm()` 32586
 - data: `WARM_ON`, `WARM_DUE`, `WARM_LAST`, `WARM_BIG`
 
-### TITLE SEQUENCE BEFORE THE START SCREEN (v354, Silvio 25.11.2026) (line 32601)
-- `introOn()` 32633 — v356: with the loading page in front of us the sequence has already r…
-- `introSkip()` 32637
-- `introLoad()` 32640 — The pictures are decoded once, on the first frame that wants them.
-- `introReady()` 32648
-- `introFade()` 32653 — 0 before the fade in, 1 while it stands, 0 after the fade out.
-- `introTracked()` 32661 — Canvas has no letter spacing, so the characters are set one at a time…
-- `introCv()` 32675
-- `introSweep()` 32684 — The travelling light: a soft band, clipped to the lockup's own shape…
-- `introDrawImg()` 32718 — strength: how much red glow is laid around the picture. The banner br…
-- `drawIntro()` 32731
+### TITLE SEQUENCE BEFORE THE START SCREEN (v354, Silvio 25.11.2026) (line 32674)
+- `introOn()` 32706 — v356: with the loading page in front of us the sequence has already r…
+- `introSkip()` 32710
+- `introLoad()` 32713 — The pictures are decoded once, on the first frame that wants them.
+- `introReady()` 32721
+- `introFade()` 32726 — 0 before the fade in, 1 while it stands, 0 after the fade out.
+- `introTracked()` 32734 — Canvas has no letter spacing, so the characters are set one at a time…
+- `introCv()` 32748
+- `introSweep()` 32757 — The travelling light: a soft band, clipped to the lockup's own shape…
+- `introDrawImg()` 32791 — strength: how much red glow is laid around the picture. The banner br…
+- `drawIntro()` 32804
 - data: `INTRO_B64`, `INTRO_T`, `INTRO`
 
-### FACTION EMBLEMS FOR THE BRIEFING (F167, Silvio 2.12.2026) (line 32785)
+### FACTION EMBLEMS FOR THE BRIEFING (F167, Silvio 2.12.2026) (line 32858)
 - data: `BRIEF_LOGO_DATA`, `BRIEF_LOGOS`, `BRIEF_LOGO_ALPHA`, `BRIEF_LOGO_WIDE`, `BRIEF_LOGO_HIGH`
 
-### DRAW (line 32816)
-- `draw()` 32817
+### DRAW (line 32889)
+- `draw()` 32890
 
-### DIAGNOSTIC READ-OUT (&diag=1) (line 33140)
-- `diagTraceStart()` 33164
-- `drawDiag()` 33186
-- `shotUnder()` 33237 — The shots of both sides (v201: out of draw()). under: only those fired
-- `drawShots()` 33247 — v260 (F76 step 3): rounds still rising from a turret are drawn at the…
-- `drawShotsAt()` 33260
-- `drawShipTop()` 33430
-- `mlogClock()` 33484
+### DIAGNOSTIC READ-OUT (&diag=1) (line 33213)
+- `diagTraceStart()` 33237
+- `drawDiag()` 33259
+- `shotUnder()` 33310 — The shots of both sides (v201: out of draw()). under: only those fired
+- `drawShots()` 33320 — v260 (F76 step 3): rounds still rising from a turret are drawn at the…
+- `drawShotsAt()` 33333
+- `drawShipTop()` 33503
+- `mlogClock()` 33557
 - data: `DIAG_ON`, `DIAG_TRACE`, `DIAG_HITS`, `MLOG_COL`, `MLOG_WORD`, `MLOG_TONE`
 
-### F148: THE BRIEFING BEFORE THE MISSION (Silvio, 25.11.2026) (line 33485)
-- `briefSet()` 33493
-- `briefClose()` 33502
-- `briefWrap()` 33511 — Break a line at spaces to a given width, in the font already set.
-- `drawBriefing()` 33525
-- `drawPaused()` 33591
-- `shipName()` 33706
-- `objectiveText()` 33723 — ein Ziel, das erledigt ist, verschwindet damit von selbst.
-- `drawWaveTitle()` 33761
-- `drawHostileMark()` 33791 — F89 (Silvio, 23.10.2026): the inner brackets say the side - red the
+### F148: THE BRIEFING BEFORE THE MISSION (Silvio, 25.11.2026) (line 33558)
+- `briefSet()` 33566
+- `briefClose()` 33575
+- `briefWrap()` 33584 — Break a line at spaces to a given width, in the font already set.
+- `drawBriefing()` 33598
+- `drawPaused()` 33664
+- `shipName()` 33779
+- `objectiveText()` 33796 — ein Ziel, das erledigt ist, verschwindet damit von selbst.
+- `drawWaveTitle()` 33834
+- `drawHostileMark()` 33864 — F89 (Silvio, 23.10.2026): the inner brackets say the side - red the
 - data: `briefDef`, `pauseScroll`, `NAME_ALT`, `OBJ_DONE_TIME`, `objWasSet`, `protSaved`, `waveTitle`, `TITLE_TIME`, `CHEV_FULL`, `CHEV_FADE`
 
-### OBJECTIVES (line 33829)
-- `objStrip()` 33843
-- `objAnnounce()` 33844
-- `currentObjective()` 33851 — What the player is to do right now, or null. A mission's own words
-- `drawFieldBanner()` 33859
+### OBJECTIVES (line 33902)
+- `objStrip()` 33916
+- `objAnnounce()` 33917
+- `currentObjective()` 33924 — What the player is to do right now, or null. A mission's own words
+- `drawFieldBanner()` 33932
 - data: `OBJ_CARD_TIME`, `OBJ_CARD_FADE`, `OBJ_TONE`, `objCard`, `objPinned`, `missionObj`, `missionObjMeta`, `missionObjUsed`
 
-### NOTICES (line 33899)
-- `notice()` 33911 — F89 (Silvio, 23.10.2026): the column is gone. What it said goes to the
+### NOTICES (line 33972)
+- `notice()` 33984 — F89 (Silvio, 23.10.2026): the column is gone. What it said goes to the
 - data: `NOTICE_TIME`, `NOTICE_TONE`, `NOTICES`
 
-### short log - shown only in the pause screen (line 33916)
-- `mlogReset()` 33919
-- `objMeta()` 33925
-- `objMetaTake()` 33926
-- `objMetaFields()` 33927
-- `objTally()` 33937 — The counters a button may show. Both tallies are the ones the triggers
-- `mlogLine()` 33969
-- `objTakes()` 33976 — F192: a button settled by its own target (o.auto) still takes the one…
-- `mlogOpen()` 33977
-- `mlogSide()` 33982 — F112 (v293, Silvio: "Statt zwei Objectives in eines zu packen, mach d…
-- `mlogSideEnd()` 33991 — F148: the group is through - its tally decides. All of them is a full
-- `mainTallyState()` 34011 — F149: the same judgement for the main objective of a mission - its own
-- `objEndState()` 34024 — F153 (Silvio, 27.11.2026): "Hier und da kommt es noch vor, dass Ziele
-- `objAutoState()` 34061 — F192 (Silvio, 12.12.2026: "Objective-Buttons werden nicht immer als e…
-- `mlogLogButtons()` 34117 — F192: the play log carries the buttons too - when one appears and whe…
-- `mlogAutoSettle()` 34128
-- `mlogCloseOpen()` 34139
-- `rufHintDone()` 34149 — F149 (Silvio, 26.11.2026): the support hint is not an objective - it…
-- `mlogSideResult()` 34155 — F149: with two of them open at once, the latest is not always the one
-- `mlogKeepBonus()` 34168 — A bonus that only has to hold ("keep her above half hull") is won when
-- `mlogObjective()` 34173 — a new objective; one still open is done with, as the mission moves on
-- `mlogResult()` 34181 — a result: the open objective takes its state, the words go to the log
-- `drawNotices()` 34187
-- `drawObjLine()` 34213 — The line under the bar: a plate from the kit, a small wedge in the
-- `drawObjCard()` 34230 — Below any jump-out countdowns, so the two never overlap.
+### short log - shown only in the pause screen (line 33989)
+- `mlogReset()` 33992
+- `objMeta()` 33998
+- `objMetaTake()` 33999
+- `objMetaFields()` 34000
+- `objTally()` 34010 — The counters a button may show. Both tallies are the ones the triggers
+- `mlogLine()` 34042
+- `objTakes()` 34049 — F192: a button settled by its own target (o.auto) still takes the one…
+- `mlogOpen()` 34050
+- `mlogSide()` 34055 — F112 (v293, Silvio: "Statt zwei Objectives in eines zu packen, mach d…
+- `mlogSideEnd()` 34064 — F148: the group is through - its tally decides. All of them is a full
+- `mainTallyState()` 34084 — F149: the same judgement for the main objective of a mission - its own
+- `objEndState()` 34097 — F153 (Silvio, 27.11.2026): "Hier und da kommt es noch vor, dass Ziele
+- `objAutoState()` 34134 — F192 (Silvio, 12.12.2026: "Objective-Buttons werden nicht immer als e…
+- `mlogLogButtons()` 34190 — F192: the play log carries the buttons too - when one appears and whe…
+- `mlogAutoSettle()` 34201
+- `mlogCloseOpen()` 34212
+- `rufHintDone()` 34222 — F149 (Silvio, 26.11.2026): the support hint is not an objective - it…
+- `mlogSideResult()` 34228 — F149: with two of them open at once, the latest is not always the one
+- `mlogKeepBonus()` 34241 — A bonus that only has to hold ("keep her above half hull") is won when
+- `mlogObjective()` 34246 — a new objective; one still open is done with, as the mission moves on
+- `mlogResult()` 34254 — a result: the open objective takes its state, the words go to the log
+- `drawNotices()` 34260
+- `drawObjLine()` 34286 — The line under the bar: a plate from the kit, a small wedge in the
+- `drawObjCard()` 34303 — Below any jump-out countdowns, so the two never overlap.
 - data: `MLOG_MAX`, `MLOG`, `OBJ_META`, `FLEE_ROWS`
 
-### OFFSCREEN INDICATORS (v208) (line 34267)
-- `offShows()` 34281
-- `offColour()` 34293
-- `drawOffscreen()` 34301
-- `drawFleeWarning()` 34362
-- `drawMuteButton()` 34405 — A speaker, with waves while the sound is on and a cross when it is of…
-- `muteHit()` 34435 — A tap on it switches the sound and does nothing else (no shot, no sta…
-- `drawGear()` 34441
+### OFFSCREEN INDICATORS (v208) (line 34340)
+- `offShows()` 34354
+- `offColour()` 34366
+- `drawOffscreen()` 34374
+- `drawFleeWarning()` 34435
+- `drawMuteButton()` 34478 — A speaker, with waves while the sound is on and a cross when it is of…
+- `muteHit()` 34508 — A tap on it switches the sound and does nothing else (no shot, no sta…
+- `drawGear()` 34514
 - data: `OFF_NEAR`, `OFF_MARGIN`, `OFF_TRI_B`, `OFF_COL`
 
-### SETTINGS PANEL (line 34456)
-- `tickFps()` 34467
-- `drawReadout()` 34481 — A small plate from the kit, right aligned under the bar.
-- `drawFps()` 34495
-- `drawObjCount()` 34502
-- `setSettings()` 34513 — No need to remember the previous pause any more: closing the panel
-- `setRow()` 34523 — Eine Zeile des Fensters. Alle Zeilen sehen gleich aus, damit eine neue
-- `settingsKeysPage()` 34548
+### SETTINGS PANEL (line 34529)
+- `tickFps()` 34540
+- `drawReadout()` 34554 — A small plate from the kit, right aligned under the bar.
+- `drawFps()` 34568
+- `drawObjCount()` 34575
+- `setSettings()` 34586 — No need to remember the previous pause any more: closing the panel
+- `setRow()` 34596 — Eine Zeile des Fensters. Alle Zeilen sehen gleich aus, damit eine neue
+- `settingsKeysPage()` 34621
 - data: `settingsOpen`, `settingsPage`, `GAME_VERSION`, `showFps`, `fpsVal`, `showObj`, `SETTINGS_PAGES`, `SETTINGS_TITLES`, `SETTINGS_TABS`, `SETTINGS_CONTROLS`, `SETTINGS_TARGETING`
 
-### CONTROLS (v207) (line 34550)
-- `menuKey()` 34608 — w: one window, or any of them
-- `bindDefaults()` 34615
-- `bindLoad()` 34619
-- `bindSave()` 34627
-- `evKey()` 34635 — The key an event stands for, as the table writes it. Extra mouse
-- `bindIs()` 34642 — Does this key press (or extra mouse button) mean that action?
-- `bindHeld()` 34651 — Is one of its keys held? (K[] holds codes and 'Mouse4'/'Mouse5')
-- `keyName()` 34666
-- `bindText()` 34683 — What a row shows: the fixed button and the keys in use.
-- `bindKey()` 34689 — The first key of an action, for the bar's buttons and the hints.
-- `bindKeyShort()` 34694 — The same, short, for the small letters on the bar's buttons.
-- `ctlRows()` 34696 — Rows for the title and the CONTROLS tab: [keys, what it does, row].
-- `controlsList()` 34703
-- `bindClash()` 34708
-- `ctlLabel()` 34717
-- `ctlKey()` 34719 — A key press or mouse button while a slot waits. True when it was used.
-- `bindReset()` 34749
-- `drawCtlRows()` 34754 — The rows as a list (title): keys in the accent, what it does beside.
-- `drawCtlColumn()` 34766 — The CONTROLS tab: what it does, the fixed mouse button, then two key
-- `drawControlsTab()` 34801
-- `settingsRows()` 34830
-- `drawSettings()` 34871
-- `settingsClick()` 34941 — Returns true when the tap was consumed by the panel.
-- `drawPauseIcon()` 34979 — Symbole statt Text in der Leiste, gezeichnet wie drawGear() und in
-- `drawMissileIcon()` 34992 — Schlank, mit Spitze und drei Finnen.
-- `drawBombIcon()` 35009 — Gedrungen, stumpfe Nase, breites Leitwerk. Auf 34 px Breite muss der
+### CONTROLS (v207) (line 34623)
+- `menuKey()` 34681 — w: one window, or any of them
+- `bindDefaults()` 34688
+- `bindLoad()` 34692
+- `bindSave()` 34700
+- `evKey()` 34708 — The key an event stands for, as the table writes it. Extra mouse
+- `bindIs()` 34715 — Does this key press (or extra mouse button) mean that action?
+- `bindHeld()` 34724 — Is one of its keys held? (K[] holds codes and 'Mouse4'/'Mouse5')
+- `keyName()` 34739
+- `bindText()` 34756 — What a row shows: the fixed button and the keys in use.
+- `bindKey()` 34762 — The first key of an action, for the bar's buttons and the hints.
+- `bindKeyShort()` 34767 — The same, short, for the small letters on the bar's buttons.
+- `ctlRows()` 34769 — Rows for the title and the CONTROLS tab: [keys, what it does, row].
+- `controlsList()` 34776
+- `bindClash()` 34781
+- `ctlLabel()` 34790
+- `ctlKey()` 34792 — A key press or mouse button while a slot waits. True when it was used.
+- `bindReset()` 34822
+- `drawCtlRows()` 34827 — The rows as a list (title): keys in the accent, what it does beside.
+- `drawCtlColumn()` 34839 — The CONTROLS tab: what it does, the fixed mouse button, then two key
+- `drawControlsTab()` 34874
+- `settingsRows()` 34903
+- `drawSettings()` 34944
+- `settingsClick()` 35014 — Returns true when the tap was consumed by the panel.
+- `drawPauseIcon()` 35052 — Symbole statt Text in der Leiste, gezeichnet wie drawGear() und in
+- `drawMissileIcon()` 35065 — Schlank, mit Spitze und drei Finnen.
+- `drawBombIcon()` 35082 — Gedrungen, stumpfe Nase, breites Leitwerk. Auf 34 px Breite muss der
 - data: `BINDS`, `BIND_SLOTS`, `BIND_BANNED`, `BIND_AREA`, `WINDOW_KEYS`, `BIND`, `BIND_LAYOUT`, `KEY_NAMES`, `CONTROLS`, `ctlEdit`, `SETTINGS_ROWS_MAX`
 
-### BAR PULSE (line 35020)
-- `barPulse()` 35029
-- `barPulseLevel()` 35032
-- `tickBarAttention()` 35043
-- `drawHUD()` 35050
+### BAR PULSE (line 35093)
+- `barPulse()` 35102
+- `barPulseLevel()` 35105
+- `tickBarAttention()` 35116
+- `drawHUD()` 35123
 - data: `BAR_PULSE_T`, `BAR_CALL_T`, `BAR_WEAK`, `BAR_PULSE`, `barSwapWas`
 
-### F148: THE ORDERS AS BUTTONS IN THE BAR (Silvio, 25.11.2026) (line 35055)
-- `objBarList()` 35070
-- `objBarLabel()` 35079
-- `objBarTarget()` 35102 — The ship a button jumps to: the nearest one of its id that may be hel…
-- `objBarColour()` 35130 — Destruction-Orders einen roten. Vielleicht sollten wir die Buttons ge…
-- `objBarRGBA()` 35158 — '#rrggbb' with an alpha, for the mark colours, which are hex and not
-- `objBarGlow()` 35170 — thGlowPath in the colour of the job instead of the theme's own glow,…
-- `objBarSub()` 35182
-- `drawBarObjectives()` 35187
-- `objBarClick()` 35232
-- `drawHUDHLP()` 35249 — one palette, a bevel at rest, a glow ring for emphasis, and colour ke…
-- `icoShape()` 35460
-- `drawShipsIcon()` 35466
-- `drawMissilesIcon()` 35471 — Two missiles in the same way.
-- `drawGearSolid()` 35476 — A solid gear with eight teeth and a hole: the thin one read as a sun.
-- `hovering()` 35497
-- `syncCursor()` 35503 — a panel, a held pause, a manual one, the title, the end of a run.
+### F148: THE ORDERS AS BUTTONS IN THE BAR (Silvio, 25.11.2026) (line 35128)
+- `objBarList()` 35143
+- `objBarLabel()` 35152
+- `objBarTarget()` 35175 — The ship a button jumps to: the nearest one of its id that may be hel…
+- `objBarColour()` 35203 — Destruction-Orders einen roten. Vielleicht sollten wir die Buttons ge…
+- `objBarRGBA()` 35231 — '#rrggbb' with an alpha, for the mark colours, which are hex and not
+- `objBarGlow()` 35243 — thGlowPath in the colour of the job instead of the theme's own glow,…
+- `objBarSub()` 35255
+- `drawBarObjectives()` 35260
+- `objBarClick()` 35305
+- `drawHUDHLP()` 35322 — one palette, a bevel at rest, a glow ring for emphasis, and colour ke…
+- `icoShape()` 35533
+- `drawShipsIcon()` 35539
+- `drawMissilesIcon()` 35544 — Two missiles in the same way.
+- `drawGearSolid()` 35549 — A solid gear with eight teeth and a hole: the thin one read as a sun.
+- `hovering()` 35570
+- `syncCursor()` 35576 — a panel, a held pause, a manual one, the title, the end of a run.
 - data: `OBJ_BAR_H`, `OBJ_BAR_MAX`, `OBJ_BAR_BLINK`, `OBJ_BAR_KEEP`, `OBJ_COL_WASH`, `ICO_SHIP`, `ICO_MISSILE`, `HOVER`
 
-### SHIP SWITCH (line 35511)
-- `isBomberHull()` 35514 — Stats for any hull. Hulls outside PLAYER_SHIPS (the FS1 roster) get t…
-- `hullFac()` 35524
-- `shipFac()` 35525
-- `hangarServes()` 35531 — A hangar hands out hulls of its own faction. The Colossus is a joint…
-- `isHangarShip()` 35536 — The Colossus counts as a hangar although her class is sd, no other sd…
-- `hangarFacs()` 35542 — Every friendly hangar out there right now. Two destroyers of different
-- `colossusOnField()` 35551
-- `shipOffered()` 35556 — Is this hull on offer from anything currently on the field?
-- `forceShip()` 35605 — sec: a weapon the mission needs, into the first secondary bank (v186).
-- `releaseShip()` 35615 — The next wave hands the player's own hull back, refitted with its own
-- `shipStats()` 35621
-- `applyShip()` 35634 — Puts the player into a hull. Without keep everything is refilled. With
-- `tickShipUnlocks()` 35662 — Unlocks follow the score within a run. Several thresholds can fall in
-- `shipSwapReady()` 35686 — The switch lands from an allied destroyer's hangar, so one has to be…
-- `setShipMenu()` 35702
-- `toggleShipMenu()` 35713
-- `swapShip()` 35722
+### SHIP SWITCH (line 35584)
+- `isBomberHull()` 35587 — Stats for any hull. Hulls outside PLAYER_SHIPS (the FS1 roster) get t…
+- `hullFac()` 35597
+- `shipFac()` 35598
+- `hangarServes()` 35604 — A hangar hands out hulls of its own faction. The Colossus is a joint…
+- `isHangarShip()` 35609 — The Colossus counts as a hangar although her class is sd, no other sd…
+- `hangarFacs()` 35615 — Every friendly hangar out there right now. Two destroyers of different
+- `colossusOnField()` 35624
+- `shipOffered()` 35629 — Is this hull on offer from anything currently on the field?
+- `forceShip()` 35678 — sec: a weapon the mission needs, into the first secondary bank (v186).
+- `releaseShip()` 35688 — The next wave hands the player's own hull back, refitted with its own
+- `shipStats()` 35694
+- `applyShip()` 35707 — Puts the player into a hull. Without keep everything is refilled. With
+- `tickShipUnlocks()` 35735 — Unlocks follow the score within a run. Several thresholds can fall in
+- `shipSwapReady()` 35759 — The switch lands from an allied destroyer's hangar, so one has to be…
+- `setShipMenu()` 35775
+- `toggleShipMenu()` 35786
+- `swapShip()` 35795
 - data: `HULL_FAC`, `EXTRA_SHIPS`, `forcedPrev`, `forcedSecPrev`
 
-### FLEET TABS (v163) (line 35739)
-- `hangarTabOpen()` 35749
-- `callTabOpen()` 35753
-- `pickTab()` 35759 — The preferred tab if it is open, else the first open one.
-- `nextTab()` 35765 — The other tab, if it is open. Tab and the arrow keys come through her…
-- `drawFleetTabs()` 35770 — Two tabs across the panel. A shut one is drawn dark and takes no tap.
-- `drawSwapIcon()` 35785 — Two arrows passing each other.
-- `statPips()` 35796 — Filled pips for a value against its steps, so players compare hulls
-- `drawHullBg()` 35818
-- `primaryCount()` 35837 — How many primary barrels a hull really fires with. Read from the mount
-- `volleyTotal()` 35843 — volleyDmg() is the damage of a single barrel, which is why more barre…
+### FLEET TABS (v163) (line 35812)
+- `hangarTabOpen()` 35822
+- `callTabOpen()` 35826
+- `pickTab()` 35832 — The preferred tab if it is open, else the first open one.
+- `nextTab()` 35838 — The other tab, if it is open. Tab and the arrow keys come through her…
+- `drawFleetTabs()` 35843 — Two tabs across the panel. A shut one is drawn dark and takes no tap.
+- `drawSwapIcon()` 35858 — Two arrows passing each other.
+- `statPips()` 35869 — Filled pips for a value against its steps, so players compare hulls
+- `drawHullBg()` 35891
+- `primaryCount()` 35910 — How many primary barrels a hull really fires with. Read from the mount
+- `volleyTotal()` 35916 — volleyDmg() is the damage of a single barrel, which is why more barre…
 - data: `FLEET_TABS`, `FLEET_TAB_LABEL`, `FLEET_TAB_H`, `hangarTab`, `MENU_BG_ALPHA`, `MENU_BG_ALPHA_OFF`, `MENU_BG_PAD`
 
-### WEAPONS (line 35844)
-- `shardSpread()` 35891 — How the pieces of one burst fly. A perfect star read as drawn with a
-- `shardBurst()` 35910
-- `subStrike()` 35930
-- `subStrikeRaw()` 35934
-- `priDef()` 35946
-- `secDef()` 35956 — The AI's secondaries first: its rounds carry the old keys, and three…
-- `curPri()` 35961
-- `curSec()` 35962
-- `hullSecCls()` 35963
-- `weaponName()` 35965 — A weapon's name can depend on who is flying it.
-- `weaponOpen()` 35970 — Unlocks follow the score within a run, the same way the hulls do.
-- `waveReached()` 35984
-- `applyLoadout()` 35987 — The one place that puts a fit onto the ship (v186): the banks of the
-- `rearmFull()` 35994 — A refit fills every rack. This is what makes the panel a rearm rather
-- `secRounds()` 35999 — Rounds of every rack of a hull's default fit, for the hangar.
-- `tickWeaponUnlocks()` 36008
-- `homeShipOnField()` 36024 — She has to be on the field and finished warping in.
-- `rearmReady()` 36029
-- `setRearmMenu()` 36034
-- `toggleRearmMenu()` 36042
-- `fitWeapon()` 36052 — 'p0', 'p1', 's0'..'s2'. key: the weapon to fit; without one the bank
+### WEAPONS (line 35917)
+- `shardSpread()` 35964 — How the pieces of one burst fly. A perfect star read as drawn with a
+- `shardBurst()` 35983
+- `subStrike()` 36003
+- `subStrikeRaw()` 36007
+- `priDef()` 36019
+- `secDef()` 36029 — The AI's secondaries first: its rounds carry the old keys, and three…
+- `curPri()` 36034
+- `curSec()` 36035
+- `hullSecCls()` 36036
+- `weaponName()` 36038 — A weapon's name can depend on who is flying it.
+- `weaponOpen()` 36043 — Unlocks follow the score within a run, the same way the hulls do.
+- `waveReached()` 36057
+- `applyLoadout()` 36060 — The one place that puts a fit onto the ship (v186): the banks of the
+- `rearmFull()` 36067 — A refit fills every rack. This is what makes the panel a rearm rather
+- `secRounds()` 36072 — Rounds of every rack of a hull's default fit, for the hangar.
+- `tickWeaponUnlocks()` 36081
+- `homeShipOnField()` 36097 — She has to be on the field and finished warping in.
+- `rearmReady()` 36102
+- `setRearmMenu()` 36107
+- `toggleRearmMenu()` 36115
+- `fitWeapon()` 36125 — 'p0', 'p1', 's0'..'s2'. key: the weapon to fit; without one the bank
 - data: `PLAYER_FR_BASE`, `PRIMARIES`, `SECONDARIES`, `SUB_WARHEAD_MUL`, `WPN_SEEN`, `rearmMenu`
 
-### HANGAR LAYOUT (line 36075)
-- `hangarGroups()` 36116 — Which hull belongs in which group. Read from the hull key, the same w…
-- `hangarOrder()` 36131 — The order the rows appear in, as roster indices. The groups reorder t…
-- `hangarLayout()` 36136
-- `drawHullCell()` 36176 — The sprite in its own cell, fitted whole and always facing right. Eve…
-- `drawKeyChip()` 36207 — fighters 1 to 5, bombers 6 to 8. The key handler reads the same order.
-- `hgName()` 36216 — A long name is set smaller rather than cut off (v192: Hercules Mk II).
-- `closeKeys()` 36232 — v207: ESC is left to the browser altogether (Silvio); a window closes
-- `drawDoneButton()` 36236
-- `drawShipMenu()` 36249
-- `drawResumeHint()` 36369 — A stopped field with nothing on it looks broken, so it says what it is
+### HANGAR LAYOUT (line 36148)
+- `hangarGroups()` 36189 — Which hull belongs in which group. Read from the hull key, the same w…
+- `hangarOrder()` 36204 — The order the rows appear in, as roster indices. The groups reorder t…
+- `hangarLayout()` 36209
+- `drawHullCell()` 36249 — The sprite in its own cell, fitted whole and always facing right. Eve…
+- `drawKeyChip()` 36280 — fighters 1 to 5, bombers 6 to 8. The key handler reads the same order.
+- `hgName()` 36289 — A long name is set smaller rather than cut off (v192: Hercules Mk II).
+- `closeKeys()` 36305 — v207: ESC is left to the browser altogether (Silvio); a window closes
+- `drawDoneButton()` 36309
+- `drawShipMenu()` 36322
+- `drawResumeHint()` 36442 — A stopped field with nothing on it looks broken, so it says what it is
 - data: `HG_W`, `HG_LIST_W`, `HG_MIN_H`, `hgShow`, `HG_PAD`, `HG_ROW`, `HG_ROW_LOCK`, `HG_ROW_TIGHT`, `HG_GAP`, `HG_HEAD`, `HG_TITLE`, `HG_FOOT`, `HG_GROUPGAP`, `HG_NUM`, `HG_NUM_W`, `HG_PIC`, `HG_PIC_W`, `HG_NAME`, `HG_PIC_ALPHA`, `HG_PIC_ALPHA_OFF`, `HG_COLS`
 
-### INFO CARD (v192) (line 36380)
-- `drawInfoCard()` 36387 — The fixed panel on the right of the hangar and the support window, the
-- `hangarCard()` 36446 — What the hangar card says about a hull. Bars against the best hull of…
-- `allyCard()` 36474 — What the support card says. Counts read from the mount data the ships
+### INFO CARD (v192) (line 36453)
+- `drawInfoCard()` 36460 — The fixed panel on the right of the hangar and the support window, the
+- `hangarCard()` 36519 — What the hangar card says about a hull. Bars against the best hull of…
+- `allyCard()` 36547 — What the support card says. Counts read from the mount data the ships
 
-### REARM PANEL (v190) (line 36496)
-- `rmWrap()` 36528 — Word wrap into at most n lines; the last one is cut with an ellipsis
-- `rmPri()` 36547
-- `rmDef()` 36548
-- `rmBankKey()` 36549
-- `rmDps()` 36556 — Damage per second of a gun, or of a whole bank of rounds, against one
-- `rmBankDmg()` 36560
-- `rmValueOf()` 36565
-- `rmReach()` 36568 — How far a round gets, in screen widths: the game has no metres on show
-- `rmFacts()` 36576 — Facts, never verdicts.
-- `rmBars()` 36602 — Bars against the strongest weapon this bank may carry; the mark and t…
-- `rmShipLines()` 36616 — What it means on the hull you fly.
-- `rmSelectBank()` 36631
-- `rmStep()` 36636 — Up / down through the weapons of the bank, the way the pointer would.
-- `rearmLayout()` 36643
-- `drawRearmShip()` 36665
-- `drawRearmMenu()` 36690
-- `drawRearmIcon()` 36806 — Three rounds stacked, the way a rack is loaded.
+### REARM PANEL (v190) (line 36569)
+- `rmWrap()` 36601 — Word wrap into at most n lines; the last one is cut with an ellipsis
+- `rmPri()` 36620
+- `rmDef()` 36621
+- `rmBankKey()` 36622
+- `rmDps()` 36629 — Damage per second of a gun, or of a whole bank of rounds, against one
+- `rmBankDmg()` 36633
+- `rmValueOf()` 36638
+- `rmReach()` 36641 — How far a round gets, in screen widths: the game has no metres on show
+- `rmFacts()` 36649 — Facts, never verdicts.
+- `rmBars()` 36675 — Bars against the strongest weapon this bank may carry; the mark and t…
+- `rmShipLines()` 36689 — What it means on the hull you fly.
+- `rmSelectBank()` 36704
+- `rmStep()` 36709 — Up / down through the weapons of the bank, the way the pointer would.
+- `rearmLayout()` 36716
+- `drawRearmShip()` 36738
+- `drawRearmMenu()` 36763
+- `drawRearmIcon()` 36879 — Three rounds stacked, the way a rack is loaded.
 - data: `RM_W`, `RM_TITLE`, `RM_H`, `RM_PAD`, `RM_C1_W`, `RM_C2_W`, `RM_GAP_COL`, `RM_PIC_H`, `RM_BANK_H`, `RM_ROW_H`, `RM_ROW_GAP`, `RM_GOOD`, `RM_BAD`, `DONE_W`, `DONE_ROOM`, `IC_PIC_H`, `IC_FACT_ROWS`, `M3D_ALIAS`, `RM_NOTE_LINES`, `rmBank`, `RM_BARS`
 
-### SUPPORT MENU LAYOUT (line 36823)
-- `callMenuLayout()` 36848 — Where everything sits, before anything is drawn. Both the drawing and…
-- `drawAllyRow()` 36879 — One ship, on its own plate. Same parts and the same order as a hangar…
-- `drawCallMenu()` 36941
-- `setCallMenu()` 37002
-- `toggleCallMenu()` 37011
-- `insidePanel()` 37025 — A panel outline, as reported by whatever drew it last. Anything landi…
-- `pointerConsumed()` 37028
-- `toTitleOrLaunch()` 37109 — From the title a run starts; from a finished run you go back to the
-- `enterTitle()` 37116 — A fresh sky every time the title comes up: another backdrop, another
-- `titleFsRect()` 37131
-- `drawTitleFullscreen()` 37135
-- `titleFsHit()` 37153 — A click on the button switches full screen and does nothing else - it
-- `drawTitle()` 37159
-- `drawGO()` 37256 — Shown at the end as well, since that is the number a ranking would us…
+### SUPPORT MENU LAYOUT (line 36896)
+- `callMenuLayout()` 36921 — Where everything sits, before anything is drawn. Both the drawing and…
+- `drawAllyRow()` 36952 — One ship, on its own plate. Same parts and the same order as a hangar…
+- `drawCallMenu()` 37014
+- `setCallMenu()` 37075
+- `toggleCallMenu()` 37084
+- `insidePanel()` 37098 — A panel outline, as reported by whatever drew it last. Anything landi…
+- `pointerConsumed()` 37101
+- `toTitleOrLaunch()` 37182 — From the title a run starts; from a finished run you go back to the
+- `enterTitle()` 37189 — A fresh sky every time the title comes up: another backdrop, another
+- `titleFsRect()` 37204
+- `drawTitleFullscreen()` 37208
+- `titleFsHit()` 37226 — A click on the button switches full screen and does nothing else - it
+- `drawTitle()` 37232
+- `drawGO()` 37329 — Shown at the end as well, since that is the number a ranking would us…
 - data: `CM_W`, `CM_LIST_W`, `CM_MIN_H`, `cmShow`, `CM_PAD`, `CM_ROW`, `CM_GAP`, `CM_HEAD`, `CM_TITLE`, `CM_FOOT`, `CM_GROUPGAP`, `CM_NUM`, `CM_NUM_W`, `CM_PIC`, `CM_PIC_W`, `CM_NAME`, `CM_REFINE_W`, `CM_TICKET_W`, `CM_FAC_HEAD`, `TFS_W`, `titleCtls`
 
-### TOUCH & MAUS STEUERUNG (line 37302)
-- `toGC()` 37305
-- `secBtnDown()` 37461
-- `secBtnUp()` 37462
-- `updateSecBtn()` 37465
-- `windowOpen()` 37480 — a slot of the CONTROLS tab waiting for a key takes it; then the keys
-- `closeWindow()` 37481
-- `inputPress()` 37485 — One press of a key or an extra mouse button. True when it did somethi…
-- `windowKey()` 37524 — The fixed keys inside an open window.
-- `extraBtn()` 37579 — Extra mouse buttons (4, 5): keys like any other. The browser would ta…
+### TOUCH & MAUS STEUERUNG (line 37375)
+- `toGC()` 37378
+- `secBtnDown()` 37534
+- `secBtnUp()` 37535
+- `updateSecBtn()` 37538
+- `windowOpen()` 37553 — a slot of the CONTROLS tab waiting for a key takes it; then the keys
+- `closeWindow()` 37554
+- `inputPress()` 37558 — One press of a key or an extra mouse button. True when it did somethi…
+- `windowKey()` 37597 — The fixed keys inside an open window.
+- `extraBtn()` 37652 — Extra mouse buttons (4, 5): keys like any other. The browser would ta…
 - data: `isFiring`, `wheelT`, `lastErr`
 
-### FIXED TIME STEP (line 37598)
-- `stepUpdate()` 37612
+### FIXED TIME STEP (line 37671)
+- `stepUpdate()` 37685
 - data: `TICK_HZ`, `TICK_MS`, `MAX_CATCHUP`, `_acc`
 
-### PRACTICE LOG (line 37651)
-- `plogTime()` 37664
-- `plogName()` 37668
-- `plogEvent()` 37673
-- `plogSync()` 37677
-- `plogStart()` 37684 — A new wave: the previous one is closed first.
-- `plogEnd()` 37697
-- `plogFinish()` 37704 — The numbers that are read off the game at the end rather than counted.
-- `plogSrc()` 37710 — Where the next damage to the player comes from.
-- `plogLoss()` 37714
-- `plogKill()` 37718
-- `plogAllyLost()` 37723
-- `plogPick()` 37729 — full: the pickup changed nothing (lives already at their maximum).
-- `plogCall()` 37739 — A support call, with what it cost.
-- `plogRefine()` 37747 — Tickets turned into a bigger one: neither used nor earned.
-- `plogHit()` 37755 — v202: one hit per bolt at most, and a bolt that hits in the step it w…
-- `plogSec()` 37761
-- `plogRearm()` 37762
-- `plogDeath()` 37763
-- `plogTick()` 37773 — Every step while a wave is played: what changed since the last one.
-- `plogRows()` 37808
-- `plogSum()` 37813
-- `plogObj()` 37814
-- `plogKills()` 37819
-- `plogText()` 37826 — The whole log as plain text, for copying out of the game.
-- `plogCopy()` 37866
-- `plogSave()` 37882
-- `drawPlogCard()` 37896 — The card at the end of each wave, practice mode only.
-- `drawPlog()` 37924 — The table, opened from the settings.
-- `plogClick()` 38030
-- `drawVortexOf()` 38053 — The vortex of one ship. Drawn just before that ship, not in a pass
-- `warpOutZ()` 38061 — F68 (v258): the depth of a ship jumping out, kept for the last frames…
-- `drawOwnVortex()` 38066
+### PRACTICE LOG (line 37724)
+- `plogTime()` 37737
+- `plogName()` 37741
+- `plogEvent()` 37746
+- `plogSync()` 37750
+- `plogStart()` 37757 — A new wave: the previous one is closed first.
+- `plogEnd()` 37770
+- `plogFinish()` 37777 — The numbers that are read off the game at the end rather than counted.
+- `plogSrc()` 37783 — Where the next damage to the player comes from.
+- `plogLoss()` 37787
+- `plogKill()` 37791
+- `plogAllyLost()` 37796
+- `plogPick()` 37802 — full: the pickup changed nothing (lives already at their maximum).
+- `plogCall()` 37812 — A support call, with what it cost.
+- `plogRefine()` 37820 — Tickets turned into a bigger one: neither used nor earned.
+- `plogHit()` 37828 — v202: one hit per bolt at most, and a bolt that hits in the step it w…
+- `plogSec()` 37834
+- `plogRearm()` 37835
+- `plogDeath()` 37836
+- `plogTick()` 37846 — Every step while a wave is played: what changed since the last one.
+- `plogRows()` 37881
+- `plogSum()` 37886
+- `plogObj()` 37887
+- `plogKills()` 37892
+- `plogText()` 37899 — The whole log as plain text, for copying out of the game.
+- `plogCopy()` 37939
+- `plogSave()` 37955
+- `drawPlogCard()` 37969 — The card at the end of each wave, practice mode only.
+- `drawPlog()` 37997 — The table, opened from the settings.
+- `plogClick()` 38103
+- `drawVortexOf()` 38126 — The vortex of one ship. Drawn just before that ship, not in a pass
+- `warpOutZ()` 38134 — F68 (v258): the depth of a ship jumping out, kept for the last frames…
+- `drawOwnVortex()` 38139
 - data: `PLOG`, `plogOpen`, `PLOG_ROWS`, `PLOG_STAT_KEYS`, `PLOG_STEP`, `RADAR_PNG`, `RADAR_MAP`
 
-### TARGETING (v210) (line 38166)
-- `tgtIsBomb()` 38180
-- `tgtCan()` 38182 — May the player hold this one?
-- `tgtHostile()` 38205
-- `tgtDist()` 38206
-- `tgtSet()` 38207
-- `tgtCycle()` 38212 — the next (dir 1) or previous (-1) of a list, nearest first
-- `tgtShips()` 38219
-- `tgtNearestHostile()` 38225
-- `tgtOff()` 38234 — how far off the player's nose a point lies, rad
-- `tgtDrawn()` 38240 — where a ship is drawn (v210: a capital ship's model sunk below the pl…
-- `tgtSubPos()` 38247
-- `heatSees()` 38253 — v210: heat seekers (FS2 +View Cone). Does a round flying along head s…
-- `heatAcquire()` 38261 — the nearest heat source in its cone and its reach; Stiletto II (bigFi…
-- `tgtKey()` 38277 — The keys. True when the key was one of them.
-- `tgtTick()` 38330 — Once a step: keep the target valid, its motion for the lead, the lock.
-- `tgtLocked()` 38364
-- `tgtPriReach()` 38369 — the reach of the primaries now firing - linked, the shorter one
-- `tgtLead()` 38376 — where to aim so a bolt meets her (her motion as seen, bolt speed s)
-- `fsBrackets()` 38401
+### TARGETING (v210) (line 38239)
+- `tgtIsBomb()` 38253
+- `tgtCan()` 38255 — May the player hold this one?
+- `tgtHostile()` 38278
+- `tgtDist()` 38279
+- `tgtSet()` 38280
+- `tgtCycle()` 38285 — the next (dir 1) or previous (-1) of a list, nearest first
+- `tgtShips()` 38292
+- `tgtNearestHostile()` 38298
+- `tgtOff()` 38307 — how far off the player's nose a point lies, rad
+- `tgtDrawn()` 38313 — where a ship is drawn (v210: a capital ship's model sunk below the pl…
+- `tgtSubPos()` 38320
+- `heatSees()` 38326 — v210: heat seekers (FS2 +View Cone). Does a round flying along head s…
+- `heatAcquire()` 38334 — the nearest heat source in its cone and its reach; Stiletto II (bigFi…
+- `tgtKey()` 38350 — The keys. True when the key was one of them.
+- `tgtTick()` 38403 — Once a step: keep the target valid, its motion for the lead, the lock.
+- `tgtLocked()` 38437
+- `tgtPriReach()` 38442 — the reach of the primaries now firing - linked, the shorter one
+- `tgtLead()` 38449 — where to aim so a bolt meets her (her motion as seen, bolt speed s)
+- `fsBrackets()` 38474
 - data: `TGT`, `TGT_LOCK_CONE`, `TGT_RETICLE_CONE`, `TGT_BOX_MIN`, `FS_SEG_CORNER`
 
-### PROGRESS ON THE BRACKETS (F89, Silvio 23.10.2026) (line 38416)
-- `bracketProgress()` 38428
-- `bracketState()` 38454 — the corner colours and the pulse for o's brackets; null when nothing…
-- `markBox()` 38469
-- `markText()` 38477
+### PROGRESS ON THE BRACKETS (F89, Silvio 23.10.2026) (line 38489)
+- `bracketProgress()` 38501
+- `bracketState()` 38527 — the corner colours and the pulse for o's brackets; null when nothing…
+- `markBox()` 38542
+- `markText()` 38550
 - data: `BRK_BOARD_COL`, `BRK_LOST_COL`, `LOCK_RING_R`
 
-### MISSION MARKS (v253, Silvio) (line 38482)
-- `isEscapePod()` 38496 — F89: every escape pod sent off is a ship to protect, without a mark s…
-- `missionMark()` 38497
-- `drawMissionMark()` 38503
-- `drawTargetMarks()` 38536
+### MISSION MARKS (v253, Silvio) (line 38555)
+- `isEscapePod()` 38569 — F89: every escape pod sent off is a ship to protect, without a mark s…
+- `missionMark()` 38570
+- `drawMissionMark()` 38576
+- `drawTargetMarks()` 38609
 - data: `MARK_WORDS`, `MARK_COL`
 
-### RADAR AND TARGET VIEW IN THE BAR (v210, draft of 10.10.) (line 38605)
-- `radarImgs()` 38611
-- `radarIcon()` 38616
-- `radarIconOf()` 38627
-- `drawBarRadar()` 38634
-- `barTargetModel()` 38689 — the target's model, drawn by the field renderer through a camera of i…
+### RADAR AND TARGET VIEW IN THE BAR (v210, draft of 10.10.) (line 38678)
+- `radarImgs()` 38684
+- `radarIcon()` 38689
+- `radarIconOf()` 38700
+- `drawBarRadar()` 38707
+- `barTargetModel()` 38762 — the target's model, drawn by the field renderer through a camera of i…
 - data: `RADAR_IMG`, `RADAR_ICO_K`
 
-### SUBSYSTEM ICONS IN THE TARGET VIEW (F89, Silvio 23.10.2026) (line 38717)
-- `subIconPath()` 38731
-- `drawEngineGlyph()` 38737
-- `drawSubIcon()` 38755
-- `drawBarSubIcons()` 38768 — the icons of e's subsystems in the box x, y, w, h: three on top, two…
-- `drawBarReactors()` 38810 — five names in a column, the locked one bracketed. Picked with the sam…
-- `drawBarScope()` 38839 — called at the end of drawHUDHLP with the first free x after the ship…
+### SUBSYSTEM ICONS IN THE TARGET VIEW (F89, Silvio 23.10.2026) (line 38790)
+- `subIconPath()` 38804
+- `drawEngineGlyph()` 38810
+- `drawSubIcon()` 38828
+- `drawBarSubIcons()` 38841 — the icons of e's subsystems in the box x, y, w, h: three on top, two…
+- `drawBarReactors()` 38883 — five names in a column, the locked one bracketed. Picked with the sam…
+- `drawBarScope()` 38912 — called at the end of drawHUDHLP with the first free x after the ship…
 - data: `SUB_ICON_D`, `SUB_ICON_P`, `SUB_ICON_ORDER`, `SUB_DEAD_COL`, `SUB_SHORT`, `SUB_SHORT_H`
 
 <!-- AUTO:END -->

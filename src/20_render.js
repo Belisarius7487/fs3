@@ -2252,10 +2252,35 @@ function dmgGashPath(g, gs, w, h){
   return P;
 }
 // The lasting picture: sprite, dark windows, scoring, tears, craters.
+// F203 (v532): what a mark looks like now, and the box it covers (game
+// units of the picture). A mark whose look is unchanged since the last
+// build needs no redrawing.
+function dmgMarkKey(m, kind){
+  const gt = Math.min(1, (fc - m.t0)/DMG_GROW).toFixed(2);
+  return kind + gt + '|' + (m.fix||0).toFixed(2) + '|' + (m.a||0).toFixed(2) + '|' + (m.fixed ? 1 : 0);
+}
+function dmgMarkBox(m, kind, w, h){
+  const cx = (m.u*0.5+0.5)*w, cy = (m.v*0.5+0.5)*h;
+  let r;
+  if(kind === 's') r = Math.min(m.r*h, DMG_MARK_MAX)*1.6*(1 + (m.len||0));
+  else if(kind === 'g') r = m.L*h*1.1;
+  else r = h*0.07*2.3;
+  r += 2;
+  return [cx - r, cy - r, cx + r, cy + r];
+}
+// F203 (v532, Silvio's lag log: a stutter each time the damage picture of
+// the Sathanas or the Colossus was built): only the part of the picture
+// where a mark changed is drawn again and sent to the graphics card, the
+// rest stays as it is. Looks the same; a giant's picture is millions of
+// pixels and went up whole up to four times a second.
+const DMG_PART_MAX = 0.5;      // a change bigger than this share of the picture: build it whole
 function dmgBuild(e, D){
   if(typeof perfNote === 'function') perfNote('damage picture ' + e.img);   // v214
   const img = IMGS[e.img], w = img.width*e.sc, h = img.height*e.sc;
   const k = dmgK(e), pw = Math.max(1, Math.round(w*k)), ph = Math.max(1, Math.round(h*k));
+  const gl3 = !!e._gl3;
+  let whole = !D.can || D.can.width!==pw || D.can.height!==ph || D.k !== k || !gl3 || D.gl3 !== gl3 ||
+              !(D.built >= 0) || !D._keys;
   if(!D.can || D.can.width!==pw || D.can.height!==ph){
     D.can = cacheCanvas(pw, ph);
   }
@@ -2263,11 +2288,46 @@ function dmgBuild(e, D){
   // v196: a ship drawn from her 3D model keeps only the marks here - no
   // sprite under them, no dark windows (they are the sprite's) - cut to
   // her outline at the end. The 3D hull lies under it on the field.
-  const gl3 = !!e._gl3; D.gl3 = gl3;
+  D.gl3 = gl3;
+  // what changed since the last build
+  const keys = new Map();
+  let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+  const grow = function(b){ bx0 = Math.min(bx0, b[0]); by0 = Math.min(by0, b[1]); bx1 = Math.max(bx1, b[2]); by1 = Math.max(by1, b[3]); };
+  const look = function(list, kind){
+    for(const m of list){
+      const key = dmgMarkKey(m, kind), box = dmgMarkBox(m, kind, w, h);
+      keys.set(m, {key: key, box: box});
+      const was = D._keys && D._keys.get(m);
+      if(!was || was.key !== key){ grow(box); if(was) grow(was.box); }
+    }
+  };
+  look(D.scorch, 's'); look(D.gashes, 'g'); look(D.craters, 'c');
+  if(D._keys) D._keys.forEach(function(v, m){ if(!keys.has(m)) grow(v.box); });   // a mark gone
+  D._keys = keys;
+  let px0 = 0, py0 = 0, px1 = pw, py1 = ph;
+  if(!whole){
+    if(bx1 < bx0){ D.dirty = false; D.built = fc; return; }   // nothing looks different
+    px0 = Math.max(0, Math.floor(bx0*pw/w) - 1); py0 = Math.max(0, Math.floor(by0*ph/h) - 1);
+    px1 = Math.min(pw, Math.ceil(bx1*pw/w) + 1); py1 = Math.min(ph, Math.ceil(by1*ph/h) + 1);
+    if(px1 <= px0 || py1 <= py0){ D.dirty = false; D.built = fc; return; }
+    if((px1 - px0)*(py1 - py0) > DMG_PART_MAX*pw*ph) whole = true;
+  }
+  if(whole){ px0 = 0; py0 = 0; px1 = pw; py1 = ph; D.upWhole = true; D.upRect = null; }
+  else if(!D.upWhole){
+    const u = D.upRect;
+    D.upRect = u ? [Math.min(u[0], px0), Math.min(u[1], py0), Math.max(u[2], px1), Math.max(u[3], py1)] : [px0, py0, px1, py1];
+  }
   const g = D.can.getContext('2d');
+  g.save();
+  if(!whole){ g.beginPath(); g.rect(px0, py0, px1 - px0, py1 - py0); g.clip(); }
   g.setTransform(pw/w, 0, 0, ph/h, 0, 0);       // drawn in game units
+  if(!whole){
+    // the clip was set in pixels; draw in game units within it
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(px0, py0, px1 - px0, py1 - py0);
+    g.setTransform(pw/w, 0, 0, ph/h, 0, 0);
+  }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-  g.clearRect(0, 0, w, h);
+  if(whole) g.clearRect(0, 0, w, h);
   if(!gl3) g.drawImage(img, 0, 0, w, h);
   // dark windows
   const inf = D.inf, kx = w/img.width, ky = h/img.height;
@@ -2355,6 +2415,7 @@ function dmgBuild(e, D){
   if(gl3) clipToHull(g, e.img, img, w, h);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalCompositeOperation = 'source-over';
+  g.restore();
   D.dirty = false; D.built = fc;
 }
 function dmgK(e){

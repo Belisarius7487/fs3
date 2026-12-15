@@ -318,6 +318,38 @@ const NO_TOUCH = `
 scenario('Testmission m=99: all classes, no hull touches at the start', 'm=99', 'const NEED = 8;' + NO_TOUCH);
 scenario('Testmission m=89: the giants, no hull touches at the start', 'm=89', 'const NEED = 2;' + NO_TOUCH);
 
+// F203 (v532): the damage picture of a giant is drawn again only where a
+// mark changed. The picture must come out exactly as a whole build would
+// draw it, and the part sent up must be much smaller than the picture.
+scenario('Schadensbild in Stuecken m=89: same picture, small part', 'm=89', `
+  FS.step(1);
+  const e = enemies.find(o => o.uid === 'SJ');
+  e._gl3 = true;
+  const hit = n => { for(let i = 0; i < n; i++){
+    const a = Math.random()*2*Math.PI;
+    dmgHit(e, e.x + Math.cos(a)*ordHalfLen(e)*0.6*Math.random(), e.y + Math.sin(a)*ordHalfLen(e)*0.2, e.maxHp*0.02); } };
+  const settle = () => { for(let i = 0; i < 6; i++){ fc += DMG_GROW; dmgBuild(e, e.dm); } };
+  hit(30); settle();
+  const D = e.dm, r = {};
+  r.marks = D.scorch.length + D.gashes.length + D.craters.length > 3;
+  D.upRect = null; D.upWhole = false;
+  const before = D.scorch.length + D.gashes.length + D.craters.length;
+  hit(3);
+  r.newMark = D.scorch.length + D.gashes.length + D.craters.length > before;
+  settle();
+  const W = D.can.width, H = D.can.height;
+  const A = D.can.getContext('2d').getImageData(0, 0, W, H).data.slice();
+  r.partOnly = !D.upWhole && !!D.upRect;
+  const u = D.upRect || [0, 0, W, H];
+  r.partShare = Math.round(100*(u[2]-u[0])*(u[3]-u[1])/(W*H));
+  r.smallPart = r.partShare < 25;
+  D._keys = null; dmgBuild(e, D);           // the whole picture, for comparison
+  const B = D.can.getContext('2d').getImageData(0, 0, W, H).data;
+  let diff = 0; for(let i = 0; i < A.length; i++) if(Math.abs(A[i] - B[i]) > 1) diff++;
+  r.diffPixels = diff;
+  r.samePicture = diff === 0;
+  return {marks: r.marks, newMark: r.newMark, partOnly: r.partOnly, smallPart: r.smallPart, samePicture: r.samePicture, partShare: r.partShare, diffPixels: r.diffPixels};`);
+
 // F178: in M3 the Omega comes only after the field is clear AND P1 is
 // scanned, and she loads P1 (not K1).
 scenario('F178 M3 Omega nimmt gescannte Kiste', 'm=3', `
