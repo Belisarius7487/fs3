@@ -67,8 +67,8 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | inpolaris | GTI Polaris Extension | Station | 232.0 | 1724.1 (5000.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | inpolarispylon | GTI Polaris Pylon | Station | 232.0 | 1724.1 (5000.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | inpharos | GTNB Pharos | Station | 26.8 | 34.5 (100.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
-| inastbase | NTF Boadicea | Station | 345.6 | 62069.0 (180000.0) | 0.0 | 67.7 (35.0) | 0.128 | 100.0 | Türme: BGreen×3, MX-52×3, Piranha×4, Standard Flak×2, Terran Huge Turret×7, Terran Turret×21 |
 | inkarnak | PVI Karnak | Station | 1091.2 | 68965.5 (200000.0) | 0.0 | 0.0 (0.0) | 0.064 | 100.0 | Türme: FighterKiller×17, Vasudan Turret×21 |
+| inastbase | Terran Asteroid Base | Station | 345.6 | 34482.8 (100000.0) | 0.0 | 67.7 (35.0) | 0.128 | 100.0 | Türme: FighterKiller×2, MX-50×3, Synaptic×4, Terran Huge Turret×10, Terran Turret×21 |
 | incheops | Vasudan Asteroid Base | Station | 443.0 | 34482.8 (100000.0) | 0.0 | 0.0 (0.0) | 0.064 | 100.0 | Türme: FighterKiller×3, Vasudan Huge Turret×4, Vasudan Turret×5 |
 | trelysium | GTT Elysium | Transporter | 22.7 | 1206.9 (3500.0) | 0.0 | 77.4 (40.0) | 3.2 | 0.0 | Türme: Subach HL-7×1 |
 | trisis | GVT Isis | Transporter | 25.9 | 1724.1 (5000.0) | 0.0 | 67.7 (35.0) | 3.2 | 0.0 | Türme: Mekhu HL-7×2 |

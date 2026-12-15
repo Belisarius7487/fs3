@@ -296,16 +296,20 @@ def main():
             size = (sizes.get(key) or {}).get('draw')
             rec, src = None, None
             order = [strand] if strand != 'str' else ['str', 'fs1']
-            for tb in order:
-                tbl = ships_t[tb]
-                for n in STRAND_FIRST.get((key, strand), []) + v['names']:
-                    if n.lower() in tbl and tbl[n.lower()]['f'].get('$Hitpoints') is not None \
-                            or n.lower() in tbl and tbl[n.lower()]['f'].get('$Max Velocity'):
-                        rec = tbl[n.lower()]
-                        src = tb.upper() + '-Tabelle' + ('' if tb == strand else ' (STR hat ihn nicht, Bestätigung offen)')
-                        break
-                if rec:
-                    break
+
+            def find(names, tables):
+                for tb in tables:
+                    tbl = ships_t[tb]
+                    for n in names:
+                        r = tbl.get(n.lower())
+                        if r and (r['f'].get('$Hitpoints') is not None or r['f'].get('$Max Velocity')):
+                            return r, tb.upper() + '-Tabelle' + ('' if tb == strand else ' (STR hat ihn nicht, Bestätigung offen)')
+                return None, None
+            # a name fixed for this strand wins over the general names
+            if (key, strand) in STRAND_FIRST:
+                rec, src = find(STRAND_FIRST[(key, strand)], order)
+            if not rec:
+                rec, src = find(v['names'], order)
             if not rec:
                 gaps.append({'key': key, 'namen': v['names'], 'grund': 'nicht in den Tabellen gefunden'})
                 continue

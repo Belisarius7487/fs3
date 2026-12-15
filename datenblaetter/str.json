@@ -2698,14 +2698,14 @@
   },
   {
    "key": "inastbase",
-   "name": "NTF Boadicea",
+   "name": "Terran Asteroid Base",
    "klasse": "Station",
-   "quelle": "STR-Tabelle",
+   "quelle": "FS1-Tabelle (STR hat ihn nicht, Bestätigung offen)",
    "zeichengroesse_m": 345.6,
    "zeichengroesse_einheiten": 1296,
    "original": {
     "laenge_m": null,
-    "huelle": 180000.0,
+    "huelle": 100000.0,
     "schild": 0.0,
     "tempo_m_s": 35.0,
     "tempo_rueck_m_s": 0.0,
@@ -2722,13 +2722,14 @@
     "energieleistung": 100.0,
     "nachbrenner_m_s": null,
     "flags": [
-     "cruiser",
-     "big damage"
+     "capital",
+     "big damage",
+     "in tech database multi"
     ],
-    "punkte": 100.0
+    "punkte": 1000.0
    },
    "spiel": {
-    "huelle": 62069.0,
+    "huelle": 34482.8,
     "schild": 0.0,
     "schild_hinweis": "",
     "tempo_m_s": 67.7,
@@ -2743,12 +2744,11 @@
    "standard_sekundaer": [],
    "sekundaer_vorrat": [],
    "standard_tuerme": {
-    "Terran Huge Turret": 7,
-    "BGreen": 3,
-    "Standard Flak": 2,
+    "Terran Huge Turret": 10,
+    "FighterKiller": 2,
     "Terran Turret": 21,
-    "Piranha": 4,
-    "MX-52": 3
+    "Synaptic": 4,
+    "MX-50": 3
    }
   },
   {
