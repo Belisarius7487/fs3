@@ -1635,8 +1635,13 @@ function f3dBeamPass(slices, cam){
     // (the flat beam did that too, "own"); only a turret on the far flank
     // stays behind her hull. Such a beam is a draw of its own.
     const sh = !(typeof mountHid === 'function' && mountHid(e, b));
-    const gk = sh ? col + '#' + (nOwn++) : col;
-    const grp = groups[gk] || (groups[gk] = {core: [], flow: [], col: col, sh: sh ? e : null});
+    // F204 (Silvio, 15.12.2026: an anti-fighter beam on him was drawn behind
+    // the Colossus he flew over and hit him all the same): small ships are
+    // always in front of capital ships, so a beam on a small ship is not
+    // hidden by any other ship's hull either.
+    const sm = !!(b.tgt && (b.tgt === player || !(typeof gunIsBig === 'function' ? gunIsBig(b.tgt) : !b.tgt.small)));
+    const gk = (sh || sm) ? col + '#' + (nOwn++) : col;
+    const grp = groups[gk] || (groups[gk] = {core: [], flow: [], col: col, sh: sh ? e : null, sm: sm ? e : null});
     // the widths of the 2D beam (drawBeamRay), as the camera shows them
     const wP = (b.large ? 7.5 : 3.6)*G, fl = 0.92 + 0.08*Math.sin(fc*0.8);
     // in three pieces: to her hull, through it (hidden by it), beyond her;
@@ -1672,12 +1677,12 @@ function f3dBeamPass(slices, cam){
     if(tc && g.core.length){
       if(F3D_BEAM_ARR.length < g.core.length*36) F3D_BEAM_ARR = new Float32Array(g.core.length*72);
       let k = 0; for(const c of g.core) k = f3dBand(F3D_BEAM_ARR, k, c[0], c[1], c[2], c[3], c[4], 0, 1, 0.95);
-      draws.push({arr: F3D_BEAM_ARR.slice(0, k*6), n: k, tex: tc, sh: g.sh});
+      draws.push({arr: F3D_BEAM_ARR.slice(0, k*6), n: k, tex: tc, sh: g.sh, sm: g.sm});
     }
     if(tf && g.flow.length){
       if(F3D_FLOW_ARR.length < g.flow.length*36) F3D_FLOW_ARR = new Float32Array(g.flow.length*72);
       let k = 0; for(const c of g.flow) k = f3dBand(F3D_FLOW_ARR, k, c[0], c[1], c[2], c[3], c[4], c[5], c[6], 0.9);
-      draws.push({arr: F3D_FLOW_ARR.slice(0, k*6), n: k, tex: tf, sh: g.sh});
+      draws.push({arr: F3D_FLOW_ARR.slice(0, k*6), n: k, tex: tf, sh: g.sh, sm: g.sm});
     }
   }
   // v261: the entries and exits, one picture per texture
@@ -1704,7 +1709,8 @@ function f3dBeamPass(slices, cam){
       // v261: what belongs to a ship is drawn on her and in open space only
       if(d.own && ships && ships.indexOf(d.own) < 0) continue;
       // F189: over her own hull the shooter's beam is not depth tested
-      const over = d.sh && ships && ships.indexOf(d.sh) >= 0;
+      // F204: a beam on a small ship over every hull but the shooter's
+      const over = (d.sh && ships && ships.indexOf(d.sh) >= 0) || (d.sm && ships && ships.indexOf(d.sm) < 0);
       if(over) gl.depthFunc(gl.ALWAYS);
       f3dFxDraw(d.arr, d.n, d.tex, null, cam, null, 1, true);
       if(over) gl.depthFunc(gl.LESS);
@@ -1758,12 +1764,24 @@ function f3dDmgBind(e, L){
       gl.activeTexture(gl.TEXTURE5);
       gl.bindTexture(gl.TEXTURE_2D, t.t);
       for(const q of ps) gl.texSubImage2D(gl.TEXTURE_2D, 0, q.r[0], q.r[1], gl.RGBA, gl.UNSIGNED_BYTE, q.can);
+    } else if(!same && D.upFresh && !D.upWhole && ps && ps.length && !t){
+      // F203: her first marks - an empty picture, the pieces laid on it
+      const nt = {gl: gl, t: gl.createTexture(), w: D.can.width, h: D.can.height};
+      gl.activeTexture(gl.TEXTURE5);
+      gl.bindTexture(gl.TEXTURE_2D, nt.t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, nt.w, nt.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      for(const q of ps) gl.texSubImage2D(gl.TEXTURE_2D, 0, q.r[0], q.r[1], gl.RGBA, gl.UNSIGNED_BYTE, q.can);
+      D.t3 = nt;
     } else if(!same){
       // the whole picture is needed: it must be painted whole first
       if(D.canStale){ D._keys = null; dmgBuild(e, D); }
       D.t3 = f3dDmgTex(t, D.can);
     }
-    D.t3b = D.built; D.upParts = null; D.upWhole = false;
+    D.t3b = D.built; D.upParts = null; D.upWhole = false; D.upFresh = false;
   }
   // model (normalised) -> the sprite's box, as f3dMat and f3dMounts place her
   const vw = F3D_VIEW[e.img] || 0, cv = Math.cos(vw), sv = Math.sin(vw);

@@ -2302,8 +2302,11 @@ function dmgBuild(e, D){
   const img = IMGS[e.img], w = img.width*e.sc, h = img.height*e.sc;
   const k = dmgK(e), pw = Math.max(1, Math.round(w*k)), ph = Math.max(1, Math.round(h*k));
   const gl3 = !!e._gl3;
-  let whole = !D.can || D.can.width!==pw || D.can.height!==ph || D.k !== k || !gl3 || D.gl3 !== gl3 ||
-              !(D.built >= 0) || !D._keys;
+  // F203: her first marks need no whole picture either - the graphics card
+  // gets an empty one and the pieces on it (a giant's first hit stalled)
+  const fresh = gl3 && !D._keys && !(D.built >= 0) && !D.t3;
+  let whole = !fresh && (!D.can || D.can.width!==pw || D.can.height!==ph || D.k !== k || !gl3 || D.gl3 !== gl3 ||
+              !(D.built >= 0) || !D._keys);
   if(!D.can || D.can.width!==pw || D.can.height!==ph){
     D.can = cacheCanvas(pw, ph);
   }
@@ -2355,6 +2358,7 @@ function dmgBuild(e, D){
       parts.push({r: r, can: c});
     }
     if(parts.length > DMG_PART_RECTS) D.upWhole = true;
+    if(fresh) D.upFresh = true;
     D.upParts = D.upWhole ? null : parts;
     D.canStale = true;
     D.dirty = false; D.built = fc;

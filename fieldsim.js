@@ -328,32 +328,33 @@ scenario('Schadensbild in Stuecken m=89: same picture, small part', 'm=89', `
   const hit = n => { for(let i = 0; i < n; i++){
     const a = Math.random()*2*Math.PI;
     dmgHit(e, e.x + Math.cos(a)*ordHalfLen(e)*0.6*Math.random(), e.y + Math.sin(a)*ordHalfLen(e)*0.2, e.maxHp*0.02); } };
-  const settle = () => { for(let i = 0; i < 6; i++){ fc += DMG_GROW; dmgBuild(e, e.dm); } };
-  hit(30); settle();
-  const D = e.dm, r = {};
-  r.marks = D.scorch.length + D.gashes.length + D.craters.length > 3;
-  D.upParts = null; D.upWhole = false;
-  // what the graphics card would hold: the last whole picture with the
-  // pieces laid over it in order
-  const W = D.can.width, H = D.can.height;
-  const tex = document.createElement('canvas'); tex.width = W; tex.height = H;
-  tex.getContext('2d').drawImage(D.can, 0, 0);
-  const before = D.scorch.length + D.gashes.length + D.craters.length;
-  hit(3);
-  r.newMark = D.scorch.length + D.gashes.length + D.craters.length > before;
-  let ar = 0, parts = 0, whole = false;
-  for(let i = 0; i < 6; i++){
-    fc += DMG_GROW; dmgBuild(e, D);
-    if(D.upWhole) whole = true;
-    for(const q of (D.upParts || [])){
-      const tg = tex.getContext('2d');
+  // what the graphics card would hold: an empty picture at first, then
+  // the pieces laid on it in order, or the whole picture when that is sent
+  let tex = null, ar = 0, parts = 0, wholes = 0, firstWhole = null;
+  const send = () => {
+    const D = e.dm;
+    if(!tex){ tex = document.createElement('canvas'); tex.width = D.can.width; tex.height = D.can.height; }
+    const tg = tex.getContext('2d');
+    if(D.upWhole){ if(D.canStale){ D._keys = null; dmgBuild(e, D); } tg.clearRect(0, 0, tex.width, tex.height); tg.drawImage(D.can, 0, 0); wholes++; }
+    else for(const q of (D.upParts || [])){
       tg.clearRect(q.r[0], q.r[1], q.r[2]-q.r[0], q.r[3]-q.r[1]); tg.drawImage(q.can, q.r[0], q.r[1]);
       ar += (q.r[2]-q.r[0])*(q.r[3]-q.r[1]); parts++;
     }
-    D.upParts = null;
-  }
+    D.upParts = null; D.upWhole = false; D.upFresh = false;
+  };
+  const settle = () => { for(let i = 0; i < 6; i++){ fc += DMG_GROW; dmgBuild(e, e.dm); if(firstWhole === null) firstWhole = !!e.dm.upWhole; send(); } };
+  hit(30); settle();
+  const D = e.dm, r = {};
+  r.marks = D.scorch.length + D.gashes.length + D.craters.length > 3;
+  r.firstNotWhole = firstWhole === false;
+  const before = D.scorch.length + D.gashes.length + D.craters.length;
+  ar = 0; parts = 0; wholes = 0;
+  hit(3);
+  r.newMark = D.scorch.length + D.gashes.length + D.craters.length > before;
+  settle();
+  const W = D.can.width, H = D.can.height;
   const A = tex.getContext('2d').getImageData(0, 0, W, H).data;
-  r.partOnly = !whole && parts > 0;
+  r.partOnly = wholes === 0 && parts > 0;
   r.partShare = Math.round(100*ar/(W*H));
   r.smallPart = r.partShare < 25;
   r.bigUntouched = D.canStale === true;
@@ -362,9 +363,12 @@ scenario('Schadensbild in Stuecken m=89: same picture, small part', 'm=89', `
   // the canvas blends a clipped stroke a level or two differently (seen up
   // to 4 of 255 at the edge of a piece): beyond 8 a pixel looks different
   let diff = 0; for(let i = 0; i < A.length; i++) if(Math.abs(A[i] - B[i]) > 8) diff++;
+  let mx = 0, big = 0; for(let i = 0; i < A.length; i++){ const d = Math.abs(A[i] - B[i]); if(d > mx) mx = d; if(d > 32) big++; }
   r.diffPixels = diff;
-  r.samePicture = diff <= 10;              // of millions: a stray edge pixel of a thin crack
-  return {marks: r.marks, newMark: r.newMark, partOnly: r.partOnly, smallPart: r.smallPart, bigUntouched: r.bigUntouched, samePicture: r.samePicture, partShare: r.partShare, diffPixels: r.diffPixels};`);
+  // seen: up to a dozen pixels of millions off by up to 17 of 255, at the
+  // edge of a piece where a thin crack crosses it - not to be seen
+  r.samePicture = diff <= 50 && big === 0;
+  return {marks: r.marks, firstNotWhole: r.firstNotWhole, newMark: r.newMark, partOnly: r.partOnly, smallPart: r.smallPart, bigUntouched: r.bigUntouched, samePicture: r.samePicture, partShare: r.partShare, diffPixels: r.diffPixels, maxDiff: mx, over32: big};`);
 
 // F178: in M3 the Omega comes only after the field is clear AND P1 is
 // scanned, and she loads P1 (not K1).
