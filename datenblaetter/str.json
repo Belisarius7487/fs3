@@ -3829,7 +3829,7 @@
   {
    "key": "sucentaur",
    "name": "GTS Centaur",
-   "klasse": "Sonstiges",
+   "klasse": "Versorgungsschiff",
    "quelle": "FS1-Tabelle (STR hat ihn nicht, Bestätigung offen)",
    "zeichengroesse_m": 26.0,
    "zeichengroesse_einheiten": 97.5,
@@ -3935,7 +3935,7 @@
   {
    "key": "suscarab",
    "name": "PVS Scarab",
-   "klasse": "Sonstiges",
+   "klasse": "Versorgungsschiff",
    "quelle": "FS1-Tabelle (STR hat ihn nicht, Bestätigung offen)",
    "zeichengroesse_m": 27.0,
    "zeichengroesse_einheiten": 101.2,

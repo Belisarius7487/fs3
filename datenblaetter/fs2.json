@@ -868,7 +868,7 @@
   {
    "key": "cacharybdis",
    "name": "GTA Charybdis",
-   "klasse": "Sonstiges",
+   "klasse": "Kreuzer",
    "quelle": "FS2-Tabelle",
    "zeichengroesse_m": 68.2,
    "zeichengroesse_einheiten": 255.8,
@@ -924,7 +924,7 @@
   {
    "key": "casetekh",
    "name": "GVA Setekh",
-   "klasse": "Sonstiges",
+   "klasse": "Kreuzer",
    "quelle": "FS2-Tabelle",
    "zeichengroesse_m": 70.0,
    "zeichengroesse_einheiten": 262.5,
@@ -4560,7 +4560,7 @@
   {
    "key": "gmanuket",
    "name": "GVG Anuket",
-   "klasse": "Sonstiges",
+   "klasse": "Kreuzer",
    "quelle": "FS2-Tabelle",
    "zeichengroesse_m": 101.4,
    "zeichengroesse_einheiten": 380.2,
@@ -4618,7 +4618,7 @@
   {
    "key": "gmrahu",
    "name": "SSG Rahu",
-   "klasse": "Sonstiges",
+   "klasse": "Kreuzer",
    "quelle": "FS2-Tabelle",
    "zeichengroesse_m": 74.2,
    "zeichengroesse_einheiten": 278.2,
@@ -4673,7 +4673,7 @@
   {
    "key": "gmzephyrus",
    "name": "GTG Zephyrus",
-   "klasse": "Sonstiges",
+   "klasse": "Kreuzer",
    "quelle": "FS2-Tabelle",
    "zeichengroesse_m": 80.0,
    "zeichengroesse_einheiten": 300,
@@ -5920,7 +5920,7 @@
   {
    "key": "suhygeia",
    "name": "GTS Hygeia",
-   "klasse": "Sonstiges",
+   "klasse": "Versorgungsschiff",
    "quelle": "FS2-Tabelle",
    "zeichengroesse_m": 32.0,
    "zeichengroesse_einheiten": 120,
@@ -5972,7 +5972,7 @@
   {
    "key": "sunephthys",
    "name": "GVS Nephthys",
-   "klasse": "Sonstiges",
+   "klasse": "Versorgungsschiff",
    "quelle": "FS2-Tabelle",
    "zeichengroesse_m": 34.0,
    "zeichengroesse_einheiten": 127.5,

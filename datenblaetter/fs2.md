@@ -73,29 +73,27 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | cosobek | GVCv Sobek | Korvette | 153.6 | 27586.2 (80000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: AAAf×4, Standard Flak×5, Terran Huge Turret×3, Terran Turret×8, VSlash×2 |
 | coiceni | NTF Iceni | Korvette | 231.6 | 31034.5 (90000.0) | 0.0 | 67.7 (35.0) | 0.128 | 100.0 | Türme: BGreen×3, MX-52×2, Piranha×2, Standard Flak×2, Terran Huge Turret×7, Terran Turret×9 |
 | comoloch | SCv Moloch | Korvette | 176.8 | 27586.2 (80000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: Heavy Flak×1, MX-52×2, Piranha×1, SRed×3, Shivan Cluster×1, Shivan Turret Laser×5, Standard Flak×3 |
+| cacharybdis | GTA Charybdis | Kreuzer | 68.2 | 3448.3 (10000.0) | 0.0 | 38.7 (20.0) | 0.128 | 100.0 | Türme: Akheton SDG×1, Subach HL-7×1, Terran Turret Weak×10 |
 | craeolus | GTC Aeolus | Kreuzer | 86.4 | 13103.4 (38000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: AAAf×2, SGreen×2, Standard Flak×6, Terran Huge Turret×2 |
 | ntfcraeolus | GTC Aeolus | Kreuzer | 86.4 | 13103.4 (38000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: AAAf×2, SGreen×2, Standard Flak×6, Terran Huge Turret×2 |
 | crfenris | GTC Fenris | Kreuzer | 82.6 | 3448.3 (10000.0) | 0.0 | 38.7 (20.0) | 0.32 | 100.0 | Türme: AAAf×2, Fusion Mortar×1, LTerSlash×1, Terran Turret×5 |
 | ntfcrfenris | GTC Fenris | Kreuzer | 82.6 | 3448.3 (10000.0) | 0.0 | 38.7 (20.0) | 0.32 | 100.0 | Türme: AAAf×2, Fusion Mortar×1, LTerSlash×1, Terran Turret×5 |
 | crleviathan | GTC Leviathan | Kreuzer | 82.6 | 12069.0 (35000.0) | 0.0 | 19.3 (10.0) | 0.16 | 100.0 | Türme: AAAf×4, Fusion Mortar×1, SGreen×1, Terran Turret×3 |
 | ntfcrleviathan | GTC Leviathan | Kreuzer | 82.6 | 12069.0 (35000.0) | 0.0 | 19.3 (10.0) | 0.16 | 100.0 | Türme: AAAf×4, Fusion Mortar×1, SGreen×1, Terran Turret×3 |
+| gmzephyrus | GTG Zephyrus | Kreuzer | 80.0 | 3448.3 (10000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: Standard Flak×2, Subach HL-7×3, Terran Turret Weak×4 |
 | mehippocrates | GTM Hippocrates | Kreuzer | 116.0 | 3448.3 (10000.0) | 0.0 | 38.7 (20.0) | 0.32 | 100.0 | Türme: AAAf×1, LTerSlash×1, Terran Turret×3 |
 | scfaustus | GTSC Faustus | Kreuzer | 64.4 | 1034.5 (3000.0) | 0.0 | 48.4 (25.0) | 0.107 | 100.0 | Türme: Akheton SDG×1, Rockeye×1, Subach HL-7×3, Tempest×1, Terran Turret Weak×3 |
 | sgmjolnir | GTSG Mjolnir | Kreuzer | 53.6 | 862.1 (2500.0) | 0.0 * | 0.0 (0.0) | 0.0 | 100.0 | Türme: MjolnirBeam×1 |
+| casetekh | GVA Setekh | Kreuzer | 70.0 | 2758.6 (8000.0) | 0.0 | 38.7 (20.0) | 0.128 | 100.0 | Türme: Akheton SDG×1, Terran Turret Weak×5 |
 | craten | GVC Aten | Kreuzer | 78.0 | 6206.9 (18000.0) | 0.0 | 48.4 (25.0) | 0.116 | 100.0 | Türme: AAAf×2, Subach HL-7×2, Terran Turret×2 |
 | crmentu | GVC Mentu | Kreuzer | 96.4 | 20689.7 (60000.0) | 0.0 | 67.7 (35.0) | 0.128 | 100.0 | Türme: AAAf×3, Standard Flak×3, Subach HL-7×1, Terran Huge Turret×2, Terran Turret×7 |
+| gmanuket | GVG Anuket | Kreuzer | 101.4 | 1379.3 (4000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: Akheton SDG×1, Standard Flak×2, Subach HL-7×2, Terran Turret Weak×4 |
 | crcain | SC Cain | Kreuzer | 70.0 | 6896.6 (20000.0) | 0.0 | 58.0 (30.0) | 0.183 | 100.0 | Türme: FighterKiller×2, SAAA×1, SRed×1, Shivan Heavy Laser×2, Shivan Light Laser×3 |
 | crlilith | SC Lilith | Kreuzer | 70.0 | 25862.1 (75000.0) | 0.0 | 38.7 (20.0) | 0.116 | 100.0 | Türme: LRed×1, SAAA×1, Shivan Cluster×2, Shivan Turret Laser×5 |
 | crrakshasa | SC Rakshasa | Kreuzer | 101.8 | 13793.1 (40000.0) | 0.0 | 38.7 (20.0) | 0.116 | 100.0 | Türme: SAAA×1, SRed×3, Shivan Heavy Laser×2, Shivan Turret Laser×8 |
+| gmrahu | SSG Rahu | Kreuzer | 74.2 | 5172.4 (15000.0) | 0.0 | 48.4 (25.0) | 0.128 | 100.0 | Türme: Shivan Heavy Laser×3 |
 | ephermes | GTEP Hermes | Rettungskapsel | 14.0 | 69.0 (200.0) | 34.5 | 77.4 (40.0) | 3.2 | 50.0 |  |
 | epra | GVEP Ra | Rettungskapsel | 23.0 | 69.0 (200.0) | 34.5 | 77.4 (40.0) | 3.2 | 50.0 |  |
-| cacharybdis | GTA Charybdis | Sonstiges | 68.2 | 3448.3 (10000.0) | 0.0 | 38.7 (20.0) | 0.128 | 100.0 | Türme: Akheton SDG×1, Subach HL-7×1, Terran Turret Weak×10 |
-| gmzephyrus | GTG Zephyrus | Sonstiges | 80.0 | 3448.3 (10000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: Standard Flak×2, Subach HL-7×3, Terran Turret Weak×4 |
-| suhygeia | GTS Hygeia | Sonstiges | 32.0 | 172.4 (500.0) | 172.4 | 135.4 (70.0) | 4.267 | 0.0 |  |
-| casetekh | GVA Setekh | Sonstiges | 70.0 | 2758.6 (8000.0) | 0.0 | 38.7 (20.0) | 0.128 | 100.0 | Türme: Akheton SDG×1, Terran Turret Weak×5 |
-| gmanuket | GVG Anuket | Sonstiges | 101.4 | 1379.3 (4000.0) | 0.0 | 58.0 (30.0) | 0.128 | 100.0 | Türme: Akheton SDG×1, Standard Flak×2, Subach HL-7×2, Terran Turret Weak×4 |
-| sunephthys | GVS Nephthys | Sonstiges | 34.0 | 172.4 (500.0) | 172.4 | 135.4 (70.0) | 4.267 | 0.0 |  |
-| gmrahu | SSG Rahu | Sonstiges | 74.2 | 5172.4 (15000.0) | 0.0 | 48.4 (25.0) | 0.128 | 100.0 | Türme: Shivan Heavy Laser×3 |
 | inarcadia | GTI Arcadia | Station | 790.4 | 34482.8 (100000.0) | 0.0 | 0.0 (0.0) | None | 100.0 | Türme: FighterKiller×5, Terran Turret×19 |
 | inpharos | GTNB Pharos | Station | 26.8 | 34.5 (100.0) | 0.0 | 0.0 (0.0) | None | 0.0 |  |
 | inknossos45deg | Knossos | Station | 978.4 | 344827.6 (1000000.0) | 0.0 | 0.0 (0.0) | None | 100.0 |  |
@@ -106,6 +104,8 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | trelysium | GTT Elysium | Transporter | 22.7 | 1206.9 (3500.0) | 0.0 | 77.4 (40.0) | 3.2 | 0.0 | Türme: Subach HL-7×1 |
 | trisis | GVT Isis | Transporter | 25.9 | 1724.1 (5000.0) | 0.0 | 67.7 (35.0) | 3.2 | 0.0 | Türme: Mekhu HL-7×2 |
 | trazrael | ST Azrael | Transporter | 44.2 | 689.7 (2000.0) | 0.0 | 106.4 (55.0) | 3.2 | 0.0 | Türme: Shivan Light Laser×3 |
+| suhygeia | GTS Hygeia | Versorgungsschiff | 32.0 | 172.4 (500.0) | 172.4 | 135.4 (70.0) | 4.267 | 0.0 |  |
+| sunephthys | GVS Nephthys | Versorgungsschiff | 34.0 | 172.4 (500.0) | 172.4 | 135.4 (70.0) | 4.267 | 0.0 |  |
 | dehecate | GTD Hecate | Zerstörer | 466.8 | 34482.8 (100000.0) | 0.0 | 29.0 (15.0) | 0.085 | 100.0 | Türme: AAAf×6, BGreen×1, Heavy Flak×2, Long Range Flak×2, Standard Flak×6, TerSlash×4, Terran Huge Turret×1, Terran Turret×5 |
 | ntfdehecate | GTD Hecate | Zerstörer | 466.8 | 34482.8 (100000.0) | 0.0 | 29.0 (15.0) | 0.085 | 100.0 | Türme: AAAf×6, BGreen×1, Heavy Flak×2, Long Range Flak×2, Standard Flak×6, TerSlash×4, Terran Huge Turret×1, Terran Turret×5 |
 | deorionleft | GTD Orion | Zerstörer | 438.0 | 34482.8 (100000.0) | 0.0 | 29.0 (15.0) | 0.085 | 100.0 | Türme: AAAf×3, BGreen×3, TerSlash×3, Terran Huge Turret×12, Terran Turret×3 |

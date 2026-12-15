@@ -128,8 +128,10 @@ def klass(key, f):
         return 'Zerstörer'
     if 'corvette' in fl:
         return 'Korvette'
-    if 'cruiser' in fl:
+    if 'cruiser' in fl or 'awacs' in fl or 'gas miner' in fl:   # Silvio 15.12.2026: radar and gas ships count as cruisers
         return 'Kreuzer'
+    if 'repair_rearm' in fl:
+        return 'Versorgungsschiff'
     if 'sentrygun' in fl:
         return 'Geschützturm'
     if 'escapepod' in fl:
