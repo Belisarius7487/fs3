@@ -108,6 +108,7 @@ function gunTarget(){ return FLAK_TARGET; }   // F202: the turret's pick (57x_gu
 // on the game's own weapon lists; the data sheet values are checked in the
 // real game (fieldsim 'Waffenziele', 'Spielerwaffen').
 function priSheet(){ return null; }
+function wpnF(w){ return w ? (w.f || null) : null; }   // F207 (57x_guns.js): the FS2 factors, as outside the FS1 strand
 function secDmg(w, fallback){ return fallback; }
 function subOK(){ return true; }
 function rndR(r){ return (r[0]+r[1])/2; }
