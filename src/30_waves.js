@@ -11688,6 +11688,8 @@ function scriptUnit(u, fac, q){
              // Demon could neither be made to hold out nor told whom to
              // shoot at.
              hullMul:u.hullMul, beamFocus:u.beamFocus, fireOnly:u.fireOnly,
+             // F207: holdFire/silent reached freighters and super destroyers only
+             holdFire:u.holdFire, silent:u.silent,
              // FS2 round 2: her beams hit harder (the Ravana in M61, M62)
              beamMul:u.beamMul, subMul:u.subMul,
              // F162 (M33): faceRight, the mirror of faceLeft above.
