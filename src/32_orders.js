@@ -292,7 +292,7 @@ function ordEnemy(e){
   } else if((e.type !== 'freighter' || freighterArmed(e)) && !e.captured){
     if(e.beams === undefined){ e.beams = null; initBeams(e); }
     if(!e.gunT) initWeapons(e);
-    capitalFire(e);
+    if(!e.holdFire) capitalFire(e);
   }
 }
 // One step of one of ours on the new model.
