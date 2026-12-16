@@ -8202,7 +8202,12 @@ const SCRIPT_WAVES = {
        {t:'zerstoert', a:'R1', wenn:[{t:'verlaesst', a:'T1'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
        {t:'zerstoert', a:'R1', wenn:[{t:'verlaesst', a:'T1'}], w:'abzug', a2:''},
        {t:'zerstoert', a:'O1', solange:{t:'angedockt', a:'T1'}, wenn:[{t:'zerstoert', a:'R1'}], w:'abzug', a2:''},
-       {t:'zerstoert', a:'R1', wenn:[{t:'zerstoert', a:'O1'}], solange:{t:'angedockt', a:'T1'}, w:'abzug', a2:''}
+       {t:'zerstoert', a:'R1', wenn:[{t:'zerstoert', a:'O1'}], solange:{t:'angedockt', a:'T1'}, w:'abzug', a2:''},
+       // the Rasputin taken by Intelligence counts as settled too (she is no longer 'destroyed')
+       {t:'verlaesst', a:'T2', wenn:[{t:'verlaesst', a:'T1'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
+       {t:'verlaesst', a:'T2', wenn:[{t:'verlaesst', a:'T1'}], w:'abzug', a2:''},
+       {t:'verlaesst', a:'T1', wenn:[{t:'verlaesst', a:'T2'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
+       {t:'verlaesst', a:'T1', wenn:[{t:'verlaesst', a:'T2'}], w:'abzug', a2:''}
      ]},
 
   // Out of the Dark, Into the Night (fs1/sm1-05a), rebuilt 15.12.2026 from
