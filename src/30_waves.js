@@ -3868,6 +3868,14 @@ const SCRIPT_WAVES = {
        {id:'US2', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
        {id:'U6', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
        {id:'U6', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
+       // F210: more Shivans for the Taurus while she lives (not in the original, which blows her up by script)
+       {id:'US3', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:333.2, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
+       {id:'US3', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:319.0, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
+       {id:'US3', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, x:342.6, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
+       // F210: more Shivans for the Taurus while she lives (not in the original, which blows her up by script)
+       {id:'US4', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:333.2, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
+       {id:'US4', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:319.0, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
+       {id:'US4', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, x:342.6, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
        {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'P1', bef:{t:'guard', z:'P1'}},
        {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'P1', bef:{t:'guard', z:'P1'}},
        {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', cross:2.9, wait:true, at:'P1', label:'Escape pod'}
@@ -3878,15 +3886,22 @@ const SCRIPT_WAVES = {
        {t:'anzahlUnter', a:'VI+VO', b:5, w:'nebenziel', a2:'Identify the unknowns', kurz:'Unknowns', zu:'US+U4', col:'none'},
        {t:'nahe', a:'US+U4', b:22, w:'nebenOk', a2:'Unknowns identified', fuer:'Unknowns'},
        {t:'nahe', a:'US2+U6', b:22, w:'nebenOk', a2:'Unknowns identified', fuer:'Unknowns'},
+       {t:'nahe', a:'US3+US4', b:22, w:'nebenOk', a2:'Unknowns identified', fuer:'Unknowns'},
        // first unknowns 5 s after the Taurus arrives (original 13), one more 2 s later
        {t:'da', a:'KA', d:5, w:'einwarpen', a2:'US'},
        {t:'da', a:'KA', d:7, w:'einwarpen', a2:'U4'},
-       {t:'da', a:'US', w:'bonus', a2:'Destroy an unknown', kurz:'Unknown', zu:'US+U4+US2+U6', soll:1, zaehl:'abschuss'},
+       {t:'da', a:'US', w:'bonus', a2:'Destroy an unknown', kurz:'Unknown', zu:'US+U4+US2+U6+US3+US4', soll:1, zaehl:'abschuss'},
        {t:'anzahlUnter', a:'US+U4', b:4, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
        {t:'anzahlUnter', a:'US2+U6', b:4, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
-       // second wave 12 s after the first unknowns (the original waits for the Taurus' scripted death), around the Plato
-       {t:'da', a:'US', d:12, w:'einwarpen', a2:'US2'},
-       {t:'da', a:'US', d:12, w:'einwarpen', a2:'U6'},
+       {t:'anzahlUnter', a:'US3', b:3, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
+       {t:'anzahlUnter', a:'US4', b:3, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
+       // F210: the Taurus still alive when the Shivans are gone - more come for her (idle rule: waves go on until the event)
+       {t:'alleZerstoert', a:'US+U4', solange:{t:'vernichtet', a:'KA'}, d:3, w:'einwarpen', a2:'US3'},
+       {t:'alleZerstoert', a:'US3', solange:{t:'vernichtet', a:'KA'}, d:3, w:'einwarpen', a2:'US4'},
+       // second wave around the Plato once the Shivans have destroyed the Taurus (F210, Silvio: "Im Original ist es aber so,
+       // dass die Shivaner erst die Taurus zerstoeren und danach erst auf die Plato losgehen"; original 25 s, here 3 s: idle limit)
+       {t:'vernichtet', a:'KA', d:3, w:'einwarpen', a2:'US2'},
+       {t:'vernichtet', a:'KA', d:3, w:'einwarpen', a2:'U6'},
        // Delta when half of Alpha is down and no unknown has come yet
        {t:'anzahlUnter', a:'W', b:2, solange:{t:'da', a:'US'}, w:'einwarpen', a2:'DL'},
        // under 20 % hull or gone: the pod starts
