@@ -3618,7 +3618,7 @@ const SCRIPT_WAVES = {
        {id:'P1', c:'fc', n:1, spr:'fcvac4', x:704.1, y:254.0, noShield:true, scan:true, noWarp:true},
        {id:'C1', c:'fc', n:1, spr:'fcvc3', x:654.4, y:225.5, noShield:true, noWarp:true},
        {id:'F2', silent:true, mark:'destroy', c:'fr', n:1, spr:'frmaat', t:2, x:628.7, y:236.0, noShield:true, dockTo:'C5', escape:0.25, escWarp:true, escHit:true, escDelay:25, label:'PVFr Ma\'at'},
-       {id:'F1', silent:true, mark:'destroy', c:'fr', n:1, spr:'frbast', t:2, x:611.6, y:217.7, noShield:true, label:'PVFr Bast', bef:{t:'wp', p:[[652.5,312.4],[649.4,279.0],[606.4,179.3]], dep:5}},
+       {id:'F1', silent:true, mark:'destroy', c:'fr', n:1, spr:'frbast', t:2, x:611.6, y:217.7, noShield:true, label:'PVFr Bast', bef:{t:'wp', p:[[652.5,312.4],[649.4,279.0],[606.4,179.3]], dep:45}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:613.3, y:254.0, noShield:true, noWarp:true, bef:{t:'guard', z:'F1'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:619.0, y:254.0, noShield:true, noWarp:true, bef:{t:'guard', z:'F1'}},
        {id:'AR3', c:'fi', n:1, size:1, spr:'fianubis', x:629.1, y:254.0, noShield:true, noWarp:true, bef:{t:'guard', z:'F1'}},
