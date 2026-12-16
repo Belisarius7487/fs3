@@ -232,7 +232,7 @@ function ordMove(o){
       if(d < reach){ o.wpI++; }
       hd = Math.atan2(ty - o.y, tx - o.x);
       vd = sp; o._dist = d;
-      if(last){
+      if(last && b.dep == null){
         // brake to stand on the last point
         const rec = o._sheet || {};
         const dn = sp / (Math.max(0.05, rec.b || 0.5)*TICK_HZ);
@@ -265,8 +265,12 @@ function ordMove(o){
     ordDrive(o, hd, vd, dn);
     return null;
   }
-  // dep: s seconds after the last waypoint she jumps out (freighters)
+  // dep: s seconds after the last waypoint she jumps out (freighters).
+  // F210 (Silvio 16.12.2026: "Das macht keinen Sinn, dass die Bast einfach da
+  // rumsteht"): she does not wait standing - she flies on along her nose,
+  // turning away from the field edge in time, until she jumps.
   if(b.t === 'wp' && b.dep != null && !b.loop && b.p && o.wpI >= b.p.length){
+    hd = o.head; vd = sp; o._dist = 1e9;
     o._depT = (o._depT || 0) + 1;
     if(o._depT >= b.dep*TICK_HZ && ordNavOK(o)){ ordJumpOut(o); return null; }
   }
