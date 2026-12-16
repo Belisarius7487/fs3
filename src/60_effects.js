@@ -187,7 +187,7 @@ function burstRound(b){
       const a=Math.atan2(b.vy, b.vx) + (k/(wp.children-1)-0.5)*Math.PI;
       pBullets.push({x:b.x, y:b.y, vx:Math.cos(a)*wp.childSpd*TEMPO_K, vy:Math.sin(a)*wp.childSpd*TEMPO_K, w:8, h:3,
         sec:true, type:'missile', homing:true, life:wp.childLife, maxSpd:wp.childSpd, turn:0.5,
-        dmg:wp.childDmg, f:wp.f, wd:CLUSTER_CHILD, wpn:'cluster_child', burst:false, ally:b.ally});
+        dmg:wp.childDmg, f:wpnF(wp), wd:CLUSTER_CHILD, wpn:'cluster_child', burst:false, ally:b.ally});
     }
     spawnFireball(b.x, b.y, 22, 18);
   } else
@@ -346,7 +346,7 @@ function fireSecondary(){
       pBullets.push({x:sp.x+st.dx, y:sp.y+st.dy,
         vx:Math.cos(a)*wp.spd*TEMPO_K, vy:Math.sin(a)*wp.spd*TEMPO_K,
         w:12, h:4, sec:true, type:'missile', homing:true, life:wp.life,
-        maxSpd:wp.spd, turn:wp.turn, f:wp.f, wd:wp, aspect:true, wv:st.wv, wvR:st.wvR,
+        maxSpd:wp.spd, turn:wp.turn, f:wpnF(wp), wd:wp, aspect:true, wv:st.wv, wvR:st.wvR,
         target:lockOn, sub:lockSub, swarm:true, salvo:id, dmg:secDmg(wp, wp.dmg), wpn:wp.key, burst:false});   // F202
     }
     return;
@@ -358,7 +358,7 @@ function fireSecondary(){
     vx:Math.cos(sa)*wp.spd*TEMPO_K, vy:Math.sin(sa)*wp.spd*TEMPO_K,      // v209: TEMPO_K
     w:bomb?16:18, h:bomb?16:6, sec:true,
     type:bomb?'bomb':'missile', homing:!!wp.homing, aspect:aspect, heat:heat, cone:wp.cone, life:wp.life,
-    maxSpd:wp.spd, turn:wp.turn, f:wp.f, wd:wp,
+    maxSpd:wp.spd, turn:wp.turn, f:wpnF(wp), wd:wp,
     target:aspect ? lockOn : hTgt, sub:aspect ? lockSub : hSub, dmg:secDmg(wp, wp.dmg), wpn:wp.key, burst:!!wp.burst});   // F202
 }
 
@@ -2172,7 +2172,7 @@ function fxDemoTick(){
   if(fc % 150 === 0){
     const wp = secDef('hornet1'), a = Math.atan2(c1.y - dd.y, c1.x - dd.x);
     pBullets.push({x:dd.x, y:dd.y, vx:Math.cos(a)*wp.spd*TEMPO_K, vy:Math.sin(a)*wp.spd*TEMPO_K, w:12, h:4,
-      sec:true, type:'missile', homing:true, life:600, maxSpd:wp.spd, turn:wp.turn || 0.1, f:wp.f, wd:wp,
+      sec:true, type:'missile', homing:true, life:600, maxSpd:wp.spd, turn:wp.turn || 0.1, f:wpnF(wp), wd:wp,
       target:c1, dmg:wp.dmg, wpn:wp.key, burst:false, ally:true});
   }
   if(fc % 180 === 90 && c2){

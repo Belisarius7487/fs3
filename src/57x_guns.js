@@ -99,6 +99,11 @@ function priSheet(w){
           life: (spd && s.rng) ? Math.max(1, Math.round(s.rng*SHEET_UPM/spd)) : 0,
           wait: s.rof ? Math.max(1, Math.round(s.rof*TICK_HZ)) : null};
 }
+// The FreeSpace 2 factors on hull, shield and subsystems (armor, shield
+// and subsystem factor) do not exist in the FS1 tables: there every round
+// counts in full (F207, Silvio 16.12.2026: the ML-16 could not get through
+// a fighter's shield). null = no factors.
+function wpnF(w){ return (w && sheetStrand() !== 'fs1') ? (w.f || null) : null; }
 // Missiles and bombs: damage per round from the weapon's sheet record, the
 // same for both sides; without a record the weapon's own value.
 function secDmg(w, fallback){

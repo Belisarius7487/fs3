@@ -1192,7 +1192,7 @@ function pShootWith(wp, ms){
       const ja = (n===1) ? a : a + (k/(n-1) - 0.5)*wp.spread
                                + (Math.random()-0.5)*(wp.spread/n);
       pBullets.push({x:px, y:py, vx:Math.cos(ja)*vs, vy:Math.sin(ja)*vs,
-                     w:n>1?8:bw, h:3, dmg:d/n, f:wp.f,
+                     w:n>1?8:bw, h:3, dmg:d/n, f:wpnF(wp),
                      col:wp.col, glow:wp.glow, pLife:life,
                      fuse:wp.fuse ? Math.max(1, Math.round(wp.fuse/wp.spd)) : 0,
                      wpn:wp.key});
