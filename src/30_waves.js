@@ -3849,7 +3849,7 @@ const SCRIPT_WAVES = {
        {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:270.2, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL'}},
        {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:261.9, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL'}},
        {id:'VO', c:'bo', n:1, size:1, spr:'boosiris', x:263.0, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'P1'}},
-       {id:'KA', c:'cr', n:1, spr:'craten', wait:true, label:'PVC Taurus', x:266.2, y:23.9, noShield:true, bef:{t:'chase', z:'player+W+DL'}},
+       {id:'KA', c:'cr', n:1, spr:'craten', wait:true, label:'PVC Taurus', x:266.2, y:23.9, noShield:true, bef:{t:'chase', z:'P1'}},
        {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:333.2, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
        {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:319.0, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
        {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:323.8, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
