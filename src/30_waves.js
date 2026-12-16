@@ -3326,7 +3326,7 @@ const SCRIPT_WAVES = {
        {id:'B4', c:'fr', n:1, spr:'frbast', fac:'hol', wait:true, t:2, x:520, y:160, silent:true, noFlee:true, label:'PVFr Bast', bef:{t:'stay'}},
        {id:'B4', c:'tr', n:1, spr:'trelysium', fac:'hol', wait:true, t:2, x:600, y:250, silent:true, noFlee:true, label:'GTT Elysium', bef:{t:'stay'}},
        {id:'B4', c:'tr', n:1, spr:'trisis', fac:'hol', wait:true, t:2, x:520, y:340, silent:true, noFlee:true, label:'PVT Isis', bef:{t:'stay'}},
-       {id:'B5', c:'cr', n:1, spr:'crfenris', fac:'hol', wait:true, noShield:true, x:620, y:250, noFlee:true, label:'GTC Fenris', bef:{t:'stay', h:0}}
+       {id:'B5', c:'cr', n:1, spr:'crfenris', fac:'hol', wait:true, silent:true, noShield:true, x:620, y:250, noFlee:true, label:'GTC Fenris', bef:{t:'stay', h:0}}
       ], ev:[
        {t:'sek', a:3, w:'einwarpen', a2:'B1'},
        {t:'alleZerstoert', a:'B1', d:3, w:'einwarpen', a2:'B2'},
