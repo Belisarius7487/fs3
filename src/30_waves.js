@@ -3828,6 +3828,19 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'T2', d:3, w:'raus', a2:'R1'},
        {t:'zerstoert', a:'R1', solange:{t:'angedockt', a:'T2'}, w:'bonusFail', a2:'The Rasputin is lost', fuer:'Rasputin'},
        // end: Omega settled (captured, gone or destroyed) and the Rasputin settled
+       // F211: the mission ends once both stories are closed, whichever way:
+       // the Omega (taken and away, destroyed or gone) and the Rasputin
+       // (destroyed, escaped or taken away). Before, an escaped Rasputin
+       // left the mission open for ever.
+       {t:'verlaesst', a:'T1', w:'merken', a2:'omegaDone'},
+       {t:'vernichtet', a:'O1', w:'merken', a2:'omegaDone'},
+       {t:'verlaesst', a:'O1', w:'merken', a2:'omegaDone'},
+       {t:'zerstoert', a:'R1', w:'merken', a2:'rasDone'},
+       {t:'verlaesst', a:'R1', w:'merken', a2:'rasDone'},
+       {t:'verlaesst', a:'T2', w:'merken', a2:'rasDone'},
+       {t:'verlaesst', a:'R1', solange:{t:'angedockt', a:'T2'}, w:'bonusFail', a2:'The Rasputin got away', fuer:'Rasputin'},
+       {t:'gemerkt', a:'omegaDone', wenn:[{t:'gemerkt', a:'rasDone'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
+       {t:'gemerkt', a:'omegaDone', wenn:[{t:'gemerkt', a:'rasDone'}], w:'abzug', a2:''},
        {t:'verlaesst', a:'T1', wenn:[{t:'zerstoert', a:'R1'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
        {t:'verlaesst', a:'T1', wenn:[{t:'zerstoert', a:'R1'}], w:'abzug', a2:''},
        {t:'zerstoert', a:'R1', wenn:[{t:'verlaesst', a:'T1'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
@@ -3885,9 +3898,9 @@ const SCRIPT_WAVES = {
        {id:'US4', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:333.2, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
        {id:'US4', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:319.0, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
        {id:'US4', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, x:342.6, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
-       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'P1', bef:{t:'guard', z:'P1'}},
-       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'P1', bef:{t:'guard', z:'P1'}},
-       {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', cross:2.9, wait:true, at:'P1', label:'Escape pod', mark:'protect'}
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'P1', noShield:true, bef:{t:'guard', z:'P1'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'P1', noShield:true, bef:{t:'guard', z:'P1'}},
+       {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', cross:2.9, wait:true, at:'P1', noShield:true, label:'Escape pod', mark:'protect'}
      ], ev:[
        // the Taurus 6 s after Virgo
        {t:'sek', a:6, w:'einwarpen', a2:'KA'},

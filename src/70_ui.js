@@ -1222,6 +1222,10 @@ function objEndState(o){
     const left  = (typeof EV_LEFT !== 'undefined') && (EV_LEFT[id] || EV_FLED[id]);
     const taken = (typeof EV_TAKEN !== 'undefined') && !!EV_TAKEN[id];
     let mark  = (typeof EV_MARK !== 'undefined') ? EV_MARK[id] : '';
+    // F211: a button that names its job (col) judges unmarked ships by it - M3
+    // "Protect the cargo" ended red with every crate whole (neutral crates
+    // carry no mark of their own)
+    if(!mark && (o.col === 'protect' || o.col === 'destroy' || o.col === 'disable')) mark = o.col;
     // F201: a button on one subsystem is judged by that subsystem, whatever mark the ship carries (the Ravana is marked for destruction).
     if(o.sub && o.col !== 'none') mark = 'disable';
     // F192: a scan is done when the scan is, not when the target is gone.
@@ -1273,6 +1277,7 @@ function objAutoState(o){
     const us = byId(id), alive = us.length > 0;
     const left = !!(EV_LEFT[id] || EV_FLED[id]), taken = !!EV_TAKEN[id];
     let mark = EV_MARK[id] || '';
+    if(!mark && (o.col === 'protect' || o.col === 'destroy' || o.col === 'disable')) mark = o.col;   // F211: as objEndState
     if(!mark && o.col !== 'none') mark = (o.sideSeen === 'ally') ? 'protect' : 'destroy';   // as objEndState: gone and unmarked is done
     if(o.sub && o.col !== 'none') mark = 'disable';   // F201: see objEndState
     if(o.col === 'none'){                       // a scan
