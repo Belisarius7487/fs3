@@ -28,7 +28,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
   await page.waitForTimeout(300);
   await page.evaluate(HELPERS + '\nFS.fakeImages(); launchGame();');
   await page.waitForTimeout(200);
-  const out = await page.evaluate(({K, MAXS, idle, spare, TYPESON, TRACK, PAT, PROV}) => {
+  const out = await page.evaluate(({K, MAXS, idle, spare, TYPESON, TRACK, PROV_EVERY, PAT, PROV}) => {
     const log = []; let last = '', idleRun = 0, idleMax = 0, idleAt = 0, endT = -1;
     const snap = () => {
       const c = {};
@@ -37,6 +37,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
       for(const e of allies){ const k = (e.uid || e.type); a[k] = (a[k] || 0) + 1; if(e.maxHp && (e.type === 'ally' || e.type === 'protect')) a[k + '%'] = Math.round(100*e.hp/e.maxHp/10)*10; }
       return {c, a};
     };
+    { const _ef = evFire; evFire = function(ev){ if(ev.w === 'befehl' && ev.wa) log.push('  [befehl ' + ev.wa + ' -> ' + JSON.stringify(ev.bef).slice(0,40) + ' n=' + byId(ev.wa).length + ' at ' + (spawnT/TICK_HZ).toFixed(1) + ' s]'); return _ef.apply(this, arguments); }; }
     const hitBy = {}; const _hh = hullHit;
     hullHit = function(x, y, a){ if((x-player.x)**2 + (y-player.y)**2 > 3600) return _hh.apply(this, arguments); let b = null, bd = 1e18; for(const o of enemies.concat(allies)){ const d = (o.x-x)**2 + (o.y-y)**2; if(d < bd){ bd = d; b = o; } } const k = b ? (b.uid||b.type) + (allies.includes(b) ? '(ours)' : '') : '?'; hitBy[k] = (hitBy[k]||0)+1; return _hh.apply(this, arguments); };
     // Movement watcher (Silvio 16.12.2026: the Fenris rolled after her
@@ -117,7 +118,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
         else if(best) damageEnemy(best, 1e6, best.x, best.y, true, 'laser', null);
       }
       if(s === MAXS - 2 && TYPESON) log.push(enemies.map(e => e.uid + ':sh' + e.maxSh + ':hold' + e.holdFire + ':subs' + (e.subs ? e.subs.map(x => x.id + x.dead).join('/') : '-')).join(' '));
-      if(TRACK && s % 10 === 0){ const t = allies.concat(enemies).find(e => e.uid === TRACK); if(t) log.push('  track ' + t.uid + ' s' + s + ' x' + Math.round(t.x) + ' y' + Math.round(t.y) + ' v' + (t.v||0).toFixed(2) + ' bef ' + JSON.stringify(t.bef) + ' warp' + t.warp + ' out' + t.warpOut + ' hp' + Math.round(t.hp) + ' type ' + t.type + ' dockTo ' + t.dockTo + ' land ' + t.land + ' carrier ' + t.carrier + ' launch ' + t.launchFrom + ' ride ' + t.rideId + ' drone ' + t.drone + ' crossing ' + t.crossing + ' rollT ' + t.rollT); }
+      if(TRACK && s % (Number(PROV_EVERY)||10) === 0){ for(const t of allies.concat(enemies).filter(e => e.uid === TRACK)) log.push((enemies.includes(t)?'E ':'A ') + '  track ' + t.uid + ' s' + s + ' x' + Math.round(t.x) + ' y' + Math.round(t.y) + ' v' + (t.v||0).toFixed(2) + ' bef ' + JSON.stringify(t.bef) + ' warp' + t.warp + ' out' + t.warpOut + ' hp' + Math.round(t.hp) + '/' + Math.round(t.maxHp||0) + ' type ' + t.type + ' dockTo ' + t.dockTo + ' land ' + t.land + ' carrier ' + t.carrier + ' launch ' + t.launchFrom + ' ride ' + t.rideId + ' drone ' + t.drone + ' crossing ' + t.crossing + ' rollT ' + t.rollT + ' LOCK ' + t.captureLock + ' cap ' + t.captured + ' eng ' + (typeof subOK==='function'&&hasSubsystems(t)?subOK(t,'engines'):'-') + ' tx' + Math.round(t.x) + ' ORD ' + JSON.stringify(ORD_DEFS[TRACK]||null).slice(0,60) + ' spawnT ' + spawnT); }
       if(PAT && s % 5 === 4) log.push('  lives ' + lives + ' player hp ' + Math.round(player.hp) + '/' + Math.round(player.maxHp) + ' sh ' + Math.round(player.sh||0) + ' at ' + Math.round(player.x/FIELD_K) + ',' + Math.round(player.y/FIELD_K) + ' s' + (s+1));
       const sn = snap(), key = JSON.stringify(sn);
       if(key !== last){ log.push(s + 1 + ' s  foes ' + JSON.stringify(sn.c) + '  ours ' + JSON.stringify(sn.a)); last = key; }
@@ -129,7 +130,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
     log.push('HITS ' + JSON.stringify(hitBy));
     log.push('WATCH ' + (W.length ? W.length + ' finding(s):\n  ' + W.slice(0, 30).join('\n  ') : 'nothing odd'));
     return {dbg, log, idleMax, idleAt, endT, objs: MLOG.objs.map(o => (o.side || 'main') + ': ' + o.txt + ' = ' + o.st), lines: MLOG.log.map(l => l.txt)};
-  }, {K, MAXS, idle: mode === 'idle', spare: mode === 'spare', TYPESON: !!process.env.TYPES, TRACK: process.env.TRACK || '', PROV: !!process.env.PROVOKE, PAT: process.env.PAT ? process.env.PAT.split(',').map(Number) : null});
+  }, {K, MAXS, idle: mode === 'idle', spare: mode === 'spare', TYPESON: !!process.env.TYPES, TRACK: process.env.TRACK || '', PROV_EVERY: process.env.EVERY || 10, PROV: !!process.env.PROVOKE, PAT: process.env.PAT ? process.env.PAT.split(',').map(Number) : null});
   console.log(out.log.join('\n'));
   if(process.env.DBG) console.log('OPEN EVENTS', out.dbg.join(' | '));
   console.log('\nEND at', out.endT, 's   longest empty field:', out.idleMax, 's (from ' + out.idleAt + ' s)');

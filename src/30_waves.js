@@ -10494,7 +10494,9 @@ const SCRIPT_WAVES = {
 for(const k in SCRIPT_WAVES){
   const d = SCRIPT_WAVES[k];
   if(!d.ev) continue;
-  for(const e of d.ev){ e.wa = (e.a2!==undefined) ? e.a2 : e.a; }
+  // F210: an explicit wa (the rebuilt M1-M5 write 'befehl' with wa) stays;
+  // it used to be overwritten with a, so no 'befehl' reached its ship.
+  for(const e of d.ev){ if(e.wa === undefined) e.wa = (e.a2!==undefined) ? e.a2 : e.a; }
 }
 
 // ── GESCHRIEBENE WELLEN ──────────────────────────────────────
