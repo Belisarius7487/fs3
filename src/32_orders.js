@@ -366,8 +366,9 @@ function protTarget(w){
   if(w.bef && w.bef.t === 'guard'){
     const g = ordTarget(w);
     w._guard = g;
-    if(!g) return null;
-    return protPick(w, g);
+    if(g) return protPick(w, g);
+    // F210 (M5): her ship is gone - she takes on the other blue ships
+    // (the Plato's escape pod) by rules 2 to 4.
   }
   if(!ships.length){ w._guard = null; return null; }
   // 4. she keeps her ship while it is attacked

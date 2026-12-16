@@ -3878,7 +3878,7 @@ const SCRIPT_WAVES = {
        {id:'US4', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, x:342.6, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
        {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'P1', bef:{t:'guard', z:'P1'}},
        {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'P1', bef:{t:'guard', z:'P1'}},
-       {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', cross:2.9, wait:true, at:'P1', label:'Escape pod'}
+       {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', cross:2.9, wait:true, at:'P1', label:'Escape pod', mark:'protect'}
      ], ev:[
        // the Taurus 6 s after Virgo
        {t:'sek', a:6, w:'einwarpen', a2:'KA'},
@@ -3908,6 +3908,10 @@ const SCRIPT_WAVES = {
        {t:'rumpfUnter', a:'P1', b:20, w:'einwarpen', a2:'H1'},
        {t:'vernichtet', a:'P1', w:'einwarpen', a2:'H1'},
        {t:'da', a:'H1', w:'bonus', a2:'Protect the escape pod', kurz:'Escape pod', zu:'H1', col:'protect'},
+       // F210 (Silvio 16.12.2026: "Besser waere, wenn sie direkt den Schutzauftrag fuer die Kapsel erhalten und
+       // wahrnehmen, sobald die Kapsel startet."): Alpha and Delta guard the pod from her launch on
+       {t:'da', a:'H1', w:'befehl', wa:'W', bef:{t:'guard', z:'H1'}},
+       {t:'da', a:'H1', w:'befehl', wa:'DL', bef:{t:'guard', z:'H1'}},
        {t:'verlaesst', a:'H1', w:'bonusOk', a2:'The escape pod is away', fuer:'Escape pod'},
        {t:'vernichtet', a:'H1', w:'bonusFail', a2:'The escape pod is lost', fuer:'Escape pod'},
        // the ends - order counts: an 'abzug' closes every later event
