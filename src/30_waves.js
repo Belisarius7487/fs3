@@ -3849,7 +3849,7 @@ const SCRIPT_WAVES = {
        {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:270.2, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL'}},
        {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:261.9, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL'}},
        {id:'VO', c:'bo', n:1, size:1, spr:'boosiris', x:263.0, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'P1'}},
-       {id:'KA', c:'cr', n:1, spr:'craten', wait:true, label:'PVC Taurus', x:266.2, y:23.9, noShield:true, bef:{t:'chase', z:'P1'}},
+       {id:'KA', c:'cr', n:1, spr:'craten', wait:true, label:'PVC Taurus', x:266.2, y:23.9, noShield:true, bef:{t:'chase', z:'player+W+DL'}},
        {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:333.2, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
        {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:319.0, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
        {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:323.8, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
@@ -3878,9 +3878,9 @@ const SCRIPT_WAVES = {
        {t:'da', a:'US', w:'bonus', a2:'Destroy an unknown', kurz:'Unknown', zu:'US+U4+US2+U6', soll:1, zaehl:'abschuss'},
        {t:'anzahlUnter', a:'US+U4', b:4, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
        {t:'anzahlUnter', a:'US2+U6', b:4, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
-       // second wave 6 s after the Taurus is down (original 25), around the Plato
-       {t:'vernichtet', a:'KA', d:6, w:'einwarpen', a2:'US2'},
-       {t:'vernichtet', a:'KA', d:6, w:'einwarpen', a2:'U6'},
+       // second wave 12 s after the first unknowns (the Taurus stays away from the Plato), around her
+       {t:'da', a:'US', d:12, w:'einwarpen', a2:'US2'},
+       {t:'da', a:'US', d:12, w:'einwarpen', a2:'U6'},
        // Delta when half of Alpha is down and no unknown has come yet
        {t:'anzahlUnter', a:'W', b:2, solange:{t:'da', a:'US'}, w:'einwarpen', a2:'DL'},
        // under 20 % hull or gone: the pod starts
