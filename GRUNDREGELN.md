@@ -24,6 +24,8 @@ Diese Regeln gelten für jede Mission. Schiffs-, Waffen- und Verhaltenswerte wer
 - Quelle: die Originaltabellen, je Strang (FS1-Ark: FS1, STR-Ark: STR, FS2-Ark: FS2). Freier Bereich: FS2. Alle drei liegen im Repo.
 - Umrechnung mit gemeinsamen Faktoren, die Verhältnisse bleiben erhalten.
 - Fehlt ein Wert, wird Silvio gefragt, nicht geschätzt.
+- Zähigkeit (Silvio 16.12.2026, F207): Hülle und Schild werden je Schiff auf einer gemeinsamen Kurve zusammengerückt: eine Anubis hält 3 s, eine Fenris 20 s Dauerfeuer eines Apollo mit 2× ML-16; jedes andere Schiff liegt nach seinem Tabellenwert dazwischen oder darüber. Zerstörer und größer bleiben beim Tabellenwert. **Ausnahme:** Spieler und eigene Jäger/Bomber behalten den Tabellenwert (etwa dreimal so zäh wie dasselbe Schiff beim Gegner).
+- In FS1 gibt es keine Schadensfaktoren für Hülle/Schild/Subsysteme (gibt es erst in FS2): jeder Treffer zählt voll.
 - Keine Schwierigkeitsgrade (Rangliste im HLP-Forum). Eine feste Stufe für Zielgenauigkeit und Schaden.
 
 ## 4. Waffen

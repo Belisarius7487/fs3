@@ -41,6 +41,14 @@ function balFactor(rec){
   const T = 3*Math.pow(t/BAL_T_ANUBIS, p);
   return T/t;
 }
+// Silvio 16.12.2026 (card, F207): our side's fighters and bombers - the
+// player's wingmen as the player himself - keep the table value, about
+// three times what the same hull has on the enemy side. A deliberate
+// exception to "the same values for a ship everywhere".
+function balFactorFor(o, rec){
+  if(o && (o.side === 'ally' || o === player) && rec && sheetIsSmall(rec)) return 1;
+  return balFactor(rec);
+}
 // Speed in game units per logic step, turn rate in radians per logic step.
 function sheetStep(rec){ return rec.v * SHEET_UPM / TICK_HZ; }
 function sheetTurn(rec){ return rec.w / TICK_HZ; }
@@ -55,7 +63,7 @@ function applySheet(o){
   o._sheet = rec;
   if(!rec){ if(o.img) SHEET_MISSING[o.img] = true; return; }
   const hf = (o.maxHp > 0 && o.hp != null) ? Math.max(0, Math.min(1, o.hp/o.maxHp)) : 1;
-  const bk = balFactor(rec);
+  const bk = balFactorFor(o, rec);
   o.maxHp = rec.h*bk;
   o.hp = o.maxHp*hf;
   const sf = (o.maxSh > 0 && o.sh != null) ? Math.max(0, Math.min(1, o.sh/o.maxSh)) : 1;
@@ -91,7 +99,7 @@ function sheetSubs(o, rec){
     if(!code) continue;
     const pct = rec.sub && rec.sub[code];
     const f = q.maxHp > 0 ? Math.max(0, Math.min(1, q.hp/q.maxHp)) : 1;
-    q.maxHp = Math.max(1, rec.h*balFactor(rec)*(pct ? pct/100 : cf));
+    q.maxHp = Math.max(1, rec.h*balFactorFor(o, rec)*(pct ? pct/100 : cf));
     q.hp = q.dead ? 0 : q.maxHp*f;
   }
 }
@@ -114,9 +122,8 @@ function sheetPlayer(){
   if(!rec){ SHEET_MISSING[player.ship] = true; return; }
   const hf = player.maxHp > 0 ? player.hp/player.maxHp : 1;
   const sf = player.maxSh > 0 ? player.sh/player.maxSh : 1;
-  // The balance (F207) leaves the player's own ship as the table has it: he
-  // already goes down too easily (Silvio 16.12.2026), so it must not
-  // make him weaker.
+  // The balance (F207) leaves the player's own ship as the table has it,
+  // as it does his wingmen (balFactorFor).
   const bk = 1;
   player.baseHp = rec.h*bk;
   player.maxHp = rec.h*bk;
