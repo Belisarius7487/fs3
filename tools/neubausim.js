@@ -4,6 +4,8 @@
 // timeline (ships per id when it changes), the idle gaps over 5 seconds, the
 // end time and the result of every button.
 //   node tools/neubausim.js <logic.html> <mission> [killEvery=3] [maxSeconds=400] [mode]
+// Every run also watches how the ships move (WATCH: rolls, jumps, snaps,
+// stuck, off the field, capital ships touching at their start).
 // mode 'idle': the player shoots nothing (does the mission survive an idle player?)
 const fs = require('fs'), path = require('path'), os = require('os');
 const { chromium } = require('playwright');
@@ -37,12 +39,62 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
     };
     const hitBy = {}; const _hh = hullHit;
     hullHit = function(x, y, a){ if((x-player.x)**2 + (y-player.y)**2 > 3600) return _hh.apply(this, arguments); let b = null, bd = 1e18; for(const o of enemies.concat(allies)){ const d = (o.x-x)**2 + (o.y-y)**2; if(d < bd){ bd = d; b = o; } } const k = b ? (b.uid||b.type) + (allies.includes(b) ? '(ours)' : '') : '?'; hitBy[k] = (hitBy[k]||0)+1; return _hh.apply(this, arguments); };
+    // Movement watcher (Silvio 16.12.2026: the Fenris rolled after her
+    // warp-in): flags what a player would see as wrong - a roll without a
+    // turn, a jump in place or heading, a ship stuck on her way, a ship off
+    // the field without a jump, capital ships touching where they start.
+    const W = [], wst = new Map(), seen = new Set(), FB = ordField(), FIRST = new Set();
+    const wname = o => (o.uid || o.type) + '(' + o.img + ')';
+    const wnote = (t, o, txt) => { const k = wname(o) + txt.split(' ')[0]; if(seen.has(k)) return; seen.add(k); W.push(t.toFixed(1) + ' s  ' + wname(o) + ': ' + txt); };
+    const watch = (t) => {
+      for(const o of enemies.concat(allies)){
+        if(o.dead || o.scenery || o.type === 'asteroid' || o.rollT != null) { wst.delete(o); continue; }
+        const inWarp = (o.warp > 0 || o.warpOut > 0);
+        let w = wst.get(o);
+        if(!w){ w = {x:o.x, y:o.y, a:o.ang||0, h:o.head||0, r:o.frRollP||0, born:t, hist:[], still:0}; wst.set(o, w); }
+        if(inWarp){ w.x = o.x; w.y = o.y; w.a = o.ang||0; w.h = o.head||0; w.r = o.frRollP||0; w.born = t; w.hist = []; continue; }
+        if(!FIRST.has(o) && !ordSmall(o) && typeof halfW === 'function'){
+          FIRST.add(o);
+          for(const q of enemies.concat(allies)) if(q !== o && FIRST.has(q) && !ordSmall(q) && !q.dead && !q.scenery && q.type !== 'asteroid' && q.type !== 'container' && o.type !== 'container'
+            && Math.abs(q.x - o.x) < halfW(q) + halfW(o) && Math.abs(q.y - o.y) < halfH(q) + halfH(o) && t - (wst.get(q) || {born:t}).born < 1)
+            wnote(t, o, 'starts touching ' + wname(q));
+        }
+        const flies = typeof ordFlies === 'function' && ordFlies(o);
+        const step = Math.hypot(o.x - w.x, o.y - w.y);
+        const vmax = Math.max(o.spd || 0, 0.5) * (ordSmall(o) ? 4 : 3) + 0.5;
+        if(flies && step > vmax*3) wnote(t, o, 'jumps ' + Math.round(step) + ' units in one step (max ' + vmax.toFixed(1) + ')');
+        const da = Math.abs(ordWrap((o.ang||0) - w.a));
+        if(flies && !ordSmall(o) && da > Math.max(0.15, (o.turn || 0.01)*6) && (o.frRollP||0) === w.r) wnote(t, o, 'snaps ' + Math.round(da*57.3) + ' degrees in one step');
+        w.hist.push(o.head||0); if(w.hist.length > 300) w.hist.shift();
+        const r = o.frRollP || 0;
+        if(r !== w.r && Math.abs(r) > Math.abs(w.r) && !ordSmall(o)){
+          const dh = Math.abs(ordWrap((o.head||0) - w.hist[0]));
+          // a roll is the mirror of a turn through the vertical; without
+          // much of a turn it is a fault (the Fenris after her warp-in)
+          if(dh < Math.PI/4) wnote(t, o, 'rolls ' + (t - w.born < 6 ? Math.round(t - w.born) + ' s after arriving ' : '') + 'without turning (heading changed ' + Math.round(dh*57.3) + ' degrees in the last 3 s)');
+        }
+        // stuck: she should move (a waypoint still ahead, a target beyond her
+        // stand-off) and does not
+        let should = false;
+        if(flies && o.bef && ordEngines(o) && !ordSmall(o)){
+          if(o.bef.t === 'wp' && o.bef.p && (o.bef.loop || (o.wpI || 0) < o.bef.p.length)) should = true;
+          if(o.bef.t === 'chase'){ const tg = ordTarget(o); if(tg && Math.hypot(tg.x - o.x, tg.y - o.y) > (ordHalfLen(o) + ordHalfLen(tg) + ORD_STANDOFF_M*SHEET_UPM)*1.2) should = true; }
+        }
+        if(should){
+          if(step < 0.02) w.still++; else w.still = 0;
+          if(w.still > 1000) wnote(t, o, 'stuck for 10 s with order ' + o.bef.t);
+        } else w.still = 0;
+        const mg = 0.03*MW;   // a little over the edge is not yet seen as leaving
+        if(!o.warpOut && (o.x < FB.x0 - mg || o.x > FB.x1 + mg || o.y < FB.y0 - mg || o.y > FB.y1 + mg)) wnote(t, o, 'off the field without a jump at ' + Math.round(o.x) + ',' + Math.round(o.y));
+        w.x = o.x; w.y = o.y; w.a = o.ang||0; w.h = o.head||0; w.r = r;
+      }
+    };
     for(let s = 0; s < MAXS; s++){
       if(PROV && s === 2) for(const e of enemies) e.holdFire = false;
       for(let i = 0; i < 100; i++){
         if(PAT){ if(i === 0 && s === 0){ player.x = PAT[0]*FIELD_K; player.y = PAT[1]*FIELD_K; } } else { player.x = 60; player.y = HUD_H + 60; player.hp = player.maxHp; player.sh = player.maxSh; }
         if(typeof briefOpen !== 'undefined' && briefOpen) briefClose();
-        update();
+        update(); watch(s + i/100);
       }
       if(!idle && s % K === K - 1){
         // the strong player: the nearest enemy small craft that is on the field goes down
@@ -73,6 +125,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
     }
     const dbg = (typeof EV !== 'undefined' ? EV.filter(e => !e.done).map(e => e.t + ':' + e.a + '>' + e.w + (e.wa||e.a2||'')) : []).slice(0, 40);
     log.push('HITS ' + JSON.stringify(hitBy));
+    log.push('WATCH ' + (W.length ? W.length + ' finding(s):\n  ' + W.slice(0, 30).join('\n  ') : 'nothing odd'));
     return {dbg, log, idleMax, idleAt, endT, objs: MLOG.objs.map(o => (o.side || 'main') + ': ' + o.txt + ' = ' + o.st), lines: MLOG.log.map(l => l.txt)};
   }, {K, MAXS, idle: mode === 'idle', spare: mode === 'spare', TYPESON: !!process.env.TYPES, TRACK: process.env.TRACK || '', PROV: !!process.env.PROVOKE, PAT: process.env.PAT ? process.env.PAT.split(',').map(Number) : null});
   console.log(out.log.join('\n'));

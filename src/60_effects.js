@@ -1854,6 +1854,8 @@ function update(){
     if(e.rollT!=null) continue;        // dying: adrift, see deathRollTick()
     // F202 (GRUNDREGELN 5): every ship flies by her order (32_orders.js).
     if(e._ordOut && e.warpOut>0){ if(--e.warpOut<=0) enemies.splice(i,1); continue; }
+    // F209: her order (and the heading it gives) is set as she comes in
+    if(e.warp > 0 && !e._ord && ORD_TYPES[e.type]) ordInit(e);
     if(ordFlies(e)){
       ordEnemy(e);
       if(e.dead){ enemies.splice(i,1); continue; }

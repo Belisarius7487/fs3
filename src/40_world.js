@@ -2401,6 +2401,7 @@ function updateAllies(){
     // v275 (F89): a repair drone flies its own job (64_repair.js).
     if(a.drone){ if(droneTick(a)) allies.splice(i,1); continue; }
     // F202 (GRUNDREGELN 5): every ship flies by her order (32_orders.js).
+    if(a.warp > 0 && !a._ord && ORD_TYPES[a.type]) ordInit(a);   // F209
     if(ordFlies(a)){ ordAlly(a); if(a.dead) allies.splice(i,1); continue; }
     if(a.small){
       // F163: inside the node she is gone, the same jump the escorts make

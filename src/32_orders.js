@@ -80,7 +80,9 @@ function ordInit(o){
   if(!o.bef) o.bef = {t:'none'};
   o.head = ordNose(o);
   // The order may give her heading at the start (the nose of the original file).
-  if(o.bef.h != null && !ordSmall(o)){ o.head = o.bef.h; ordPose(o); }
+  // F209 (Silvio 16.12.2026: the Fenris rolled round her length after her
+  // warp-in): that is her pose from the start, taken at once, not rolled into.
+  if(o.bef.h != null && !ordSmall(o)){ o.head = o.bef.h; ordPose(o); o.frRollP = 0; if(typeof rollSync === 'function') rollSync(o); }
   o.om = 0;
   o.v = (o.bef.t === 'stay' || o.bef.t === 'none') && !ordSmall(o) ? 0 : (o.spd || 0)*0.5;
   o.wpI = 0;
