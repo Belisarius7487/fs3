@@ -10827,7 +10827,9 @@ function evTrig(ev){
     // of a ship with this id - he has found her.
     case 'nahe': {
       const _r = (ev.b || 120)*FIELD_K;
-      return GS==='playing' && byId(ev.a).some(function(u){ return !u.dead && Math.hypot(u.x-player.x, u.y-player.y) < _r; });
+      // F210 (Silvio 16.12.2026: "ich bin welchen drueber geflogen und der hat
+      // nicht gezaehlt"): several ids with '+' - byId() knows only one.
+      return GS==='playing' && evIds(ev.a).some(function(id){ return byId(id).some(function(u){ return !u.dead && Math.hypot(u.x-player.x, u.y-player.y) < _r; }); });
     }
     // FS1 rebuild (M1): the player's hull is above b percent (the original
     // sends a wing for him only while he is healthy).

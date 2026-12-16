@@ -28,7 +28,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
   await page.waitForTimeout(300);
   await page.evaluate(HELPERS + '\nFS.fakeImages(); launchGame();');
   await page.waitForTimeout(200);
-  const out = await page.evaluate(({K, MAXS, idle, spare, TYPESON, TRACK, PROV_EVERY, DIST, PAT, PROV}) => {
+  const out = await page.evaluate(({K, MAXS, idle, spare, TYPESON, TRACK, PROV_EVERY, DIST, PAT, PROV, GLUE}) => {
     const log = []; let last = '', idleRun = 0, idleMax = 0, idleAt = 0, endT = -1;
     const snap = () => {
       const c = {};
@@ -96,7 +96,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
     for(let s = 0; s < MAXS; s++){
       if(PROV && s === 2) for(const e of enemies) e.holdFire = false;
       for(let i = 0; i < 100; i++){
-        if(PAT){ if(i === 0 && s === 0){ player.x = PAT[0]*FIELD_K; player.y = PAT[1]*FIELD_K; } } else { player.x = 60; player.y = HUD_H + 60; player.hp = player.maxHp; player.sh = player.maxSh; }
+        if(GLUE && byId(GLUE).some(u => !u.dead && !(u.warp > 0))){ const u = byId(GLUE).find(q => !q.dead && !(q.warp > 0)); player.x = u.x + 60; player.y = u.y; player.hp = player.maxHp; } else if(PAT){ if(i === 0 && s === 0){ player.x = PAT[0]*FIELD_K; player.y = PAT[1]*FIELD_K; } } else { player.x = 60; player.y = HUD_H + 60; player.hp = player.maxHp; player.sh = player.maxSh; }
         if(typeof briefOpen !== 'undefined' && briefOpen) briefClose();
         update(); watch(s + i/100);
       }
@@ -137,7 +137,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
     log.push('HITS ' + JSON.stringify(hitBy));
     log.push('WATCH ' + (W.length ? W.length + ' finding(s):\n  ' + W.slice(0, 30).join('\n  ') : 'nothing odd'));
     return {dbg, log, idleMax, idleAt, endT, objs: MLOG.objs.map(o => (o.side || 'main') + ': ' + o.txt + ' = ' + o.st), lines: MLOG.log.map(l => l.txt)};
-  }, {K, MAXS, idle: mode === 'idle', spare: mode === 'spare', TYPESON: !!process.env.TYPES, TRACK: process.env.TRACK || '', PROV_EVERY: process.env.EVERY || 10, DIST: process.env.DIST || '', PROV: !!process.env.PROVOKE, PAT: process.env.PAT ? process.env.PAT.split(',').map(Number) : null});
+  }, {K, MAXS, idle: mode === 'idle', spare: mode === 'spare', TYPESON: !!process.env.TYPES, TRACK: process.env.TRACK || '', PROV_EVERY: process.env.EVERY || 10, DIST: process.env.DIST || '', PROV: !!process.env.PROVOKE, GLUE: process.env.GLUE || '', PAT: process.env.PAT ? process.env.PAT.split(',').map(Number) : null});
   console.log(out.log.join('\n'));
   if(process.env.DBG) console.log('OPEN EVENTS', out.dbg.join(' | '));
   console.log('\nEND at', out.endT, 's   longest empty field:', out.idleMax, 's (from ' + out.idleAt + ' s)');
