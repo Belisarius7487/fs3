@@ -1721,7 +1721,7 @@ function update(){
         if(b.subs && a.subs) adm=subStrike(a, adm, hx, hy);   // a Stiletto goes for the innards
         else if(a.subs) adm=subHit(a, adm, hx, hy);   // escorts have them too
         if(b.sh) eShards(b.x, b.y, b.sh, b.faction);
-        const _ad = adm*hullMul(a, eSrc(b));
+        const _ad = adm*hullMul(a, eSrc(b))*foeK(a, eSrc(b));   // F210: hostile bombs/guns in proportion
         a.hp-=_ad;    // our capital ships are plated too
         if(!a.small) dmgHit(a, hx, hy, _ad);   // and they keep the marks (v180)
         if(a.small) a.jinkReq=true;

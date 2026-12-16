@@ -3787,7 +3787,7 @@ function updateBeams(e) {
         if(!targetAlive(e, o)){ b.anc = null; b.state='cooldown'; b.timer=b.coolT*(b.jit||1); continue; }
         const mp = mountPos(e, b), q = beamAncPt(b);
         b.angle = b.curAngle = Math.atan2(q.y-mp.y, q.x-mp.x);
-        damageEnemy(o, beamDmg(e, b), q.x, q.y, false, 'beam');
+        damageEnemy(o, beamDmg(e, b)*((e.side !== 'ally' && o.side === 'ally') ? foeK(o, 'beam') : 1), q.x, q.y, false, 'beam');   // F210
         // v259 (F76): the fire where the 3D beam meets her surface (b.anc.vis)
         // v260 (F78): and where it comes out on the far side, with its jet
         const _g3 = b.anc._g3f != null && b.anc._g3f >= F3D_FRAME - 2;
@@ -3833,7 +3833,7 @@ function updateBeams(e) {
             const btr = hullTrace(o, mp.x, mp.y, ang);
             const hx = btr ? btr.entry.x : o.x;
             const hy = btr ? btr.entry.y : o.y;
-            damageEnemy(o, beamDmg(e, b), hx, hy, false, 'beam');
+            damageEnemy(o, beamDmg(e, b)*((e.side !== 'ally' && o.side === 'ally') ? foeK(o, 'beam') : 1), hx, hy, false, 'beam');   // F210
             beamImpact(o, mp.x, mp.y, ang, !!b.large, btr);
           }
         }

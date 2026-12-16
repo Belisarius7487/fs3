@@ -49,6 +49,18 @@ function balFactorFor(o, rec){
   if(o && (o.side === 'ally' || o === player) && rec && sheetIsSmall(rec)) return 1;
   return balFactor(rec);
 }
+// Silvio 16.12.2026 (card F210): the hostile side's bombs, capital guns and
+// beams hit a ship bigger than a bomber in proportion to the hull the balance
+// (BAL_F) left her, so a bomb takes the same share of her as in the original
+// (the Plato no longer goes in one pass). Our side's weapons - the player's
+// bombs too, which cannot be rearmed - keep their full value.
+function foeK(target, src){
+  if(!target || target === player || target.small) return 1;
+  if(src !== 'bomb' && src !== 'capgun' && src !== 'beam') return 1;
+  const r = target._sheet;
+  if(r && sheetIsSmall(r)) return 1;
+  return (target._balK > 0) ? target._balK : 1;
+}
 // Map scale (Silvio 16.12.2026, card F210): a rebuilt mission draws the
 // original's distances smaller by its factor (def.mass, tools/abbildung.py).
 // Speeds and weapon reach take the same factor, so every ship needs as long
@@ -73,6 +85,7 @@ function applySheet(o){
   if(!rec){ if(o.img) SHEET_MISSING[o.img] = true; return; }
   const hf = (o.maxHp > 0 && o.hp != null) ? Math.max(0, Math.min(1, o.hp/o.maxHp)) : 1;
   const bk = balFactorFor(o, rec);
+  o._balK = bk;
   o.maxHp = rec.h*bk;
   o.hp = o.maxHp*hf;
   const sf = (o.maxSh > 0 && o.sh != null) ? Math.max(0, Math.min(1, o.sh/o.maxSh)) : 1;
