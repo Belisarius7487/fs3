@@ -56,10 +56,10 @@ function balFactorFor(o, rec){
 // Taurus in M5 stays out of reach of the Plato). The ship's own values stay
 // global; only the map differs. 1 outside the rebuilt missions.
 let MAP_K = 1;
-let MAP_K_PLAYER = false;   // the player's own ship: see sheetStepPlayer
 // Speed in game units per logic step, turn rate in radians per logic step.
-function sheetStep(rec){ return rec.v * SHEET_UPM / TICK_HZ * MAP_K; }
-function sheetStepPlayer(rec){ return rec.v * SHEET_UPM / TICK_HZ * (MAP_K_PLAYER ? MAP_K : 1); }
+// Silvio 16.12.2026: small craft (fighters, bombers - the player's too) keep
+// their speed; only the bigger ships run at the map scale.
+function sheetStep(rec){ return rec.v * SHEET_UPM / TICK_HZ * (sheetIsSmall(rec) ? 1 : MAP_K); }
 function sheetTurn(rec){ return rec.w / TICK_HZ; }
 function sheetIsSmall(rec){ return rec.c === 'fi' || rec.c === 'bo'; }
 function sheetIsCapital(rec){
@@ -141,6 +141,6 @@ function sheetPlayer(){
   player.sh = player.maxSh*sf;
   if(player._shReBase == null && player.shRecharge != null) player._shReBase = player.shRecharge;
   if(player._shReBase != null) player.shRecharge = player._shReBase*bk;
-  player.spd = sheetStepPlayer(rec);
+  player.spd = sheetStep(rec);
   player.turn = sheetTurn(rec);
 }

@@ -56,7 +56,7 @@ git add CODEMAP.md
 ## Full index
 
 <!-- AUTO:START -->
-Generated from `hlp_shooter_v557_logic.html` by `codemap.py` — do not edit by hand.
+Generated from `hlp_shooter_v558_logic.html` by `codemap.py` — do not edit by hand.
 
 ### DATA SHEETS (line 46)
 - data: `SHEETS`
@@ -67,8 +67,7 @@ Generated from `hlp_shooter_v557_logic.html` by `codemap.py` — do not edit by 
 - `sheetWeapon()` 80
 - `balFactor()` 93
 - `balFactorFor()` 106 — Silvio 16.12.2026 (card, F207): our side's fighters and bombers - the
-- `sheetStep()` 119 — Speed in game units per logic step, turn rate in radians per logic st…
-- `sheetStepPlayer()` 120
+- `sheetStep()` 120 — Silvio 16.12.2026: small craft (fighters, bombers - the player's too)…
 - `sheetTurn()` 121
 - `sheetIsSmall()` 122
 - `sheetIsCapital()` 123
@@ -77,7 +76,7 @@ Generated from `hlp_shooter_v557_logic.html` by `codemap.py` — do not edit by 
 - `sheetSubs()` 160
 - `sheetTick()` 174
 - `sheetPlayer()` 181 — The player's hull: hull, shield, top speed and turn rate from the she…
-- data: `SHEET_UPM`, `SHEET_MISSING`, `BAL_F`, `BAL_REF_DPS`, `MAP_K`, `MAP_K_PLAYER`, `SHEET_SUB_CODE`, `SPR_DATA`, `NEB_DATA`, `ROLES`, `NEB_NAMES`, `CVS`, `ctx`, `W`
+- data: `SHEET_UPM`, `SHEET_MISSING`, `BAL_F`, `BAL_REF_DPS`, `MAP_K`, `SHEET_SUB_CODE`, `SPR_DATA`, `NEB_DATA`, `ROLES`, `NEB_NAMES`, `CVS`, `ctx`, `W`
 
 ### WORLD AND CAMERA (v208) (line 255)
 - `urlNum()` 289
