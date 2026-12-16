@@ -3308,7 +3308,7 @@ const SCRIPT_WAVES = {
   // straight along the bottom and never turns, the Sathanas has no order
   // and stands and fights above her. A few fighters on each side.
   // Test bench for the hull/shield balance trial (Silvio, 16.12.2026),
-  // reached with &m=88 and &bal=N (N = seconds a Fenris lasts under an
+  // reached with &m=88 (Silvio chose 20 s for the Fenris under an
   // Apollo with two ML-16, Anubis always 3 s). Wave after wave: Anubis,
   // Seth and Horus, Osiris bombers, then a Bast, an Elysium and an Isis that
   // stand still (engines can be disabled), last a Fenris.

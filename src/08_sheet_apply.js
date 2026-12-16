@@ -23,17 +23,16 @@ function sheetWeapon(name, strand){
   const t = SHEETS[strand || sheetStrand()];
   return (t && name) ? (t.w[name] || null) : null;
 }
-// Balance trial (Silvio, 16.12.2026): &bal=N sets how many seconds a GTC
+// Balance (Silvio, 16.12.2026, F207): BAL_F sets how many seconds a GTC
 // Fenris holds under the steady fire of an Apollo with two ML-16 (17 a
 // second, FS1 sheet); a PVF Anubis always holds 3 s. Every other ship gets
 // its own time from the same curve through its table value (hull + shield),
 // so the order of the tables stays and only the spread shrinks. Hull,
 // shield and shield recharge of a ship scale by the same factor; destroyers
-// and bigger are left alone for now. Without &bal nothing changes.
-let BAL_F = null; // seconds a Fenris lasts vs. 2x ML-16 Apollo (&bal=N), read lazily (urlNum lives in 10_core.js)
+// and bigger and the player's own ship are left alone.
+const BAL_F = 20; // seconds a Fenris lasts vs. 2x ML-16 Apollo - chosen by Silvio 16.12.2026 after the m=88 runs
 const BAL_REF_DPS = 17, BAL_T_ANUBIS = (55.2 + 69.0)/17, BAL_T_FENRIS = 2758.6/17;
 function balFactor(rec){
-  if(BAL_F === null) BAL_F = (typeof urlNum === 'function') ? urlNum('bal', 0, 0, 600) : 0;
   if(!(BAL_F > 0) || !rec) return 1;
   if(rec.c === 'de' || rec.c === 'sj' || rec.c === 'st') return 1;
   const t = ((rec.h || 0) + (rec.s || 0))/BAL_REF_DPS;
@@ -115,8 +114,8 @@ function sheetPlayer(){
   if(!rec){ SHEET_MISSING[player.ship] = true; return; }
   const hf = player.maxHp > 0 ? player.hp/player.maxHp : 1;
   const sf = player.maxSh > 0 ? player.sh/player.maxSh : 1;
-  // The balance trial leaves the player's own ship as the table has it: he
-  // already goes down too easily (Silvio 16.12.2026), so &bal must not
+  // The balance (F207) leaves the player's own ship as the table has it: he
+  // already goes down too easily (Silvio 16.12.2026), so it must not
   // make him weaker.
   const bk = 1;
   player.baseHp = rec.h*bk;
