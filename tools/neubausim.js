@@ -35,6 +35,8 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
       for(const e of allies){ const k = (e.uid || e.type); a[k] = (a[k] || 0) + 1; if(e.maxHp && (e.type === 'ally' || e.type === 'protect')) a[k + '%'] = Math.round(100*e.hp/e.maxHp/10)*10; }
       return {c, a};
     };
+    const hitBy = {}; const _hh = hullHit;
+    hullHit = function(x, y, a){ if((x-player.x)**2 + (y-player.y)**2 > 3600) return _hh.apply(this, arguments); let b = null, bd = 1e18; for(const o of enemies.concat(allies)){ const d = (o.x-x)**2 + (o.y-y)**2; if(d < bd){ bd = d; b = o; } } const k = b ? (b.uid||b.type) + (allies.includes(b) ? '(ours)' : '') : '?'; hitBy[k] = (hitBy[k]||0)+1; return _hh.apply(this, arguments); };
     for(let s = 0; s < MAXS; s++){
       for(let i = 0; i < 100; i++){
         if(PAT){ if(i === 0 && s === 0){ player.x = PAT[0]*FIELD_K; player.y = PAT[1]*FIELD_K; } } else { player.x = 60; player.y = HUD_H + 60; player.hp = player.maxHp; player.sh = player.maxSh; }
@@ -69,6 +71,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
       if(waveOver){ endT = s + 1; break; }
     }
     const dbg = (typeof EV !== 'undefined' ? EV.filter(e => !e.done).map(e => e.t + ':' + e.a + '>' + e.w + (e.wa||e.a2||'')) : []).slice(0, 40);
+    log.push('HITS ' + JSON.stringify(hitBy));
     return {dbg, log, idleMax, idleAt, endT, objs: MLOG.objs.map(o => (o.side || 'main') + ': ' + o.txt + ' = ' + o.st), lines: MLOG.log.map(l => l.txt)};
   }, {K, MAXS, idle: mode === 'idle', spare: mode === 'spare', TYPESON: !!process.env.TYPES, TRACK: process.env.TRACK || '', PAT: process.env.PAT ? process.env.PAT.split(',').map(Number) : null});
   console.log(out.log.join('\n'));
