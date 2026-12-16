@@ -28,7 +28,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
   await page.waitForTimeout(300);
   await page.evaluate(HELPERS + '\nFS.fakeImages(); launchGame();');
   await page.waitForTimeout(200);
-  const out = await page.evaluate(({K, MAXS, idle, spare, TYPESON, TRACK, PROV_EVERY, PAT, PROV}) => {
+  const out = await page.evaluate(({K, MAXS, idle, spare, TYPESON, TRACK, PROV_EVERY, DIST, PAT, PROV}) => {
     const log = []; let last = '', idleRun = 0, idleMax = 0, idleAt = 0, endT = -1;
     const snap = () => {
       const c = {};
@@ -123,6 +123,8 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
       for(const a of allies){ if(a.dead || a.type === 'asteroid' || !(a.type === 'fighter' || a.type === 'bomber') || a.side !== 'ally') continue;
         let t = null; try { t = smallTarget(a); } catch(e){}
         if(t && t !== a && t.uid && hasSubsystems(t) && !subOK(t, 'engines') && enemies.includes(t) && !SEEN_AIM.has(a.uid + '>' + t.uid)){ SEEN_AIM.add(a.uid + '>' + t.uid); log.push('  AIMS-AT-DISABLED s' + s + ' ' + a.uid + ' -> ' + t.uid + ' (' + (t.type) + ')'); } }
+      if(DIST){ const [ia, ib] = DIST.split(','); const A = byId(ia)[0], B = byId(ib)[0]; if(A && B && s % (Number(PROV_EVERY)||10) === 0) log.push('  dist ' + ia + '-' + ib + ' s' + s + ' ' + Math.round(Math.hypot(A.x-B.x, A.y-B.y)) + ' hpA ' + Math.round(A.hp) + ' hpB ' + Math.round(B.hp)); }
+      if(DIST === 'NEAR'){ const P = byId('P1')[0]; if(P){ if(P._lh === undefined) P._lh = P.hp; if(P.hp < P._lh - 0.5){ const near = enemies.filter(e => !e.dead && e.type !== 'asteroid' && Math.hypot(e.x-P.x, e.y-P.y) < 1800).map(e => (e.uid||e.type) + '@' + Math.round(Math.hypot(e.x-P.x, e.y-P.y))); log.push('  P1 -' + Math.round(P._lh - P.hp) + ' at s' + s + ' hp' + Math.round(P.hp) + ' near ' + near.join(' ')); } P._lh = P.hp; } }
       if(TRACK && s % (Number(PROV_EVERY)||10) === 0){ for(const t of allies.concat(enemies).filter(e => e.uid === TRACK)) log.push((enemies.includes(t)?'E ':'A ') + '  track ' + t.uid + ' s' + s + ' x' + Math.round(t.x) + ' y' + Math.round(t.y) + ' v' + (t.v||0).toFixed(2) + ' bef ' + JSON.stringify(t.bef) + ' warp' + t.warp + ' out' + t.warpOut + ' hp' + Math.round(t.hp) + '/' + Math.round(t.maxHp||0) + ' type ' + t.type + ' dockTo ' + t.dockTo + ' land ' + t.land + ' carrier ' + t.carrier + ' launch ' + t.launchFrom + ' ride ' + t.rideId + ' drone ' + t.drone + ' crossing ' + t.crossing + ' rollT ' + t.rollT + ' LOCK ' + t.captureLock + ' cap ' + t.captured + ' eng ' + (typeof subOK==='function'&&hasSubsystems(t)?subOK(t,'engines'):'-') + ' tx' + Math.round(t.x) + ' ORD ' + JSON.stringify(ORD_DEFS[TRACK]||null).slice(0,60) + ' spawnT ' + spawnT); }
       if(PAT && s % 5 === 4) log.push('  lives ' + lives + ' player hp ' + Math.round(player.hp) + '/' + Math.round(player.maxHp) + ' sh ' + Math.round(player.sh||0) + ' at ' + Math.round(player.x/FIELD_K) + ',' + Math.round(player.y/FIELD_K) + ' s' + (s+1));
       const sn = snap(), key = JSON.stringify(sn);
@@ -135,7 +137,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
     log.push('HITS ' + JSON.stringify(hitBy));
     log.push('WATCH ' + (W.length ? W.length + ' finding(s):\n  ' + W.slice(0, 30).join('\n  ') : 'nothing odd'));
     return {dbg, log, idleMax, idleAt, endT, objs: MLOG.objs.map(o => (o.side || 'main') + ': ' + o.txt + ' = ' + o.st), lines: MLOG.log.map(l => l.txt)};
-  }, {K, MAXS, idle: mode === 'idle', spare: mode === 'spare', TYPESON: !!process.env.TYPES, TRACK: process.env.TRACK || '', PROV_EVERY: process.env.EVERY || 10, PROV: !!process.env.PROVOKE, PAT: process.env.PAT ? process.env.PAT.split(',').map(Number) : null});
+  }, {K, MAXS, idle: mode === 'idle', spare: mode === 'spare', TYPESON: !!process.env.TYPES, TRACK: process.env.TRACK || '', PROV_EVERY: process.env.EVERY || 10, DIST: process.env.DIST || '', PROV: !!process.env.PROVOKE, PAT: process.env.PAT ? process.env.PAT.split(',').map(Number) : null});
   console.log(out.log.join('\n'));
   if(process.env.DBG) console.log('OPEN EVENTS', out.dbg.join(' | '));
   console.log('\nEND at', out.endT, 's   longest empty field:', out.idleMax, 's (from ' + out.idleAt + ' s)');
