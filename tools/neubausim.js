@@ -85,7 +85,9 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
           if(w.still > 1000) wnote(t, o, 'stuck for 10 s with order ' + o.bef.t);
         } else w.still = 0;
         const mg = 0.03*MW;   // a little over the edge is not yet seen as leaving
-        if(!o.warpOut && (o.x < FB.x0 - mg || o.x > FB.x1 + mg || o.y < FB.y0 - mg || o.y > FB.y1 + mg)) wnote(t, o, 'off the field without a jump at ' + Math.round(o.x) + ',' + Math.round(o.y));
+        // small craft fly the whole world as the player does (v212), the rest the mission field
+        const bx = ordSmall(o) ? {x0:WX0, x1:WX1, y0:WY0, y1:WY1} : FB;
+        if(!o.warpOut && (o.x < bx.x0 - mg || o.x > bx.x1 + mg || o.y < bx.y0 - mg || o.y > bx.y1 + mg)) wnote(t, o, 'off the field without a jump at ' + Math.round(o.x) + ',' + Math.round(o.y));
         w.x = o.x; w.y = o.y; w.a = o.ang||0; w.h = o.head||0; w.r = r;
       }
     };
