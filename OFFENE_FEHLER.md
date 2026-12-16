@@ -33,6 +33,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
 | F200 | **FS2 Runde 2 (M61 bis M66)**: The Great Hunt, Painting Madness (neue Zusatzmission), Slaying Ravana, The Sixth Wonder, Into the Maelstrom, Feint! Parry! Riposte!; dazu schwere Strahlen von Großkampfschiffen im Nebel | v522 |
+| F211 | **Abgleich-Werkzeug und Nachbau-Prüfung** (`tools/abgleich.js`, Silvio 16.12.: vor FS1 Runde 2 bauen). Gegenprobe an alten Fassungen gefunden; neue Funde in M3, M4, M5 siehe Abschnitt F211, Silvios Entscheidung fehlt | v570 |
 | F207 | **Balance Hülle/Schild global je Schiff** (Silvio 16.12.: „wir haben leider ein Balancingproblem, wenn wir die Hüllen und Schildwerte 1 zu 1 aus den Tables übernehmen“; Bast extrem zäh, Elysium/Isis nicht lahmzulegen, Spieler/Jäger gehen zu leicht drauf). Versuch: Schalter `&bal=N` (N = Sekunden, die eine Fenris gegen Apollo mit 2× ML-16 hält, Anubis immer 3 s; Kurve durch Tabellenwert Hülle+Schild, auch Subsysteme und Schildladung; Zerstörer und größer und das Spielerschiff unverändert). Prüfmission `&m=88`. Ohne `&bal` alles wie bisher. v545: Silvio „Die Jäger haben Schilde, die ich mit den ML-16 nicht durchdringen kann“ – Ursache: Spielerwaffen trugen die FS2-Faktoren (ML-16 Schild 0,125); FS1-Tabellen kennen keine, im FS1-Strang zählt jeder Treffer jetzt voll (`wpnF`). v546: Silvio „NIMM DOCH EINFACH DIE SCHEIß SCHILDE WEG“ – Prüfmission 88 ohne Schilde (wie die FS1-Originale). v547: Silvio „Da der Fenris sich wehrt, hab ich keine Chance“ – Fenris in der Prüfmission feuert nicht (silent) – wirkte nicht, weil der Zweig für gegnerische Großkampfschiffe holdFire/silent nicht weitergab; v548 behoben, im Nachbau geprüft (0 Schaden am Spieler). Silvio wählt N. Offen danach: Rufkosten nach alter Hüllentabelle (`allyCost`) | v544–v550 |
 | F201 | **Silvios Kritik an FS2 Runde 2 (v522), 14.12.2026**: siehe Abschnitt F201, noch nichts behoben | v522 |
 | F175 | **Fracht aus der falschen Ära in M41 und M43** (Silvio, 4.12.2026, mit Bild der SFr Lalitha: „Wieso hat die SFR Lalitha einen FS2-Ära Frachtcontainer? Wir sind nicht im FS-Strang. Wofür habe ich den Objekten vor MONATEN schon Ära-Flags gegeben, wenn du sie einfach überall wo es nur geht ignorierst?“). Derselbe Fehler wie F124 in M21. Behoben mit `fcsc5`; dazu prüft `swtest` jetzt die Ära-Angaben jedes Rumpfes. Die Anubis bekam auf Silvios Wahl das STR-Flag | v424 |
@@ -67,6 +68,20 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
+
+## F211 — Abgleich-Werkzeug und Nachbau-Prüfung, v570, 16.12.2026, Urteil offen
+
+Silvio (Karte 16.12. 21:21): vor Runde 2 zuerst ein Werkzeug, das jede Mission neben ihre .fs2 legt (Befehle, Ankunftsketten, Ziele, Fraktionskampf; bewusste Abweichungen werden in der Mission markiert und nicht mehr gemeldet), und Nachbau-Prüfungen ohne ihn. „Werkzeuge müssen wirklich gründlich sein“, „Abweichungen wird es immer geben“.
+
+`node tools/abgleich.js <logic.html> <M> [nur=abgleich|pruefung] [laeufe=3] [sek=300] [verluste=1] [namen=<neuere logic.html>]` (Leser der .fs2: `tools/fs2lesen.js`). Abgleich: Zuordnung FS3-Kennung ↔ Original (automatisch über Name/Klasse/Kürzel, sonst `abgleich.namen` in der Mission), dann Ankunft/Abflug, Befehle (AI Goals + add-goal), Ziele (#Goals) ↔ Knöpfe, Seiten und feud, Eigenschaften (no-shields, unverwundbar, Anfangshülle). Jede Meldung hat einen Schlüssel; `abgleich.gewollt:{'schluessel':'Grund'}` (auch mit `*` am Ende, auch `pruefung:…`) blendet sie aus. Nachbau: je 3 Läufe mit festem Zufall (Spieler arbeitet Aufträge ab / Spieler untätig): Knopf je einmal grün, Knopf erscheint, Ereigniskopie des Spiels, Befehl kommt an und sitzt, Jagdbefehl trifft sein Ziel (≥ 60 %), Schutz-Jäger beim Schutzschiff, eigene Jäger schonen lahmgelegte Schiffe, Mission endet. `stoer=jagd` prüft das Werkzeug selbst.
+
+Gegenprobe (jede Prüfung schlägt an der alten Fassung an, an v570 nicht): v552 wa-Fehler (Befehle gingen an den Auslöser), v539 no-shields fehlt, v553 T2E zielt auf die lahmgelegte Rasputin, v564 Alpha verlässt die Plato (bis 1260 m), v565 feud fehlt und Unknown 4 jagt auch Virgo, v568 „Identify the unknowns“ nie grün. Nicht erfassbar: Maßstab/Tempo, Wartezeiten, Aussehen, Kisten-Lage.
+
+Neue Funde an v570 (M1–M5 abgenommen, noch nichts geändert):
+- M3 „Protect the cargo“ wird nie grün, auch wenn alle Kisten heil sind (Abschluss beim Abzug wertet unmarkierte neutrale Kisten als verloren, `objEndState`).
+- M4 endet nie, wenn die Rasputin entkommt (alle Schlüsse brauchen `zerstoert R1` oder die Intelligence).
+- M5 Delta und Rettungskapsel ohne `noShield` (Original no-shields); die erste Schivanerstaffel springt im Original 5 s nach dem Tod der Taurus ab, bei uns nicht.
+- Die übrigen Abgleich-Meldungen M1–M5 (M1 7, M2 10, M3 27, M4 32, M5 ~35) sind noch nicht als gewollt markiert.
 
 ## F200 — FS2 Runde 2 (M61 bis M66), v522, 14.12.2026, Urteil offen
 

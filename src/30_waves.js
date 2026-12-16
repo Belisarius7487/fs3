@@ -3545,6 +3545,8 @@ const SCRIPT_WAVES = {
   // The ace comes when nine of the twelve are down (the Hard condition of the
   // original always holds, Silvio 15.12.2026).
   2: {name:'The Field of Battle', era:'fs1', orig:2, mass:0.23, ship:'fiapollo', fac:'hol', o:'clear', live:20, stillRocks:true,
+      // comparison with the original file (tools/abgleich.js)
+      abgleich:{namen:{R1:'-', W:'Alpha 2+Alpha 3', W4:'Alpha 4', AC:'Ace'}},
       ziel:'Destroy all Vasudan fighters',
       zielKurz:'Vasudan fighters', zielZu:'AR+CN+PI+VI',
       zielSoll:12, zielZaehl:'abschuss',
@@ -3597,6 +3599,9 @@ const SCRIPT_WAVES = {
   // the containers, the Omega comes for the prototype once the field is
   // clear, Scorpio hunts her and the Orff ends it.
   3: {name:'Small Deadly Space', era:'fs1', orig:3, mass:0.57, ship:'fiapollo', fac:'hol', o:'clear', live:30,
+      abgleich:{namen:{W1:'Alpha 2', CG:'Cargo 3+Cargo 4+Cargo 6+Cargo 7+Cargo 8+Cargo 9', C5:'Cargo 5', P1:'Cargo 2', C1:'Cargo 1',
+                       SC:'Scorpio 1+Scorpio 2', S3:'Scorpio 3', SC2:'Scorpio#2', SC3:'Scorpio#3', SC4:'Scorpio#4',
+                       SC5:'Scorpio#5', SC6:'Scorpio#6', SC7:'Scorpio#7', SC8:'Scorpio#8'}},
       ziel:'Secure the area', zielKurz:'Secure area',
       brief:{text:'Vasudans are raiding our cargo depots and try to steal what\'s ours. '+
                   'Destroy any strike craft you encounter and keep our cargo safe.\n'+
@@ -3729,6 +3734,8 @@ const SCRIPT_WAVES = {
   // freighter path and run when hurt; a disabled Omega (engines) is taken by
   // the Comet, a disabled Rasputin by Intelligence (bonus).
   4: {name:'Avenging Angels', era:'fs1', orig:4, mass:0.27, ship:'fivalyrie', fac:'hol', o:'clear', live:30,
+      abgleich:{namen:{WA:'Alpha 2+Alpha 3', WB:'Beta', TA:'Traitors Alpha', TB:'Traitors Beta', HR:'Aries 1+Aries 2', OS:'Aries 3',
+                       T2:'GT Intelligence 1', T2E:'GT Intelligence 2'}},
       ziel:'Disable the Omega', zielKurz:'Omega', zielZu:'O1',
       brief:{text:'The GTT Omega is transporting defected Terran personnel and is to be taken '+
                   'intact. Disable her so she cannot run. '+
@@ -3840,6 +3847,8 @@ const SCRIPT_WAVES = {
   // the Taurus, then the Shivan unknowns. No scripted deaths: the Plato
   // falls only to the Shivans; under 20 % hull the Hermes starts.
   5: {name:'Out of the Dark, Into the Night', era:'fs1', orig:5, mass:0.16, feud:true, ship:'fiapollo', fac:'hol', o:'clear', live:30,
+      abgleich:{namen:{W:'Alpha 2+Alpha 3+Alpha 4', AR:'Aries 1+Aries 2+Aries 4', AO:'Aries 3', VI:'Virgo 1+Virgo 2+Virgo 4+Virgo 5', VO:'Virgo 3',
+                       US:'Unknown', US2:'Unknown 5+Unknown 7', U6:'Unknown 6+Unknown 8', US3:'-', US4:'-', H1:'Plato Escape'}},
       nodes:[{id:'N1', x:763, y:261, label:'Ribos Jump Node'}],
       ziel:'Protect the Plato', zielKurz:'Plato', zielZu:'P1',
       brief:{text:'Our job is to protect the science vessel GTSC Plato crossing this sector.\n'+
