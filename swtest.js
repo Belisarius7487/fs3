@@ -61,7 +61,7 @@ const SCRIPT_WAVES = eval('(' + body('const SCRIPT_WAVES =').replace(/^const SCR
 // gerettet / verloren count protected ships, they name no unit.
 // 'gemerkt' names a note the mission wrote to itself with 'merken', not a
 // ship (F149, v372).
-const TRIG_NO_ID  = new Set(['sek', 'zeit', 'erfuellt', 'gerettet', 'verloren', 'entkommen', 'aufgeflogen', 'gemerkt', 'spielerUeber']);
+const TRIG_NO_ID  = new Set(['sek', 'zeit', 'feldFrei', 'erfuellt', 'gerettet', 'verloren', 'entkommen', 'aufgeflogen', 'gemerkt', 'spielerUeber']);
 const EFFECT_UNIT = new Set(['einwarpen', 'seite', 'raus', 'heilen', 'kapern', 'freigeben', 'kulisse', 'ruf', 'opfer', 'aufdecken', 'absetzen']);
 
 let errors = 0, missions = 0;

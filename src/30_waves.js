@@ -3940,6 +3940,12 @@ const SCRIPT_WAVES = {
        {t:'verlaesst', a:'P1', w:'zielerfuellt', a2:'The Plato is through'},
        {t:'verlaesst', a:'P1', w:'nebenEnde', a2:'', fuer:'Unknowns'},
        {t:'verlaesst', a:'P1', w:'abzug', a2:''},
+       // F211 (Silvio 16.12.2026, card "Erfolg"): the Shivans took out her
+       // navigation, she stands in the node and cannot jump (GRUNDREGELN 7).
+       // Once the Taurus is gone and no foe is left, she has held out.
+       {t:'feldFrei', b:5, wenn:[{t:'subsystem', a:'P1', b:'navigation'}, {t:'alleZerstoert', a:'KA'}], w:'zielerfuellt', a2:'The Plato holds out'},
+       {t:'feldFrei', b:5, wenn:[{t:'subsystem', a:'P1', b:'navigation'}, {t:'alleZerstoert', a:'KA'}], w:'nebenEnde', a2:'', fuer:'Unknowns'},
+       {t:'feldFrei', b:5, wenn:[{t:'subsystem', a:'P1', b:'navigation'}, {t:'alleZerstoert', a:'KA'}], w:'abzug', a2:''},
        {t:'alleZerstoert', a:'P1', solange:{t:'da', a:'H1'}, w:'zielverfehlt', a2:'The Plato is lost'},
        {t:'vernichtet', a:'P1+H1', w:'zielverfehlt', a2:'The Plato and her pod are lost'},
        {t:'vernichtet', a:'P1+H1', w:'abzug', a2:''},
@@ -10633,6 +10639,8 @@ let EV_FLAG = {};
 // her target and struck. She dies in the blast, so 'vernichtet' alone
 // cannot tell a kill in time from a kill on impact.
 let EV_RAM = {};
+// F211 (M5): ticks the field has been free of foes, none queued either
+let FIELD_FREE_T = 0;
 let evReinf = false, evReinfCd = 0;
 // v257: the faction a 'nachschub' names ('shivan'), else the wave's own.
 let evReinfFac = '';
@@ -10658,7 +10666,7 @@ function evReset(){
   if(typeof DK_PLAN !== 'undefined') DK_PLAN = {wave: null, g: {}};   // F99: containers placed afresh
   EV_REPAIRED = {}; EV_REPFAIL = {};
   DRIVE_Q = []; DRIVE_NEXT = 0;
-  EV_TAKEN = {}; EV_FLED = {}; EV_REPL = {}; EV_HIT = {}; EV_LABEL = {}; EV_MARK = {}; EV_PLAN = {}; EV_FLAG = {}; EV_RAM = {}; PREY_ON = false;
+  EV_TAKEN = {}; EV_FLED = {}; EV_REPL = {}; EV_HIT = {}; EV_LABEL = {}; EV_MARK = {}; EV_PLAN = {}; EV_FLAG = {}; EV_RAM = {}; FIELD_FREE_T = 0; PREY_ON = false;
   missionTimer = {end:0, label:''}; missedJumps = 0;
   evReinf = false; evReinfCd = 0; evReinfGap = EV_REINF_GAP; evReinfFac = '';
 }
@@ -10924,6 +10932,10 @@ function evTrig(ev){
     case 'gemerkt':      return !!EV_FLAG[ev.a];
     // F154: this capital ship reached her target on a ram course and struck.
     case 'gerammt':      return evIds(ev.a).every(function(id){ return !!EV_RAM[id]; });
+    // F211 (Silvio 16.12.2026, M5: the Plato stuck in the node without her
+    // navigation counts as a success): no foe left on the field and none
+    // queued, for b seconds (default 5).
+    case 'feldFrei':     return FIELD_FREE_T >= (ev.b || 5)*TICK_HZ;
     case 'erfuellt':
       // Zu Wellenbeginn ist noch nichts im Feld, und "nichts zu tun" sieht
       // aus wie "erledigt". Erst wenn der Auftrag einmal bestanden hat.
@@ -11568,6 +11580,10 @@ function tickEvents(){
   }
   // TAG marks run down (v169).
   for(const e of enemies) if(e.tagT>0) e.tagT--;
+  // F211: how long the field has been free of foes (trigger feldFrei)
+  const _foe = enemies.some(function(e){ return !e.dead; })
+            || spawnQ.some(function(q){ return q.type!=='protect' && q.type!=='allyfi' && q.type!=='allybo'; });
+  FIELD_FREE_T = _foe ? 0 : FIELD_FREE_T + 1;
   // Ort mitschreiben, solange die Schiffe noch da sind.
   // F211: with the way her nose points, for an arrival behind her (atBack)
   const _nose = o => (o.head != null) ? o.head : (typeof ordNose === 'function') ? ordNose(o) : null;
