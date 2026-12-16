@@ -449,6 +449,9 @@ function mkEnemy(type, spr0, yWant){
 // shield, subsystem), set by the player's hit code around the call
 // (v186). Without it a hit counts the same everywhere, as before.
 let DMG_F = null;
+// F208: the bolt being applied (its vx/vy), so a subsystem lying under the
+// spot where it struck the hull can be found (subAt). null otherwise.
+let HIT_DIR = null;
 // ── POINTS (v202, Silvio) ────────────────────────────────────
 // The player earns what he does himself: every point of hull he takes off
 // an enemy is a point, the moment it comes off. Shield he shoots down is

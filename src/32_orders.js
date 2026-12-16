@@ -284,7 +284,9 @@ function ordEnemy(e){
   const tgt = ordMove(e);
   if(e.dead || e.warpOut > 0) return;
   if(ordSmall(e)){
-    if(!coverHolds()){
+    // F208: a craft that plays dead in the original (holdFire) fires
+    // nothing, missiles included, until an order or the player wakes her.
+    if(!coverHolds() && !e.holdFire && !e.silent){
       if(--e.fT <= 0) smallFire(e, tgt || smallTarget(e));
       turretTick(e, false);
       fireSecondaries(e, WPN[e.type]);

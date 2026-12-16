@@ -3555,18 +3555,18 @@ const SCRIPT_WAVES = {
        {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:75.6, y:205.4, noShield:true, bef:{t:'guard', z:'player'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:53.1, y:205.4, noShield:true, bef:{t:'guard', z:'player'}},
        {id:'W4', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:60.4, y:205.4, noShield:true, bef:{t:'guard', z:'player'}},
-       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:435.0, y:464.3, noShield:true, noWarp:true, bef:{t:'stay'}},
-       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:432.3, y:464.3, noShield:true, noWarp:true, bef:{t:'stay'}},
-       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:441.0, y:464.3, noShield:true, noWarp:true, bef:{t:'stay'}},
-       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', x:592.0, y:41.4, noShield:true, noWarp:true, bef:{t:'stay'}},
-       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', x:598.1, y:41.4, noShield:true, noWarp:true, bef:{t:'stay'}},
-       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', x:598.8, y:41.4, noShield:true, noWarp:true, bef:{t:'stay'}},
-       {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', x:350.0, y:252.4, noShield:true, noWarp:true, bef:{t:'stay'}},
-       {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', x:372.2, y:252.4, noShield:true, noWarp:true, bef:{t:'stay'}},
-       {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', x:373.5, y:252.4, noShield:true, noWarp:true, bef:{t:'stay'}},
-       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:738.7, y:329.4, noShield:true, noWarp:true, bef:{t:'stay'}},
-       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:736.7, y:329.4, noShield:true, noWarp:true, bef:{t:'stay'}},
-       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:746.1, y:329.4, noShield:true, noWarp:true, bef:{t:'stay'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:435.0, y:464.3, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:432.3, y:464.3, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:441.0, y:464.3, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', x:592.0, y:41.4, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', x:598.1, y:41.4, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', x:598.8, y:41.4, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', x:350.0, y:252.4, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', x:372.2, y:252.4, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', x:373.5, y:252.4, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:738.7, y:329.4, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:736.7, y:329.4, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:746.1, y:329.4, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
        {id:'AC', c:'fi', n:1, size:1, spr:'fiseth', wait:true, label:'Vasudan ace', x:436.4, y:270.7, noShield:true, bef:{t:'stay'}}
      ], ev:[
        // a wing wakes when one of ours is within 1250 m of the original
@@ -10914,7 +10914,9 @@ function evFire(ev){
     case 'befehl':
       if(ev.bef){
         ORD_DEFS[arg] = JSON.parse(JSON.stringify(ev.bef));
-        for(const u of byId(arg)){ u.bef = JSON.parse(JSON.stringify(ev.bef)); u.wpI = 0; u._edge = false; }
+        for(const u of byId(arg)){ u.bef = JSON.parse(JSON.stringify(ev.bef)); u.wpI = 0; u._edge = false;
+          // F208: a new order wakes a ship that played dead (holdFire)
+          if(u.holdFire && !u.silent) u.holdFire = false; }
       }
       break;
     case 'auftrag':
@@ -11623,7 +11625,7 @@ function scriptUnit(u, fac, q){
           put({time:t0 + w*110 + k*WING_STAGGER,
                type: ally ? (u.c==='bo' ? 'allybo' : 'allyfi') : ty, spr:hull, wing:ally?0:wid,
                y: yy + (k-(sz-1)/2)*WING_SPACING*0.5, x:u.x, rammer:u.ram,
-               disguised:u.disguised, scan:u.scan?1:0, scanFirst:u.scanFirst, hurt:u.hurt, noWarp:u.noWarp, noShield:u.noShield,
+               disguised:u.disguised, scan:u.scan?1:0, scanFirst:u.scanFirst, hurt:u.hurt, noWarp:u.noWarp, noShield:u.noShield, holdFire:u.holdFire, silent:u.silent,
                // v323: a fighter can be a capture target too (M21, the
                // Dragon). capture was carried for capital ships and for
                // freighters, but not here, so the lock never reached her

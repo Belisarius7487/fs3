@@ -1827,7 +1827,7 @@ function update(){
         if(b.aimR && !b.aimR.dead && e.reactors && e.reactors.indexOf(b.aimR)>=0){
           const _rb=reactorPos(e, b.aimR); _bx=_rb.x; _by=_rb.y;
         }
-        STATS.hits++;plogHit(b);e.shotAt=true;DMG_F=b.f||null;damageEnemy(e,(b.dmg||22),_bx,_by,!b.ally,'bolt',(b.cap||b.flak)?'capgun':(b.shard?'shard':'gun'));DMG_F=null;
+        STATS.hits++;plogHit(b);e.shotAt=true;DMG_F=b.f||null;HIT_DIR=b;damageEnemy(e,(b.dmg||22),_bx,_by,!b.ally,'bolt',(b.cap||b.flak)?'capgun':(b.shard?'shard':'gun'));DMG_F=null;HIT_DIR=null;
         // F169: the Leech Cannon's own work, beside the damage (56_banks.js).
         if(b.wpn==='leech') leechHit(e);
         } finally { if(_hf) hullFxEnd(_hf); }

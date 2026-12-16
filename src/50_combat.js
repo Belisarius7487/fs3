@@ -2319,6 +2319,27 @@ function subAt(e, hx, hy){
     const rr = subRadius(e, s), d2 = dx*dx+dy*dy;
     if(d2 <= rr*rr && d2 < bd){ bd = d2; best = s; }
   }
+  if(best || !HIT_DIR) return best;
+  // F208 (Silvio 16.12.2026: the Isis engine could only be hit from below):
+  // a bolt strikes the outline of the hull first, often beside a system
+  // that sits inside it. A system the bolt would have gone on to reach -
+  // ahead of the hit, within the hull's half depth, its circle across the
+  // line of flight - takes the hit as well.
+  const v = Math.hypot(HIT_DIR.vx || 0, HIT_DIR.vy || 0);
+  const img = IMGS[e.img];
+  if(!(v > 0) || !img) return null;
+  const ux = HIT_DIR.vx/v, uy = HIT_DIR.vy/v;
+  const deep = Math.min(img.width, img.height)*e.sc*0.6;
+  let bt = Infinity;
+  for(const s of e.subs){
+    if(s.dead) continue;
+    const p = subPos(e, s);
+    const cx = p.x-hx, cy = p.y-hy;
+    const t = cx*ux + cy*uy;
+    if(!(t > 0) || t > deep) continue;
+    const off = Math.abs(cx*uy - cy*ux), rr = subRadius(e, s);
+    if(off <= rr && t < bt){ bt = t; best = s; }
+  }
   return best;
 }
 
@@ -3959,8 +3980,28 @@ function drawBeams(e) {
   for(const b of e.beams) {
     // v198: a turret on the far flank glows under the hull (drawBeamRays)
     if(typeof mountHid === 'function' && mountHid(e, b)) continue;
+    // F208 (Silvio 16.12.2026): the ray runs under every hull, so the
+    // charge and the muzzle orb do too - not drawn where another ship's
+    // hull covers the turret.
+    if((b.state === 'charging' || b.state === 'firing') && beamOrbCovered(e, b)) continue;
     drawBeamOrb(e, b);
   }
+}
+function beamOrbCovered(e, b){
+  if(typeof onHullAt !== 'function') return false;
+  const m = mountPosV(e, b);
+  // only ships drawn in front of her: the smaller footprint comes later
+  // (the order of SHIPS_ON_FIELD in draw())
+  const foot = function(o){ const i = IMGS[o.img]; return i ? i.width*o.sc*i.height*o.sc : 0; };
+  const fe = foot(e);
+  const test = function(o){
+    if(o === e || o.dead || o.warp > 0 || o.ghost || o.type === 'asteroid') return false;
+    if(foot(o) >= fe) return false;
+    return onHullAt(o, m.x, m.y);
+  };
+  for(const o of enemies) if(test(o)) return true;
+  for(const o of allies) if(test(o)) return true;
+  return false;
 }
 // v198 (Silvio: the Sathanas firing on her way through the Knossos had
 // rays but no orbs): a ship still coming out of her vortex shows her charge
