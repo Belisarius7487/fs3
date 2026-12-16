@@ -23,6 +23,25 @@ function sheetWeapon(name, strand){
   const t = SHEETS[strand || sheetStrand()];
   return (t && name) ? (t.w[name] || null) : null;
 }
+// Balance trial (Silvio, 16.12.2026): &bal=N sets how many seconds a GTC
+// Fenris holds under the steady fire of an Apollo with two ML-16 (17 a
+// second, FS1 sheet); a PVF Anubis always holds 3 s. Every other ship gets
+// its own time from the same curve through its table value (hull + shield),
+// so the order of the tables stays and only the spread shrinks. Hull,
+// shield and shield recharge of a ship scale by the same factor; destroyers
+// and bigger are left alone for now. Without &bal nothing changes.
+let BAL_F = null; // seconds a Fenris lasts vs. 2x ML-16 Apollo (&bal=N), read lazily (urlNum lives in 10_core.js)
+const BAL_REF_DPS = 17, BAL_T_ANUBIS = (55.2 + 69.0)/17, BAL_T_FENRIS = 2758.6/17;
+function balFactor(rec){
+  if(BAL_F === null) BAL_F = (typeof urlNum === 'function') ? urlNum('bal', 0, 0, 600) : 0;
+  if(!(BAL_F > 0) || !rec) return 1;
+  if(rec.c === 'de' || rec.c === 'sj' || rec.c === 'st') return 1;
+  const t = ((rec.h || 0) + (rec.s || 0))/BAL_REF_DPS;
+  if(!(t > 0)) return 1;
+  const p = Math.log(BAL_F/3)/Math.log(BAL_T_FENRIS/BAL_T_ANUBIS);
+  const T = 3*Math.pow(t/BAL_T_ANUBIS, p);
+  return T/t;
+}
 // Speed in game units per logic step, turn rate in radians per logic step.
 function sheetStep(rec){ return rec.v * SHEET_UPM / TICK_HZ; }
 function sheetTurn(rec){ return rec.w / TICK_HZ; }
@@ -37,11 +56,13 @@ function applySheet(o){
   o._sheet = rec;
   if(!rec){ if(o.img) SHEET_MISSING[o.img] = true; return; }
   const hf = (o.maxHp > 0 && o.hp != null) ? Math.max(0, Math.min(1, o.hp/o.maxHp)) : 1;
-  o.maxHp = rec.h;
-  o.hp = rec.h*hf;
+  const bk = balFactor(rec);
+  o.maxHp = rec.h*bk;
+  o.hp = o.maxHp*hf;
   const sf = (o.maxSh > 0 && o.sh != null) ? Math.max(0, Math.min(1, o.sh/o.maxSh)) : 1;
-  o.maxSh = o.noShield ? 0 : (rec.s || 0);   // the original file marks her no-shields
+  o.maxSh = o.noShield ? 0 : (rec.s || 0)*bk;   // the original file marks her no-shields
   o.sh = o.maxSh*sf;
+  if(bk !== 1 && o.maxSh > 0) o.shRe = (o.shRe || SMALL_SH_RE)*bk;
   o.cls = rec.c;
   sheetSubs(o, rec);
   o.spd = sheetStep(rec);
@@ -71,7 +92,7 @@ function sheetSubs(o, rec){
     if(!code) continue;
     const pct = rec.sub && rec.sub[code];
     const f = q.maxHp > 0 ? Math.max(0, Math.min(1, q.hp/q.maxHp)) : 1;
-    q.maxHp = Math.max(1, rec.h*(pct ? pct/100 : cf));
+    q.maxHp = Math.max(1, rec.h*balFactor(rec)*(pct ? pct/100 : cf));
     q.hp = q.dead ? 0 : q.maxHp*f;
   }
 }
@@ -94,11 +115,17 @@ function sheetPlayer(){
   if(!rec){ SHEET_MISSING[player.ship] = true; return; }
   const hf = player.maxHp > 0 ? player.hp/player.maxHp : 1;
   const sf = player.maxSh > 0 ? player.sh/player.maxSh : 1;
-  player.baseHp = rec.h;
-  player.maxHp = rec.h;
-  player.hp = Math.max(1, rec.h*hf);
-  player.maxSh = rec.s || 0;
+  // The balance trial leaves the player's own ship as the table has it: he
+  // already goes down too easily (Silvio 16.12.2026), so &bal must not
+  // make him weaker.
+  const bk = 1;
+  player.baseHp = rec.h*bk;
+  player.maxHp = rec.h*bk;
+  player.hp = Math.max(1, player.maxHp*hf);
+  player.maxSh = (rec.s || 0)*bk;
   player.sh = player.maxSh*sf;
+  if(player._shReBase == null && player.shRecharge != null) player._shReBase = player.shRecharge;
+  if(player._shReBase != null) player.shRecharge = player._shReBase*bk;
   player.spd = sheetStep(rec);
   player.turn = sheetTurn(rec);
 }

@@ -22,7 +22,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = [];
   page.on('pageerror', e => errs.push(String(e.message || e)));
-  await page.goto('file://' + tmp + '?m=' + mission);
+  await page.goto('file://' + tmp + '?m=' + mission + (process.env.BAL ? '&bal=' + process.env.BAL : ''));
   await page.waitForTimeout(300);
   await page.evaluate(HELPERS + '\nFS.fakeImages(); launchGame();');
   await page.waitForTimeout(200);

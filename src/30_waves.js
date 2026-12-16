@@ -3307,6 +3307,36 @@ const SCRIPT_WAVES = {
   // Test bench for the giants (F202 step 4), &m=89: the Colossus runs
   // straight along the bottom and never turns, the Sathanas has no order
   // and stands and fights above her. A few fighters on each side.
+  // Test bench for the hull/shield balance trial (Silvio, 16.12.2026),
+  // reached with &m=88 and &bal=N (N = seconds a Fenris lasts under an
+  // Apollo with two ML-16, Anubis always 3 s). Wave after wave: Anubis,
+  // Seth and Horus, Osiris bombers, then a Bast, an Elysium and an Isis that
+  // stand still (engines can be disabled), last a Fenris.
+  88:{name:'Test: Balance', era:'fs1', orig:1, ship:'fiapollo', fac:'shivan', o:'clear', live:30,
+      ziel:'Shoot them all', u:[
+       {id:'B1', c:'fi', n:1, size:1, spr:'fianubis', fac:'hol', wait:true, x:600, y:230, bef:{t:'chase', z:'player'}},
+       {id:'B1', c:'fi', n:1, size:1, spr:'fianubis', fac:'hol', wait:true, x:620, y:250, bef:{t:'chase', z:'player'}},
+       {id:'B1', c:'fi', n:1, size:1, spr:'fianubis', fac:'hol', wait:true, x:600, y:270, bef:{t:'chase', z:'player'}},
+       {id:'B2', c:'fi', n:1, size:1, spr:'fiseth', fac:'hol', wait:true, x:600, y:220, bef:{t:'chase', z:'player'}},
+       {id:'B2', c:'fi', n:1, size:1, spr:'fiseth', fac:'hol', wait:true, x:620, y:240, bef:{t:'chase', z:'player'}},
+       {id:'B2', c:'fi', n:1, size:1, spr:'fihorus', fac:'hol', wait:true, x:600, y:260, bef:{t:'chase', z:'player'}},
+       {id:'B2', c:'fi', n:1, size:1, spr:'fihorus', fac:'hol', wait:true, x:620, y:280, bef:{t:'chase', z:'player'}},
+       {id:'B3', c:'bo', n:1, size:1, spr:'boosiris', fac:'hol', wait:true, x:620, y:235, bef:{t:'chase', z:'player'}},
+       {id:'B3', c:'bo', n:1, size:1, spr:'boosiris', fac:'hol', wait:true, x:620, y:265, bef:{t:'chase', z:'player'}},
+       {id:'B4', c:'fr', n:1, spr:'frbast', fac:'hol', wait:true, t:2, x:520, y:160, silent:true, noFlee:true, label:'PVFr Bast', bef:{t:'stay'}},
+       {id:'B4', c:'tr', n:1, spr:'trelysium', fac:'hol', wait:true, t:2, x:600, y:250, silent:true, noFlee:true, label:'GTT Elysium', bef:{t:'stay'}},
+       {id:'B4', c:'tr', n:1, spr:'trisis', fac:'hol', wait:true, t:2, x:520, y:340, silent:true, noFlee:true, label:'PVT Isis', bef:{t:'stay'}},
+       {id:'B5', c:'cr', n:1, spr:'crfenris', fac:'hol', wait:true, noShield:true, x:620, y:250, noFlee:true, label:'GTC Fenris', bef:{t:'stay', h:0}}
+      ], ev:[
+       {t:'sek', a:3, w:'einwarpen', a2:'B1'},
+       {t:'alleZerstoert', a:'B1', d:3, w:'einwarpen', a2:'B2'},
+       {t:'alleZerstoert', a:'B2', d:3, w:'einwarpen', a2:'B3'},
+       {t:'alleZerstoert', a:'B3', d:3, w:'einwarpen', a2:'B4'},
+       {t:'alleZerstoert', a:'B4', d:3, w:'einwarpen', a2:'B5'},
+       {t:'vernichtet', a:'B5', w:'zielerfuellt', a2:'All down'},
+       {t:'vernichtet', a:'B5', w:'abzug', a2:''}
+      ]},
+
   89:{name:'Test: Giants', ship:'fimyrmidon', pri:['subach'], sec:'harpoon', fac:'shivan', o:'clear', live:12,
       ziel:'Watch the rules', u:[
        {id:'W1', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', x:60, y:250, label:'Alpha'},
