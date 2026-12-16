@@ -188,7 +188,17 @@ function eShards(x, y, sh, fac){
 }
 
 // The capital ship a bomb is meant for: the nearest one of the other side.
+// F210 (Silvio 16.12.2026, M5: "Die Taurus wird gar nicht von den Shivanern
+// angegriffen"): in a fight between two hostile factions a hunter's ordnance
+// goes at the ship her order names.
+function aiOrderFoe(e){
+  if(e.side === 'ally' || !waveFeud || !e.bef || e.bef.t !== 'chase' || typeof ordTarget !== 'function') return null;
+  const t = ordTarget(e);
+  return (t && !t.dead && t.side !== 'ally' && t !== player && t.faction && t.faction !== e.faction) ? t : null;
+}
 function aiCapTarget(e, x, y){
+  const _of = aiOrderFoe(e);
+  if(_of && !isSmallShip(_of)) return _of;
   let best = null, bd = Infinity;
   const list = (e.side === 'ally') ? enemies : allies;
   for(const o of list){
@@ -204,6 +214,8 @@ function aiCapTarget(e, x, y){
 // The nearest target of the other side for a missile.
 function aiSmallTarget(e, x, y){
   if(e.side === 'ally') return nearestEnemy(x, y);
+  const _of = aiOrderFoe(e);
+  if(_of && isSmallShip(_of)) return _of;
   // A Ptah out of sight is not a target (v170).
   let best = (GS==='playing' && playerSeen()) ? player : null;
   let bd = best ? (player.x-x)**2 + (player.y-y)**2 : Infinity;

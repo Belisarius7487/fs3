@@ -3839,7 +3839,7 @@ const SCRIPT_WAVES = {
   // the field edge): the Plato flies to the jump node; two Vasudan wings and
   // the Taurus, then the Shivan unknowns. No scripted deaths: the Plato
   // falls only to the Shivans; under 20 % hull the Hermes starts.
-  5: {name:'Out of the Dark, Into the Night', era:'fs1', orig:5, mass:0.16, ship:'fiapollo', fac:'hol', o:'clear', live:30,
+  5: {name:'Out of the Dark, Into the Night', era:'fs1', orig:5, mass:0.16, feud:true, ship:'fiapollo', fac:'hol', o:'clear', live:30,
       nodes:[{id:'N1', x:763, y:261, label:'Ribos Jump Node'}],
       ziel:'Protect the Plato', zielKurz:'Plato', zielZu:'P1',
       brief:{text:'Our job is to protect the science vessel GTSC Plato crossing this sector.\n'+
@@ -3863,7 +3863,7 @@ const SCRIPT_WAVES = {
        {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:333.2, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
        {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:319.0, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
        {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:323.8, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
-       {id:'U4', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, x:342.6, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
+       {id:'U4', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, x:342.6, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},   // F210: Unknown 4 in the original only chases the Taurus
        {id:'US2', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
        {id:'US2', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
        {id:'U6', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
