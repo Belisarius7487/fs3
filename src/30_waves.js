@@ -3544,7 +3544,7 @@ const SCRIPT_WAVES = {
   // (factor 0.23); a wing wakes when one of ours comes near and hunts Alpha.
   // The ace comes when nine of the twelve are down (the Hard condition of the
   // original always holds, Silvio 15.12.2026).
-  2: {name:'The Field of Battle', era:'fs1', orig:2, ship:'fiapollo', fac:'hol', o:'clear', live:20, stillRocks:true,
+  2: {name:'The Field of Battle', era:'fs1', orig:2, mass:0.23, ship:'fiapollo', fac:'hol', o:'clear', live:20, stillRocks:true,
       ziel:'Destroy all Vasudan fighters',
       zielKurz:'Vasudan fighters', zielZu:'AR+CN+PI+VI',
       zielSoll:12, zielZaehl:'abschuss',
@@ -3596,7 +3596,7 @@ const SCRIPT_WAVES = {
   // file by the global rules (factor 0.57): two Vasudan freighters go for
   // the containers, the Omega comes for the prototype once the field is
   // clear, Scorpio hunts her and the Orff ends it.
-  3: {name:'Small Deadly Space', era:'fs1', orig:3, ship:'fiapollo', fac:'hol', o:'clear', live:30,
+  3: {name:'Small Deadly Space', era:'fs1', orig:3, mass:0.57, ship:'fiapollo', fac:'hol', o:'clear', live:30,
       ziel:'Secure the area', zielKurz:'Secure area',
       brief:{text:'Vasudans are raiding our cargo depots and try to steal what\'s ours. '+
                   'Destroy any strike craft you encounter and keep our cargo safe.\n'+
@@ -3728,7 +3728,7 @@ const SCRIPT_WAVES = {
   // by the global rules (factor 0.27): the Omega and the Rasputin fly the
   // freighter path and run when hurt; a disabled Omega (engines) is taken by
   // the Comet, a disabled Rasputin by Intelligence (bonus).
-  4: {name:'Avenging Angels', era:'fs1', orig:4, ship:'fivalyrie', fac:'hol', o:'clear', live:30,
+  4: {name:'Avenging Angels', era:'fs1', orig:4, mass:0.27, ship:'fivalyrie', fac:'hol', o:'clear', live:30,
       ziel:'Disable the Omega', zielKurz:'Omega', zielZu:'O1',
       brief:{text:'The GTT Omega is transporting defected Terran personnel and is to be taken '+
                   'intact. Disable her so she cannot run. '+
@@ -3829,7 +3829,7 @@ const SCRIPT_WAVES = {
   // the field edge): the Plato flies to the jump node; two Vasudan wings and
   // the Taurus, then the Shivan unknowns. No scripted deaths: the Plato
   // falls only to the Shivans; under 20 % hull the Hermes starts.
-  5: {name:'Out of the Dark, Into the Night', era:'fs1', orig:5, ship:'fiapollo', fac:'hol', o:'clear', live:30,
+  5: {name:'Out of the Dark, Into the Night', era:'fs1', orig:5, mass:0.16, ship:'fiapollo', fac:'hol', o:'clear', live:30,
       nodes:[{id:'N1', x:763, y:261, label:'Ribos Jump Node'}],
       ziel:'Protect the Plato', zielKurz:'Plato', zielZu:'P1',
       brief:{text:'Our job is to protect the science vessel GTSC Plato crossing this sector.\n'+
@@ -3840,22 +3840,20 @@ const SCRIPT_WAVES = {
        {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:60.6, y:263.7, noShield:true, noWarp:true, bef:{t:'guard', z:'P1'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:75.8, y:260.8, noShield:true, noWarp:true, bef:{t:'guard', z:'P1'}},
        {id:'P1', c:'cr', n:1, spr:'scfaustus', side:'ally', label:'GTSC Plato', x:59.7, y:260.9, noShield:true, mark:'protect', noWarp:true, bef:{t:'depart', node:'N1'}},
-       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:194.3, y:232.7, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL'}},
-       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:200.9, y:231.5, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL'}},
-       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:194.6, y:232.7, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL'}},
-       {id:'AO', c:'bo', n:1, size:1, spr:'boosiris', x:198.3, y:231.5, wait:true, noShield:true, noWarp:true, bef:{t:'chase', z:'P1'}},
-       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:261.7, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL'}},
-       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:257.3, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL'}},
-       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:270.2, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL'}},
-       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:261.9, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:194.3, y:232.7, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:200.9, y:231.5, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:194.6, y:232.7, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
+       {id:'AO', c:'bo', n:1, size:1, spr:'boosiris', x:198.3, y:231.5, noShield:true, noWarp:true, bef:{t:'chase', z:'P1'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:261.7, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:257.3, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:270.2, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', x:261.9, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
        {id:'VO', c:'bo', n:1, size:1, spr:'boosiris', x:263.0, y:23.9, noShield:true, noWarp:true, bef:{t:'chase', z:'P1'}},
        {id:'KA', c:'cr', n:1, spr:'craten', wait:true, label:'PVC Taurus', x:266.2, y:23.9, noShield:true, bef:{t:'chase', z:'P1'}},
-       {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:333.2, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
-       {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:319.0, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
-       {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:323.8, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
-       {id:'U4', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, x:342.6, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
-       {id:'U4', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, x:352.6, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
-       {id:'U4', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, x:362.6, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
+       {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:333.2, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
+       {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:319.0, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
+       {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:323.8, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
+       {id:'U4', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, x:342.6, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
        {id:'US2', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
        {id:'US2', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
        {id:'U6', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
@@ -3864,8 +3862,6 @@ const SCRIPT_WAVES = {
        {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'P1', bef:{t:'guard', z:'P1'}},
        {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', cross:2.9, wait:true, at:'P1', label:'Escape pod'}
      ], ev:[
-       // the Aries bomber follows 6 s after the wing, so Alpha can meet the fighters first
-       {t:'sek', a:6, w:'einwarpen', a2:'AO'},
        // the Taurus 6 s after Virgo
        {t:'sek', a:6, w:'einwarpen', a2:'KA'},
        // first Virgo ship down: the unknowns are to be identified
@@ -3873,12 +3869,12 @@ const SCRIPT_WAVES = {
        {t:'nahe', a:'US+U4', b:22, w:'nebenOk', a2:'Unknowns identified', fuer:'Unknowns'},
        {t:'nahe', a:'US2+U6', b:22, w:'nebenOk', a2:'Unknowns identified', fuer:'Unknowns'},
        // first unknowns 5 s after the Taurus arrives (original 13), one more 2 s later
-       {t:'da', a:'KA', d:3, w:'einwarpen', a2:'US'},
-       {t:'da', a:'KA', d:3, w:'einwarpen', a2:'U4'},
+       {t:'da', a:'KA', d:5, w:'einwarpen', a2:'US'},
+       {t:'da', a:'KA', d:7, w:'einwarpen', a2:'U4'},
        {t:'da', a:'US', w:'bonus', a2:'Destroy an unknown', kurz:'Unknown', zu:'US+U4+US2+U6', soll:1, zaehl:'abschuss'},
        {t:'anzahlUnter', a:'US+U4', b:4, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
        {t:'anzahlUnter', a:'US2+U6', b:4, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
-       // second wave 12 s after the first unknowns (the Taurus stays away from the Plato), around her
+       // second wave 12 s after the first unknowns (the original waits for the Taurus' scripted death), around the Plato
        {t:'da', a:'US', d:12, w:'einwarpen', a2:'US2'},
        {t:'da', a:'US', d:12, w:'einwarpen', a2:'U6'},
        // Delta when half of Alpha is down and no unknown has come yet
@@ -11855,6 +11851,8 @@ function buildScripted(def){
   // v240: the strand of the mission. Without one it is FS2, as every
   // written mission was until now.
   currentEra  = def.era || 'fs2';
+  // F210: the map scale of a rebuilt mission (1 for all others)
+  MAP_K = def.mass || 1;
   // F173: STR counts its originals too - the strand's weapon dates
   // (armsStrand) and its era rules need it, and without it an STR mission
   // flew the endless-mode arsenal.
@@ -12046,6 +12044,7 @@ function getWaveDef(n){
   }
   // The dice are FS2, whatever the written mission before them was.
   currentEra = 'fs2'; missionOrig = 0; missionAllyFleet = null; missionNoCapAnswer = false;
+  MAP_K = 1;
 
   // The generator is set up on the first wave the run actually plays,
   // which is not wave 1 when ?m= starts it further in.

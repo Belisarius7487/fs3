@@ -43,7 +43,7 @@ function gunAllows(z, t){
 }
 function gunRange(g){
   const s = gunRec(g);
-  return (s && s.rng) ? s.rng*SHEET_UPM : Infinity;
+  return (s && s.rng) ? s.rng*SHEET_UPM*MAP_K : Infinity;   // MAP_K: the mission's map scale (F210)
 }
 // Shot values from the sheet: damage the same for both sides, the bolt
 // speed in the units capGunBolt expects (it multiplies by TEMPO_K).
