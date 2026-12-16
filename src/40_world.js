@@ -2247,7 +2247,11 @@ function escortSpares(o){
   // the player decides when the freighters run).
   return !!(o.noTarget || o.captureLock || o.captured || (o.disableTgt && !o.disableMet) ||
             (o.spare && !o.wasHit) ||
-            (o.scanLock && !o.scanned));
+            (o.scanLock && !o.scanned) ||
+            // F210: a freighter or transport with dead engines that is to be
+            // taken is left alone by every ship of ours
+            ((o.type==='freighter' || o.type==='transport') && typeof hasSubsystems === 'function' &&
+             hasSubsystems(o) && !subOK(o, 'engines') && !!(o.captured || o.disableTgt || o.mark === 'disable')));
 }
 function nearestEnemy(x, y){
   let best=null, bd=Infinity;

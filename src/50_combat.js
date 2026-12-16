@@ -1348,7 +1348,17 @@ function unseenTarget(e){
   }
   return e.wpt;
 }
+// F210 (Silvio 16.12.: "Sie sollen nicht drauf schießen"): whatever way a
+// small craft of ours came by her target (order, guard, protect), a ship that
+// is to be taken or that is spared is never it.
 function smallTarget(e){
+  const t = smallTarget0(e);
+  if(e.side === 'ally' && t && t !== e && t !== player && t.side !== 'ally' && enemies.includes(t) && escortSpares(t)){
+    return nearestOf(enemies, e, 'small') || nearestOf(enemies, e, 'any') || e;
+  }
+  return t;
+}
+function smallTarget0(e){
   // F202: a 'chase' order names her target (GRUNDREGELN 6).
   if(e.bef && e.bef.t==='chase' && typeof ordTarget==='function'){ const _ot = ordTarget(e); if(_ot) return _ot; }
   // F202 (GRUNDREGELN 6): our small craft protect the blue-marked ships.

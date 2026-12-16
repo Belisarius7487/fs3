@@ -38,6 +38,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
       return {c, a};
     };
     { const _ef = evFire; evFire = function(ev){ if(ev.w === 'befehl' && ev.wa) log.push('  [befehl ' + ev.wa + ' -> ' + JSON.stringify(ev.bef).slice(0,40) + ' n=' + byId(ev.wa).length + ' at ' + (spawnT/TICK_HZ).toFixed(1) + ' s]'); return _ef.apply(this, arguments); }; }
+    const SEEN_AIM = new Set();
     const hitBy = {}; const _hh = hullHit;
     hullHit = function(x, y, a){ if((x-player.x)**2 + (y-player.y)**2 > 3600) return _hh.apply(this, arguments); let b = null, bd = 1e18; for(const o of enemies.concat(allies)){ const d = (o.x-x)**2 + (o.y-y)**2; if(d < bd){ bd = d; b = o; } } const k = b ? (b.uid||b.type) + (allies.includes(b) ? '(ours)' : '') : '?'; hitBy[k] = (hitBy[k]||0)+1; return _hh.apply(this, arguments); };
     // Movement watcher (Silvio 16.12.2026: the Fenris rolled after her
@@ -118,6 +119,10 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
         else if(best) damageEnemy(best, 1e6, best.x, best.y, true, 'laser', null);
       }
       if(s === MAXS - 2 && TYPESON) log.push(enemies.map(e => e.uid + ':sh' + e.maxSh + ':hold' + e.holdFire + ':subs' + (e.subs ? e.subs.map(x => x.id + x.dead).join('/') : '-')).join(' '));
+      // allies that aim at a ship whose engines are dead (Silvio 16.12.: they must not)
+      for(const a of allies){ if(a.dead || a.type === 'asteroid' || !(a.type === 'fighter' || a.type === 'bomber') || a.side !== 'ally') continue;
+        let t = null; try { t = smallTarget(a); } catch(e){}
+        if(t && t !== a && t.uid && hasSubsystems(t) && !subOK(t, 'engines') && enemies.includes(t) && !SEEN_AIM.has(a.uid + '>' + t.uid)){ SEEN_AIM.add(a.uid + '>' + t.uid); log.push('  AIMS-AT-DISABLED s' + s + ' ' + a.uid + ' -> ' + t.uid + ' (' + (t.type) + ')'); } }
       if(TRACK && s % (Number(PROV_EVERY)||10) === 0){ for(const t of allies.concat(enemies).filter(e => e.uid === TRACK)) log.push((enemies.includes(t)?'E ':'A ') + '  track ' + t.uid + ' s' + s + ' x' + Math.round(t.x) + ' y' + Math.round(t.y) + ' v' + (t.v||0).toFixed(2) + ' bef ' + JSON.stringify(t.bef) + ' warp' + t.warp + ' out' + t.warpOut + ' hp' + Math.round(t.hp) + '/' + Math.round(t.maxHp||0) + ' type ' + t.type + ' dockTo ' + t.dockTo + ' land ' + t.land + ' carrier ' + t.carrier + ' launch ' + t.launchFrom + ' ride ' + t.rideId + ' drone ' + t.drone + ' crossing ' + t.crossing + ' rollT ' + t.rollT + ' LOCK ' + t.captureLock + ' cap ' + t.captured + ' eng ' + (typeof subOK==='function'&&hasSubsystems(t)?subOK(t,'engines'):'-') + ' tx' + Math.round(t.x) + ' ORD ' + JSON.stringify(ORD_DEFS[TRACK]||null).slice(0,60) + ' spawnT ' + spawnT); }
       if(PAT && s % 5 === 4) log.push('  lives ' + lives + ' player hp ' + Math.round(player.hp) + '/' + Math.round(player.maxHp) + ' sh ' + Math.round(player.sh||0) + ' at ' + Math.round(player.x/FIELD_K) + ',' + Math.round(player.y/FIELD_K) + ' s' + (s+1));
       const sn = snap(), key = JSON.stringify(sn);
