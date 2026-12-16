@@ -3618,7 +3618,7 @@ const SCRIPT_WAVES = {
        {id:'P1', c:'fc', n:1, spr:'fcvac4', x:704.1, y:254.0, noShield:true, scan:true, noWarp:true},
        {id:'C1', c:'fc', n:1, spr:'fcvc3', x:654.4, y:225.5, noShield:true, noWarp:true},
        {id:'F2', silent:true, mark:'destroy', c:'fr', n:1, spr:'frmaat', t:2, x:628.7, y:236.0, noShield:true, dockTo:'C5', escape:0.25, escWarp:true, escHit:true, escDelay:25, label:'PVFr Ma\'at'},
-       {id:'F1', silent:true, mark:'destroy', c:'fr', n:1, spr:'frbast', t:2, x:611.6, y:217.7, noShield:true, label:'PVFr Bast', bef:{t:'wp', p:[[652.5,312.4],[649.4,279.0],[606.4,179.3]], dep:45}},
+       {id:'F1', silent:true, mark:'destroy', c:'fr', n:1, spr:'frbast', t:2, x:611.6, y:217.7, noShield:true, label:'PVFr Bast', bef:{t:'wp', p:[[652.5,312.4],[649.4,279.0],[606.4,179.3]], dep:5}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:613.3, y:254.0, noShield:true, noWarp:true, bef:{t:'guard', z:'F1'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:619.0, y:254.0, noShield:true, noWarp:true, bef:{t:'guard', z:'F1'}},
        {id:'AR3', c:'fi', n:1, size:1, spr:'fianubis', x:629.1, y:254.0, noShield:true, noWarp:true, bef:{t:'guard', z:'F1'}},
@@ -3628,7 +3628,7 @@ const SCRIPT_WAVES = {
        {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:700.4, y:240.6, noShield:true, bef:{t:'guard', z:'F2'}},
        {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:541.0, y:254.0, noShield:true, bef:{t:'chase', z:'player+W1+EP+DE'}},
        {id:'PI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:551.1, y:254.0, noShield:true, bef:{t:'chase', z:'player+W1+EP+DE'}},
-       {id:'OM', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, label:'GTT Omega', x:450.5, y:254.0, noShield:true, warpIn:true, dockTo:'P1', dockHold:20, dockLabel:'LOADING', jumpIfEmpty:true, mark:'protect'},
+       {id:'OM', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, label:'GTT Omega', x:450.5, y:254.0, noShield:true, warpIn:true, dockTo:'P1', dockHold:8, dockLabel:'LOADING', jumpIfEmpty:true, mark:'protect'},
        {id:'SC', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:764.0, y:254.0, noShield:true, bef:{t:'chase', z:'player+W1+EP+DE'}},
        {id:'SC', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:759.4, y:254.0, noShield:true, bef:{t:'chase', z:'player+W1+EP+DE'}},
        {id:'S3', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:739.5, y:254.0, noShield:true, bef:{t:'chase', z:'player+W1+EP+DE'}},
@@ -3767,18 +3767,28 @@ const SCRIPT_WAVES = {
        {id:'T1', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, label:'GTT Comet', x:694.3, y:330.2, noShield:true, mark:'protect', warpIn:true, dockTo:'O1', dockHold:20, dockLabel:'BOARDING'},
        {id:'T2', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, label:'GTT Intelligence', x:679.2, y:330.2, noShield:true, mark:'protect', warpIn:true, dockTo:'R1', dockHold:8, dockLabel:'BOARDING'},
        {id:'T2E', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:682.7, y:318.8, noShield:true, bef:{t:'guard', z:'T2'}},
-       {id:'F1', silent:true, c:'fr', n:1, spr:'frbast', x:518.9, y:270.8, noShield:true, t:2, label:'PVFr Bast', bef:{t:'wp', p:[[572.6,330.4],[553.3,330.4],[625.7,330.4],[653.8,330.4]], loop:true}},
-       {id:'F2', silent:true, c:'fr', n:1, spr:'frmaat', x:515.9, y:283.5, noShield:true, t:2, label:'PVFr Ma\'at', bef:{t:'wp', p:[[572.6,330.4],[553.3,330.4],[625.7,330.4],[653.8,330.4]], loop:true}}
+       {id:'F1', silent:true, c:'fr', n:1, spr:'frbast', x:518.9, y:270.8, noShield:true, t:2, label:'PVFr Bast', bef:{t:'wp', p:[[572.6,330.4],[625.7,330.4],[653.8,330.4]]}},
+       {id:'F2', silent:true, c:'fr', n:1, spr:'frmaat', x:515.9, y:283.5, noShield:true, t:2, label:'PVFr Ma\'at', bef:{t:'wp', p:[[572.6,330.4],[625.7,330.4],[653.8,330.4]]}}
      ], ev:[
+       // F210: the freighter path drops [553.3,330.4]: in the original it lies to
+       // the side, on our line it was a step back and made every ship on it turn about
        // the Omega sets off at 12 s, the Rasputin at 20 s (the original 0 and 8, but the
        // compressed field would give the player no time to get there)
-       {t:'sek', a:12, w:'befehl', wa:'O1', bef:{t:'wp', p:[[572.6,330.4],[553.3,330.4],[625.7,330.4],[653.8,330.4],[626.6,300.5],[627.9,319.0],[588.0,330.4],[508.5,337.0],[453.2,346.6]], dep:3}},
-       {t:'sek', a:20, w:'befehl', wa:'R1', bef:{t:'wp', p:[[572.6,330.4],[553.3,330.4],[625.7,330.4],[653.8,330.4],[626.6,300.5],[627.9,319.0],[588.0,330.4],[508.5,337.0],[453.2,346.6]], dep:3}},
+       {t:'sek', a:12, w:'befehl', wa:'O1', bef:{t:'wp', p:[[572.6,330.4],[625.7,330.4],[653.8,330.4],[626.6,300.5],[627.9,319.0],[588.0,330.4],[508.5,337.0],[453.2,346.6]], dep:3}},
+       {t:'sek', a:20, w:'befehl', wa:'R1', bef:{t:'wp', p:[[572.6,330.4],[625.7,330.4],[653.8,330.4],[626.6,300.5],[627.9,319.0],[588.0,330.4],[508.5,337.0],[453.2,346.6]], dep:3}},
        // hull under 60: the Omega runs path 1 at once, the Rasputin 2 s later on path 2
        {t:'rumpfUnter', a:'O1', b:60, w:'befehl', wa:'O1', bef:{t:'wp', p:[[626.6,300.5],[627.9,319.0],[588.0,330.4],[508.5,337.0],[453.2,346.6]], dep:3}},
        {t:'rumpfUnter', a:'O1', b:60, d:2, w:'befehl', wa:'R1', bef:{t:'wp', p:[[567.8,295.2],[545.4,308.4],[562.0,330.4],[612.5,343.1],[673.1,348.4]], dep:3}},
+       // F210: the freighters fly their path once and wait at its end; they
+       // jump 8 and 12 s after the Rasputin is gone - destroyed, fled or taken
+       // (the original: destroyed-or-departed; a taken Rasputin left them
+       // circling to the end of the mission)
        {t:'zerstoert', a:'R1', d:8, w:'raus', a2:'F1'},
        {t:'zerstoert', a:'R1', d:12, w:'raus', a2:'F2'},
+       {t:'verlaesst', a:'R1', d:8, w:'raus', a2:'F1'},
+       {t:'verlaesst', a:'R1', d:12, w:'raus', a2:'F2'},
+       {t:'angedockt', a:'T2', d:8, w:'raus', a2:'F1'},
+       {t:'angedockt', a:'T2', d:12, w:'raus', a2:'F2'},
        // buttons
        {t:'da', a:'R1', w:'bonus', a2:'Disable the Rasputin as well', kurz:'Rasputin', zu:'R1'},
        {t:'sek', a:3, w:'nebenziel', a2:'Destroy the hostiles', kurz:'Hostiles', zu:'TA+TB+HR+OS+CN', soll:10, zaehl:'abschuss'},
