@@ -481,7 +481,7 @@ function damageEnemy(e, dmg, hx, hy, fromPlayer, kind, src){
   if(!e || e.dead) return;
   // v249: fired on - a runner that waits for it sets off (escHit).
   e.wasHit = true;
-  if(fromPlayer && e.holdFire) e.holdFire = false;   // provoked: she fires back from now on
+  if(fromPlayer && e.holdFire && !e.silent) e.holdFire = false;   // provoked: she fires back from now on
   if(e.uid && typeof EV_HIT !== 'undefined') EV_HIT[e.uid] = true;
   if(fromPlayer) e.pDmg = (e.pDmg||0) + dmg;
   // A hit on one of theirs gives the Mara away (M78, v177).

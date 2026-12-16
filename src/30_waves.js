@@ -2416,7 +2416,8 @@ function applySpawnOpts(e, sp){
   // of FS1, and the wave says so rather than the ship class deciding.
   if(sp.noShield){ e.maxSh = 0; e.sh = 0; e.noShield = true; }
   // neutral in the original file: silent until the player fires on her (Silvio, 16.12.2026)
-  if(sp.holdFire) e.holdFire = true;
+  if(sp.holdFire || sp.silent) e.holdFire = true;
+  if(sp.silent) e.silent = true;   // neutral in the original: never fires, even when hit (Silvio, 16.12.2026)
   // v241 (F23): before the fleets have shields (FS1, mission 9) no fighter
   // or bomber carries one - the Shivans excepted, theirs is the point.
   if(typeof eraShieldsOff === 'function' && eraShieldsOff() && e.faction!=='shivan' && (e.type==='fighter' || e.type==='bomber')){ e.maxSh = 0; e.sh = 0; }
@@ -3586,8 +3587,8 @@ const SCRIPT_WAVES = {
        {id:'C5', c:'fc', n:1, spr:'fcvc3', x:620.1, y:254.0, noShield:true, noWarp:true},
        {id:'P1', c:'fc', n:1, spr:'fcvac4', x:704.1, y:254.0, noShield:true, scan:true, noWarp:true},
        {id:'C1', c:'fc', n:1, spr:'fcvc3', x:654.4, y:225.5, noShield:true, noWarp:true},
-       {id:'F2', mark:'destroy', c:'fr', n:1, spr:'frmaat', t:2, x:628.7, y:236.0, noShield:true, dockTo:'C5', escape:0.25, escWarp:true, escHit:true, escDelay:25, label:'PVFr Ma\'at'},
-       {id:'F1', mark:'destroy', c:'fr', n:1, spr:'frbast', t:2, x:611.6, y:217.7, noShield:true, label:'PVFr Bast', bef:{t:'wp', p:[[652.5,312.4],[649.4,279.0],[606.4,179.3]], dep:45}},
+       {id:'F2', silent:true, mark:'destroy', c:'fr', n:1, spr:'frmaat', t:2, x:628.7, y:236.0, noShield:true, dockTo:'C5', escape:0.25, escWarp:true, escHit:true, escDelay:25, label:'PVFr Ma\'at'},
+       {id:'F1', silent:true, mark:'destroy', c:'fr', n:1, spr:'frbast', t:2, x:611.6, y:217.7, noShield:true, label:'PVFr Bast', bef:{t:'wp', p:[[652.5,312.4],[649.4,279.0],[606.4,179.3]], dep:45}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:613.3, y:254.0, noShield:true, noWarp:true, bef:{t:'guard', z:'F1'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:619.0, y:254.0, noShield:true, noWarp:true, bef:{t:'guard', z:'F1'}},
        {id:'AR3', c:'fi', n:1, size:1, spr:'fianubis', x:629.1, y:254.0, noShield:true, noWarp:true, bef:{t:'guard', z:'F1'}},
@@ -3710,8 +3711,8 @@ const SCRIPT_WAVES = {
        {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:49.2, y:166.0, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN'}},
        {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:41.9, y:175.8, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN'}},
        {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:35.1, y:157.3, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN'}},
-       {id:'O1', holdFire:true, c:'tr', n:1, spr:'trelysium', x:745.0, y:303.3, noShield:true, mark:'disable', subs:'engines', capture:true, label:'GTT Omega', bef:{t:'none'}},
-       {id:'R1', holdFire:true, c:'tr', n:1, spr:'trisis', x:503.3, y:284.5, noShield:true, subs:'engines', capture:true, hurt:0.5, label:'PVT Rasputin', bef:{t:'none'}},
+       {id:'O1', silent:true, c:'tr', n:1, spr:'trelysium', x:745.0, y:303.3, noShield:true, mark:'disable', subs:'engines', capture:true, label:'GTT Omega', bef:{t:'none'}},
+       {id:'R1', silent:true, c:'tr', n:1, spr:'trisis', x:503.3, y:284.5, noShield:true, subs:'engines', capture:true, hurt:0.5, label:'PVT Rasputin', bef:{t:'none'}},
        {id:'TA', c:'fi', n:1, size:1, spr:'fiapollo', x:764.0, y:317.1, noShield:true, bef:{t:'guard', z:'O1'}},
        {id:'TA', c:'fi', n:1, size:1, spr:'fiapollo', x:755.8, y:310.9, noShield:true, bef:{t:'guard', z:'O1'}},
        {id:'TB', c:'fi', n:1, size:1, spr:'fiapollo', x:738.0, y:297.6, noShield:true, bef:{t:'chase', z:'player+WA+WB'}},
@@ -3736,8 +3737,8 @@ const SCRIPT_WAVES = {
        {id:'T1', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, label:'GTT Comet', x:694.3, y:330.2, noShield:true, mark:'protect', warpIn:true, dockTo:'O1', dockHold:20, dockLabel:'BOARDING'},
        {id:'T2', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, label:'GTT Intelligence', x:679.2, y:330.2, noShield:true, mark:'protect', warpIn:true, dockTo:'R1', dockHold:8, dockLabel:'BOARDING'},
        {id:'T2E', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:682.7, y:318.8, noShield:true, bef:{t:'guard', z:'T2'}},
-       {id:'F1', holdFire:true, c:'fr', n:1, spr:'frbast', x:518.9, y:270.8, noShield:true, t:2, label:'PVFr Bast', bef:{t:'wp', p:[[572.6,330.4],[553.3,330.4],[625.7,330.4],[653.8,330.4]], loop:true}},
-       {id:'F2', holdFire:true, c:'fr', n:1, spr:'frmaat', x:515.9, y:283.5, noShield:true, t:2, label:'PVFr Ma\'at', bef:{t:'wp', p:[[572.6,330.4],[553.3,330.4],[625.7,330.4],[653.8,330.4]], loop:true}}
+       {id:'F1', silent:true, c:'fr', n:1, spr:'frbast', x:518.9, y:270.8, noShield:true, t:2, label:'PVFr Bast', bef:{t:'wp', p:[[572.6,330.4],[553.3,330.4],[625.7,330.4],[653.8,330.4]], loop:true}},
+       {id:'F2', silent:true, c:'fr', n:1, spr:'frmaat', x:515.9, y:283.5, noShield:true, t:2, label:'PVFr Ma\'at', bef:{t:'wp', p:[[572.6,330.4],[553.3,330.4],[625.7,330.4],[653.8,330.4]], loop:true}}
      ], ev:[
        // the Omega sets off at 12 s, the Rasputin at 20 s (the original 0 and 8, but the
        // compressed field would give the player no time to get there)
@@ -11686,7 +11687,7 @@ function scriptUnit(u, fac, q){
          noSubs:u.noSubs,
          // F195 (M54): she arrives damaged, tougher and with her engines out. The
          // same field-copy trap again: none of the three reached her.
-         hullMul:u.hullMul, holdFire:u.holdFire, hurt:u.hurt, subsDown:u.subsDown, subMul:u.subMul, noPlayer:u.noPlayer, noShield:u.noShield,
+         hullMul:u.hullMul, holdFire:u.holdFire, silent:u.silent, hurt:u.hurt, subsDown:u.subsDown, subMul:u.subMul, noPlayer:u.noPlayer, noShield:u.noShield,
          // M25 (Silvio, 21.11.2026: "warpt die Lucifer zu Missionsstart rein,
          // statt schon da zu stehen"): noWarp was never handed on in this
          // branch, so a super destroyer always came through a vortex.
@@ -11761,7 +11762,7 @@ function scriptUnit(u, fac, q){
            still:u.still, escWarp:u.escWarp, fleeFree:u.fleeFree, escDelay:u.escDelay,
            invuln:u.invuln, dockTo:u.dockTo, dockHold:u.dockHold, dockLabel:u.dockLabel,
            scenery:(fix==='ast')?1:0, spread:(fix==='ast')?u.spread:undefined, pickup:u.pickup?1:0,
-           capture:u.capture, holdFire:u.holdFire, noFlee:u.noFlee, subs:u.subs, escHit:u.escHit, fleeOnly:u.fleeOnly,
+           capture:u.capture, holdFire:u.holdFire, silent:u.silent, noFlee:u.noFlee, subs:u.subs, escHit:u.escHit, fleeOnly:u.fleeOnly,
            repair:u.repair, repPct:u.repPct, repDrones:u.repDrones,   // v275 (F89): Phidias drones
            ride:u.ride, slot:u.slot, shock:u.shock, subsDown:u.subsDown, spare:u.spare, friend:u.friend, big:u.big,
            // F173: a slower approach (M35, the Aries); a pirate posing as
