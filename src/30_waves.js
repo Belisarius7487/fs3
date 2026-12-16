@@ -3886,10 +3886,10 @@ const SCRIPT_WAVES = {
        {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:319.0, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
        {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:323.8, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
        {id:'U4', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, x:342.6, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},   // F210: Unknown 4 in the original only chases the Taurus
-       {id:'US2', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
-       {id:'US2', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
-       {id:'U6', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
-       {id:'U6', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, fac:'shivan', at:'P1', bef:{t:'chase', z:'P1'}},
+       {id:'US2', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, fac:'shivan', at:'P1', atBack:120, bef:{t:'chase', z:'P1'}},
+       {id:'US2', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, fac:'shivan', at:'P1', atBack:120, bef:{t:'chase', z:'P1'}},
+       {id:'U6', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, fac:'shivan', at:'P1', atBack:120, bef:{t:'chase', z:'P1'}},
+       {id:'U6', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, fac:'shivan', at:'P1', atBack:120, bef:{t:'chase', z:'P1'}},
        // F210: more Shivans for the Taurus while she lives (not in the original, which blows her up by script)
        {id:'US3', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:333.2, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
        {id:'US3', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:319.0, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},
@@ -10958,7 +10958,11 @@ function evFire(ev){
                   q.time = spawnT + (q.delay||0);
                   // v208: a place on the field already (world units)
                   if(src){ q.x = src[0] + (Math.random()*2-1)*26;
-                           q.y = src[1] + (Math.random()*2-1)*22; q._k = 1; }
+                           q.y = src[1] + (Math.random()*2-1)*22; q._k = 1;
+                           // F211 (Silvio, M5: the second Shivan wave behind the
+                           // Plato, not in front of her escape pod): atBack grid
+                           // points behind the ship, against her nose
+                           if(q.atBack && src[2] != null){ q.x -= Math.cos(src[2])*q.atBack*FIELD_K; q.y -= Math.sin(src[2])*q.atBack*FIELD_K; } }
                   spawnQ.push(q); }
                 delete EV_HELD[arg];
                 spawnQ.sort(function(a,b){ return a.time-b.time; }); }
@@ -11565,8 +11569,10 @@ function tickEvents(){
   // TAG marks run down (v169).
   for(const e of enemies) if(e.tagT>0) e.tagT--;
   // Ort mitschreiben, solange die Schiffe noch da sind.
-  for(const e of enemies) if(e.uid) EV_POS[e.uid] = [e.x, e.y];
-  for(const a of allies)  if(a.uid) EV_POS[a.uid] = [a.x, a.y];
+  // F211: with the way her nose points, for an arrival behind her (atBack)
+  const _nose = o => (o.head != null) ? o.head : (typeof ordNose === 'function') ? ordNose(o) : null;
+  for(const e of enemies) if(e.uid) EV_POS[e.uid] = [e.x, e.y, _nose(e)];
+  for(const a of allies)  if(a.uid) EV_POS[a.uid] = [a.x, a.y, _nose(a)];
   for(const list of [enemies, allies]) for(const e of list)
     if(e.uid && !e._lbl && EV_LABEL[e.uid]){ e.label = EV_LABEL[e.uid]; e._lbl = true; }
   tickReplace();
@@ -11689,7 +11695,12 @@ function scriptUnit(u, fac, q){
                // carries. The field copy takes every key one by one, so one
                // left out never reaches the ship and nothing says so (F154).
                bomb:u.bomb, bombs:u.bombs, bombCd:u.bombCd,
-               capture:u.capture, noFlee:u.noFlee});
+               capture:u.capture, noFlee:u.noFlee,
+               // F211 (M5): 'at' never reached a fighter or bomber, they came
+               // in at the field edge. Only units that also name atBack get
+               // it, so the approved missions (Delta in M5, K1, ZE, TH, DE)
+               // keep arriving as before
+               at:u.atBack ? u.at : undefined, atBack:u.atBack});
       }
     } else {
       // Mehrere Grosskampfschiffe derselben Kennung stehen sonst
@@ -11837,7 +11848,7 @@ function scriptUnit(u, fac, q){
     if(ally && fix!=='ast')
       put({time:t0+i*70, type:'protect', spr:u.spr,
            fac:allyRace(), noWarp:1, warpIn:u.warpIn,
-           x:xx, y:yy, cross:u.cross, at:u.at, dockTo:u.dockTo, dockHold:u.dockHold,
+           x:xx, y:yy, cross:u.cross, at:u.at, atBack:u.atBack, dockTo:u.dockTo, dockHold:u.dockHold,
            dockLabel:u.dockLabel, jumpIfEmpty:u.jumpIfEmpty, dockStay:u.dockStay, dockBeside:u.dockBeside,
            dockLater:u.dockLater,                 // FS2 round 1 (M55): see effect 'andocken'
            stay:u.stay,                           // FS2 round 1: a transport without a jump drive stays

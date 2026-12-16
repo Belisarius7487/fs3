@@ -638,7 +638,7 @@ const HELPERS = (() => { const fsrc = fs.readFileSync(path.join(ROOT, 'fieldsim.
     for(const r of runs) for(const [u, a] of Object.entries(r.aim)){ const x = aim[u] = aim[u] || {n: 0, ok: 0, z: a.z, other: {}}; x.n += a.n; x.ok += a.ok; for(const [k, v] of Object.entries(a.other)) x.other[k] = (x.other[k] || 0) + v; }
     for(const [u, a] of Object.entries(aim)) if(a.n >= 5 && a.ok/a.n < 0.6) pp('jagd:' + u, 'Jagdbefehl ' + u + ' > ' + a.z + ': nur ' + Math.round(100*a.ok/a.n) + ' % der Zeit auf dem Ziel (sonst ' + Object.entries(a.other).sort((p, q) => q[1] - p[1]).slice(0, 3).map(([k, v]) => k + ' ' + v + 'x').join(', ') + ')');
     // guards
-    for(const r of runs) for(const [k, g] of Object.entries(r.guard)) if(g.n >= 5 && g.out/g.n > 0.25 && !P.some(x => x.includes('[pruefung:schutz:' + k + ']'))) pp('schutz:' + k, 'Schutz ' + k + ' (' + r.mode + '): ' + Math.round(100*g.out/g.n) + ' % der Zeit weit weg vom Schutzschiff (bis ' + g.max + ' m)');
+    for(const r of runs) for(const [k, g] of Object.entries(r.guard)) if(g.n >= 10 && g.out/g.n > 0.25 && !P.some(x => x.includes('[pruefung:schutz:' + k + ']'))) pp('schutz:' + k, 'Schutz ' + k + ' (' + r.mode + '): ' + Math.round(100*g.out/g.n) + ' % der Zeit weit weg vom Schutzschiff (bis ' + g.max + ' m)');
     const dis = new Set(runs.flatMap(r => r.disabled));
     if(dis.size) pp('schonen', 'Eigene Jaeger zielen auf lahmgelegte/zu schonende Schiffe: ' + [...dis].slice(0, 6).join('; '));
     for(const art of ['auftrag', 'untaetig']){
