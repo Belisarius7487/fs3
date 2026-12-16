@@ -1283,7 +1283,14 @@ function update(){
   if(toD>holdR){
     const over=toD-holdR;
     const want=Math.min(player.spd*Math.min(1, over/HOLD_BAND), Math.sqrt(2*IN.brake*over));
-    dvx=toX/toD*want; dvy=toY/toD*want;
+    // F210 (Silvio 16.12.2026: circling the pointer round the ring moved the
+    // ship sideways while she turned): she flies along her nose, as every
+    // ship does (GRUNDREGELN), not straight at the pointer. The further the
+    // nose is off the pointer, the less she pushes; past 90 degrees she only
+    // turns.
+    const hd=player.head||0, off=Math.cos(Math.atan2(toY,toX)-hd);
+    const push=want*Math.max(0, off);
+    dvx=Math.cos(hd)*push; dvy=Math.sin(hd)*push;
   }
   // The arrow keys still fly the ship. WASD no longer does: S opens the
   // settings, and A, D, W were half a control scheme (Silvio).
