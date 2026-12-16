@@ -1358,11 +1358,44 @@ function smallTarget(e){
   }
   return t;
 }
+const GUARD_STAY_R = 1.5;      // x fire range around the guarded ship
+// A guarding fighter breaks off a foe who has drawn her away from her ship.
+function guardNear(e, t){
+  if(e.type==='bomber' || !e.bef || e.bef.t!=='guard') return true;
+  const g = e._guard;
+  if(!g || g === player || g.dead || g.side !== 'ally') return true;
+  const R = GUARD_STAY_R*fireRange();
+  return (t.x-g.x)*(t.x-g.x) + (t.y-g.y)*(t.y-g.y) <= R*R;
+}
+function guardStay(e){
+  const g = e._guard;
+  if(!g || g === player || g.dead || g.warpOut > 0 || g.side !== 'ally') return null;
+  const R = GUARD_STAY_R*fireRange();
+  let best = null, bd = R*R;
+  for(const o of enemies){
+    if(o.dead || o.warp>0 || o.warpOut>0 || o.hidden || o.ignored || !isSmallShip(o)) continue;
+    if(escortSpares(o) || playerOnly(o)) continue;
+    const d = (o.x-g.x)*(o.x-g.x) + (o.y-g.y)*(o.y-g.y);
+    if(d < bd){ bd = d; best = o; }
+  }
+  if(best) return best;
+  if(e._gA == null) e._gA = Math.random()*Math.PI*2;
+  const img = IMGS[g.img];
+  const r = (img ? Math.max(img.width, img.height)*g.sc/2 : 100) + 0.5*fireRange();
+  return {x: g.x + Math.cos(e._gA)*r, y: g.y + Math.sin(e._gA)*r, pseudo:true};
+}
 function smallTarget0(e){
   // F202: a 'chase' order names her target (GRUNDREGELN 6).
   if(e.bef && e.bef.t==='chase' && typeof ordTarget==='function'){ const _ot = ordTarget(e); if(_ot) return _ot; }
   // F202 (GRUNDREGELN 6): our small craft protect the blue-marked ships.
-  if(e.side==='ally' && typeof protTarget==='function' && !(e.bef && e.bef.t==='chase')){ const _pt = protTarget(e); if(_pt) return _pt; }
+  if(e.side==='ally' && typeof protTarget==='function' && !(e.bef && e.bef.t==='chase')){ const _pt = protTarget(e); if(_pt && guardNear(e, _pt)) return _pt; }
+  // F210 (Silvio 16.12.2026, M5: "Da waere es besser, wenn sie in ihrer Naehe
+  // bleiben"): a fighter guarding a ship of ours stays with her. Nobody on
+  // her: the nearest small foe close to her, else a place at her side.
+  if(e.side==='ally' && e.type!=='bomber' && e.bef && e.bef.t==='guard'){
+    const _g = guardStay(e);
+    if(_g) return _g;
+  }
   if(e.side==='ally'){
     // F163: nothing left to fight and the node is open - they make for it.
     const _nq = (typeof nodeRunPoint === 'function') ? nodeRunPoint() : null;
