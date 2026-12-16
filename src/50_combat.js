@@ -1569,7 +1569,13 @@ function aimReactor(e, t){
 // thing that can be hurt, the hull's middle everywhere else.
 function aimPointOn(e, t){
   const r = aimReactor(e, t);
-  return r ? reactorPos(t, r) : t;
+  if(r) return reactorPos(t, r);
+  // F210 (Silvio: "Bei einem Disable-Auftrag koennen sie genauso versuchen es
+  // zu disablen"): on a ship marked to disable ours aim at her engines.
+  if(e && e.side === 'ally' && t && t.subs && objMark(t) === 'disable'){
+    for(const s of t.subs) if(s.id === 'engines' && !s.dead){ const p = subPos(t, s); p.eng = true; return p; }
+  }
+  return t;
 }
 function runPoint(e, t){
   // A reactor is the run's own point - no offset along her side.
@@ -1825,7 +1831,7 @@ function smallFire(e, t){
   // F164 (v400): the reactor this ship is holding travels with its bolts, so
   // the hit lands on that reactor and not where the bolt first touched a hull
   // two kilometres long - the same rule v253 gave a round sent at a subsystem.
-  const aimR = (ap !== t) ? e.aimReactor : null;
+  const aimR = (ap !== t && !ap.eng) ? e.aimReactor : null;
   const shot = e.side==='ally'
     ? function(x,y,a,d){ pBullets.push({x:x,y:y,vx:Math.cos(a)*EBULLET_SPD,vy:Math.sin(a)*EBULLET_SPD,
         w:11,h:4,dmg:d*2,ally:true,fac:e.faction,aimR:aimR}); }
@@ -1843,7 +1849,7 @@ function smallFire(e, t){
   const pts=entMounts(e,'primary');
   // Hulls with a loadout fire its guns, each mount on its own beat.
   const lo=aiLoadout(e);
-  if(lo && pts && pts.length){ e.fT=aiGunVolley(e, t, lo, pts, spread, onHull ? e.head : null, 1); return; }
+  if(lo && pts && pts.length){ e.fT=aiGunVolley(e, t, lo, pts, spread, onHull ? e.head : (ap.eng ? aim : null), 1); return; }
   if(pts&&pts.length){
     const dpb=eVolleyDmg(pts.length)*rk;
     for(const p of pts) shot(p.x,p.y, aim+(Math.random()*2-1)*spread, dpb);

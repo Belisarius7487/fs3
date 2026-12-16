@@ -2215,11 +2215,27 @@ function callAlly(id){
 // should one ever get guns, it drops out of this rule on its own.
 // Only the player may damage these. Allied weapons never pick them as a
 // target and allied fire passes through them.
+// F210: the mission's order on a ship (destroy, disable, protect ...),
+// kept per id in EV_MARK by the mission loader.
+function objMark(o){
+  return (o && o.uid && typeof EV_MARK !== 'undefined' && EV_MARK) ? (EV_MARK[o.uid] || null) : null;
+}
+// F210: marked to disable and her engines still run - our ships may work
+// her engines (the capture lock still holds her hull).
+function disableOpen(o){
+  return objMark(o) === 'disable' && typeof subOK === 'function' && subOK(o, 'engines');
+}
 function playerOnly(o){
   if(!o) return false;
   // Marked with a TAG it is fair game for our ships too (v170, M67).
   if(o.tagT > 0) return false;
   if(o.type==='container') return true;
+  // F210 (Silvio 16.12.2026: "Es kommt doch auf den Auftrag an. Die Bast hat
+  // den Destroy-Auftrag. Also sollen meine Fluegelmaenner darauf losgehen."):
+  // a freighter the mission marks to destroy or disable is fair game for
+  // our ships too, armed or not.
+  const _mk = (typeof objMark === 'function') ? objMark(o) : null;
+  if(_mk === 'destroy' || _mk === 'disable') return false;
   // v203: a freighter that fights back is fair game for the escorts too
   return o.type==='freighter' && !freighterArmed(o);
 }
@@ -2245,13 +2261,16 @@ function escortSpares(o){
   // she jumps out (the Deimos, M38).
   // v253: spare - left alone until somebody fires on her (Shieldbreaker:
   // the player decides when the freighters run).
-  return !!(o.noTarget || o.captureLock || o.captured || (o.disableTgt && !o.disableMet) ||
+  // F210 (Silvio: "Bei einem Disable-Auftrag koennen sie genauso versuchen
+  // es zu disablen"): a ship to be taken that the mission marks to disable
+  // is fair game while her engines still run; the lock keeps her hull.
+  return !!(o.noTarget || (o.captureLock && !disableOpen(o)) || o.captured || (o.disableTgt && !o.disableMet) ||
             (o.spare && !o.wasHit) ||
             (o.scanLock && !o.scanned) ||
             // F210: a freighter or transport with dead engines that is to be
             // taken is left alone by every ship of ours
             ((o.type==='freighter' || o.type==='transport') && typeof hasSubsystems === 'function' &&
-             hasSubsystems(o) && !subOK(o, 'engines') && !!(o.captured || o.disableTgt || o.mark === 'disable')));
+             hasSubsystems(o) && !subOK(o, 'engines') && !!(o.captured || o.disableTgt || objMark(o) === 'disable')));
 }
 function nearestEnemy(x, y){
   let best=null, bd=Infinity;

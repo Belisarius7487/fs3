@@ -410,7 +410,7 @@ function updateSecBullets(){
           if(!canLockOn(enemies[j])) continue;   // stealth hulls cannot be held
           if(b.ally && playerOnly(enemies[j])) continue;
           // v249: and through a ship that is to be taken (FS1 M4)
-          if(b.ally && (enemies[j].captureLock || enemies[j].captured)) continue;
+          if(b.ally && ((enemies[j].captureLock && !disableOpen(enemies[j])) || enemies[j].captured)) continue;   // F210: not while there is a disable order to work
           if(pass===0 && bigOnly && !isLargeShip(enemies[j])) continue;
           var d=Math.hypot(enemies[j].x-b.x,enemies[j].y-b.y);
           if(d<minD){minD=d;nearest=enemies[j];}
@@ -485,7 +485,7 @@ function updateSecBullets(){
         if(!bulletOnHull(e,b)) continue;   // impact landed on empty space
         if(b.ally && playerOnly(e)) continue;   // allied fire passes through
         // v249: and through a ship that is to be taken (FS1 M4)
-        if(b.ally && (e.captureLock || e.captured)) continue;
+        if(b.ally && ((e.captureLock && !disableOpen(e)) || e.captured)) continue;   // F210: not while there is a disable order to work
         e.shotAt=true;
         // v210: the point of her outline under the shot (hullUnPt)
         const _hp=hullUnPt(e,b.x,b.y);
@@ -1822,7 +1822,7 @@ function update(){
         if(!bulletOnHull(e,b)) continue;   // impact landed on empty space
         if(b.ally && playerOnly(e)) continue;   // allied fire passes through
         // v249: and through a ship that is to be taken (FS1 M4)
-        if(b.ally && (e.captureLock || e.captured)) continue;
+        if(b.ally && ((e.captureLock && !disableOpen(e)) || e.captured)) continue;   // F210: not while there is a disable order to work
         if(b.f && !b.ally) sndPlay('fs_hit', b.x, 1, b.y);   // FS2 impact, hit_1 (v187)
         const _hp=hullUnPt(e,b.x,b.y);    // v210: her outline under the shot
         // F70 (v258): the flash of the hit stays on her hull as the view moves
