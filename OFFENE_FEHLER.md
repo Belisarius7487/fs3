@@ -85,7 +85,7 @@ Grundlage `/mnt/project-files/umbau/neubau/Runde3-Entwurf.md`, Fragen 1–9 von 
 
 **Gemessen (Nachbau):**
 - M10: Kaperung klappt (Spieler legt nach 25 s lahm: Elysium kapert bei 43 s); Abgleich: 1 von 3 Auftragsläufen grün, 2x zerstört die Taranis die Ramses vorher. Untätiger Spieler: Ramses fällt (Fehlschlag), Mission endet nicht, solange Shivaner im Feld sind.
-- M11: Flügelmänner legen die Taranis in 6–11 s lahm und entwaffnen sie. Halkins kommt am Knoten (Original), braucht ~55 s bis zur Taranis, Schleppen ~2 Min; Mission 4:45. Starker Spieler (1 Abschuss/2–3 s) gewinnt, mittlerer (1/4 s) verliert die Halkins. **Frage an Silvio (Karte): Halkins näher einspringen lassen?**
+- M11: Flügelmänner legen die Taranis in 6–11 s lahm und entwaffnen sie. Halkins kommt am Knoten (Original), braucht ~55 s bis zur Taranis, Schleppen ~2 Min; Mission 4:45. Starker Spieler (1 Abschuss/2–3 s) gewinnt, mittlerer (1/4 s) verliert die Halkins. **ENTSCHIEDEN 17.12. (Karte, Silvio): Halkins springt neben der Taranis ein (nächster Bau, gebündelt mit den übrigen Runde-3-Fragen).**
 - M12: `beamMul` gibt es seit GRUNDREGELN 3 nicht mehr; die Lucifer braucht mit Blattwerten 7,5 Min, bis alle sechs Ziele weg sind (Ptolemy springt nach ~33 s ab). Offen für Silvio.
 - M13: Transporter ~2:50 bis zum Treffpunkt, Pinnacle ~4:30 bis zu ihrem Absprung, Mission ~8 Min (Frage 10). Die drei Konvoi-Spuren liegen 25 Raster übereinander statt auf einer Linie.
 - M14: untätiger Spieler gewinnt voll in ~38 s (Ravage, Delta, Flügelmänner räumen ab); Selbstzerstörung unter 8 % geprüft (8 s später, Ravage springt ab, Ende). Offen für Silvio.
