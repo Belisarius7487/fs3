@@ -103,6 +103,8 @@ Nachtrag 17.12.2026 19:13, Silvio: „In M7 fehlt der Hold Out Button. Auch für
 
 Nachtrag 17.12.2026 19:16, Silvio: „M9: Das könnte auch was Generelles sein, aber wenn Frachter bereits einen blauen Protect Rahmen haben, dann müssen daran angedockte Frachtcontainer nicht zusätzlich auch einen haben. Für den nächsten Bau.“ Vorhaben: global – Fracht (`ride`) zeichnet keinen Auftragsrahmen, wenn ihr Träger denselben Auftrag trägt. OFFEN, mit dem nächsten Bau.
 
+Nachtrag 17.12.2026 19:20, Silvio: „M9: Noch eine Bitte. Irgendwann warpen die Shivaner nur noch vor dem Konvoi ein, weshalb die Kiste des ersten Konvois so gut wie keine Chance hat anzukommen.“ Ursache: SH1–SH18 springen alle bei T2 mit `atBack:-83` ein (vor dem Konvoi). Vorhaben: Einsprungstellen wechseln (hinter, neben, vor; bei verschiedenen Frachtern). OFFEN, mit dem nächsten Bau.
+
 ## F213 — FS1 Runde 2 neu gebaut (M6 bis M9), v585, 17.12.2026, Urteil offen
 
 Entwurf und alle Entscheidungen: `/mnt/project-files/umbau/neubau/Runde2-Entwurf.md` (Silvio, 17.12.2026: „dann darf Opus bauen. Go“). Alte M10 „Betrayal“ bleibt stehen, die Nummern werden in Runde 3 entschieden.
