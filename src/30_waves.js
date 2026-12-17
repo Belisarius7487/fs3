@@ -3734,7 +3734,7 @@ const SCRIPT_WAVES = {
   // freighter path and run when hurt; a disabled Omega (engines) is taken by
   // the Comet, a disabled Rasputin by Intelligence (bonus).
   4: {name:'Avenging Angels', era:'fs1', orig:4, mass:0.27, ship:'fivalyrie', fac:'hol', o:'clear', live:30,
-      abgleich:{namen:{WA:'Alpha 2+Alpha 3', WB:'Beta', TA:'Traitors Alpha', TB:'Traitors Beta', HR:'Aries 1+Aries 2', OS:'Aries 3',
+      abgleich:{namen:{VA:'-', WA:'Alpha 2+Alpha 3', WB:'Beta', TA:'Traitors Alpha', TB:'Traitors Beta', HR:'Aries 1+Aries 2', OS:'Aries 3',
                        T2:'GT Intelligence 1', T2E:'GT Intelligence 2'}},
       ziel:'Disable the Omega', zielKurz:'Omega', zielZu:'O1',
       brief:{text:'The GTT Omega is transporting defected Terran personnel and is to be taken '+
@@ -3743,11 +3743,11 @@ const SCRIPT_WAVES = {
                   'Intelligence assumes a Vasudan transport in the area. If you encounter it, '+
                   'try to disable it as well.',
              ziele:['Disable the Omega','Cover the Comet']}, u:[
-       {id:'WA', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:72.1, y:262.3, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN'}},
-       {id:'WA', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:65.8, y:243.6, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:49.2, y:166.0, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:41.9, y:175.8, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:35.1, y:157.3, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN'}},
+       {id:'WA', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:72.1, y:262.3, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
+       {id:'WA', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:65.8, y:243.6, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:49.2, y:166.0, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:41.9, y:175.8, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:35.1, y:157.3, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
        {id:'O1', silent:true, c:'tr', n:1, spr:'trelysium', x:745.0, y:303.3, noShield:true, mark:'disable', subs:'engines', capture:true, label:'GTT Omega', bef:{t:'none'}},
        {id:'R1', silent:true, c:'tr', n:1, spr:'trisis', x:503.3, y:284.5, noShield:true, subs:'engines', capture:true, hurt:0.5, label:'PVT Rasputin', bef:{t:'none'}},
        {id:'TA', c:'fi', n:1, size:1, spr:'fiapollo', x:764.0, y:317.1, noShield:true, bef:{t:'guard', z:'O1'}},
@@ -3760,6 +3760,11 @@ const SCRIPT_WAVES = {
        {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:538.6, y:330.2, noShield:true, bef:{t:'chase', z:'WB'}},
        {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:531.9, y:330.2, noShield:true, bef:{t:'chase', z:'WB'}},
        {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:520.5, y:330.2, noShield:true, bef:{t:'chase', z:'WB'}},
+       // F211 (Silvio 17.12.2026, card: idle time while the Omega makes for the Rasputin): one more Anubis wing
+       // when she sets off (not in the original)
+       {id:'VA', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:740.0, y:230.0, noShield:true, bef:{t:'chase', z:'player+WA+WB'}},
+       {id:'VA', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:746.0, y:223.0, noShield:true, bef:{t:'chase', z:'player+WA+WB'}},
+       {id:'VA', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:752.0, y:236.0, noShield:true, bef:{t:'chase', z:'player+WA+WB'}},
        {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:739.5, y:330.2, noShield:true, bef:{t:'chase', z:'O1'}},
        {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:744.0, y:330.2, noShield:true, bef:{t:'chase', z:'O1'}},
        {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:733.1, y:330.2, noShield:true, bef:{t:'chase', z:'O1'}},
@@ -3781,6 +3786,7 @@ const SCRIPT_WAVES = {
        // the side, on our line it was a step back and made every ship on it turn about
        // the Omega sets off at 12 s, the Rasputin at 20 s (the original 0 and 8, but the
        // compressed field would give the player no time to get there)
+       {t:'sek', a:12, w:'einwarpen', a2:'VA'},
        {t:'sek', a:12, w:'befehl', wa:'O1', bef:{t:'wp', p:[[572.6,330.4],[625.7,330.4],[653.8,330.4],[626.6,300.5],[627.9,319.0],[588.0,330.4],[508.5,337.0],[453.2,346.6]], dep:3}},
        {t:'sek', a:20, w:'befehl', wa:'R1', bef:{t:'wp', p:[[572.6,330.4],[625.7,330.4],[653.8,330.4],[626.6,300.5],[627.9,319.0],[588.0,330.4],[508.5,337.0],[453.2,346.6]], dep:3}},
        // hull under 60: the Omega runs path 1 at once, the Rasputin 2 s later on path 2
@@ -3802,7 +3808,7 @@ const SCRIPT_WAVES = {
        // and 01:45: "mach einfach einen Freighters (0/2) Button und beide Frachter zu legitimen Zielen"
        {t:'da', a:'F1+F2', w:'bonus', a2:'Destroy the freighters', kurz:'Freighters', zu:'F1+F2', soll:2, zaehl:'vernichtet', col:'destroy'},
        {t:'alleZerstoert', a:'F1+F2', w:'bonusEnde', a2:'', fuer:'Freighters'},
-       {t:'sek', a:3, w:'nebenziel', a2:'Destroy the hostiles', kurz:'Hostiles', zu:'TA+TB+HR+OS+CN', soll:10, zaehl:'abschuss'},
+       {t:'sek', a:3, w:'nebenziel', a2:'Destroy the hostiles', kurz:'Hostiles', zu:'TA+TB+HR+OS+CN+VA', soll:13, zaehl:'abschuss'},
        // Cancer once the Rasputin is hurt or gone
        {t:'rumpfUnter', a:'R1', b:70, w:'einwarpen', a2:'CN'},
        {t:'zerstoert', a:'R1', w:'einwarpen', a2:'CN'},
