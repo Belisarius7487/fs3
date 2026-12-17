@@ -3913,12 +3913,12 @@ const SCRIPT_WAVES = {
        {t:'da', a:'KA', d:5, w:'einwarpen', a2:'US'},
        {t:'da', a:'KA', d:7, w:'einwarpen', a2:'U4'},
        {t:'da', a:'US', w:'bonus', a2:'Destroy an unknown', kurz:'Unknown', zu:'US+U4+US2+U7+U6+US3+US4', soll:1, zaehl:'abschuss'},
-       {t:'anzahlUnter', a:'US+U4', b:4, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
+       {t:'anzahlUnter', a:'US+U4', b:4, solange:[{t:'abgesprungen', a:'US'}, {t:'abgesprungen', a:'U4'}], w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
        // (not once Unknown 6-8 have jumped out after the Plato, see below)
        {t:'anzahlUnter', a:'US2+U7+U6', b:4, solange:[{t:'abgesprungen', a:'U7'}, {t:'abgesprungen', a:'U6'}], w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
        {t:'vernichtet', a:'US2', w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
-       {t:'anzahlUnter', a:'US3', b:3, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
-       {t:'anzahlUnter', a:'US4', b:3, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
+       {t:'anzahlUnter', a:'US3', b:3, solange:{t:'abgesprungen', a:'US3'}, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
+       {t:'anzahlUnter', a:'US4', b:3, solange:{t:'abgesprungen', a:'US4'}, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
        // F210: the Taurus still alive when the Shivans are gone - more come for her (idle rule: waves go on until the event)
        {t:'alleZerstoert', a:'US+U4', solange:{t:'vernichtet', a:'KA'}, d:3, w:'einwarpen', a2:'US3'},
        {t:'alleZerstoert', a:'US3', solange:{t:'vernichtet', a:'KA'}, d:3, w:'einwarpen', a2:'US4'},
@@ -3926,6 +3926,12 @@ const SCRIPT_WAVES = {
        // dass die Shivaner erst die Taurus zerstoeren und danach erst auf die Plato losgehen"; original 25 s, here 3 s: idle limit)
        {t:'vernichtet', a:'KA', d:3, w:'einwarpen', a2:'US2'},
        {t:'vernichtet', a:'KA', d:3, w:'einwarpen', a2:'U7'},
+       // F211 (Silvio 17.12.2026 to v574: "nach der Plato blieb mehr als einer uebrig"): as in the original the
+       // first unknowns jump out 5-6 s after the Taurus is destroyed - and the extra wings for her (US3/US4) too
+       {t:'vernichtet', a:'KA', d:5, w:'raus', a2:'US'},
+       {t:'vernichtet', a:'KA', d:6, w:'raus', a2:'U4'},
+       {t:'vernichtet', a:'KA', d:6, w:'raus', a2:'US3'},
+       {t:'vernichtet', a:'KA', d:6, w:'raus', a2:'US4'},
        {t:'vernichtet', a:'KA', d:3, w:'einwarpen', a2:'U6'},
        // F211 (Silvio 17.12.2026: "An der Plato sollen sie festhalten, aber warum muessen die danach auf eine
        // wehrlose Fluchtkapsel losgehen?"): as in the original, Unknown 6-8 jump out 2 s after the Plato is
