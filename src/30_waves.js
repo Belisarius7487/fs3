@@ -3797,7 +3797,7 @@ const SCRIPT_WAVES = {
        {t:'angedockt', a:'T2', d:8, w:'raus', a2:'F1'},
        {t:'angedockt', a:'T2', d:12, w:'raus', a2:'F2'},
        // buttons
-       {t:'da', a:'R1', w:'bonus', a2:'Disable the Rasputin as well', kurz:'Rasputin', zu:'R1'},
+       {t:'da', a:'R1', w:'bonus', a2:'Disable the Rasputin as well', kurz:'Rasputin', zu:'R1', col:'disable'},   // F211 (Silvio 17.12.2026: red button for a disable job)
        {t:'sek', a:3, w:'nebenziel', a2:'Destroy the hostiles', kurz:'Hostiles', zu:'TA+TB+HR+OS+CN', soll:10, zaehl:'abschuss'},
        // Cancer once the Rasputin is hurt or gone
        {t:'rumpfUnter', a:'R1', b:70, w:'einwarpen', a2:'CN'},
