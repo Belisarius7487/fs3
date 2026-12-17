@@ -3749,7 +3749,7 @@ const SCRIPT_WAVES = {
        {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:41.9, y:175.8, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
        {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:35.1, y:157.3, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
        {id:'O1', silent:true, c:'tr', n:1, spr:'trelysium', x:745.0, y:303.3, noShield:true, mark:'disable', subs:'engines', capture:true, label:'GTT Omega', bef:{t:'none'}},
-       {id:'R1', silent:true, c:'tr', n:1, spr:'trisis', x:503.3, y:284.5, noShield:true, subs:'engines', capture:true, hurt:0.5, label:'PVT Rasputin', bef:{t:'none'}},
+       {id:'R1', silent:true, c:'tr', n:1, spr:'trisis', x:503.3, y:284.5, noShield:true, subs:'engines', capture:true, hurt:0.5, label:'PVT Rasputin', mark:'disable', bef:{t:'none'}},   // F211 (Silvio 17.12.2026: no yellow frame, wingmen ignored the disable job)
        {id:'TA', c:'fi', n:1, size:1, spr:'fiapollo', x:764.0, y:317.1, noShield:true, bef:{t:'guard', z:'O1'}},
        {id:'TA', c:'fi', n:1, size:1, spr:'fiapollo', x:755.8, y:310.9, noShield:true, bef:{t:'guard', z:'O1'}},
        {id:'TB', c:'fi', n:1, size:1, spr:'fiapollo', x:738.0, y:297.6, noShield:true, bef:{t:'chase', z:'player+WA+WB'}},
@@ -3816,6 +3816,9 @@ const SCRIPT_WAVES = {
        // Success"): as in the original (has-departed Rasputin) Cancer also comes once the Rasputin is gone any way,
        // and the mission ends only after them
        {t:'gemerkt', a:'rasDone', w:'einwarpen', a2:'CN'},
+       // F211 (Silvio 17.12.2026: "Lass sie kommen, wenn der Transporter, der sie kapern soll, reinwarpt"):
+       // Cancer comes with the GT Intelligence
+       {t:'da', a:'T2', w:'einwarpen', a2:'CN'},
        // our reinforcements
        {t:'vernichtet', a:'WA', d:4, w:'einwarpen', a2:'EPS'},
        {t:'anzahlUnter', a:'WA+WB', b:3, w:'einwarpen', a2:'DL'},
