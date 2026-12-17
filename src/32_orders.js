@@ -72,6 +72,7 @@ function ordFlies(o){
   if(o.warp > 0 || o.warpOut > 0) return false;
   if(o.dockTo || o.dockedTo || o.drone || o.rideId || o.carrier || o.launchFrom || o.land) return false;
   if(o.capRam || o.ramFoe) return false;
+  if(o.towBy) return false;           // F215: in tow, the tug moves her
   return true;
 }
 

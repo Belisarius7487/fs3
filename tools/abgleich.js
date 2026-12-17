@@ -452,7 +452,7 @@ function runInPage({MAXS, mode, D, STOER}){
   const tset = z => String(z || '').split('+').filter(Boolean);
   const inSet = (t, z) => { if(!t) return false; for(const id of tset(z)){ if(id === 'player' ? t === player : t.uid === id) return true; } return false; };
   const metres = u => (typeof SHEET_UPM !== 'undefined' ? u/SHEET_UPM : u);
-  const markOf = o => { try { return (typeof objMark === 'function' ? objMark(o) : o.mark) || o.mark; } catch(e){ return o.mark; } };
+  const markOf = o => { if(!o) return null; try { return (typeof objMark === 'function' ? objMark(o) : o.mark) || o.mark; } catch(e){ return o.mark; } };
   let cyc = 0;
   // what a button asks for: its own colour, else the verb of its text, else the ship's mark
   const verbOf = (ob, u) => {
@@ -550,7 +550,7 @@ function runInPage({MAXS, mode, D, STOER}){
           // a scan target (scan/scanSubs) is scanned; any other is flown over
           if(col === 'none'){ if(u.scan || u.scanSubs){ u.scanned = true; if(u.subs) for(const x of u.subs) x.scanned = true; } vis.push(u); }
           else if(col === 'destroy' && enemies.includes(u) && !(u.type === 'fighter' || u.type === 'bomber')) damageEnemy(u, 1e6, u.x, u.y, true, 'laser', null);
-          else if(col === 'disable' && u.subs){ for(const x of u.subs) if(x.id === (ob.sub || 'engines') || (!ob.sub && x.id === 'engines')){ x.dead = true; x.hp = 0; } }
+          else if(col === 'disable' && u.subs){ const want = String(ob.sub || 'engines').split('+'); for(const x of u.subs) if(want.indexOf(x.id) >= 0){ x.dead = true; x.hp = 0; } }   // F215: 'engines+weapons'
         }
       }
       // ships to be captured: engines out

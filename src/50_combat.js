@@ -1607,6 +1607,8 @@ function aimPointOn(e, t){
   // zu disablen"): on a ship marked to disable ours aim at her engines.
   if(e && e.side === 'ally' && t && t.subs && objMark(t) === 'disable'){
     for(const s of t.subs) if(s.id === 'engines' && !s.dead){ const p = subPos(t, s); p.eng = true; return p; }
+    const _dz = disarmOpen(t);     // F215: then an open order on her guns
+    if(_dz) for(const s of t.subs) if(s.id === _dz && !s.dead){ const p = subPos(t, s); p.eng = true; return p; }
   }
   return t;
 }
@@ -1982,7 +1984,7 @@ function drawAwacsRings(){
 }
 // From mission 72 on Shivan beams find their targets in the nebula too
 // (Silvio). A Ptah out of sight stays out of sight.
-const SHIVAN_GAS_BEAMS = 72;
+const SHIVAN_GAS_BEAMS = 70;   // FS1 round 3: missions after 32 moved down by two
 function shivanGasSight(o, shooter){
   if(!nebulaOn() || empOut>0 || currentFaction!=='shivan') return false;
   // gasBeams: one ship that already sees in the gas (the Lucifer in 69).
@@ -3267,7 +3269,7 @@ function turretTick(o, isPlayer){
     // F142 (M28): her anti-fighter turrets keep to her list as well - this
     // is what shot the escape pods out of the sky in v352.
     if(focusBlocks(o, t)) continue;
-    if(t.type==='asteroid' || (mine && !isPlayer && (playerOnly(t) || escortSpares(t)))) continue;
+    if(t.type==='asteroid' || (mine && !isPlayer && gunsSpare(t))) continue;
     if(t===player && (GS!=='playing' || !playerSeen())) continue;
     const dx = t.x-pts[0].x, dy = t.y-pts[0].y, d = Math.hypot(dx, dy);
     if(d >= bd || dx*ux + dy*uy < 0) continue;

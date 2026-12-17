@@ -148,7 +148,7 @@ const ARSENAL_S = [
   {key:'stiletto2', name:'Stiletto II', cls:'missile', unlock:26000, snd:'m_stiletto', homing:'heat', subs:true, bigFirst:true,
    fs:{d:775, v:220, w:2.0, l:25.0, a:0.01, s:0.0, u:1.0, cargo:8, turn:1.0, cone:80},
    note:'into the subsystems, not the hull'},
-  {key:'tagc', name:'TAG-C', cls:'missile', unlock:0, fromWave:67, snd:'m_angel', homing:'aspect', tag:true,
+  {key:'tagc', name:'TAG-C', cls:'missile', unlock:0, fromWave:65, snd:'m_angel', homing:'aspect', tag:true,
    fs:{d:10, v:205, w:8.0, l:13.0, a:0.1, s:0.1, u:0.1, cargo:4, turn:1.75, lock:2.5},
    note:'marks the target - our beams find it, even in the nebula'},
   {key:'cyclops', name:'Cyclops', cls:'bomb', unlock:0, snd:'m_tsunami', homing:'aspect', bigFirst:true,

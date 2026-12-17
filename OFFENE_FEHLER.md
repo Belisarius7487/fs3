@@ -32,8 +32,9 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F215 | **FS1 Runde 3 neu gebaut (M10 The Darkness and the Light, M11 First Strike, M12 Rain on Ribos IV, M13 The Aftermath, M14 The Big Bang, M15 La Ruota della Fortuna)** nach `/mnt/project-files/umbau/neubau/Runde3-Entwurf.md` (Silvio „Dann Go“, 17.12.2026); Nummern ab alter M18 um 2 gerückt (FS1 endet bei M32) | v588 |
 | F213 | **FS1 Runde 2 neu gebaut (M6 Paving the Way, M7 Pandora's Box, M8 Shieldbreaker, M9 The Hammer and the Anvil als eine Mission)** nach dem Entwurf `/mnt/project-files/umbau/neubau/Runde2-Entwurf.md` (Silvio „dann darf Opus bauen. Go“, 17.12.2026); dazu globale Regel: feindliche Jägerwaffen gegen unsere Großen mit foeK (Karte 17.12.) und M5 Bomberwellen, bis die Plato fällt | v585 |
-| F214 | **Silvios Test von v585 (17.12.2026)**: M5 Kapsel fliegt über den Knoten hinaus, Asteroiden doppelt so groß, M7 Jagd eine Minute, M8 zu große Gegenwehr (Kreuzer dazu), M9 lange Ladezeit, Frachter zu dicht, Theta-Frachter wehren sich nicht | v586, v587 |
+| F214 | **Silvios Test von v585 (17.12.2026)**: M5 Kapsel fliegt über den Knoten hinaus, Asteroiden doppelt so groß, M7 Jagd eine Minute, M8 zu große Gegenwehr (Kreuzer dazu), M9 lange Ladezeit, Frachter zu dicht, Theta-Frachter wehren sich nicht | v586, v587, v588 (sechs Nachträge) |
 | F200 | **FS2 Runde 2 (M61 bis M66)**: The Great Hunt, Painting Madness (neue Zusatzmission), Slaying Ravana, The Sixth Wonder, Into the Maelstrom, Feint! Parry! Riposte!; dazu schwere Strahlen von Großkampfschiffen im Nebel | v522 |
 | F207 | **Balance Hülle/Schild global je Schiff** (Silvio 16.12.: „wir haben leider ein Balancingproblem, wenn wir die Hüllen und Schildwerte 1 zu 1 aus den Tables übernehmen“; Bast extrem zäh, Elysium/Isis nicht lahmzulegen, Spieler/Jäger gehen zu leicht drauf). Versuch: Schalter `&bal=N` (N = Sekunden, die eine Fenris gegen Apollo mit 2× ML-16 hält, Anubis immer 3 s; Kurve durch Tabellenwert Hülle+Schild, auch Subsysteme und Schildladung; Zerstörer und größer und das Spielerschiff unverändert). Prüfmission `&m=88`. Ohne `&bal` alles wie bisher. v545: Silvio „Die Jäger haben Schilde, die ich mit den ML-16 nicht durchdringen kann“ – Ursache: Spielerwaffen trugen die FS2-Faktoren (ML-16 Schild 0,125); FS1-Tabellen kennen keine, im FS1-Strang zählt jeder Treffer jetzt voll (`wpnF`). v546: Silvio „NIMM DOCH EINFACH DIE SCHEIß SCHILDE WEG“ – Prüfmission 88 ohne Schilde (wie die FS1-Originale). v547: Silvio „Da der Fenris sich wehrt, hab ich keine Chance“ – Fenris in der Prüfmission feuert nicht (silent) – wirkte nicht, weil der Zweig für gegnerische Großkampfschiffe holdFire/silent nicht weitergab; v548 behoben, im Nachbau geprüft (0 Schaden am Spieler). Silvio wählt N. Offen danach: Rufkosten nach alter Hüllentabelle (`allyCost`) | v544–v550 |
 | F201 | **Silvios Kritik an FS2 Runde 2 (v522), 14.12.2026**: siehe Abschnitt F201, noch nichts behoben | v522 |
@@ -71,6 +72,26 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
 
+## F215 — FS1 Runde 3 neu gebaut (M10 bis M15), v588, 17.12.2026, Urteil offen
+
+Grundlage `/mnt/project-files/umbau/neubau/Runde3-Entwurf.md`, Fragen 1–9 von Silvio entschieden (17.12. 20:20). Alte Missionen 10–17 entfernt, alle späteren um 2 gerückt (`CYCLES`, `fieldsim.js`, `wpnsim.js`, Dante ab 59, TAG-C ab 65).
+
+**Neu, global:**
+- `dockTow:'N1'` (+ `dockTowVk`): ein Schiff mit `dockHold` schleppt sein Ziel nach dem Andocken zum Knoten, beide springen zusammen (`tickTow`). Die Kaperungssperre bleibt beim Schleppen (15 % Hülle).
+- `disarmOpen`: ein offener Auftrag auf ein weiteres Subsystem eines zu lähmenden Schiffs (Disarm) ist auch Arbeit für unsere Jäger, nach dem Triebwerk (vorher blieb M11 ohne Spieler stehen; löst auch den alten M8-Fund „A1 nur Triebwerk aus“).
+- Kaperungssperre gilt nur gegen unser Feuer: eine dritte feindliche Fraktion (feud) darf das Schiff zerstören (M10: Taranis gegen Ramses).
+- Auslöser `wegEnde` (are-waypoints-done), `befehl` an mehrere Kennungen mit `+`, `feldFrei` mit `ohneKisten`, `navProof` erreicht Großkampfschiffe, Missionsfeld `start` (Spielerstart).
+- Abgleich-Werkzeug: Absturz bei fehlendem Schiff behoben; Disable-Aufträge mit `engines+weapons` nimmt der Spieler-Nachbau ganz.
+
+**Gemessen (Nachbau):**
+- M10: Kaperung klappt (Spieler legt nach 25 s lahm: Elysium kapert bei 43 s); Abgleich: 1 von 3 Auftragsläufen grün, 2x zerstört die Taranis die Ramses vorher. Untätiger Spieler: Ramses fällt (Fehlschlag), Mission endet nicht, solange Shivaner im Feld sind.
+- M11: Flügelmänner legen die Taranis in 6–11 s lahm und entwaffnen sie. Halkins kommt am Knoten (Original), braucht ~55 s bis zur Taranis, Schleppen ~2 Min; Mission 4:45. Starker Spieler (1 Abschuss/2–3 s) gewinnt, mittlerer (1/4 s) verliert die Halkins. **Frage an Silvio (Karte): Halkins näher einspringen lassen?**
+- M12: `beamMul` gibt es seit GRUNDREGELN 3 nicht mehr; die Lucifer braucht mit Blattwerten 7,5 Min, bis alle sechs Ziele weg sind (Ptolemy springt nach ~33 s ab). Offen für Silvio.
+- M13: Transporter ~2:50 bis zum Treffpunkt, Pinnacle ~4:30 bis zu ihrem Absprung, Mission ~8 Min (Frage 10). Die drei Konvoi-Spuren liegen 25 Raster übereinander statt auf einer Linie.
+- M14: untätiger Spieler gewinnt voll in ~38 s (Ravage, Delta, Flügelmänner räumen ab); Selbstzerstörung unter 8 % geprüft (8 s später, Ravage springt ab, Ende). Offen für Silvio.
+- M15: starker Spieler ~70 s; untätiger Spieler: Flügelmänner fallen, die Shivaner kreisen um ihn, Mission endet erst mit Spielerende.
+- warpsim 4–15: dieselben Fundarten wie v587 (Andockschiffe beschleunigen nach dem Einsprung, Stopps beim Absprung), keine neue Art.
+
 ## F214 — Silvios Test von v585, 17.12.2026, v586 gebaut, Urteil offen
 
 Silvios Worte:
@@ -104,6 +125,9 @@ Nachtrag 17.12.2026 19:13, Silvio: „In M7 fehlt der Hold Out Button. Auch für
 Nachtrag 17.12.2026 19:16, Silvio: „M9: Das könnte auch was Generelles sein, aber wenn Frachter bereits einen blauen Protect Rahmen haben, dann müssen daran angedockte Frachtcontainer nicht zusätzlich auch einen haben. Für den nächsten Bau.“ Vorhaben: global – Fracht (`ride`) zeichnet keinen Auftragsrahmen, wenn ihr Träger denselben Auftrag trägt. OFFEN, mit dem nächsten Bau.
 
 Nachtrag 17.12.2026 19:20, Silvio: „M9: Noch eine Bitte. Irgendwann warpen die Shivaner nur noch vor dem Konvoi ein, weshalb die Kiste des ersten Konvois so gut wie keine Chance hat anzukommen.“ Ursache: SH1–SH18 springen alle bei T2 mit `atBack:-83` ein (vor dem Konvoi). Vorhaben: Einsprungstellen wechseln (hinter, neben, vor; bei verschiedenen Frachtern). OFFEN, mit dem nächsten Bau.
+
+
+**v588 (17.12.2026): alle sechs Nachträge gebaut** — M8-Kreuzer heißt GTC Hyperion; eigene Geschütze schonen Schiffe, die gekapert oder nur lahmgelegt werden sollen (`gunsSpare`, global, M4 Intelligence); M6 Startpunkt näher an der Galatea (Missionsfeld `start`); M7 Knopf „Hold out!“ ab AJ1 bis die Jagd vorbei ist (neue Wirkung `hinweisAus`); angedockte Fracht ohne eigenen Rahmen, wenn ihr Träger dieselbe Marke trägt (global, `drawMissionMark`); M9 Zusatzwellen SH1–SH18 wechseln hinter, neben und vor dem Konvoi. Urteil offen.
 
 ## F213 — FS1 Runde 2 neu gebaut (M6 bis M9), v585, 17.12.2026, Urteil offen
 

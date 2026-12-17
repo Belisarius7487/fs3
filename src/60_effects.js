@@ -1149,6 +1149,13 @@ function nextWave(){
   // the camera on her
   worldForWave(spawnQ);
   player.x = 80*FIELD_K; player.y = MH/2; mouseHold();
+  // F214 (Silvio 17.12.2026, M6: "kann der Spieler zum Missionsstart ruhig
+  // etwas naeher an der Galatea spawnen"): a mission may name the player's
+  // start on the grid, start:[x, y] - the place of Alpha 1 in the original.
+  {
+    const _sd = (typeof SCRIPT_WAVES !== 'undefined' && !FS1_MODE && !TEST_MODE) ? SCRIPT_WAVES[wave] : null;
+    if(_sd && Array.isArray(_sd.start)){ player.x = _sd.start[0]*FIELD_K; player.y = _sd.start[1]*FIELD_K; }
+  }
   camSnap(player.x, player.y);
   plogStart();
   mlogReset();          // F89: the pause screen's list starts over
@@ -1353,6 +1360,7 @@ function update(){
   for(const o of enemies) if(o.img) clampToField(o);
   for(const o of allies)  if(o.img) clampToField(o);
   tickCarry();
+  if(typeof tickTow === 'function') tickTow();
   tickDockWarp();
   reapEnemies();
   updateAsteroidImpacts();
@@ -1699,10 +1707,13 @@ function update(){
         if(!overlap(b.x-b.w/2,b.y-b.h/2,b.w,b.h,ox,oy,ow,oh)) continue;
         if(!bulletOnHull(o,b)) continue;
         const _hp = hullUnPt(o, b.x, b.y);    // v210: her outline under the shot
-        PREY_HIT = !!o.prey;               // v253: past the capture lock
+        // v253: past the capture lock. F215 (M10, the Taranis after the
+        // Ramses): the lock keeps a ship to be taken whole against our fire;
+        // a hostile faction of her own enemies may still destroy her.
+        PREY_HIT = !!o.prey || !!(waveFeud && b.faction && o.faction && b.faction !== o.faction);
         damageEnemy(o, b.dmg||(b.big?20:8), _hp.x, _hp.y, false, 'bolt', eSrc(b));
+        if(PREY_HIT && o.hp<=0 && !o.dead) o.captureLock = false;
         PREY_HIT = false;
-        if(o.prey && o.hp<=0 && !o.dead) o.captureLock = false;
         hullHit(b.x, b.y, Math.atan2(b.vy, b.vx));   // v210: the shot is on her drawn hull
         if(b.kind==='bomb') bombBlast(b.x,b.y); else if(b.kind==='missile') sndPlay('missile_explosion', b.x);
         // No points and no pickups: the player did not earn this one.

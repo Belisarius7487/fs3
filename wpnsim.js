@@ -450,8 +450,8 @@ console.log('\nEvery weapon is reachable and none of them is free');
                                               b.s.every(k=>run('ARSENAL_S').some(w=>w.key===k))));
   ok('no hull has more than two primary or three secondary banks',
      Object.values(run('SHIP_BANKS')).every(b=>b.p.length<=2 && b.s.length<=3 && b.cap.length<=3));
-  ok('the Dante comes with the Shivan cycle (mission 61)', run('PRIMARIES').find(w=>w.key==='dante').fromWave===61);
-  ok('the TAG-C with mission 67', run('ARSENAL_S').find(w=>w.key==='tagc').fromWave===67);
+  ok('the Dante comes with the Shivan cycle (mission 59, F215: numbers moved down by two)', run('PRIMARIES').find(w=>w.key==='dante').fromWave===59);
+  ok('the TAG-C with mission 65 (F215)', run('ARSENAL_S').find(w=>w.key==='tagc').fromWave===65);
 }
 
 

@@ -2227,7 +2227,22 @@ function objMark(o){
 // F210: marked to disable and her engines still run - our ships may work
 // her engines (the capture lock still holds her hull).
 function disableOpen(o){
-  return objMark(o) === 'disable' && typeof subOK === 'function' && subOK(o, 'engines');
+  return objMark(o) === 'disable' && typeof subOK === 'function' && (subOK(o, 'engines') || !!disarmOpen(o));
+}
+// F215 (M11 First Strike: wingmen took the Taranis' engines and then left
+// her guns alone, so without the player the mission stood still): an open
+// order on another subsystem of a ship marked to disable (Disarm the
+// Taranis) is work for our ships too, after her engines. Returns that
+// subsystem's id or null.
+function disarmOpen(o){
+  if(!o || !o.uid || !o.subs || typeof MLOG === 'undefined' || !MLOG.objs) return null;
+  for(const m of MLOG.objs){
+    if(m.st !== 'open' || !m.sub) continue;
+    if(String(m.zu||'').split('+').indexOf(o.uid) < 0) continue;
+    const _w = String(m.sub).split('+');
+    for(const s of o.subs) if(s.id !== 'engines' && _w.indexOf(s.id) >= 0 && !s.dead) return s.id;
+  }
+  return null;
 }
 function playerOnly(o){
   if(!o) return false;
@@ -2275,6 +2290,13 @@ function escortSpares(o){
             // taken is left alone by every ship of ours
             ((o.type==='freighter' || o.type==='transport') && typeof hasSubsystems === 'function' &&
              hasSubsystems(o) && !subOK(o, 'engines') && !!(o.captured || o.disableTgt || objMark(o) === 'disable')));
+}
+// F214 (Silvio 17.12.2026, M4: "GTT Intelligence feuert auf Rasputin und den
+// feindlichen Omega-Transporter ... macht trotzdem keinen Sinn"): the turrets
+// of our ships cannot aim at an engine, so a ship that is to be taken or only
+// disabled is no target for them at all - nor is anything the escorts spare.
+function gunsSpare(o){
+  return !!(escortSpares(o) || playerOnly(o) || o.captureLock || o.disableTgt || objMark(o) === 'disable');
 }
 function nearestEnemy(x, y){
   let best=null, bd=Infinity;

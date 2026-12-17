@@ -1141,6 +1141,9 @@ function objTally(o){
   // escort button judged by how many of the convoy got away, where
   // 'uebrig' would drop again on every successful jump out.
   else if(o.zaehl === 'durch' && typeof countLeft === 'function') n = countLeft(o.zu);
+  // F215 (M10): gone from the field, destroyed or jumped out - the depot of the
+  // original counts a container a freighter took away like a destroyed one.
+  else if(o.zaehl === 'weg' && typeof countDestroyed === 'function') n = countDestroyed(o.zu) + countLeft(o.zu);
   // FS2 round 2: 'heil' - still in the field or through in one piece.
   else if(o.zaehl === 'heil' && typeof countSafe === 'function') n = countSafe(o.zu);
   // F153: counted by ship, not by id - an order against fighter wings.
@@ -3065,7 +3068,7 @@ const PRIMARIES = [
   // what makes it more than a round with a bonus: held on the trigger it
   // lays shrapnel across a fixed range and an attack run has to come
   // through it.
-  {key:'dante', name:'Dante', unlock:0, fromWave:61,
+  {key:'dante', name:'Dante', unlock:0, fromWave:59,
    dmg:1.10, rate:1.40, spd:7.5, range:420, fuse:300, wait:39, en:1.2,
    shards:9, shardDmg:0.38, shardSpd:3.4, shardRange:70,
    col:'#ffb066', glow:'rgba(255,140,50,0.34)',

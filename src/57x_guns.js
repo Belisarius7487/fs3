@@ -76,6 +76,7 @@ function gunTarget(e, z, p, rng){
     if(t.neutral || (typeof neutralLike === 'function' && t !== player && neutralLike(t))) return;
     if(typeof focusBlocks === 'function' && focusBlocks(e, t)) return;
     if(!gunAllows(z, t)) return;
+    if(mine && gunsSpare(t)) return;
     const d = Math.hypot(t.x - p.x, t.y - p.y);
     if(d < bd || (d < rng && tagged(t) && !best)){ bd = d; best = t; }
   };

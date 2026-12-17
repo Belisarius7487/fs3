@@ -338,6 +338,15 @@ function missionMark(e){
 function drawMissionMark(e){
   const word = missionMark(e); if(!word) return;
   if(e.dead || e.warp > 0 || e.captured) return;
+  // F214 (Silvio 17.12.2026, M9: "wenn Frachter bereits einen blauen Protect
+  // Rahmen haben, dann muessen daran angedockte Frachtcontainer nicht
+  // zusaetzlich auch einen haben"): cargo on a ship that carries the same
+  // order shows none of its own.
+  if(e.type === 'container'){
+    const _h = (e.carrier && !e.carrier.dead) ? e.carrier
+             : (e.rideId && typeof byId === 'function' ? byId(e.rideId).find(function(o){ return !o.dead; }) : null);
+    if(_h && missionMark(_h) === word) return;
+  }
   const img = IMGS[e.img]; if(!img) return;
   const col = MARK_COL[word] || OFF_COL.enemy;
   // On the screen, a little outside the TAG box so both can be seen.
