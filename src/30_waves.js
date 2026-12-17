@@ -3775,7 +3775,7 @@ const SCRIPT_WAVES = {
        {id:'T2', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, label:'GTT Intelligence', x:679.2, y:330.2, noShield:true, mark:'protect', warpIn:true, dockTo:'R1', dockHold:8, dockLabel:'BOARDING'},
        {id:'T2E', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:682.7, y:318.8, noShield:true, bef:{t:'guard', z:'T2'}},
        {id:'F1', silent:true, c:'fr', n:1, spr:'frbast', x:518.9, y:270.8, noShield:true, t:2, label:'PVFr Bast', mark:'destroy', bef:{t:'wp', p:[[572.6,330.4],[625.7,330.4],[653.8,330.4]], weiter:true}},
-       {id:'F2', silent:true, c:'fr', n:1, spr:'frmaat', x:515.9, y:283.5, noShield:true, t:2, label:'PVFr Ma\'at', bef:{t:'wp', p:[[572.6,355.4],[625.7,355.4],[653.8,355.4]], weiter:true}}   // F211 (Silvio 17.12.2026: Bast and Ma'at flew on top of each other) - her path 25 grid points below the Bast's
+       {id:'F2', silent:true, c:'fr', n:1, spr:'frmaat', x:515.9, y:283.5, noShield:true, t:2, label:'PVFr Ma\'at', mark:'destroy', bef:{t:'wp', p:[[572.6,355.4],[625.7,355.4],[653.8,355.4]], weiter:true}}   // F211 (Silvio 17.12.2026: Bast and Ma'at flew on top of each other) - her path 25 grid points below the Bast's
      ], ev:[
        // F210: the freighter path drops [553.3,330.4]: in the original it lies to
        // the side, on our line it was a step back and made every ship on it turn about
@@ -3799,9 +3799,9 @@ const SCRIPT_WAVES = {
        // buttons
        {t:'da', a:'R1', w:'bonus', a2:'Disable the Rasputin as well', kurz:'Rasputin', zu:'R1', col:'disable'},   // F211 (Silvio 17.12.2026: red button for a disable job)
        // F211 (Silvio 17.12.2026: "Mach sie zu einem legitimen Ziel fuer unserer Fluegelmaenner und gib ihr einen Destroy-Knopf")
-       {t:'da', a:'F1', w:'bonus', a2:'Destroy the Bast', kurz:'Bast', zu:'F1', col:'destroy'},
-       {t:'vernichtet', a:'F1', w:'bonusOk', a2:'The Bast is destroyed', fuer:'Bast'},
-       {t:'verlaesst', a:'F1', w:'bonusFail', a2:'The Bast got away', fuer:'Bast'},
+       // and 01:45: "mach einfach einen Freighters (0/2) Button und beide Frachter zu legitimen Zielen"
+       {t:'da', a:'F1+F2', w:'bonus', a2:'Destroy the freighters', kurz:'Freighters', zu:'F1+F2', soll:2, zaehl:'vernichtet', col:'destroy'},
+       {t:'alleZerstoert', a:'F1+F2', w:'bonusEnde', a2:'', fuer:'Freighters'},
        {t:'sek', a:3, w:'nebenziel', a2:'Destroy the hostiles', kurz:'Hostiles', zu:'TA+TB+HR+OS+CN', soll:10, zaehl:'abschuss'},
        // Cancer once the Rasputin is hurt or gone
        {t:'rumpfUnter', a:'R1', b:70, w:'einwarpen', a2:'CN'},
@@ -11165,6 +11165,8 @@ function evFire(ev){
     // tally when the group is through - all of them green, some of them
     // yellow, none of them red. Written once here, for every mission.
     case 'nebenEnde':  mlogSideEnd('neben', arg, ev.fuer); break;
+    // F211 (M4, Silvio 17.12.2026: "Freighters (0/2)"): the same for a bonus
+    case 'bonusEnde':  mlogSideEnd('bonus', arg, ev.fuer); break;
     // F149: the same for the main objective of a mission - full, partial or
     // failed by its own tally (the convoy missions).
     // F149: write a note for later ('gemerkt' reads it). For a state that
