@@ -1666,7 +1666,7 @@ function update(){
     // A flak round bursts where its fuse runs out, and the shrapnel it
     // leaves is what the run has to cross.
     if(b.fuse && --b.fuse<=0){
-      flakBurst(b.x, b.y, false, b.faction, b.fmul);
+      flakBurst(b.x, b.y, false, b.faction, b.fmul, b.frt);
       eBullets.splice(i,1); continue;
     }
     // Shrapnel gives out on its own rather than flying to the edge.
@@ -1732,7 +1732,7 @@ function update(){
         if(b.subs && a.subs) adm=subStrike(a, adm, hx, hy);   // a Stiletto goes for the innards
         else if(a.subs) adm=subHit(a, adm, hx, hy);   // escorts have them too
         if(b.sh) eShards(b.x, b.y, b.sh, b.faction);
-        const _ad = adm*hullMul(a, eSrc(b))*foeK(a, eSrc(b));   // F210: hostile bombs/guns in proportion
+        const _ad = adm*hullMul(a, eSrc(b))*foeK(a, eSrc(b))*(b.frt ? frtK(a) : 1);   // F210: hostile bombs/guns in proportion
         a.hp-=_ad;    // our capital ships are plated too
         if(!a.small) dmgHit(a, hx, hy, _ad);   // and they keep the marks (v180)
         if(a.small) a.jinkReq=true;
@@ -1751,7 +1751,7 @@ function update(){
       const[px,py,pw,ph]=pBox();
       if(overlap(b.x-b.w/2,b.y-b.h/2,b.w,b.h,px,py,pw,ph)){
         if(!bulletOnPlayer(b)) continue;   // impact landed on empty space
-        const dmg=b.dmg||(b.big?20:8);
+        const dmg=(b.dmg||(b.big?20:8))*(b.frt ? frtK(player) : 1);   // card 17.12.2026
         plogSrc(b.kind || (b.flak ? 'flak' : (b.big ? 'heavy bolt' : 'bolt')));
         if(!b.kind) laserSpark(b.x, b.y, b.col || raceCol(b.faction).core);
         if(b.sh) eShards(b.x, b.y, b.sh, b.faction);

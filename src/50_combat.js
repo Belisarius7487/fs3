@@ -3069,7 +3069,7 @@ function flakHas(e){
 // The shrapnel. An allied gun throws it into the player's list so it bites
 // enemies; an enemy gun into the enemy list so it bites the player and the
 // escorts. Same star shape either way.
-function flakBurst(x, y, ally, fac, mul){
+function flakBurst(x, y, ally, fac, mul, frt){
   mul = mul || 1;
   const dw = priDef('dante');     // the flak is the Dante
   // Uneven like every other burst, see shardSpread().
@@ -3079,7 +3079,7 @@ function flakBurst(x, y, ally, fac, mul){
                             dmg:FLAK_SHARD_DMG*q.mul*mul, ally:true, fac:fac,
                             pLife:q.life, shard:true, col:dw.col, glow:dw.glow});
     else     eBullets.push({x:x, y:y, vx:vx, vy:vy, w:q.w, h:q.h,
-                            dmg:FLAK_SHARD_DMG*q.mul*mul, faction:fac, big:false,
+                            dmg:FLAK_SHARD_DMG*q.mul*mul, faction:fac, big:false, frt:!!frt,
                             eLife:q.life, shard:true, col:dw.col, glow:dw.glow});
   }
   sndStart('burst_dante', x, 1, false, 'ai_sec', y);
@@ -3131,7 +3131,7 @@ function flakFire(e, ally){
                           dmg:FLAK_SHARD_DMG, ally:true, fac:e.faction,
                           flak:true, fuse:fuse, col:dw.col, glow:dw.glow});
   else     eBullets.push({x:p.x, y:p.y, vx:vx, vy:vy, w:11, h:5,
-                          dmg:FLAK_SHARD_DMG, faction:e.faction, big:false,
+                          dmg:FLAK_SHARD_DMG, faction:e.faction, big:false, frt:e.type==='freighter',
                           flak:true, fuse:fuse, col:dw.col, glow:dw.glow});
 }
 
@@ -3168,7 +3168,7 @@ function flakTurrets(e, ally, fl){
                             dmg:FLAK_SHARD_DMG*mul, ally:true, fac:e.faction,
                             flak:true, fuse:fuse, fmul:mul, col:dw.col, glow:dw.glow, hidE:hidE, hz0:fz});
     else     eBullets.push({x:p.x, y:p.y, vx:vx, vy:vy, w:11, h:5,
-                            dmg:FLAK_SHARD_DMG*mul, faction:e.faction, big:false,
+                            dmg:FLAK_SHARD_DMG*mul, faction:e.faction, big:false, frt:e.type==='freighter',
                             flak:true, fuse:fuse, fmul:mul, col:dw.col, glow:dw.glow, hidE:hidE, hz0:fz});
   }
 }

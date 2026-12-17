@@ -145,7 +145,7 @@ function capGunBolt(e, x, y, a, g, ally, pd, hidE, z0){
       col:rc.core, glow:rc.glow, big:!!g.big, hidE:hidE||null, hz0:z0||0});
   } else {
     eBullets.push({x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
-      w:g.w, h:g.h, big:!!g.big, faction:e.faction||'ntf', dmg:g.dmg,
+      w:g.w, h:g.h, big:!!g.big, faction:e.faction||'ntf', dmg:g.dmg, frt:e.type==='freighter',
       col:rc.core, glow:rc.glow, pd:!!pd, hidE:hidE||null, hz0:z0||0});
   }
 }

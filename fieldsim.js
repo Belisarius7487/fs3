@@ -5047,7 +5047,7 @@ scenario('FS1 M8 Shieldbreaker: scan, both run, disable, the Elysium takes her',
   const xs = f1.x; FS.step(100);
   r.deadInSpace = Math.abs(f1.x - xs) < 1;
   r.markedProtect = missionMark(f1)==='PROTECT';
-  r.theShivansWantHerDead = !!f1.prey;
+  r.theShivansLeaveHerAlone = !f1.prey;   // v587 (Silvio): they go for the Elysium
   r.elysiumComes = FS.until(()=>evSeen('T1'), 600, false)>=0;
   r.swarmsCome = FS.until(()=>evSeen('S1'), 800, false)>=0;
   damageEnemy(f1, 1e6, f1.x, f1.y, true); FS.step(10);
@@ -5059,17 +5059,17 @@ scenario('FS1 M8 Shieldbreaker: scan, both run, disable, the Elysium takes her',
   r.ends = FS.until(()=>wave>8, 20000, true)>=0;
   return r;`);
 
-scenario('FS1 M8 Shieldbreaker: Shivan fire destroys her - failed', 'm=8', `
+scenario('FS1 M8 Shieldbreaker: dead in space, the Shivans go for the Elysium, not for her', 'm=8', `
+  // v587 (Silvio, card 17.12.2026): they used to destroy her as soon as she was
+  // disabled - not winnable with the ML-16 against their shields
   const r = {};
   FS.step(300);
   const f1 = byId('A1')[0];
   for(const sb of f1.subs) if(sb.id==='engines'||sb.id==='weapons'){ sb.hp = 0; sb.dead = true; }
-  r.prey = FS.until(()=>!!f1.prey && PREY_ON, 400, false)>=0;
-  const hp0 = f1.hp;
-  eBullets.push({x:f1.x, y:f1.y, vx:0, vy:0, w:6, h:6, dmg:1e6, faction:'shivan', life:50});
-  FS.step(3);
-  r.theirFireBites = f1.hp < hp0;
-  r.failed = FS.until(()=>objCard && objCard.tone==='fail', 4000, false)>=0;
+  r.shivansCome = FS.until(()=>byId('S1').some(u=>!u.dead && !(u.warp>0)), 2000, false)>=0;
+  r.notPrey = !f1.prey && !PREY_ON;
+  const s1 = byId('S1').find(u=>!u.dead);
+  r.orderIsTheElysium = !!s1 && !!s1.bef && s1.bef.z === 'T1+T2';
   r.ends = FS.until(()=>wave>8, 20000, true)>=0;
   return r;`);
 

@@ -4242,8 +4242,8 @@ const SCRIPT_WAVES = {
   // speed (Silvio 17.12.: the table speed is only the top speed). Wingmen go
   // by the order on the target (rule 16.12.): the Asmodeus 2 at once, the
   // Asmodeus 1 only for her engines once she is marked. Disabled, an Elysium
-  // comes to take her, the Asmodeus 2 jumps out and the Shivans would rather
-  // see their ship dead ('opfer'). A second Elysium if the first is lost.
+  // comes to take her, the Asmodeus 2 jumps out and Shivan fighters
+  // go for the Elysium (v587, Silvio). A second Elysium if the first is lost.
   // No original file: abgleich has nothing to compare against.
   8: {name:'Shieldbreaker', era:'fs1', orig:7, ship:'fiapollo', pri:'dadv', fac:'hol', o:'clear', live:8,
       abgleich:{ohne:true},
@@ -4276,10 +4276,10 @@ const SCRIPT_WAVES = {
         dockTo:'A1', dockHold:12, dockLabel:'BOARDING', wait:true, mark:'protect', label:'GTT Elysium 1', jumpIfEmpty:true},
        {id:'T2', c:'tr', n:1, spr:'trelysium', side:'ally', x:191.0, y:272.0, warpIn:true, noShield:true,
         dockTo:'A1', dockHold:12, dockLabel:'BOARDING', wait:true, mark:'protect', label:'GTT Elysium 2', jumpIfEmpty:true},
-       {id:'S1', c:'fi', n:1, size:2, spr:'fiscorpion', fac:'shivan', wait:true, at:'A1', atBack:120, bef:{t:'chase', z:'A1'}},
-       {id:'S2', c:'fi', n:1, size:2, spr:'fiscorpion', fac:'shivan', wait:true, at:'A1', atBack:120, bef:{t:'chase', z:'A1'}},
-       {id:'S3', c:'fi', n:1, size:2, spr:'fiscorpion', fac:'shivan', wait:true, at:'A1', atBack:120, bef:{t:'chase', z:'A1'}},
-       {id:'S4', c:'fi', n:1, size:2, spr:'fiscorpion', fac:'shivan', wait:true, at:'A1', atBack:120, bef:{t:'chase', z:'A1'}}
+       {id:'S1', c:'fi', n:1, size:2, spr:'fiscorpion', fac:'shivan', wait:true, at:'A1', atBack:120, bef:{t:'chase', z:'T1+T2'}},
+       {id:'S2', c:'fi', n:1, size:2, spr:'fiscorpion', fac:'shivan', wait:true, at:'A1', atBack:120, bef:{t:'chase', z:'T1+T2'}},
+       {id:'S3', c:'fi', n:1, size:2, spr:'fiscorpion', fac:'shivan', wait:true, at:'A1', atBack:120, bef:{t:'chase', z:'T1+T2'}},
+       {id:'S4', c:'fi', n:1, size:2, spr:'fiscorpion', fac:'shivan', wait:true, at:'A1', atBack:120, bef:{t:'chase', z:'T1+T2'}}
      ], ev:[
        {t:'sek', a:3, w:'einwarpen', a2:'E1'},
        // the bonus: the other freighter (Silvio 17.12.: one freighter, no counter)
@@ -4303,12 +4303,13 @@ const SCRIPT_WAVES = {
        {t:'gescannt', a:'K3', w:'meldung', a2:'Container scanned - nothing'},
        {t:'gescannt', a:'K4', w:'meldung', a2:'Container scanned - nothing'},
        // dead in space: the Elysium, the Asmodeus 2 jumps out (Silvio, choice A)
-       // and the Shivans come for their own ship
+       // and the Shivans come for the Elysium (v587)
        {t:'subsystem', a:'A1', b:'engines+weapons', w:'einwarpen', a2:'T1'},
        {t:'subsystem', a:'A1', b:'engines+weapons', w:'ziel', a2:'Cover the Elysium until the Asmodeus is taken',
         kurz:'Elysium', zu:'T1+T2'},
        {t:'subsystem', a:'A1', b:'engines+weapons', w:'markieren', a2:'A1:protect'},
-       {t:'subsystem', a:'A1', b:'engines+weapons', w:'opfer', a2:'A1'},
+       // Silvio 17.12.2026: the Shivans destroyed her as soon as she was dead in space -
+       // not winnable with the ML-16 against their shields; they go for the Elysium now
        {t:'subsystem', a:'A1', b:'engines+weapons', w:'raus', a2:'A2'},
        {t:'subsystem', a:'A1', b:'engines+weapons', d:3, w:'einwarpen', a2:'S1'},
        {t:'alleZerstoert', a:'S1', w:'einwarpen', a2:'S2'},

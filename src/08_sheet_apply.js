@@ -63,6 +63,16 @@ function foeK(target, src){
   if(r && sheetIsSmall(r)) return 1;
   return (target._balK > 0) ? target._balK : 1;
 }
+// Silvio 17.12.2026 (card, M8: "Frachtergeschuetze ueberall schwaecher"): a
+// hostile freighter's guns and flak hit the player and our fighters and
+// bombers as if their hull had the balance the same ship would have on the
+// hostile side - the same cut foeK gives our bigger ships.
+function frtK(target){
+  if(!target || !(target === player || target.side === 'ally')) return 1;
+  const r = target === player ? sheetOf(player.ship) : (target._sheet !== undefined ? target._sheet : sheetOf(target.img));
+  if(!r || !sheetIsSmall(r)) return 1;
+  return balFactor(r);
+}
 // Map scale (Silvio 16.12.2026, card F210): a rebuilt mission draws the
 // original's distances smaller by its factor (def.mass, tools/abbildung.py).
 // Speeds and weapon reach take the same factor, so every ship needs as long
