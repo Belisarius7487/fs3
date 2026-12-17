@@ -3812,6 +3812,10 @@ const SCRIPT_WAVES = {
        // Cancer once the Rasputin is hurt or gone
        {t:'rumpfUnter', a:'R1', b:70, w:'einwarpen', a2:'CN'},
        {t:'zerstoert', a:'R1', w:'einwarpen', a2:'CN'},
+       // F211 (Silvio 17.12.2026: "die letzten 3 Hostiles sind nie eingesprungen und dadurch wurde dies ein Partial
+       // Success"): as in the original (has-departed Rasputin) Cancer also comes once the Rasputin is gone any way,
+       // and the mission ends only after them
+       {t:'gemerkt', a:'rasDone', w:'einwarpen', a2:'CN'},
        // our reinforcements
        {t:'vernichtet', a:'WA', d:4, w:'einwarpen', a2:'EPS'},
        {t:'anzahlUnter', a:'WA+WB', b:3, w:'einwarpen', a2:'DL'},
@@ -3849,19 +3853,19 @@ const SCRIPT_WAVES = {
        {t:'verlaesst', a:'R1', w:'merken', a2:'rasDone'},
        {t:'verlaesst', a:'T2', w:'merken', a2:'rasDone'},
        {t:'verlaesst', a:'R1', solange:{t:'angedockt', a:'T2'}, w:'bonusFail', a2:'The Rasputin got away', fuer:'Rasputin'},
-       {t:'gemerkt', a:'omegaDone', wenn:[{t:'gemerkt', a:'rasDone'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
-       {t:'gemerkt', a:'omegaDone', wenn:[{t:'gemerkt', a:'rasDone'}], w:'abzug', a2:''},
-       {t:'verlaesst', a:'T1', wenn:[{t:'zerstoert', a:'R1'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
-       {t:'verlaesst', a:'T1', wenn:[{t:'zerstoert', a:'R1'}], w:'abzug', a2:''},
-       {t:'zerstoert', a:'R1', wenn:[{t:'verlaesst', a:'T1'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
-       {t:'zerstoert', a:'R1', wenn:[{t:'verlaesst', a:'T1'}], w:'abzug', a2:''},
-       {t:'zerstoert', a:'O1', solange:{t:'angedockt', a:'T1'}, wenn:[{t:'zerstoert', a:'R1'}], w:'abzug', a2:''},
-       {t:'zerstoert', a:'R1', wenn:[{t:'zerstoert', a:'O1'}], solange:{t:'angedockt', a:'T1'}, w:'abzug', a2:''},
+       {t:'gemerkt', a:'omegaDone', wenn:[{t:'alleZerstoert', a:'CN'}, {t:'gemerkt', a:'rasDone'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
+       {t:'gemerkt', a:'omegaDone', wenn:[{t:'alleZerstoert', a:'CN'}, {t:'gemerkt', a:'rasDone'}], w:'abzug', a2:''},
+       {t:'verlaesst', a:'T1', wenn:[{t:'alleZerstoert', a:'CN'}, {t:'zerstoert', a:'R1'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
+       {t:'verlaesst', a:'T1', wenn:[{t:'alleZerstoert', a:'CN'}, {t:'zerstoert', a:'R1'}], w:'abzug', a2:''},
+       {t:'zerstoert', a:'R1', wenn:[{t:'alleZerstoert', a:'CN'}, {t:'verlaesst', a:'T1'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
+       {t:'zerstoert', a:'R1', wenn:[{t:'alleZerstoert', a:'CN'}, {t:'verlaesst', a:'T1'}], w:'abzug', a2:''},
+       {t:'zerstoert', a:'O1', solange:{t:'angedockt', a:'T1'}, wenn:[{t:'alleZerstoert', a:'CN'}, {t:'zerstoert', a:'R1'}], w:'abzug', a2:''},
+       {t:'zerstoert', a:'R1', wenn:[{t:'alleZerstoert', a:'CN'}, {t:'zerstoert', a:'O1'}], solange:{t:'angedockt', a:'T1'}, w:'abzug', a2:''},
        // the Rasputin taken by Intelligence counts as settled too (she is no longer 'destroyed')
-       {t:'verlaesst', a:'T2', wenn:[{t:'verlaesst', a:'T1'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
-       {t:'verlaesst', a:'T2', wenn:[{t:'verlaesst', a:'T1'}], w:'abzug', a2:''},
-       {t:'verlaesst', a:'T1', wenn:[{t:'verlaesst', a:'T2'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
-       {t:'verlaesst', a:'T1', wenn:[{t:'verlaesst', a:'T2'}], w:'abzug', a2:''}
+       {t:'verlaesst', a:'T2', wenn:[{t:'alleZerstoert', a:'CN'}, {t:'verlaesst', a:'T1'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
+       {t:'verlaesst', a:'T2', wenn:[{t:'alleZerstoert', a:'CN'}, {t:'verlaesst', a:'T1'}], w:'abzug', a2:''},
+       {t:'verlaesst', a:'T1', wenn:[{t:'alleZerstoert', a:'CN'}, {t:'verlaesst', a:'T2'}], w:'nebenEnde', a2:'', fuer:'Hostiles'},
+       {t:'verlaesst', a:'T1', wenn:[{t:'alleZerstoert', a:'CN'}, {t:'verlaesst', a:'T2'}], w:'abzug', a2:''}
      ]},
 
   // Out of the Dark, Into the Night (fs1/sm1-05a), rebuilt 15.12.2026 from
