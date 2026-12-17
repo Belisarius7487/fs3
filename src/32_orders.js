@@ -1,7 +1,8 @@
 // ── ORDERS: ONE FLIGHT MODEL FOR EVERY SHIP ──────────────────
 // GRUNDREGELN.md 2 and 5 (F202 parts 2 and 3). Where a ship goes is decided
 // by her order alone, the order from the original mission file:
-//   {t:'wp', p:[[x,y],...], loop:false}  fly the waypoints (grid points)
+//   {t:'wp', p:[[x,y],...], loop:false}  fly the waypoints (grid points); dep:s jump s seconds after
+//                                       the last, weiter:true fly on along the nose (F211)
 //   {t:'chase', z:'ID'}                  go after ship ID
 //   {t:'stay'}                           hold where she is
 //   {t:'none'}                           no order (the default)
@@ -269,10 +270,13 @@ function ordMove(o){
   // F210 (Silvio 16.12.2026: "Das macht keinen Sinn, dass die Bast einfach da
   // rumsteht"): she does not wait standing - she flies on along her nose,
   // turning away from the field edge in time, until she jumps.
-  if(b.t === 'wp' && b.dep != null && !b.loop && b.p && o.wpI >= b.p.length){
+  // F211 (Silvio 17.12.2026, M4: "Die Bast ... bleibt irgendwann einfach
+  // stehen und macht nix"): 'weiter' without dep - she flies on the same way
+  // until an event takes her off (her jump after the Rasputin).
+  if(b.t === 'wp' && (b.dep != null || b.weiter) && !b.loop && b.p && o.wpI >= b.p.length){
     hd = o.head; vd = sp; o._dist = 1e9;
     o._depT = (o._depT || 0) + 1;
-    if(o._depT >= b.dep*TICK_HZ && ordNavOK(o)){ ordJumpOut(o); return null; }
+    if(b.dep != null && o._depT >= b.dep*TICK_HZ && ordNavOK(o)){ ordJumpOut(o); return null; }
   }
   ordDrive(o, ordEdge(o, hd), vd, o._edge ? 0 : (o._dist || 0));
   o._dist = 0;

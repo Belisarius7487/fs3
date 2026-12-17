@@ -3774,8 +3774,8 @@ const SCRIPT_WAVES = {
        {id:'T1', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, label:'GTT Comet', x:694.3, y:330.2, noShield:true, mark:'protect', warpIn:true, dockTo:'O1', dockHold:20, dockLabel:'BOARDING'},
        {id:'T2', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, label:'GTT Intelligence', x:679.2, y:330.2, noShield:true, mark:'protect', warpIn:true, dockTo:'R1', dockHold:8, dockLabel:'BOARDING'},
        {id:'T2E', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:682.7, y:318.8, noShield:true, bef:{t:'guard', z:'T2'}},
-       {id:'F1', silent:true, c:'fr', n:1, spr:'frbast', x:518.9, y:270.8, noShield:true, t:2, label:'PVFr Bast', bef:{t:'wp', p:[[572.6,330.4],[625.7,330.4],[653.8,330.4]]}},
-       {id:'F2', silent:true, c:'fr', n:1, spr:'frmaat', x:515.9, y:283.5, noShield:true, t:2, label:'PVFr Ma\'at', bef:{t:'wp', p:[[572.6,330.4],[625.7,330.4],[653.8,330.4]]}}
+       {id:'F1', silent:true, c:'fr', n:1, spr:'frbast', x:518.9, y:270.8, noShield:true, t:2, label:'PVFr Bast', bef:{t:'wp', p:[[572.6,330.4],[625.7,330.4],[653.8,330.4]], weiter:true}},
+       {id:'F2', silent:true, c:'fr', n:1, spr:'frmaat', x:515.9, y:283.5, noShield:true, t:2, label:'PVFr Ma\'at', bef:{t:'wp', p:[[572.6,330.4],[625.7,330.4],[653.8,330.4]], weiter:true}}
      ], ev:[
        // F210: the freighter path drops [553.3,330.4]: in the original it lies to
        // the side, on our line it was a step back and made every ship on it turn about
