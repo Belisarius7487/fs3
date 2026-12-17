@@ -3861,7 +3861,7 @@ const SCRIPT_WAVES = {
   // falls only to the Shivans; under 20 % hull the Hermes starts.
   5: {name:'Out of the Dark, Into the Night', era:'fs1', orig:5, mass:0.16, feud:true, ship:'fiapollo', fac:'hol', o:'clear', live:30,
       abgleich:{namen:{W:'Alpha 2+Alpha 3+Alpha 4', AR:'Aries 1+Aries 2+Aries 4', AO:'Aries 3', VI:'Virgo 1+Virgo 2+Virgo 4+Virgo 5', VO:'Virgo 3',
-                       US:'Unknown', US2:'Unknown 5+Unknown 7', U6:'Unknown 6+Unknown 8', US3:'-', US4:'-', H1:'Plato Escape'}},
+                       US:'Unknown', US2:'Unknown 5', U7:'Unknown 7', U6:'Unknown 6+Unknown 8', US3:'-', US4:'-', H1:'Plato Escape'}},
       nodes:[{id:'N1', x:763, y:261, label:'Ribos Jump Node'}],
       ziel:'Protect the Plato', zielKurz:'Plato', zielZu:'P1',
       brief:{text:'Our job is to protect the science vessel GTSC Plato crossing this sector.\n'+
@@ -3887,7 +3887,7 @@ const SCRIPT_WAVES = {
        {id:'US', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, x:323.8, y:23.9, fac:'shivan', bef:{t:'chase', z:'VI+VO+KA'}},
        {id:'U4', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, x:342.6, y:23.9, fac:'shivan', bef:{t:'chase', z:'KA'}},   // F210: Unknown 4 in the original only chases the Taurus
        {id:'US2', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, fac:'shivan', at:'P1', atBack:120, bef:{t:'chase', z:'P1'}},
-       {id:'US2', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, fac:'shivan', at:'P1', atBack:120, bef:{t:'chase', z:'P1'}},
+       {id:'U7', c:'fi', n:1, size:1, spr:'fiscorpion', wait:true, fac:'shivan', at:'P1', atBack:120, bef:{t:'chase', z:'P1'}},
        {id:'U6', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, fac:'shivan', at:'P1', atBack:120, bef:{t:'chase', z:'P1'}},
        {id:'U6', c:'bo', n:1, size:1, spr:'boshaitan', wait:true, fac:'shivan', at:'P1', atBack:120, bef:{t:'chase', z:'P1'}},
        // F210: more Shivans for the Taurus while she lives (not in the original, which blows her up by script)
@@ -3907,14 +3907,16 @@ const SCRIPT_WAVES = {
        // first Virgo ship down: the unknowns are to be identified
        {t:'anzahlUnter', a:'VI+VO', b:5, w:'nebenziel', a2:'Identify the unknowns', kurz:'Unknowns', zu:'US+U4', col:'none'},
        {t:'nahe', a:'US+U4', b:22, w:'nebenOk', a2:'Unknowns identified', fuer:'Unknowns'},
-       {t:'nahe', a:'US2+U6', b:22, w:'nebenOk', a2:'Unknowns identified', fuer:'Unknowns'},
+       {t:'nahe', a:'US2+U7+U6', b:22, w:'nebenOk', a2:'Unknowns identified', fuer:'Unknowns'},
        {t:'nahe', a:'US3+US4', b:22, w:'nebenOk', a2:'Unknowns identified', fuer:'Unknowns'},
        // first unknowns 5 s after the Taurus arrives (original 13), one more 2 s later
        {t:'da', a:'KA', d:5, w:'einwarpen', a2:'US'},
        {t:'da', a:'KA', d:7, w:'einwarpen', a2:'U4'},
-       {t:'da', a:'US', w:'bonus', a2:'Destroy an unknown', kurz:'Unknown', zu:'US+U4+US2+U6+US3+US4', soll:1, zaehl:'abschuss'},
+       {t:'da', a:'US', w:'bonus', a2:'Destroy an unknown', kurz:'Unknown', zu:'US+U4+US2+U7+U6+US3+US4', soll:1, zaehl:'abschuss'},
        {t:'anzahlUnter', a:'US+U4', b:4, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
-       {t:'anzahlUnter', a:'US2+U6', b:4, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
+       // (not once Unknown 6-8 have jumped out after the Plato, see below)
+       {t:'anzahlUnter', a:'US2+U7+U6', b:4, solange:[{t:'abgesprungen', a:'U7'}, {t:'abgesprungen', a:'U6'}], w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
+       {t:'vernichtet', a:'US2', w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
        {t:'anzahlUnter', a:'US3', b:3, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
        {t:'anzahlUnter', a:'US4', b:3, w:'bonusOk', a2:'An unknown is down', fuer:'Unknown'},
        // F210: the Taurus still alive when the Shivans are gone - more come for her (idle rule: waves go on until the event)
@@ -3923,7 +3925,14 @@ const SCRIPT_WAVES = {
        // second wave around the Plato once the Shivans have destroyed the Taurus (F210, Silvio: "Im Original ist es aber so,
        // dass die Shivaner erst die Taurus zerstoeren und danach erst auf die Plato losgehen"; original 25 s, here 3 s: idle limit)
        {t:'vernichtet', a:'KA', d:3, w:'einwarpen', a2:'US2'},
+       {t:'vernichtet', a:'KA', d:3, w:'einwarpen', a2:'U7'},
        {t:'vernichtet', a:'KA', d:3, w:'einwarpen', a2:'U6'},
+       // F211 (Silvio 17.12.2026: "An der Plato sollen sie festhalten, aber warum muessen die danach auf eine
+       // wehrlose Fluchtkapsel losgehen?"): as in the original, Unknown 6-8 jump out 2 s after the Plato is
+       // destroyed and Unknown 5 goes for Alpha 1 (original goals: ai-chase Plato, then Alpha 1)
+       {t:'vernichtet', a:'P1', d:2, w:'raus', a2:'U7'},
+       {t:'vernichtet', a:'P1', d:2, w:'raus', a2:'U6'},
+       {t:'vernichtet', a:'P1', w:'befehl', wa:'US2', bef:{t:'chase', z:'player'}},
        // Delta when half of Alpha is down and no unknown has come yet
        {t:'anzahlUnter', a:'W', b:2, solange:{t:'da', a:'US'}, w:'einwarpen', a2:'DL'},
        // under 20 % hull or gone: the pod starts
