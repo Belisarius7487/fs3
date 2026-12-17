@@ -95,6 +95,8 @@ Nachtrag v587 (17.12.2026), Silvio zu v586: „M8: Die Mission ist nach wie vor 
 
 Nachtrag 17.12.2026 19:01, Silvio zu v587: „Ok, Elysium hat überlebt. Eine Bitte nur für den nächsten bau (nicht jetzt direkt bauen). Die Leviathan braucht einen GTA typischen Namen, der noch nicht vergeben ist“. Vorschlag: GTC Hyperion (in fs1/, str/, fs2/ und den Missionen nicht vergeben). OFFEN, mit dem nächsten Bau.
 
+Nachtrag 17.12.2026 19:06, Silvio: „Noch ein kleiner Fehler in M4: GTT Intelligence feuert auf Rasputin und den feindlichen Omega-Transporter. Trifft zwar nicht, aber macht trotzdem keinen Sinn. Bitte beim nächsten bau mit beheben. Noch nichts bauen.“ Ursache (Vermutung): seit v586 feuern eigene Transporter (gunT), und die Zielwahl der Geschütze (`gunTarget`, mine) prüft `escortSpares` nicht. OFFEN, mit dem nächsten Bau.
+
 ## F213 — FS1 Runde 2 neu gebaut (M6 bis M9), v585, 17.12.2026, Urteil offen
 
 Entwurf und alle Entscheidungen: `/mnt/project-files/umbau/neubau/Runde2-Entwurf.md` (Silvio, 17.12.2026: „dann darf Opus bauen. Go“). Alte M10 „Betrayal“ bleibt stehen, die Nummern werden in Runde 3 entschieden.
