@@ -93,6 +93,8 @@ Nachtrag v587 (17.12.2026), Silvio zu v586: „M8: Die Mission ist nach wie vor 
 - Karte „Ja, sie greifen die Elysium an“ (nach Messung: Elysium verliert ~10 % Hülle, der Kreuzer erledigt die Shivaner, 5 von 5 Läufen Erfolg): S1–S4 jagen T1+T2, `opfer` entfällt.
 - Karte „Frachtergeschütze überall schwächer“ (global): Geschütze und Flak feindlicher Frachter treffen Spieler und unsere Jäger/Bomber mit `frtK` = Balancefaktor desselben Schiffs auf Gegnerseite (Apollo 0,34). Gemessen direkt neben den zwei Asmodeus ohne Jäger: 458 statt 201 Schaden in 20 s.
 
+Nachtrag 17.12.2026 19:01, Silvio zu v587: „Ok, Elysium hat überlebt. Eine Bitte nur für den nächsten bau (nicht jetzt direkt bauen). Die Leviathan braucht einen GTA typischen Namen, der noch nicht vergeben ist“. Vorschlag: GTC Hyperion (in fs1/, str/, fs2/ und den Missionen nicht vergeben). OFFEN, mit dem nächsten Bau.
+
 ## F213 — FS1 Runde 2 neu gebaut (M6 bis M9), v585, 17.12.2026, Urteil offen
 
 Entwurf und alle Entscheidungen: `/mnt/project-files/umbau/neubau/Runde2-Entwurf.md` (Silvio, 17.12.2026: „dann darf Opus bauen. Go“). Alte M10 „Betrayal“ bleibt stehen, die Nummern werden in Runde 3 entschieden.
