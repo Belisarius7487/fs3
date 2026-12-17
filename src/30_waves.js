@@ -3825,6 +3825,8 @@ const SCRIPT_WAVES = {
        // the Omega dead in space: the Comet 3 s later, Virgo 6 s after she is here
        {t:'subsystem', a:'O1', b:'engines', d:3, w:'einwarpen', a2:'T1'},
        {t:'subsystem', a:'O1', b:'engines', w:'markieren', a2:'O1:'},
+       // F211 (Silvio 17.12.2026: the Rasputin kept her disable mark after she was disabled) - as the Omega
+       {t:'subsystem', a:'R1', b:'engines', w:'markieren', a2:'R1:'},
        {t:'da', a:'T1', w:'ziel', a2:'Cover the Comet', kurz:'Comet', zu:'T1'},
        {t:'da', a:'T1', d:6, w:'einwarpen', a2:'VI'},
        {t:'angedockt', a:'T1', w:'kapern', a2:'O1'},

@@ -504,6 +504,10 @@ function runInPage({MAXS, mode, D, STOER}){
           o._lastD = d;
         }
       }
+      // a disable mark that stays on a ship whose engines are already out (F211, M4 Rasputin)
+      { let mk = null; try { mk = objMark(o); } catch(e){}
+        if(mk === 'disable' && typeof hasSubsystems === 'function' && hasSubsystems(o) && !subOK(o, 'engines')){
+          R.markStay = R.markStay || {}; R.markStay[o.uid] = (R.markStay[o.uid] || 0) + 1; } }
       if(o.bef.t === 'guard' && o.side === 'ally' && o.type === 'fighter' && o.bef.z && o.bef.z !== 'player'){
         const g = byId(o.bef.z).find(q => !(q.warpOut > 0) && !(q.warp > 0));
         if(!g) continue;
@@ -638,6 +642,7 @@ const HELPERS = (() => { const fsrc = fs.readFileSync(path.join(ROOT, 'fieldsim.
     for(const r of runs) for(const [u, a] of Object.entries(r.aim)){ const x = aim[u] = aim[u] || {n: 0, ok: 0, z: a.z, other: {}}; x.n += a.n; x.ok += a.ok; for(const [k, v] of Object.entries(a.other)) x.other[k] = (x.other[k] || 0) + v; }
     for(const [u, a] of Object.entries(aim)) if(a.n >= 5 && a.ok/a.n < 0.6) pp('jagd:' + u, 'Jagdbefehl ' + u + ' > ' + a.z + ': nur ' + Math.round(100*a.ok/a.n) + ' % der Zeit auf dem Ziel (sonst ' + Object.entries(a.other).sort((p, q) => q[1] - p[1]).slice(0, 3).map(([k, v]) => k + ' ' + v + 'x').join(', ') + ')');
     // guards
+    for(const r of runs) for(const [k, n] of Object.entries(r.markStay || {})) if(n > 3 && !P.some(x => x.includes('[pruefung:marke:' + k + ']'))) pp('marke:' + k, 'Marke ' + k + ' (' + r.mode + '): noch ' + n + ' s gelb markiert, obwohl das Triebwerk schon aus ist');
     for(const r of runs) for(const [k, g] of Object.entries(r.guard)) if(g.n >= 10 && g.out/g.n > 0.25 && !P.some(x => x.includes('[pruefung:schutz:' + k + ']'))) pp('schutz:' + k, 'Schutz ' + k + ' (' + r.mode + '): ' + Math.round(100*g.out/g.n) + ' % der Zeit weit weg vom Schutzschiff (bis ' + g.max + ' m)');
     const dis = new Set(runs.flatMap(r => r.disabled));
     if(dis.size) pp('schonen', 'Eigene Jaeger zielen auf lahmgelegte/zu schonende Schiffe: ' + [...dis].slice(0, 6).join('; '));
