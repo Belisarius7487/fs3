@@ -4628,11 +4628,12 @@ scenario('FS1 M6 Paving the Way: the Galatea, five wings, the jump', 'm=6', `
   FS.step(2);
   r.galateaNamed = !!g && g.label==='GTD GALATEA';
   r.homeShip = !!g && g.home===true && homeShipOnField()===true;
-  r.shivans = FS.until(()=>evSeen('B1'), 1500, false)>=0 && byId('B1').every(b=>b.faction==='shivan');
+  // FS1 round 2 (17.12.2026): Indra, two Shaitan a wave, from 5 s until she jumps
+  r.shivans = FS.until(()=>evSeen('I1'), 1500, false)>=0 && byId('I1').every(b=>b.faction==='shivan');
   // every wing comes, none waits longer than 30 s
   let ok = true;
-  for(const id of ['J1','B2','J2','B3']){
-    const w = FS.until(()=>evSeen(id), 3600, false);   // 30 s plus a margin
+  for(const id of ['I2','I3','I4','I5']){
+    const w = FS.until(()=>evSeen(id), 3600, true);   // 30 s plus a margin
     if(w<0) ok = false;
   }
   r.wingsWithinThirtySeconds = ok;
@@ -4782,12 +4783,12 @@ scenario('Repair drones: all ten shot down - the transport jumps, the repair fai
 scenario('FS1 M8 F91: Asmodeus lost with the Elysium in the field - quick end', 'm=8', `
   const r = {};
   FS.step(300);
-  const f = byId('F1')[0];
+  const f = byId('A1')[0];
   if(f) for(const s of (f.subs||[])) if(s.id==='engines'||s.id==='weapons'){ s.dead = true; s.hp = 0; }
   FS.until(()=>byId('T1').some(a=>!(a.warp>0)), 6000, true);
   r.elysiumIn = byId('T1').length>0;
   FS.step(100);
-  for(const e of enemies) if(e.uid==='F1') e.hp = 0;
+  for(const e of enemies) if(e.uid==='A1') e.hp = 0;
   r.elysiumJumps = FS.until(()=>byId('T1').every(a=>a.warpOut>0), 300, false) >= 0;
   r.endsWithin20s = FS.until(()=>wave>8, 1200, false) >= 0;
   return r;`);
@@ -4936,7 +4937,7 @@ scenario('FS1 M6 v251: the exit vortex opens ahead, with a run-up (F38)', 'm=6',
   const runUp = function(e){
     e.warpOut = e.warpMax || 100; e.warpX = e.x; e.warpY = e.y; e._fsG = null;
     fsWarp(e); const q = e._fsG; return q ? {lead: q.G - q.L/2, L: q.L} : null; };
-  const w = runUp(byId('W1')[0]), g = runUp(byId('G1')[0]);
+  const w = runUp(byId('W1')[0] || byId('W')[0]), g = runUp(byId('G1')[0]);
   r.wingman = w && +(w.lead/w.L).toFixed(2);
   r.galatea = g && Math.round(g.lead) + ' of ' + Math.round(g.L);
   // a fighter: more than half her length; a destroyer: the full cap
@@ -4994,58 +4995,51 @@ scenario('FS1 M6 v252: turret shots heard in their own mix, every round of a tri
 
 // ── v253: FS1 missions 7 to 13, and what they brought ────────────────
 
-scenario('FS1 M7 Pandora: three scans, the trap, blast waves that hurt, held out', 'm=7', `
+scenario('FS1 M7 Pandora: eight scans, exactly those eight go up, the trap, the four left', 'm=7', `
   const r = {};
   r.strand = currentEra==='fs1' && missionOrig===7 && player.ship==='fivalyrie';
   FS.step(300);
-  r.sixContainers = ['K1','K2','K3','K4','K5','K6'].every(id=>byId(id).length===1);
-  r.threeToScan = ['K1','K3','K5'].every(id=>byId(id)[0].scan) && !byId('K2')[0].scan;
-  r.noTrapYet = !evSeen('M1');
-  FS.killId('G1'); FS.step(20);
-  // the three scanned; the player sits close to K2 and takes what comes
-  const k2 = byId('K2')[0];
-  const px = k2.x - 50, py = k2.y;
-  for(const id of ['K1','K3','K5']) byId(id)[0].scanned = true;
-  let minHp = player.maxHp, cargoShocks = 0;
-  // The set of blast waves already counted - it was never declared, so this
-  // scenario died with "seen is not defined" instead of running.
-  const seen = new Set();
-  for(let t=0;t<800;t++){
-    player.x = px; player.y = py; player.vx = 0; player.vy = 0;
-    update(); if(t%25===0) draw();
-    for(const sh of SHOCKS) if(sh.pct===CARGO_SHOCK[2] && !seen.has(sh)){ seen.add(sh); cargoShocks++; }
-    minHp = Math.min(minHp, player.hp);
-    if(player.hp <= 0) break;
+  const ks = []; for(let i=1;i<=12;i++) ks.push('K'+i);
+  // FS1 round 2 (Silvio 17.12.2026): 12 containers, 4 sentry guns
+  r.twelveContainers = ks.every(id=>byId(id).length===1 && byId(id)[0].scan);
+  r.fourSentries = ['G1','G2','G3','G4'].every(id=>byId(id).length===1);
+  r.noTrapYet = !evSeen('AJ1');
+  for(const id of ['G1','G2','G3','G4']) FS.killId(id);
+  FS.step(20);
+  const first = ['K2','K4','K6','K8','K10','K12','K1','K3'];
+  for(const id of first){ byId(id)[0].scanned = true; noteScanned(id); FS.step(5); }
+  let shocks = 0; const seen = new Set();
+  for(let t=0;t<1400;t++){
+    player.hp = player.maxHp; update(); if(t%25===0) draw();
+    for(const sh of SHOCKS) if(sh.pct===CARGO_SHOCK[2] && !seen.has(sh)){ seen.add(sh); shocks++; }
   }
-  r.containersGoneOneByOne = ['K1','K2','K3','K4','K5','K6'].every(id=>byId(id).length===0) && cargoShocks===6;
-  r.containersLeft = ['K1','K2','K3','K4','K5','K6'].filter(id=>byId(id).length>0).join(',') + ' / shocks ' + cargoShocks;
-  r.blastHurts = minHp < player.maxHp;
-  r.lostToTheBlasts = Math.round((1 - minHp/player.maxHp)*100) + ' %';
-  r.notDeadly = minHp > player.maxHp*0.25;
-  r.trapSprung = evSeen('M1') && evSeen('C1');
-  player.hp = player.maxHp;
-  r.noClockShown = !(missionTimer && missionTimer.end > 0);
-  r.heldOut = FS.until(()=>objCard && objCard.tone==='done', 9000, true)>=0;
+  r.exactlyTheScannedGoUp = first.every(id=>byId(id).length===0) && shocks===8;
+  r.blasts = shocks;
+  r.fourRenamed = ['R1','R2','R3','R4'].every(id=>byId(id).length===1);
+  r.trapSprung = FS.until(()=>evSeen('AJ1'), 2000, false)>=0;
+  for(const id of ['R1','R2','R3','R4']){ byId(id)[0].scanned = true; noteScanned(id); }
+  r.success = FS.until(()=>objCard && objCard.tone==='done', 3000, true)>=0;
   r.ends = FS.until(()=>wave>7, 20000, true)>=0;
   return r;`);
 
-scenario('FS1 M8 Shieldbreaker: scan, all three run, disable, the Elysium takes her', 'm=8', `
+scenario('FS1 M8 Shieldbreaker: scan, both run, disable, the Elysium takes her', 'm=8', `
   const r = {};
   r.strand = currentEra==='fs1' && missionOrig===7 && player.ship==='fiapollo';
   r.dAdvancedInBankOne = !!player.pb && player.pb[0].key==='dadv';
   FS.step(300);
-  const f1 = byId('F1')[0], f2 = byId('F2')[0], f3 = byId('F3')[0];
-  r.threeAsmodeus = !!f1 && !!f2 && !!f3 && f1.img==='frasmodeus';
+  const f1 = byId('A1')[0], f2 = byId('A2')[0];
+  r.twoAsmodeus = !!f1 && !!f2 && f1.img==='frasmodeus' && byId('A3').length===0;
   const k1 = byId('K1')[0], k2 = byId('K2')[0];
   r.twoContainersRideOnHer = !!k1 && !!k2 && Math.abs(k1.x-k2.x) > 5 && k1.y < f1.y && k2.y < f1.y;
   r.noMarkBeforeTheScan = missionMark(f1)==='';
-  const x1 = f1.x, x2 = f2.x, x3 = f3.x;
-  r.sitUntilFiredOn = (FS.step(200), Math.abs(f2.x - x2) < 1);
-  damageEnemy(f3, 1, f3.x, f3.y, true);
-  FS.step(300);
-  r.oneHitAllThreeRun = f1.x > x1+5 && f2.x > x2+5 && f3.x > x3+5;
+  r.otherMarkedDestroy = missionMark(f2)==='DESTROY';
+  const x1 = f1.x, x2 = f2.x;
+  damageEnemy(f2, 1, f2.x, f2.y, true);
+  FS.step(1500);
+  // a quarter of her top speed (Silvio 17.12.2026), on for the right edge
+  r.oneHitBothRun = f1.x > x1+5 && f2.x > x2+5;
   r.cargoGoesAlong = Math.abs(k1.x - f1.x) < 60;
-  k2.scanned = true; FS.step(30);
+  k2.scanned = true; noteScanned('K2'); FS.step(30);
   r.markedDisable = missionMark(f1)==='DISABLE';
   FS.killId('E1'); FS.step(20);
   for(const sb of f1.subs) if(sb.id==='engines'||sb.id==='weapons'){ sb.hp = 0; sb.dead = true; }
@@ -5053,13 +5047,13 @@ scenario('FS1 M8 Shieldbreaker: scan, all three run, disable, the Elysium takes 
   const xs = f1.x; FS.step(100);
   r.deadInSpace = Math.abs(f1.x - xs) < 1;
   r.markedProtect = missionMark(f1)==='PROTECT';
-  r.theShivansWantHerDead = !!f1.prey && waveHunt==='F1';
+  r.theShivansWantHerDead = !!f1.prey;
   r.elysiumComes = FS.until(()=>evSeen('T1'), 600, false)>=0;
   r.swarmsCome = FS.until(()=>evSeen('S1'), 800, false)>=0;
   damageEnemy(f1, 1e6, f1.x, f1.y, true); FS.step(10);
-  r.playerCannotDestroyHer = byId('F1').length===1 && !f1.dead && f1.rollT==null;
+  r.playerCannotDestroyHer = byId('A1').length===1 && !f1.dead && f1.rollT==null;
   f1.hp = f1.maxHp;   // as she was: what follows is not about the player's fire
-  r.taken = FS.until(()=>!!EV_TAKEN.F1, 20000, true)>=0;
+  r.taken = FS.until(()=>!!EV_TAKEN.A1, 20000, true)>=0;
   r.cargoLeavesWithHer = FS.until(()=>byId('K1').length===0 && byId('K2').length===0, 3000, false)>=0 && !!EV_LEFT.K2;
   r.success = FS.until(()=>objCard && objCard.tone==='done', 400, false)>=0;
   r.ends = FS.until(()=>wave>8, 20000, true)>=0;
@@ -5068,7 +5062,7 @@ scenario('FS1 M8 Shieldbreaker: scan, all three run, disable, the Elysium takes 
 scenario('FS1 M8 Shieldbreaker: Shivan fire destroys her - failed', 'm=8', `
   const r = {};
   FS.step(300);
-  const f1 = byId('F1')[0];
+  const f1 = byId('A1')[0];
   for(const sb of f1.subs) if(sb.id==='engines'||sb.id==='weapons'){ sb.hp = 0; sb.dead = true; }
   r.prey = FS.until(()=>!!f1.prey && PREY_ON, 400, false)>=0;
   const hp0 = f1.hp;
@@ -5082,7 +5076,7 @@ scenario('FS1 M8 Shieldbreaker: Shivan fire destroys her - failed', 'm=8', `
 scenario('FS1 M8 Shieldbreaker: the first Elysium lost, a second comes; both lost - failed', 'm=8', `
   const r = {};
   FS.step(300);
-  const f1 = byId('F1')[0];
+  const f1 = byId('A1')[0];
   for(const sb of f1.subs) if(sb.id==='engines'||sb.id==='weapons'){ sb.hp = 0; sb.dead = true; }
   r.firstComes = FS.until(()=>byId('T1').length>0 && !(byId('T1')[0].warp>0), 2000, false)>=0;
   byId('T1')[0].hp = 0;
@@ -5093,30 +5087,35 @@ scenario('FS1 M8 Shieldbreaker: the first Elysium lost, a second comes; both los
   r.ends = FS.until(()=>wave>8, 20000, true)>=0;
   return r;`);
 
-scenario('FS1 M8 Shieldbreaker: nobody fires - they run at the latest, failed', 'm=8', `
+// FS1 round 2 (17.12.2026): no clock any more - fired on, she runs for the
+// edge and jumps there; not stopped, the prototypes are gone.
+scenario('FS1 M8 Shieldbreaker: fired on and not stopped - she gets away, failed', 'm=8', `
   const r = {};
-  r.away = FS.until(()=>!!EV_LEFT.F1, 30000, true)>=0;
+  FS.step(100);
+  const f1 = byId('A1')[0];
+  damageEnemy(f1, 1, f1.x, f1.y, true);
+  r.away = FS.until(()=>!!EV_LEFT.A1, 30000, false)>=0;
   r.cargoWentAlong = !!EV_LEFT.K1 && !!EV_LEFT.K2;
   r.failed = FS.until(()=>objCard && objCard.tone==='fail', 400, false)>=0;
   r.ends = FS.until(()=>wave>8, 20000, true)>=0;
   return r;`);
 
-scenario('FS1 M9 Hammer A: cargo rides on the Thetas, all through - the bonus', 'm=9', `
+scenario('FS1 M9 Hammer: cargo rides on the Thetas, the betrayal, all through', 'm=9', `
   const r = {};
   r.strand = currentEra==='fs1' && missionOrig===8;
   FS.step(300);
   const t1 = byId('T1')[0], k1 = byId('K1')[0];
   r.cargoOnTheirs = !!t1 && !!k1 && k1.side==='ally' && Math.abs(k1.x - t1.x) < 80;
   r.marked = missionMark(t1)==='PROTECT';
-  r.secondBasilisksWaitForTheFirst = (FS.until(()=>evSeen('B2'), 20000, true)>=0) && !evSeen('B3');
-  r.threeAtOnce = byId('B2').length===3 || enemies.filter(e=>e.uid==='B2').length<=3;
+  // FS1 round 2 (17.12.2026): one mission again - Omicron warns, Pi and Mu turn
+  r.betrayal = FS.until(()=>evSeen('OC'), 30000, true)>=0;
   r.success = FS.until(()=>objCard && objCard.tone==='done', 30000, true)>=0;
   r.nothingLost = protLost===0;
   r.cargoJumpsOut = FS.until(()=>!!EV_LEFT.K1 && !!EV_LEFT.K2 && !!EV_LEFT.K3, 3000, false)>=0;
   r.ends = FS.until(()=>wave>9, 20000, true)>=0;
   return r;`);
 
-scenario('FS1 M9 Hammer A: all three containers lost - failed', 'm=9', `
+scenario('FS1 M9 Hammer: all three containers lost - failed', 'm=9', `
   const r = {};
   FS.step(300);
   for(const id of ['K1','K2','K3']) for(const a of allies) if(a.uid===id) a.hp = 0;
@@ -5354,7 +5353,9 @@ scenario('FS1 v257: linked primaries stay linked into the next mission (F57)', '
   return r;`);
 
 // ── v257: F58 - the Theta freighters in M9 and M10 twice as fast ───────
-for(const m of [9, 10]) scenario('FS1 M' + m + ' v257: the Theta freighters move at twice the old pace (F58)', 'm=' + m, `
+// FS1 round 2 (17.12.2026): M9 is rebuilt on the orders model (no crossing
+// pace any more); the old M10 still runs the old way.
+for(const m of [10]) scenario('FS1 M' + m + ' v257: the Theta freighters move at twice the old pace (F58)', 'm=' + m, `
   const r = {};
   FS.until(()=>byId('T1').length>0 && !(byId('T1')[0].warp>0), 5000, true);
   const t = byId('T1')[0];

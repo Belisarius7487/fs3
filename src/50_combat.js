@@ -2395,6 +2395,7 @@ function subAt(e, hx, hy){
 // Applies a hit that may have landed on a subsystem. Returns the damage
 // that should still go to the hull.
 function subHit(e, dmg, hx, hy){
+  if(e.unhurt) return 0;          // FS1 round 2 (M7): no subsystem of hers can be shot out either
   const s = subAt(e, hx, hy);
   if(!s) return dmg;
   s.hp -= dmg;

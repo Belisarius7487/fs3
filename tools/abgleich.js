@@ -35,6 +35,7 @@ const MAXS = Number(OPT.sek || 300);
 
 // ── Original file of a mission ────────────────────────────────────────────
 function origFile(def){
+  if(def.abgleich && def.abgleich.ohne) return null;   // a mission with no original file (M8 Shieldbreaker)
   if(def.abgleich && def.abgleich.datei) return path.join(ROOT, def.abgleich.datei);
   const arcs = {fs1: ['fs1', 'freespace.fc2'], str: ['str', 'SilentThreatReborn.fc2'], fs2: ['fs2', 'FreeSpace2.fc2']};
   const a = arcs[def.era]; if(!a || !def.orig) return null;

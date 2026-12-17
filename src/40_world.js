@@ -482,6 +482,10 @@ function hullLockFloor(e){
 }
 function damageEnemy(e, dmg, hx, hy, fromPlayer, kind, src){
   if(!e || e.dead) return;
+  // FS1 round 2 (M7, Silvio 17.12.2026: the Taranis is invulnerable as in the
+  // original): hits do nothing, but unlike invuln she is no scenery - she
+  // still flies her order and fights
+  if(e.unhurt){ e.wasHit = true; if(e.uid && typeof EV_HIT !== 'undefined') EV_HIT[e.uid] = true; return; }
   // v249: fired on - a runner that waits for it sets off (escHit).
   e.wasHit = true;
   if(fromPlayer && e.holdFire && !e.silent) e.holdFire = false;   // provoked: she fires back from now on

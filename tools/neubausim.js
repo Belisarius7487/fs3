@@ -6,6 +6,8 @@
 //   node tools/neubausim.js <logic.html> <mission> [killEvery=3] [maxSeconds=400] [mode]
 // Every run also watches how the ships move (WATCH: rolls, jumps, snaps,
 // stuck, off the field, capital ships touching at their start).
+// env SCAN=n: the player also finishes one scan every n seconds
+// env ROCKS=n: the player also shoots the rock nearest to a protected ship every n seconds
 // mode 'idle': the player shoots nothing (does the mission survive an idle player?)
 const fs = require('fs'), path = require('path'), os = require('os');
 const { chromium } = require('playwright');
@@ -28,7 +30,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
   await page.waitForTimeout(300);
   await page.evaluate(HELPERS + '\nFS.fakeImages(); launchGame();');
   await page.waitForTimeout(200);
-  const out = await page.evaluate(({K, MAXS, idle, spare, TYPESON, TRACK, PROV_EVERY, DIST, PAT, PROV, GLUE}) => {
+  const out = await page.evaluate(({SCANS, ROCKS, K, MAXS, idle, spare, TYPESON, TRACK, PROV_EVERY, DIST, PAT, PROV, GLUE}) => {
     const log = []; let last = '', idleRun = 0, idleMax = 0, idleAt = 0, endT = -1;
     const snap = () => {
       const c = {};
@@ -69,7 +71,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
         if(flies && !ordSmall(o) && da > Math.max(0.15, (o.turn || 0.01)*6) && (o.frRollP||0) === w.r) wnote(t, o, 'snaps ' + Math.round(da*57.3) + ' degrees in one step');
         w.hist.push(o.head||0); if(w.hist.length > 300) w.hist.shift();
         const r = o.frRollP || 0;
-        if(r !== w.r && Math.abs(r) > Math.abs(w.r) && !ordSmall(o)){
+        if(r !== w.r && Math.abs(r) > Math.abs(w.r) && !ordSmall(o) && !o.rideId){   // cargo riding a freighter rolls with her
           const dh = Math.abs(ordWrap((o.head||0) - w.hist[0]));
           // a roll is the mirror of a turn through the vertical; without
           // much of a turn it is a fault (the Fenris after her warp-in)
@@ -100,6 +102,21 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
         if(typeof briefOpen !== 'undefined' && briefOpen) briefClose();
         update(); watch(s + i/100);
       }
+      // SCAN=n: every n seconds the player finishes the scan of one more scan
+      // target, the one nearest the top left (FS1 round 2, M7 and M8)
+      if(SCANS && s % SCANS === SCANS - 1){
+        let b = null, bd = 1e18;
+        for(const e of enemies) if(e.scan && !e.scanned && !e.dead && !(e.warp > 0)){ const d = (e.x - 60)**2 + (e.y - HUD_H - 60)**2 + (e.y)*(e.y)*0.01; if(d < bd){ bd = d; b = e; } }
+        if(b){ b.scanned = true; if(b.uid) noteScanned(b.uid); log.push('  [scanned ' + b.uid + ' at ' + s + ' s]'); }
+      }
+      // ROCKS=n: every n seconds the player also shoots the rock nearest to a
+      // ship under protection (FS1 round 2, M6)
+      if(ROCKS && s % ROCKS === ROCKS - 1){
+        let b = null, bd = 1e18;
+        const prot = allies.filter(a => !a.dead && objMark(a) === 'protect');
+        for(const e of enemies) if(e.type === 'asteroid' && !e.dead) for(const a of prot){ const d = (e.x - a.x)**2 + (e.y - a.y)**2; if(d < bd){ bd = d; b = e; } }
+        if(b) b.hp = 0;
+      }
       if(!idle && s % K === K - 1){
         // the strong player: the nearest enemy small craft that is on the field goes down
         let best = null, bd = 1e18;
@@ -108,7 +125,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
         }
         // a ship to be taken (capture): the strong player shoots her engines out, never the hull
         if(!best) for(const e of enemies) if(e.type === 'freighter' && e.subs && !e.dead && subOK(e, 'engines')){
-          for(const x of e.subs) if(x.id === 'engines'){ x.dead = true; x.hp = 0; }
+          for(const x of e.subs) if(x.id === 'engines' || x.id === 'weapons'){ x.dead = true; x.hp = 0; }   // engines+weapons (M8)
           best = null; break;
         }
         // no small craft left: the strong player goes for a freighter (mode 'spare' leaves them)
@@ -136,8 +153,10 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
     const dbg = (typeof EV !== 'undefined' ? EV.filter(e => !e.done).map(e => e.t + ':' + e.a + '>' + e.w + (e.wa||e.a2||'')) : []).slice(0, 40);
     log.push('HITS ' + JSON.stringify(hitBy));
     log.push('WATCH ' + (W.length ? W.length + ' finding(s):\n  ' + W.slice(0, 30).join('\n  ') : 'nothing odd'));
+    // the mission did not end: what still holds the wave open
+    if(endT < 0) try { log.push('  HOLDS: queue ' + queueHolds() + ', threats ' + liveThreatCount() + ', crossing ' + crossPending() + ', events ' + evPending() + ', runners ' + escPending() + ', node ' + nodeJumpPending() + ', clock ' + missionTimerLeft() + ', left ' + enemies.filter(e => !e.dead).map(e => (e.uid || e.type) + (e.scenery ? '(s)' : '')).join(' ') + ' | ours ' + allies.filter(a => !a.dead).map(a => a.uid || a.type).join(' ')); } catch(e){ log.push('  HOLDS: ' + e); }
     return {dbg, log, idleMax, idleAt, endT, objs: MLOG.objs.map(o => (o.side || 'main') + ': ' + o.txt + ' = ' + o.st), lines: MLOG.log.map(l => l.txt)};
-  }, {K, MAXS, idle: mode === 'idle', spare: mode === 'spare', TYPESON: !!process.env.TYPES, TRACK: process.env.TRACK || '', PROV_EVERY: process.env.EVERY || 10, DIST: process.env.DIST || '', PROV: !!process.env.PROVOKE, GLUE: process.env.GLUE || '', PAT: process.env.PAT ? process.env.PAT.split(',').map(Number) : null});
+  }, {SCANS: Number(process.env.SCAN || 0), ROCKS: Number(process.env.ROCKS || 0), K, MAXS, idle: mode === 'idle', spare: mode === 'spare', TYPESON: !!process.env.TYPES, TRACK: process.env.TRACK || '', PROV_EVERY: process.env.EVERY || 10, DIST: process.env.DIST || '', PROV: !!process.env.PROVOKE, GLUE: process.env.GLUE || '', PAT: process.env.PAT ? process.env.PAT.split(',').map(Number) : null});
   console.log(out.log.join('\n'));
   if(process.env.DBG) console.log('OPEN EVENTS', out.dbg.join(' | '));
   console.log('\nEND at', out.endT, 's   longest empty field:', out.idleMax, 's (from ' + out.idleAt + ' s)');

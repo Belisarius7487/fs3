@@ -1410,10 +1410,13 @@ function update(){
                    if(_sp.spread && _sp.type==='ast'){
                      const _fw = Math.max(MW*0.9, W/CAM_BASE_Z*0.95),
                            _fh = Math.max((MH-HUD_H)*0.9, (H-HUD_H)/CAM_BASE_Z*0.95);
-                     for(let _t=0; _t<8; _t++){
+                     for(let _t=0; _t<20; _t++){
                        _sp.x = MW/2 + (Math.random()-0.5)*_fw;
                        _sp.y = (HUD_H+MH)/2 + (Math.random()-0.5)*_fh;
-                       if(Math.hypot(_sp.x-80*FIELD_K, _sp.y-MH/2) > 260) break;
+                       // FS1 round 2 (M6): the original field leaves room round the
+                       // waypoint and the node (astFree, grid circles)
+                       const _free = !astFree || astFree.every(function(c){ return Math.hypot(_sp.x-c[0]*FIELD_K, _sp.y-c[1]*FIELD_K) > c[2]*FIELD_K; });
+                       if(_free && Math.hypot(_sp.x-80*FIELD_K, _sp.y-MH/2) > 260) break;
                      }
                    } }
       if(WING_TYPES[_sp.type] && _sp.wing) gateWing=_sp.wing;
@@ -1530,6 +1533,7 @@ function update(){
         if(_a && waveMod==='subspace'){ _a.maxSh = 0; _a.sh = 0; }
         if(_a && _sp.noShield){ _a.maxSh = 0; _a.sh = 0; _a.noShield = true; }
         if(_a && _sp.disguised) _a.disguised = true;
+        if(_a && _sp.hurt) _a.hp = Math.max(1, Math.round(_a.maxHp*_sp.hurt));   // FS1 round 2 (M9): Rho comes in hurt
         // F164 (M34): Delta wing carries Harbingers, as the original says.
         if(_a && _sp.bomb && typeof allyBombCfg === 'function'){
           const _bc = allyBombCfg(_sp.bomb, _sp.bombCd);

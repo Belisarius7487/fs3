@@ -120,9 +120,15 @@ for(const key of Object.keys(SCRIPT_WAVES).sort((a, b) => a - b)){
   if(m.fac !== CYCLE_FAC(+key)) bad.push('faction ' + m.fac + ', but this wave belongs to the ' + CYCLE_FAC(+key) + ' cycle');
   for(const u of units){
     if(u.dockTo && !ids.has(u.dockTo)) bad.push(u.id + ': dockTo points at missing id ' + u.dockTo);
-    if(u.at && !ids.has(u.at))         bad.push(u.id + ': at points at missing id ' + u.at);
+    if(u.at && u.at !== 'player' && !ids.has(u.at)) bad.push(u.id + ': at points at missing id ' + u.at);
   }
 
+  // FS1 round 2 (M7): 'umbenennen' (a2 'K1+K2>R') hands out the ids R1, R2 ...
+  // to as many ships as the list names; 'at' may name the player
+  for(const e of evs) if(e.w === 'umbenennen' && e.a2){
+    const pr = String(e.a2).split('>'), n = pr[0].split('+').length;
+    for(let k = 1; k <= n; k++) if(!ids.has(pr[1] + k)) ids.set(pr[1] + k, []);
+  }
   const warpedIn = new Set();
   let reinfOn = false, reinfOff = false;
   evs.forEach((e, i) => {

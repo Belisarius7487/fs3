@@ -56,7 +56,9 @@ function balFactorFor(o, rec){
 // bombs too, which cannot be rearmed - keep their full value.
 function foeK(target, src){
   if(!target || target === player || target.small) return 1;
-  if(src !== 'bomb' && src !== 'capgun' && src !== 'beam') return 1;
+  // FS1 round 2 (M9, card 17.12.2026, pending): the lasers and missiles of
+  // hostile fighters too - a Poseidon keeps a fifth of her original hull,
+  // and full laser damage took the convoy in seconds
   const r = target._sheet;
   if(r && sheetIsSmall(r)) return 1;
   return (target._balK > 0) ? target._balK : 1;

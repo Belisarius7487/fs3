@@ -2,6 +2,7 @@
 // GRUNDREGELN.md 2 and 5 (F202 parts 2 and 3). Where a ship goes is decided
 // by her order alone, the order from the original mission file:
 //   {t:'wp', p:[[x,y],...], loop:false}  fly the waypoints (grid points); dep:s jump s seconds after
+//                                       vk:k on any order: at most k of her top speed
 //                                       the last, weiter:true fly on along the nose (F211)
 //   {t:'chase', z:'ID'}                  go after ship ID
 //   {t:'stay'}                           hold where she is
@@ -103,7 +104,10 @@ function ordDrive(o, hd, vd, dist){
   if(o.noWay || !ordEngines(o)){ hd = o.head; vd = 0; }
   if(o.noTurn) hd = o.head;
   const sp = o.spd || 0, tr = o.turn || 0;
-  vd = Math.max(0, Math.min(sp, vd));
+  // vk: the order caps her speed at this share of her top speed (FS1 round 2:
+  // the sheet speed is only the most she can do - Silvio 17.12.2026, the
+  // Theta convoy at half speed as in the original, the runners of M8)
+  vd = Math.max(0, Math.min(o.bef && o.bef.vk ? sp*o.bef.vk : sp, vd));
   // A giant that cannot turn brakes so that her bow stops at the field
   // edge (GRUNDREGELN 2: straight on along her nose, or standing).
   if(o.noTurn && vd > 0){
