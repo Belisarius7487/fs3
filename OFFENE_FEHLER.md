@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F215 | **FS1 Runde 3 neu gebaut (M10 The Darkness and the Light, M11 First Strike, M12 Rain on Ribos IV, M13 The Aftermath, M14 The Big Bang, M15 La Ruota della Fortuna)** nach `/mnt/project-files/umbau/neubau/Runde3-Entwurf.md` (Silvio „Dann Go“, 17.12.2026); Nummern ab alter M18 um 2 gerückt (FS1 endet bei M32) | v588 |
+| F215 | **FS1 Runde 3 neu gebaut (M10 The Darkness and the Light, M11 First Strike, M12 Rain on Ribos IV, M13 The Aftermath, M14 The Big Bang, M15 La Ruota della Fortuna)** nach `/mnt/project-files/umbau/neubau/Runde3-Entwurf.md` (Silvio „Dann Go“, 17.12.2026); Nummern ab alter M18 um 2 gerückt (FS1 endet bei M32) | v588, v589 (Silvios vier Karten) |
 | F213 | **FS1 Runde 2 neu gebaut (M6 Paving the Way, M7 Pandora's Box, M8 Shieldbreaker, M9 The Hammer and the Anvil als eine Mission)** nach dem Entwurf `/mnt/project-files/umbau/neubau/Runde2-Entwurf.md` (Silvio „dann darf Opus bauen. Go“, 17.12.2026); dazu globale Regel: feindliche Jägerwaffen gegen unsere Großen mit foeK (Karte 17.12.) und M5 Bomberwellen, bis die Plato fällt | v585 |
 | F214 | **Silvios Test von v585 (17.12.2026)**: M5 Kapsel fliegt über den Knoten hinaus, Asteroiden doppelt so groß, M7 Jagd eine Minute, M8 zu große Gegenwehr (Kreuzer dazu), M9 lange Ladezeit, Frachter zu dicht, Theta-Frachter wehren sich nicht | v586, v587, v588 (sechs Nachträge) |
 | F200 | **FS2 Runde 2 (M61 bis M66)**: The Great Hunt, Painting Madness (neue Zusatzmission), Slaying Ravana, The Sixth Wonder, Into the Maelstrom, Feint! Parry! Riposte!; dazu schwere Strahlen von Großkampfschiffen im Nebel | v522 |
@@ -72,7 +72,7 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
 
-## F215 — FS1 Runde 3 neu gebaut (M10 bis M15), v588, 17.12.2026, Urteil offen
+## F215 — FS1 Runde 3 neu gebaut (M10 bis M15), v588/v589, 17.12.2026, Urteil offen
 
 Grundlage `/mnt/project-files/umbau/neubau/Runde3-Entwurf.md`, Fragen 1–9 von Silvio entschieden (17.12. 20:20). Alte Missionen 10–17 entfernt, alle späteren um 2 gerückt (`CYCLES`, `fieldsim.js`, `wpnsim.js`, Dante ab 59, TAG-C ab 65).
 
@@ -91,6 +91,8 @@ Grundlage `/mnt/project-files/umbau/neubau/Runde3-Entwurf.md`, Fragen 1–9 von 
 - M14: untätiger Spieler gewinnt voll in ~38 s (Ravage, Delta, Flügelmänner räumen ab); Selbstzerstörung unter 8 % geprüft (8 s später, Ravage springt ab, Ende). **ENTSCHIEDEN 17.12. (Karte, Silvio): mehr Angreifer nahe der Asimov, untätiger Spieler höchstens Teilerfolg, nächster Bau.**
 - M15: starker Spieler ~70 s; untätiger Spieler: Flügelmänner fallen, die Shivaner kreisen um ihn, Mission endet erst mit Spielerende.
 - warpsim 4–15: dieselben Fundarten wie v587 (Andockschiffe beschleunigen nach dem Einsprung, Stopps beim Absprung), keine neue Art.
+
+**v589 (17.12.2026, Silvios vier Karten):** M11 Halkins springt neben der Taranis ein (x 330/y 300 statt am Knoten), Mission gemessen ~4:10 statt 4:45. M12: Ziele der Lucifer kommen angeschlagen (Station/Orion 30 %, Taranis 40 %, Halkins/Faustus 50 %), Ende gemessen 3:02. M13: Konvoi startet 100 Raster weiter rechts, Treffpunkt 100 Raster früher, Pinnacle 3 s nach Iota, fährt nur bis x 460, Transporter fliegen 5 s nach ihr weiter; Ende gemessen 2:51 (untätig, ein Iota verloren = Teilerfolg; starker Spieler alle drei durch). M14: neue Gegner XB (3 Shaitan auf die Asimov, s 16), XF (4 Scorpion auf Spieler/Flügelmänner, s 18), XB2 (2 Shaitan auf Spomer/Stull/Asimov, 2 s nach dem Transporter); Asimov verloren nach der Evakuierung = Teilerfolg (wie M5 Plato). Gemessen: untätig 5x Fehlschlag/1x Teilerfolg, starker Spieler Erfolg (~35 s). Abgleich-Restmeldungen: M11 Fehltext Halkins (wie v588), M12 Hinweisknopf 'Hold out!' nie grün (Hinweis, kein Auftrag), M13 Befehle an '+'-Gruppen 'nie im Feld' (Werkzeug liest '+' bei befehl nicht) und Iota-Knopf im Werkzeug-Auftragslauf nur Teilerfolg.
 
 ## F214 — Silvios Test von v585, 17.12.2026, v586 gebaut, Urteil offen
 
