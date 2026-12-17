@@ -99,6 +99,8 @@ Nachtrag 17.12.2026 19:06, Silvio: „Noch ein kleiner Fehler in M4: GTT Intelli
 
 Nachtrag 17.12.2026 19:11, Silvio: „In M6 kann der Spieler zum Missionsstart ruhig etwas näher an der Galatea spawnen. Auch für den nächsten Bau“. OFFEN, mit dem nächsten Bau.
 
+Nachtrag 17.12.2026 19:13, Silvio: „In M7 fehlt der Hold Out Button. Auch für den nächsten Bau“. Vorlage: `hinweis` „Hold out!“ mit `zu:'*'` wie in der alten M14 (30_waves.js, `da L1`); in M7 ab Arjuna 1, bis die Jagd vorbei ist. OFFEN, mit dem nächsten Bau.
+
 ## F213 — FS1 Runde 2 neu gebaut (M6 bis M9), v585, 17.12.2026, Urteil offen
 
 Entwurf und alle Entscheidungen: `/mnt/project-files/umbau/neubau/Runde2-Entwurf.md` (Silvio, 17.12.2026: „dann darf Opus bauen. Go“). Alte M10 „Betrayal“ bleibt stehen, die Nummern werden in Runde 3 entschieden.
