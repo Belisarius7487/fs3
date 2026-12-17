@@ -974,7 +974,7 @@ function eBox(e){
   const k = c.k;
   k[0] = f; k[1] = e.x; k[2] = e.y; k[3] = a; k[4] = e.sc; k[5] = ts; k[6] = cx; k[7] = cy; k[8] = cz; c.img = e.img;
   const b = c.b;
-  if(e.type==='asteroid'){ const r=16*e.sc; b[0]=e.x-r; b[1]=e.y-r; b[2]=b[3]=r*2; return b; }
+  if(e.type==='asteroid'){ const r=AST_R*e.sc; b[0]=e.x-r; b[1]=e.y-r; b[2]=b[3]=r*2; return b; }
   const img=IMGS[e.img];
   if(!img){ b[0]=e.x-20; b[1]=e.y-20; b[2]=b[3]=40; return b; }
   // rotExtent() without its array (v211: turnSq)

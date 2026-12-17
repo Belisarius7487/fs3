@@ -2306,6 +2306,10 @@ function allyFire(a){
   const aScat = subOK(a,'sensors') ? 1 : 4;
   const cfg = WPN[a.type] || WPN.cruiser;
   const pts = entMounts(a,'primary');
+  // Silvio 17.12.2026 (M9: "Die Theta-Frachter haben doch auch Geschuetze"):
+  // ours that came in by the mission's own unit line (freighters, transports)
+  // never had their guns set up and so never fired.
+  if(pts && pts.length && !a.gunT && (a.type !== 'freighter' || freighterArmed(a))) initWeapons(a);
   if(!pts || !pts.length || !a.gunT) return;
   for(let i=0;i<pts.length && i<a.gunT.length;i++){
     if(--a.gunT[i] <= 0){
@@ -2652,6 +2656,9 @@ function reapEnemies(){
 // figure. That keeps a collision survivable for a fighter, as it is in
 // FreeSpace, while a steady stream still wears a capital ship down.
 const AST_SC_MIN = 0.35, AST_SC_MAX = 0.65;    // as rolled in mkEnemy
+// Radius of a rock per unit of its scale, for drawing, hits and rams alike.
+// Silvio 17.12.2026: "etwas arg klein. Doppelt so gross?" - was 16.
+const AST_R = 32;
 const AST_PCT_MIN = 0.035, AST_PCT_MAX = 0.075;
 
 function astRamDmg(a, maxHp){
@@ -2660,7 +2667,7 @@ function astRamDmg(a, maxHp){
 }
 
 function astBreaks(a){
-  spawnFireball(a.x, a.y, 26*a.sc+14, 26);
+  spawnFireball(a.x, a.y, 52*a.sc+14, 26);
   spawnDebris(a.x, a.y, 10, 190,175,150, 120,100,80, false);
 }
 
@@ -2676,7 +2683,7 @@ function updateAsteroidImpacts(){
   for(let i=enemies.length-1;i>=0;i--){
     const a = enemies[i];
     if(a.type!=='asteroid' || a.dead) continue;
-    const r = 16*a.sc;
+    const r = AST_R*a.sc;
     // F104 (v291): one probe for all rocks, filled only when a box is touched
     let struck = false;
 

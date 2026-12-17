@@ -190,7 +190,7 @@ function draw(){
     ctx.globalAlpha=wAlpha;
     // No damage blink. The hull bar already carries that information.
     if(e.type==='asteroid'){
-      const r=16*e.sc;
+      const r=AST_R*e.sc;
       // F104 (v298): nothing is drawn that the camera does not see - every
       // rock (with its clipped light) and ship used to be drawn wherever it
       // was, and the browser's graphics side was busy 70-95 % of the time

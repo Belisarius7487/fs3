@@ -725,7 +725,12 @@ function f3dLoadBoxShow(){
   if(typeof window === 'undefined' || typeof document === 'undefined' || !document.body) return;
   const lb = window.FS3_LOADBOX;
   if(!lb) return;
-  const ready = F3D.ok === false || (F3D_PRE.done && F3D_PRE.warm) || f3dNow() - (lb.t0 || (lb.t0 = f3dNow())) > 30000;
+  // Silvio 17.12.2026 (M9, first load with an empty cache): the bar gave up
+  // after 30 s in all and freighters, station and containers popped in long
+  // after the mission had started. It now gives up only when nothing more
+  // has loaded for 30 s.
+  if(lb.nSeen !== F3D_PRE.n || !lb.t0){ lb.nSeen = F3D_PRE.n; lb.t0 = f3dNow(); }
+  const ready = F3D.ok === false || (F3D_PRE.done && F3D_PRE.warm) || f3dNow() - lb.t0 > 30000;
   if(ready){
     if(F3D_BOX && F3D_BOX.parentNode) F3D_BOX.parentNode.removeChild(F3D_BOX);
     F3D_BOX = null; window.FS3_LOADBOX = null;

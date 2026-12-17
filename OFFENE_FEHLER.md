@@ -33,6 +33,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
 | F213 | **FS1 Runde 2 neu gebaut (M6 Paving the Way, M7 Pandora's Box, M8 Shieldbreaker, M9 The Hammer and the Anvil als eine Mission)** nach dem Entwurf `/mnt/project-files/umbau/neubau/Runde2-Entwurf.md` (Silvio „dann darf Opus bauen. Go“, 17.12.2026); dazu globale Regel: feindliche Jägerwaffen gegen unsere Großen mit foeK (Karte 17.12.) und M5 Bomberwellen, bis die Plato fällt | v585 |
+| F214 | **Silvios Test von v585 (17.12.2026)**: M5 Kapsel fliegt über den Knoten hinaus, Asteroiden doppelt so groß, M7 Jagd eine Minute, M8 zu große Gegenwehr (Kreuzer dazu), M9 lange Ladezeit, Frachter zu dicht, Theta-Frachter wehren sich nicht | v586 |
 | F200 | **FS2 Runde 2 (M61 bis M66)**: The Great Hunt, Painting Madness (neue Zusatzmission), Slaying Ravana, The Sixth Wonder, Into the Maelstrom, Feint! Parry! Riposte!; dazu schwere Strahlen von Großkampfschiffen im Nebel | v522 |
 | F207 | **Balance Hülle/Schild global je Schiff** (Silvio 16.12.: „wir haben leider ein Balancingproblem, wenn wir die Hüllen und Schildwerte 1 zu 1 aus den Tables übernehmen“; Bast extrem zäh, Elysium/Isis nicht lahmzulegen, Spieler/Jäger gehen zu leicht drauf). Versuch: Schalter `&bal=N` (N = Sekunden, die eine Fenris gegen Apollo mit 2× ML-16 hält, Anubis immer 3 s; Kurve durch Tabellenwert Hülle+Schild, auch Subsysteme und Schildladung; Zerstörer und größer und das Spielerschiff unverändert). Prüfmission `&m=88`. Ohne `&bal` alles wie bisher. v545: Silvio „Die Jäger haben Schilde, die ich mit den ML-16 nicht durchdringen kann“ – Ursache: Spielerwaffen trugen die FS2-Faktoren (ML-16 Schild 0,125); FS1-Tabellen kennen keine, im FS1-Strang zählt jeder Treffer jetzt voll (`wpnF`). v546: Silvio „NIMM DOCH EINFACH DIE SCHEIß SCHILDE WEG“ – Prüfmission 88 ohne Schilde (wie die FS1-Originale). v547: Silvio „Da der Fenris sich wehrt, hab ich keine Chance“ – Fenris in der Prüfmission feuert nicht (silent) – wirkte nicht, weil der Zweig für gegnerische Großkampfschiffe holdFire/silent nicht weitergab; v548 behoben, im Nachbau geprüft (0 Schaden am Spieler). Silvio wählt N. Offen danach: Rufkosten nach alter Hüllentabelle (`allyCost`) | v544–v550 |
 | F201 | **Silvios Kritik an FS2 Runde 2 (v522), 14.12.2026**: siehe Abschnitt F201, noch nichts behoben | v522 |
@@ -69,6 +70,24 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
+
+## F214 — Silvios Test von v585, 17.12.2026, v586 gebaut, Urteil offen
+
+Silvios Worte:
+- „M5: Plato wird wie gewünscht zerstört. Escape Pod fliegt aber über den Sprungknoten hinaus statt darin raus zu warpen.“
+- „M6: Hat ein außerordentlich gutes Balancing. […] Allerdings würde ich mir wünschen, dass die Asteroiden etwas größer gezeichnet werden, denn sie sind schon etwas arg klein. Doppelt so groß?“
+- „M7: […] Leider wird der Spieler nicht lang genug gejagt, wenn die Shivaner die Jagd eröffnen, weshalb der Call in Support-Knopf nicht viel Sinn macht. Wollen wir den Spieler wieder eine Minute lang gejagt werden lassen?“ (Claude: ja)
+- „M8: Leider viel zu große Gegenwehr, sodass der Spieler alle verbleibenden Leben hier verlieren wird. […] der ML-16 [kann] nichts gegen Shivanische Schilde ausrichten […]. Mein Rat […] wäre hier einen Kreuzer hinzuzufügen, der die Jäger und das Feuer der Frachter auf sich lenkt.“
+- „M9: Beim ersten mal Laden der Mission hat es sehr lange gedauert bis Frachter, Station und Container angezeigt wurde. Zudem fliegen die Frachter extrem dicht beieinander.“
+- „M9: Die Theta-Frachter haben doch auch Geschütze. Es wäre sinnvoll, wenn sie sich auch wehren würden.“
+
+Gebaut in v586:
+- M5: Kapsel H1 fährt mit `cross` + `toNode:'N1'` (Kapseln sind Typ container, `bef` greift dort nicht) und springt im Knoten ab.
+- Asteroiden global doppelt so groß: `AST_R` 32 statt 16 (Zeichnung, Trefferbox, Rammen), Explosion mit.
+- M7: Mission endet erst, wenn die Jagd (ab Arjuna 1) 60 s lief UND der Auftrag erledigt ist (`done`/`hunted`/`over`); die Arjuna-Wellen laufen bis dahin weiter. Nachbau: Jagd 30–92 s.
+- M8: eigener Kreuzer GTC Leviathan (CR, `stay`, jagt A2+A1). Fenris starb im Nachbau nach 30 s am Frachterfeuer, Leviathan hält durch. Scorpions E1 fallen jetzt in ~10 s statt >30 s. Frachterfeuer trifft den Spieler weiter, wenn er direkt danebensteht.
+- M9: Ladebalken gibt erst auf, wenn 30 s nichts mehr geladen wurde (vorher nach 30 s insgesamt; beim ersten Laden ohne Zwischenspeicher reichte das nicht). Frachter auseinandergezogen (versetzt, ~25 Raster Abstand).
+- Global: eigene Frachter/Transporter aus der Missionszeile bekamen ihre Geschütze nie (`gunT` fehlte) und schossen nie; `allyFire` richtet sie jetzt ein. M9: weil die Thetas jetzt mitkämpfen, waren die vier Schlusswellen zu früh weg -> SH5–SH18.
 
 ## F213 — FS1 Runde 2 neu gebaut (M6 bis M9), v585, 17.12.2026, Urteil offen
 
