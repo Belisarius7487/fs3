@@ -104,6 +104,12 @@ run "wpnsim"   node wpnsim.js   "$LOGIC"
 run "nctest"   node nctest.js   "$LOGIC"
 run "glsltest" node glsltest.js "$LOGIC"
 run "endsim"   node endsim.js   "$LOGIC"
+# Silvio 18.12.2026: a delivery has to stand on firm ground. Every changed
+# rebuilt mission is played with four players (strong, weak, one who fights
+# but never scans, idle); each must reach the end, and every finding of the
+# Nachbau-Pruefung that Silvio has not marked as wanted is red. Runs with
+# --fast too: this is the stage that would have caught M7 in v589.
+run "nachbau"  node tools/nachbau.js "$LOGIC"
 
 # These two load the whole game into a headless browser and play real
 # missions. They are the slow ones - around ten minutes each - and they are

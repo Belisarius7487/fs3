@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F217 | **Lieferung auf festem Grund (Silvio 18.12.2026):** neue Prüfstufe `nachbau` (tools/nachbau.js) spielt jede geänderte Neubau-Mission mit vier Spielern (stark, schwach, kämpft aber scannt nie, untätig); jede Meldung ohne Silvios Entscheidung ist rot. Dazu tools/kennwerte.js (Vergleich mit alter Version) | Werkzeug, kein Spielbau |
 | F215 | **FS1 Runde 3 neu gebaut (M10 The Darkness and the Light, M11 First Strike, M12 Rain on Ribos IV, M13 The Aftermath, M14 The Big Bang, M15 La Ruota della Fortuna)** nach `/mnt/project-files/umbau/neubau/Runde3-Entwurf.md` (Silvio „Dann Go“, 17.12.2026); Nummern ab alter M18 um 2 gerückt (FS1 endet bei M32) | v588, v589 (Silvios vier Karten) |
 | F213 | **FS1 Runde 2 neu gebaut (M6 Paving the Way, M7 Pandora's Box, M8 Shieldbreaker, M9 The Hammer and the Anvil als eine Mission)** nach dem Entwurf `/mnt/project-files/umbau/neubau/Runde2-Entwurf.md` (Silvio „dann darf Opus bauen. Go“, 17.12.2026); dazu globale Regel: feindliche Jägerwaffen gegen unsere Großen mit foeK (Karte 17.12.) und M5 Bomberwellen, bis die Plato fällt | v585 |
 | F214 | **Silvios Test von v585 (17.12.2026)**: M5 Kapsel fliegt über den Knoten hinaus, Asteroiden doppelt so groß, M7 Jagd eine Minute, M8 zu große Gegenwehr (Kreuzer dazu), M9 lange Ladezeit, Frachter zu dicht, Theta-Frachter wehren sich nicht | v586, v587, v588 (sechs Nachträge) |
@@ -73,6 +74,19 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
 
+## F217 — Lieferung auf festem Grund (18.12.2026)
+
+Silvio, 18.12.2026: „die Auslieferung muss auf festem Grund stehen. Wie lösen wir das in Zukunft?“ Und: „Wichtig ist aber auch, dass du genau beschreibst was der Fehler ist und was seine Auswirkungen sind. Nicht in abgehackten Sätzen, aber auch nicht in Fachchinesisch, sondern so, dass ich mir ein klares Bild davon machen kann.“
+
+Gebaut (nur Werkzeuge, nichts am Spiel):
+- `tools/abgleich.js` spielt jetzt vier Spieler: `auftrag` (stark, alle 3 s ein Abschuss, erledigt jeden Knopf), `schwach` (alle 8 s), `kaempfer` (wie stark, zerstört und legt lahm, scannt und überfliegt aber nie – so hing M7), `untaetig`. Jeder muss das Missionsende in 300 s erreichen. Befehle an `+`-Gruppen werden jetzt richtig gelesen.
+- `tools/nachbau.js` ist Prüfstufe `nachbau` in `checks.sh` (auch mit `--fast`): spielt die geänderten Neubau-Missionen (nur 30_waves.js geändert: die berührten Missionen; andere Datei in src/: alle Neubau-Missionen M1 bis zur letzten). **Jede Fundmeldung ohne `abgleich.gewollt`-Eintrag macht die Stufe rot.** `gewollt` nur nach Silvios Entscheidung setzen.
+- `tools/kennwerte.js <alt> <neu>` vergleicht messbare Werte (Wendigkeit, Höchsttempo der Spielerschiffe) und markiert alles, was sich um mehr als ein Fünftel geändert hat. Strahldauer der Lucifer kommt beim Bau von F216 Punkt 1 dazu.
+- Der statische Teil des Abgleichs (Vergleich mit der .fs2-Datei) bleibt ein Bericht und ist nicht rot: er meldet je Mission 20 bis 50 Abweichungen, die meisten gewollt (verkürzte Zeiten); sie alle einzeln zu entscheiden wäre unverhältnismäßig.
+- Jede Lieferung nennt: was ungeprüft bleibt (Gefühl, Aussehen), und jede offene Meldung in ganzen Sätzen mit ihrer Auswirkung im Spiel.
+
+Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4, M6–M13, M15 (M1, M5, M14 sauber). Darunter: M7 endet nie, wenn nicht gescannt wird; M8 endet beim starken Spieler nie (Asmodeus 1 nur Triebwerk aus, „Cover the Elysium“ erscheint nie); M10 endet beim untätigen Spieler nie. Liste: `MISSIONEN=alle node tools/nachbau.js hlp_shooter_v589_logic.html`.
+
 ## F216 — Silvios Test v589, Teil 1 (18.12.2026, 01:05), offen
 
 Silvios Worte (er testet weiter, „heute nicht mehr“). Protokoll: practice log v589 vom 18.12.2026 00:05.
@@ -86,6 +100,8 @@ Silvios Worte (er testet weiter, „heute nicht mehr“). Protokoll: practice lo
 7. M13: „Wenn die Pinnacle auftaucht, fliegen die Frachter einfach weiter ihre Route ab. Haben die keine Aufgabe? So entsteht einfach nur eine endlos lange Wartezeit, bis die Transporter endlich mal abfliegen. Es wäre doch viel besser, wenn die nach und nach an der Pinnacle andocken und man sie solange beschützen muss vor weiteren Angriffen.“
 8. M15: „In M15 entsteht eine kleine, unnötige Wartezeit zwischen Absprung der Galatea und dem Spielerwarpout.“
 9. M7 (18.12., 14:28): „In M7 hab ich das Problem, dass wenn ich einen oder mehr Frachtcontainer nicht rechtzeitig scannen konnte, die mich jagenden Shivaner es mir unmöglich machen die Mission abzuschließen, da sie nicht nach einer Minute wieder abfliegen und die Mission so nicht abschließbar ist.“
+**Befund zu 2 (tools/kennwerte.js, v524 vor dem Umbau gegen v589):** Das Spielerschiff wendet heute rund viermal langsamer: Apollo 974 → 229 Grad je Sekunde, Valkyrie 974 → 210, Hercules 802 → 183, Athena 802 → 163. Ursache: seit v525 nimmt das Spielerschiff die Wendigkeit aus dem Datenblatt (`sheetPlayer`), vorher hatte es einen eigenen, viel höheren Wert. Noch nicht behoben.
+
 10. Werkzeug (18.12., 14:36): „Die Prüfung ob sich Missionen immer beenden lassen funktioniert also auch nicht.“ Befund dazu: Das Hängen von M7/M8 bei untätigem Spieler (nur der Spieler scannt) stand seit v585 in meinen Notizen, wurde aber weder Silvio gesagt noch behoben. Die Prüfung muss einen Lauf haben, in dem der Spieler kämpft, aber nicht alles scannt, und „endet nie“ immer als Fehler melden.
 
 Noch nichts untersucht oder gebaut.

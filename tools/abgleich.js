@@ -32,6 +32,14 @@ const ROOT = path.join(__dirname, '..');
 const [logic, mission, ...rest] = process.argv.slice(2);
 const OPT = Object.fromEntries(rest.map(a => a.split('=')));
 const MAXS = Number(OPT.sek || 300);
+// Four fixed players (Silvio 18.12.2026: "die Auslieferung muss auf festem Grund
+// stehen"). Every mission has to end with each of them within MAXS seconds.
+//   auftrag   strong: a fighter down every 3 s, does every button
+//   schwach   weak: a fighter down every 8 s, does every button
+//   kaempfer  fights like the strong one (also destroys and disables) but never
+//             scans or flies over - M7 hung exactly so
+//   untaetig  does nothing
+const SPIELER = (OPT.spieler ? OPT.spieler.split(',') : ['auftrag', 'schwach', 'kaempfer', 'untaetig']);
 
 // ── Original file of a mission ────────────────────────────────────────────
 function origFile(def){
@@ -409,7 +417,7 @@ function sx(t){ return Array.isArray(t) ? '(' + t.map(sx).join(' ') + ')' : (typ
 // ── Dynamic part: in the game ─────────────────────────────────────────────
 async function pruefung(page, url, MAXS, D, N){
   const runs = [];
-  for(const mode of ['auftrag', 'untaetig']) for(let saat = 1; saat <= N; saat++){
+  for(const mode of SPIELER) for(let saat = 1; saat <= N; saat++){
     await page.goto(url + '&saat=' + saat); await page.waitForTimeout(300);
     await page.evaluate(HELPERS + '\nFS.fakeImages(); launchGame();'); await page.waitForTimeout(200);
     const r = await page.evaluate(runInPage, {MAXS, mode, D: JSON.parse(JSON.stringify(D)), STOER: OPT.stoer || ''});
@@ -443,7 +451,8 @@ function runInPage({MAXS, mode, D, STOER}){
     if(ev.w === 'befehl'){
       const i = EV.indexOf(ev), d = def.ev[i] || {};
       const want = wantWa(d);
-      const live = byId(want).length, held = (typeof EV_HELD !== 'undefined' && EV_HELD[want] ? EV_HELD[want].length : 0) + spawnQ.filter(q => q.uid === want).length;
+      const wids = String(want).split('+');   // befehl takes '+' since v588
+      const live = wids.reduce((n, id) => n + byId(id).length, 0), held = wids.reduce((n, id) => n + (typeof EV_HELD !== 'undefined' && EV_HELD[id] ? EV_HELD[id].length : 0) + spawnQ.filter(q => q.uid === id).length, 0);
       R.befehl.push({i, wa: want, got: ev.wa !== undefined ? ev.wa : ev.a, n: live, held, t: +(spawnT/TICK_HZ).toFixed(1)});
       if(live) pend.push({i, wa: want, bef: d.bef, at: spawnT + TICK_HZ});
     }
@@ -470,11 +479,11 @@ function runInPage({MAXS, mode, D, STOER}){
       if(typeof briefOpen !== 'undefined' && briefOpen) briefClose();
       player.x = 60; player.y = HUD_H + 60; player.hp = player.maxHp; player.sh = player.maxSh;
       // the order-player visits the targets of open buttons (fly-overs count)
-      if(mode === 'auftrag' && R._visit){ const v = R._visit.find(q => !q.dead); if(v){ player.x = v.x + 30; player.y = v.y; } }
+      if((mode === 'auftrag' || mode === 'schwach') && R._visit){ const v = R._visit.find(q => !q.dead); if(v){ player.x = v.x + 30; player.y = v.y; } }
       try { update(); } catch(e){ R.errs.push(String(e.message)); break; }
       // orders that arrived: their ships carry them a second later
       for(let k = pend.length - 1; k >= 0; k--){ const p = pend[k]; if(spawnT < p.at) continue; pend.splice(k, 1);
-        const us = byId(p.wa); const bad = us.filter(u => !u.bef || u.bef.t !== p.bef.t || (p.bef.z || '') !== (u.bef.z || ''));
+        const us = [].concat(...String(p.wa).split('+').map(id => byId(id))); const bad = us.filter(u => !u.bef || u.bef.t !== p.bef.t || (p.bef.z || '') !== (u.bef.z || ''));
         const later = R.befehl.some(b => b.wa === p.wa && b.i !== p.i && b.t > (p.at - TICK_HZ)/TICK_HZ - 0.01 && b.t <= p.at/TICK_HZ);
         if(bad.length && !later) R.befehl.push({i: p.i, wa: p.wa, wrong: bad.length + '/' + us.length + ' tragen ' + JSON.stringify(bad[0].bef).slice(0, 60)});
       }
@@ -529,7 +538,8 @@ function runInPage({MAXS, mode, D, STOER}){
       }
     }
     // the players
-    if(mode === 'auftrag' && s % 3 === 2){
+    const killEvery = mode === 'schwach' ? 8 : 3;
+    if((mode === 'auftrag' || mode === 'schwach' || mode === 'kaempfer') && s % killEvery === killEvery - 1){
       // a player who does his job: the small craft closest to a ship he has
       // to protect goes first, else the one closest to him
       const pI = protIds();
@@ -540,6 +550,8 @@ function runInPage({MAXS, mode, D, STOER}){
         for(const a of prot) d = Math.min(d, ((e.x - a.x)**2 + (e.y - a.y)**2)/100);
         if(d < bd){ bd = d; best = e; } }
       if(best) best.hp = 0;
+    }
+    if((mode === 'auftrag' || mode === 'schwach' || mode === 'kaempfer') && s % 3 === 2){
       // the open buttons: scan, fly over, destroy, disable
       const vis = [];
       for(const ob of (MLOG.objs || [])){
@@ -548,6 +560,7 @@ function runInPage({MAXS, mode, D, STOER}){
         for(const u of us){
           const col = verbOf(ob, u);
           // a scan target (scan/scanSubs) is scanned; any other is flown over
+          if(col === 'none' && mode === 'kaempfer') continue;   // he never scans or flies over
           if(col === 'none'){ if(u.scan || u.scanSubs){ u.scanned = true; if(u.subs) for(const x of u.subs) x.scanned = true; } vis.push(u); }
           else if(col === 'destroy' && enemies.includes(u) && !(u.type === 'fighter' || u.type === 'bomber')) damageEnemy(u, 1e6, u.x, u.y, true, 'laser', null);
           else if(col === 'disable' && u.subs){ const want = String(ob.sub || 'engines').split('+'); for(const x of u.subs) if(want.indexOf(x.id) >= 0){ x.dead = true; x.hp = 0; } }   // F215: 'engines+weapons'
@@ -634,7 +647,7 @@ const HELPERS = (() => { const fsrc = fs.readFileSync(path.join(ROOT, 'fieldsim.
       if(seenB.has(k)) continue;
       if(b.wrong){ seenB.add(k); pp('befehl:' + b.i, 'Befehl ' + b.i + ' an ' + b.wa + ': kommt nicht an, ' + b.wrong); continue; }
       if(b.got !== b.wa){ seenB.add(k); pp('befehl:' + b.i, 'Befehl ' + b.i + ' an ' + b.wa + ' geht im Spiel an ' + b.got + ' (' + b.t + ' s)'); continue; }
-      if(!b.n && !b.held && !r.seen[b.wa]){ seenB.add(k); pp('befehl:' + b.i, 'Befehl ' + b.i + ' an ' + b.wa + ' (' + b.t + ' s, ' + r.mode + '): kein Schiff dieser Kennung ist je im Feld'); }
+      if(!b.n && !b.held && !String(b.wa).split('+').some(id => r.seen[id])){ seenB.add(k); pp('befehl:' + b.i, 'Befehl ' + b.i + ' an ' + b.wa + ' (' + b.t + ' s, ' + r.mode + '): kein Schiff dieser Kennung ist je im Feld'); }
     }
     const fired = new Set(runs.flatMap(r => r.befehl.map(b => b.i)));
     (def.ev || []).forEach((e, i) => { if(e.w === 'befehl' && !fired.has(i)) pp('befehl:' + i, 'Befehl ' + i + ' an ' + e.wa + ' (' + e.t + ' ' + e.a + ') loest in keinem Lauf aus'); });
@@ -647,7 +660,7 @@ const HELPERS = (() => { const fsrc = fs.readFileSync(path.join(ROOT, 'fieldsim.
     for(const r of runs) for(const [k, g] of Object.entries(r.guard)) if(g.n >= 10 && g.out/g.n > 0.25 && !P.some(x => x.includes('[pruefung:schutz:' + k + ']'))) pp('schutz:' + k, 'Schutz ' + k + ' (' + r.mode + '): ' + Math.round(100*g.out/g.n) + ' % der Zeit weit weg vom Schutzschiff (bis ' + g.max + ' m)');
     const dis = new Set(runs.flatMap(r => r.disabled));
     if(dis.size) pp('schonen', 'Eigene Jaeger zielen auf lahmgelegte/zu schonende Schiffe: ' + [...dis].slice(0, 6).join('; '));
-    for(const art of ['auftrag', 'untaetig']){
+    for(const art of SPIELER){
       const rs = runs.filter(r => r.art === art), hang = rs.filter(r => r.endT < 0), er = rs.filter(r => r.errs.length);
       if(hang.length) pp('ende:' + art, 'Spieler ' + art + ': Mission endet in ' + hang.length + ' von ' + rs.length + ' Laeufen nicht (' + MAXS + ' s, Lauf ' + hang[0].mode + ' offen: ' + hang[0].open.slice(0, 8).join(' | ') + ')');
       if(er.length) pp('fehler:' + art, 'Spieler ' + art + ': Fehler im Spiel: ' + er[0].errs[0]);

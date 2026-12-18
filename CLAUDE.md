@@ -155,6 +155,8 @@ Lieferung. Gebaut und geprüft wird: `./checks.sh --fast` und dazu nur die
 oder `warpsim` über den ganzen Missionsstrang (Silvio, 15.10.2026). Die alten
 Missionen werden ohnehin ersetzt.
 
+**Prüfstufe `nachbau` (Silvio, 18.12.2026, F217):** spielt jede geänderte Neubau-Mission mit vier Spielern; eine Mission, die bei einem davon nicht endet, und jede andere Meldung des Nachbaus ohne Silvios Entscheidung (`abgleich.gewollt`) ist rot. Meldungen nie selbst als gewollt einstufen und nie liefern, solange eine offen ist.
+
 Tabelle der 15 Prüfstufen und weitere Hinweise: `CLAUDE_DETAILS.md`. **Neue oder geänderte Prüfung immer gegen die kaputte Fassung stellen.** Ist eine Stufe rot, wird nichts hochgeschoben.
 
 ## 5. Ansichtsschalter für Tests
