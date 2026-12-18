@@ -3590,7 +3590,7 @@ const SCRIPT_WAVES = {
   // original always holds, Silvio 15.12.2026).
   2: {name:'The Field of Battle', era:'fs1', orig:2, mass:0.23, ship:'fiapollo', fac:'hol', o:'clear', live:20, stillRocks:true,
       // comparison with the original file (tools/abgleich.js)
-      abgleich:{namen:{R1:'-', W:'Alpha 2+Alpha 3', W4:'Alpha 4', AC:'Ace'}},
+      abgleich:{gewollt:{'pruefung:befehl:8':'Silvio 18.12.2026: Ja, passt', 'pruefung:befehl:10':'Silvio 18.12.2026: Ja, passt'}, namen:{R1:'-', W:'Alpha 2+Alpha 3', W4:'Alpha 4', AC:'Ace'}},
       ziel:'Destroy all Vasudan fighters',
       zielKurz:'Vasudan fighters', zielZu:'AR+CN+PI+VI',
       zielSoll:12, zielZaehl:'abschuss',
@@ -3643,7 +3643,7 @@ const SCRIPT_WAVES = {
   // the containers, the Omega comes for the prototype once the field is
   // clear, Scorpio hunts her and the Orff ends it.
   3: {name:'Small Deadly Space', era:'fs1', orig:3, mass:0.57, ship:'fiapollo', fac:'hol', o:'clear', live:30,
-      abgleich:{namen:{W1:'Alpha 2', CG:'Cargo 3+Cargo 4+Cargo 6+Cargo 7+Cargo 8+Cargo 9', C5:'Cargo 5', P1:'Cargo 2', C1:'Cargo 1',
+      abgleich:{gewollt:{'pruefung:knopf:DESTROY THE SECOND WAVE':'Silvio 18.12.2026: Ja, passt'}, namen:{W1:'Alpha 2', CG:'Cargo 3+Cargo 4+Cargo 6+Cargo 7+Cargo 8+Cargo 9', C5:'Cargo 5', P1:'Cargo 2', C1:'Cargo 1',
                        SC:'Scorpio 1+Scorpio 2', S3:'Scorpio 3', SC2:'Scorpio#2', SC3:'Scorpio#3', SC4:'Scorpio#4',
                        SC5:'Scorpio#5', SC6:'Scorpio#6', SC7:'Scorpio#7', SC8:'Scorpio#8'}},
       ziel:'Secure the area', zielKurz:'Secure area',
@@ -3778,7 +3778,7 @@ const SCRIPT_WAVES = {
   // freighter path and run when hurt; a disabled Omega (engines) is taken by
   // the Comet, a disabled Rasputin by Intelligence (bonus).
   4: {name:'Avenging Angels', era:'fs1', orig:4, mass:0.27, ship:'fivalyrie', fac:'hol', o:'clear', live:30,
-      abgleich:{namen:{VA:'-', WA:'Alpha 2+Alpha 3', WB:'Beta', TA:'Traitors Alpha', TB:'Traitors Beta', HR:'Aries 1+Aries 2', OS:'Aries 3',
+      abgleich:{gewollt:{'pruefung:befehl:27':'Silvio 18.12.2026: Ja, passt'}, namen:{VA:'-', WA:'Alpha 2+Alpha 3', WB:'Beta', TA:'Traitors Alpha', TB:'Traitors Beta', HR:'Aries 1+Aries 2', OS:'Aries 3',
                        T2:'GT Intelligence 1', T2E:'GT Intelligence 2'}},
       ziel:'Disable the Omega', zielKurz:'Omega', zielZu:'O1',
       brief:{text:'The GTT Omega is transporting defected Terran personnel and is to be taken '+
@@ -4090,7 +4090,7 @@ const SCRIPT_WAVES = {
       // it begins ahead of her start
       rockFree:[[35.1,122.5,70],[569.1,127.5,60],[655.6,154.3,80]],
       nodes:[{id:'N1', x:655.6, y:154.3, label:'Beta Cygni Jump Node'}],
-      abgleich:{namen:{R1:'-', W:'Alpha 2', G1:'Galatea', I1:'Indra', I2:'-', I3:'-', I4:'-', I5:'-', I6:'-', I7:'-', I8:'-', I9:'-', I10:'-', I11:'-', I12:'-', I13:'-', I14:'-'}},
+      abgleich:{gewollt:{'pruefung:knopf:PROTECT THE GALATEA':'Silvio 18.12.2026: Spieler laesst die Galatea die Shivaner erledigen und nimmt die Asteroiden'}, namen:{R1:'-', W:'Alpha 2', G1:'Galatea', I1:'Indra', I2:'-', I3:'-', I4:'-', I5:'-', I6:'-', I7:'-', I8:'-', I9:'-', I10:'-', I11:'-', I12:'-', I13:'-', I14:'-'}},
       ziel:'Protect the Galatea',
       zielKurz:'Galatea', zielZu:'G1',
       brief:{text:'The Galatea needs to traverse an asteroid field for her new assignment. '+
@@ -4154,7 +4154,7 @@ const SCRIPT_WAVES = {
   // Krishna and the Taranis (invulnerable as in the original, Silvio). The 4
   // left are the main order. The sentry button stays open to the end.
   7: {name:"Pandora's Box", era:'fs1', orig:7, mass:0.19, ship:'fivalyrie', fac:'hol', o:'clear', live:30,
-      abgleich:{namen:{W:'Alpha 2+Alpha 3', W4:'Alpha 4', K1:'-', K2:'-', K3:'-', K4:'-', K5:'-', K6:'-', K7:'-', K8:'-', K9:'-', K10:'-', K11:'-', K12:'-',
+      abgleich:{gewollt:{'pruefung:knopf:CALL SUPPORT (C + 1/2/3)':'Silvio 18.12.2026: kein Selbstlaeufer', 'pruefung:ende:kaempfer':'Silvio 18.12.2026: Spieler muss scannen, keine Selbstlaeufer', 'pruefung:ende:untaetig':'Silvio 18.12.2026: Spieler muss scannen, keine Selbstlaeufer'}, namen:{W:'Alpha 2+Alpha 3', W4:'Alpha 4', K1:'-', K2:'-', K3:'-', K4:'-', K5:'-', K6:'-', K7:'-', K8:'-', K9:'-', K10:'-', K11:'-', K12:'-',
                        G1:'Sentry 1', G2:'Sentry 2', G3:'Sentry 3', G4:'Sentry 4', AJ1:'Arjuna 1+Arjuna 2+Arjuna 3+Arjuna 4', AJ2:'-', AJ3:'-', AJ4:'-', AJ5:'-', AJ6:'-', AJ7:'-', AJ8:'-',
                        RA:'Rama', KR:'Krishna', TA:'Taranis', D5:'Arjuna 5', D6:'Arjuna 6'}},
       brief:{text:'We have located a Shivan cargo depot. Intelligence needs to know what '+
@@ -4392,7 +4392,7 @@ const SCRIPT_WAVES = {
   // after Omicron's warning. The convoy decides the end.
   9: {name:'The Hammer and the Anvil', era:'fs1', orig:8, mass:0.10, feud:true, ship:'fivalyrie', fac:'hol', o:'clear', live:30,
       nodes:[{id:'N1', x:764.0, y:233.8, label:'Ribos Jump Node'}],
-      abgleich:{namen:{W:'Alpha 2+Alpha 3', WB:'Beta', ST:'Cygni Installation', T1:'Theta 1', T2:'Theta 2', T3:'Theta 3',
+      abgleich:{gewollt:{'pruefung:knopf:PROTECT THE THETA FREIGHTERS AND THEIR CARGO':'Silvio 18.12.2026: haengt davon ab, wie gut der Spieler verteidigt', 'pruefung:befehl:12':'Silvio 18.12.2026: Ja, passt', 'pruefung:befehl:13':'Silvio 18.12.2026: Ja, passt'}, namen:{W:'Alpha 2+Alpha 3', WB:'Beta', ST:'Cygni Installation', T1:'Theta 1', T2:'Theta 2', T3:'Theta 3',
                        K1:'Cargo Alpha', K2:'Cargo Beta', K3:'Cargo Gamma', KR:'Krishna', KR2:'-', AJ:'Arjuna', AJ2:'-',
                        AN:'Andromeda', OM:'Omega 1', OM2:'Omega 2', OM3:'Omega 3', RH:'Rho', AR:'Aries', CN:'Cancer',
                        VS:'Vishnu', RA:'Rama', RA2:'-', DU1:'Durga', DU2:'-', DU3:'-', DU4:'-', PI:'Pi', MU:'Mu', OC:'Omicron', SH1:'-', SH2:'-', SH3:'-', SH4:'-', SH5:'-', SH6:'-', SH7:'-', SH8:'-', SH9:'-', SH10:'-', SH11:'-', SH12:'-', SH13:'-', SH14:'-', SH15:'-', SH16:'-', SH17:'-', SH18:'-'}},
@@ -4621,7 +4621,7 @@ const SCRIPT_WAVES = {
   // a container gone that way counts for the depot like a destroyed one.
   10:{name:'The Darkness and the Light', era:'fs1', orig:9, mass:0.44, feud:true, ship:'fivalyrie', fac:'hol', o:'clear', live:30,
       start:[46.7, 343.7],
-      abgleich:{namen:{W:'Alpha 2+Alpha 3+Alpha 4', R1:'Ramses', D1:'Cargo 1', D2:'Cargo 2', D3:'Cargo 3', D4:'Cargo 4', D5:'Cargo 5', D6:'Cargo 6',
+      abgleich:{gewollt:{'pruefung:knopf:CAPTURE THE RAMSES':'Silvio 18.12.2026: Fluegelmaenner schuetzen die Frachter', 'pruefung:befehl:9':'Silvio 18.12.2026: passt', 'pruefung:ende:untaetig':'Silvio 18.12.2026: Kisten muessen zerstoert werden'}, namen:{W:'Alpha 2+Alpha 3+Alpha 4', R1:'Ramses', D1:'Cargo 1', D2:'Cargo 2', D3:'Cargo 3', D4:'Cargo 4', D5:'Cargo 5', D6:'Cargo 6',
                        D7:'Cargo 7', D8:'Cargo 8', D9:'Cargo 9', D10:'Cargo 10', D11:'Cargo 11', D12:'Cargo 12', D13:'Cargo 13', D14:'Cargo 14',
                        D15:'Cargo 15', D16:'Cargo 16', T1:'Turtle 1', T2:'Turtle 2', T3:'Turtle 3', T4:'Turtle 4', AR:'Aries', VG:'Virgo', VG2:'-',
                        TA:'Taranis', RA:'Rama', RA2:'-', RA3:'-', RA4:'-', IN:'Indra', IN2:'-', IN3:'-', OM:'-'}},
@@ -4748,7 +4748,7 @@ const SCRIPT_WAVES = {
   11:{name:'First Strike', era:'fs1', orig:10, mass:0.16, ship:'boathena', fac:'hol', o:'clear', live:30,
       start:[39.7, 251.1],
       nodes:[{id:'N1', x:764.0, y:255.3, label:'Beta Cygni Jump Node'}],
-      abgleich:{namen:{W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', WG:'Gamma', TA:'Taranis', IN:'Indra', AJ:'Arjuna', KR:'Krishna', KR2:'-', KR3:'-',
+      abgleich:{gewollt:{'pruefung:schonen':'Silvio 18.12.2026: Spieler soll taetig werden', 'pruefung:knopf:GTFR HALKINS DESTROYED':'Silvio 18.12.2026: Spieler soll taetig werden'}, namen:{W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', WG:'Gamma', TA:'Taranis', IN:'Indra', AJ:'Arjuna', KR:'Krishna', KR2:'-', KR3:'-',
                        O1:'Omega 1', O2:'Omega 2', DL:'Delta', H1:'Halkins', RA:'Rama', RA2:'-', RA3:'-', RA4:'-', RA5:'-', RA6:'-', RA7:'-', RA8:'-', RA9:'-', RA10:'-', RA11:'-', RA12:'-',
                        VS:'Vishnu', VS2:'-', VS3:'-', VS4:'-', VS5:'-', VS6:'-', VS7:'-'}},
       brief:{text:'The Taranis\' appearance caught us by surprise, but also offers a great opportunity for our '+
@@ -5216,7 +5216,7 @@ const SCRIPT_WAVES = {
   15:{name:'La Ruota della Fortuna', era:'fs1', orig:13, mass:0.31, feud:true, ship:'fiapollo', fac:'hol', o:'clear', live:30,
       start:[74.7, 234.4],
       wreck3d:{key:'inkarnak', n:5},
-      abgleich:{namen:{W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', WG:'Gamma', MA:'Maltusa', LE:'Leo 1', AR:'Aries 3', SN:'Sentry 1+Sentry 2+Sentry 3+Sentry 4',
+      abgleich:{gewollt:{'pruefung:befehl:12':'Silvio 18.12.2026: Schutzmassnahme bleibt, auch wenn sie nie ausloest'}, namen:{W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', WG:'Gamma', MA:'Maltusa', LE:'Leo 1', AR:'Aries 3', SN:'Sentry 1+Sentry 2+Sentry 3+Sentry 4',
                        DU:'Durga', IN:'Indra', AU:'Asura', VS:'Vishnu', GA:'GTD Galatea', KR:'Krishna', AJ:'Arjuna', AJ2:'-',
                        LI:'Hellions 1', CA:'Hellions 2', RA:'Rama', DE:'Delta'}},
       ziel:'Eliminate the Shivan presence',
