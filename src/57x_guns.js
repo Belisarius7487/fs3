@@ -21,6 +21,17 @@ function gunSheet(name){
   }
   return GUN_SHEET_IX[String(name).toLowerCase()] || null;
 }
+// The beam a hull carries by its sheet (its turret list): large mounts take
+// a beam against big ships, small ones an anti fighter beam. null if none.
+function hullBeamSheet(key, large){
+  const rec = (typeof sheetOf === 'function') ? sheetOf(key) : null;
+  if(!rec || !rec.t) return null;
+  for(const n of Object.keys(rec.t)){
+    const w = gunSheet(n);
+    if(w && w.k === 'Strahl' && (large ? w.z === 'G' : w.z !== 'G')) return w;
+  }
+  return null;
+}
 function gunRec(g){ return g ? gunSheet(g.name) : null; }
 // Allowed targets of a gun. A beam mount turned railgun (FS1, v237) keeps
 // the targets of the large beam it stands for.

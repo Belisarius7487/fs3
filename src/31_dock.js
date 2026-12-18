@@ -224,7 +224,10 @@ function frRollStep(o){
 // rollC from both rolls: the half roll of a dock (rollV, F51) and the one
 // out of a mirrored pose (frRollP)
 function rollSync(o){
-  if(o.rollV == null && !o.frRollP) return;
+  // F216: once both rolls are done she lies upright again. Returning without a
+  // word left rollC at the last half roll - a ship given her heading at the
+  // start (bef.h, F209) stayed drawn on her back for good (M11 Taranis).
+  if(o.rollV == null && !o.frRollP){ if(o.rollC != null) o.rollC = 1; return; }
   o.rollC = Math.cos(Math.PI*((o.rollV || 0) + (o.frRollP || 0)));
 }
 // One step towards (tx, ty): turn the nose at her own rate, then move along
@@ -374,7 +377,10 @@ function dkDepthOf(o, i){
 function dkMustRoll(A, iA, B, iB){
   const a = dkList(A)[iA], b = dkPose(B, iB);
   if(!a) return false;
-  const ay = a.v[1]*(A.rollC != null ? A.rollC : 1);
+  // F216 (Silvio 18.12.2026, M11: the Halkins docked upright instead of on
+  // her back): rollC also carries a half roll out of a mirrored pose that is
+  // still running (frRollP) and ends upright - read only the dock roll.
+  const ay = a.v[1]*(A.rollV != null ? Math.cos(Math.PI*A.rollV) : 1);
   return Math.abs(b.vy) >= Math.abs(b.vx) && ay*b.vy > 0;
 }
 // Before a container ever moves: which of a group lie upside down, so that

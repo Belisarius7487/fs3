@@ -339,7 +339,11 @@ function f3dMounts(key, m){
     // F202 (GRUNDREGELN 4): damage and firing time from the sheet. FreeSpace
     // deals a beam's damage every 170 ms (BEAM_DAMAGE_TIME, beam.h), so a
     // step of ours (10 ms) takes a seventeenth of it.
-    const bs = (typeof gunSheet === 'function') ? gunSheet(q[6]) : null;
+    // F216 (Silvio 18.12.2026: "Die Lucifer Beams feuern viel zu kurz"): the
+    // model names its mounts after the MediaVP beam (SRed), which the FS1
+    // sheet does not know - the mount then kept the short weak FS2 values.
+    // Failing the model's name, the hull's own beam from its sheet is used.
+    const bs = (typeof gunSheet === 'function') ? (gunSheet(q[6]) || hullBeamSheet(key, w.large)) : null;
     c.beams.push(Object.assign(pos(q), {muz: F3D_MUZZLE[key] || 0, mz: (F3D_MZ[key] || {})[q[7]] || null, large: w.large, type: w.type,
       dmg: (bs && bs.dmg) ? bs.dmg*10/170 : w.dmg,
       chargeT: w.chargeT, fireT: (bs && bs.bd) ? Math.round(bs.bd*TICK_HZ) : w.fireT, coolT: w.coolT}));

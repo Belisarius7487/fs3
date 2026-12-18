@@ -481,6 +481,10 @@ function runInPage({MAXS, mode, D, STOER}){
       // the order-player visits the targets of open buttons (fly-overs count)
       if((mode === 'auftrag' || mode === 'schwach') && R._visit){ const v = R._visit.find(q => !q.dead); if(v){ player.x = v.x + 30; player.y = v.y; } }
       try { update(); } catch(e){ R.errs.push(String(e.message)); break; }
+      // the game registers a new main objective (event 'ziel') only while it draws the bar
+      // (drawFieldBanner); without it a mid-mission objective never got its button here,
+      // as fieldsim draws every 25 steps (F217, M8 'Disable the Asmodeus 1')
+      if(i % 25 === 0){ try { if(typeof drawFieldBanner === 'function') drawFieldBanner(); } catch(e){} }
       // orders that arrived: their ships carry them a second later
       for(let k = pend.length - 1; k >= 0; k--){ const p = pend[k]; if(spawnT < p.at) continue; pend.splice(k, 1);
         const us = [].concat(...String(p.wa).split('+').map(id => byId(id))); const bad = us.filter(u => !u.bef || u.bef.t !== p.bef.t || (p.bef.z || '') !== (u.bef.z || ''));

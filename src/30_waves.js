@@ -1754,8 +1754,10 @@ function podHangar(a){
 function podLandAim(a, t){
   a.landAimed = true;
   a.crossing = 0;
-  a.spd = POD_SPEED; a.turn = POD_TURN; a.cs = 0;
-  a.head = Math.atan2(t.y - a.y, t.x - a.x) + (Math.random()*2-1)*0.5;
+  // F216: a transport sent in by 'landen' keeps her own speed and turn
+  if(!a.landOwn || !(a.spd > 0)){ a.spd = POD_SPEED; a.turn = POD_TURN; a.cs = 0; }
+  else { a.cs = 0; a.turn = Math.max(a.turn || 0, POD_TURN*0.5); }
+  a.head = a.landOwn ? (a.head != null ? a.head : 0) : Math.atan2(t.y - a.y, t.x - a.x) + (Math.random()*2-1)*0.5;
 }
 // Returns true when the pod is inside and has to leave the list.
 function podFly(a){
@@ -4232,17 +4234,16 @@ const SCRIPT_WAVES = {
        {t:'gescannt', a:'K1+K2+K3+K4+K5+K6+K7+K8+K9+K10+K11+K12', n:8, w:'kette', a2:'K1+K2+K3+K4+K5+K6+K7+K8+K9+K10+K11+K12'},
        // Arjuna 5 s after the chain starts (original 13), ahead of Alpha 1, wave after wave
        {t:'gescannt', a:'K1+K2+K3+K4+K5+K6+K7+K8+K9+K10+K11+K12', n:8, d:5, w:'einwarpen', a2:'AJ1'},
-       {t:'alleZerstoert', a:'AJ1', d:2, solange:{t:'gemerkt', a:'over'}, w:'einwarpen', a2:'AJ2'},
-       {t:'alleZerstoert', a:'AJ2', d:2, solange:{t:'gemerkt', a:'over'}, w:'einwarpen', a2:'AJ3'},
-       {t:'alleZerstoert', a:'AJ3', d:2, solange:{t:'gemerkt', a:'over'}, w:'einwarpen', a2:'AJ4'},
-       {t:'alleZerstoert', a:'AJ4', d:2, solange:{t:'gemerkt', a:'over'}, w:'einwarpen', a2:'AJ5'},
-       {t:'alleZerstoert', a:'AJ5', d:2, solange:{t:'gemerkt', a:'over'}, w:'einwarpen', a2:'AJ6'},
-       {t:'alleZerstoert', a:'AJ6', d:2, solange:{t:'gemerkt', a:'over'}, w:'einwarpen', a2:'AJ7'},
-       {t:'alleZerstoert', a:'AJ7', d:2, solange:{t:'gemerkt', a:'over'}, w:'einwarpen', a2:'AJ8'},
+       {t:'alleZerstoert', a:'AJ1', d:2, solange:{t:'gemerkt', a:'hunted'}, w:'einwarpen', a2:'AJ2'},
+       {t:'alleZerstoert', a:'AJ2', d:2, solange:{t:'gemerkt', a:'hunted'}, w:'einwarpen', a2:'AJ3'},
+       {t:'alleZerstoert', a:'AJ3', d:2, solange:{t:'gemerkt', a:'hunted'}, w:'einwarpen', a2:'AJ4'},
+       {t:'alleZerstoert', a:'AJ4', d:2, solange:{t:'gemerkt', a:'hunted'}, w:'einwarpen', a2:'AJ5'},
+       {t:'alleZerstoert', a:'AJ5', d:2, solange:{t:'gemerkt', a:'hunted'}, w:'einwarpen', a2:'AJ6'},
+       {t:'alleZerstoert', a:'AJ6', d:2, solange:{t:'gemerkt', a:'hunted'}, w:'einwarpen', a2:'AJ7'},
+       {t:'alleZerstoert', a:'AJ7', d:2, solange:{t:'gemerkt', a:'hunted'}, w:'einwarpen', a2:'AJ8'},
        {t:'da', a:'AJ1', w:'rufHinweis', a2:'Call support (C + 1/2/3)'},
        // F214 (Silvio 17.12.2026: "In M7 fehlt der Hold Out Button"): while the hunt runs
        {t:'da', a:'AJ1', w:'hinweis', a2:'Hold out!', zu:'*'},
-       {t:'gemerkt', a:'over', w:'hinweisAus', a2:'Hold out!'},
        // the trap 3 s after Arjuna (original 6): the main order; Rama and Krishna 2 s later (original 3),
        // the Taranis 3 s after Krishna (original 5)
        {t:'da', a:'AJ1', d:3, w:'ziel', a2:'Scan the remaining cargo', kurz:'Scan the remaining cargo', col:'none', zu:'R1+R2+R3+R4', soll:4, zaehl:'gescannt'},
@@ -4267,6 +4268,11 @@ const SCRIPT_WAVES = {
        // Silvio 17.12.2026: the Shivans hunt the player for a full minute before the
        // mission may end, so calling support makes sense; the Arjuna waves go on till then
        {t:'da', a:'AJ1', d:60, w:'merken', a2:'hunted'},
+       // F216 (Silvio 18.12.2026: "die mich jagenden Shivaner ... nicht nach einer Minute wieder
+       // abfliegen und die Mission so nicht abschliessbar ist"): after that minute no more waves
+       // come and the hunters leave, so the cargo still to scan can be flown to in peace
+       {t:'gemerkt', a:'hunted', w:'befehl', wa:'AJ1+AJ2+AJ3+AJ4+AJ5+AJ6+AJ7+AJ8+RA+KR+TA', bef:{t:'depart'}},
+       {t:'gemerkt', a:'hunted', w:'hinweisAus', a2:'Hold out!'},
        {t:'gemerkt', a:'done', wenn:[{t:'gemerkt', a:'hunted'}], w:'merken', a2:'over'},
        {t:'gemerkt', a:'over', w:'nebenEnde', a2:'', fuer:'Scan the cargo'},
        {t:'gemerkt', a:'over', w:'nebenEnde', a2:'', fuer:'Sentry guns'},
@@ -4335,7 +4341,9 @@ const SCRIPT_WAVES = {
        {t:'gescannt', a:'K2', w:'meldung', a2:'Shield prototypes found'},
        // F108 (v309, Silvio): disabled before the scan, these two must not come
        {t:'gescannt', a:'K2', w:'ziel', a2:'Disable the Asmodeus 1 - engines and weapons',
-        kurz:'Asmodeus 1', zu:'A1', sub:'engines',
+        // F217 (nachbau): the order names both, so the button does - before, the
+        // engines alone were asked for and the mission waited for her guns forever
+        kurz:'Asmodeus 1', zu:'A1', sub:'engines+weapons',
         solange:{t:'subsystem', a:'A1', b:'engines+weapons'}},
        {t:'gescannt', a:'K2', w:'markieren', a2:'A1:disable',
         solange:{t:'subsystem', a:'A1', b:'engines+weapons'}},
@@ -4741,7 +4749,7 @@ const SCRIPT_WAVES = {
       start:[39.7, 251.1],
       nodes:[{id:'N1', x:764.0, y:255.3, label:'Beta Cygni Jump Node'}],
       abgleich:{namen:{W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', WG:'Gamma', TA:'Taranis', IN:'Indra', AJ:'Arjuna', KR:'Krishna', KR2:'-', KR3:'-',
-                       O1:'Omega 1', O2:'Omega 2', DL:'Delta', H1:'Halkins', RA:'Rama', RA2:'-', RA3:'-', RA4:'-', RA5:'-', RA6:'-', RA7:'-',
+                       O1:'Omega 1', O2:'Omega 2', DL:'Delta', H1:'Halkins', RA:'Rama', RA2:'-', RA3:'-', RA4:'-', RA5:'-', RA6:'-', RA7:'-', RA8:'-', RA9:'-', RA10:'-', RA11:'-', RA12:'-',
                        VS:'Vishnu', VS2:'-', VS3:'-', VS4:'-', VS5:'-', VS6:'-', VS7:'-'}},
       brief:{text:'The Taranis\' appearance caught us by surprise, but also offers a great opportunity for our '+
                   'intelligence service. The plan is to capture the Shivan cruiser. Therefore this ship needs to be '+
@@ -4826,7 +4834,18 @@ const SCRIPT_WAVES = {
        {id:'VS6', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'TA', atBack:-35, bef:{t:'guard', z:'RA6'}},
        {id:'VS6', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'TA', atBack:-35, bef:{t:'guard', z:'RA6'}},
        {id:'VS7', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'TA', atBack:-35, bef:{t:'guard', z:'RA7'}},
-       {id:'VS7', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'TA', atBack:-35, bef:{t:'guard', z:'RA7'}}
+       {id:'VS7', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'TA', atBack:-35, bef:{t:'guard', z:'RA7'}},
+       // F216 (Silvio 18.12.2026: no waves while the Halkins tows) - five more pairs
+       {id:'RA8', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'TA', atBack:-20, bef:{t:'chase', z:'TA'}},
+       {id:'RA8', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'TA', atBack:-20, bef:{t:'chase', z:'TA'}},
+       {id:'RA9', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'TA', atBack:-20, bef:{t:'chase', z:'TA'}},
+       {id:'RA9', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'TA', atBack:-20, bef:{t:'chase', z:'TA'}},
+       {id:'RA10', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'TA', atBack:-20, bef:{t:'chase', z:'TA'}},
+       {id:'RA10', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'TA', atBack:-20, bef:{t:'chase', z:'TA'}},
+       {id:'RA11', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'TA', atBack:-20, bef:{t:'chase', z:'TA'}},
+       {id:'RA11', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'TA', atBack:-20, bef:{t:'chase', z:'TA'}},
+       {id:'RA12', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'TA', atBack:-20, bef:{t:'chase', z:'TA'}},
+       {id:'RA12', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'TA', atBack:-20, bef:{t:'chase', z:'TA'}},
      ], ev:[
        // Beta at 5 s, Gamma at 9 s
        {t:'sek', a:5, w:'einwarpen', a2:'WB'},
@@ -4839,9 +4858,9 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'TA', w:'nebenFail', a2:'', fuer:'Taranis engines'},
        {t:'vernichtet', a:'TA', w:'nebenFail', a2:'', fuer:'Taranis weapons'},
        // Krishna: half of Indra and Arjuna down, while she is not helpless; three waves; they leave when she is
-       {t:'anzahlUnter', a:'IN+AJ', b:3, solange:{t:'subsystem', a:'TA', b:'engines+weapons'}, w:'einwarpen', a2:'KR'},
-       {t:'alleZerstoert', a:'KR', d:2, solange:{t:'subsystem', a:'TA', b:'engines+weapons'}, w:'einwarpen', a2:'KR2'},
-       {t:'alleZerstoert', a:'KR2', d:2, solange:{t:'subsystem', a:'TA', b:'engines+weapons'}, w:'einwarpen', a2:'KR3'},
+       {t:'anzahlUnter', a:'IN+AJ', b:3, solange:[{t:'subsystem', a:'TA', b:'engines+weapons'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'KR'},
+       {t:'alleZerstoert', a:'KR', d:2, solange:[{t:'subsystem', a:'TA', b:'engines+weapons'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'KR2'},
+       {t:'alleZerstoert', a:'KR2', d:2, solange:[{t:'subsystem', a:'TA', b:'engines+weapons'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'KR3'},
        {t:'subsystem', a:'TA', b:'engines+weapons', d:3, w:'befehl', wa:'KR', bef:{t:'depart'}},
        {t:'subsystem', a:'TA', b:'engines+weapons', d:3, w:'befehl', wa:'KR2', bef:{t:'depart'}},
        {t:'subsystem', a:'TA', b:'engines+weapons', d:3, w:'befehl', wa:'KR3', bef:{t:'depart'}},
@@ -4860,22 +4879,27 @@ const SCRIPT_WAVES = {
        // addition (the original hangs here): both Omegas lost start the same clock
        {t:'vernichtet', a:'O2', w:'merken', a2:'o2fail'},
        // Rama with Omega 1 docked +3 s (original 9), seven waves; Vishnu 2 s after each (original 4)
-       {t:'angedockt', a:'O1', d:3, solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'RA'},
-       {t:'alleZerstoert', a:'RA', d:2, solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'RA2'},
-       {t:'alleZerstoert', a:'RA2', d:2, solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'RA3'},
-       {t:'alleZerstoert', a:'RA3', d:2, solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'RA4'},
-       {t:'alleZerstoert', a:'RA4', d:2, solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'RA5'},
-       {t:'alleZerstoert', a:'RA5', d:2, solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'RA6'},
-       {t:'alleZerstoert', a:'RA6', d:2, solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'RA7'},
-       {t:'da', a:'RA', d:2, solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'VS'},
-       {t:'da', a:'RA2', d:2, solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'VS2'},
-       {t:'da', a:'RA3', d:2, solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'VS3'},
-       {t:'da', a:'RA4', d:2, solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'VS4'},
-       {t:'da', a:'RA5', d:2, solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'VS5'},
-       {t:'da', a:'RA6', d:2, solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'VS6'},
-       {t:'da', a:'RA7', d:2, solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'VS7'},
+       {t:'angedockt', a:'O1', d:3, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'RA'},
+       {t:'alleZerstoert', a:'RA', d:2, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'RA2'},
+       {t:'alleZerstoert', a:'RA2', d:2, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'RA3'},
+       {t:'alleZerstoert', a:'RA3', d:2, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'RA4'},
+       {t:'alleZerstoert', a:'RA4', d:2, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'RA5'},
+       {t:'alleZerstoert', a:'RA5', d:2, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'RA6'},
+       {t:'alleZerstoert', a:'RA6', d:2, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'RA7'},
+       {t:'alleZerstoert', a:'RA7', d:6, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'RA8'},
+       {t:'alleZerstoert', a:'RA8', d:6, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'RA9'},
+       {t:'alleZerstoert', a:'RA9', d:6, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'RA10'},
+       {t:'alleZerstoert', a:'RA10', d:6, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'RA11'},
+       {t:'alleZerstoert', a:'RA11', d:6, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'RA12'},
+       {t:'da', a:'RA', d:2, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'VS'},
+       {t:'da', a:'RA2', d:2, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'VS2'},
+       {t:'da', a:'RA3', d:2, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'VS3'},
+       {t:'da', a:'RA4', d:2, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'VS4'},
+       {t:'da', a:'RA5', d:2, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'VS5'},
+       {t:'da', a:'RA6', d:2, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'VS6'},
+       {t:'da', a:'RA7', d:2, solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'VS7'},
        // the Halkins: 20 s (original 60) after Omega 2 gave up, she helpless and Indra and Arjuna down
-       {t:'gemerkt', a:'o2fail', d:20, wenn:[{t:'subsystem', a:'TA', b:'engines+weapons'}, {t:'alleZerstoert', a:'IN+AJ'}], solange:{t:'alleZerstoert', a:'TA'}, w:'einwarpen', a2:'H1'},
+       {t:'gemerkt', a:'o2fail', d:20, wenn:[{t:'subsystem', a:'TA', b:'engines+weapons'}, {t:'alleZerstoert', a:'IN+AJ'}], solange:[{t:'alleZerstoert', a:'TA'}, {t:'genommen', a:'TA'}], w:'einwarpen', a2:'H1'},
        // the results
        {t:'genommen', a:'TA', w:'zielerfuellt', a2:'The Taranis is ours'},
        {t:'vernichtet', a:'TA', w:'zielverfehlt', a2:'The Taranis is destroyed'},
@@ -4896,7 +4920,8 @@ const SCRIPT_WAVES = {
   // killed by script.
   12:{name:'Rain on Ribos IV', era:'fs1', orig:10, ship:'fivalyrie', pri:['avenger','avenger'], fac:'hol', o:'clear', live:6,
       abgleich:{ohne:true},
-      // Silvio 17.12.2026 (card): about 3 minutes - the Lucifer's targets come in damaged.
+      // Silvio 17.12.2026 (card): about 3 minutes. Since F216 her beams carry the
+      // sheet's 3 s and damage, which alone brings it there (no damaged targets needed).
       planet:{x:200, y:190, w:400},
       ziel:'Cover the transport until she gets away',
       zielKurz:'Ptolemy', zielZu:'T1',
@@ -4910,11 +4935,11 @@ const SCRIPT_WAVES = {
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:30.0, y:304.0, noShield:true, bef:{t:'guard', z:'T1'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:30.0, y:256.0, noShield:true, bef:{t:'guard', z:'T1'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:26.0, y:316.0, noShield:true, bef:{t:'guard', z:'T1'}},
-       {id:'ST', c:'in', n:1, spr:'inarcadia', ally:'ter_tombaugh', side:'ally', still:true, noWarp:true, noFire:true, stay:true, hurt:0.3, x:184.0, y:167.0, label:'Tombaugh Station'},
-       {id:'R1', c:'cr', n:1, spr:'crcain', ally:'ter_taranis', side:'ally', still:true, noWarp:true, stay:true, hurt:0.4, noShield:true, x:401.0, y:297.0, label:'SC Taranis'},
-       {id:'H1', c:'fr', n:1, spr:'frchronos', ally:'ter_halkins', side:'ally', still:true, noWarp:true, stay:true, hurt:0.5, noShield:true, x:323.0, y:384.0, label:'GTFr Halkins'},
-       {id:'F1', c:'cr', n:1, spr:'scfaustus', side:'ally', still:true, noWarp:true, stay:true, hurt:0.5, x:349.0, y:149.0, label:'GTSC Faustus 1'},
-       {id:'F2', c:'cr', n:1, spr:'scfaustus', side:'ally', still:true, noWarp:true, stay:true, hurt:0.5, x:219.0, y:419.0, label:'GTSC Faustus 2'},
+       {id:'ST', c:'in', n:1, spr:'inarcadia', ally:'ter_tombaugh', side:'ally', still:true, noWarp:true, noFire:true, stay:true, x:184.0, y:167.0, label:'Tombaugh Station'},
+       {id:'R1', c:'cr', n:1, spr:'crcain', ally:'ter_taranis', side:'ally', still:true, noWarp:true, stay:true, noShield:true, x:401.0, y:297.0, label:'SC Taranis'},
+       {id:'H1', c:'fr', n:1, spr:'frchronos', ally:'ter_halkins', side:'ally', still:true, noWarp:true, stay:true, noShield:true, x:323.0, y:384.0, label:'GTFr Halkins'},
+       {id:'F1', c:'cr', n:1, spr:'scfaustus', side:'ally', still:true, noWarp:true, stay:true, x:349.0, y:149.0, label:'GTSC Faustus 1'},
+       {id:'F2', c:'cr', n:1, spr:'scfaustus', side:'ally', still:true, noWarp:true, stay:true, x:219.0, y:419.0, label:'GTSC Faustus 2'},
        {id:'T1', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, warpIn:true, x:271.0, y:297.0, noShield:true,
         dockTo:'R1', dockStay:true, cross:-0.45, mark:'protect', label:'GTT Ptolemy'},
        {id:'E1', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:720.0, y:270.0, bef:{t:'chase', z:'T1'}},
@@ -4930,7 +4955,7 @@ const SCRIPT_WAVES = {
        // Her beams go down this list in order (beamFocus): Orion last but one, the station last.
        {id:'L1', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', invuln:true, shieldShow:true, wait:true, x:690.0, y:280.0,
         beamFocus:'R1>H1>F1>F2>O1>ST', bef:{t:'none'}, label:'SD Lucifer'},
-       {id:'O1', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, still:true, noWarp:true, stay:true, hurt:0.3, x:132.0, y:314.0, label:'GTD Orion'}
+       {id:'O1', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, still:true, noWarp:true, stay:true, x:132.0, y:314.0, label:'GTD Orion'}
      ], ev:[
        {t:'sek', a:1, w:'einwarpen', a2:'T1'},
        {t:'sek', a:5, w:'einwarpen', a2:'E1'},
@@ -4951,6 +4976,8 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'T1', w:'zielverfehlt', a2:'GTT Ptolemy destroyed'},
        // the end: everything she came for is gone; her jump first, then the withdrawal
        {t:'alleZerstoert', a:'R1+H1+F1+F2+O1+ST', w:'raus', a2:'L1'},
+       // F217 (nachbau): the hint leaves the bar once there is nothing left to hold out for
+       {t:'alleZerstoert', a:'R1+H1+F1+F2+O1+ST', w:'hinweisAus', a2:'Hold out!'},
        {t:'alleZerstoert', a:'R1+H1+F1+F2+O1+ST', d:6, w:'abzug', a2:'', hold:true}
      ]},
   // FS1 rebuild round 3 (F215): The Aftermath (fs1/sm2-01a), factor 0.06.
@@ -4975,18 +5002,18 @@ const SCRIPT_WAVES = {
              ziele:['Escort Iota to meet with the Pinnacle', 'Destroy all remaining fighters']}, u:[
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:142.7, y:244.0, bef:{t:'guard', z:'I1+I2+I3'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:144.4, y:236.0, bef:{t:'guard', z:'I1+I2+I3'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:153.3, y:268.0, bef:{t:'guard', z:'S1+S2+S3'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:151.9, y:282.0, bef:{t:'guard', z:'S1+S2+S3'}},
-       {id:'WE', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', x:159.6, y:310.0, bef:{t:'guard', z:'O1+O2'}},
-       {id:'WE', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', x:157.9, y:292.0, bef:{t:'guard', z:'O1+O2'}},
-       {id:'I1', c:'tr', n:1, spr:'trelysium', side:'ally', x:195.0, y:250.0, noShield:true, mark:'protect', label:'GTT Iota 1', bef:{t:'wp', p:[[272.2,250.0],[354.9,250.0]], h:0}},
-       {id:'I2', c:'tr', n:1, spr:'trelysium', side:'ally', x:175.0, y:250.0, noShield:true, mark:'protect', label:'GTT Iota 2', bef:{t:'wp', p:[[252.2,250.0],[334.9,250.0]], h:0}},
-       {id:'I3', c:'tr', n:1, spr:'trelysium', side:'ally', x:155.0, y:250.0, noShield:true, mark:'protect', label:'GTT Iota 3', bef:{t:'wp', p:[[232.2,250.0],[314.9,250.0]], h:0}},
-       {id:'S1', c:'tr', n:1, spr:'trelysium', side:'ally', x:200.0, y:275.0, noShield:true, label:'GTT Sigma 1', bef:{t:'wp', p:[[264.3,275.0],[356.7,275.0]], h:0}},
-       {id:'S2', c:'tr', n:1, spr:'trisis', side:'ally', x:180.0, y:275.0, noShield:true, label:'PVT Sigma 2', bef:{t:'wp', p:[[244.3,275.0],[336.7,275.0]], h:0}},
-       {id:'S3', c:'tr', n:1, spr:'trelysium', side:'ally', x:160.0, y:275.0, noShield:true, label:'GTT Sigma 3', bef:{t:'wp', p:[[224.3,275.0],[316.7,275.0]], h:0}},
-       {id:'O1', c:'tr', n:1, spr:'trisis', side:'ally', x:205.0, y:300.0, noShield:true, label:'PVT Omega 1', bef:{t:'wp', p:[[256.4,300.0],[357.1,300.0]], h:0}},
-       {id:'O2', c:'tr', n:1, spr:'trisis', side:'ally', x:185.0, y:300.0, noShield:true, label:'PVT Omega 2', bef:{t:'wp', p:[[236.4,300.0],[337.1,300.0]], h:0}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:120.0, y:262.0, bef:{t:'guard', z:'S1+S2+S3'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:118.0, y:276.0, bef:{t:'guard', z:'S1+S2+S3'}},
+       {id:'WE', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', x:115.0, y:300.0, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WE', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', x:112.0, y:314.0, bef:{t:'guard', z:'O1+O2'}},
+       {id:'I1', c:'tr', n:1, spr:'trelysium', side:'ally', x:235.0, y:232.0, noShield:true, mark:'protect', label:'GTT Iota 1', bef:{t:'wp', p:[[312.0,232.0],[395.0,232.0]], h:0}},
+       {id:'I2', c:'tr', n:1, spr:'trelysium', side:'ally', x:195.0, y:246.0, noShield:true, mark:'protect', label:'GTT Iota 2', bef:{t:'wp', p:[[272.0,246.0],[355.0,246.0]], h:0}},
+       {id:'I3', c:'tr', n:1, spr:'trelysium', side:'ally', x:155.0, y:234.0, noShield:true, mark:'protect', label:'GTT Iota 3', bef:{t:'wp', p:[[232.0,234.0],[315.0,234.0]], h:0}},
+       {id:'S1', c:'tr', n:1, spr:'trelysium', side:'ally', x:225.0, y:264.0, noShield:true, label:'GTT Sigma 1', bef:{t:'wp', p:[[302.0,264.0],[385.0,264.0]], h:0}},
+       {id:'S2', c:'tr', n:1, spr:'trisis', side:'ally', x:185.0, y:278.0, noShield:true, label:'PVT Sigma 2', bef:{t:'wp', p:[[262.0,278.0],[345.0,278.0]], h:0}},
+       {id:'S3', c:'tr', n:1, spr:'trelysium', side:'ally', x:150.0, y:260.0, noShield:true, label:'GTT Sigma 3', bef:{t:'wp', p:[[227.0,260.0],[310.0,260.0]], h:0}},
+       {id:'O1', c:'tr', n:1, spr:'trisis', side:'ally', x:215.0, y:294.0, noShield:true, label:'PVT Omega 1', bef:{t:'wp', p:[[292.0,294.0],[375.0,294.0]], h:0}},
+       {id:'O2', c:'tr', n:1, spr:'trisis', side:'ally', x:175.0, y:308.0, noShield:true, label:'PVT Omega 2', bef:{t:'wp', p:[[252.0,308.0],[335.0,308.0]], h:0}},
        {id:'N1', c:'fr', n:1, spr:'frchronos', side:'ally', x:266.2, y:239.1, noShield:true, hurt:0.04, label:'GTFr Nelson', bef:{t:'none'}},
        {id:'V1', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:276.0, y:232.0, bef:{t:'chase', z:'N1'}},
        {id:'VI', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:278.0, y:240.0, bef:{t:'chase', z:'N1'}},
@@ -5021,17 +5048,17 @@ const SCRIPT_WAVES = {
        {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'I1', atBack:80, bef:{t:'chase', z:'I1+I2+I3'}},
        {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'I1', atBack:80, bef:{t:'chase', z:'I1+I2+I3'}},
        {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'I1', atBack:80, bef:{t:'chase', z:'I1+I2+I3'}},
-       {id:'P1', c:'de', n:1, spr:'detyphon', noShield:true, side:'ally', wait:true, warpIn:true, x:380.5, y:170.0, stay:true, label:'PVD Pinnacle', bef:{t:'wp', p:[[460.0,170.0]], dep:0, h:0}},
-       {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:382.0, y:186.0, bef:{t:'guard', z:'P1'}},
-       {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:382.0, y:192.0, bef:{t:'guard', z:'P1'}},
-       {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:382.0, y:198.0, bef:{t:'guard', z:'P1'}},
-       {id:'F1', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:382.0, y:215.0, noShield:true, label:'PVFr Pi 1', bef:{t:'wp', p:[[676.0,215.0]], h:0}},
-       {id:'F2', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:352.0, y:215.0, noShield:true, label:'PVFr Pi 2', bef:{t:'wp', p:[[646.0,215.0]], h:0}},
-       {id:'F3', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:322.0, y:215.0, noShield:true, label:'PVFr Pi 3', bef:{t:'wp', p:[[616.0,215.0]], h:0}},
-       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:368.0, y:205.0, bef:{t:'guard', z:'F1+F2+F3'}},
-       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:368.0, y:209.0, bef:{t:'guard', z:'F1+F2+F3'}},
-       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:368.0, y:221.0, bef:{t:'guard', z:'F1+F2+F3'}},
-       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:368.0, y:225.0, bef:{t:'guard', z:'F1+F2+F3'}},
+       {id:'P1', c:'de', n:1, spr:'detyphon', noShield:true, side:'ally', wait:true, warpIn:true, x:330.0, y:185.0, stay:true, label:'PVD Pinnacle', bef:{t:'none'}},
+       {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:440.0, y:215.0, bef:{t:'guard', z:'P1'}},
+       {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:440.0, y:221.0, bef:{t:'guard', z:'P1'}},
+       {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:440.0, y:227.0, bef:{t:'guard', z:'P1'}},
+       {id:'F1', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:382.0, y:128.0, noShield:true, label:'PVFr Pi 1', bef:{t:'wp', p:[[676.0,128.0]], h:0}},
+       {id:'F2', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:352.0, y:128.0, noShield:true, label:'PVFr Pi 2', bef:{t:'wp', p:[[646.0,128.0]], h:0}},
+       {id:'F3', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:322.0, y:128.0, noShield:true, label:'PVFr Pi 3', bef:{t:'wp', p:[[616.0,128.0]], h:0}},
+       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:368.0, y:118.0, bef:{t:'guard', z:'F1+F2+F3'}},
+       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:368.0, y:122.0, bef:{t:'guard', z:'F1+F2+F3'}},
+       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:368.0, y:134.0, bef:{t:'guard', z:'F1+F2+F3'}},
+       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:368.0, y:138.0, bef:{t:'guard', z:'F1+F2+F3'}},
        {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:477.0, y:240.0, bef:{t:'chase', z:'P1+S1+S2+S3+O1+O2'}},
        {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:480.0, y:248.0, bef:{t:'chase', z:'P1+S1+S2+S3+O1+O2'}},
        {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:483.0, y:256.0, bef:{t:'chase', z:'P1+S1+S2+S3+O1+O2'}},
@@ -5059,11 +5086,11 @@ const SCRIPT_WAVES = {
        {t:'alleZerstoert', a:'RA', solange:{t:'da', a:'P1'}, w:'einwarpen', a2:'RA2'},
        // the Pinnacle 3 s (original 10) after Iota is at the meeting point; Bheema 5 s after Iota is there
        // (addition: with Iota lost she comes for Sigma and Omega)
-       {t:'wegEnde', a:'I1+I2+I3', d:3, w:'einwarpen', a2:'P1'},
-       {t:'wegEnde', a:'S1+S2+S3+O1+O2', d:3, wenn:{t:'alleZerstoert', a:'I1+I2+I3'}, w:'einwarpen', a2:'P1'},
-       {t:'wegEnde', a:'I1+I2+I3', d:5, w:'einwarpen', a2:'BH'},
-       {t:'wegEnde', a:'S1+S2+S3+O1+O2', d:5, wenn:{t:'alleZerstoert', a:'I1+I2+I3'}, w:'einwarpen', a2:'BH'},
-       {t:'da', a:'BH', d:8, w:'einwarpen', a2:'AS'},
+       // F216: the Pinnacle comes early, ahead of the convoy, so the transports can fly
+       // into her while the waves go on (before, they waited at the meeting point)
+       {t:'sek', a:20, w:'einwarpen', a2:'P1'},
+       {t:'da', a:'P1', d:20, w:'einwarpen', a2:'BH'},
+       {t:'da', a:'BH', d:35, w:'einwarpen', a2:'AS'},
        {t:'da', a:'BH', w:'nebenziel', a2:'Destroy all remaining fighters', kurz:'Fighters', zu:'BH+AS', soll:8, zaehl:'abschuss'},
        {t:'alleZerstoert', a:'BH+AS', wenn:{t:'da', a:'AS'}, w:'nebenEnde', a2:'The fighters are down', fuer:'Fighters'},
        {t:'da', a:'P1', d:3, w:'einwarpen', a2:'KA'},
@@ -5071,30 +5098,17 @@ const SCRIPT_WAVES = {
        {t:'da', a:'P1', d:7, w:'einwarpen', a2:'F2'},
        {t:'da', a:'P1', d:7, w:'einwarpen', a2:'F3'},
        {t:'da', a:'F1+F2+F3', d:4, w:'einwarpen', a2:'KH'},
-       // the Shivan waves leave when the Pinnacle is there
-       {t:'da', a:'P1', d:4, w:'befehl', wa:'IN', bef:{t:'depart'}},
-       {t:'da', a:'P1', d:4, w:'befehl', wa:'IN2', bef:{t:'depart'}},
-       {t:'da', a:'P1', d:2, w:'befehl', wa:'KR', bef:{t:'depart'}},
-       {t:'da', a:'P1', d:2, w:'befehl', wa:'KR2', bef:{t:'depart'}},
-       {t:'da', a:'P1', d:2, w:'befehl', wa:'AJ', bef:{t:'depart'}},
-       {t:'da', a:'P1', d:2, w:'befehl', wa:'AJ2', bef:{t:'depart'}},
-       {t:'da', a:'P1', w:'befehl', wa:'RA', bef:{t:'depart'}},
-       {t:'da', a:'P1', w:'befehl', wa:'RA2', bef:{t:'depart'}},
-       // 5 s after the Pinnacle the transports fly on; they jump after her
-       // (Silvio 17.12.2026, card: about 3-4 minutes - shorter paths, the phases overlap)
-       {t:'da', a:'P1', d:5, w:'befehl', wa:'I1', bef:{t:'wp', p:[[445.9,250.0]]}},
-       {t:'da', a:'P1', d:5, w:'befehl', wa:'I2', bef:{t:'wp', p:[[425.9,250.0]]}},
-       {t:'da', a:'P1', d:5, w:'befehl', wa:'I3', bef:{t:'wp', p:[[405.9,250.0]]}},
-       {t:'da', a:'P1', d:5, w:'befehl', wa:'S1', bef:{t:'wp', p:[[464.4,275.0]]}},
-       {t:'da', a:'P1', d:5, w:'befehl', wa:'S2', bef:{t:'wp', p:[[444.4,275.0]]}},
-       {t:'da', a:'P1', d:5, w:'befehl', wa:'S3', bef:{t:'wp', p:[[424.4,275.0]]}},
-       {t:'da', a:'P1', d:5, w:'befehl', wa:'O1', bef:{t:'wp', p:[[474.0,300.0]]}},
-       {t:'da', a:'P1', d:5, w:'befehl', wa:'O2', bef:{t:'wp', p:[[454.0,300.0]]}},
-       {t:'abgesprungen', a:'P1', d:3, w:'befehl', wa:'I1+I2+I3', bef:{t:'depart'}},
-       {t:'abgesprungen', a:'P1', d:6, w:'befehl', wa:'S1+S2+S3', bef:{t:'depart'}},
-       {t:'abgesprungen', a:'P1', w:'befehl', wa:'O1+O2', bef:{t:'depart'}},
-       {t:'abgesprungen', a:'P1', d:5, w:'befehl', wa:'F1+F2+F3', bef:{t:'depart'}},
-       {t:'abgesprungen', a:'O1+O2', w:'befehl', wa:'WE', bef:{t:'depart'}},
+       // F216: the Shivan waves no longer leave when the Pinnacle comes - the transports
+       // are to be covered until they are inside her; Rama still stays away once she is there
+       // F216 (Silvio 18.12.2026: "viel besser, wenn die nach und nach an der Pinnacle andocken
+       // und man sie solange beschuetzen muss"): 3 s after the Pinnacle the transports fly into
+       // her hangar one after another, the nearest first, while the last fighters come
+       {t:'da', a:'P1', d:2, w:'landen', a2:'S2+O2>P1'},
+       {t:'da', a:'P1', d:3, w:'landen', a2:'I1+O1>P1'},
+       {t:'da', a:'P1', d:4, w:'landen', a2:'S1+I2>P1'},
+       {t:'da', a:'P1', d:5, w:'landen', a2:'S3+I3>P1'},
+       {t:'alleZerstoert', a:'I1+I2+I3+S1+S2+S3+O1+O2', wenn:{t:'da', a:'P1'}, d:1, w:'befehl', wa:'F1+F2+F3', bef:{t:'depart'}},
+       {t:'alleZerstoert', a:'O1+O2', wenn:{t:'da', a:'P1'}, w:'befehl', wa:'WE', bef:{t:'depart'}},
        // the result: Iota through, or lost
        {t:'alleZerstoert', a:'I1+I2+I3', w:'zielEnde', a2:'Iota is through'},
        // the end: all transports gone and the last fighters down, or the Pinnacle gone 30 s
@@ -5270,15 +5284,15 @@ const SCRIPT_WAVES = {
        {t:'da', a:'GA', d:36, solange:{t:'alleZerstoert', a:'LI+CA'}, w:'einwarpen', a2:'DE'},
        // the Lilith hit: Nephilims and Scorpions go for the Galatea
        {t:'rumpfUnter', a:'LI', b:90, w:'einwarpen', a2:'RA'},
-       // the Galatea leaves: the Hellions, Arjuna, Krishna and Rama gone (+6 s), or her hull below 20 %
-       {t:'alleZerstoert', a:'LI+CA+AJ+AJ2+KR+RA', wenn:[{t:'da', a:'AJ2'}, {t:'da', a:'LI'}], d:6, w:'befehl', wa:'GA', bef:{t:'depart'}},
+       // the Galatea leaves: the Hellions, Arjuna, Krishna and Rama gone (+3 s), or her hull below 20 %
+       {t:'alleZerstoert', a:'LI+CA+AJ+AJ2+KR+RA', wenn:[{t:'da', a:'AJ2'}, {t:'da', a:'LI'}], d:3, w:'befehl', wa:'GA', bef:{t:'depart'}},
        {t:'rumpfUnter', a:'GA', b:20, w:'befehl', wa:'GA', bef:{t:'depart'}},
        // the results
        {t:'alleZerstoert', a:'DU+IN+AU+VS+KR+AJ+AJ2+LI+CA+RA', wenn:[{t:'da', a:'AJ2'}, {t:'da', a:'LI'}], solange:{t:'vernichtet', a:'GA'}, w:'zielerfuellt', a2:'The Shivans are gone'},
        {t:'alleZerstoert', a:'DU+IN+AU+VS+KR+AJ+AJ2+LI+CA+RA', wenn:[{t:'da', a:'AJ2'}, {t:'da', a:'LI'}], solange:{t:'rumpfUnter', a:'GA', b:50}, w:'nebenOk', a2:'The Galatea held', fuer:'Galatea'},
        {t:'vernichtet', a:'GA', w:'zielverfehlt', a2:'The Galatea is lost'},
        // the end: the Galatea gone, either way
-       {t:'alleZerstoert', a:'GA', wenn:{t:'da', a:'GA'}, d:3, w:'abzug', a2:'', hold:true}
+       {t:'alleZerstoert', a:'GA', wenn:{t:'da', a:'GA'}, w:'abzug', a2:'', hold:true}
      ]},
 
   // M25 "The Fall of Vasuda Prime" - the FS1 cutscene played as a mission
@@ -11734,6 +11748,21 @@ function evFire(ev){
     case 'hinweis':    objMeta(evMeta(ev)); mlogSide('tipp', arg); break;
     // F214 (M7, Silvio 17.12.2026: the Hold out button): a hint leaves the
     // bar again once what it pointed at is over. arg: its text, empty for all.
+    // F216 (M13, Silvio 18.12.2026: "viel besser, wenn die nach und nach an der
+    // Pinnacle andocken und man sie solange beschuetzen muss"): ships fly into
+    // the hangar of a ship in the field, the way the escape pods do (podFly) -
+    // a2 'I1+I2+I3>P1': who goes, and the ship whose bay takes them. They keep
+    // their own speed and turn (landOwn); once inside they count as gone (EV_LEFT).
+    case 'landen': {
+      const _lp = String(arg||'').split('>'), _into = _lp[1] || '';
+      if(_into) for(const _id of _lp[0].split('+')) for(const u of byId(_id)){
+        if(u.dead || u.warp > 0 || u.warpOut > 0 || u.landOn) continue;
+        u.landOn = _into; u.landAimed = false; u.landOwn = true;
+        u.bayIx = null; u.cs = u.cs || 0;
+        u.minY = HUD_H+20*FIELD_K; u.maxY = MH-20*FIELD_K;
+      }
+      break;
+    }
     case 'hinweisAus': {
       const _t = String(arg||'').trim().toUpperCase();
       for(const o of MLOG.objs) if(o.side === 'tipp' && o.st === 'open' && (!_t || o.txt === _t)){ o.st = 'done'; o.stT = fc; }

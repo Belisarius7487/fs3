@@ -144,7 +144,7 @@ function sheetTick(){
 }
 
 // The player's hull: hull, shield, top speed and turn rate from the sheet
-// (Silvio, 15.12.2026: the player turns as the sheet says, like everyone).
+// (the turn rate: see the end - since 18.12.2026 his own, F216).
 function sheetPlayer(){
   if(typeof player === 'undefined' || !player || !player.ship) return;
   // Read again every mission, so nothing else (the old cycle growth of
@@ -167,5 +167,11 @@ function sheetPlayer(){
   if(player._shReBase == null && player.shRecharge != null) player._shReBase = player.shRecharge;
   if(player._shReBase != null) player.shRecharge = player._shReBase*bk;
   player.spd = sheetStep(rec);
-  player.turn = sheetTurn(rec);
+  // F216 (Silvio 18.12.2026, card "Ja, wie vor dem Umbau"): the player's own
+  // ship turns as she did before the rebuild (v524: Apollo/Valkyrie 974,
+  // Herc/Athena 802 degrees a second) - an exception to the sheet, his ship
+  // only; wingmen and enemies keep the sheet. "I can no longer turn on the
+  // spot and nearly every small ship outmanoeuvres me."
+  const _st = (typeof shipStats === 'function') ? shipStats(player.ship) : null;
+  player.turn = (_st && _st.turn) || sheetTurn(rec);
 }

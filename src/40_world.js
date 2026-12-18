@@ -2289,7 +2289,10 @@ function escortSpares(o){
             // F210: a freighter or transport with dead engines that is to be
             // taken is left alone by every ship of ours
             ((o.type==='freighter' || o.type==='transport') && typeof hasSubsystems === 'function' &&
-             hasSubsystems(o) && !subOK(o, 'engines') && !!(o.captured || o.disableTgt || objMark(o) === 'disable')));
+             hasSubsystems(o) && !subOK(o, 'engines') && !!(o.captured || o.disableTgt || objMark(o) === 'disable') &&
+             // F217 (M8): unless an order on her guns is still open (F215 disarmOpen) -
+             // the Asmodeus 1 kept her guns and the mission waited for them forever
+             !(objMark(o) === 'disable' && !o.captured && disarmOpen(o))));
 }
 // F214 (Silvio 17.12.2026, M4: "GTT Intelligence feuert auf Rasputin und den
 // feindlichen Omega-Transporter ... macht trotzdem keinen Sinn"): the turrets
