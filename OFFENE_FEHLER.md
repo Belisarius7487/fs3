@@ -86,6 +86,7 @@ Silvios Worte (er testet weiter, „heute nicht mehr“). Protokoll: practice lo
 7. M13: „Wenn die Pinnacle auftaucht, fliegen die Frachter einfach weiter ihre Route ab. Haben die keine Aufgabe? So entsteht einfach nur eine endlos lange Wartezeit, bis die Transporter endlich mal abfliegen. Es wäre doch viel besser, wenn die nach und nach an der Pinnacle andocken und man sie solange beschützen muss vor weiteren Angriffen.“
 8. M15: „In M15 entsteht eine kleine, unnötige Wartezeit zwischen Absprung der Galatea und dem Spielerwarpout.“
 9. M7 (18.12., 14:28): „In M7 hab ich das Problem, dass wenn ich einen oder mehr Frachtcontainer nicht rechtzeitig scannen konnte, die mich jagenden Shivaner es mir unmöglich machen die Mission abzuschließen, da sie nicht nach einer Minute wieder abfliegen und die Mission so nicht abschließbar ist.“
+10. Werkzeug (18.12., 14:36): „Die Prüfung ob sich Missionen immer beenden lassen funktioniert also auch nicht.“ Befund dazu: Das Hängen von M7/M8 bei untätigem Spieler (nur der Spieler scannt) stand seit v585 in meinen Notizen, wurde aber weder Silvio gesagt noch behoben. Die Prüfung muss einen Lauf haben, in dem der Spieler kämpft, aber nicht alles scannt, und „endet nie“ immer als Fehler melden.
 
 Noch nichts untersucht oder gebaut.
 
