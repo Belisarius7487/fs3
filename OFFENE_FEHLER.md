@@ -60,6 +60,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
+| F216 | **Silvios Test v589 (18.12.2026, Teil 1, er testet weiter):** Lucifer-Strahlen zu kurz/zu schwach, Flugmodell Spielerschiff (wendet nicht auf der Stelle), M11 Wartezeit/Andockpunkt Halkins/Scorpion-Welle nach Abflug, M13 Transporter zu dicht, Pi ohne Warp, Frachter ohne Aufgabe (Andocken an der Pinnacle), M15 Wartezeit nach Galatea-Absprung. Noch nicht gebaut, Fehler bündeln |
 | F212 | **Restmeldungen des Abgleich-Werkzeugs ohne Silvios Entscheidung** (aus F211, 17.12.2026): M2 Befehl an W4 (sek 54) und an AC (nahe AC) lösen nie aus; M3 „Destroy the second wave“ erscheint nie (nur wenn ein Frachter entkommt); übrige statische Abweichungen M1–M5 nicht als gewollt markiert. Nicht als gewollt werten, bevor Silvio entscheidet |
 | — | Eine Prüfung, die eine doppelt belegte Missionsnummer von selbst meldet (siehe Nachtrag v333 unter F129). Angeboten am 19.11.2026, Silvios Entscheidung fehlt noch |
 | F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **28.11.2026 (v391):** in M32 melden dieselbe Prüfung drei Fälle des Musters aus M19 (Tempo fällt beim Aussprung auf null) — ein Ulysses-Flügelmann, die Ursa und ein Medusa-Bomber. Die Bastion und die Gladiator, beide auf Zeitfahrt, melden nichts; der neue Absprung im Knoten (F160) ist also sauber. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. **1.12.2026 (v394):** in M33 meldet dieselbe Prüfung fünf Fälle, alle aus denselben zwei Mustern — die Lucifer (still, Absprung in den Sol-Knoten), ein Thoth und der Flügelmann mit dem Muster aus M26 (das Bild fährt mit Anlauf in den Wirbel), zwei von der Bastion aufgestellte Kleinschiffe mit dem Muster aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu. **2.12.2026 (v398):** in M34 meldet dieselbe Prüfung drei
@@ -71,6 +72,21 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
+
+## F216 — Silvios Test v589, Teil 1 (18.12.2026, 01:05), offen
+
+Silvios Worte (er testet weiter, „heute nicht mehr“). Protokoll: practice log v589 vom 18.12.2026 00:05.
+
+1. „Die Lucifer Beams feuern viel zu kurz. Da kann was mit deinen Tabellenwerten nicht stimmen. Auch der Schaden ist zu gering, kann aber auch daran liegen, dass sie zu kurz feuert.“
+2. „Irgendwas stimmt auch mit dem Flugmodell des Spielerschiffs nicht. Selbst in der Valkyrie ist es für mich unmöglich Scorpions effektiv abzuschießen, da die mich ausmanövrieren. Da war das Flugverhalten von vor dem Umbau deutlich besser.“ Und: „Mein größtes Problem ist das Verhalten meines eigenen Schiffes, denn ich kann mich nicht mehr auf der Stelle drehen und werde so von beinahe jedem kleinen Schiff ausmanövriert, was Dogfights sehr frustrierend macht.“
+3. M11: „Bei der Kaperung der Taranis kommt es zu langen Wartezeiten, weil keine Wellen mehr kommen, sobald die Halkings angedockt hat und zum Sprungknoten fliegt.“
+4. M11: „Zudem ist der Andockpunkt der Halkins falsch. Normalerweise dreht sie sich auf den Rücken, sodass sie mit dem Bauch an den bauch der Taranis andockt.“
+5. M11: „Als die Halkins mit der taranis abgeflogen war, kam nochmal eine Scorpion-Welle, die auch direkt wieder rausgewarpt ist.“
+6. M13: „In M13 fliegen die Transporter viel zu nah und viel zu aufgereiht beieinander. Zudem taucht Pi ohne Warp-Effekt einfach auf.“
+7. M13: „Wenn die Pinnacle auftaucht, fliegen die Frachter einfach weiter ihre Route ab. Haben die keine Aufgabe? So entsteht einfach nur eine endlos lange Wartezeit, bis die Transporter endlich mal abfliegen. Es wäre doch viel besser, wenn die nach und nach an der Pinnacle andocken und man sie solange beschützen muss vor weiteren Angriffen.“
+8. M15: „In M15 entsteht eine kleine, unnötige Wartezeit zwischen Absprung der Galatea und dem Spielerwarpout.“
+
+Noch nichts untersucht oder gebaut.
 
 ## F215 — FS1 Runde 3 neu gebaut (M10 bis M15), v588/v589, 17.12.2026, Urteil offen
 
