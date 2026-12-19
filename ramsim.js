@@ -347,10 +347,16 @@ ok('and so does the corvette and destroyer branch',
   // ever worked because the station keeping was doing the real moving.
   // F142 (v352): this hung on the old mission 28, which was removed with
   // M28; it now holds every ram course in the missions to the same floor.
-  const all = [...src.matchAll(/capRam:([\d.]+)/g)].map(m => parseFloat(m[1]));
+  // v591: the last mission with a ram course (the old M19 Mauler) went with
+  // the FS1 rebuild, so the pattern is proven on its own sample first and
+  // the missions may hold none.
+  const RX = /capRam:([\d.]+)/g;
+  const sample = [...'{id:\'V1\', capRam:0.9}, {id:\'V2\', capRam:0.05}'.matchAll(RX)].map(m => parseFloat(m[1]));
+  ok('the ram course pattern reads a sample (0.9 and 0.05)', sample.length === 2 && sample[0] === 0.9 && sample[1] === 0.05);
+  const all = [...src.matchAll(RX)].map(m => parseFloat(m[1]));
   const slow = all.filter(v => v < 0.5);
   ok('every ram course in the missions has a real speed (' + all.length + ' found)',
-     all.length > 0 && slow.length === 0);
+     slow.length === 0);
 }
 
 console.log('\nThe ramming cruiser reaches its target from any height');

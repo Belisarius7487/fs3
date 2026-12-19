@@ -32,6 +32,8 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F219 | **FS1 Runde 4 neu gebaut (M16 Where Eagles Dare, M17 Tenderizer, M18 Shell Game, M19 Enter the Dragon, M20 Playing Judas)** nach `/mnt/project-files/umbau/neubau/Runde4-Entwurf.md` und Silvios Entscheidungen vom 19.12.2026; neue allgemeine Bausteine siehe Abschnitt | v591 |
+| F218 | **Silvios Test v590 (19.12.2026)**, alle sieben Punkte im Bau von Runde 4 mitbehoben (M3, M5, M8, M11, M13, M15) | v591 |
 | F216 | **Silvios Test v589 gebaut in v590:** Spielerschiff wendet wie vor dem Umbau (nur Spieler), Lucifer-Strahl aus dem Rumpf-Datenblatt, Halkins dockt Bauch an Bauch, M11 Schleppwellen, M7 Jäger fliegen nach der Jagd ab, M8 endet (Flügelmänner nehmen offene Lahmlege-Aufträge), M12 Hinweis weg, M13 Transporter verteilt und landen nach und nach im Pinnacle-Hangar, M15 kürzer. 16 Nachbau-Meldungen von Silvio als gewollt entschieden | v590 |
 | F217 | **Lieferung auf festem Grund (Silvio 18.12.2026):** neue Prüfstufe `nachbau` (tools/nachbau.js) spielt jede geänderte Neubau-Mission mit vier Spielern (stark, schwach, kämpft aber scannt nie, untätig); jede Meldung ohne Silvios Entscheidung ist rot. Dazu tools/kennwerte.js (Vergleich mit alter Version) | Werkzeug, kein Spielbau |
 | F215 | **FS1 Runde 3 neu gebaut (M10 The Darkness and the Light, M11 First Strike, M12 Rain on Ribos IV, M13 The Aftermath, M14 The Big Bang, M15 La Ruota della Fortuna)** nach `/mnt/project-files/umbau/neubau/Runde3-Entwurf.md` (Silvio „Dann Go“, 17.12.2026); Nummern ab alter M18 um 2 gerückt (FS1 endet bei M32) | v588, v589 (Silvios vier Karten) |
@@ -62,7 +64,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
-| F218 | **Silvios Test v590 (19.12.2026):** M3 und M8 Omega dockt auch ohne Scan an, M5 vasudanischer Kreuzer zu nah an der Plato (weiter rechts einspringen), M11 Schleppweg Taranis zum Knoten extrem lang (Taranis näher am Knoten starten), M13 Nelson verschwindet am Ende statt abzuspringen, M13 zwischen 1:00 und 1:20 wenig Gegner und am Ende 1-2 Wellen mehr, M15 Cain/Lilith ohne Eigennamen. Noch nicht gebaut |
 | F212 | **Restmeldungen des Abgleich-Werkzeugs ohne Silvios Entscheidung** (aus F211, 17.12.2026): M2 Befehl an W4 (sek 54) und an AC (nahe AC) lösen nie aus; M3 „Destroy the second wave“ erscheint nie (nur wenn ein Frachter entkommt); übrige statische Abweichungen M1–M5 nicht als gewollt markiert. Nicht als gewollt werten, bevor Silvio entscheidet |
 | — | Eine Prüfung, die eine doppelt belegte Missionsnummer von selbst meldet (siehe Nachtrag v333 unter F129). Angeboten am 19.11.2026, Silvios Entscheidung fehlt noch |
 | F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **28.11.2026 (v391):** in M32 melden dieselbe Prüfung drei Fälle des Musters aus M19 (Tempo fällt beim Aussprung auf null) — ein Ulysses-Flügelmann, die Ursa und ein Medusa-Bomber. Die Bastion und die Gladiator, beide auf Zeitfahrt, melden nichts; der neue Absprung im Knoten (F160) ist also sauber. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. **1.12.2026 (v394):** in M33 meldet dieselbe Prüfung fünf Fälle, alle aus denselben zwei Mustern — die Lucifer (still, Absprung in den Sol-Knoten), ein Thoth und der Flügelmann mit dem Muster aus M26 (das Bild fährt mit Anlauf in den Wirbel), zwei von der Bastion aufgestellte Kleinschiffe mit dem Muster aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu. **2.12.2026 (v398):** in M34 meldet dieselbe Prüfung drei
@@ -88,7 +89,31 @@ Gebaut (nur Werkzeuge, nichts am Spiel):
 
 Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4, M6–M13, M15 (M1, M5, M14 sauber). Darunter: M7 endet nie, wenn nicht gescannt wird; M8 endet beim starken Spieler nie (Asmodeus 1 nur Triebwerk aus, „Cover the Elysium“ erscheint nie); M10 endet beim untätigen Spieler nie. Liste: `MISSIONEN=alle node tools/nachbau.js hlp_shooter_v589_logic.html`.
 
-## F218 — Silvios Test v590 (19.12.2026, 16:19), offen
+## F219 — FS1 Runde 4 neu gebaut (M16 bis M20), v591, 19.12.2026, Urteil offen
+
+Entwurf: `/mnt/project-files/umbau/neubau/Runde4-Entwurf.md`, Silvios Go 19.12.2026 19:12 („Ja, jetzt bauen“). Zuordnung: M16 Where Eagles Dare (sm2-04a), M17 Tenderizer (sm2-05a), M18 Shell Game (sm2-06a), M19 Enter the Dragon (sm2-07a), M20 Playing Judas (sm2-08a). Keine Nummernverschiebung.
+
+Silvios Entscheidungen (19.12.2026):
+- M18: Die Falle wie im Original: Container 3 und 4 sprengen sich samt Dobbs und Stern beim Andocken (Ausnahme von Regel 1). Die Eva bleibt als Kulisse im Feld (unverwundbar, feuert nicht) und springt beim ersten Containerabwurf ab (Annahme). Epsilon kommt automatisch am Start (Verstärkung des Originals).
+- M17: Die Cerberus-Wachgeschütze sind erst unsere und werden nach dem ersten Scan feindlich und feuern.
+- M19: Kein Containerknopf (wie Original). Delta kommt automatisch nach 15 s, der Bonus „ohne Delta“ entfällt. Arjuna 1 liegt unter 20 % Hülle still und ist durch uns nicht zu zerstören; die Charon springt neben Alpha 1 ein.
+- M20: Spieler links Mitte, allein; nur 3 Manticore; er bleibt unentdeckt, bis er einen Treffer landet (Tarnung wie bisher); die Dragon hat terranische Waffen; die Mission endet von selbst, sobald alle Scanknöpfe entschieden sind.
+- Grundsatz (16:39): Der Spieler springt nicht selbst ab; der Absprung im Knoten galt nur für The Great Hunt.
+- Nachbau-Meldungen (Karten 19.12.2026): M16, M17 und M20 enden nicht, wenn der Spieler nichts tut oder nie scannt; gewollt wie bei M7 („Spieler muss tätig werden“). M11: Die Taranis bleibt gelb markiert, solange ihre Waffen laufen (Entwaffnen offen); gewollt.
+
+Neue oder geänderte allgemeine Bausteine:
+- Wirkung `abwerfen`: ein Frachter lässt seine Fracht dort fallen, wo er ist.
+- Feindliche Transporter kennen `dockLater` (Andocken erst per Ereignis `andocken`).
+- Eigene Schiffe auf dem Schutzweg (Wachgeschütze, Frachter) können `scan:true` tragen.
+- Ein überlaufendes Wachgeschütz wird wirklich ein feindliches Wachgeschütz (vorher blieb es stillschweigend unseres).
+- Eine Skriptsprengung eines eigenen Schiffs zählt nicht als Schutzverlust.
+- Ein Container, an dem noch ein Transporter andocken soll, wird nicht als zurückgelassen gewertet.
+
+Werkzeuge: Der Nachbau-Spieler schießt ein Schiff, das gekapert werden soll, nicht mehr mit einem Schlag tot, sondern nur bis zur Hüllgrenze, wie es das Spiel bei echtem Feuer tut (vorher starb Arjuna 1 in M19 im Nachbau, was im Spiel nicht geht). Die Rammprüfung in `ramsim` hing an der alten M17 (Mauler) und prüft das Muster jetzt an einem eigenen Beispiel.
+
+Gemessen im Nachbau (vier Spieler): M18 56 bis 63 s, M19 36 bis 78 s, M20 136 s. M19: läuft die Charon quer durchs Depot zum Spieler, geht sie oft verloren (Arjuna-1-Knopf in 4 von 8 Läufen grün).
+
+## F218 — Silvios Test v590 (19.12.2026, 16:19), gebaut in v591, Urteil offen
 
 Silvios Worte:
 
@@ -101,6 +126,15 @@ Silvios Worte:
 - „M15: Die beiden Cain und Lilith Kreuzer haben leider keine Eigennamen."
 
 Gut laut Silvio (v590): eigene Schiffswendigkeit „optimal", Lucifer-Strahlen „einwandfrei", M7 auch ohne alle Scans zu schaffen, M8 „problemlos machbar", M15 „lässt sich angenehm spielen".
+
+Gebaut in v591 (mit Runde 4, Silvio 16:22: nicht einzeln bauen):
+
+- M3: Die Omega dockt erst an, wenn der Container gescannt ist (`dockLater`, Andocken per Ereignis nach dem Scan). Ein überflüssiger Abflugbefehl der Omega beim Tod der Plato ist weg (der Orff-Zweig schickt sie schon fort).
+- M5: Der vasudanische Kreuzer springt weiter rechts ein.
+- M8: Die Omega dockt erst nach den Scans an der Asmodeus an.
+- M11: Alle Schiffe der Mission stehen 300 Rasterpunkte (rund 2,5 km) weiter rechts, der Knoten bleibt, wo er war. Gemessen: Mission 121 bis 149 s, Kaperung in 5 von 8 Läufen (vorher 2 von 4, Mission bis 260 s). Wird die Halkins zerstört, zählt das spätere Verschwinden der Taranis nicht mehr als zweiter Fehlschlag.
+- M13: Die Nelson springt am Ende ab statt zu verschwinden; drei Zusatzwellen (eine zwischen 1:00 und 1:20, zwei gegen Ende).
+- M15: Die Kreuzer heißen SC Hellions 1 (Lilith) und SC Hellions 2 (Cain).
 
 ## F216 — Silvios Test v589, Teil 1 (18.12.2026, 01:05), gebaut in v590, Urteil offen
 

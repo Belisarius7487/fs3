@@ -553,7 +553,9 @@ function runInPage({MAXS, mode, D, STOER}){
         let d = (e.x - 60)**2 + (e.y - HUD_H - 60)**2;
         for(const a of prot) d = Math.min(d, ((e.x - a.x)**2 + (e.y - a.y)**2)/100);
         if(d < bd){ bd = d; best = e; } }
-      if(best) best.hp = 0;
+      // real fire cannot destroy a ship that is to be taken: the game holds her
+      // hull at the floor (damageEnemy, captureLock), so the player model does too
+      if(best) best.hp = (best.captureLock && !PREY_HIT) ? Math.min(best.hp, best.maxHp * DISABLE_HULL_FLOOR) : 0;
     }
     if((mode === 'auftrag' || mode === 'schwach' || mode === 'kaempfer') && s % 3 === 2){
       // the open buttons: scan, fly over, destroy, disable

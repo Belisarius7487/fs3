@@ -30,7 +30,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
   await page.waitForTimeout(300);
   await page.evaluate(HELPERS + '\nFS.fakeImages(); launchGame();');
   await page.waitForTimeout(200);
-  const out = await page.evaluate(({SCANS, ROCKS, K, MAXS, idle, spare, TYPESON, TRACK, PROV_EVERY, DIST, PAT, PROV, GLUE}) => {
+  const out = await page.evaluate(({SCANS, ROCKS, K, MAXS, idle, spare, TYPESON, TRACK, PROV_EVERY, DIST, PAT, PROV, GLUE, PROBE}) => {
     const log = []; let last = '', idleRun = 0, idleMax = 0, idleAt = 0, endT = -1;
     const snap = () => {
       const c = {};
@@ -101,12 +101,14 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
         if(GLUE && byId(GLUE).some(u => !u.dead && !(u.warp > 0))){ const u = byId(GLUE).find(q => !q.dead && !(q.warp > 0)); player.x = u.x + 60; player.y = u.y; player.hp = player.maxHp; } else if(PAT){ if(i === 0 && s === 0){ player.x = PAT[0]*FIELD_K; player.y = PAT[1]*FIELD_K; } } else { player.x = 60; player.y = HUD_H + 60; player.hp = player.maxHp; player.sh = player.maxSh; }
         if(typeof briefOpen !== 'undefined' && briefOpen) briefClose();
         update(); watch(s + i/100);
+        // as abgleich does: a mid-mission main objective only registers while the bar is drawn
+        if(i % 25 === 0 && typeof drawFieldBanner === "function"){ try { drawFieldBanner(); } catch(e){} }
       }
       // SCAN=n: every n seconds the player finishes the scan of one more scan
       // target, the one nearest the top left (FS1 round 2, M7 and M8)
       if(SCANS && s % SCANS === SCANS - 1){
         let b = null, bd = 1e18;
-        for(const e of enemies) if(e.scan && !e.scanned && !e.dead && !(e.warp > 0)){ const d = (e.x - 60)**2 + (e.y - HUD_H - 60)**2 + (e.y)*(e.y)*0.01; if(d < bd){ bd = d; b = e; } }
+        for(const e of enemies.concat(allies)) if(e.scan && !e.scanned && !e.dead && !(e.warp > 0)){ const d = (e.x - 60)**2 + (e.y - HUD_H - 60)**2 + (e.y)*(e.y)*0.01; if(d < bd){ bd = d; b = e; } }
         if(b){ b.scanned = true; if(b.uid) noteScanned(b.uid); log.push('  [scanned ' + b.uid + ' at ' + s + ' s]'); }
       }
       // ROCKS=n: every n seconds the player also shoots the rock nearest to a
@@ -132,7 +134,7 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
         if(!best && !spare) for(const e of enemies) if((e.type === 'freighter' || e.type === 'transport' || e.mark === 'destroy') && !e.subs && e.type !== 'fighter' && e.type !== 'bomber' && e.type !== 'container' && !(e.warp > 0) && !e.invuln){
           const d = (e.x - 60)**2 + (e.y - HUD_H - 60)**2; if(d < bd){ bd = d; best = e; }
         }
-        if(best && (best.type === 'fighter' || best.type === 'bomber')) best.hp = 0;
+        if(best && (best.type === 'fighter' || best.type === 'bomber')) best.hp = (best.captureLock && !PREY_HIT) ? Math.min(best.hp, best.maxHp * DISABLE_HULL_FLOOR) : 0;   // the game holds a ship to be taken at the floor
         else if(best) damageEnemy(best, 1e6, best.x, best.y, true, 'laser', null);
       }
       if(s === MAXS - 2 && TYPESON) log.push(enemies.map(e => e.uid + ':sh' + e.maxSh + ':hold' + e.holdFire + ':subs' + (e.subs ? e.subs.map(x => x.id + x.dead).join('/') : '-')).join(' '));
@@ -155,8 +157,9 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
     log.push('WATCH ' + (W.length ? W.length + ' finding(s):\n  ' + W.slice(0, 30).join('\n  ') : 'nothing odd'));
     // the mission did not end: what still holds the wave open
     if(endT < 0) try { log.push('  HOLDS: queue ' + queueHolds() + ', threats ' + liveThreatCount() + ', crossing ' + crossPending() + ', events ' + evPending() + ', runners ' + escPending() + ', node ' + nodeJumpPending() + ', clock ' + missionTimerLeft() + ', left ' + enemies.filter(e => !e.dead).map(e => (e.uid || e.type) + (e.scenery ? '(s)' : '')).join(' ') + ' | ours ' + allies.filter(a => !a.dead).map(a => a.uid || a.type).join(' ')); } catch(e){ log.push('  HOLDS: ' + e); }
+    if(PROBE){ try { log.push("PROBE " + JSON.stringify(eval(PROBE))); } catch(e){ log.push("PROBE error " + e.message); } }
     return {dbg, log, idleMax, idleAt, endT, objs: MLOG.objs.map(o => (o.side || 'main') + ': ' + o.txt + ' = ' + o.st), lines: MLOG.log.map(l => l.txt)};
-  }, {SCANS: Number(process.env.SCAN || 0), ROCKS: Number(process.env.ROCKS || 0), K, MAXS, idle: mode === 'idle', spare: mode === 'spare', TYPESON: !!process.env.TYPES, TRACK: process.env.TRACK || '', PROV_EVERY: process.env.EVERY || 10, DIST: process.env.DIST || '', PROV: !!process.env.PROVOKE, GLUE: process.env.GLUE || '', PAT: process.env.PAT ? process.env.PAT.split(',').map(Number) : null});
+  }, {SCANS: Number(process.env.SCAN || 0), ROCKS: Number(process.env.ROCKS || 0), K, MAXS, idle: mode === 'idle', spare: mode === 'spare', TYPESON: !!process.env.TYPES, TRACK: process.env.TRACK || '', PROV_EVERY: process.env.EVERY || 10, DIST: process.env.DIST || '', PROV: !!process.env.PROVOKE, GLUE: process.env.GLUE || '', PROBE: process.env.PROBE || '', PAT: process.env.PAT ? process.env.PAT.split(',').map(Number) : null});
   console.log(out.log.join('\n'));
   if(process.env.DBG) console.log('OPEN EVENTS', out.dbg.join(' | '));
   console.log('\nEND at', out.endT, 's   longest empty field:', out.idleMax, 's (from ' + out.idleAt + ' s)');
