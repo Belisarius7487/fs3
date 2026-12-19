@@ -96,6 +96,7 @@ Silvio: „Erstmal zum Sammeln.“
 
 - „M3: Die Mission endet einfach nachdem der Kreuzer reinspringt, indem er direkt wieder rausspringt. Hatte die Frachtkiste noch nicht gescannt, weil ich testen wollte, ob die Omega auch wirklich wartet bis ich die Kiste gescannt habe, was sie tut, aber einfach enden darf die Mission nicht, wenn die Kiste noch da, aber nicht gescannt ist.“
 - „M16: Keine Chance für den Spieler diese Mission zu überleben, selbst er 20 Leben hat, weil die Flügelmänner binnen Sekunden fallen und der Spieler danach von allen gejagt wird.“
+  - Silvios Protokoll v591 M16: 5:07 Minuten, 39 Tode (Raketen und Laser, bis 3:13 etwa alle 4 Sekunden), 6 eigene Verluste, Gemini-Knopf rot (alle vier Gemini abgesprungen), drei Kappa-Frachter „found no cargo“ und gleich abgesprungen, drei Taurus am Rand entkommen. Silvio: „Warum du das ohne nachzufragen zulässt bleibt wohl auch dein Geheimnis. Unfassbar“ — im Nachbau war zu sehen, dass die Flügelmänner nach etwa 10 Sekunden tot sind; das wurde ihm vor der Lieferung nicht vorgelegt.
 
 ## F219 — FS1 Runde 4 neu gebaut (M16 bis M20), v591, 19.12.2026, Urteil offen
 
