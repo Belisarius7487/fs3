@@ -62,6 +62,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
+| F218 | **Silvios Test v590 (19.12.2026):** M3 und M8 Omega dockt auch ohne Scan an, M5 vasudanischer Kreuzer zu nah an der Plato (weiter rechts einspringen), M11 Schleppweg Taranis zum Knoten extrem lang (Taranis näher am Knoten starten), M13 Nelson verschwindet am Ende statt abzuspringen, M13 zwischen 1:00 und 1:20 wenig Gegner und am Ende 1-2 Wellen mehr, M15 Cain/Lilith ohne Eigennamen. Noch nicht gebaut |
 | F212 | **Restmeldungen des Abgleich-Werkzeugs ohne Silvios Entscheidung** (aus F211, 17.12.2026): M2 Befehl an W4 (sek 54) und an AC (nahe AC) lösen nie aus; M3 „Destroy the second wave“ erscheint nie (nur wenn ein Frachter entkommt); übrige statische Abweichungen M1–M5 nicht als gewollt markiert. Nicht als gewollt werten, bevor Silvio entscheidet |
 | — | Eine Prüfung, die eine doppelt belegte Missionsnummer von selbst meldet (siehe Nachtrag v333 unter F129). Angeboten am 19.11.2026, Silvios Entscheidung fehlt noch |
 | F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **28.11.2026 (v391):** in M32 melden dieselbe Prüfung drei Fälle des Musters aus M19 (Tempo fällt beim Aussprung auf null) — ein Ulysses-Flügelmann, die Ursa und ein Medusa-Bomber. Die Bastion und die Gladiator, beide auf Zeitfahrt, melden nichts; der neue Absprung im Knoten (F160) ist also sauber. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. **1.12.2026 (v394):** in M33 meldet dieselbe Prüfung fünf Fälle, alle aus denselben zwei Mustern — die Lucifer (still, Absprung in den Sol-Knoten), ein Thoth und der Flügelmann mit dem Muster aus M26 (das Bild fährt mit Anlauf in den Wirbel), zwei von der Bastion aufgestellte Kleinschiffe mit dem Muster aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu. **2.12.2026 (v398):** in M34 meldet dieselbe Prüfung drei
@@ -86,6 +87,20 @@ Gebaut (nur Werkzeuge, nichts am Spiel):
 - Jede Lieferung nennt: was ungeprüft bleibt (Gefühl, Aussehen), und jede offene Meldung in ganzen Sätzen mit ihrer Auswirkung im Spiel.
 
 Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4, M6–M13, M15 (M1, M5, M14 sauber). Darunter: M7 endet nie, wenn nicht gescannt wird; M8 endet beim starken Spieler nie (Asmodeus 1 nur Triebwerk aus, „Cover the Elysium“ erscheint nie); M10 endet beim untätigen Spieler nie. Liste: `MISSIONEN=alle node tools/nachbau.js hlp_shooter_v589_logic.html`.
+
+## F218 — Silvios Test v590 (19.12.2026, 16:19), offen
+
+Silvios Worte:
+
+- „M3: Die Omega dockt auch an dem Container, wenn man ihn nicht scannt."
+- „M5: Der Vasudanische Kreuzer ist etwas zu nah an der Plato, weshalb sich meine Flügelmänner zu nah heran wagen und vom Kreuzer und den Shivanern zerstört werden. Wenn der Kreuzer einfach nur etwas weiter rechts reinwarpen würde, wäre das schon hilfreich."
+- „M8: Die Omega dockt auch an der Asmodeus an, wenn man die Container nicht gescannt hat."
+- „M11: Der Weg, den die Halkins mit der Taranis bis zum Sprungknoten zurücklegen muss, ist leider extrem lang. Da wäre es besser schon bei Missionsstart die Taranis näher am Sprungknoten zu positionieren."
+- „M13: Die GTFr Nelson despawnt bei Missionsende einfach statt herauszuwarpen. In 3 von 3 Tests passiert."
+- „M13: Zwischen 1:00 und 1:20 kommen etwas wenig Gegner und gegen Ende könnten auch noch 1 bis 2 Wellen mehr kommen."
+- „M15: Die beiden Cain und Lilith Kreuzer haben leider keine Eigennamen."
+
+Gut laut Silvio (v590): eigene Schiffswendigkeit „optimal", Lucifer-Strahlen „einwandfrei", M7 auch ohne alle Scans zu schaffen, M8 „problemlos machbar", M15 „lässt sich angenehm spielen".
 
 ## F216 — Silvios Test v589, Teil 1 (18.12.2026, 01:05), gebaut in v590, Urteil offen
 
