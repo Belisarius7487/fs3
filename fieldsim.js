@@ -10173,7 +10173,7 @@ scenario('F223 M18: the traps go off - the Dobbs and the Stern blow up with thei
   return r;`);
 scenario('F223 M22: air between the bows of the Lucifer and the Galatea', 'm=22', `
   const r = {}; FS.step(200); evFire({t:'sek', w:'einwarpen', a:'LU', wa:'LU', a2:'LU'}); FS.step(900);
-  const G = eBox(byId('GA')[0]), L = eBox(byId('LU')[0]); r.metres = Math.round((L[0] - G[0] - G[2])/SHEET_UPM); r.air = r.metres > 150; r.galateaInField = G[0] > 0;
+  const G = eBox(byId('GA')[0]), L = eBox(byId('LU')[0]); r.metres = Math.round((L[0] - G[0] - G[2])/SHEET_UPM); r.air = L[0] - G[0] - G[2] > G[2];   // F224: more than her own length r.galateaInField = G[0] > 0;
   return r;`);
 scenario('F223 M25: ten drones mend at the rate the mission sets', 'm=25', `
   const r = {}; FS.step(100); evFire({t:'sek', w:'einwarpen', a:'IS', wa:'IS', a2:'IS'}); const H = byId('HO')[0], I = SCRIPT_WAVES[25].u.find(function(u){ return u.id === 'IS'; });

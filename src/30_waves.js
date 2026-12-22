@@ -7296,7 +7296,7 @@ const SCRIPT_WAVES = {
   // Galatea dies here, by fire alone (Silvio, 19.12.2026: no scuttling), and
   // the mission never ends before that. "Defend Galatea" is a hint, no order.
   22:{name:'Doomsday', era:'fs1', orig:20, mass:0.459, ship:'bomedusa', fac:'hol', o:'clear', live:30,
-      start:[222.9, 191.2],
+      start:[92.9, 191.2],
       abgleich:{namen:{GA:'Galatea', LU:'Lucifer', W:'Alpha 2', WG:'Gamma', WB:'Beta', DL:'Delta', IN:'Indra', AJ:'Arjuna', BH:'Bheema', BH2:'Bheema#2',
                        RA:'Rama', RA2:'Rama#2', RA3:'Rama', RA4:'Rama', RA5:'Rama', RA6:'Rama', RA7:'Rama', RA8:'Rama', RA9:'Rama', RA10:'Rama',
                        RA11:'Rama', RA12:'Rama', AS:'Asura', AS2:'Asura#2', AS3:'Asura#3', AS4:'Asura#4', KR:'Krishna',
@@ -7306,18 +7306,18 @@ const SCRIPT_WAVES = {
                   'pods. The Lucifer has been spotted in the area as well, so be prepared '+
                   'for anything.',
              ziele:['Defend the Galatea', 'Cover the escape pods']}, u:[
-       {id:'GA', c:'de', n:1, spr:'deorionright', side:'ally', x:334.0, y:182.8, home:true, stay:true, noWarp:true, noShield:true, label:'GTD Galatea', bef:{t:'stay'}},   // F223: 70 further left, room between her bow and the Lucifer's
-       {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:208.4, y:189.9, bef:{t:'guard', z:'GA'}},
-       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:188.2, y:225.0, bef:{t:'guard', z:'GA'}},
-       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:203.1, y:234.7, bef:{t:'guard', z:'GA'}},
+       {id:'GA', c:'de', n:1, spr:'deorionright', side:'ally', x:204.0, y:182.8, home:true, stay:true, noWarp:true, noShield:true, label:'GTD Galatea', bef:{t:'stay'}},   // F223/F224: 200 left of the original's place, room between her bow and the Lucifer's
+       {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:78.4, y:189.9, bef:{t:'guard', z:'GA'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:58.2, y:225.0, bef:{t:'guard', z:'GA'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:73.1, y:234.7, bef:{t:'guard', z:'GA'}},
        {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, at:'GA', atSide:45, bef:{t:'guard', z:'GA'}},
        {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, at:'GA', atSide:45, bef:{t:'guard', z:'GA'}},
        {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'GA', atSide:45, bef:{t:'none'}},
        {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'GA', atSide:45, bef:{t:'none'}},
-       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', x:422.7, y:225.0, bef:{t:'chase', z:'GA'}},
-       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', x:400.3, y:243.4, bef:{t:'chase', z:'GA'}},
-       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:451.2, y:225.0, bef:{t:'guard', z:'IN+BH+BH2'}},
-       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:438.0, y:239.0, bef:{t:'guard', z:'IN+BH+BH2'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', x:292.7, y:225.0, bef:{t:'chase', z:'GA'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', x:270.3, y:243.4, bef:{t:'chase', z:'GA'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:321.2, y:225.0, bef:{t:'guard', z:'IN+BH+BH2'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:308.0, y:239.0, bef:{t:'guard', z:'IN+BH+BH2'}},
        // F222 (Silvio, 22.12.2026): the bombers come in right beside the Galatea, three times the original's
        // number - far out none of them got a bomb away, and her own guns cut a pair down in two seconds
        {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:62, atBack:20, bef:{t:'chase', z:'GA'}},

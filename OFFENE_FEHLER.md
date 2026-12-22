@@ -33,7 +33,8 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
 | F222 | **Silvios Test v592**, alle Punkte (M16, M20, M22, M23), dazu verbündete Jäger am richtigen Platz in M16 bis M25 | v593 |
-| F223 | **Silvios Test v593**, alle Punkte (M5 Kapsel, M9 und M24 Einsprungrichtung, M18 Fallen, M22 Abstand, M25 Reparatur und Wellen) | v594 |
+| F223 | **Silvios Test v593**: M5 Kapsel, M9 und M24 von ihm bestätigt; offen M18 (Urteil: darf so bleiben), M25 (er beobachtet die Flügelmänner) | v594 |
+| F224 | **M22:** Galatea noch weiter links, mehr Platz zur Lucifer | v595 |
 | F221 | **FS1 Runde 5 neu gebaut (M21 Evangelist, M22 Doomsday, M23 The Fall of Vasuda Prime, M24 Exodus, M25 Last Hope)** nach `/mnt/project-files/umbau/neubau/Runde5-Entwurf.md` und Silvios Entscheidungen vom 19. bis 22.12.2026 | v592 |
 | F220 | **Silvios Test v591**, alle Punkte mitbehoben (M3, M12, M16, M19, M20) | v592 |
 | F219 | **FS1 Runde 4 neu gebaut (M16 Where Eagles Dare, M17 Tenderizer, M18 Shell Game, M19 Enter the Dragon, M20 Playing Judas)** nach `/mnt/project-files/umbau/neubau/Runde4-Entwurf.md` und Silvios Entscheidungen vom 19.12.2026; neue allgemeine Bausteine siehe Abschnitt | v591 |
@@ -92,6 +93,13 @@ Gebaut (nur Werkzeuge, nichts am Spiel):
 - Jede Lieferung nennt: was ungeprüft bleibt (Gefühl, Aussehen), und jede offene Meldung in ganzen Sätzen mit ihrer Auswirkung im Spiel.
 
 Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4, M6–M13, M15 (M1, M5, M14 sauber). Darunter: M7 endet nie, wenn nicht gescannt wird; M8 endet beim starken Spieler nie (Asmodeus 1 nur Triebwerk aus, „Cover the Elysium“ erscheint nie); M10 endet beim untätigen Spieler nie. Liste: `MISSIONEN=alle node tools/nachbau.js hlp_shooter_v589_logic.html`.
+
+## F224 — Silvios Test v594 (22.12.2026), gebaut in v595, Urteil offen
+
+- „Plato Escape Pod Ausrichtung bestätige ich als gefixt.“ M9: „bestätige ich damit auch als gefixt.“ „Kappa Frachter in M24 kommen nun auch richtig ausgerichtet rein.“
+- „M18: Dobbs dockt an, fliegt los und explodiert erst dann. Ist kein wirklicher Bug, aber warum muss sie erst losfliegen bevor sie explodiert? Solange die Mission dennoch immer zu schaffen ist, musst du da nichts verändern.“ Nicht geändert. Die Explosion kommt 4 s nach dem Andocken, in der Zeit fährt sie schon an.
+- „M22: Wirklich viel mehr Platz zwischen Galatea und Lucifer ist da nicht. Du kannst die Galatea ruhig weiter nach links rücken.“ Gebaut: weitere 130 Rasterpunkte nach links (Abstand 488 m statt 204 m, mehr als eine Galatea-Länge im Spielmaßstab). Prüfung: `fieldsim` „F223 M22“ verlangt mehr als ihre Länge, gegen v594 rot.
+- „M25 läuft nun auch deutlich länger. Im Testdurchlauf jetzt hatten meine Flügelmänner allerdings kaum eine Chance. Beobachte ich weiter.“ Nichts geändert, wartet auf ihn.
 
 ## F223 — Silvios Test v593 (22.12.2026), gebaut in v594, Urteil offen
 
