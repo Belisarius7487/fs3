@@ -16,6 +16,84 @@ Historie aus `OFFENE_FEHLER.md`, ausgelagert am 5.12.2026. Was gerade gebaut ode
 | F184 | **ABGENOMMEN** (10.12.2026, v456). **Silvios Befunde zu v450 (STR-Runde 3, Teil 1)**: M45 Kapseln erst nach der Explosion, Flügelmänner weg, Soyakaze zu spät, nur im Übungsmodus machbar; M46 Station zu klein; M47 Kappa und Omicron stehen nutzlos herum, Challenger schaut nach rechts; M48 kleines Ding im Bild, alle Gegner gehen auf den Spieler. Wortlaut und Stand im Abschnitt F184 Alles gebaut: Zielwahl „Aufteilen“ und Trümmertexturen in v452, Kappa/Omicron aus M47 entfernt in v453 | v453 |
 | F183 | **ABGENOMMEN** (10.12.2026, v456). **STR-Runde 3, Teil 1: M45 Betrayed, M46 Bad Blood (neu), M47 Exodus, M48 Forced Hand** (Entwurf `/mnt/project-files/str/Runde3-Entwurf.md`, Silvio 10.12.2026: „Ok, dann bau mal los“). Die alten Missionen 45 bis 48 sind entfernt, die NTF-Runde beginnt bei 49. Neue Rümpfe GVI Abydos, Polaris Extension und Pylon (Modelle als ZIP, nicht im Repo). Abweichungen vom Entwurf und offene Punkte im Abschnitt F183. Teil 2 (A Friend in Need, Chasing Shadows, Secrets Reborn) wartet auf Silvios Urteil zu Teil 1 | v450 |
 
+## F223 — Silvios Test v593 (22.12.2026), gebaut in v594, abgenommen 22.12.2026 („Dann würde ich sagen, sind wir hier fertig“)
+
+- „M25 läuft nun auch deutlich länger. Im Testdurchlauf jetzt hatten meine Flügelmänner allerdings kaum eine Chance. Beobachte ich weiter.“ Nichts geändert, wartet auf ihn.
+- Gebaut: `spawnProtected()` stellt jeden Schützling beim Erscheinen in seine Flugrichtung (Befehl oder Querfahrt); `dockStay` hält auch ein Schiff mit `dockHold` am Platz; M22 Galatea und alles um sie 70 Rasterpunkte weiter links (204 m Abstand statt 44 m); Drohnen reparieren auch auf dem Weg zur nächsten Schadstelle weiter (1,08 statt 0,26 % je Sekunde); M25 bis zu sechs weitere Wellen, solange die Drohnen arbeiten, danach kommen die Thoths.
+- Gemessen M25 (vier Läufe, guter Spieler): Hope 99 bis 100 %, Ende nach 176 bis 189 s.
+- Prüfungen: `fieldsim` „F223 …“, sechs Szenarien, gegen v593 rot.
+
+- „M18: Die GTT Stern dockt erst mit dem Frachtcontainer, wenn die anderen beiden Transporter rausgewarpt sind. Hat das einen Grund?“ und „Der Container der Dobbs explodiert in meinem Durchlauf aber nicht“
+  - Nachgestellt (v593, ebenso v592): Die Dobbs springt 2 s nach dem Andocken mit ihrem Container ab, die Sprengung ist erst 4 s nach dem Andocken; bei der Stern genauso (5 s). Ursache in `30_waves.js`: mit `dockHold` springt ein angedocktes Schiff immer ab, `dockStay` wird in diesem Zweig nicht gefragt. Beheben: Bedingung `if(e.dockHold && !e.dockStay)`. Dazu ein `fieldsim`-Szenario, das beide Explosionen verlangt.
+
+- „M22: Lucifer und Galatea stehen direkt Nase an Nase. Die können ruhig etwas Luft zwischen sich lassen.“
+  - Gemessen (v593): rund 45 m Abstand; rechts der Lucifer sind nur noch etwa 50 m Feld. Beim Bau die Galatea und alles, was um sie steht (Spielerstart, Alpha, Gamma, Indra, Arjuna), etwa 70 Rasterpunkte (160 m) nach links setzen, die Lucifer bleibt: Abstand rund 200 m. Danach Kapseln, Bomber und Ende nachmessen.
+
+- „M24: Kappa 9, 10 und 11 warpen nach rechts ausgerichtet rein, müssen sich dann drehen, damit sie nach links fliegen können. Betrifft auch andere Schiffe des Konvois.“
+  - Nachgemessen (v593): In M24 kommen Kappa 9, 10, 11 und Kappa 1, 2, 3 rund 180 Grad verkehrt herein, in M9 ebenso die Frachter `AN` und `OM`, `OM2`, `OM3`. Ursache in `spawnProtected()` (`30_waves.js`): ein Schützling wird beim Einsprung immer nach rechts gestellt (`needsFlip(a.img, false)`), sein Befehl (`bef` depart/wp) wird dabei nicht gefragt. Global beheben: beim Einsprung die Seite nehmen, auf der sein erstes Ziel liegt (Knoten bzw. erster Wegpunkt), samt Kiste (`ride`). Dazu ein `fieldsim`-Szenario für M24 und M9.
+
+- „M25: Mission endet imho etwas zu schnell, sodass die Hope nie ganz repariert werden kann. Ruhig mehr gegnerwellen, damit die Mission länger andauert und die Hope besser repariert werden kann.“
+  - Gemessen (v593, vier Durchläufe mit gutem Spieler): Ende nach 108 bis 131 s, die Isis kommt bei 68 bis 71 s, die Hope steht am Ende bei 35 bis 39 % (Start 36 %). Zwei Ursachen: (1) nach der Isis bleiben nur 40 bis 60 s; (2) die Drohnen reparieren im ungestörten Lauf nur rund 0,28 % je Sekunde statt der eingestellten 1,1 %, weil meist nur zwei bis sechs der zehn strahlen und die übrigen zur nächsten Schadstelle unterwegs sind (`droneTick`, `src/64_repair.js`; nur strahlende Drohnen zählen in `repRate`).
+  - Beim Bau: (1) global die Reparaturleistung auf den eingestellten Wert bringen (Weg zwischen zwei Schadstellen zählt mit, solange die Drohne lebt und schon einmal gearbeitet hat; Reparaturmissionen vorher und nachher messen). (2) M25 mehr Wellen nach der Ankunft der Isis, so dass ein guter Spieler die volle Reparatur erreicht; stirbt die Isis, endet die Mission nach den normalen Wellen. Nachmessen: Hülle am Ende, Missionslänge, Hope überlebt.
+
+- „Schau bitte auch mal bei der Plato bzw ihrer Escape Pod, denn die macht eine interessante drehung, wenn sie die Plato verlässt.“ (M5)
+  - Nachgestellt (v593): Die Kapsel fliegt von Anfang an nach rechts, ihr Kurswinkel (`head`) steht beim Start aber auf 180 Grad, also nach links. Sie schlägt dadurch in den ersten 2,2 s einen halben Überschlag, während sie schon wegfliegt. Ursache in `spawnProtected()` (`30_waves.js`): im Zweig `if(sp.cross && ...)` wird `a.head` nur für Schiffe mit `frFlies(a)` gesetzt, eine Kapsel zählt dort nicht dazu. Global zusammen mit dem M24-Punkt beheben (Kurswinkel jedes Schützlings beim Erscheinen zur Flugrichtung). In das `fieldsim`-Szenario aufnehmen.
+
+## F222 — Silvios Test v592 (22.12.2026), gebaut in v593, abgenommen 22.12.2026 („Dann würde ich sagen, sind wir hier fertig“)
+
+Gebaut in v593:
+- M16: Iota und Kappa springen erst ein, wenn alle Gegner weg sind, rechts neben dem Depot; sie laden die drei Container, springen mit ihnen ab, dann endet die Mission.
+- M20: Wachgeschütze fragen `playerSeen()` (global). Eva und Lucifer: Wirbelmitte auf der Knotenmitte; Container und Wachgeschütze stehen über und unter ihrer Bahn.
+- M22: Lucifer rechts der Galatea (x 660), feuert ohne Drehung. Bheema und Asura springen direkt neben der Galatea ein, dreimal so viele wie im Original (je 6, 6, 3, 3, 3, 3): einzeln fielen sie auch dort in rund 2 Sekunden, fast nur durch die Geschütze der Galatea (gemessen). Jetzt 5 bis 10 Bombenwürfe je Lauf statt 1 bis 2.
+- M23: Startstelle des Bombardementstrahls durch `hullPt` (Tiefe des gezeichneten Rumpfs).
+- Eigener Fund, global: Jeder verbündete Jäger und Bomber sprang am linken Rand ein (x = -10), egal was die Mission sagte, auch die Flüchtlingsjäger in M24 und die Startstaffeln. Jetzt gilt `x`. M16 bis M25 nutzen es; in allen anderen Missionen ist `x` aus diesen Zeilen entfernt, damit sie bleiben, wie sie beurteilt wurden (M11, M14 und M15 kippten sonst).
+- Folge: M24 und M25 gewinnen sich nicht mehr von selbst; ein untätiger Spieler kommt dort nicht zum Ende. Silvio (Karte 22.12.): „Ja, wie bei M19 und M21“.
+- Großkampfschiffe der anderen neuen Missionen nachgemessen: Cain und Abel (M24) und Thunder (M25) springen rechts neben dem Knoten ein, nicht darin (Plätze aus dem Original), von Silvio nicht beanstandet.
+- Prüfungen: `fieldsim` „F222 …“, fünf Szenarien, gegen v592 rot.
+
+Silvios Befunde:
+
+- „M16: Die verbpndeten Frachter springen am Sprungknoten rein, vernichten die gleichzeitig ankommenden gegnerischen Frachter und springen dann wieder raus. WTF?“
+  - Nachgestellt (v592): Taurus und Kappa springen in derselben Sekunde im Knoten ein, die Kappa schießen die Taurus in rund 4 Sekunden ab; damit sind alle Gegner weg, `abzug` greift, die Kappa springen ohne Container ab. Silvio (Karte 22.12.): „Nach dem Sieg, direkt am Depot“: Kappa (mit Iota) springen erst ein, wenn alle Gegner weg sind, laden die drei Container, springen mit ihnen ab, dann endet die Mission. Nicht gebaut, wird mit seinen weiteren Funden gebündelt.
+  - Eigener Fund: Iota (eigener Jäger mit `warpIn`) springt am linken Feldrand ein (x etwa 0) statt an seiner Stelle beim Knoten; vermutlich reicht der Weg für eigene Jäger x nicht weiter, alle Missionen mit eigenen Jägern per `warpIn` prüfen.
+
+- „M20: Die Trident Sentry Guns ignorieren den Spieler nicht. Eva und Lucifer springen hinter dem Sprungknoten ein statt darin. Wenn die Positionen der Frachtcontainer dafür zu nahe liegen, dann kann man diese auch umpositionieren.“
+  - Nachgestellt (v592): Die Wachgeschütze feuern in `60_effects.js` (Zweig `sentry`) immer auf den Spieler, ohne `playerSeen()` zu fragen; betrifft jede Mission mit Tarnung. Dort global beheben.
+  - Gemessen: Sprungwirbel der Eva etwa 430 m, der Lucifer etwa 630 m rechts vom Vega-Knoten (gerechnet war die Schiffsmitte, der Wirbel öffnet sich aber am Heck, `fsWarp().px`). Beim Bau Wirbelmitte = Knotenmitte, Container und Geschütze aus der Bahn (Eva y 207–323, Lucifer y 203–301) rücken. Dieselbe Messung für alle Großkampfschiffe, die in einem Knoten ankommen (M16 bis M25), mitlaufen lassen.
+
+- „M22: Die Lucifer warpt leider direkt oberhalb der Galatea ein. Es sieht zwar absolut cool aus wie sich der Shivanische Zerstörer dann in Position dreht, aber ich glaube es wäre besser, wenn die Lucifer rechts von der Galatea reinwarpen würde, damit die Drehung nicht nötig wird. Zudem haben wir wieder das Problem wie beim allerersten Bau der Mission, dass die Bomber, die die Galatea angreifen sollen, zu weit weg von ihr reinwarpen und deshalb schon auf dem Weg zu ihr vernichtet werden.“
+  - Nachgestellt (v592): Die Lucifer dreht sich 34 s lang (47 bis 82 s), ehe ihr Strahl die Galatea trifft. Bheema springen rund 600 m, Asura rund 420 m von der Galatea ein (Originalplätze); im Nachbau kommt keiner dieser acht Bomber näher als 170 m, alle fallen nach 2 bis 6 s. Nur die beiden Indra (stehen am Start daneben) kommen heran.
+  - Beim Bau: Lucifer rechts von der Galatea, Nase nach links, Strahl in Linie; Bheema und Asura direkt neben der Galatea einspringen lassen (`at:'GA'`) und messen, dass sie zum Schuss kommen. Weil die Drehung wegfällt, fällt die Galatea früher: prüfen, dass alle sechs Kapseln vorher draußen sind und das Ende stimmt.
+
+- „M23: Die Positionierung des Bombardement-Lasers am Lucifer-Rumpf ist etwas verschoben je nach Blickwinkel des Spielers.“ (mit Bild)
+  - Im Code gelesen, noch nicht im Bild geprüft: `drawBombard` (`20_render.js`) setzt den Strahl mit `mountPos` in die Spielebene, das 3D-Modell liegt aber um seine halbe Dicke tiefer; alle anderen Strahlen gehen deshalb durch `hullPt`/`mountPosV`. Beim Bau die Startstelle durch `hullPt` führen, mit der Tiefe der Mündung am Modell. In der Cloud fehlt das Modell: Silvio muss es im Spiel aus mehreren Blickwinkeln beurteilen.
+
+## F221 — FS1 Runde 5 neu gebaut (M21 bis M25), v592, 22.12.2026, abgenommen 22.12.2026 („Dann würde ich sagen, sind wir hier fertig“)
+
+Entwurf: `/mnt/project-files/umbau/neubau/Runde5-Entwurf.md`, Silvios Go 22.12.2026 („bau los“). Keine Nummernverschiebung.
+
+- M21: Mit den Originalzahlen fielen alle Flügelmänner in rund 20 Sekunden und die Eva stand nach 3 Minuten bei etwa 80 %. Silvio (Karte 22.12.): „Mehr Bomber, mit Nachschub“, also 6 Medusa, 4 Ulysses, 2 Hercules in sechs Wellen. Eva fällt im Nachbau nach knapp 2 Minuten.
+- M19 und M21 enden nicht, wenn der Spieler gar nichts tut: Silvio (Karte 22.12.) „Ja, wie bei M16, M17 und M20“.
+- M22: nie zu Ende, bevor die Galatea zerstört ist; die Kapseln starten nach Bheema und Rama oder unter 75 % Hülle. Mehr Rama-Wellen als im Original, damit das Feld nicht leer steht, während die Lucifer sie zerstört.
+- M23: Hintergrund, Planet und Bombardementstrahl rechnerisch gleich mit v591. Neu global: `beamsWhenCalled` hält alle Geschütze still, nicht nur die Strahlen (die Türme der Lucifer schossen seit dem Umbau alle Flügelmänner ab). Dafür anderthalbmal so viele Jäger, Startzeiten vorgezogen.
+- M24: die Abschnitte folgen in der Reihenfolge des Originals, jeweils sobald die Angreifer davor weg sind (sonst fast 5 Minuten mit viel Leerlauf); zwei- bis dreimal so viele Shivaner.
+- M25: wie Entwurf, Phidias-Drohnen, Knopf für die PVT Isis.
+- Global: Befehl `chase` mit `sub` (ein Subsystem als Ziel). Ein Schiff mit Befehl, das per `raus` abspringt, blieb nicht stehen, sondern sprang zur Seite (Lucifer in M22).
+- M22 bis M25 gelingen im Nachbau meist auch einem untätigen Spieler. Silvio (Karte 22.12.): „Ja, erst selbst testen“; ob mehr Gegner nötig sind, entscheidet er nach seinem Test.
+
+## F220 — Silvios Test v591 (19.12.2026), gebaut in v592, abgenommen 22.12.2026 („Dann würde ich sagen, sind wir hier fertig“)
+
+Gebaut: M3 Omega bleibt, solange die Kiste ungescannt im Feld ist (wird die Kiste zerstört, springt sie ab und die Mission endet). M16 zwei Flügelmänner mehr, weniger Gegner, Wellen nacheinander statt gleichzeitig; Kappa finden ihre Kisten auch, wenn ein Gegner sie beansprucht hatte. M19 ein aus dem Kampf genommenes Schiff feuert nichts mehr. M20 ein abspringender Frachter behält die Richtung seines Wirbels. M12 GTD Myrmidon. Prüfungen: `fieldsim` „F220 …“ und „F221 …“.
+
+Silvio: „Erstmal zum Sammeln.“
+
+- „M3: Die Mission endet einfach nachdem der Kreuzer reinspringt, indem er direkt wieder rausspringt. Hatte die Frachtkiste noch nicht gescannt, weil ich testen wollte, ob die Omega auch wirklich wartet bis ich die Kiste gescannt habe, was sie tut, aber einfach enden darf die Mission nicht, wenn die Kiste noch da, aber nicht gescannt ist.“
+- „M16: Keine Chance für den Spieler diese Mission zu überleben, selbst er 20 Leben hat, weil die Flügelmänner binnen Sekunden fallen und der Spieler danach von allen gejagt wird.“
+  - Silvios Protokoll v591 M16: 5:07 Minuten, 39 Tode (Raketen und Laser, bis 3:13 etwa alle 4 Sekunden), 6 eigene Verluste, Gemini-Knopf rot (alle vier Gemini abgesprungen), drei Kappa-Frachter „found no cargo“ und gleich abgesprungen, drei Taurus am Rand entkommen. Silvio: „Warum du das ohne nachzufragen zulässt bleibt wohl auch dein Geheimnis. Unfassbar“ — im Nachbau war zu sehen, dass die Flügelmänner nach etwa 10 Sekunden tot sind; das wurde ihm vor der Lieferung nicht vorgelegt.
+- „M19: Die Dragon, selbst wenn sie deaktiviert ist, schafft es immer noch Raketen abzufeuern und die Charon damit fast zu zerstören.“
+- „M20: Die Mephisto-Frachter warpen komplett waagerecht nach links aus, selbst sie schräg liegen. Vermutlich, weil du die Frachtkisten als Bezugspunkt für den Sprungwirbel nimmst anstelle des Schiffes welches sie trägt. Vermutlich achtest du auch nicht darauf, dass sich die Frachter richtig zu den Kisten ausrichten, um daran andocken zu können, sondern lässt es zu, dass die Kisten auch schräg aufnehmen, was zu sehr seltsamen Bildern führt und unserem Qualitätsanspruch nicht gerecht wird.“ (Silvios Vermutungen, noch nicht im Code nachgesehen.)
+- 20.12.2026: „Für den nächsten Bau: Mission Rain on Ribos IV, der Orion-Zerstörer heißt GTD Myrmidon.“
+
 ## F224 — Silvios Test v594 (22.12.2026), gebaut in v595, abgenommen 22.12.2026
 
 - „Plato Escape Pod Ausrichtung bestätige ich als gefixt.“ M9: „bestätige ich damit auch als gefixt.“ „Kappa Frachter in M24 kommen nun auch richtig ausgerichtet rein.“
