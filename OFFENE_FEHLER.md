@@ -96,7 +96,7 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 ## F227 — M7 Plotstopper: Container zerstört vor dem ersten Scan (22.12.2026), offen
 
 - „Habe einen Plotstopper in M7 gefunden. Wenn alle Frachtcontainer zerstört wurden bevor auch nur einer gescannt wurde, gehts mit der Mission nicht mehr weiter.“
-- Nicht gebaut, Verhalten dafür noch zu entscheiden (Silvio fragen, eine Frage).
+- Entschieden (Silvio, Karte 22.12.2026 19:34): „Mission läuft weiter“. Der Scan-Auftrag wird rot, die Falle löst trotzdem aus, die Wächter müssen weiter zerstört werden. Nicht gebaut, wartet auf Silvios Zeichen.
 
 ## F226 — Asteroiden: Staubexplosion statt Druckwelle (22.12.2026), v597, Urteil offen
 
