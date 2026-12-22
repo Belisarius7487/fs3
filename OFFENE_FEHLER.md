@@ -100,7 +100,7 @@ Gebaut in v593:
 - M22: Lucifer rechts der Galatea (x 660), feuert ohne Drehung. Bheema und Asura springen direkt neben der Galatea ein, dreimal so viele wie im Original (je 6, 6, 3, 3, 3, 3): einzeln fielen sie auch dort in rund 2 Sekunden, fast nur durch die Geschütze der Galatea (gemessen). Jetzt 5 bis 10 Bombenwürfe je Lauf statt 1 bis 2.
 - M23: Startstelle des Bombardementstrahls durch `hullPt` (Tiefe des gezeichneten Rumpfs).
 - Eigener Fund, global: Jeder verbündete Jäger und Bomber sprang am linken Rand ein (x = -10), egal was die Mission sagte, auch die Flüchtlingsjäger in M24 und die Startstaffeln. Jetzt gilt `x`. M16 bis M25 nutzen es; in allen anderen Missionen ist `x` aus diesen Zeilen entfernt, damit sie bleiben, wie sie beurteilt wurden (M11, M14 und M15 kippten sonst).
-- Folge: M24 und M25 gewinnen sich nicht mehr von selbst; ein untätiger Spieler kommt dort nicht zum Ende (Karte an Silvio 22.12.).
+- Folge: M24 und M25 gewinnen sich nicht mehr von selbst; ein untätiger Spieler kommt dort nicht zum Ende. Silvio (Karte 22.12.): „Ja, wie bei M19 und M21“.
 - Großkampfschiffe der anderen neuen Missionen nachgemessen: Cain und Abel (M24) und Thunder (M25) springen rechts neben dem Knoten ein, nicht darin (Plätze aus dem Original), von Silvio nicht beanstandet.
 - Prüfungen: `fieldsim` „F222 …“, fünf Szenarien, gegen v592 rot.
 
