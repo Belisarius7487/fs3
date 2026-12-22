@@ -3317,7 +3317,7 @@ const SCRIPT_WAVES = {
   // for P1, two fighters for P2. Most of the wingmen should be on P1.
   98:{name:'Test: Protect', ship:'fimyrmidon', pri:['subach'], sec:'harpoon', fac:'shivan', o:'clear', live:12,
       ziel:'Watch them', u:[
-       {id:'W1', c:'fi', n:1, size:4, spr:'fimyrmidon', side:'ally', x:120, y:280, label:'Alpha'},
+       {id:'W1', c:'fi', n:1, size:4, spr:'fimyrmidon', side:'ally', y:280, label:'Alpha'},
        {id:'P1', mark:'protect', c:'fr', n:1, spr:'frtriton', side:'ally', noWarp:true, x:300, y:150, label:'Triton 1', bef:{t:'stay'}},
        {id:'P2', mark:'protect', c:'fr', n:1, spr:'frtriton', side:'ally', noWarp:true, x:300, y:400, label:'Triton 2', bef:{t:'stay'}},
        {id:'EB', c:'bo', n:1, size:3, spr:'boseraphim', fac:'shivan', x:620, y:150, bef:{t:'chase', z:'P1'}},
@@ -3333,7 +3333,7 @@ const SCRIPT_WAVES = {
   99:{name:'Test: All classes', ship:'fimyrmidon', pri:['subach'], sec:'harpoon', fac:'shivan', o:'clear', live:12,
       ziel:'Watch the rules', nodes:[{id:'N1', x:770, y:200, label:'Test Node'}],
       zielKurz:'Cargo 1', zielZu:'CG', u:[
-       {id:'W1', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', x:40, y:200, label:'Alpha'},
+       {id:'W1', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', y:200, label:'Alpha'},
        {id:'CG', mark:'protect', c:'fr', n:1, spr:'frtriton', side:'ally', noWarp:true, x:110, y:200, label:'Cargo 1',
         bef:{t:'depart', node:'N1'}},
        {id:'FE', c:'cr', n:1, spr:'crfenris', side:'ally', noWarp:true, x:300, y:160, label:'GTC Fenris',
@@ -3398,7 +3398,7 @@ const SCRIPT_WAVES = {
 
   89:{name:'Test: Giants', ship:'fimyrmidon', pri:['subach'], sec:'harpoon', fac:'shivan', o:'clear', live:12,
       ziel:'Watch the rules', u:[
-       {id:'W1', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', x:60, y:250, label:'Alpha'},
+       {id:'W1', c:'fi', n:1, size:3, spr:'fimyrmidon', side:'ally', y:250, label:'Alpha'},
        {id:'CO', c:'de', n:1, spr:'sdcolossus', ally:'colossus_story', side:'ally', noWarp:true, x:300, y:402, label:'GTVA Colossus',
         bef:{t:'wp', p:[[760,402]]}},
        {id:'SJ', c:'sd', n:1, spr:'sdsathanas', fac:'shivan', noWarp:true, still:true, x:500, y:152, label:'SJ Sathanas',
@@ -3544,7 +3544,7 @@ const SCRIPT_WAVES = {
                   'Protect the Cruiser.',
              ziele:['Protect the GTC Orff']}, u:[
        {id:'A1', c:'cr', n:1, spr:'crfenris', side:'ally', label:'GTC Orff', x:155.9, y:248.4, noShield:true, mark:'protect', noWarp:true, bef:{t:'stay', h:0}},
-       {id:'W1', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', label:'Alpha 2', x:156.2, y:248.4, noShield:true, bef:{t:'wp', p:[[207.7,248.3],[344.3,248.3],[440.4,248.3],[582.7,248.3]]}},
+       {id:'W1', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', label:'Alpha 2', y:248.4, noShield:true, bef:{t:'wp', p:[[207.7,248.3],[344.3,248.3],[440.4,248.3],[582.7,248.3]]}},
        {id:'V', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:683.5, y:284.3, noShield:true, bef:{t:'chase', z:'A1'}},
        {id:'V', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:694.0, y:301.7, noShield:true, bef:{t:'chase', z:'A1'}},
        {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:457.3, y:248.4, noShield:true, bef:{t:'chase', z:'A1'}},
@@ -3558,8 +3558,8 @@ const SCRIPT_WAVES = {
        {id:'LE', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:147.1, y:248.4, noShield:true, bef:{t:'chase', z:'A1'}},
        {id:'LE', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:170.9, y:248.4, noShield:true, bef:{t:'chase', z:'A1'}},
        {id:'LE', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:197.6, y:248.4, noShield:true, bef:{t:'chase', z:'A1'}},
-       {id:'DE', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:206.9, y:248.4, noShield:true, bef:{t:'guard', z:'A1'}},
-       {id:'DE', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:213.3, y:248.4, noShield:true, bef:{t:'guard', z:'A1'}}
+       {id:'DE', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, y:248.4, noShield:true, bef:{t:'guard', z:'A1'}},
+       {id:'DE', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, y:248.4, noShield:true, bef:{t:'guard', z:'A1'}}
      ], ev:[
        // the chain: n in seconds (original in the draft)
        {t:'sek', a:5, w:'einwarpen', a2:'V'},
@@ -3613,9 +3613,9 @@ const SCRIPT_WAVES = {
                   'Sweep the area and destroy them all.',
              ziele:['Destroy all Vasudan fighters']}, u:[
        {id:'R1', c:'ast', n:70, spread:1},
-       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:75.6, y:205.4, noShield:true, bef:{t:'guard', z:'player'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:53.1, y:205.4, noShield:true, bef:{t:'guard', z:'player'}},
-       {id:'W4', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:60.4, y:205.4, noShield:true, bef:{t:'guard', z:'player'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:205.4, noShield:true, bef:{t:'guard', z:'player'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:205.4, noShield:true, bef:{t:'guard', z:'player'}},
+       {id:'W4', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:205.4, noShield:true, bef:{t:'guard', z:'player'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:435.0, y:464.3, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:432.3, y:464.3, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:441.0, y:464.3, noShield:true, noWarp:true, holdFire:true, bef:{t:'stay'}},
@@ -3669,11 +3669,11 @@ const SCRIPT_WAVES = {
                   'The GTT Omega will then warp in and recover the most important freight. '+
                   'Cover her until she leaves.',
              ziele:['Secure the area','Destroy the freighters','Protect the cargo','Find the weapon prototype']}, u:[
-       {id:'W1', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:37.9, y:189.8, noShield:true, bef:{t:'guard', z:'player'}},
-       {id:'EP', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:41.1, y:189.8, noShield:true, bef:{t:'guard', z:'player'}},
-       {id:'EP', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:35.1, y:189.8, noShield:true, bef:{t:'guard', z:'player'}},
-       {id:'DE', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:248.4, y:254.0, noShield:true, bef:{t:'none'}},
-       {id:'DE', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:235.1, y:254.0, noShield:true, bef:{t:'none'}},
+       {id:'W1', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:189.8, noShield:true, bef:{t:'guard', z:'player'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:189.8, noShield:true, bef:{t:'guard', z:'player'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:189.8, noShield:true, bef:{t:'guard', z:'player'}},
+       {id:'DE', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:254.0, noShield:true, bef:{t:'none'}},
+       {id:'DE', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:254.0, noShield:true, bef:{t:'none'}},
        {id:'CG', c:'fc', n:1, spr:'fcvc3', x:732.1, y:254.0, noShield:true, noWarp:true},
        {id:'CG', c:'fc', n:1, spr:'fcvc3', x:592.1, y:254.0, noShield:true, noWarp:true},
        {id:'CG', c:'fc', n:1, spr:'fcvc3', x:648.1, y:254.0, noShield:true, noWarp:true},
@@ -3811,11 +3811,11 @@ const SCRIPT_WAVES = {
                   'Intelligence assumes a Vasudan transport in the area. If you encounter it, '+
                   'try to disable it as well.',
              ziele:['Disable the Omega','Cover the Comet']}, u:[
-       {id:'WA', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:72.1, y:262.3, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
-       {id:'WA', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:65.8, y:243.6, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:49.2, y:166.0, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:41.9, y:175.8, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:35.1, y:157.3, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
+       {id:'WA', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:262.3, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
+       {id:'WA', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:243.6, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:166.0, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:175.8, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:157.3, noShield:true, bef:{t:'chase', z:'TA+TB+AR+HR+OS+CN+VA'}},
        {id:'O1', silent:true, c:'tr', n:1, spr:'trelysium', x:745.0, y:303.3, noShield:true, mark:'disable', subs:'engines', capture:true, label:'GTT Omega', bef:{t:'none'}},
        {id:'R1', silent:true, c:'tr', n:1, spr:'trisis', x:503.3, y:284.5, noShield:true, subs:'engines', capture:true, hurt:0.5, label:'PVT Rasputin', mark:'disable', bef:{t:'none'}},   // F211 (Silvio 17.12.2026: no yellow frame, wingmen ignored the disable job)
        {id:'TA', c:'fi', n:1, size:1, spr:'fiapollo', x:764.0, y:317.1, noShield:true, bef:{t:'guard', z:'O1'}},
@@ -3836,17 +3836,17 @@ const SCRIPT_WAVES = {
        {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:739.5, y:330.2, noShield:true, bef:{t:'chase', z:'O1'}},
        {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:744.0, y:330.2, noShield:true, bef:{t:'chase', z:'O1'}},
        {id:'VI', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:733.1, y:330.2, noShield:true, bef:{t:'chase', z:'O1'}},
-       {id:'EPS', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:517.9, y:330.2, bef:{t:'guard', z:'player'}},
-       {id:'EPS', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:517.5, y:330.2, bef:{t:'guard', z:'player'}},
-       {id:'EPS', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:502.8, y:330.2, bef:{t:'guard', z:'player'}},
-       {id:'EPS', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:499.7, y:330.2, bef:{t:'guard', z:'player'}},
-       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:543.5, y:330.2, noShield:true, bef:{t:'guard', z:'player'}},
-       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:542.0, y:330.2, noShield:true, bef:{t:'guard', z:'player'}},
-       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:528.3, y:330.2, noShield:true, bef:{t:'guard', z:'player'}},
-       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, x:528.9, y:330.2, noShield:true, bef:{t:'guard', z:'player'}},
+       {id:'EPS', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, y:330.2, bef:{t:'guard', z:'player'}},
+       {id:'EPS', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, y:330.2, bef:{t:'guard', z:'player'}},
+       {id:'EPS', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, y:330.2, bef:{t:'guard', z:'player'}},
+       {id:'EPS', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, y:330.2, bef:{t:'guard', z:'player'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, y:330.2, noShield:true, bef:{t:'guard', z:'player'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, y:330.2, noShield:true, bef:{t:'guard', z:'player'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, y:330.2, noShield:true, bef:{t:'guard', z:'player'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, y:330.2, noShield:true, bef:{t:'guard', z:'player'}},
        {id:'T1', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, label:'GTT Comet', x:694.3, y:330.2, noShield:true, mark:'protect', warpIn:true, dockTo:'O1', dockHold:20, dockLabel:'BOARDING'},
        {id:'T2', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, label:'GTT Intelligence', x:679.2, y:330.2, noShield:true, mark:'protect', warpIn:true, dockTo:'R1', dockHold:8, dockLabel:'BOARDING'},
-       {id:'T2E', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:682.7, y:318.8, noShield:true, bef:{t:'guard', z:'T2'}},
+       {id:'T2E', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, y:318.8, noShield:true, bef:{t:'guard', z:'T2'}},
        {id:'F1', silent:true, c:'fr', n:1, spr:'frbast', x:518.9, y:270.8, noShield:true, t:2, label:'PVFr Bast', mark:'destroy', bef:{t:'wp', p:[[572.6,330.4],[625.7,330.4],[653.8,330.4]], weiter:true}},
        {id:'F2', silent:true, c:'fr', n:1, spr:'frmaat', x:515.9, y:283.5, noShield:true, t:2, label:'PVFr Ma\'at', mark:'destroy', bef:{t:'wp', p:[[572.6,355.4],[625.7,355.4],[653.8,355.4]], weiter:true}}   // F211 (Silvio 17.12.2026: Bast and Ma'at flew on top of each other) - her path 25 grid points below the Bast's
      ], ev:[
@@ -3956,9 +3956,9 @@ const SCRIPT_WAVES = {
                   'Vasudans have ambushed this place before, so we are sent in to escort '+
                   'her through.',
              ziele:['Protect the Plato']}, u:[
-       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:59.4, y:257.7, noShield:true, noWarp:true, bef:{t:'guard', z:'P1'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:60.6, y:263.7, noShield:true, noWarp:true, bef:{t:'guard', z:'P1'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:75.8, y:260.8, noShield:true, noWarp:true, bef:{t:'guard', z:'P1'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:257.7, noShield:true, noWarp:true, bef:{t:'guard', z:'P1'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:263.7, noShield:true, noWarp:true, bef:{t:'guard', z:'P1'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:260.8, noShield:true, noWarp:true, bef:{t:'guard', z:'P1'}},
        {id:'P1', c:'cr', n:1, spr:'scfaustus', side:'ally', label:'GTSC Plato', x:59.7, y:260.9, noShield:true, mark:'protect', noWarp:true, bef:{t:'depart', node:'N1'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:194.3, y:232.7, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:200.9, y:231.5, noShield:true, noWarp:true, bef:{t:'chase', z:'player+W+DL+P1'}},
@@ -4122,7 +4122,7 @@ const SCRIPT_WAVES = {
                   'Keep her safe from rocks and attacks.',
              ziele:['Protect the Galatea']}, u:[
        {id:'R1', c:'ast', n:160, spread:1},
-       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:104.5, y:104.6, noShield:true, bef:{t:'guard', z:'G1'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:104.6, noShield:true, bef:{t:'guard', z:'G1'}},
        {id:'G1', c:'de', n:1, spr:'deorionright', side:'ally', home:true, label:'GTD Galatea', x:35.1, y:122.5, noShield:true, noWarp:true, mark:'protect',
         bef:{t:'wp', p:[[569.1,127.5]], dep:6}},
        // Indra in waves of two, each in at her side (original: near the Galatea, 2500 m)
@@ -4185,9 +4185,9 @@ const SCRIPT_WAVES = {
                   'they are storing there, so you have to scan some of these containers.\n'+
                   'The depot is defended by sentry guns. Take them out.',
              ziele:['Scan the cargo', 'Destroy the sentry guns']}, u:[
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:44.3, y:290.3, noShield:true, bef:{t:'none'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:43.2, y:275.4, noShield:true, bef:{t:'none'}},
-       {id:'W4', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:35.1, y:283.1, noShield:true, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:290.3, noShield:true, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:275.4, noShield:true, bef:{t:'none'}},
+       {id:'W4', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:283.1, noShield:true, bef:{t:'none'}},
        {id:'K1', c:'fc', n:1, spr:'fcsac2', fac:'shivan', scan:true, shock:true, x:605.3, y:215.5},
        {id:'K2', c:'fc', n:1, spr:'fcsac2', fac:'shivan', scan:true, shock:true, x:621.3, y:215.5},
        {id:'K3', c:'fc', n:1, spr:'fcsac2', fac:'shivan', scan:true, shock:true, x:637.3, y:215.5},
@@ -4326,8 +4326,8 @@ const SCRIPT_WAVES = {
              ziele:['Scan the cargo - find the shield prototypes',
                     'Disable the freighter that carries them',
                     'Cover the Elysium']}, u:[
-       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:44.3, y:280.3, noShield:true, bef:{t:'none'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:43.2, y:265.4, noShield:true, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:280.3, noShield:true, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:265.4, noShield:true, bef:{t:'none'}},
        {id:'A1', c:'fr', n:1, spr:'frasmodeus', fac:'shivan', x:237.1, y:272.0, subs:'engines+weapons', capture:true,
         label:'SFr Asmodeus 1', bef:{t:'stay'}},
        {id:'A2', c:'fr', n:1, spr:'frasmodeus', fac:'shivan', x:276.6, y:223.7, mark:'destroy',
@@ -4430,11 +4430,11 @@ const SCRIPT_WAVES = {
                   'expect Shivans to ambush the convoy.\n'+
                   'Keep the freighters safe until they make the jump.',
              ziele:['Protect the Theta freighters and their cargo']}, u:[
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:127.0, y:238.4, noShield:true, bef:{t:'guard', z:'K2'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:122.2, y:238.4, noShield:true, bef:{t:'guard', z:'K2'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:37.1, y:234.0, noShield:true, bef:{t:'guard', z:'K3'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:39.5, y:234.0, noShield:true, bef:{t:'guard', z:'K3'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:35.1, y:234.0, noShield:true, bef:{t:'guard', z:'K3'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:238.4, noShield:true, bef:{t:'guard', z:'K2'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:238.4, noShield:true, bef:{t:'guard', z:'K2'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:234.0, noShield:true, bef:{t:'guard', z:'K3'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:234.0, noShield:true, bef:{t:'guard', z:'K3'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:234.0, noShield:true, bef:{t:'guard', z:'K3'}},
        {id:'ST', c:'in', n:1, spr:'inarcadia', ally:'ter_tombaugh', side:'ally', still:true, noWarp:true, noFire:true, x:93.3, y:235.1, label:'Cygni Installation'},
        // Silvio 17.12.2026: "die Frachter fliegen extrem dicht beieinander" - spread out
        {id:'T1', c:'fr', n:1, spr:'frposeidon', side:'ally', x:140.0, y:236.2, noShield:true, noWarp:true, mark:'protect', label:'GTFr Theta 1', bef:{t:'depart', node:'N1', h:0}},
@@ -4459,7 +4459,7 @@ const SCRIPT_WAVES = {
        {id:'OM', c:'tr', n:1, spr:'trisis', side:'ally', wait:true, warpIn:true, hurt:0.34, x:565.2, y:177.9, noShield:true, label:'PVT Omega 1', bef:{t:'wp', p:[[97.0,233.8]], dep:3, h:3.1416}},
        {id:'OM2', c:'tr', n:1, spr:'trisis', side:'ally', wait:true, warpIn:true, hurt:0.12, x:561.6, y:201.9, noShield:true, label:'PVT Omega 2', bef:{t:'wp', p:[[97.0,233.8]], dep:3, h:3.1416}},
        {id:'OM3', c:'tr', n:1, spr:'trisis', side:'ally', wait:true, warpIn:true, hurt:0.29, x:588.8, y:189.9, noShield:true, label:'PVT Omega 3', bef:{t:'wp', p:[[97.0,233.8]], dep:3, h:3.1416}},
-       {id:'RH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, hurt:0.31, x:573.2, y:189.9, noShield:true, bef:{t:'guard', z:'AN'}},
+       {id:'RH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, hurt:0.31, y:189.9, noShield:true, bef:{t:'guard', z:'AN'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:586.8, y:189.9, noShield:true, bef:{t:'chase', z:'AN'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:582.3, y:189.9, noShield:true, bef:{t:'chase', z:'AN'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:584.8, y:189.9, noShield:true, bef:{t:'chase', z:'AN'}},
@@ -4660,9 +4660,9 @@ const SCRIPT_WAVES = {
                   'disable her engines and weapons, a transport will board her.\n'+
                   'Shivan forces have been spotted in this area as well, so be quick.',
              ziele:['Capture the Ramses', 'Destroy the depot']}, u:[
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:42.6, y:343.7, bef:{t:'none'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:40.5, y:331.0, bef:{t:'none'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:35.1, y:356.0, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:343.7, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:331.0, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:356.0, bef:{t:'none'}},
        {id:'R1', c:'cr', n:1, spr:'craten', x:611.5, y:294.5, noShield:true, subs:'engines+weapons', capture:true, mark:'disable', label:'PVC Ramses',
         bef:{t:'wp', p:[[488.3,295.2],[637.6,295.2],[759.6,295.2],[609.5,295.2]], loop:true, h:-3.10}},
        {id:'D1', c:'fc', n:1, spr:'fcvc3', mark:'destroy', noShield:true, x:739.6, y:343.7},
@@ -4784,17 +4784,17 @@ const SCRIPT_WAVES = {
                   'disarmed and disabled, not destroyed. The ship is escorted by a fighter complement.\n'+
                   'Once she is helpless, transports will come in to dock. Keep them safe.',
              ziele:['Disable the Taranis', 'Disarm the Taranis', 'Capture the Taranis']}, u:[
-       {id:'W', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:189.7, y:263.0, bef:{t:'none'}},
-       {id:'W', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:185.8, y:241.0, bef:{t:'none'}},
-       {id:'W', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:181.0, y:272.0, bef:{t:'none'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, x:234.4, y:253.2, bef:{t:'guard', z:'player'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, x:232.7, y:263.0, bef:{t:'guard', z:'player'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, x:228.2, y:243.0, bef:{t:'guard', z:'player'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, x:225.3, y:272.0, bef:{t:'guard', z:'player'}},
-       {id:'WG', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, x:212.1, y:247.1, bef:{t:'none'}},
-       {id:'WG', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, x:207.2, y:237.0, bef:{t:'none'}},
-       {id:'WG', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, x:203.5, y:257.0, bef:{t:'none'}},
-       {id:'WG', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, x:201.0, y:227.0, bef:{t:'none'}},
+       {id:'W', c:'bo', n:1, size:1, spr:'boathena', side:'ally', y:263.0, bef:{t:'none'}},
+       {id:'W', c:'bo', n:1, size:1, spr:'boathena', side:'ally', y:241.0, bef:{t:'none'}},
+       {id:'W', c:'bo', n:1, size:1, spr:'boathena', side:'ally', y:272.0, bef:{t:'none'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, y:253.2, bef:{t:'guard', z:'player'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, y:263.0, bef:{t:'guard', z:'player'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, y:243.0, bef:{t:'guard', z:'player'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, y:272.0, bef:{t:'guard', z:'player'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, y:247.1, bef:{t:'none'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, y:237.0, bef:{t:'none'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, y:257.0, bef:{t:'none'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, y:227.0, bef:{t:'none'}},
        {id:'TA', c:'cr', n:1, spr:'crcain', fac:'shivan', x:565.7, y:256.8, noShield:true, hurt:0.98, subs:'engines+weapons', capture:true, mark:'disable', label:'SC Taranis', bef:{t:'depart', node:'N1', h:0}},
        {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', x:569.9, y:240.0, bef:{t:'guard', z:'TA'}},
        {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', x:567.6, y:272.0, hurt:0.98, bef:{t:'guard', z:'TA'}},
@@ -4816,9 +4816,9 @@ const SCRIPT_WAVES = {
        // Omega 1 and 2: dock on top of her and give up (original); then they fly to the node
        {id:'O1', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, warpIn:true, x:545.4, y:240.0, noShield:true, dockTo:'TA', dockStay:true, cross:0.3, toNode:'N1', mark:'protect', label:'GTT Omega 1'},
        {id:'O2', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, warpIn:true, x:532.0, y:226.0, noShield:true, dockTo:'TA', dockLater:true, dockStay:true, cross:0.3, toNode:'N1', mark:'protect', label:'GTT Omega 2'},
-       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, x:561.9, y:215.0, bef:{t:'guard', z:'player'}},
-       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, x:558.2, y:205.0, bef:{t:'guard', z:'player'}},
-       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, x:555.4, y:225.0, bef:{t:'guard', z:'player'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, y:215.0, bef:{t:'guard', z:'player'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, y:205.0, bef:{t:'guard', z:'player'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, y:225.0, bef:{t:'guard', z:'player'}},
        // the Halkins jumps in at the node, docks at the bridge and tows her there (20 of her 40 m/s)
        {id:'H1', c:'fr', n:1, spr:'frchronos', side:'ally', wait:true, warpIn:true, x:630.0, y:300.0, noShield:true, dockTo:'TA', dockHold:10, dockLabel:'DOCKING', dockTow:'N1', dockTowVk:0.5, mark:'protect', label:'GTFr Halkins'},
        {id:'RA', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'TA', atBack:-20, bef:{t:'chase', z:'TA'}},
@@ -4957,12 +4957,12 @@ const SCRIPT_WAVES = {
                   'Ptolemy is inbound to recover vital data from the Shivan cruiser and must '+
                   'be protected at all cost.',
              ziele:['Cover the transport until she gets away']}, u:[
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:40.0, y:280.0, noShield:true, bef:{t:'guard', z:'T1'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:36.0, y:292.0, noShield:true, bef:{t:'guard', z:'T1'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:36.0, y:268.0, noShield:true, bef:{t:'guard', z:'T1'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:30.0, y:304.0, noShield:true, bef:{t:'guard', z:'T1'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:30.0, y:256.0, noShield:true, bef:{t:'guard', z:'T1'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:26.0, y:316.0, noShield:true, bef:{t:'guard', z:'T1'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:280.0, noShield:true, bef:{t:'guard', z:'T1'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:292.0, noShield:true, bef:{t:'guard', z:'T1'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:268.0, noShield:true, bef:{t:'guard', z:'T1'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:304.0, noShield:true, bef:{t:'guard', z:'T1'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:256.0, noShield:true, bef:{t:'guard', z:'T1'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:316.0, noShield:true, bef:{t:'guard', z:'T1'}},
        {id:'ST', c:'in', n:1, spr:'inarcadia', ally:'ter_tombaugh', side:'ally', still:true, noWarp:true, noFire:true, stay:true, x:184.0, y:167.0, label:'Tombaugh Station'},
        {id:'R1', c:'cr', n:1, spr:'crcain', ally:'ter_taranis', side:'ally', still:true, noWarp:true, stay:true, noShield:true, x:401.0, y:297.0, label:'SC Taranis'},
        {id:'H1', c:'fr', n:1, spr:'frchronos', ally:'ter_halkins', side:'ally', still:true, noWarp:true, stay:true, noShield:true, x:323.0, y:384.0, label:'GTFr Halkins'},
@@ -5028,12 +5028,12 @@ const SCRIPT_WAVES = {
                   'Hostile forces have been spotted all over the system, and our convoy will '+
                   'be attacked by Shivan fighters.',
              ziele:['Escort Iota to meet with the Pinnacle', 'Destroy all remaining fighters']}, u:[
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:142.7, y:244.0, bef:{t:'guard', z:'I1+I2+I3'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:144.4, y:236.0, bef:{t:'guard', z:'I1+I2+I3'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:120.0, y:262.0, bef:{t:'guard', z:'S1+S2+S3'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:118.0, y:276.0, bef:{t:'guard', z:'S1+S2+S3'}},
-       {id:'WE', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', x:115.0, y:300.0, bef:{t:'guard', z:'O1+O2'}},
-       {id:'WE', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', x:112.0, y:314.0, bef:{t:'guard', z:'O1+O2'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:244.0, bef:{t:'guard', z:'I1+I2+I3'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:236.0, bef:{t:'guard', z:'I1+I2+I3'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:262.0, bef:{t:'guard', z:'S1+S2+S3'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:276.0, bef:{t:'guard', z:'S1+S2+S3'}},
+       {id:'WE', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', y:300.0, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WE', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', y:314.0, bef:{t:'guard', z:'O1+O2'}},
        {id:'I1', c:'tr', n:1, spr:'trelysium', side:'ally', x:235.0, y:232.0, noShield:true, mark:'protect', label:'GTT Iota 1', bef:{t:'wp', p:[[312.0,232.0],[395.0,232.0]], h:0}},
        {id:'I2', c:'tr', n:1, spr:'trelysium', side:'ally', x:195.0, y:246.0, noShield:true, mark:'protect', label:'GTT Iota 2', bef:{t:'wp', p:[[272.0,246.0],[355.0,246.0]], h:0}},
        {id:'I3', c:'tr', n:1, spr:'trelysium', side:'ally', x:155.0, y:234.0, noShield:true, mark:'protect', label:'GTT Iota 3', bef:{t:'wp', p:[[232.0,234.0],[315.0,234.0]], h:0}},
@@ -5077,16 +5077,16 @@ const SCRIPT_WAVES = {
        {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'I1', atBack:80, bef:{t:'chase', z:'I1+I2+I3'}},
        {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'I1', atBack:80, bef:{t:'chase', z:'I1+I2+I3'}},
        {id:'P1', c:'de', n:1, spr:'detyphon', noShield:true, side:'ally', wait:true, warpIn:true, x:330.0, y:185.0, stay:true, label:'PVD Pinnacle', bef:{t:'none'}},
-       {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:440.0, y:215.0, bef:{t:'guard', z:'P1'}},
-       {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:440.0, y:221.0, bef:{t:'guard', z:'P1'}},
-       {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:440.0, y:227.0, bef:{t:'guard', z:'P1'}},
+       {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, y:215.0, bef:{t:'guard', z:'P1'}},
+       {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, y:221.0, bef:{t:'guard', z:'P1'}},
+       {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, y:227.0, bef:{t:'guard', z:'P1'}},
        {id:'F1', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:382.0, y:128.0, noShield:true, label:'PVFr Pi 1', bef:{t:'wp', p:[[676.0,128.0]], h:0}},
        {id:'F2', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:352.0, y:128.0, noShield:true, label:'PVFr Pi 2', bef:{t:'wp', p:[[646.0,128.0]], h:0}},
        {id:'F3', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:322.0, y:128.0, noShield:true, label:'PVFr Pi 3', bef:{t:'wp', p:[[616.0,128.0]], h:0}},
-       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:368.0, y:118.0, bef:{t:'guard', z:'F1+F2+F3'}},
-       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:368.0, y:122.0, bef:{t:'guard', z:'F1+F2+F3'}},
-       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:368.0, y:134.0, bef:{t:'guard', z:'F1+F2+F3'}},
-       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:368.0, y:138.0, bef:{t:'guard', z:'F1+F2+F3'}},
+       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, y:118.0, bef:{t:'guard', z:'F1+F2+F3'}},
+       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, y:122.0, bef:{t:'guard', z:'F1+F2+F3'}},
+       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, y:134.0, bef:{t:'guard', z:'F1+F2+F3'}},
+       {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, y:138.0, bef:{t:'guard', z:'F1+F2+F3'}},
        {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:477.0, y:240.0, bef:{t:'chase', z:'P1+S1+S2+S3+O1+O2'}},
        {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:480.0, y:248.0, bef:{t:'chase', z:'P1+S1+S2+S3+O1+O2'}},
        {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:483.0, y:256.0, bef:{t:'chase', z:'P1+S1+S2+S3+O1+O2'}},
@@ -5176,12 +5176,12 @@ const SCRIPT_WAVES = {
                   'research to prevent it from falling into enemy hands.\n'+
                   'The GTC Ravage will provide fire support. Keep her safe.',
              ziele:['Save the Asimov', 'Save the Ravage']}, u:[
-       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:38.0, y:244.0, hurt:0.8, bef:{t:'guard', z:'AS+RV'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:40.8, y:258.0, hurt:0.8, bef:{t:'guard', z:'AS+RV'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, x:38.6, y:236.0, bef:{t:'guard', z:'AS+RV'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, x:42.6, y:266.0, bef:{t:'guard', z:'AS+RV'}},
-       {id:'DL', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:295.5, y:245.0, hurt:0.36, bef:{t:'guard', z:'AS+RV'}},
-       {id:'DL', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:297.3, y:257.0, hurt:0.45, bef:{t:'guard', z:'AS+RV'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:244.0, hurt:0.8, bef:{t:'guard', z:'AS+RV'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:258.0, hurt:0.8, bef:{t:'guard', z:'AS+RV'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, y:236.0, bef:{t:'guard', z:'AS+RV'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, y:266.0, bef:{t:'guard', z:'AS+RV'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:245.0, hurt:0.36, bef:{t:'guard', z:'AS+RV'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:257.0, hurt:0.45, bef:{t:'guard', z:'AS+RV'}},
        {id:'AS', c:'cr', n:1, spr:'scfaustus', noShield:true, side:'ally', x:323.6, y:228.0, hurt:0.92, bigBang:true, stay:true, noWarp:true, mark:'protect', label:'GTSC Asimov', bef:{t:'none'}},
        {id:'RV', c:'cr', n:1, spr:'crfenris', noShield:true, side:'ally', x:310.4, y:264.0, stay:true, hurt:0.57, mark:'protect', label:'GTC Ravage', bef:{t:'wp', p:[[333.3,264.0]], h:0}},
        {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', x:318.0, y:290.0, bef:{t:'chase', z:'RV'}},
@@ -5265,13 +5265,13 @@ const SCRIPT_WAVES = {
       brief:{text:'A small Hammer of Light base of operations has been detected in the Antares '+
                   'system. Destroy all Hammer of Light ships.',
              ziele:['Eliminate the Shivan presence', 'Save the Galatea\'s hull']}, u:[
-       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:58.4, y:239.0, bef:{t:'none'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:50.9, y:247.4, bef:{t:'none'}},
-       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', x:35.1, y:251.7, bef:{t:'none'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:116.6, y:222.3, bef:{t:'guard', z:'WG'}},
-       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:108.3, y:230.0, bef:{t:'guard', z:'WG'}},
-       {id:'WG', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:167.7, y:209.2, bef:{t:'none'}},
-       {id:'WG', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:152.2, y:223.0, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:239.0, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:247.4, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', y:251.7, bef:{t:'none'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:222.3, bef:{t:'guard', z:'WG'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:230.0, bef:{t:'guard', z:'WG'}},
+       {id:'WG', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', y:209.2, bef:{t:'none'}},
+       {id:'WG', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', y:223.0, bef:{t:'none'}},
        {id:'MA', c:'cr', n:1, spr:'craten', noShield:true, x:572.6, y:240.5, noWarp:true, label:'PVC Maltusa', bef:{t:'stay'}},
        {id:'LE', c:'bo', n:1, size:1, spr:'boosiris', x:457.9, y:290.2, bef:{t:'none'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', x:485.0, y:280.6, bef:{t:'none'}},
@@ -5307,10 +5307,10 @@ const SCRIPT_WAVES = {
        {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:422.2, y:350.0, bef:{t:'chase', z:'GA'}},
        {id:'RA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:312.8, y:350.0, bef:{t:'chase', z:'GA'}},
        {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:332.1, y:350.0, bef:{t:'chase', z:'GA'}},
-       {id:'DE', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:376.2, y:345.0, bef:{t:'chase', z:'CA+LI'}},
-       {id:'DE', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:376.8, y:352.0, bef:{t:'chase', z:'CA+LI'}},
-       {id:'DE', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, x:363.1, y:352.0, bef:{t:'chase', z:'CA+LI'}},
-       {id:'DE', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, x:389.7, y:352.0, bef:{t:'chase', z:'CA+LI'}},
+       {id:'DE', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, y:345.0, bef:{t:'chase', z:'CA+LI'}},
+       {id:'DE', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, y:352.0, bef:{t:'chase', z:'CA+LI'}},
+       {id:'DE', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, y:352.0, bef:{t:'chase', z:'CA+LI'}},
+       {id:'DE', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, warpIn:true, y:352.0, bef:{t:'chase', z:'CA+LI'}},
      ], ev:[
        // Asura down: Vishnu 4 s later at the player; Vishnu down: Krishna 3 s and the Galatea 7 s later
        {t:'alleZerstoert', a:'AU', d:4, w:'einwarpen', a2:'VS'},
@@ -5500,13 +5500,13 @@ const SCRIPT_WAVES = {
        {id:'T1', c:'fr', n:1, spr:'frmaat', noShield:true, wait:true, warpIn:true, mark:'destroy', x:732.4, y:225.9, dockTo:'C2', escape:0.25, escWarp:true, label:'PVFr Taurus 1'},
        {id:'T2', c:'fr', n:1, spr:'frsatis', noShield:true, wait:true, warpIn:true, mark:'destroy', x:730.7, y:252.7, dockTo:'C1', escape:0.25, escWarp:true, label:'PVFr Taurus 2'},
        {id:'T3', c:'fr', n:1, spr:'frmaat', noShield:true, wait:true, warpIn:true, mark:'destroy', x:734.6, y:279.4, dockTo:'C3', escape:0.25, escWarp:true, label:'PVFr Taurus 3'},
-       {id:'IO', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, x:750.0, y:252.7, bef:{t:'guard', z:'K1+K2+K3'}},
-       {id:'K1', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, noShield:true, x:764.0, y:225.9,
-        dockTo:'C2', dockHold:12, dockLabel:'LOADING', jumpIfEmpty:true, label:'GTFr Kappa 1'},
-       {id:'K2', c:'fr', n:1, spr:'frchronos', side:'ally', wait:true, warpIn:true, noShield:true, x:762.7, y:252.7,
-        dockTo:'C1', dockHold:12, dockLabel:'LOADING', jumpIfEmpty:true, label:'GTFr Kappa 2'},
-       {id:'K3', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, noShield:true, x:763.6, y:279.4,
-        dockTo:'C3', dockHold:12, dockLabel:'LOADING', jumpIfEmpty:true, label:'GTFr Kappa 3'}
+       {id:'IO', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, warpIn:true, x:262.0, y:238.0, bef:{t:'guard', z:'K1+K2+K3'}},
+       {id:'K1', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, noShield:true, x:250.0, y:252.2,
+        dockTo:'C2', dockHold:4, dockLabel:'LOADING', jumpIfEmpty:true, label:'GTFr Kappa 1'},
+       {id:'K2', c:'fr', n:1, spr:'frchronos', side:'ally', wait:true, warpIn:true, noShield:true, x:240.0, y:225.9,
+        dockTo:'C1', dockHold:4, dockLabel:'LOADING', jumpIfEmpty:true, label:'GTFr Kappa 2'},
+       {id:'K3', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, noShield:true, x:250.0, y:278.6,
+        dockTo:'C3', dockHold:4, dockLabel:'LOADING', jumpIfEmpty:true, label:'GTFr Kappa 3'}
      ], ev:[
        {t:'sek', a:1, w:'nebenziel', a2:'Destroy the Gemini transports', kurz:'Gemini', zu:'G1+G2+G3+G4', soll:4, zaehl:'vernichtet'},
        // one of us 117 m (original 1000) from the depot: Virgo guards the Gemini, the Gemini run for the node
@@ -5517,22 +5517,23 @@ const SCRIPT_WAVES = {
        {t:'alleZerstoert', a:'VG', w:'einwarpen', a2:'CN'},
        {t:'alleZerstoert', a:'G1+G2+G3+G4', w:'nebenEnde', a2:'', fuer:'Gemini'},
        // F220: the waves no longer pile up - Cancer once Virgo is down, Aries and Iota once the depot's guard is down too.
-       // Gemini gone: Aries 5 s (original 20) later, Taurus 3 s after them; Iota 7 s (original 20), Kappa 3 s after her
+       // Gemini gone: Aries 5 s (original 20) later, Taurus 3 s after them. F222 (Silvio, 22.12.2026): Iota and the
+       // Kappa only once every hostile is gone, right at the depot - at the node they shot the Taurus down at once
        {t:'alleZerstoert', a:'G1+G2+G3+G4+VG+CN', d:5, w:'einwarpen', a2:'AR'},
        {t:'da', a:'AR', d:3, w:'einwarpen', a2:'T1'},
        {t:'da', a:'AR', d:3, w:'einwarpen', a2:'T2'},
        {t:'da', a:'AR', d:3, w:'einwarpen', a2:'T3'},
-       {t:'alleZerstoert', a:'G1+G2+G3+G4+VG+CN', d:5, w:'einwarpen', a2:'IO'},
-       {t:'da', a:'IO', d:3, w:'einwarpen', a2:'K1'},
-       {t:'da', a:'IO', d:3, w:'einwarpen', a2:'K2'},
-       {t:'da', a:'IO', d:3, w:'einwarpen', a2:'K3'},
+       {t:'alleZerstoert', a:'VG+CN+AN+AR+T1+T2+T3', wenn:[{t:'da', a:'CN'}, {t:'da', a:'T1'}], d:1, w:'einwarpen', a2:'IO', hold:true},
+       {t:'alleZerstoert', a:'VG+CN+AN+AR+T1+T2+T3', wenn:[{t:'da', a:'CN'}, {t:'da', a:'T1'}], d:1, w:'einwarpen', a2:'K1', hold:true},
+       {t:'alleZerstoert', a:'VG+CN+AN+AR+T1+T2+T3', wenn:[{t:'da', a:'CN'}, {t:'da', a:'T1'}], d:1, w:'einwarpen', a2:'K2', hold:true},
+       {t:'alleZerstoert', a:'VG+CN+AN+AR+T1+T2+T3', wenn:[{t:'da', a:'CN'}, {t:'da', a:'T1'}], d:1, w:'einwarpen', a2:'K3', hold:true},
        {t:'da', a:'T1', w:'befehl', wa:'WB', bef:{t:'chase', z:'T1+T2+T3'}},
        {t:'da', a:'AR', w:'ziel', a2:'Secure the area', kurz:'Secure area', zu:'AR+T1+T2+T3', soll:7, zaehl:'abschuss'},
        // the results
        {t:'alleZerstoert', a:'VG+CN+AN', wenn:[{t:'da', a:'CN'}, {t:'alleZerstoert', a:'G1+G2+G3+G4'}], w:'zielerfuellt', a2:'The depot is clear'},
        {t:'alleZerstoert', a:'AR+T1+T2+T3', wenn:{t:'da', a:'T1'}, w:'zielEnde', a2:'The area is secure'},
-       // the end: depot clear, Aries and Taurus gone
-       {t:'alleZerstoert', a:'VG+CN+AN+AR+T1+T2+T3', wenn:[{t:'da', a:'CN'}, {t:'da', a:'T1'}], d:3, w:'abzug', a2:'', hold:true}
+       // the end: the Kappa are out with the cargo
+       {t:'alleZerstoert', a:'K1+K2+K3', wenn:{t:'da', a:'K3'}, d:1, w:'abzug', a2:'', hold:true}
      ]},
 
   // Exodus (fs1/sm3-01a), rebuilt for round 5 (F221), factor 0.232. Convoys
@@ -7030,14 +7031,16 @@ const SCRIPT_WAVES = {
        {id:'AJ1', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', x:315.3, y:203.9, bef:{t:'wp', p:[[315.3,203.9],[430.3,203.9],[430.3,252.2],[315.3,252.2]], loop:true}},
        {id:'AJ2', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', x:426.8, y:304.9, bef:{t:'wp', p:[[426.8,304.9],[333.7,304.9],[333.7,269.8],[426.8,269.8]], loop:true}},
        {id:'AJ3', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', x:373.2, y:173.2, bef:{t:'wp', p:[[373.2,173.2],[483.0,173.2],[483.0,331.3],[373.2,331.3]], loop:true}},
-       {id:'G1', c:'sg', n:1, spr:'sgtrident', fac:'shivan', noShield:true, x:252.0, y:203.9},
-       {id:'G2', c:'sg', n:1, spr:'sgtrident', fac:'shivan', noShield:true, x:265.2, y:304.9},
-       {id:'G3', c:'sg', n:1, spr:'sgtrident', fac:'shivan', noShield:true, x:449.2, y:190.7},
-       {id:'G4', c:'sg', n:1, spr:'sgtrident', fac:'shivan', noShield:true, x:466.3, y:313.7},
-       {id:'C1', c:'fc', n:1, spr:'fcsc5', fac:'shivan', noShield:true, noWarp:true, scan:true, x:417.6, y:225.9, label:'Cargo 1'},
-       {id:'C2', c:'fc', n:1, spr:'fcsc5', fac:'shivan', noShield:true, noWarp:true, scan:true, x:395.2, y:283.0, label:'Cargo 2'},
-       {id:'C3', c:'fc', n:1, spr:'fcsac2', fac:'shivan', noShield:true, noWarp:true, scan:true, x:364.5, y:221.5, label:'Cargo 3'},
-       {id:'C4', c:'fc', n:1, spr:'fcsac2', fac:'shivan', noShield:true, noWarp:true, scan:true, x:342.5, y:278.6, label:'Cargo 4'},
+       // F222: cargo and sentry guns stand above and below the lane of the Eva and the Lucifer,
+       // whose vortex (not their middle) opens in the node
+       {id:'G1', c:'sg', n:1, spr:'sgtrident', fac:'shivan', noShield:true, x:252.0, y:168.0},
+       {id:'G2', c:'sg', n:1, spr:'sgtrident', fac:'shivan', noShield:true, x:265.2, y:350.0},
+       {id:'G3', c:'sg', n:1, spr:'sgtrident', fac:'shivan', noShield:true, x:449.2, y:172.0},
+       {id:'G4', c:'sg', n:1, spr:'sgtrident', fac:'shivan', noShield:true, x:466.3, y:340.0},
+       {id:'C1', c:'fc', n:1, spr:'fcsc5', fac:'shivan', noShield:true, noWarp:true, scan:true, x:417.6, y:166.0, label:'Cargo 1'},
+       {id:'C2', c:'fc', n:1, spr:'fcsc5', fac:'shivan', noShield:true, noWarp:true, scan:true, x:395.2, y:350.0, label:'Cargo 2'},
+       {id:'C3', c:'fc', n:1, spr:'fcsac2', fac:'shivan', noShield:true, noWarp:true, scan:true, x:364.5, y:140.0, label:'Cargo 3'},
+       {id:'C4', c:'fc', n:1, spr:'fcsac2', fac:'shivan', noShield:true, noWarp:true, scan:true, x:342.5, y:376.0, label:'Cargo 4'},
        {id:'KA1', c:'tr', n:1, spr:'trazrael', fac:'shivan', noShield:true, scan:true, wait:true, warpIn:true, x:483.0, y:225.9, bef:{t:'wp', p:[[265.7,225.9]], dep:0}, label:'ST Kali 1'},
        {id:'KA2', c:'tr', n:1, spr:'trazrael', fac:'shivan', noShield:true, scan:true, wait:true, warpIn:true, x:496.2, y:252.2, bef:{t:'wp', p:[[265.7,252.2]], dep:0}, label:'ST Kali 2'},
        {id:'KA3', c:'tr', n:1, spr:'trazrael', fac:'shivan', noShield:true, scan:true, wait:true, warpIn:true, x:483.0, y:278.6, bef:{t:'wp', p:[[265.7,278.6]], dep:0}, label:'ST Kali 3'},
@@ -7051,8 +7054,8 @@ const SCRIPT_WAVES = {
         dockTo:'C4', dockHold:3, escape:0.15, escWarp:true, label:'SFr Ratri 2'},
        {id:'GE1', c:'cr', n:1, spr:'crlilith', fac:'shivan', noShield:true, scan:true, wait:true, warpIn:true, x:505.0, y:217.1, bef:{t:'wp', p:[[265.7,217.1]], dep:0}, label:'SC Genma 1'},
        {id:'GE2', c:'cr', n:1, spr:'crlilith', fac:'shivan', noShield:true, scan:true, wait:true, warpIn:true, x:505.0, y:291.7, bef:{t:'wp', p:[[265.7,291.7]], dep:0}, label:'SC Genma 2'},
-       {id:'EV', c:'de', n:1, spr:'dedemon', fac:'shivan', noShield:true, scanSubs:true, wait:true, warpIn:true, x:525.6, y:265.4, bef:{t:'wp', p:[[265.7,265.4]]}, label:'SD Eva'},
-       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', invuln:true, noFire:true, shieldShow:true, scanSubs:true, still:true, wait:true, x:562.5, y:252.2, label:'SD Lucifer'},
+       {id:'EV', c:'de', n:1, spr:'dedemon', fac:'shivan', noShield:true, scanSubs:true, wait:true, warpIn:true, x:336.4, y:265.4, bef:{t:'wp', p:[[265.7,265.4]]}, label:'SD Eva'},
+       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', invuln:true, noFire:true, shieldShow:true, scanSubs:true, still:true, wait:true, x:284.9, y:252.2, label:'SD Lucifer'},
        {id:'RA', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', wait:true, at:'LU', atSide:80, bef:{t:'chase', z:'player'}}
      ], ev:[
        {t:'sek', a:1, w:'bonus', a2:'Scan the Shivan cargo', kurz:'Scan cargo', zu:'C1+C2+C3+C4', soll:4, zaehl:'gescannt', col:'none'},
@@ -7240,10 +7243,20 @@ const SCRIPT_WAVES = {
        {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', x:470.3, y:243.4, bef:{t:'chase', z:'GA'}},
        {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:521.2, y:225.0, bef:{t:'guard', z:'IN+BH+BH2'}},
        {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:508.0, y:239.0, bef:{t:'guard', z:'IN+BH+BH2'}},
-       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:624.4, y:445.4, bef:{t:'chase', z:'GA'}},
-       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:606.0, y:466.5, bef:{t:'chase', z:'GA'}},
-       {id:'BH2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:624.4, y:445.4, bef:{t:'chase', z:'GA'}},
-       {id:'BH2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:606.0, y:466.5, bef:{t:'chase', z:'GA'}},
+       // F222 (Silvio, 22.12.2026): the bombers come in right beside the Galatea, three times the original's
+       // number - far out none of them got a bomb away, and her own guns cut a pair down in two seconds
+       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:62, atBack:20, bef:{t:'chase', z:'GA'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:71, atBack:-2, bef:{t:'chase', z:'GA'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:71, atBack:42, bef:{t:'chase', z:'GA'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:62, atBack:-30, bef:{t:'chase', z:'GA'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:71, atBack:-52, bef:{t:'chase', z:'GA'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:71, atBack:-8, bef:{t:'chase', z:'GA'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-62, atBack:20, bef:{t:'chase', z:'GA'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-71, atBack:-2, bef:{t:'chase', z:'GA'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-71, atBack:42, bef:{t:'chase', z:'GA'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-62, atBack:-30, bef:{t:'chase', z:'GA'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-71, atBack:-52, bef:{t:'chase', z:'GA'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-71, atBack:-8, bef:{t:'chase', z:'GA'}},
        {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:764.0, y:456.0, bef:{t:'guard', z:'BH+BH2+AS+AS2+AS3+AS4'}},
        {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:728.9, y:445.4, bef:{t:'guard', z:'BH+BH2+AS+AS2+AS3+AS4'}},
        {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:738.6, y:467.4, bef:{t:'guard', z:'BH+BH2+AS+AS2+AS3+AS4'}},
@@ -7281,10 +7294,18 @@ const SCRIPT_WAVES = {
        {id:'RA12', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:764.0, y:456.0, bef:{t:'chase', z:'GA'}},
        {id:'RA12', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:728.9, y:445.4, bef:{t:'chase', z:'GA'}},
        {id:'RA12', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:738.6, y:467.4, bef:{t:'chase', z:'GA'}},
-       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:124.7, y:225.0, bef:{t:'chase', z:'GA'}},
-       {id:'AS2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:124.7, y:225.0, bef:{t:'chase', z:'GA'}},
-       {id:'AS3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:124.7, y:225.0, bef:{t:'chase', z:'GA'}},
-       {id:'AS4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:124.7, y:225.0, bef:{t:'chase', z:'GA'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:62, atBack:20, bef:{t:'chase', z:'GA'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:71, atBack:-2, bef:{t:'chase', z:'GA'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:71, atBack:42, bef:{t:'chase', z:'GA'}},
+       {id:'AS2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-62, atBack:20, bef:{t:'chase', z:'GA'}},
+       {id:'AS2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-71, atBack:-2, bef:{t:'chase', z:'GA'}},
+       {id:'AS2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-71, atBack:42, bef:{t:'chase', z:'GA'}},
+       {id:'AS3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:62, atBack:20, bef:{t:'chase', z:'GA'}},
+       {id:'AS3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:71, atBack:-2, bef:{t:'chase', z:'GA'}},
+       {id:'AS3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:71, atBack:42, bef:{t:'chase', z:'GA'}},
+       {id:'AS4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-62, atBack:20, bef:{t:'chase', z:'GA'}},
+       {id:'AS4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-71, atBack:-2, bef:{t:'chase', z:'GA'}},
+       {id:'AS4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-71, atBack:42, bef:{t:'chase', z:'GA'}},
        {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 1'},
        {id:'H2', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 2'},
        {id:'H3', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 3'},
@@ -7293,7 +7314,8 @@ const SCRIPT_WAVES = {
        {id:'H6', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 6'},
        {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:78.6, y:217.1, bef:{t:'chase', z:'H1+H2+H3+H4+H5+H6'}},
        {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:35.1, y:232.9, bef:{t:'chase', z:'H1+H2+H3+H4+H5+H6'}},
-       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', wait:true, warpIn:true, x:326.3, y:56.4, invuln:true, shieldShow:true, beamFocus:'GA', label:'SD Lucifer', bef:{t:'chase', z:'GA'}}
+       // F222: right of her, nose to her already, so she burns her without a turn
+       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', wait:true, warpIn:true, x:660.0, y:182.8, invuln:true, shieldShow:true, beamFocus:'GA', label:'SD Lucifer', bef:{t:'chase', z:'GA'}}
      ], ev:[
        {t:'sek', a:1, w:'hinweis', a2:'Defend Galatea', zu:'GA', col:'none'},
        {t:'sek', a:2, w:'einwarpen', a2:'WB'},
@@ -7442,13 +7464,13 @@ const SCRIPT_WAVES = {
        // the button can read 4/4 and fall as they go (F151: a counter counts
        // ids, so one id with four ships could only ever show 0/1).
        {id:'D1', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:4, bombCd:10, x:90, y:180, label:'GTB Delta 1'},
+        bomb:'harbinger', bombs:4, bombCd:10, y:180, label:'GTB Delta 1'},
        {id:'D2', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:4, bombCd:10, x:90, y:250, label:'GTB Delta 2'},
+        bomb:'harbinger', bombs:4, bombCd:10, y:250, label:'GTB Delta 2'},
        {id:'D3', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:4, bombCd:10, x:90, y:320, label:'GTB Delta 3'},
+        bomb:'harbinger', bombs:4, bombCd:10, y:320, label:'GTB Delta 3'},
        {id:'D4', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:4, bombCd:10, x:90, y:390, label:'GTB Delta 4'},
+        bomb:'harbinger', bombs:4, bombCd:10, y:390, label:'GTB Delta 4'},
        // The rest of the escort, at the original's own strength: Alpha, Beta
        // and Epsilon fly four apiece there, and with half of each every
        // allied ship was dead in every run (measured in v402: ten of ten,
@@ -10837,7 +10859,7 @@ const SCRIPT_WAVES = {
        {id:'MS', mark:'destroy', c:'cr', n:1, spr:'ntfcrfenris', fac:'ntf', wait:true, warpIn:true, x:750, y:185, noFlee:true, beamFocus:'PA>AV>JO', fireOnly:true, hullMul:3, beamMul:7, label:'NTC Maelstrom'},
        // Parapet and Theta come with her.
        {id:'PP', c:'co', n:1, spr:'codeimos', side:'ally', wait:true, warpIn:true, x:740, y:215, still:true, stay:true, label:'GTCv Parapet'},
-       {id:'TH', c:'fi', n:1, size:3, spr:'fiperseus', side:'ally', wait:true, x:720, y:240, label:'Theta'},
+       {id:'TH', c:'fi', n:1, size:3, spr:'fiperseus', side:'ally', wait:true, y:240, label:'Theta'},
        {id:'CO', c:'de', n:1, spr:'sdcolossus', ally:'colossus_story', side:'ally', wait:true, warpIn:true, label:'GTVA Colossus'}
      ], ev:[
        {t:'sek', a:1, w:'nebenziel', a2:'Destroy all sentry guns', kurz:'Sentry guns', zu:'S1+S2+S3+S4+S5+S6+S7+S8+S9+S14+S17', soll:11, zaehl:'vernichtet', col:'destroy'},

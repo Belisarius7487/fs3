@@ -1458,7 +1458,11 @@ function drawBombard(){
     if(!t) continue;
     const img = IMGS[e.img];
     if(!img) continue;
-    const m = mountPos(e, {dx: b.dx||0, dy: b.dy||0});
+    // F222: the hull is drawn from her model below the play plane, so the
+    // root goes to that depth too (hullPt) - or it slides along the hull
+    // with the camera.
+    const m0 = mountPos(e, {dx: b.dx||0, dy: b.dy||0});
+    const m = (typeof hullPt === 'function') ? hullPt(e, m0.x, m0.y, 0) : m0;
     // The planet keeps to the screen, the mount lives in the world - so
     // the aiming point is carried into world units before drawing.
     const tx = (typeof s2wX === 'function') ? s2wX(t.x) : t.x;

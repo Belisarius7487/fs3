@@ -1547,6 +1547,13 @@ function update(){
           const _bc = allyBombCfg(_sp.bomb, _sp.bombCd);
           if(_bc){ _a.secCfg = _bc; _a.secAmmo = (_sp.bombs != null) ? _sp.bombs : 2; }
         }
+        // F222 (M16, Iota): a place of her own in the mission - until now every
+        // one of our fighters came in at the left edge, whatever x said. In the
+        // right half of the field she faces the fight, to the left. The missions
+        // outside round 4 and 5 (16-25) were judged with the wings coming in at
+        // that edge, so their units carry no x.
+        if(_a && _sp.x!=null){ _a.x=_sp.x; _a.warpX=_sp.x;
+          if(_sp.x > MW/2 && !_sp.at){ _a.head=Math.PI; const _p=poseFor(_a.head,_a.flip); _a.ang=_p.ang; _a.flip=_p.flip; } }
         if(_a){ _a.uid=_sp.uid;if(_sp.lbl){_a.label=_sp.lbl;_a._lbl=true;} if(_sp.uid) EV_SEEN[_sp.uid]=true;
                 // Wer eine Korvette durchbringt, bekommt kein Kreuzerticket.
                 guardReward = (_a.type==='destroyer') ? 'destroyer'
@@ -1970,9 +1977,12 @@ function update(){
       if(e.warp>0){ e.warp--; continue; }
       // The platform cannot move, but it can turn. Facing the player is
       // what lets smallFire() clear its own bearing cone.
-      e.head=Math.atan2(player.y-e.y, player.x-e.x);
-      // F174 (M44): silent while hidden in the EMP field
-      if(--e.fT<=0 && !holdsFire(e)) smallFire(e, player);
+      // F222 (M20): a player in disguise, or a Ptah she cannot see, is no target.
+      if(playerSeen()){
+        e.head=Math.atan2(player.y-e.y, player.x-e.x);
+        // F174 (M44): silent while hidden in the EMP field
+        if(--e.fT<=0 && !holdsFire(e)) smallFire(e, player);
+      }
     }
     else if(e.type==='asteroid'){
       e.x+=e.vx;e.y+=e.vy;e.rot+=e.rotS;

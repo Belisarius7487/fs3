@@ -10110,6 +10110,47 @@ scenario('F221 M23: the Lucifer over Vasuda Prime is silent, the planet beam sta
   const L = byId('LU')[0]; r.there = !!L; r.silent = holdsFire(L) === true;
   r.beam = !!L.bombard && L.bombard.px === 0.14 && SCRIPT_WAVES[23].planet.fix === true;
   return r;`);
+scenario('F222 M16: the Kappa come after the victory, right at the depot, and leave with the cargo', 'm=16', `
+  const r = {early:false}; let seen = false, end = false, dock = 0;
+  for(let k=0;k<9000 && !end;k++){
+    if(k > 300 && k%50 === 0) for(const e of enemies.slice()) if(['G1','G2','G3','G4','VG','CN','AN','AR','T1','T2','T3'].includes(e.uid) && !(e.warp > 0)) FS.killId(e.uid);
+    FS.step(1); player.hp = player.maxHp;
+    const K = byId('K1').concat(byId('K2'), byId('K3'));
+    if(K.length && enemies.some(function(e){ return ['AR','T1','T2','T3'].includes(e.uid) && !e.dead; })) r.early = true;
+    if(K.length && !seen){ seen = true; r.near = K.every(function(q){ return q.x < 280*FIELD_K; }); const I = byId('IO')[0]; r.iota = !!I && Math.abs(I.x - 262*FIELD_K) < 60*FIELD_K; }
+    for(const q of K) if(q.warpOut > 0 && q.dockedTo) q._ldd = true;
+    dock = Math.max(dock, K.filter(function(q){ return q._ldd; }).length);
+    end = seen && !K.length;
+  }
+  r.early = !r.early; r.came = seen; r.gone = end; r.loaded = dock >= 2;
+  return r;`);
+scenario('F222 M20: the sentry guns take the disguised player for one of theirs', 'm=20', `
+  const r = {}; FS.step(200); let shots = 0; const f0 = smallFire;
+  smallFire = function(e, t){ if(e.type === 'sentry' && t === player) shots++; return f0.apply(this, arguments); };
+  const G = byId('G1')[0]; player.x = G.x - 150; player.y = G.y + 60; FS.step(600);
+  r.quiet = shots === 0; blowCover(); FS.step(600); r.blownFires = shots > 0;
+  return r;`);
+scenario('F222 M20: the Eva and the Lucifer come out of the node', 'm=20', `
+  const r = {}; FS.step(200); const N = SCRIPT_WAVES[20].nodes[0];
+  for(const id of ['EV','LU']){ evFire({t:'sek', w:'einwarpen', a:id, wa:id, a2:id}); FS.step(20);
+    const g = fsWarp(byId(id)[0]); r[id] = !!g && Math.hypot(g.px - N.x*FIELD_K, 0) < 20*FIELD_K; }
+  return r;`);
+scenario('F222 M22: the Lucifer arrives right of the Galatea and burns her without a turn, bombers beside her', 'm=22', `
+  const r = {}; FS.step(200); const G = byId('GA')[0];
+  evFire({t:'sek', w:'einwarpen', a:'LU', wa:'LU', a2:'LU'}); evFire({t:'sek', w:'einwarpen', a:'BH', wa:'BH', a2:'BH'}); FS.step(5);
+  const b = eBox(G); r.bombers = byId('BH').length > 2 && byId('BH').every(function(q){ return Math.max(b[0]-q.x, q.x-b[0]-b[2], b[1]-q.y, q.y-b[1]-b[3]) < 60*FIELD_K; });
+  FS.step(700); const L = byId('LU')[0]; r.right = eBox(L)[0] > b[0] + b[2]; let t = 0;
+  for(let k=0;k<1500;k++){ FS.step(1); t = Math.max(t, Math.abs(L.ang||0)); } r.noTurn = t < 0.05; r.burns = G.hp < G.maxHp*0.9;
+  return r;`);
+scenario('F222 M23: the planet beam keeps its root on the drawn hull', 'm=23', `
+  const r = {}; FS.step(300); const L = byId('LU')[0]; const z0 = f3dMidZ, b0 = bombardBand, t0 = bombardTarget; let at = null;
+  f3dMidZ = function(e){ return e === L ? -200 : 0; };
+  bombardTarget = function(){ return {x:100, y:100, r:100, h:100}; };
+  bombardBand = function(x, y){ if(!at) at = {x:x, y:y}; };
+  try{ drawBombard(); } finally { f3dMidZ = z0; bombardBand = b0; bombardTarget = t0; }
+  const m = mountPos(L, {dx:L.bombard.dx, dy:L.bombard.dy}), w = f3dPersp(m.x, m.y, -200);
+  r.drawn = !!at; r.moved = Math.hypot(w.x-m.x, w.y-m.y) > 1; r.onHull = !!at && Math.hypot(at.x-w.x, at.y-w.y) < 0.5;
+  return r;`);
 // FS2 round 2 (M61-M66)
 const R2_61 = ['LY','AC','AS','VI','LI','PI','TA','GE','SC','IB','AQ','CN','RA'];
 fs2run('M61 The Great Hunt: a realistic player', 61, {kps:2, maxSec:480, track:R2_61, extra:dpsCode({AS:1.2,IB:1.2})});

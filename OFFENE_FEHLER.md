@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F222 | **Silvios Test v592**, alle Punkte (M16, M20, M22, M23), dazu verbündete Jäger am richtigen Platz in M16 bis M25 | v593 |
 | F221 | **FS1 Runde 5 neu gebaut (M21 Evangelist, M22 Doomsday, M23 The Fall of Vasuda Prime, M24 Exodus, M25 Last Hope)** nach `/mnt/project-files/umbau/neubau/Runde5-Entwurf.md` und Silvios Entscheidungen vom 19. bis 22.12.2026 | v592 |
 | F220 | **Silvios Test v591**, alle Punkte mitbehoben (M3, M12, M16, M19, M20) | v592 |
 | F219 | **FS1 Runde 4 neu gebaut (M16 Where Eagles Dare, M17 Tenderizer, M18 Shell Game, M19 Enter the Dragon, M20 Playing Judas)** nach `/mnt/project-files/umbau/neubau/Runde4-Entwurf.md` und Silvios Entscheidungen vom 19.12.2026; neue allgemeine Bausteine siehe Abschnitt | v591 |
@@ -66,7 +67,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
-| F222 | **Silvios Test v592 (22.12.2026, sammeln, noch nicht bauen):** M16 unsere Frachter schießen die gleichzeitig ankommenden HoL-Frachter ab und springen gleich wieder ab; M20 Wachgeschütze feuern trotz Tarnung auf den Spieler, Eva und Lucifer springen hinter statt in dem Knoten ein; M22 Lucifer soll rechts von der Galatea einspringen statt darüber, Bomber springen zu weit weg ein; M23 Bombardementstrahl verschiebt sich am Rumpf je nach Blickwinkel |
 | F212 | **Restmeldungen des Abgleich-Werkzeugs ohne Silvios Entscheidung** (aus F211, 17.12.2026): M2 Befehl an W4 (sek 54) und an AC (nahe AC) lösen nie aus; M3 „Destroy the second wave“ erscheint nie (nur wenn ein Frachter entkommt); übrige statische Abweichungen M1–M5 nicht als gewollt markiert. Nicht als gewollt werten, bevor Silvio entscheidet |
 | — | Eine Prüfung, die eine doppelt belegte Missionsnummer von selbst meldet (siehe Nachtrag v333 unter F129). Angeboten am 19.11.2026, Silvios Entscheidung fehlt noch |
 | F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **28.11.2026 (v391):** in M32 melden dieselbe Prüfung drei Fälle des Musters aus M19 (Tempo fällt beim Aussprung auf null) — ein Ulysses-Flügelmann, die Ursa und ein Medusa-Bomber. Die Bastion und die Gladiator, beide auf Zeitfahrt, melden nichts; der neue Absprung im Knoten (F160) ist also sauber. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. **1.12.2026 (v394):** in M33 meldet dieselbe Prüfung fünf Fälle, alle aus denselben zwei Mustern — die Lucifer (still, Absprung in den Sol-Knoten), ein Thoth und der Flügelmann mit dem Muster aus M26 (das Bild fährt mit Anlauf in den Wirbel), zwei von der Bastion aufgestellte Kleinschiffe mit dem Muster aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu. **2.12.2026 (v398):** in M34 meldet dieselbe Prüfung drei
@@ -92,7 +92,19 @@ Gebaut (nur Werkzeuge, nichts am Spiel):
 
 Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4, M6–M13, M15 (M1, M5, M14 sauber). Darunter: M7 endet nie, wenn nicht gescannt wird; M8 endet beim starken Spieler nie (Asmodeus 1 nur Triebwerk aus, „Cover the Elysium“ erscheint nie); M10 endet beim untätigen Spieler nie. Liste: `MISSIONEN=alle node tools/nachbau.js hlp_shooter_v589_logic.html`.
 
-## F222 — Silvios Test v592 (22.12.2026), offen
+## F222 — Silvios Test v592 (22.12.2026), gebaut in v593, Urteil offen
+
+Gebaut in v593:
+- M16: Iota und Kappa springen erst ein, wenn alle Gegner weg sind, rechts neben dem Depot; sie laden die drei Container, springen mit ihnen ab, dann endet die Mission.
+- M20: Wachgeschütze fragen `playerSeen()` (global). Eva und Lucifer: Wirbelmitte auf der Knotenmitte; Container und Wachgeschütze stehen über und unter ihrer Bahn.
+- M22: Lucifer rechts der Galatea (x 660), feuert ohne Drehung. Bheema und Asura springen direkt neben der Galatea ein, dreimal so viele wie im Original (je 6, 6, 3, 3, 3, 3): einzeln fielen sie auch dort in rund 2 Sekunden, fast nur durch die Geschütze der Galatea (gemessen). Jetzt 5 bis 10 Bombenwürfe je Lauf statt 1 bis 2.
+- M23: Startstelle des Bombardementstrahls durch `hullPt` (Tiefe des gezeichneten Rumpfs).
+- Eigener Fund, global: Jeder verbündete Jäger und Bomber sprang am linken Rand ein (x = -10), egal was die Mission sagte, auch die Flüchtlingsjäger in M24 und die Startstaffeln. Jetzt gilt `x`. M16 bis M25 nutzen es; in allen anderen Missionen ist `x` aus diesen Zeilen entfernt, damit sie bleiben, wie sie beurteilt wurden (M11, M14 und M15 kippten sonst).
+- Folge: M24 und M25 gewinnen sich nicht mehr von selbst; ein untätiger Spieler kommt dort nicht zum Ende (Karte an Silvio 22.12.).
+- Großkampfschiffe der anderen neuen Missionen nachgemessen: Cain und Abel (M24) und Thunder (M25) springen rechts neben dem Knoten ein, nicht darin (Plätze aus dem Original), von Silvio nicht beanstandet.
+- Prüfungen: `fieldsim` „F222 …“, fünf Szenarien, gegen v592 rot.
+
+Silvios Befunde:
 
 - „M16: Die verbpndeten Frachter springen am Sprungknoten rein, vernichten die gleichzeitig ankommenden gegnerischen Frachter und springen dann wieder raus. WTF?“
   - Nachgestellt (v592): Taurus und Kappa springen in derselben Sekunde im Knoten ein, die Kappa schießen die Taurus in rund 4 Sekunden ab; damit sind alle Gegner weg, `abzug` greift, die Kappa springen ohne Container ab. Silvio (Karte 22.12.): „Nach dem Sieg, direkt am Depot“: Kappa (mit Iota) springen erst ein, wenn alle Gegner weg sind, laden die drei Container, springen mit ihnen ab, dann endet die Mission. Nicht gebaut, wird mit seinen weiteren Funden gebündelt.
