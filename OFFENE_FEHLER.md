@@ -95,7 +95,7 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 ## F222 — Silvios Test v592 (22.12.2026), offen
 
 - „M16: Die verbpndeten Frachter springen am Sprungknoten rein, vernichten die gleichzeitig ankommenden gegnerischen Frachter und springen dann wieder raus. WTF?“
-  - Nachgestellt (v592): Taurus und Kappa springen in derselben Sekunde im Knoten ein, die Kappa schießen die Taurus in rund 4 Sekunden ab; damit sind alle Gegner weg, `abzug` greift, die Kappa springen ohne Container ab. Karte an Silvio (22.12.): Kappa erst nach dem Sieg direkt am Depot (Empfehlung), gar nicht, oder gleichzeitig wie im Original. Antwort offen.
+  - Nachgestellt (v592): Taurus und Kappa springen in derselben Sekunde im Knoten ein, die Kappa schießen die Taurus in rund 4 Sekunden ab; damit sind alle Gegner weg, `abzug` greift, die Kappa springen ohne Container ab. Silvio (Karte 22.12.): „Nach dem Sieg, direkt am Depot“: Kappa (mit Iota) springen erst ein, wenn alle Gegner weg sind, laden die drei Container, springen mit ihnen ab, dann endet die Mission. Nicht gebaut, wird mit seinen weiteren Funden gebündelt.
   - Eigener Fund: Iota (eigener Jäger mit `warpIn`) springt am linken Feldrand ein (x etwa 0) statt an seiner Stelle beim Knoten; vermutlich reicht der Weg für eigene Jäger x nicht weiter, alle Missionen mit eigenen Jägern per `warpIn` prüfen.
 
 ## F221 — FS1 Runde 5 neu gebaut (M21 bis M25), v592, 22.12.2026, Urteil offen
