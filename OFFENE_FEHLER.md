@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F226 | **Asteroiden: Staubexplosion statt Schiffs-Druckwelle** (Silvio, 22.12.2026), v596: kurzer Blitz, graubraune Staubwolke, Staubring aus Wölkchen, Gesteinssplitter; `&dustfx=0` = alt | v596 |
+| F226 | **Asteroiden: Staubexplosion statt Schiffs-Druckwelle** (Silvio, 22.12.2026), v597: kurzer Blitz mit Funken, strukturierte braune Staubwolke (FS-Rauchbilder), Staubstreifen, kantige drehende Gesteinsbrocken mit Staubspur; Silvio sah die Bilder: „das hat was“; `&dustfx=0` = alt | v597 |
 | F225 | **Warptunnel vereinzelt nicht zu sehen** (Silvio, 22.12.2026), v596: Neigung der Scheibe am Blickstrahl gemessen (`warpLean`), Prüfstufe `warpneigung` | v596 |
 | F219 | **FS1 Runde 4 neu gebaut (M16 Where Eagles Dare, M17 Tenderizer, M18 Shell Game, M19 Enter the Dragon, M20 Playing Judas)** nach `/mnt/project-files/umbau/neubau/Runde4-Entwurf.md` und Silvios Entscheidungen vom 19.12.2026; neue allgemeine Bausteine siehe Abschnitt | v591 |
 | F218 | **Silvios Test v590 (19.12.2026)**, alle sieben Punkte im Bau von Runde 4 mitbehoben (M3, M5, M8, M11, M13, M15) | v591 |
@@ -92,10 +92,10 @@ Gebaut (nur Werkzeuge, nichts am Spiel):
 
 Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4, M6–M13, M15 (M1, M5, M14 sauber). Darunter: M7 endet nie, wenn nicht gescannt wird; M8 endet beim starken Spieler nie (Asmodeus 1 nur Triebwerk aus, „Cover the Elysium“ erscheint nie); M10 endet beim untätigen Spieler nie. Liste: `MISSIONEN=alle node tools/nachbau.js hlp_shooter_v589_logic.html`.
 
-## F226 — Asteroiden: Staubexplosion statt Druckwelle (22.12.2026), v596, Urteil offen
+## F226 — Asteroiden: Staubexplosion statt Druckwelle (22.12.2026), v597, Urteil offen
 
 - „Noch ein Punkt für die To-Do-Liste. Asteroiden haben denselben Druckwellen-Effekt wie Schiffe. Dafür brauchen wir aber einen anderen, denn es explodieren ja keine Komponenten in einem Stein. Vielmehr sollte es wie eine Staubexplosion aussehen.“
-- Look (Silvio, Karte 22.12.2026): „Staub mit kurzem Blitz“. Gebaut in `dustBlast()` (`src/63_fxanim.js`), aufgerufen aus `triggerExpl` für `asteroid`: kurzer Blitz, Staubwolke in der Mitte, Ring aus Staubwölkchen, Gesteinssplitter, keine Druckwelle, kein Feuerball. `&dustfx=0` bringt die alte Schiffsexplosion zurück. Bild geprüft (Platzhalter-Hintergrund, kein echtes Spiel).
+- Look (Silvio, Karte 22.12.2026): „Staub mit kurzem Blitz“. Gebaut in `dustBlast()` (`src/63_fxanim.js`), aufgerufen aus `triggerExpl` für `asteroid`: kurzer Blitz mit Funken, Wolke aus den FS-Rauchbildern in zwei Brauntönen, Staubstreifen, kantige Brocken mit Staubspur, keine Druckwelle, kein Feuerball. Die erste Fassung (v596, glatte Gradienten) war Silvio „ein grau-brauner matschiger Fleck“; er will Effekte künftig als Bild sehen, bevor gebaut wird. `&dustfx=0` bringt die alte Schiffsexplosion zurück. Bild geprüft (Platzhalter-Hintergrund, kein echtes Spiel).
 
 ## F225 — Warptunnel vereinzelt nicht zu sehen (22.12.2026), v596, Urteil offen
 
