@@ -16,6 +16,14 @@ Historie aus `OFFENE_FEHLER.md`, ausgelagert am 5.12.2026. Was gerade gebaut ode
 | F184 | **ABGENOMMEN** (10.12.2026, v456). **Silvios Befunde zu v450 (STR-Runde 3, Teil 1)**: M45 Kapseln erst nach der Explosion, Flügelmänner weg, Soyakaze zu spät, nur im Übungsmodus machbar; M46 Station zu klein; M47 Kappa und Omicron stehen nutzlos herum, Challenger schaut nach rechts; M48 kleines Ding im Bild, alle Gegner gehen auf den Spieler. Wortlaut und Stand im Abschnitt F184 Alles gebaut: Zielwahl „Aufteilen“ und Trümmertexturen in v452, Kappa/Omicron aus M47 entfernt in v453 | v453 |
 | F183 | **ABGENOMMEN** (10.12.2026, v456). **STR-Runde 3, Teil 1: M45 Betrayed, M46 Bad Blood (neu), M47 Exodus, M48 Forced Hand** (Entwurf `/mnt/project-files/str/Runde3-Entwurf.md`, Silvio 10.12.2026: „Ok, dann bau mal los“). Die alten Missionen 45 bis 48 sind entfernt, die NTF-Runde beginnt bei 49. Neue Rümpfe GVI Abydos, Polaris Extension und Pylon (Modelle als ZIP, nicht im Repo). Abweichungen vom Entwurf und offene Punkte im Abschnitt F183. Teil 2 (A Friend in Need, Chasing Shadows, Secrets Reborn) wartet auf Silvios Urteil zu Teil 1 | v450 |
 
+## F224 — Silvios Test v594 (22.12.2026), gebaut in v595, abgenommen 22.12.2026
+
+- „Plato Escape Pod Ausrichtung bestätige ich als gefixt.“ M9: „bestätige ich damit auch als gefixt.“ „Kappa Frachter in M24 kommen nun auch richtig ausgerichtet rein.“
+- „M18: Dobbs dockt an, fliegt los und explodiert erst dann. Ist kein wirklicher Bug, aber warum muss sie erst losfliegen bevor sie explodiert? Solange die Mission dennoch immer zu schaffen ist, musst du da nichts verändern.“ Nicht geändert. Die Explosion kommt 4 s nach dem Andocken, in der Zeit fährt sie schon an.
+- „M22: Wirklich viel mehr Platz zwischen Galatea und Lucifer ist da nicht. Du kannst die Galatea ruhig weiter nach links rücken.“ Gebaut: weitere 130 Rasterpunkte nach links (Abstand 488 m statt 204 m, mehr als eine Galatea-Länge im Spielmaßstab). Prüfung: `fieldsim` „F223 M22“ verlangt mehr als ihre Länge, gegen v594 rot.
+- „M25 läuft nun auch deutlich länger. Im Testdurchlauf jetzt hatten meine Flügelmänner allerdings kaum eine Chance. Beobachte ich weiter.“ Nichts geändert, wartet auf ihn.
+- Silvio, 22.12.2026: „Entfernung der Lucifer zur Galatea passt jetzt optimal.“
+
 ## F185 — Silvios Befunde zu v453 und v454 (10.12.2026, gebaut in v454–v456, abgenommen)
 
 Silvio, 10.12.2026, 11:33 Uhr, wörtlich:

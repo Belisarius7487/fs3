@@ -33,8 +33,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
 | F222 | **Silvios Test v592**, alle Punkte (M16, M20, M22, M23), dazu verbündete Jäger am richtigen Platz in M16 bis M25 | v593 |
-| F223 | **Silvios Test v593**: M5 Kapsel, M9 und M24 von ihm bestätigt; offen M18 (Urteil: darf so bleiben), M25 (er beobachtet die Flügelmänner) | v594 |
-| F224 | **M22:** Galatea noch weiter links, mehr Platz zur Lucifer | v595 |
+| F223 | **Silvios Test v593**: M5, M9, M22, M24 bestätigt, M18 darf so bleiben; offen nur M25 (er beobachtet die Flügelmänner) | v594 |
 | F221 | **FS1 Runde 5 neu gebaut (M21 Evangelist, M22 Doomsday, M23 The Fall of Vasuda Prime, M24 Exodus, M25 Last Hope)** nach `/mnt/project-files/umbau/neubau/Runde5-Entwurf.md` und Silvios Entscheidungen vom 19. bis 22.12.2026 | v592 |
 | F220 | **Silvios Test v591**, alle Punkte mitbehoben (M3, M12, M16, M19, M20) | v592 |
 | F219 | **FS1 Runde 4 neu gebaut (M16 Where Eagles Dare, M17 Tenderizer, M18 Shell Game, M19 Enter the Dragon, M20 Playing Judas)** nach `/mnt/project-files/umbau/neubau/Runde4-Entwurf.md` und Silvios Entscheidungen vom 19.12.2026; neue allgemeine Bausteine siehe Abschnitt | v591 |
@@ -107,15 +106,9 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
   - Ursache (gerechnet, noch nicht im Spiel angesehen): `f3dWarp()` (`src/59_field3d.js`) neigt die Scheibe um einen festen Winkel zur Bildmitte (`WARP_OVAL` 0,35). Die Kamera sieht perspektivisch, der Blickwinkel ändert sich zum Bildrand hin. Zeigt die Öffnung nach außen, schrumpft die Breite von 35 % (Mitte) auf 1 % bei etwa 62 % des Wegs zum Rand; zwischen 38 und 88 % bleibt sie unter 15 %. Betrifft links wie rechts, abhängig von der Flugrichtung.
   - Beheben: die Neigung am Blickstrahl zur Scheibe messen; wo sie schmaler als `WARP_OVAL` würde, so nachdrehen, dass sie 0,35 behält, sonst unverändert (gerechnet dann überall mindestens 0,35). Prüfung: Breite über das ganze Bild, beide Richtungen, gegen die alte Rechnung rot.
 
-## F224 — Silvios Test v594 (22.12.2026), gebaut in v595, Urteil offen
-
-- „Plato Escape Pod Ausrichtung bestätige ich als gefixt.“ M9: „bestätige ich damit auch als gefixt.“ „Kappa Frachter in M24 kommen nun auch richtig ausgerichtet rein.“
-- „M18: Dobbs dockt an, fliegt los und explodiert erst dann. Ist kein wirklicher Bug, aber warum muss sie erst losfliegen bevor sie explodiert? Solange die Mission dennoch immer zu schaffen ist, musst du da nichts verändern.“ Nicht geändert. Die Explosion kommt 4 s nach dem Andocken, in der Zeit fährt sie schon an.
-- „M22: Wirklich viel mehr Platz zwischen Galatea und Lucifer ist da nicht. Du kannst die Galatea ruhig weiter nach links rücken.“ Gebaut: weitere 130 Rasterpunkte nach links (Abstand 488 m statt 204 m, mehr als eine Galatea-Länge im Spielmaßstab). Prüfung: `fieldsim` „F223 M22“ verlangt mehr als ihre Länge, gegen v594 rot.
-- „M25 läuft nun auch deutlich länger. Im Testdurchlauf jetzt hatten meine Flügelmänner allerdings kaum eine Chance. Beobachte ich weiter.“ Nichts geändert, wartet auf ihn.
-
 ## F223 — Silvios Test v593 (22.12.2026), gebaut in v594, Urteil offen
 
+- „M25 läuft nun auch deutlich länger. Im Testdurchlauf jetzt hatten meine Flügelmänner allerdings kaum eine Chance. Beobachte ich weiter.“ Nichts geändert, wartet auf ihn.
 - Gebaut: `spawnProtected()` stellt jeden Schützling beim Erscheinen in seine Flugrichtung (Befehl oder Querfahrt); `dockStay` hält auch ein Schiff mit `dockHold` am Platz; M22 Galatea und alles um sie 70 Rasterpunkte weiter links (204 m Abstand statt 44 m); Drohnen reparieren auch auf dem Weg zur nächsten Schadstelle weiter (1,08 statt 0,26 % je Sekunde); M25 bis zu sechs weitere Wellen, solange die Drohnen arbeiten, danach kommen die Thoths.
 - Gemessen M25 (vier Läufe, guter Spieler): Hope 99 bis 100 %, Ende nach 176 bis 189 s.
 - Prüfungen: `fieldsim` „F223 …“, sechs Szenarien, gegen v593 rot.
