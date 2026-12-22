@@ -258,3 +258,72 @@ function drawTrail(b, headW){
 }
 // load the sheets with the page, so the first blast of a mission has them
 if(typeof document !== 'undefined') try{ fxLoad(); }catch(e){}
+
+// ── F226: DUST BLAST OF AN ASTEROID (v596) ──
+// A rock has no components to blow up, so it gets no fireball and none of the
+// ship shockwave: a brief white flash at the heart, a thick brown-grey dust
+// cloud, a ring of dust puffs running out and rock chips. Own small list, drawn
+// right after the FS explosions. &dustfx=0 brings the old ship blast back.
+const DUSTFX = (typeof urlNum === 'function') ? urlNum('dustfx', 1, 0, 1) : 1;
+const DUST = [];
+const DUST_CAP = 200;
+let DUST_SPR = null;
+function dustSprite(){
+  if(DUST_SPR || typeof document === 'undefined') return DUST_SPR;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(158,142,122,0.95)'); gr.addColorStop(0.5, 'rgba(138,124,106,0.55)'); gr.addColorStop(1, 'rgba(120,108,92,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  DUST_SPR = c; return c;
+}
+// R: the rock's radius in world units
+function dustBlast(x, y, R){
+  const rnd = function(a, b){ return a + Math.random()*(b - a); };
+  const add = function(o){ if(DUST.length >= DUST_CAP) DUST.shift(); o.t0 = fc; DUST.push(o); };
+  if(typeof fxFlash === 'function' && typeof fxReady === 'function' && fxReady()) fxFlash(x, y, R*1.5, 9);
+  for(let i = 0; i < 8; i++){                       // the cloud in the middle
+    const a = Math.random()*Math.PI*2, v = R*rnd(0.004, 0.012);
+    add({k:'p', x:x + Math.cos(a)*R*0.2, y:y + Math.sin(a)*R*0.2, vx:Math.cos(a)*v, vy:Math.sin(a)*v, dr:0.99, r0:R*rnd(0.5, 0.8), r1:R*rnd(1.5, 2.3), dur:rnd(150, 220), a:rnd(0.5, 0.7)});
+  }
+  for(let i = 0; i < 16; i++){                      // the ring of dust running out
+    const a = (i + Math.random())/16*Math.PI*2, v = R*rnd(0.025, 0.04);
+    add({k:'p', x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, dr:0.955, r0:R*rnd(0.35, 0.55), r1:R*rnd(0.9, 1.4), dur:rnd(90, 130), a:rnd(0.4, 0.6)});
+  }
+  for(let i = 0; i < 18; i++){                      // chips of rock
+    const a = Math.random()*Math.PI*2, v = R*rnd(0.03, 0.1);
+    add({k:'c', x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, dr:0.982, r0:R*rnd(0.05, 0.12), r1:0, dur:rnd(60, 120), a:1, g:rnd(70, 120)|0});
+  }
+}
+function tickDust(){
+  for(let i = DUST.length - 1; i >= 0; i--){
+    const d = DUST[i];
+    if(fc - d.t0 >= d.dur){ DUST.splice(i, 1); continue; }
+    d.x += d.vx; d.y += d.vy; d.vx *= d.dr; d.vy *= d.dr;
+  }
+}
+function drawDust(){
+  if(!DUST.length) return;
+  const spr = dustSprite();
+  if(!spr) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-over';
+  for(const d of DUST){
+    const p = Math.max(0, Math.min(1, (fc - d.t0)/d.dur));
+    if(d.k === 'p'){
+      const r = d.r0 + (d.r1 - d.r0)*(1 - (1 - p)*(1 - p));
+      ctx.globalAlpha = d.a*Math.pow(1 - p, 1.3)*Math.min(1, 0.3 + p*14);
+      ctx.drawImage(spr, d.x - r, d.y - r, r*2, r*2);
+    } else if(d.k === 'r'){
+      const r = d.r0 + (d.r1 - d.r0)*(1 - (1 - p)*(1 - p));
+      ctx.globalAlpha = d.a*(1 - p);
+      ctx.strokeStyle = 'rgb(176,160,138)'; ctx.lineWidth = Math.max(2, r*0.22);
+      ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, Math.PI*2); ctx.stroke();
+    } else {
+      ctx.globalAlpha = Math.min(1, (1 - p)*1.6);
+      ctx.fillStyle = 'rgb(' + (d.g + 25) + ',' + (d.g + 12) + ',' + d.g + ')';
+      const s = Math.max(1.5/CAM.z, d.r0);
+      ctx.fillRect(d.x - s/2, d.y - s/2, s, s);
+    }
+  }
+  ctx.restore();
+}

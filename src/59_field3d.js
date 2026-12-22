@@ -2831,6 +2831,34 @@ function f3dWarpLoad(){
   return false;
 }
 const F3D_WP_GLOW = new Float32Array(36);
+// F225: the lean of the warp disc, measured along the ray from the eye. The
+// disc leans about its own axis by al from the screen's depth axis; a fixed al
+// looked edge-on wherever the ray to the disc ran along it (off to the side,
+// bow outwards). al is turned until the ray meets the disc at the same angle
+// as in the middle of the screen (width WARP_OVAL of its height).
+// (px,py): the disc, (fx,fy): the way through, pz: its depth, (mcx,mcy): the
+// world point in the middle of the screen, Dz: the eye's distance.
+function warpLean(px, py, fx, fy, pz, mcx, mcy, Dz){
+  const c0 = WARP_OVAL, nl = Math.hypot(fx, fy) || 1;
+  const wx = fx/nl, wy = -fy/nl;                    // way through, in the world plane
+  let al = Math.acos(c0);
+  const rx = px - mcx, ry = -py + mcy, rz = (pz || 0) - Dz, rl = Math.hypot(rx, ry, rz) || 1;
+  const A = (wx*rx + wy*ry)/rl, B = rz/rl, Rr = Math.hypot(A, B), dl = Math.atan2(B, A), a0 = al;
+  if(Rr > c0){
+    let best = null, bd = 9;
+    for(const sg of [1, -1]){
+      const q = Math.asin(sg*c0/Rr);
+      for(const cand of [q - dl, Math.PI - q - dl]){
+        let t = cand; while(t > Math.PI) t -= 2*Math.PI; while(t < -Math.PI) t += 2*Math.PI;
+        if(Math.cos(t) < 0.05) continue;
+        const d = Math.abs(t - a0);
+        if(d < bd){ bd = d; best = t; }
+      }
+    }
+    if(best !== null) al = best;
+  }
+  return al;
+}
 // px, py: where the vortex stands; fx, fy: the way through it; WS: its
 // size across; wS: how far open (0..1); alpha; seed: its own start frame.
 // False: not drawn (no 3D) - the caller draws the old picture.
@@ -2865,9 +2893,10 @@ function f3dWarp(px, py, fx, fy, WS, wS, alpha, seed, knossos, pz){
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND);
   const cam = f3dVP();
   // the disc: its axis along the way through, leaned towards the camera
-  const c = WARP_OVAL, s = Math.sqrt(1 - c*c);
-  const nl = Math.hypot(fx, fy) || 1;
-  const n = [fx/nl*s, -fy/nl*s, c], u = f3dNorm([n[1], -n[0], 0]), v = f3dCross(n, u);
+  const nl = Math.hypot(fx, fy) || 1, wx = fx/nl, wy = -fy/nl;   // F225: see warpLean
+  const al = warpLean(px, py, fx, fy, pz, mcx, mcy, Dz);
+  const c = Math.cos(al), s = Math.sin(al);
+  const n = [wx*s, wy*s, c], u = f3dNorm([n[1], -n[0], 0]), v = f3dCross(n, u);
   const th = fc*WARP_SPIN/TICK_HZ + (seed || 0), ct = Math.cos(th), st = Math.sin(th);
   const X = [u[0]*ct + v[0]*st, u[1]*ct + v[1]*st, u[2]*ct + v[2]*st];
   const Y = [-u[0]*st + v[0]*ct, -u[1]*st + v[1]*ct, -u[2]*st + v[2]*ct];

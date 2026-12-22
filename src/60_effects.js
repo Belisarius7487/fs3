@@ -705,7 +705,10 @@ function triggerExplBody(x, y, shipType, faction, src) {
     fxCapBlast(x, y, shipType, src, r1,g1,b1, r2,g2,b2);
     return;
   }
-  if(shipType==='fighter'||shipType==='asteroid') {
+  if(shipType==='asteroid' && DUSTFX){
+    // F226: a rock has no components to blow up - dust instead of the ship blast
+    dustBlast(x, y, (src && src.sc) ? AST_R*src.sc : AST_R);
+  } else if(shipType==='fighter'||shipType==='asteroid') {
     // v216: the fireball as wide as twice her hull (FS Exp05)
     spawnFireball(x,y,(src && typeof fxHull === 'function') ? Math.max(40, fxHull(src, 30).L*0.8) : 40,50);
     spawnRing(x,y,65,35,3,r1,g1,b1);
@@ -1205,7 +1208,7 @@ function update(){
   if(GS==='title'){ fc++; tickStars(); tickNebula(); return; }
   sndTick();                          // freezes the sound while paused
   if(paused) return;                  // covers the settings panel too
-  fc++;tickStars();dmgEmitAll();tickParts();if(typeof tickFxAnims==='function')tickFxAnims();if(typeof chargeTick==='function')chargeTick();if(typeof perfTick==='function')perfTick();tickHulks();if(typeof f3dTickHulks==='function')f3dTickHulks();tickNebula();tickFinale();tickDanger();tickBlastFuses();
+  fc++;tickStars();dmgEmitAll();tickParts();if(typeof tickFxAnims==='function')tickFxAnims();if(typeof tickDust==='function')tickDust();if(typeof chargeTick==='function')chargeTick();if(typeof perfTick==='function')perfTick();tickHulks();if(typeof f3dTickHulks==='function')f3dTickHulks();tickNebula();tickFinale();tickDanger();tickBlastFuses();
   plogTick();
   // Der Abbau stand unter "if(GS!=='playing')return;". Nach einem Game
   // Over lief update() also nie mehr bis dorthin, waehrend draw() den

@@ -104,6 +104,7 @@ run "wpnsim"   node wpnsim.js   "$LOGIC"
 run "nctest"   node nctest.js   "$LOGIC"
 run "glsltest" node glsltest.js "$LOGIC"
 run "endsim"   node endsim.js   "$LOGIC"
+run "warpneigung" node warpneigung.js "$LOGIC"
 # Silvio 18.12.2026: a delivery has to stand on firm ground. Every changed
 # rebuilt mission is played with four players (strong, weak, one who fights
 # but never scans, idle); each must reach the end, and every finding of the

@@ -254,7 +254,8 @@ function draw(){
   // F63/F70 (v258): hull-bound effects drawn at her depth (hullFxView)
   if(typeof hullFxView==='function') hullFxView(true);
   try{drawParts();}catch(ep){}
-  try{ if(typeof drawFxAnims==='function') drawFxAnims(); }catch(ef){ ctx.restore(); }   // v216: FS explosions
+  try{ if(typeof drawFxAnims==='function') drawFxAnims(); }catch(ef){ ctx.restore(); }
+  try{ if(typeof drawDust==='function') drawDust(); }catch(ed){ ctx.restore(); }   // F226   // v216: FS explosions
   if(typeof hullFxView==='function') hullFxView(false);
   // v275 (F89): the Phidias drones' repair beams, over the hull they work on
   try{ if(typeof drawRepairBeams==='function') drawRepairBeams(); }catch(er){ ctx.restore(); }
