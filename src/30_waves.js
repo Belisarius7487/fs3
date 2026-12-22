@@ -618,6 +618,14 @@ function setDockOrder(a, sp){
   // Andockpunkt hoch.
   a.minY = HUD_H+20*FIELD_K; a.maxY = MH-20*FIELD_K;
 }
+// Where an order takes a ship first, as a field x: the jump node she leaves
+// by or her first waypoint. null for an order without a fixed place.
+function ordFirstX(b){
+  if(!b) return null;
+  if(b.t === 'depart' && b.node){ const n = jnById(b.node); return n ? n.x*FIELD_K : null; }
+  if(b.t === 'wp' && b.p && b.p.length) return b.p[0][0]*FIELD_K;
+  return null;
+}
 function spawnProtected(sp){
   const a = mkEnemy(sp.type==='protect' ? protectType(sp.spr) : sp.type, sp.spr, sp.y);
   if(!a) return;
@@ -698,6 +706,16 @@ function spawnProtected(sp){
       // was mirrored round the moment her vortex closed (M13, the Halkins)
       a.ang = 0; a.head = (spriteFacing(a.img) === 'right') !== a.flip ? 0 : Math.PI; }
   }
+  // F223 (Silvio, 22.12.2026, M24: "warpen nach rechts ausgerichtet rein,
+  // müssen sich dann drehen"): a ship jumping in with an order to fly
+  // somewhere comes out of her vortex on the side that first goal lies.
+  if(sp.warpIn && !sp.dockTo && !sp.cross && sp.uid){
+    const _gx = ordFirstX(ORD_DEFS[sp.uid]);
+    if(_gx != null && Math.abs(_gx - a.x) > 1){
+      a.flip = needsFlip(a.img, _gx < a.x);
+      a.ang = 0; a.head = _gx < a.x ? Math.PI : 0;
+    }
+  }
   // F89 (v268): an escape pod that flies into the hangar of a ship with a
   // bay (land:'GA'), with a fighter's curves instead of a straight line.
   if(sp.land){
@@ -724,8 +742,10 @@ function spawnProtected(sp){
     // as for a ship jumping in to dock (F177) - a Satis or a Bast running
     // to the right came out of her vortex with her heading still to the
     // left and turned round on the spot.
-    if(typeof frFlies === 'function' && frFlies(a)){
-      a.ang = 0; a.head = (spriteFacing(a.img) === 'right') !== a.flip ? 0 : Math.PI; }
+    // F223 (Silvio, 22.12.2026, M5: the Plato's pod "macht eine interessante
+    // Drehung"): every hull that crosses, not only freighters - a pod started
+    // with her heading to the left and turned over while flying right.
+    a.ang = 0; a.head = sp.cross < 0 ? Math.PI : 0;
     if(sp.x == null) a.x = (sp.cross < 0) ? MW+40*FIELD_K : -40*FIELD_K;
   }
   allies.push(a);
@@ -1412,7 +1432,9 @@ function tickDocking(){
       if(typeof plogEvent === 'function') plogEvent(plogName(e) + ' has ' + plogName(t) + ' in tow', 'good');
       continue;
     }
-    if(e.dockHold){
+    // F223 (M18): dockStay holds her here too - the Dobbs and the Stern jumped
+    // out with their containers before the traps went off.
+    if(e.dockHold && !e.dockStay){
       // F174 (M40): dockTake - the ship she holds on goes with her, both
       // through one vortex (tickDockWarp pairs them) and facing the same
       // way, as she came up alongside (F101). A Shivan transport makes off
@@ -5781,7 +5803,7 @@ const SCRIPT_WAVES = {
       abgleich:{gewollt:{'pruefung:ende:untaetig':'Silvio 22.12.2026: Spieler muss taetig werden (wie M19, M21)'}, namen:{HO:'Hope', W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', EP:'Epsilon', PI:'Pi', IN:'Indra', IN2:'Indra#2', AJ:'Arjuna',
                        AS:'Asura', AS2:'Asura#2', BH:'Bheema', KR:'Krishna', LI:'Lightning', TH:'Thunder', VS:'Vishnu', ME:'Mecross',
                        DU:'Durga 1+Durga 2+Durga 3', DU4:'Durga 4', KA:'Kali', KA2:'Kali#2', RA:'Rama', RA2:'Rama#2', MU:'Mu', RO:'Rho',
-                       IS:'Isis Repair'}},
+                       IS:'Isis Repair', BH2:'Bheema', KR2:'Krishna', IN3:'Indra', DU5:'Durga', KA3:'Kali', RA3:'Rama', BH3:'Bheema', KR3:'Krishna', KA4:'Kali', RA4:'Rama', BH4:'Bheema', KR4:'Krishna'}},
       ziel:'Protect the PVD Hope', zielKurz:'Hope', zielZu:'HO',
       brief:{text:'The PVD Hope escaped Antares, but got badly beaten and is now holding '+
                   'position awaiting urgent repairs. A Vasudan transport is sending repair '+
@@ -5839,6 +5861,41 @@ const SCRIPT_WAVES = {
        {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:530.0, y:223.2, bef:{t:'guard', z:'KA+KA2'}},
        {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:559.9, y:199.5, bef:{t:'guard', z:'KA+KA2'}},
        {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:530.0, y:223.2, bef:{t:'guard', z:'KA+KA2'}},
+       // F223 (Silvio, 22.12.2026: "Ruhig mehr gegnerwellen"): these come one after the other for as long as
+       // the drones still work on her - none once she is repaired or the Isis is lost
+       {id:'BH2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:623.1, y:217.1, bef:{t:'chase', z:'HO'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:631.0, y:208.3, bef:{t:'chase', z:'HO'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:628.8, y:228.1, bef:{t:'chase', z:'HO'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:627.9, y:199.5, bef:{t:'guard', z:'BH2'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:620.0, y:234.7, bef:{t:'guard', z:'BH2'}},
+       {id:'IN3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:625.7, y:186.8, bef:{t:'chase', z:'HO'}},
+       {id:'IN3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:614.7, y:200.0, bef:{t:'chase', z:'HO'}},
+       {id:'IN3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:644.6, y:195.6, bef:{t:'chase', z:'HO'}},
+       {id:'DU5', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:722.3, y:223.2, bef:{t:'chase', z:'HO'}},
+       {id:'DU5', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:718.8, y:212.7, bef:{t:'chase', z:'HO'}},
+       {id:'DU5', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:715.7, y:234.7, bef:{t:'chase', z:'HO'}},
+       {id:'KA3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:559.9, y:217.1, bef:{t:'chase', z:'HO'}},
+       {id:'KA3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:544.9, y:225.9, bef:{t:'chase', z:'HO'}},
+       {id:'KA3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:548.4, y:208.3, bef:{t:'chase', z:'HO'}},
+       {id:'KA3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:555.9, y:234.7, bef:{t:'chase', z:'HO'}},
+       {id:'RA3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:559.9, y:199.5, bef:{t:'guard', z:'KA3'}},
+       {id:'RA3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:530.0, y:223.2, bef:{t:'guard', z:'KA3'}},
+       {id:'BH3', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:623.1, y:217.1, bef:{t:'chase', z:'HO'}},
+       {id:'BH3', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:631.0, y:208.3, bef:{t:'chase', z:'HO'}},
+       {id:'BH3', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:628.8, y:228.1, bef:{t:'chase', z:'HO'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:627.9, y:199.5, bef:{t:'guard', z:'BH3'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:620.0, y:234.7, bef:{t:'guard', z:'BH3'}},
+       {id:'KA4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:559.9, y:217.1, bef:{t:'chase', z:'HO'}},
+       {id:'KA4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:544.9, y:225.9, bef:{t:'chase', z:'HO'}},
+       {id:'KA4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:548.4, y:208.3, bef:{t:'chase', z:'HO'}},
+       {id:'KA4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:555.9, y:234.7, bef:{t:'chase', z:'HO'}},
+       {id:'RA4', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:559.9, y:199.5, bef:{t:'guard', z:'KA4'}},
+       {id:'RA4', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:530.0, y:223.2, bef:{t:'guard', z:'KA4'}},
+       {id:'BH4', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:623.1, y:217.1, bef:{t:'chase', z:'HO'}},
+       {id:'BH4', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:631.0, y:208.3, bef:{t:'chase', z:'HO'}},
+       {id:'BH4', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:628.8, y:228.1, bef:{t:'chase', z:'HO'}},
+       {id:'KR4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:627.9, y:199.5, bef:{t:'guard', z:'BH4'}},
+       {id:'KR4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:620.0, y:234.7, bef:{t:'guard', z:'BH4'}},
        {id:'MU', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, warpIn:true, x:460.2, y:212.7, bef:{t:'guard', z:'HO'}},
        {id:'MU', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, warpIn:true, x:463.7, y:223.2, bef:{t:'guard', z:'HO'}},
        {id:'MU', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, warpIn:true, x:454.9, y:233.8, bef:{t:'guard', z:'HO'}},
@@ -5875,9 +5932,27 @@ const SCRIPT_WAVES = {
        {t:'da', a:'IS', w:'nebenziel', a2:'Protect the PVT Isis', kurz:'PVT Isis', zu:'IS'},
        {t:'vernichtet', a:'IS', w:'nebenFail', a2:'The PVT Isis is lost', fuer:'PVT Isis'},
        {t:'repariert', a:'HO', w:'nebenOk', a2:'The repairs are done', fuer:'PVT Isis'},
+       // F223: the drones' work is over, one way or the other
+       {t:'repariert', a:'HO', w:'merken', a2:'fertig'},
+       {t:'vernichtet', a:'IS', w:'merken', a2:'fertig'},
+       {t:'reparaturGescheitert', a:'IS', w:'merken', a2:'fertig'},
+       {t:'alleZerstoert', a:'KA+KA2+RA+RA2', d:1, solange:[{t:'vernichtet', a:'HO'}, {t:'gemerkt', a:'fertig'}], w:'einwarpen', a2:'BH2'},
+       {t:'alleZerstoert', a:'KA+KA2+RA+RA2', d:1, solange:[{t:'vernichtet', a:'HO'}, {t:'gemerkt', a:'fertig'}], w:'einwarpen', a2:'KR2'},
+       {t:'alleZerstoert', a:'BH2+KR2', d:1, solange:[{t:'vernichtet', a:'HO'}, {t:'gemerkt', a:'fertig'}], w:'einwarpen', a2:'IN3'},
+       {t:'alleZerstoert', a:'BH2+KR2', d:1, solange:[{t:'vernichtet', a:'HO'}, {t:'gemerkt', a:'fertig'}], w:'einwarpen', a2:'DU5'},
+       {t:'alleZerstoert', a:'IN3+DU5', d:1, solange:[{t:'vernichtet', a:'HO'}, {t:'gemerkt', a:'fertig'}], w:'einwarpen', a2:'KA3'},
+       {t:'alleZerstoert', a:'IN3+DU5', d:1, solange:[{t:'vernichtet', a:'HO'}, {t:'gemerkt', a:'fertig'}], w:'einwarpen', a2:'RA3'},
+       {t:'alleZerstoert', a:'KA3+RA3', d:1, solange:[{t:'vernichtet', a:'HO'}, {t:'gemerkt', a:'fertig'}], w:'einwarpen', a2:'BH3'},
+       {t:'alleZerstoert', a:'KA3+RA3', d:1, solange:[{t:'vernichtet', a:'HO'}, {t:'gemerkt', a:'fertig'}], w:'einwarpen', a2:'KR3'},
+       {t:'alleZerstoert', a:'BH3+KR3', d:1, solange:[{t:'vernichtet', a:'HO'}, {t:'gemerkt', a:'fertig'}], w:'einwarpen', a2:'KA4'},
+       {t:'alleZerstoert', a:'BH3+KR3', d:1, solange:[{t:'vernichtet', a:'HO'}, {t:'gemerkt', a:'fertig'}], w:'einwarpen', a2:'RA4'},
+       {t:'alleZerstoert', a:'KA4+RA4', d:1, solange:[{t:'vernichtet', a:'HO'}, {t:'gemerkt', a:'fertig'}], w:'einwarpen', a2:'BH4'},
+       {t:'alleZerstoert', a:'KA4+RA4', d:1, solange:[{t:'vernichtet', a:'HO'}, {t:'gemerkt', a:'fertig'}], w:'einwarpen', a2:'KR4'},
        // the Vasudan guard arrives: she is safe, the end hangs on it as in the original
-       {t:'alleZerstoert', a:'KA+KA2+RA+RA2', d:4, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'MU'},
-       {t:'alleZerstoert', a:'KA+KA2+RA+RA2', d:4, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'RO'},
+       {t:'gemerkt', a:'fertig', d:4, wenn:{t:'alleZerstoert', a:'KA+KA2+RA+RA2'}, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'MU'},
+       {t:'feldFrei', b:4, wenn:{t:'alleZerstoert', a:'KA+KA2+RA+RA2'}, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'MU'},
+       {t:'gemerkt', a:'fertig', d:4, wenn:{t:'alleZerstoert', a:'KA+KA2+RA+RA2'}, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'RO'},
+       {t:'feldFrei', b:4, wenn:{t:'alleZerstoert', a:'KA+KA2+RA+RA2'}, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'RO'},
        {t:'da', a:'MU', solange:{t:'vernichtet', a:'IS'}, w:'nebenOk', a2:'The PVT Isis came through', fuer:'PVT Isis'},
        {t:'da', a:'MU', w:'zielerfuellt', a2:'The Hope is safe'},
        {t:'da', a:'MU', d:3, w:'abzug', a2:'', hold:true},
@@ -7221,7 +7296,7 @@ const SCRIPT_WAVES = {
   // Galatea dies here, by fire alone (Silvio, 19.12.2026: no scuttling), and
   // the mission never ends before that. "Defend Galatea" is a hint, no order.
   22:{name:'Doomsday', era:'fs1', orig:20, mass:0.459, ship:'bomedusa', fac:'hol', o:'clear', live:30,
-      start:[292.9, 191.2],
+      start:[222.9, 191.2],
       abgleich:{namen:{GA:'Galatea', LU:'Lucifer', W:'Alpha 2', WG:'Gamma', WB:'Beta', DL:'Delta', IN:'Indra', AJ:'Arjuna', BH:'Bheema', BH2:'Bheema#2',
                        RA:'Rama', RA2:'Rama#2', RA3:'Rama', RA4:'Rama', RA5:'Rama', RA6:'Rama', RA7:'Rama', RA8:'Rama', RA9:'Rama', RA10:'Rama',
                        RA11:'Rama', RA12:'Rama', AS:'Asura', AS2:'Asura#2', AS3:'Asura#3', AS4:'Asura#4', KR:'Krishna',
@@ -7231,18 +7306,18 @@ const SCRIPT_WAVES = {
                   'pods. The Lucifer has been spotted in the area as well, so be prepared '+
                   'for anything.',
              ziele:['Defend the Galatea', 'Cover the escape pods']}, u:[
-       {id:'GA', c:'de', n:1, spr:'deorionright', side:'ally', x:404.0, y:182.8, home:true, stay:true, noWarp:true, noShield:true, label:'GTD Galatea', bef:{t:'stay'}},
-       {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:278.4, y:189.9, bef:{t:'guard', z:'GA'}},
-       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:258.2, y:225.0, bef:{t:'guard', z:'GA'}},
-       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:273.1, y:234.7, bef:{t:'guard', z:'GA'}},
+       {id:'GA', c:'de', n:1, spr:'deorionright', side:'ally', x:334.0, y:182.8, home:true, stay:true, noWarp:true, noShield:true, label:'GTD Galatea', bef:{t:'stay'}},   // F223: 70 further left, room between her bow and the Lucifer's
+       {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:208.4, y:189.9, bef:{t:'guard', z:'GA'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:188.2, y:225.0, bef:{t:'guard', z:'GA'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:203.1, y:234.7, bef:{t:'guard', z:'GA'}},
        {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, at:'GA', atSide:45, bef:{t:'guard', z:'GA'}},
        {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, at:'GA', atSide:45, bef:{t:'guard', z:'GA'}},
        {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'GA', atSide:45, bef:{t:'none'}},
        {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'GA', atSide:45, bef:{t:'none'}},
-       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', x:492.7, y:225.0, bef:{t:'chase', z:'GA'}},
-       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', x:470.3, y:243.4, bef:{t:'chase', z:'GA'}},
-       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:521.2, y:225.0, bef:{t:'guard', z:'IN+BH+BH2'}},
-       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:508.0, y:239.0, bef:{t:'guard', z:'IN+BH+BH2'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', x:422.7, y:225.0, bef:{t:'chase', z:'GA'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', x:400.3, y:243.4, bef:{t:'chase', z:'GA'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:451.2, y:225.0, bef:{t:'guard', z:'IN+BH+BH2'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:438.0, y:239.0, bef:{t:'guard', z:'IN+BH+BH2'}},
        // F222 (Silvio, 22.12.2026): the bombers come in right beside the Galatea, three times the original's
        // number - far out none of them got a bomb away, and her own guns cut a pair down in two seconds
        {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:62, atBack:20, bef:{t:'chase', z:'GA'}},

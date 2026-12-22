@@ -10151,6 +10151,36 @@ scenario('F222 M23: the planet beam keeps its root on the drawn hull', 'm=23', `
   const m = mountPos(L, {dx:L.bombard.dx, dy:L.bombard.dy}), w = f3dPersp(m.x, m.y, -200);
   r.drawn = !!at; r.moved = Math.hypot(w.x-m.x, w.y-m.y) > 1; r.onHull = !!at && Math.hypot(at.x-w.x, at.y-w.y) < 0.5;
   return r;`);
+// F223 (Silvio's test of v593)
+scenario('F223 M5: the pod of the Plato starts nose first', 'm=5', `
+  const r = {}; FS.step(100); evFire({t:'sek', w:'einwarpen', a:'H1', wa:'H1', a2:'H1'}); FS.step(3); const H = byId('H1')[0]; let t = 0;
+  for(let k=0;k<200;k++){ const n = fsNose(H); t = Math.max(t, Math.abs(Math.atan2(n.y, n.x))); FS.step(1); } r.there = !!H; r.noseFirst = t < 0.4;
+  return r;`);
+scenario('F223 M9: the convoy jumps in facing the way it flies', 'm=9', `
+  const r = {}; FS.step(100); for(const id of ['AN','OM']) evFire({t:'sek', w:'einwarpen', a:id, wa:id, a2:id}); FS.step(20);
+  for(const id of ['AN','OM']) r[id] = byId(id).length > 0 && byId(id).every(function(q){ return fsNose(q).x < -0.8; });
+  return r;`);
+scenario('F223 M24: the Kappa freighters jump in facing their node', 'm=24', `
+  const r = {}; FS.step(100); for(const id of ['K9','K10','K11','K1','K2','K3']) evFire({t:'sek', w:'einwarpen', a:id, wa:id, a2:id}); FS.step(20);
+  for(const id of ['K9','K10','K11','K1','K2','K3']) r[id] = byId(id).length > 0 && byId(id).every(function(q){ return fsNose(q).x < -0.8; });
+  return r;`);
+scenario('F223 M18: the traps go off - the Dobbs and the Stern blow up with their containers', 'm=18', `
+  const r = {}; FS.step(100); for(const id of ['K3','K4']) for(const q of byId(id)) q.invuln = true;
+  if(!byId('K3').length){ for(const f of ['F2','F3','F4']) evFire({t:'sek', w:'abwerfen', a:f, wa:f, a2:f}); }
+  for(const id of ['DO','ST']) evFire({t:'sek', w:'einwarpen', a:id, wa:id, a2:id});
+  for(let k=0;k<6000 && !(EV_SEEN.ST && !byId('ST').length);k++){ for(const e of enemies) if(!e.dead && isSmallShip(e)){ e.hp = 0; damageEnemy(e, 99999); } for(const q of byId('DO').concat(byId('ST'))) q.shieldT = 0; FS.step(1); }
+  r.dobbs = !byId('DO').length && !EV_LEFT.DO; r.k3 = !byId('K3').length && !EV_LEFT.K3; r.stern = !byId('ST').length && !EV_LEFT.ST; r.k4 = !byId('K4').length && !EV_LEFT.K4;
+  return r;`);
+scenario('F223 M22: air between the bows of the Lucifer and the Galatea', 'm=22', `
+  const r = {}; FS.step(200); evFire({t:'sek', w:'einwarpen', a:'LU', wa:'LU', a2:'LU'}); FS.step(900);
+  const G = eBox(byId('GA')[0]), L = eBox(byId('LU')[0]); r.metres = Math.round((L[0] - G[0] - G[2])/SHEET_UPM); r.air = r.metres > 150; r.galateaInField = G[0] > 0;
+  return r;`);
+scenario('F223 M25: ten drones mend at the rate the mission sets', 'm=25', `
+  const r = {}; FS.step(100); evFire({t:'sek', w:'einwarpen', a:'IS', wa:'IS', a2:'IS'}); const H = byId('HO')[0], I = SCRIPT_WAVES[25].u.find(function(u){ return u.id === 'IS'; });
+  const clear = function(){ for(const e of enemies) if(!e.dead && isSmallShip(e)){ e.hp = 0; damageEnemy(e, 99999); } };
+  for(let k=0;k<2500;k++){ clear(); FS.step(1); } const h0 = H.hp/H.maxHp; for(let k=0;k<2000;k++){ clear(); FS.step(1); }
+  const pct = (H.hp/H.maxHp - h0)*100/20; r.pct = Math.round(pct*100)/100; r.atRate = H.hp >= H.maxHp || pct > I.repPct*0.85;
+  return r;`);
 // FS2 round 2 (M61-M66)
 const R2_61 = ['LY','AC','AS','VI','LI','PI','TA','GE','SC','IB','AQ','CN','RA'];
 fs2run('M61 The Great Hunt: a realistic player', 61, {kps:2, maxSec:480, track:R2_61, extra:dpsCode({AS:1.2,IB:1.2})});

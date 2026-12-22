@@ -162,9 +162,13 @@ function droneTick(e){
   const h = repHoldPt(S, e.spot);
   const dh = Math.hypot(h.x - e.x, h.y - e.y);
   if(e.mode === 'out'){
+    // F223 (M25): the hop from one mark to the next is part of her work.
+    // Only beaming drones used to count, so the hull came back at a quarter
+    // of the rate the mission sets (repPct).
+    if(e.worked) S.hp = Math.min(S.maxHp, S.hp + repRate(t, S));
     flyDrone(e, h.x, h.y, true);
     if(dh < REP_ARRIVE){
-      e.mode = 'beam'; repBeam(e, true);
+      e.mode = 'beam'; e.worked = true; repBeam(e, true);
       // how long its mark takes: the marks left share out the time the
       // hull still needs, so the last one goes about as she is full
       const D = S.dm, left = D ? D.scorch.length + D.gashes.filter(function(g){ return !g.fixed; }).length : 0;
