@@ -261,13 +261,15 @@ if(typeof document !== 'undefined') try{ fxLoad(); }catch(e){}
 
 // ── F226: DUST BLAST OF AN ASTEROID (v596) ──
 // A rock has no components to blow up, so it gets no fireball and none of the
-// ship shockwave: a brief white flash at the heart, a thick brown-grey dust
-// cloud, a ring of dust puffs running out and rock chips. Own small list, drawn
-// right after the FS explosions. &dustfx=0 brings the old ship blast back.
+// ship shockwave: a brief flash and a few sparks at the heart, a textured dust
+// cloud (the FS smoke frames, tinted rock-brown in two tones), puffs running
+// out in a ring, and tumbling angular chunks of rock that trail dust.
+// Own small list, drawn right after the FS explosions. &dustfx=0 brings the
+// old ship blast back.
 const DUSTFX = (typeof urlNum === 'function') ? urlNum('dustfx', 1, 0, 1) : 1;
 const DUST = [];
-const DUST_CAP = 200;
-let DUST_SPR = null;
+const DUST_CAP = 260;
+let DUST_SPR = null, DUST_TINT = null;
 function dustSprite(){
   if(DUST_SPR || typeof document === 'undefined') return DUST_SPR;
   const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -276,53 +278,100 @@ function dustSprite(){
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   DUST_SPR = c; return c;
 }
+// the FS smoke sheet in two rock tones: [dark brown, light tan]; null while it is not loaded
+function dustTints(){
+  if(DUST_TINT) return DUST_TINT;
+  if(typeof document === 'undefined' || typeof fxReady !== 'function' || !fxReady() || !FX_IMG.smoke || !FX_IMG.smoke.width) return null;
+  const im = FX_IMG.smoke, out = [];
+  for(const col of ['rgb(92,66,44)', 'rgb(196,170,134)']){
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d');
+    g.drawImage(im, 0, 0);
+    g.globalCompositeOperation = 'source-atop';
+    g.globalAlpha = 0.78; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height);
+    out.push(c);
+  }
+  DUST_TINT = out; return out;
+}
 // R: the rock's radius in world units
 function dustBlast(x, y, R){
   const rnd = function(a, b){ return a + Math.random()*(b - a); };
-  const add = function(o){ if(DUST.length >= DUST_CAP) DUST.shift(); o.t0 = fc; DUST.push(o); };
-  if(typeof fxFlash === 'function' && typeof fxReady === 'function' && fxReady()) fxFlash(x, y, R*1.5, 9);
-  for(let i = 0; i < 8; i++){                       // the cloud in the middle
-    const a = Math.random()*Math.PI*2, v = R*rnd(0.004, 0.012);
-    add({k:'p', x:x + Math.cos(a)*R*0.2, y:y + Math.sin(a)*R*0.2, vx:Math.cos(a)*v, vy:Math.sin(a)*v, dr:0.99, r0:R*rnd(0.5, 0.8), r1:R*rnd(1.5, 2.3), dur:rnd(150, 220), a:rnd(0.5, 0.7)});
+  const add = function(o){ if(DUST.length >= DUST_CAP) DUST.shift(); o.t0 = fc; o.cu = rnd(-0.0008, 0.0008); DUST.push(o); };
+  if(typeof fxFlash === 'function' && typeof fxReady === 'function' && fxReady()) fxFlash(x, y, R*1.3, 8);
+  if(typeof sparkDebris === 'function') sparkDebris(x, y, 14, 255, 215, 150, true);
+  // the body of the cloud: dark puffs below, light ones above, all turning slowly
+  for(let i = 0; i < 12; i++){
+    const a = Math.random()*Math.PI*2, d = R*rnd(0, 0.7), v = R*rnd(0.006, 0.022);
+    add({k:'p', tone:0, x:x + Math.cos(a)*d, y:y + Math.sin(a)*d, vx:Math.cos(a)*v, vy:Math.sin(a)*v, dr:0.985, r0:R*rnd(0.5, 0.9), r1:R*rnd(1.4, 2.2), dur:rnd(130, 210), a:rnd(0.55, 0.8), rot:Math.random()*6.3, rs:rnd(-0.01, 0.01), ph:rnd(0, 0.15)});
   }
-  for(let i = 0; i < 16; i++){                      // the ring of dust running out
-    const a = (i + Math.random())/16*Math.PI*2, v = R*rnd(0.025, 0.04);
-    add({k:'p', x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, dr:0.955, r0:R*rnd(0.35, 0.55), r1:R*rnd(0.9, 1.4), dur:rnd(90, 130), a:rnd(0.4, 0.6)});
+  for(let i = 0; i < 9; i++){
+    const a = Math.random()*Math.PI*2, d = R*rnd(0, 0.5), v = R*rnd(0.01, 0.03);
+    add({k:'p', tone:1, x:x + Math.cos(a)*d, y:y + Math.sin(a)*d, vx:Math.cos(a)*v, vy:Math.sin(a)*v, dr:0.975, r0:R*rnd(0.35, 0.6), r1:R*rnd(1.0, 1.7), dur:rnd(100, 170), a:rnd(0.5, 0.75), rot:Math.random()*6.3, rs:rnd(-0.015, 0.015), ph:rnd(0, 0.1)});
   }
-  for(let i = 0; i < 18; i++){                      // chips of rock
-    const a = Math.random()*Math.PI*2, v = R*rnd(0.03, 0.1);
-    add({k:'c', x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, dr:0.982, r0:R*rnd(0.05, 0.12), r1:0, dur:rnd(60, 120), a:1, g:rnd(70, 120)|0});
+  for(let i = 0; i < 14; i++){                      // thin streaks of dust shot outwards
+    const a = Math.random()*Math.PI*2, v = R*rnd(0.04, 0.07);
+    add({k:'p', tone:i&1, x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, dr:0.955, r0:R*rnd(0.18, 0.3), r1:R*rnd(0.5, 0.8), dur:rnd(70, 110), a:rnd(0.45, 0.7), rot:Math.random()*6.3, rs:rnd(-0.02, 0.02), ph:0});
+  }
+  for(let i = 0; i < 16; i++){                      // chunks of rock: angular, tumbling, trailing dust
+    const a = Math.random()*Math.PI*2, v = R*rnd(0.025, 0.1), n = 5 + (Math.random()*3|0), sz = R*rnd(0.07, 0.24), pts = [];
+    for(let j = 0; j < n; j++){ const an = j/n*Math.PI*2 + rnd(-0.3, 0.3), rr = sz*rnd(0.6, 1.1); pts.push(Math.cos(an)*rr, Math.sin(an)*rr); }
+    add({k:'c', x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, dr:0.984, dur:rnd(70, 140), pts:pts, sz:sz, rot:Math.random()*6.3, rs:rnd(-0.12, 0.12), g:rnd(58, 98)|0, tr:(sz > R*0.13) ? 5 : 0});
   }
 }
 function tickDust(){
   for(let i = DUST.length - 1; i >= 0; i--){
     const d = DUST[i];
     if(fc - d.t0 >= d.dur){ DUST.splice(i, 1); continue; }
+    if(d.k === 'p'){                                 // a slow curl, so the cloud boils instead of sliding
+      const vx = d.vx; d.vx += -d.vy*d.cu*60; d.vy += vx*d.cu*60;
+    }
     d.x += d.vx; d.y += d.vy; d.vx *= d.dr; d.vy *= d.dr;
+    if(d.rs) d.rot += d.rs;
+    if(d.k === 'c' && d.tr && ((fc - d.t0) % d.tr) === 0 && DUST.length < DUST_CAP - 10){
+      const q = (fc - d.t0)/d.dur;
+      if(q < 0.6) DUST.push({k:'p', tone:1, x:d.x, y:d.y, vx:d.vx*0.1, vy:d.vy*0.1, dr:0.97, cu:0, r0:d.sz*0.9, r1:d.sz*2.4, dur:45, a:0.45, rot:Math.random()*6.3, rs:0, ph:0.3, t0:fc});
+    }
   }
 }
 function drawDust(){
   if(!DUST.length) return;
-  const spr = dustSprite();
+  const spr = dustSprite(), tint = dustTints();
   if(!spr) return;
   ctx.save();
   ctx.globalCompositeOperation = 'source-over';
-  for(const d of DUST){
-    const p = Math.max(0, Math.min(1, (fc - d.t0)/d.dur));
-    if(d.k === 'p'){
-      const r = d.r0 + (d.r1 - d.r0)*(1 - (1 - p)*(1 - p));
-      ctx.globalAlpha = d.a*Math.pow(1 - p, 1.3)*Math.min(1, 0.3 + p*14);
-      ctx.drawImage(spr, d.x - r, d.y - r, r*2, r*2);
-    } else if(d.k === 'r'){
-      const r = d.r0 + (d.r1 - d.r0)*(1 - (1 - p)*(1 - p));
-      ctx.globalAlpha = d.a*(1 - p);
-      ctx.strokeStyle = 'rgb(176,160,138)'; ctx.lineWidth = Math.max(2, r*0.22);
-      ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, Math.PI*2); ctx.stroke();
-    } else {
-      ctx.globalAlpha = Math.min(1, (1 - p)*1.6);
-      ctx.fillStyle = 'rgb(' + (d.g + 25) + ',' + (d.g + 12) + ',' + d.g + ')';
-      const s = Math.max(1.5/CAM.z, d.r0);
-      ctx.fillRect(d.x - s/2, d.y - s/2, s, s);
+  const m = FX_SHEET_META.smoke;
+  // dark puffs first, then the light ones, then the rock on top
+  for(const pass of [0, 1, 2]){
+    for(const d of DUST){
+      const p = Math.max(0, Math.min(1, (fc - d.t0)/d.dur));
+      if(pass < 2){
+        if(d.k !== 'p' || d.tone !== pass) continue;
+        const r = d.r0 + (d.r1 - d.r0)*(1 - (1 - p)*(1 - p));
+        ctx.globalAlpha = d.a*Math.pow(1 - p, 1.2)*Math.min(1, 0.4 + p*12);
+        if(tint){
+          const f = Math.min(m.n - 1, Math.floor((d.ph + p*(1 - d.ph))*m.n)), c = m.cell;
+          ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot);
+          ctx.drawImage(tint[pass], (f % m.cols)*c, ((f/m.cols)|0)*c, c, c, -r*1.2, -r*1.2, r*2.4, r*2.4);
+          ctx.restore();
+        } else ctx.drawImage(spr, d.x - r, d.y - r, r*2, r*2);
+      } else if(d.k === 'c'){
+        const q = Math.min(1, (1 - p)*2.2);
+        ctx.globalAlpha = q;
+        ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot);
+        const g = d.g, pt = d.pts;
+        ctx.beginPath(); ctx.moveTo(pt[0], pt[1]);
+        for(let j = 2; j < pt.length; j += 2) ctx.lineTo(pt[j], pt[j + 1]);
+        ctx.closePath();
+        ctx.fillStyle = 'rgb(' + (g + 14) + ',' + (g + 6) + ',' + g + ')'; ctx.fill();
+        // lit edge on one side, dark on the other
+        ctx.beginPath(); ctx.moveTo(pt[0], pt[1]); ctx.lineTo(pt[2], pt[3]); ctx.lineTo(0, 0); ctx.closePath();
+        ctx.fillStyle = 'rgba(210,190,160,0.35)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(30,22,16,0.7)'; ctx.lineWidth = Math.max(0.6/CAM.z, d.sz*0.08);
+        ctx.beginPath(); ctx.moveTo(pt[0], pt[1]);
+        for(let j = 2; j < pt.length; j += 2) ctx.lineTo(pt[j], pt[j + 1]);
+        ctx.closePath(); ctx.stroke();
+        ctx.restore();
+      }
     }
   }
   ctx.restore();
