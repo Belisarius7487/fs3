@@ -102,7 +102,7 @@ Entwurf: `/mnt/project-files/umbau/neubau/Runde5-Entwurf.md`, Silvios Go 22.12.2
 - M24: die Abschnitte folgen in der Reihenfolge des Originals, jeweils sobald die Angreifer davor weg sind (sonst fast 5 Minuten mit viel Leerlauf); zwei- bis dreimal so viele Shivaner.
 - M25: wie Entwurf, Phidias-Drohnen, Knopf für die PVT Isis.
 - Global: Befehl `chase` mit `sub` (ein Subsystem als Ziel). Ein Schiff mit Befehl, das per `raus` abspringt, blieb nicht stehen, sondern sprang zur Seite (Lucifer in M22).
-- Beobachtung: M22 bis M25 gelingen im Nachbau meist auch einem untätigen Spieler (Frage an Silvio 22.12.).
+- M22 bis M25 gelingen im Nachbau meist auch einem untätigen Spieler. Silvio (Karte 22.12.): „Ja, erst selbst testen“; ob mehr Gegner nötig sind, entscheidet er nach seinem Test.
 
 ## F220 — Silvios Test v591 (19.12.2026), gebaut in v592, Urteil offen
 
