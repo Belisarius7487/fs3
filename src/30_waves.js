@@ -4276,10 +4276,10 @@ const SCRIPT_WAVES = {
        // Silvio 17.12.2026 (cards): the trap springs once the player has scanned 8 containers;
        // exactly those 8 go up, one a second in the order he scanned them. The 4 left take
        // the ids R1-R4 for the main order
-       {t:'gescannt', a:'K1+K2+K3+K4+K5+K6+K7+K8+K9+K10+K11+K12', n:8, w:'umbenennen', a2:'K1+K2+K3+K4+K5+K6+K7+K8+K9+K10+K11+K12>R'},
-       {t:'gescannt', a:'K1+K2+K3+K4+K5+K6+K7+K8+K9+K10+K11+K12', n:8, w:'kette', a2:'K1+K2+K3+K4+K5+K6+K7+K8+K9+K10+K11+K12'},
+       {t:'gescannt', a:'K1+K2+K3+K4+K5+K6+K7+K8+K9+K10+K11+K12', n:8, ohneRest:true, w:'umbenennen', a2:'K1+K2+K3+K4+K5+K6+K7+K8+K9+K10+K11+K12>R'},
+       {t:'gescannt', a:'K1+K2+K3+K4+K5+K6+K7+K8+K9+K10+K11+K12', n:8, ohneRest:true, w:'kette', a2:'K1+K2+K3+K4+K5+K6+K7+K8+K9+K10+K11+K12'},
        // Arjuna 5 s after the chain starts (original 13), ahead of Alpha 1, wave after wave
-       {t:'gescannt', a:'K1+K2+K3+K4+K5+K6+K7+K8+K9+K10+K11+K12', n:8, d:5, w:'einwarpen', a2:'AJ1'},
+       {t:'gescannt', a:'K1+K2+K3+K4+K5+K6+K7+K8+K9+K10+K11+K12', n:8, ohneRest:true, d:5, w:'einwarpen', a2:'AJ1'},
        {t:'alleZerstoert', a:'AJ1', d:2, solange:{t:'gemerkt', a:'hunted'}, w:'einwarpen', a2:'AJ2'},
        {t:'alleZerstoert', a:'AJ2', d:2, solange:{t:'gemerkt', a:'hunted'}, w:'einwarpen', a2:'AJ3'},
        {t:'alleZerstoert', a:'AJ3', d:2, solange:{t:'gemerkt', a:'hunted'}, w:'einwarpen', a2:'AJ4'},
@@ -4292,7 +4292,7 @@ const SCRIPT_WAVES = {
        {t:'da', a:'AJ1', w:'hinweis', a2:'Hold out!', zu:'*'},
        // the trap 3 s after Arjuna (original 6): the main order; Rama and Krishna 2 s later (original 3),
        // the Taranis 3 s after Krishna (original 5)
-       {t:'da', a:'AJ1', d:3, w:'ziel', a2:'Scan the remaining cargo', kurz:'Scan the remaining cargo', col:'none', zu:'R1+R2+R3+R4', soll:4, zaehl:'gescannt'},
+       {t:'da', a:'AJ1', d:3, w:'ziel', a2:'Scan the remaining cargo', kurz:'Scan the remaining cargo', col:'none', zu:'R1+R2+R3+R4', soll:'auto', zaehl:'gescannt'},
        {t:'da', a:'AJ1', d:5, w:'einwarpen', a2:'RA'},
        {t:'da', a:'AJ1', d:5, w:'einwarpen', a2:'KR'},
        {t:'da', a:'KR', d:3, w:'einwarpen', a2:'TA'},
@@ -4303,8 +4303,11 @@ const SCRIPT_WAVES = {
        {t:'da', a:'D5', d:5, w:'raus', a2:'D5'},
        {t:'da', a:'D6', d:5, w:'raus', a2:'D6'},
        // the ends - order counts: an 'abzug' closes every later event
-       {t:'gescannt', a:'R1+R2+R3+R4', wenn:[{t:'da', a:'AJ1'}], d:4, w:'merken', a2:'done'},
-       {t:'gescannt', a:'R1+R2+R3+R4', wenn:[{t:'da', a:'AJ1'}], d:4, w:'zielerfuellt', a2:'The remaining cargo is scanned'},
+       {t:'gescannt', a:'R1+R2+R3+R4', vorhandene:true, wenn:[{t:'da', a:'AJ1'}], d:4, w:'merken', a2:'done'},
+       {t:'gescannt', a:'R1+R2+R3+R4', vorhandene:true, wenn:[{t:'da', a:'AJ1'}], d:4, w:'zielerfuellt', a2:'The remaining cargo is scanned'},
+       // F227 (Silvio 22.12.2026: "Mission laeuft weiter"): every container was shot up before
+       // the trap sprang - nothing is left to scan, the order fails, the hunt and the sentries go on
+       {t:'keineFracht', a:'R1+R2+R3+R4', wenn:[{t:'da', a:'AJ1'}], d:5, solange:{t:'gemerkt', a:'done'}, w:'merken', a2:'lost'},
        {t:'vernichtet', a:'R1', solange:{t:'gemerkt', a:'done'}, w:'merken', a2:'lost'},
        {t:'vernichtet', a:'R2', solange:{t:'gemerkt', a:'done'}, w:'merken', a2:'lost'},
        {t:'vernichtet', a:'R3', solange:{t:'gemerkt', a:'done'}, w:'merken', a2:'lost'},
@@ -5960,35 +5963,13 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'HO', d:5, w:'abzug', a2:'', hold:true}
      ]},
 
-  // A Failure to Communicate (fs1/sm3-03a). The Lucifer stands over the
-  // Aquilae installation and burns it down; the crew gets out in escape
-  // pods while the Aquilae Communications, the Faustus that carries the
-  // sector's traffic, has to hold. Shivans come in waves - Dragons out of
-  // the Lucifer, then Basilisks, then Shaitan bombers that go for the
-  // Faustus. In the original a Vasudan destroyer takes position at the end
-  // and Alpha is sent home; here the Hope out of M27 warps in at the right
-  // edge once the last pod is away, and the pods land in her bay.
-  // Silvio, 24./25.11.2026: the station starts at full hull ("So schnell
-  // schafft es nicht mal die Lucifer die Station zu zerstoeren"), the four
-  // pods launch spread over twenty seconds and not when she is already
-  // dead, the Hope comes as soon as the last one is out, and the Lucifer
-  // ignores the Hope and keeps to the station (fireOnly).
-  // Left out of the original: the four Watchdog sentry guns around the
-  // station - every gun platform in the game so far is hostile, and a 9 m
-  // allied one is a dot nobody sees. Replaces the old mission 28.
-  26:{name:'A Failure to Communicate', era:'fs1', orig:24, ship:'fivalyrie',
-      pri:['prom1','banshee'], fac:'hol', o:'clear', live:7,
-      // While the pods are out the Shivans are after them, not the player.
-      hunt:'EP', huntShare:0.6,
-      ziel:'Protect the Faustus Science vessel',
-      // F148: the short label on its button, and the ship the button jumps
-      // to. The words themselves are read once, in the briefing. F151: the
-      // colour carries the verb, so the button is named after its target
-      // alone - and the name is the one on her hull in the field.
-      zielKurz:'Aquilae Communications', zielZu:'AC',
-      // The briefing describes OUR mission, not the original's (Silvio,
-      // 25.11.2026): what stands in this field and what is asked here.
-      // Silvio's own words, 28.11.2026.
+  // FS1 round 6 (M26-M30), rebuilt from fs1/sm3-03a to sm3-07a by the global
+  // rules (GRUNDREGELN.md): orders from the original file, positions from
+  // tools/abbildung.py, timers cut to a third, no scripted outcomes.
+  26:{name:'A Failure to Communicate', era:'fs1', orig:24, mass:0.118, ship:'fivalyrie', fac:'hol', o:'clear', live:30,
+      start:[41.3, 286.0],
+      abgleich:{namen:{IN:'Aquilae Installation', LU:'Lucifer', HO:'Hope', AC:'Aquilae Communications', W:'Alpha 2+Alpha 3+Alpha 4', H1:'Escape 1', H2:'Escape 2', H3:'Escape 3', H4:'Escape 4', DE:'Deva', EP:'Epsilon', WD:'Sentry', KA:'Karna', KR:'Krishna', KA2:'Karna#2', KR2:'Krishna#2', KA3:'Karna#3', KR3:'Krishna#3', AS:'Asura', RA:'Rama', BH:'Bheema', AJ:'Arjuna', BH2:'Bheema#2', AJ2:'Arjuna#2', BH3:'Bheema#3', AJ3:'Arjuna#3', BH4:'Bheema#4', AJ4:'Arjuna#4', BH5:'Bheema#5', AJ5:'Arjuna#5', BH6:'Bheema#6', AJ6:'Arjuna#6'}},
+      ziel:'Protect the Aquilae Communications', zielKurz:'Aquilae Communications', zielZu:'AC',
       brief:{text:'The SD Lucifer is attacking the Aquilae installation and given our inability '+
                   'to punch through the superdestroyer\'s shields, the station is likely to be '+
                   'going down.\n'+
@@ -5996,309 +5977,440 @@ const SCRIPT_WAVES = {
                   'Communications vessel has taken position. It must survive along with the '+
                   'Escape Pods.\n'+
                   'The PVD Hope is on its way, but no ETA can be given.',
-             ziele:['Protect the Faustus Science vessel',
-                    'Get the escape pods aboard the Hope']}, u:[
-       // The station: her own entry (ter_aquilae) carries the name and a
-       // hull four times a Tombaugh's, so she lasts past the last pod.
-       // She is not an order - she cannot be saved.
-       {id:'ST', c:'in', n:1, spr:'inarcadia', ally:'ter_aquilae', side:'ally',
-        x:200, y:170, still:true, noWarp:true},
-       // The real mission: the sector's comm ship, below the station.
-       {id:'AC', mark:'protect', c:'cr', n:1, spr:'scfaustus', side:'ally',
-        x:230, y:420, still:true, noWarp:true, guard:true,
-        label:'Aquilae Communications'},
-       {id:'A1', c:'fi', n:2, size:3, spr:'fivalyrie', side:'ally'},
-       // She cannot be fought: invulnerable, hits only flare her shield,
-       // and her guns are for the station and nothing else (fireOnly).
-       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', invuln:true,
-        shieldShow:true, x:700, y:120, still:true, noWarp:true, noHold:true,
-        beamFocus:'ST', fireOnly:true, beamMul:15, label:'SD Lucifer'},
-       // The pods: out of the station's belly, one every five seconds, then
-       // across the field to the right - where the Hope comes in. All four
-       // share the id EP so the Shivans hunt whichever is still flying;
-       // their own outcome is counted ('gerettet'), not read off the id.
-       // x/y only matter if the station is gone before one of them is due.
-       {id:'EP', c:'ep', n:1, spr:'ephermes', side:'ally', t:4,  from:'ST',
-        cross:2.9, land:'HO', x:260, y:265, hp:2, label:'Escape pod'},
-       {id:'EP', c:'ep', n:1, spr:'ephermes', side:'ally', t:9,  from:'ST',
-        cross:2.9, land:'HO', x:260, y:265, hp:2, label:'Escape pod'},
-       {id:'EP', c:'ep', n:1, spr:'ephermes', side:'ally', t:14, from:'ST',
-        cross:2.9, land:'HO', x:260, y:265, hp:2, label:'Escape pod'},
-       {id:'EP', c:'ep', n:1, spr:'ephermes', side:'ally', t:19, from:'ST',
-        cross:2.9, land:'HO', x:260, y:265, hp:2, label:'Escape pod'},
-       // stay: she holds her place once she is in, so a quiet moment
-       // between two waves cannot send her off with the pods still out.
-       {id:'HO', c:'de', n:1, spr:'detyphon', side:'ally', x:620, y:420,
-        wait:true, still:true, stay:true, label:'PVD Hope'},
-       // The waves jump in beside the pods' track, not at the edge, so
-       // their run starts at once (M24).
-       {id:'DE', c:'fi', n:2, size:2, spr:'fidragon',  fac:'shivan', wait:true,
-        x:480, y:300, label:'SF Deva'},
-       {id:'KA', c:'fi', n:3, size:3, spr:'fibasilisk', fac:'shivan', wait:true,
-        x:520, y:230, label:'SF Karna'},
-       {id:'AS', c:'bo', n:3, size:3, spr:'boshaitan', fac:'shivan', wait:true,
-        x:340, y:470, label:'SB Asura'}
+             ziele:['Protect the Aquilae Communications', 'Get the escape pods aboard the Hope']}, u:[
+       {id:'IN', c:'in', n:1, spr:'inarcadia', side:'ally', x:245.9, y:138.0, noShield:true, still:true, noWarp:true, stay:true, label:'GTI Aquilae Installation', bef:{t:'stay'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:36.0, y:274.2, bef:{t:'guard', z:'H1+H2+H3+H4'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:42.6, y:287.3, bef:{t:'guard', z:'H1+H2+H3+H4'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:35.1, y:300.5, bef:{t:'guard', z:'H1+H2+H3+H4'}},
+       {id:'HO', c:'de', n:1, spr:'detyphon', side:'ally', wait:true, x:210.8, y:225.9, warpIn:true, noShield:true, stay:true, label:'PVD Hope', bef:{t:'wp', p:[[351.3,366.4]]}},
+       {id:'AC', c:'cr', n:1, spr:'scfaustus', side:'ally', x:518.6, y:348.8, noShield:true, still:true, stay:true, noWarp:true, mark:'protect', label:'Aquilae Communications', bef:{t:'stay'}},
+       {id:'WD', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:549.3, y:348.8, noShield:true, bef:{t:'stay'}},
+       {id:'WD', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:487.8, y:348.8, noShield:true, bef:{t:'stay'}},
+       {id:'WD', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:518.6, y:379.6, noShield:true, bef:{t:'stay'}},
+       {id:'WD', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:518.6, y:318.1, noShield:true, bef:{t:'stay'}},
+       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', wait:true, x:746.5, y:63.4, warpIn:true, invuln:true, shieldShow:true, beamFocus:'IN', fireOnly:true, label:'SD Lucifer', bef:{t:'chase', z:'IN'}},
+       {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'IN', land:'HO', cross:2.9, mark:'protect', label:'Escape 1'},
+       {id:'H2', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'IN', land:'HO', cross:2.9, mark:'protect', label:'Escape 2'},
+       {id:'H3', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'IN', land:'HO', cross:2.9, mark:'protect', label:'Escape 3'},
+       {id:'H4', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'IN', land:'HO', cross:2.9, mark:'protect', label:'Escape 4'},
+       {id:'DE', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:45, atBack:0, bef:{t:'chase', z:'H1+H2+H3+H4'}},
+       {id:'DE', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:65, atBack:-20, bef:{t:'chase', z:'H1+H2+H3+H4'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, from:'HO', bef:{t:'guard', z:'H1+H2+H3+H4'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, from:'HO', bef:{t:'guard', z:'H1+H2+H3+H4'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, from:'HO', bef:{t:'guard', z:'H1+H2+H3+H4'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, from:'HO', bef:{t:'guard', z:'H1+H2+H3+H4'}},
+       {id:'KA', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:421.5, y:299.2, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KA', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:427.7, y:308.9, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KA', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:421.5, y:318.5, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KA', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:427.7, y:328.2, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:329.3, y:272.9, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:335.5, y:282.5, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:329.3, y:292.2, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:335.5, y:301.8, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KA2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:421.5, y:299.2, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KA2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:427.7, y:308.9, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KA2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:421.5, y:318.5, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KA2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:427.7, y:328.2, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:329.3, y:272.9, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:335.5, y:282.5, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:329.3, y:292.2, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:335.5, y:301.8, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KA3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:421.5, y:299.2, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KA3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:427.7, y:308.9, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KA3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:421.5, y:318.5, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KA3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:427.7, y:328.2, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:329.3, y:272.9, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:335.5, y:282.5, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:329.3, y:292.2, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:335.5, y:301.8, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:654.3, y:287.3, bef:{t:'chase', z:'AC'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:653.8, y:300.5, bef:{t:'chase', z:'AC'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:652.9, y:313.7, bef:{t:'chase', z:'AC'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:649.4, y:326.9, bef:{t:'chase', z:'AC'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:667.0, y:287.3, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:661.3, y:300.5, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:664.4, y:313.7, bef:{t:'chase', z:'W+EP+H1+H2+H3+H4'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:751.7, y:313.7, bef:{t:'chase', z:'AC'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:757.0, y:329.1, bef:{t:'chase', z:'AC'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:764.0, y:344.4, bef:{t:'chase', z:'AC'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:757.0, y:322.5, bef:{t:'guard', z:'BH'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:740.3, y:335.6, bef:{t:'guard', z:'BH'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:751.7, y:313.7, bef:{t:'chase', z:'AC'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:757.0, y:329.1, bef:{t:'chase', z:'AC'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:764.0, y:344.4, bef:{t:'chase', z:'AC'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:757.0, y:322.5, bef:{t:'guard', z:'BH2'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:740.3, y:335.6, bef:{t:'guard', z:'BH2'}},
+       {id:'BH3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:751.7, y:313.7, bef:{t:'chase', z:'AC'}},
+       {id:'BH3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:757.0, y:329.1, bef:{t:'chase', z:'AC'}},
+       {id:'BH3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:764.0, y:344.4, bef:{t:'chase', z:'AC'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:757.0, y:322.5, bef:{t:'guard', z:'BH3'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:740.3, y:335.6, bef:{t:'guard', z:'BH3'}},
+       {id:'BH4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:751.7, y:313.7, bef:{t:'chase', z:'AC'}},
+       {id:'BH4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:757.0, y:329.1, bef:{t:'chase', z:'AC'}},
+       {id:'BH4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:764.0, y:344.4, bef:{t:'chase', z:'AC'}},
+       {id:'AJ4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:757.0, y:322.5, bef:{t:'guard', z:'BH4'}},
+       {id:'AJ4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:740.3, y:335.6, bef:{t:'guard', z:'BH4'}},
+       {id:'BH5', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:751.7, y:313.7, bef:{t:'chase', z:'AC'}},
+       {id:'BH5', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:757.0, y:329.1, bef:{t:'chase', z:'AC'}},
+       {id:'BH5', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:764.0, y:344.4, bef:{t:'chase', z:'AC'}},
+       {id:'AJ5', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:757.0, y:322.5, bef:{t:'guard', z:'BH5'}},
+       {id:'AJ5', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:740.3, y:335.6, bef:{t:'guard', z:'BH5'}},
+       {id:'BH6', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:751.7, y:313.7, bef:{t:'chase', z:'AC'}},
+       {id:'BH6', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:757.0, y:329.1, bef:{t:'chase', z:'AC'}},
+       {id:'BH6', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:764.0, y:344.4, bef:{t:'chase', z:'AC'}},
+       {id:'AJ6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:757.0, y:322.5, bef:{t:'guard', z:'BH6'}},
+       {id:'AJ6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:740.3, y:335.6, bef:{t:'guard', z:'BH6'}}
      ], ev:[
-       // F148: the pods are a group, so their button carries the tally -
-       // "Protect Escape Pods (1/4)" - and jumps to whichever is flying.
-       {t:'sek', a:3, w:'nebenziel', a2:'Get the escape pods aboard the Hope',
-        kurz:'Escape Pods', zu:'EP', soll:4, zaehl:'gerettet'},
-       {t:'sek', a:8, w:'einwarpen', a2:'DE'},
-       // The last pod leaves at 19 s - Silvio: the Hope comes as soon as
-       // she is out, at the right edge.
-       {t:'sek', a:20, w:'einwarpen', a2:'HO'},
-       {t:'vernichtet', a:'ST', w:'meldung', a2:'the Aquilae installation is gone'},
-       {t:'gerettet', a:4, w:'nebenOk', a2:'All four escape pods aboard the Hope'},
-       // The waves, each with a brake far behind what a good player needs
-       // so the real trigger is what fires (M24).
-       {t:'alleZerstoert', a:'DE', w:'einwarpen', a2:'KA'},
-       {t:'da', a:'DE', d:45, w:'einwarpen', a2:'KA'},
-       {t:'alleZerstoert', a:'KA', w:'einwarpen', a2:'AS'},
-       {t:'da', a:'KA', d:50, w:'einwarpen', a2:'AS'},
-       // The bombers are here for the comm ship.
-       {t:'da', a:'AS', w:'jagd', a2:'AC'},
-       // The ends - order counts: an 'abzug' closes every later event.
-       // F148: whatever became of the pods is settled by now - their
-       // button takes green, yellow or red from its own tally.
-       {t:'alleZerstoert', a:'AS', w:'nebenEnde', a2:'The escape pods are accounted for'},
-       {t:'vernichtet', a:'AC', w:'nebenEnde', a2:'The escape pods are accounted for'},
-       {t:'alleZerstoert', a:'AS', w:'zielerfuellt', a2:'Aquilae Communications holds'},
-       {t:'alleZerstoert', a:'AS', w:'nachschub', a2:'aus'},
-       {t:'alleZerstoert', a:'AS', d:4, w:'raus', a2:'LU'},
-       {t:'alleZerstoert', a:'AS', d:9, w:'abzug', a2:'', hold:true},
-       {t:'vernichtet', a:'AC', w:'zielverfehlt', a2:'Aquilae Communications destroyed'},
-       {t:'vernichtet', a:'AC', w:'nachschub', a2:'aus'},
-       {t:'vernichtet', a:'AC', d:6, w:'abzug', a2:'', hold:true}
+       {t:'sek', a:1, w:'einwarpen', a2:'HO'},
+       {t:'sek', a:5, w:'einwarpen', a2:'LU'},
+       {t:'sek', a:4, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'H1'},
+       {t:'sek', a:9, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'H2'},
+       {t:'sek', a:14, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'H3'},
+       {t:'sek', a:19, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'H4'},
+       {t:'da', a:'H1', w:'nebenziel', a2:'Get the escape pods aboard the Hope', kurz:'Escape Pods', zu:'H1+H2+H3+H4', soll:4, zaehl:'durch'},
+       {t:'vernichtet', a:'IN', d:2, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'DE'},
+       {t:'da', a:'DE', w:'einwarpen', a2:'EP'},
+       {t:'vernichtet', a:'IN', d:8, w:'raus', a2:'LU'},
+       {t:'alleZerstoert', a:'DE', d:5, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'einwarpen', a2:'KA'},
+       {t:'alleZerstoert', a:'KA', d:6, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'einwarpen', a2:'KR'},
+       {t:'alleZerstoert', a:'KR', d:6, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'einwarpen', a2:'KA2'},
+       {t:'alleZerstoert', a:'KA2', d:6, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'einwarpen', a2:'KR2'},
+       {t:'alleZerstoert', a:'KR2', d:9, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'einwarpen', a2:'AS'},
+       {t:'alleZerstoert', a:'KR2', d:9, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'einwarpen', a2:'RA'},
+       {t:'alleZerstoert', a:'AS', d:4, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'einwarpen', a2:'KA3'},
+       {t:'alleZerstoert', a:'KA3', d:4, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'einwarpen', a2:'KR3'},
+       {t:'alleZerstoert', a:'KR3', d:4, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'},{t:'wegEnde', a:'HO'}], w:'einwarpen', a2:'BH'},
+       {t:'alleZerstoert', a:'KR3', d:4, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'},{t:'wegEnde', a:'HO'}], w:'einwarpen', a2:'AJ'},
+       {t:'alleZerstoert', a:'BH', d:4, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'},{t:'wegEnde', a:'HO'}], w:'einwarpen', a2:'BH2'},
+       {t:'alleZerstoert', a:'BH', d:4, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'},{t:'wegEnde', a:'HO'}], w:'einwarpen', a2:'AJ2'},
+       {t:'alleZerstoert', a:'BH2', d:4, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'},{t:'wegEnde', a:'HO'}], w:'einwarpen', a2:'BH3'},
+       {t:'alleZerstoert', a:'BH2', d:4, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'},{t:'wegEnde', a:'HO'}], w:'einwarpen', a2:'AJ3'},
+       {t:'alleZerstoert', a:'BH3', d:4, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'},{t:'wegEnde', a:'HO'}], w:'einwarpen', a2:'BH4'},
+       {t:'alleZerstoert', a:'BH3', d:4, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'},{t:'wegEnde', a:'HO'}], w:'einwarpen', a2:'AJ4'},
+       {t:'alleZerstoert', a:'BH4', d:4, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'},{t:'wegEnde', a:'HO'}], w:'einwarpen', a2:'BH5'},
+       {t:'alleZerstoert', a:'BH4', d:4, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'},{t:'wegEnde', a:'HO'}], w:'einwarpen', a2:'AJ5'},
+       {t:'alleZerstoert', a:'BH5', d:4, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'},{t:'wegEnde', a:'HO'}], w:'einwarpen', a2:'BH6'},
+       {t:'alleZerstoert', a:'BH5', d:4, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'},{t:'wegEnde', a:'HO'}], w:'einwarpen', a2:'AJ6'},
+       {t:'vernichtet', a:'HO', w:'zielverfehlt', a2:'The Hope is lost'},
+       {t:'vernichtet', a:'HO', w:'nebenFail', a2:'The Hope is lost', fuer:'Escape Pods'},
+       {t:'vernichtet', a:'HO', w:'nachschub', a2:'aus'},
+       {t:'vernichtet', a:'HO', d:3, w:'abzug', a2:'', hold:true},
+       {t:'wegEnde', a:'HO', d:4, wenn:[{t:'keineFracht', a:'H1+H2+H3+H4'},{t:'da', a:'H4'}], solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'nebenEnde', a2:'The escape pods are accounted for'},
+       {t:'wegEnde', a:'HO', d:4, wenn:[{t:'keineFracht', a:'H1+H2+H3+H4'},{t:'da', a:'H4'}], solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'zielerfuellt', a2:'Aquilae Communications holds'},
+       {t:'wegEnde', a:'HO', d:4, wenn:[{t:'keineFracht', a:'H1+H2+H3+H4'},{t:'da', a:'H4'}], solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'merken', a2:'m26ok'},
+       {t:'wegEnde', a:'HO', d:4, wenn:[{t:'keineFracht', a:'H1+H2+H3+H4'},{t:'da', a:'H4'}], solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'nachschub', a2:'aus'},
+       {t:'wegEnde', a:'HO', d:7, wenn:[{t:'keineFracht', a:'H1+H2+H3+H4'},{t:'da', a:'H4'}], solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'abzug', a2:'', hold:true},
+       {t:'vernichtet', a:'AC', solange:{t:'gemerkt', a:'m26ok'}, w:'zielverfehlt', a2:'Aquilae Communications destroyed'},
+       {t:'vernichtet', a:'AC', solange:{t:'gemerkt', a:'m26ok'}, w:'nachschub', a2:'aus'},
+       {t:'keineFracht', a:'H1+H2+H3+H4', d:2, wenn:[{t:'da', a:'H4'},{t:'vernichtet', a:'AC'}], solange:{t:'vernichtet', a:'HO'}, w:'nebenEnde', a2:'The escape pods are accounted for'},
+       {t:'keineFracht', a:'H1+H2+H3+H4', d:5, wenn:[{t:'da', a:'H4'},{t:'vernichtet', a:'AC'}], solange:{t:'vernichtet', a:'HO'}, w:'abzug', a2:'', hold:true}
      ]},
 
-  // Reaching the Zenith (fs1/sm3-04a). The road to Altair runs through the
-  // Deneb jump node, and the only thing guarding it is the Shivan cruiser
-  // Zenith with her two patrol wings. The briefing's own plan is the
-  // mission: silence her radio room first, or she keeps calling wings in.
-  // That is not scripted - a capital ship with a live communication
-  // subsystem scrambles interceptors by itself (sendInterceptors in
-  // 40_world.js) - so the subsystem is a real choice, and Krishna on top
-  // of it. Silvio, 25.11.2026: destroying her is the primary order, and
-  // "wir sind schon ziemlich am Ende des FS1 Strangs, also koennen ruhig
-  // auch ein paar mehr Gegner da sein" - hence live:9, a second Arjuna
-  // wave, and the late wings springing in at the cruiser herself (at:'ZE')
-  // instead of at the edge, where their approach would be dead time.
-  // Alpha flies the Ulysses she flies in the original. No rearm: no carrier
-  // of ours is in the original's field (F22). The old mission 29 ("The
-  // Blockade") is gone - it sat behind this one in the list and would have
-  // overwritten it without a word (see F129).
-  27:{name:'Reaching the Zenith', era:'fs1', orig:25, ship:'fiulysses',
-      pri:['prom1','banshee'], fac:'hol', o:'clear', live:9,
-      ziel:'Destroy the Zenith',
-      zielKurz:'Zenith', zielZu:'ZE',
-      // Silvio's own words, 28.11.2026.
-      brief:{text:'The way to Altair runs through this jump node and the Shivan cruiser Zenith '+
-                  'is holding it. Destroy her. As long as her Comms system is operational, '+
-                  'she\'s likely to call in additional waves, so shut it down.',
-             ziele:['Destroy the Zenith',
-                    'Disable her Communication subsystem']},
-      nodes:[{id:'AL', x:772, y:266, label:'Altair Jump Node'}], u:[
-       {id:'BE', c:'bo', n:1, size:2, spr:'bomedusa', side:'ally'},
-       {id:'GA', c:'fi', n:1, size:2, spr:'fiherc', side:'ally'},
-       // noFlee: a warship that loses her guns runs after 15 seconds
-       // (checkDisarmFlee). The briefing's own fallback is to shoot her
-       // weapons out, so without this the mission can be made unwinnable
-       // by doing what the briefing asks. Measured in fieldsim: she jumped
-       // out around second 44 of a run and the order could never be met.
-       {id:'ZE', mark:'destroy', c:'cr', n:1, spr:'crlilith', fac:'shivan',
-        still:true, noFlee:true, x:600, y:266, label:'SC Zenith'},
-       {id:'AR', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan',
-        t:4, x:556, y:212, label:'SF Arjuna'},
-       {id:'A2', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan',
-        t:34, x:560, y:322, label:'SF Arjuna'},
-       {id:'RA', c:'fi', n:1, size:2, spr:'fidragon', fac:'shivan',
-        wait:true, at:'ZE', label:'SF Rama'},
-       {id:'KR', c:'fi', n:1, size:3, spr:'fiscorpion', fac:'shivan',
-        wait:true, at:'ZE', label:'SF Krishna'}
+  27:{name:'Reaching the Zenith', era:'fs1', orig:25, mass:0.119, ship:'fiulysses', fac:'hol', o:'clear', live:30,
+      start:[65.0, 337.4],
+      abgleich:{namen:{W:'Alpha 2+Alpha 3+Alpha 4', WG:'Gamma', WB:'Beta', DL:'Delta', ZE:'The Zenith', AJ:'Arjuna', AJ2:'Arjuna#2', AJ3:'Arjuna#3', RA:'Rama', KR:'Krishna', KR2:'Krishna#2', KR3:'Krishna#3', BE:'Benedict', VI:'Virgo', VI2:'Virgo#2', VI3:'Virgo#3', VI4:'Virgo#4', VI5:'Virgo#5', VI6:'Virgo#6', VI7:'Virgo#7', VI8:'Virgo#8', VI9:'Virgo#9'}},
+      ziel:'Disarm the Zenith', zielKurz:'Zenith weapons', zielZu:'ZE', zielCol:'disable', zielSub:'weapons',
+      brief:{text:'The way to Altair runs through this jump node and the Shivan cruiser '+
+                  'Zenith is holding it. Disarm her and destroy her.',
+             ziele:['Disarm the Zenith', 'Destroy the Zenith']}, u:[
+       {id:'W', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:63.2, y:331.3, bef:{t:'chase', z:'ZE'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:62.4, y:337.4, bef:{t:'chase', z:'ZE'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:60.2, y:343.5, bef:{t:'chase', z:'ZE'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:56.6, y:313.7, bef:{t:'chase', z:'ZE'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:54.9, y:320.3, bef:{t:'chase', z:'ZE'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:53.6, y:326.0, bef:{t:'chase', z:'ZE'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:50.9, y:332.1, bef:{t:'chase', z:'ZE'}},
+       {id:'WB', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:47.9, y:309.3, bef:{t:'chase', z:'ZE'}},
+       {id:'WB', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:43.5, y:315.9, bef:{t:'chase', z:'ZE'}},
+       {id:'WB', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:42.2, y:322.5, bef:{t:'chase', z:'ZE'}},
+       {id:'WB', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:35.1, y:329.1, bef:{t:'chase', z:'ZE'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:91.3, y:332.1, warpIn:true, bef:{t:'chase', z:'ZE'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:87.4, y:337.8, warpIn:true, bef:{t:'chase', z:'ZE'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:86.1, y:343.5, warpIn:true, bef:{t:'chase', z:'ZE'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:81.2, y:348.8, warpIn:true, bef:{t:'chase', z:'ZE'}},
+       {id:'ZE', c:'cr', n:1, spr:'crlilith', fac:'shivan', x:259.5, y:338.7, noShield:true, label:'SC Zenith', bef:{t:'wp', p:[[760.1,359.4]]}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:259.5, y:331.3, bef:{t:'guard', z:'ZE'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:254.2, y:337.8, bef:{t:'guard', z:'ZE'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:257.8, y:344.4, bef:{t:'guard', z:'ZE'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:259.5, y:331.3, bef:{t:'guard', z:'ZE'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:254.2, y:337.8, bef:{t:'guard', z:'ZE'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:257.8, y:344.4, bef:{t:'guard', z:'ZE'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:259.5, y:331.3, bef:{t:'guard', z:'ZE'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:254.2, y:337.8, bef:{t:'guard', z:'ZE'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:257.8, y:344.4, bef:{t:'guard', z:'ZE'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', x:260.8, y:326.9, bef:{t:'guard', z:'ZE'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', x:261.7, y:349.7, bef:{t:'guard', z:'ZE'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:279.7, y:329.1, bef:{t:'chase', z:'W+WG+WB'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:275.8, y:338.7, bef:{t:'chase', z:'W+WG+WB'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:274.0, y:348.4, bef:{t:'chase', z:'W+WG+WB'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:279.7, y:329.1, bef:{t:'chase', z:'W+WG+WB'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:275.8, y:338.7, bef:{t:'chase', z:'W+WG+WB'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:274.0, y:348.4, bef:{t:'chase', z:'W+WG+WB'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:279.7, y:329.1, bef:{t:'chase', z:'W+WG+WB'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:275.8, y:338.7, bef:{t:'chase', z:'W+WG+WB'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:274.0, y:348.4, bef:{t:'chase', z:'W+WG+WB'}},
+       {id:'BE', c:'cr', n:1, spr:'craten', x:151.9, y:141.1, holdFire:true, noShield:true, label:'PVC Benedict', bef:{t:'wp', p:[[253.8,196.5],[750.0,332.1]], dep:2}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:167.3, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:162.5, y:151.2, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:139.2, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI2', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:167.3, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI2', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:162.5, y:151.2, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI2', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:139.2, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI3', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:167.3, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI3', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:162.5, y:151.2, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI3', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:139.2, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI4', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:167.3, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI4', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:162.5, y:151.2, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI4', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:139.2, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI5', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:167.3, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI5', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:162.5, y:151.2, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI5', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:139.2, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI6', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:167.3, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI6', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:162.5, y:151.2, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI6', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:139.2, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI7', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:167.3, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI7', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:162.5, y:151.2, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI7', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:139.2, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI8', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:167.3, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI8', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:162.5, y:151.2, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI8', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:139.2, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI9', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:167.3, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI9', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:162.5, y:151.2, holdFire:true, bef:{t:'guard', z:'BE'}},
+       {id:'VI9', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:139.2, y:157.8, holdFire:true, bef:{t:'guard', z:'BE'}}
      ], ev:[
-       // F151: two orders on one hull - she is marked DESTROY, so this one
-       // has to state its own colour, or the button would come out red.
-       {t:'sek', a:3, w:'nebenziel', a2:'Disable her Communication subsystem',
-        kurz:'Zenith communications', zu:'ZE', sub:'communication', col:'disable'},
-       {t:'subsystem', a:'ZE', b:'communication', w:'nebenOk', a2:'The Zenith is cut off'},
-       {t:'subsystem', a:'ZE', b:'communication', d:1, w:'meldung',
-        a2:'Her radio room is gone - no more wings will answer her'},
-       // Rama is already on patrol with her, so she comes either way
-       {t:'rumpfUnter', a:'ZE', b:92, w:'meldung', a2:'Shivan superiority fighters closing in'},
-       {t:'rumpfUnter', a:'ZE', b:92, d:1, w:'einwarpen', a2:'RA'},
-       // Krishna answers the call - only while there is a call to answer
-       {t:'sek', a:52, solange:{t:'subsystem', a:'ZE', b:'communication'},
-        w:'meldung', a2:'The Zenith is calling for reinforcements'},
-       {t:'sek', a:52, d:3, solange:{t:'subsystem', a:'ZE', b:'communication'},
-        w:'einwarpen', a2:'KR'},
-       // Krishna out of the node proves the call went through, so that is
-       // where the secondary order is missed - not at her death, where a
-       // 'solange' guard could not tell the two cases apart any more (the
-       // subsystem trigger reads false once the ship itself is gone).
-       {t:'da', a:'KR', w:'nebenFail', a2:'Her call got out - Krishna is answering it'},
-       {t:'vernichtet', a:'ZE', w:'zielerfuellt', a2:'The Zenith is destroyed - the way to Altair is open'},
+       {t:'sek', a:1, w:'nebenziel', a2:'Destroy the Zenith', kurz:'Zenith', zu:'ZE', col:'destroy'},
+       {t:'da', a:'BE', w:'bonus', a2:'Destroy the Benedict', kurz:'Benedict', zu:'BE', col:'destroy'},
+       {t:'da', a:'BE', d:3, w:'einwarpen', a2:'VI'},
+       {t:'alleZerstoert', a:'VI', d:2, w:'einwarpen', a2:'VI2'},
+       {t:'alleZerstoert', a:'VI2', d:2, w:'einwarpen', a2:'VI3'},
+       {t:'alleZerstoert', a:'VI3', d:2, w:'einwarpen', a2:'VI4'},
+       {t:'alleZerstoert', a:'VI4', d:2, w:'einwarpen', a2:'VI5'},
+       {t:'alleZerstoert', a:'VI5', d:2, w:'einwarpen', a2:'VI6'},
+       {t:'alleZerstoert', a:'VI6', d:2, w:'einwarpen', a2:'VI7'},
+       {t:'alleZerstoert', a:'VI7', d:2, w:'einwarpen', a2:'VI8'},
+       {t:'alleZerstoert', a:'VI8', d:2, w:'einwarpen', a2:'VI9'},
+       {t:'alleZerstoert', a:'AJ', d:3, solange:{t:'vernichtet', a:'ZE'}, w:'einwarpen', a2:'AJ2'},
+       {t:'alleZerstoert', a:'AJ2', d:3, solange:{t:'vernichtet', a:'ZE'}, w:'einwarpen', a2:'AJ3'},
+       {t:'sek', a:60, wenn:{t:'da', a:'ZE'}, solange:[{t:'vernichtet', a:'ZE'},{t:'subsystem', a:'ZE', b:'communication'}], w:'einwarpen', a2:'KR'},
+       {t:'alleZerstoert', a:'KR', d:3, solange:[{t:'vernichtet', a:'ZE'},{t:'subsystem', a:'ZE', b:'communication'}], w:'einwarpen', a2:'KR2'},
+       {t:'alleZerstoert', a:'KR2', d:3, solange:[{t:'vernichtet', a:'ZE'},{t:'subsystem', a:'ZE', b:'communication'}], w:'einwarpen', a2:'KR3'},
+       {t:'anzahlUnter', a:'W+WG+WB', b:8, w:'einwarpen', a2:'DL'},
+       {t:'subsystem', a:'ZE', b:'weapons', w:'merken', a2:'ze disarmed'},
+       {t:'subsystem', a:'ZE', b:'weapons', solange:{t:'vernichtet', a:'ZE'}, w:'zielerfuellt', a2:'The Zenith is disarmed'},
+       {t:'vernichtet', a:'ZE', solange:{t:'gemerkt', a:'ze disarmed'}, w:'zielerfuellt', a2:'The Zenith is destroyed'},
+       {t:'vernichtet', a:'ZE', w:'nebenOk', a2:'The Zenith is destroyed', fuer:'Zenith'},
+       {t:'vernichtet', a:'ZE', w:'merken', a2:'ze done'},
        {t:'vernichtet', a:'ZE', w:'nachschub', a2:'aus'},
-       {t:'vernichtet', a:'ZE', d:2, w:'abzug', a2:''}
+       {t:'vernichtet', a:'BE', w:'bonusOk', a2:'The Benedict is destroyed', fuer:'Benedict'},
+       {t:'vernichtet', a:'BE', w:'merken', a2:'be done'},
+       {t:'verlaesst', a:'BE', w:'bonusFail', a2:'The Benedict got away', fuer:'Benedict'},
+       {t:'verlaesst', a:'BE', w:'merken', a2:'be done'},
+       {t:'gemerkt', a:'ze done', wenn:{t:'gemerkt', a:'be done'}, d:3, w:'abzug', a2:'', hold:true}
      ]},
 
-  // Running the Gauntlet (fs1/sm3-05a). The scientists who are to read the
-  // records found on Altair IV sit aboard the science cruiser Rosetta. Two
-  // Elysium transports take them off her and carry them out through the
-  // Altair node, and that run is the mission: the original's primary order
-  // is one transport through, its secondary both, and both is what our one
-  // tally says in green (zielEnde: all through green, one yellow, none
-  // red). The bonus of the original is the Rosetta's own survival.
-  // The gauntlet itself is the Lucifer standing off and launching wing
-  // after wing. She is scenery and nothing else here - Silvio, 28.11.2026:
-  // "Die Lucifer sollte reine Kulisse sein. Keines ihrer Geschuetze darf
-  // feuern, sonst ist die Mission nicht schaffbar." (invuln, noFire). She
-  // comes in at the top right with her nose towards the node, his own
-  // layout, so the transports' run never has to cross her hull.
-  // Left out: two of the original's four allied wings, its twenty Arjuna
-  // waves, and whether the Zenith of M29 survived (the original reads that
-  // from the last mission, a state we do not carry).
-  // The old mission 30 ("The Boss") is gone: it sat behind this one in the
-  // list and would have overwritten it without a word (F129).
-  // Accepted by Silvio on 28.11.2026 (v386): "jetzt funktioniert es
-  // problemlos. Mission damit abgenommen".
-  28:{name:'Running the Gauntlet', era:'fs1', orig:26, ship:'fiulysses',
-      pri:['prom1','banshee'], fac:'hol', o:'clear', live:8,
-      // The Shivans are after the Rosetta while the transfer runs and after
-      // the transports once they are under way ('jagd' below).
-      hunt:'RO', huntShare:0.7,
-      ziel:'Escort the Omega transports to the Altair jump node',
-      // F149: both ids count, so the button reads 2/2. 'durch' counts the
-      // ids that left the field in one piece, which is what a jump out
-      // through the node is (F136); 'uebrig' would fall on every success.
-      zielKurz:'Omega transports', zielZu:'O1+O2',
-      zielSoll:2, zielZaehl:'durch',
-      // Named rather than taken from the ship: the transports are not in
-      // the field for the first stretch of the mission, so there is no
-      // protect mark for the button to read and it came out the wrong
-      // colour (measured in v388).
-      zielCol:'protect',
-      // Silvio's own words, 28.11.2026.
-      brief:{text:'The Rosetta is carrying the scientists sent to examine the records found '+
-                  'on Altair IV. Two transports, Omega 1 and Omega 2, will take them aboard.\n'+
+  28:{name:'Running the Gauntlet', era:'fs1', orig:26, mass:0.075, ship:'fiulysses', fac:'hol', o:'clear', live:30,
+      start:[171.7, 278.1],
+      nodes:[{id:'AL', x:676.2, y:274.6, label:'Altair Jump Node'}],
+      abgleich:{namen:{W:'Alpha 2+Alpha 3+Alpha 4', WG:'Gamma', WB:'Beta', EP:'Epsilon', RO:'GTSC Rosetta', O1:'Omega 1', O2:'Omega 2', LU:'Lucifer', IN:'Indra', IN2:'Indra#2', IN3:'Indra#3', IN4:'Indra#4', IN5:'Indra#5', AJ:'Arjuna', AJ2:'Arjuna#2', AJ3:'Arjuna#3', AJ4:'Arjuna#4', AJ5:'Arjuna#5', AJ6:'Arjuna#6', AJ7:'Arjuna#7', AJ8:'Arjuna#8', AJ9:'Arjuna#9', AJ10:'Arjuna#10', AJ11:'Arjuna#11', AJ12:'Arjuna#12', AJ13:'Arjuna#13', AJ14:'Arjuna#14', AJ15:'Arjuna#15', AJ16:'Arjuna#16', AJ17:'Arjuna#17', AJ18:'Arjuna#18', AJ19:'Arjuna#19', AJ20:'Arjuna#20', RA:'Rama', RA2:'Rama#2', RA3:'Rama#3', RA4:'Rama#4', RA5:'Rama#5', RA6:'Rama#6', RA7:'Rama#7', RA8:'Rama#8'}},
+      ziel:'Escort the Omega transports to the Altair jump node', zielKurz:'Omega transports', zielZu:'O1+O2', zielSoll:2, zielZaehl:'durch',
+      brief:{text:'The Rosetta is carrying the scientists sent to examine the records found on '+
+                  'Altair IV. Two transports, Omega 1 and Omega 2, will take them aboard. '+
                   'Oversee the transfer, then escort both transports to the Altair jump node.\n'+
                   'We are deep in conquered Vasudan space and the SD Lucifer is somewhere in '+
                   'this system as well, so stay vigilant.',
-             ziele:['Escort the Omega transports to the Altair jump node',
-                    'Protect the Rosetta until she departs']},
-      nodes:[{id:'AL', x:40, y:140, label:'Altair Jump Node'}], u:[
-       // Alpha flies the Ulysses of the original and Gamma comes along. No
-       // Beta bombers: the only capital ship in this field cannot be shot
-       // at, so a bomber wing would have nothing here to put a bomb into.
-       {id:'A1', c:'fi', n:1, size:3, spr:'fiulysses', side:'ally'},
-       {id:'GA', c:'fi', n:1, size:2, spr:'fiherc', side:'ally'},
-       // stay: a cruiser of ours jumps out by herself as soon as the field
-       // looks clear, and between two waves it does (M24). She leaves on
-       // the script's word ('raus' below), not on her own.
-       {id:'RO', mark:'protect', c:'cr', n:1, spr:'scfaustus', side:'ally',
-        x:560, y:350, still:true, stay:true, noWarp:true, guard:true,
-        label:'GTSC Rosetta'},
-       // They come out of their vortex beside her and take station
-       // alongside: dockBeside, up at the end of her that faces them, one
-       // above and one below her centre. The Faustus has a single dock
-       // point in the picture plane, so two ships on it would stand in the
-       // same place. dockStay holds them there until 'abdocken'; from then
-       // on cross with toNode is their run for the node.
-       {id:'O1', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally',
-        warpIn:true, t:5, x:490, y:300, dockTo:'RO', dockBeside:-10,
-        dockStay:true, cross:-0.25, toNode:'AL', label:'GTT Omega 1'},
-       {id:'O2', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally',
-        warpIn:true, t:8, x:490, y:410, dockTo:'RO', dockBeside:10,
-        dockStay:true, cross:-0.25, toNode:'AL', label:'GTT Omega 2'},
-       // The bombers of the original's Indra wing, in beside the Rosetta so
-       // their run starts at once instead of being flown in (M24/M26).
-       {id:'AS', c:'bo', n:1, size:3, spr:'boshaitan', fac:'shivan', t:10,
-        x:660, y:400, label:'SB Asura'},
-       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', invuln:true,
-        noFire:true, shieldShow:true, still:true, wait:true,
-        x:660, y:120, label:'SD Lucifer'},
-       // Her wings, in at her side, one lot after the other.
-       {id:'RA', c:'fi', n:1, size:3, spr:'fiscorpion', fac:'shivan',
-        wait:true, at:'LU', label:'SF Rama'},
-       {id:'AR', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan',
-        wait:true, at:'LU', label:'SF Arjuna'},
-       {id:'VI', c:'fi', n:1, size:3, spr:'fiscorpion', fac:'shivan',
-        wait:true, at:'LU', label:'SF Vishnu'}
+             ziele:['Escort the Omega transports to the Altair jump node', 'Protect the Rosetta until she departs']}, u:[
+       {id:'W', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:169.9, y:278.1, bef:{t:'guard', z:'O1+O2'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:170.8, y:287.3, bef:{t:'guard', z:'O1+O2'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:169.1, y:269.8, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:162.9, y:252.2, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:161.1, y:261.0, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:162.0, y:243.4, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:159.4, y:234.7, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WB', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:165.5, y:291.7, bef:{t:'guard', z:'RO'}},
+       {id:'WB', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:161.6, y:300.5, bef:{t:'guard', z:'RO'}},
+       {id:'WB', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:164.2, y:309.3, bef:{t:'guard', z:'RO'}},
+       {id:'WB', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:160.3, y:318.1, bef:{t:'guard', z:'RO'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:155.4, y:278.1, bef:{t:'guard', z:'O1+O2'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:153.7, y:287.3, bef:{t:'guard', z:'O1+O2'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:154.6, y:269.8, bef:{t:'guard', z:'O1+O2'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:152.8, y:261.0, bef:{t:'guard', z:'O1+O2'}},
+       {id:'RO', c:'cr', n:1, spr:'scfaustus', side:'ally', x:215.6, y:251.8, noShield:true, still:true, stay:true, noWarp:true, mark:'protect', label:'GTSC Rosetta', bef:{t:'stay'}},
+       {id:'O1', c:'tr', n:1, spr:'trelysium', side:'ally', x:114.6, y:322.9, noShield:true, dockTo:'RO', dockBeside:-10, dockStay:true, mark:'protect', label:'GTT Omega 1'},
+       {id:'O2', c:'tr', n:1, spr:'trelysium', side:'ally', wait:true, x:35.1, y:337.4, warpIn:true, noShield:true, dockTo:'RO', dockBeside:10, dockStay:true, mark:'protect', label:'GTT Omega 2'},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:178.3, y:362.9, bef:{t:'chase', z:'RO'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:182.2, y:370.8, bef:{t:'chase', z:'RO'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:181.3, y:379.6, bef:{t:'chase', z:'RO'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:187.5, y:388.3, bef:{t:'chase', z:'RO'}},
+       {id:'IN2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:178.3, y:362.9, bef:{t:'chase', z:'RO'}},
+       {id:'IN2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:182.2, y:370.8, bef:{t:'chase', z:'RO'}},
+       {id:'IN2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:181.3, y:379.6, bef:{t:'chase', z:'RO'}},
+       {id:'IN2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:187.5, y:388.3, bef:{t:'chase', z:'RO'}},
+       {id:'IN3', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:178.3, y:362.9, bef:{t:'chase', z:'RO'}},
+       {id:'IN3', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:182.2, y:370.8, bef:{t:'chase', z:'RO'}},
+       {id:'IN3', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:181.3, y:379.6, bef:{t:'chase', z:'RO'}},
+       {id:'IN3', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:187.5, y:388.3, bef:{t:'chase', z:'RO'}},
+       {id:'IN4', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:178.3, y:362.9, bef:{t:'chase', z:'RO'}},
+       {id:'IN4', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:182.2, y:370.8, bef:{t:'chase', z:'RO'}},
+       {id:'IN4', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:181.3, y:379.6, bef:{t:'chase', z:'RO'}},
+       {id:'IN4', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:187.5, y:388.3, bef:{t:'chase', z:'RO'}},
+       {id:'IN5', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:178.3, y:362.9, bef:{t:'chase', z:'RO'}},
+       {id:'IN5', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:182.2, y:370.8, bef:{t:'chase', z:'RO'}},
+       {id:'IN5', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:181.3, y:379.6, bef:{t:'chase', z:'RO'}},
+       {id:'IN5', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:187.5, y:388.3, bef:{t:'chase', z:'RO'}},
+       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', wait:true, x:732.4, y:142.9, warpIn:true, invuln:true, noFire:true, label:'SD Lucifer', bef:{t:'wp', p:[[764.0,274.6]]}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ5', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ5', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ5', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ5', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ6', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ6', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ6', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ6', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ7', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ7', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ7', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ7', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ8', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ8', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ8', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ8', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ9', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ9', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ9', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ9', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ10', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ10', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ10', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ10', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ11', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ11', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ11', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ11', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ12', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ12', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ12', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ12', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ13', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ13', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ13', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ13', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ14', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ14', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ14', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ14', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ15', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ15', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ15', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ15', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ16', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ16', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ16', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ16', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ17', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ17', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ17', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ17', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ18', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ18', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ18', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ18', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ19', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ19', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ19', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ19', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ20', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-60, atBack:20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ20', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-68, atBack:30, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ20', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-76, atBack:40, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AJ20', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'LU', atSide:-84, atBack:50, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:60, atBack:0, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:70, atBack:-20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:60, atBack:0, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:70, atBack:-20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:60, atBack:0, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:70, atBack:-20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA4', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:60, atBack:0, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA4', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:70, atBack:-20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:60, atBack:0, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:70, atBack:-20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA6', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:60, atBack:0, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA6', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:70, atBack:-20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA7', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:60, atBack:0, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA7', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:70, atBack:-20, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA8', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:60, atBack:0, bef:{t:'chase', z:'O1+O2'}},
+       {id:'RA8', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'LU', atSide:70, atBack:-20, bef:{t:'chase', z:'O1+O2'}}
      ], ev:[
-       // F148: the bonus of the original - she has to live until she goes.
-       {t:'sek', a:3, w:'bonus', a2:'Protect the Rosetta until she departs',
-        kurz:'Rosetta', zu:'RO'},
-       // Each transport casts off once her own transfer is done, counted
-       // from the moment she made her station, so one that never gets there
-       // cannot hold up the other. A whole science team goes across, and the
-       // transfer is the mission's first half: measured in v385 both are on
-       // station around second eighteen.
-       {t:'angedockt', a:'O1', d:30, w:'abdocken', a2:'O1'},
-       {t:'angedockt', a:'O2', d:30, w:'abdocken', a2:'O2'},
-       // Under way now, so the hunt moves off the Rosetta and onto them -
-       // one id at a time, byId takes no '+'.
-       {t:'angedockt', a:'O1', d:31, w:'jagd', a2:'O1'},
-       {t:'verlaesst', a:'O1', w:'jagd', a2:'O2'},
-       {t:'vernichtet', a:'O1', w:'jagd', a2:'O2'},
-       // The Lucifer comes with the run, her wings behind her.
-       {t:'angedockt', a:'O1', d:20, w:'einwarpen', a2:'LU'},
-       {t:'da', a:'LU', d:4, w:'einwarpen', a2:'RA'},
-       {t:'alleZerstoert', a:'RA', w:'einwarpen', a2:'AR'},
-       {t:'da', a:'RA', d:35, w:'einwarpen', a2:'AR'},
-       {t:'alleZerstoert', a:'AR', w:'einwarpen', a2:'VI'},
-       {t:'da', a:'AR', d:40, w:'einwarpen', a2:'VI'},
-       // The Rosetta goes once both of them are off her. Held by 'wenn'
-       // until the second one has made her station too, so she cannot
-       // leave with a transport still alongside.
-       {t:'angedockt', a:'O1', d:36, wenn:{t:'angedockt', a:'O2'},
-        w:'raus', a2:'RO'},
-       {t:'verlaesst', a:'RO', w:'bonusOk', a2:'The Rosetta is away'},
-       {t:'vernichtet', a:'RO', w:'bonusFail', a2:'The Rosetta is lost'},
-       // The end: both transports are off the field, through the node or
-       // dead - anzahlUnter reads either case, so no path leaves the
-       // mission hanging. If the Rosetta dies before the transfer, the
-       // transports still run for the node (leaveEmpty), and this fires
-       // all the same. The second 'raus' on her is the net for a run in
-       // which her own one never came up.
-       {t:'anzahlUnter', a:'O1+O2', b:1, w:'raus', a2:'RO'},
-       {t:'anzahlUnter', a:'O1+O2', b:1, w:'zielEnde',
-        a2:'The Omega transports are accounted for'},
+       {t:'sek', a:1, w:'bonus', a2:'Protect the Rosetta until she departs', kurz:'Rosetta', zu:'RO'},
+       {t:'sek', a:13, w:'einwarpen', a2:'O2'},
+       {t:'angedockt', a:'O1', d:20, w:'abdocken', a2:'O1'},
+       {t:'angedockt', a:'O2', d:20, w:'abdocken', a2:'O2'},
+       {t:'angedockt', a:'O1', d:20, w:'befehl', wa:'O1', bef:{t:'wp', p:[[676.2,274.6]], dep:3}},
+       {t:'angedockt', a:'O2', d:20, w:'befehl', wa:'O2', bef:{t:'wp', p:[[676.2,287.3]], dep:3}},
+       {t:'sek', a:32, solange:{t:'verlaesst', a:'RO'}, w:'einwarpen', a2:'IN'},
+       {t:'alleZerstoert', a:'IN', d:2, solange:[{t:'verlaesst', a:'RO'},{t:'vernichtet', a:'RO'}], w:'einwarpen', a2:'IN2'},
+       {t:'alleZerstoert', a:'IN2', d:2, solange:[{t:'verlaesst', a:'RO'},{t:'vernichtet', a:'RO'}], w:'einwarpen', a2:'IN3'},
+       {t:'alleZerstoert', a:'IN3', d:2, solange:[{t:'verlaesst', a:'RO'},{t:'vernichtet', a:'RO'}], w:'einwarpen', a2:'IN4'},
+       {t:'alleZerstoert', a:'IN4', d:2, solange:[{t:'verlaesst', a:'RO'},{t:'vernichtet', a:'RO'}], w:'einwarpen', a2:'IN5'},
+       {t:'angedockt', a:'O2', d:32, w:'raus', a2:'RO'},
+       {t:'verlaesst', a:'RO', w:'bonusOk', a2:'The Rosetta is away', fuer:'Rosetta'},
+       {t:'vernichtet', a:'RO', w:'bonusFail', a2:'The Rosetta is lost', fuer:'Rosetta'},
+       {t:'angedockt', a:'O2', d:10, w:'einwarpen', a2:'LU'},
+       {t:'angedockt', a:'O1', d:50, w:'einwarpen', a2:'LU'},
+       {t:'da', a:'LU', d:7, w:'einwarpen', a2:'RA'},
+       {t:'da', a:'LU', d:12, w:'einwarpen', a2:'AJ'},
+       {t:'alleZerstoert', a:'RA', d:10, w:'einwarpen', a2:'RA2'},
+       {t:'alleZerstoert', a:'RA2', d:10, w:'einwarpen', a2:'RA3'},
+       {t:'alleZerstoert', a:'RA3', d:10, w:'einwarpen', a2:'RA4'},
+       {t:'alleZerstoert', a:'RA4', d:10, w:'einwarpen', a2:'RA5'},
+       {t:'alleZerstoert', a:'RA5', d:10, w:'einwarpen', a2:'RA6'},
+       {t:'alleZerstoert', a:'RA6', d:10, w:'einwarpen', a2:'RA7'},
+       {t:'alleZerstoert', a:'RA7', d:10, w:'einwarpen', a2:'RA8'},
+       {t:'alleZerstoert', a:'AJ', d:10, w:'einwarpen', a2:'AJ2'},
+       {t:'alleZerstoert', a:'AJ2', d:10, w:'einwarpen', a2:'AJ3'},
+       {t:'alleZerstoert', a:'AJ3', d:10, w:'einwarpen', a2:'AJ4'},
+       {t:'alleZerstoert', a:'AJ4', d:10, w:'einwarpen', a2:'AJ5'},
+       {t:'alleZerstoert', a:'AJ5', d:10, w:'einwarpen', a2:'AJ6'},
+       {t:'alleZerstoert', a:'AJ6', d:10, w:'einwarpen', a2:'AJ7'},
+       {t:'alleZerstoert', a:'AJ7', d:10, w:'einwarpen', a2:'AJ8'},
+       {t:'alleZerstoert', a:'AJ8', d:10, w:'einwarpen', a2:'AJ9'},
+       {t:'alleZerstoert', a:'AJ9', d:10, w:'einwarpen', a2:'AJ10'},
+       {t:'alleZerstoert', a:'AJ10', d:10, w:'einwarpen', a2:'AJ11'},
+       {t:'alleZerstoert', a:'AJ11', d:10, w:'einwarpen', a2:'AJ12'},
+       {t:'alleZerstoert', a:'AJ12', d:10, w:'einwarpen', a2:'AJ13'},
+       {t:'alleZerstoert', a:'AJ13', d:10, w:'einwarpen', a2:'AJ14'},
+       {t:'alleZerstoert', a:'AJ14', d:10, w:'einwarpen', a2:'AJ15'},
+       {t:'alleZerstoert', a:'AJ15', d:10, w:'einwarpen', a2:'AJ16'},
+       {t:'alleZerstoert', a:'AJ16', d:10, w:'einwarpen', a2:'AJ17'},
+       {t:'alleZerstoert', a:'AJ17', d:10, w:'einwarpen', a2:'AJ18'},
+       {t:'alleZerstoert', a:'AJ18', d:10, w:'einwarpen', a2:'AJ19'},
+       {t:'alleZerstoert', a:'AJ19', d:10, w:'einwarpen', a2:'AJ20'},
+       {t:'anzahlUnter', a:'O1+O2', b:1, w:'zielEnde', a2:'The Omega transports are accounted for'},
        {t:'anzahlUnter', a:'O1+O2', b:1, w:'nachschub', a2:'aus'},
+       {t:'anzahlUnter', a:'O1+O2', b:1, w:'raus', a2:'RO'},
        {t:'anzahlUnter', a:'O1+O2', b:1, d:3, w:'raus', a2:'LU'},
        {t:'anzahlUnter', a:'O1+O2', b:1, d:8, w:'abzug', a2:'', hold:true}
      ]},
 
-  // Black Omega (fs1/sm3-06a). The records from Altair IV are on their way
-  // home aboard the two Omega transports of M30 and the Hammer of Light
-  // destroyer Anvil holds the Altair node against them. Silvio's briefing
-  // names one fighter wing and one bomber wing, so the original's second
-  // fighter wing (Horus) is left out and the Thoth wing flies four instead
-  // of three (Silvio, 28.11.2026).
-  // The player flies the Ursa with Harbingers, both of which this mission
-  // is the first to hand him: harbinger opens at original 26 (56_banks.js)
-  // and boursa at 26 as well (FS1_ALLY_INTRO).
-  // Read in the code, not assumed: a capital ship never shoots at a
-  // transport - her guns skip anything that is not a fighter, a bomber or
-  // a large ship (50_combat.js, nearestOf and the gun pick above it). So
-  // the Anvil is the danger to our wings and the Osiris wing is the danger
-  // to the transports, which is what the original's briefing says too.
-  29:{name:'Black Omega', era:'fs1', orig:27, ship:'boursa', sec:'harbinger',
-      fac:'hol', o:'clear', live:7,
-      // No mission-wide hunt: the Thoth wing defends her ship until the
-      // Osiris wing is in the field, then 'jagd' puts most of them on the
-      // transports.
-      huntShare:0.75,
-      ziel:'Escort Omega 1 and Omega 2 to the node',
-      // 'durch' counts the ids that left the field in one piece, which is
-      // what a jump out through the node is (F136, M30). 'uebrig' would
-      // fall on every success.
-      zielKurz:'Omega transports', zielZu:'O1+O2',
-      zielSoll:2, zielZaehl:'durch',
-      // Named rather than taken from the ship: the transports are not in
-      // the field for the first stretch of the mission, so there is no
-      // protect mark for the button to read and it came out the wrong
-      // colour (measured in v388).
-      zielCol:'protect',
-      // Silvio's own words, 28.11.2026.
+  29:{name:'Black Omega', era:'fs1', orig:27, mass:0.140, ship:'boursa', sec:'harbinger', fac:'hol', o:'clear', live:30,
+      start:[68.1, 258.8],
+      nodes:[{id:'DN', x:759.2, y:258.8, label:'Altair Jump Node'}],
+      abgleich:{namen:{W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', WG:'Gamma', O1:'Omega 1', O2:'Omega 2', AN:'Anvil', AR:'Aries', VI:'Virgo', AR2:'Aries#2', VI2:'Virgo#2', AR3:'Aries#3', VI3:'Virgo#3', LE:'Leo'}},
+      ziel:'Escort Omega 1 and Omega 2 to the node', zielKurz:'Omega transports', zielZu:'O1+O2', zielSoll:2, zielZaehl:'durch',
       brief:{text:'The records from Altair IV have been partially deciphered and need to be '+
                   'transported to Terran space. Omega 1 and Omega 2 are carrying them and '+
                   'need to be escorted.\n'+
@@ -6307,233 +6419,145 @@ const SCRIPT_WAVES = {
                   'Along with this wing a bomber wing is flying with her and poses the '+
                   'biggest threat for our transports.\n'+
                   'Alpha wing, you will be flying the Ursa bomber and carry Harbinger bombs '+
-                  'in this operation. Silence the Anvil\'s guns then bring both transports '+
-                  'through the node.',
-             ziele:['Escort Omega 1 and Omega 2 to the node',
-                    'Disarm the Anvil',
-                    'Destroy the Anvil']},
-      // The same node M30 ran for, in the same place.
-      nodes:[{id:'AL', x:40, y:140, label:'Altair Jump Node'}], u:[
-       // Alpha is the player's own wing, Gamma covers her bombing run and
-       // Beta stays with the transports, as the original's briefing has it.
-       {id:'A1', c:'bo', n:1, size:3, spr:'boursa', side:'ally'},
-       {id:'GA', c:'fi', n:1, size:2, spr:'fiherc', side:'ally'},
-       {id:'BE', c:'fi', n:1, size:3, spr:'fiulysses', side:'ally'},
-       // In the order Silvio's briefing gives: silence her guns, THEN bring
-       // the transports through. They hold off the field until the way is
-       // clear and come in through their own vortex - measured in v388, a
-       // run that starts at the first second is over in 26 s and the Anvil
-       // can be ignored altogether, which makes both orders on her
-       // pointless.
-       {id:'O1', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally',
-        wait:true, warpIn:true, x:740, y:230, cross:-0.25, toNode:'AL',
-        label:'GTT Omega 1'},
-       {id:'O2', mark:'protect', c:'tr', n:1, spr:'trelysium', side:'ally',
-        wait:true, warpIn:true, x:740, y:330, cross:-0.25, toNode:'AL',
-        label:'GTT Omega 2'},
-       // She stands between their run and the node, clear of their lane.
-       // 2153 m of hull is 251 raster points long, so her centre has to sit
-       // well below it - measured with the simulator, not judged by eye
-       // (M30).
-       {id:'AN', mark:'disable', c:'de', n:1, spr:'detyphon',
-        still:true, x:230, y:330, label:'PVD Anvil'},
-       // 'at' is only read for ships of ours (buildScripted passes it in
-       // the ally branch alone), so her wing is placed by hand, beside her
-       // and off the transports' lane.
-       {id:'AR', c:'fi', n:1, size:4, spr:'fitoth', x:330, y:360,
-        label:'PVF Aries'},
-       {id:'LE', c:'bo', n:1, size:2, spr:'boosiris', wait:true, label:'PVB Leo'}
+                  'in this operation. Bring both transports through the node.',
+             ziele:['Escort Omega 1 and Omega 2 to the node', 'Destroy the Anvil']}, u:[
+       {id:'W', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:64.1, y:252.2, bef:{t:'chase', z:'AN'}},
+       {id:'W', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:70.7, y:258.8, bef:{t:'chase', z:'AN'}},
+       {id:'W', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:58.8, y:265.4, bef:{t:'chase', z:'AN'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:58.0, y:241.2, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:50.1, y:247.8, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:54.4, y:269.8, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:41.7, y:276.4, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:58.8, y:234.7, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:67.2, y:280.8, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:63.7, y:287.3, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:60.2, y:228.1, bef:{t:'guard', z:'O1+O2'}},
+       {id:'O1', c:'tr', n:1, spr:'trelysium', side:'ally', x:35.1, y:258.8, noShield:true, mark:'protect', label:'GTT Omega 1', bef:{t:'wp', p:[[757.0,258.8]], dep:3}},
+       {id:'O2', c:'tr', n:1, spr:'trelysium', side:'ally', x:44.3, y:267.6, noShield:true, mark:'protect', label:'GTT Omega 2', bef:{t:'wp', p:[[764.0,267.6]], dep:3}},
+       {id:'AN', c:'de', n:1, spr:'detyphon', x:462.4, y:109.5, noShield:true, label:'PVD Anvil', bef:{t:'wp', p:[[472.5,185.9],[566.0,258.8]]}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:564.7, y:243.4, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:574.3, y:258.8, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:585.8, y:274.2, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AR2', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:564.7, y:243.4, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AR2', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:574.3, y:258.8, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AR2', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:585.8, y:274.2, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AR3', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:564.7, y:243.4, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AR3', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:574.3, y:258.8, bef:{t:'chase', z:'O1+O2'}},
+       {id:'AR3', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:585.8, y:274.2, bef:{t:'chase', z:'O1+O2'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fihorus', wait:true, x:631.4, y:243.4, bef:{t:'chase', z:'O1+O2'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fihorus', wait:true, x:608.2, y:258.8, bef:{t:'chase', z:'O1+O2'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fihorus', wait:true, x:621.3, y:274.2, bef:{t:'chase', z:'O1+O2'}},
+       {id:'VI2', c:'fi', n:1, size:1, spr:'fihorus', wait:true, x:631.4, y:243.4, bef:{t:'chase', z:'O1+O2'}},
+       {id:'VI2', c:'fi', n:1, size:1, spr:'fihorus', wait:true, x:608.2, y:258.8, bef:{t:'chase', z:'O1+O2'}},
+       {id:'VI2', c:'fi', n:1, size:1, spr:'fihorus', wait:true, x:621.3, y:274.2, bef:{t:'chase', z:'O1+O2'}},
+       {id:'VI3', c:'fi', n:1, size:1, spr:'fihorus', wait:true, x:631.4, y:243.4, bef:{t:'chase', z:'O1+O2'}},
+       {id:'VI3', c:'fi', n:1, size:1, spr:'fihorus', wait:true, x:608.2, y:258.8, bef:{t:'chase', z:'O1+O2'}},
+       {id:'VI3', c:'fi', n:1, size:1, spr:'fihorus', wait:true, x:621.3, y:274.2, bef:{t:'chase', z:'O1+O2'}},
+       {id:'LE', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:600.2, y:396.2, bef:{t:'chase', z:'O1+O2'}},
+       {id:'LE', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:613.4, y:401.5, bef:{t:'chase', z:'O1+O2'}}
      ], ev:[
-       // Her guns are an order of their own. The hull wears a disable mark,
-       // so this button takes the mark's colour without being told (F151).
-       {t:'sek', a:2, w:'nebenziel', a2:'Disarm the Anvil',
-        kurz:'Anvil Weapons', zu:'AN', sub:'weapons'},
-       {t:'subsystem', a:'AN', b:'weapons', w:'nebenOk', a2:'The Anvil is disarmed',
-        fuer:'Disarm the Anvil'},
-       // F158: held as a flag the moment it happens. The 'subsystem'
-       // trigger reads the ship back with byId() and answers false once
-       // there is no ship left, so in the second she dies the guard below
-       // would stand open and call a disarmed Anvil never silenced -
-       // which is what Silvio saw on 28.11.2026.
-       {t:'subsystem', a:'AN', b:'weapons', w:'merken', a2:'anvil disarmed'},
-       // The second order on the same hull: killing her is the bonus of the
-       // original, and it needs its colour named because her mark says
-       // disable (F153). 'fuer' carries the full text - 'Anvil' on its own
-       // would match the order above as well (F151).
-       {t:'sek', a:2, w:'bonus', a2:'Destroy the Anvil',
-        kurz:'Anvil', zu:'AN', col:'destroy'},
-       {t:'vernichtet', a:'AN', w:'bonusOk', a2:'The Anvil is destroyed',
-        fuer:'Destroy the Anvil'},
-       // Losing her guns starts her jump clock by itself (checkDisarmFlee):
-       // a destroyer runs 25 s after she is disarmed, and with her the
-       // blockade. The bonus is gone then - 'vernichtet' does not count a
-       // ship that got away - so that end is written here too.
-       {t:'verlaesst', a:'AN', w:'bonusFail', a2:'The Anvil withdrew',
-        fuer:'Destroy the Anvil'},
-       // Bombed down with her turrets still firing: the disarm order is
-       // missed, and it is said so. Guarded on the remembered flag, not on
-       // her subsystems - see F158 above.
-       {t:'vernichtet', a:'AN', solange:{t:'gemerkt', a:'anvil disarmed'},
-        w:'nebenFail', a2:'Her guns were never silenced', fuer:'Disarm the Anvil'},
-       // The way is clear: either her guns are out or she is dead. Both
-       // ends send the transports in, five seconds apart so they do not
-       // fly the same line stacked on each other.
-       {t:'subsystem', a:'AN', b:'weapons', d:3, w:'einwarpen', a2:'O1'},
-       {t:'subsystem', a:'AN', b:'weapons', d:8, w:'einwarpen', a2:'O2'},
-       {t:'vernichtet', a:'AN', d:3, w:'einwarpen', a2:'O1'},
-       {t:'vernichtet', a:'AN', d:8, w:'einwarpen', a2:'O2'},
-       // The net, far beyond what a run needs (measured below): without it
-       // a player who never gets through her guns would sit in a mission
-       // that cannot end. Far out on purpose - a time net that fires early
-       // takes the real trigger's place and the mission looks broken
-       // (Silvio, 19.11.2026).
-       {t:'sek', a:300, w:'einwarpen', a2:'O1'},
-       {t:'sek', a:305, w:'einwarpen', a2:'O2'},
-       // The bomber wing comes in on the transports once they are under
-       // way. 'jagd' takes one id, byId takes no '+', so it moves on when
-       // the first transport is gone either way.
-       {t:'da', a:'O1', d:12, w:'einwarpen', a2:'LE'},
-       {t:'da', a:'LE', d:2, w:'jagd', a2:'O1'},
-       {t:'verlaesst', a:'O1', w:'jagd', a2:'O2'},
-       {t:'vernichtet', a:'O1', w:'jagd', a2:'O2'},
-       // The end: no transport left in the field, through the node or dead
-       // - anzahlUnter reads either case, so no path leaves the mission
-       // hanging.
-       {t:'anzahlUnter', a:'O1+O2', b:1, w:'zielEnde',
-        a2:'The Omega transports are accounted for'},
+       {t:'sek', a:1, w:'nebenziel', a2:'Destroy the Anvil', kurz:'Anvil', zu:'AN', col:'destroy'},
+       {t:'sek', a:2, w:'einwarpen', a2:'AR'},
+       {t:'sek', a:4, w:'einwarpen', a2:'VI'},
+       {t:'sek', a:7, w:'einwarpen', a2:'LE'},
+       {t:'alleZerstoert', a:'AR', d:2, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'AR2'},
+       {t:'alleZerstoert', a:'VI', d:2, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'VI2'},
+       {t:'alleZerstoert', a:'AR2', d:2, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'AR3'},
+       {t:'alleZerstoert', a:'VI2', d:2, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'VI3'},
+       {t:'vernichtet', a:'AN', w:'nebenOk', a2:'The Anvil is destroyed', fuer:'Anvil'},
+       {t:'vernichtet', a:'AN', w:'merken', a2:'anvil done'},
+       {t:'verlaesst', a:'AN', w:'nebenFail', a2:'The Anvil got away', fuer:'Anvil'},
+       {t:'verlaesst', a:'AN', w:'merken', a2:'anvil done'},
+       {t:'anzahlUnter', a:'O1+O2', b:1, w:'zielEnde', a2:'The Omega transports are accounted for'},
        {t:'anzahlUnter', a:'O1+O2', b:1, w:'nachschub', a2:'aus'},
-       {t:'anzahlUnter', a:'O1+O2', b:1, d:3, w:'raus', a2:'AN'},
-       {t:'anzahlUnter', a:'O1+O2', b:1, d:8, w:'abzug', a2:'', hold:true}
+       {t:'anzahlUnter', a:'O1+O2', b:1, d:7, w:'raus', a2:'AN'},
+       {t:'anzahlUnter', a:'O1+O2', b:1, wenn:{t:'gemerkt', a:'anvil done'}, d:3, w:'abzug', a2:'', hold:true},
+       {t:'gemerkt', a:'anvil done', wenn:{t:'anzahlUnter', a:'O1+O2', b:1}, d:3, w:'abzug', a2:'', hold:true}
      ]},
 
-  // Clash of the Titans (fs1/sm3-07a). The Lucifer stands ready to jump for
-  // Delta Serpentis, and from there she reaches Sol. The Altair records give
-  // the alliance a way to track a capital ship into subspace, where her
-  // shields are no use - so the Bastion has to follow her through the node,
-  // and the Shivan destroyer Tantalus holds it. The original has 31 ships in
-  // twelve wings; here it is the Bastion, the cruiser Gladiator, one Shivan
-  // fighter wing and three bomber wings on the two capital ships. Silvio,
-  // 28.11.2026: "Der Spieler hat 2 Grosskampfschiffe im Feld, darum sollte
-  // mindestens eine weitere Shivanische Bomberwelle ankommen, damit die
-  // Bastion, die Gladiator und der Spieler wirklich in Bedraengnis kommen
-  // koennen." Replaces the old mission 32.
-  30:{name:'Clash of the Titans', era:'fs1', orig:28, ship:'fiulysses',
-      fac:'hol', o:'clear', live:8,
-      ziel:'Escort the Bastion to the jump node',
-      zielKurz:'Bastion', zielZu:'BA',
-      // Silvio's own words, 28.11.2026, with two words put back in order at
-      // his request ("Deine Version passt").
-      brief:{text:'The Lucifer is en route to Delta Serpentis. From there it\'s just one '+
-                  'more jump for her to Sol. The Altair records showed us that ships can '+
-                  'be tracked into subspace and in subspace shields don\'t work.\n'+
-                  'So the Bastion must reach the Lucifer before she makes the jump to Sol. '+
+  30:{name:'Clash of the Titans', era:'fs1', orig:28, mass:0.087, ship:'fiulysses', fac:'hol', o:'clear', live:30,
+      start:[496.2, 259.2],
+      nodes:[{id:'DS', x:757.9, y:259.2, label:'Delta Serpentis Jump Node'}],
+      abgleich:{namen:{BA:'GTD Bastion', GL:'GTC Gladiator', W:'Alpha 2+Alpha 3', WB:'Beta', WG:'Gamma', TA:'Tantalus', AJ:'Arjuna', AJ2:'Arjuna#2', AJ3:'Arjuna#3', IN:'Indra', IN2:'Indra#2', KR:'Krishna', KR2:'Krishna#2', BH:'Bheema', RA:'Rama', RA2:'Rama#2', VI:'Vishnu', AS:'Asura'}},
+      ziel:'Escort the Bastion to the jump node', zielKurz:'Bastion', zielZu:'BA',
+      brief:{text:'The Lucifer is en route to Delta Serpentis. From there it\'s just one more jump for '+
+                  'her to Sol.\n'+
+                  'The Altair records showed us that ships can be tracked into subspace and in '+
+                  'subspace shields don\'t work. So the Bastion must reach the Lucifer before she '+
+                  'makes the jump to Sol.\n'+
                   'Escort her to the jump node and keep anything thrown in her way off her.',
-             ziele:['Escort the Bastion to the jump node',
-                    'Destroy the Tantalus']},
-      // F160: the node sits on the Bastion's own line. A timed crossing
-      // (crossSecs) moves her in x alone - she cannot climb to a node above
-      // or below her the way the small escorts do.
-      nodes:[{id:'DS', x:150, y:230, label:'Delta Serpentis Jump Node'}], u:[
-       // F160 (v391): the first capital ship in FS3 to run for a jump node.
-       // She comes in at the right edge and jumps out inside the node.
-       // Measured in v392: she comes in at 5993 and jumps at 2601, where her
-       // vortex opens on the node's middle 1321 ahead of her bow - 66 % of
-       // her crossing, so 160 s of crossing puts her through at about 105 s.
-       // The node is her only way out: while she is bound for one she holds
-       // the mission open (crossPending), so a player who clears the field
-       // early waits for her instead of ending the mission with her still in
-       // open space.
-       {id:'BA', mark:'protect', c:'de', n:1, spr:'deorionleft', side:'ally',
-        guard:true, home:true, crossSecs:160, crossDir:'left',
-        y:230, toNode:'DS', label:'GTD Bastion'},
-       // Her close cover, on her own lane below the Bastion's. No node of her
-       // own: the mission is over the moment the Bastion is through, and a
-       // capital ship of ours may be left standing (Silvio, 25.11.2026, M28).
-       // F161 (Silvio, 1.12.2026): "Die Gladiator sollte schon angeschlagen
-       // sein." She comes in at half her hull, so the bombers can really
-       // take her and the Shivans are not facing two fresh capital ships.
-       // Nothing has to explain it: she is named in no briefing text and
-       // carries no order of her own (Silvio, same day).
-       {id:'GL', c:'cr', n:1, spr:'crfenris', side:'ally', hurt:0.5,
-        crossSecs:160, crossDir:'left', y:330, label:'GTC Gladiator'},
-       {id:'W1', c:'fi', n:1, size:2, spr:'fiulysses', side:'ally', label:'Alpha 2'},
-       // She holds the node, well clear of both lanes. F161 (Silvio,
-       // 1.12.2026): "Die Tantalus sollte sich auf jeden Fall nur auf die
-       // Bastion konzentrieren und auch mehr aushalten." fireOnly with
-       // beamFocus puts every one of her guns on the Bastion and on nothing
-       // else - not the Gladiator, not the player (F142) - and hullMul is
-       // the heavier build. Measured in v392 with the player sitting out: at
-       // her class hull she was finished after 39 s by the two Terran ships
-       // alone, at 2.4 times it she holds out 77 s and takes the Bastion
-       // down to 9 % on her own. The bonus stays winnable, because a player
-       // who helps against her shortens that considerably.
-       {id:'TA', c:'de', n:1, spr:'dedemon', fac:'shivan', still:true,
-        hullMul:2.4, beamFocus:'BA', fireOnly:true,
-        x:260, y:440, label:'SD Tantalus'},
-       {id:'AR', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan', t:5,
-        label:'Arjuna'},
-       // Three bomber wings, each one jumping in right on top of the Bastion
-       // (Silvio, 1.12.2026: "Die feindlichen Bomber sollten auch direkt bei
-       // Bastion reinspringen"). Measured in v392 from the field edge: each
-       // wing lived about seven seconds and never closed to within 900 of
-       // her, so not one bomb was ever thrown. Their places are her measured
-       // positions at their own second - she comes in at 5993 and makes 32
-       // world units a second, which is x 627 at 20 s, 532 at 45 s and 438
-       // at 70 s in field units. Just below her lane, not on top of her.
-       // Three to a wing, not two: measured, they now come within 27 to 135
-       // of her and their bombs land.
-       {id:'IN', c:'bo', n:1, size:3, spr:'bonephilim', fac:'shivan', wait:true,
-        x:627, y:280, label:'Indra'},
-       {id:'BH', c:'bo', n:1, size:3, spr:'bonephilim', fac:'shivan', wait:true,
-        x:532, y:280, label:'Bheema'},
-       {id:'AS', c:'bo', n:1, size:3, spr:'boshaitan', fac:'shivan', wait:true,
-        x:438, y:280, label:'Asura'}
+             ziele:['Escort the Bastion to the jump node']}, u:[
+       {id:'BA', c:'de', n:1, spr:'deorionleft', side:'ally', x:395.2, y:259.2, home:true, noShield:true, mark:'protect', label:'GTD Bastion', bef:{t:'depart', node:'DS'}},
+       {id:'GL', c:'cr', n:1, spr:'crfenris', side:'ally', x:518.1, y:353.2, hurt:0.5, stay:true, label:'GTC Gladiator', bef:{t:'wp', p:[[553.3,353.2]]}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:500.6, y:252.2, bef:{t:'guard', z:'BA'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:500.6, y:268.0, bef:{t:'guard', z:'BA'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:487.4, y:239.0, bef:{t:'guard', z:'BA'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:483.0, y:245.6, bef:{t:'guard', z:'BA'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:483.0, y:275.0, bef:{t:'guard', z:'BA'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:474.2, y:259.2, warpIn:true, bef:{t:'guard', z:'BA'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:469.8, y:265.4, warpIn:true, bef:{t:'guard', z:'BA'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:465.4, y:253.1, warpIn:true, bef:{t:'guard', z:'BA'}},
+       {id:'TA', c:'sd', n:1, spr:'dedemon', fac:'shivan', wait:true, x:724.5, y:63.4, warpIn:true, label:'SD Tantalus', bef:{t:'chase', z:'BA'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:711.3, y:151.2, bef:{t:'chase', z:'W+WB+WG'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:720.1, y:160.0, bef:{t:'chase', z:'W+WB+WG'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:713.5, y:168.8, bef:{t:'chase', z:'W+WB+WG'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:711.3, y:151.2, bef:{t:'chase', z:'W+WB+WG'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:720.1, y:160.0, bef:{t:'chase', z:'W+WB+WG'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:713.5, y:168.8, bef:{t:'chase', z:'W+WB+WG'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:711.3, y:151.2, bef:{t:'chase', z:'W+WB+WG'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:720.1, y:160.0, bef:{t:'chase', z:'W+WB+WG'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:713.5, y:168.8, bef:{t:'chase', z:'W+WB+WG'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:728.9, y:366.4, bef:{t:'chase', z:'BA'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:720.1, y:375.2, bef:{t:'chase', z:'BA'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:733.3, y:383.9, bef:{t:'chase', z:'BA'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:711.3, y:357.6, bef:{t:'chase', z:'BA'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:707.0, y:370.8, bef:{t:'chase', z:'BA'}},
+       {id:'IN2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:728.9, y:366.4, bef:{t:'chase', z:'BA'}},
+       {id:'IN2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:720.1, y:375.2, bef:{t:'chase', z:'BA'}},
+       {id:'IN2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:733.3, y:383.9, bef:{t:'chase', z:'BA'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:711.3, y:357.6, bef:{t:'chase', z:'BA'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:707.0, y:370.8, bef:{t:'chase', z:'BA'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:746.5, y:138.0, bef:{t:'chase', z:'BA'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:753.1, y:151.2, bef:{t:'chase', z:'BA'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:702.6, y:217.1, bef:{t:'chase', z:'W+WB+WG'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:698.2, y:230.3, bef:{t:'chase', z:'W+WB+WG'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:702.6, y:217.1, bef:{t:'chase', z:'W+WB+WG'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:698.2, y:230.3, bef:{t:'chase', z:'W+WB+WG'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:746.5, y:252.2, bef:{t:'chase', z:'BA'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:742.1, y:261.0, bef:{t:'chase', z:'BA'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:737.7, y:269.8, bef:{t:'chase', z:'BA'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:746.5, y:278.6, bef:{t:'chase', z:'BA'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:742.1, y:287.3, bef:{t:'chase', z:'BA'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:750.9, y:234.7, bef:{t:'chase', z:'BA'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:748.7, y:296.1, bef:{t:'chase', z:'BA'}}
      ], ev:[
-       // The bonus of the original. She wears no mark, so the button takes the
-       // red of an enemy without being told (F151).
-       {t:'sek', a:2, w:'bonus', a2:'Destroy the Tantalus', kurz:'Tantalus', zu:'TA'},
-       {t:'vernichtet', a:'TA', w:'bonusOk', a2:'The Tantalus is destroyed',
-        fuer:'Destroy the Tantalus'},
-       // The bombers come in one wing at a time and go straight for a capital
-       // ship, not for the player (Silvio, 19.11.2026: distance does more
-       // than numbers).
-       // Timed against her run, not guessed: she is through at about 105 s,
-       // so the last wing still has half a minute on her.
-       {t:'sek', a:20, w:'einwarpen', a2:'IN'},
-       {t:'da', a:'IN', d:2, w:'jagd', a2:'BA'},
-       {t:'sek', a:45, w:'einwarpen', a2:'BH'},
-       {t:'da', a:'BH', d:2, w:'jagd', a2:'BA'},
-       {t:'sek', a:70, w:'einwarpen', a2:'AS'},
-       {t:'da', a:'AS', d:2, w:'jagd', a2:'GL'},
-       // F149 (Silvio, 26.11.2026, M6): no button of its own for the hull. A
-       // Bastion that gets through badly hurt is a partial success. Her hull
-       // cannot be read once she has jumped, so the drop is noted the moment
-       // it happens. The original asks for 35 % in its own briefing text.
-       // Order counts: the 'abzug' under the partial closes the full success
-       // that follows it.
+       {t:'sek', a:5, w:'einwarpen', a2:'TA'},
+       {t:'da', a:'TA', w:'bonus', a2:'Destroy the Tantalus', kurz:'Tantalus', zu:'TA', col:'destroy'},
+       {t:'sek', a:4, w:'einwarpen', a2:'IN'},
+       {t:'sek', a:4, w:'einwarpen', a2:'KR'},
+       {t:'da', a:'TA', d:19, w:'einwarpen', a2:'AJ'},
+       {t:'alleZerstoert', a:'AJ', d:2, w:'einwarpen', a2:'RA'},
+       {t:'da', a:'TA', d:20, w:'einwarpen', a2:'IN2'},
+       {t:'alleZerstoert', a:'KR', d:2, w:'einwarpen', a2:'KR2'},
+       {t:'sek', a:70, w:'einwarpen', a2:'BH'},
+       {t:'sek', a:110, solange:{t:'vernichtet', a:'BA'}, w:'einwarpen', a2:'VI'},
+       {t:'da', a:'VI', d:1, w:'einwarpen', a2:'AS'},
+       {t:'alleZerstoert', a:'AJ', d:2, w:'einwarpen', a2:'AJ2'},
+       {t:'alleZerstoert', a:'AJ2', d:2, w:'einwarpen', a2:'AJ3'},
+       {t:'alleZerstoert', a:'RA', d:2, w:'einwarpen', a2:'RA2'},
+       {t:'anzahlUnter', a:'W+WB', b:4, w:'einwarpen', a2:'WG'},
        {t:'rumpfUnter', a:'BA', b:35, w:'merken', a2:'bastion hurt'},
        {t:'verlaesst', a:'BA', w:'nachschub', a2:'aus'},
-       {t:'verlaesst', a:'BA', wenn:{t:'gemerkt', a:'bastion hurt'},
-        w:'zielteil', a2:'The Bastion is through - badly damaged'},
-       {t:'verlaesst', a:'BA', wenn:{t:'gemerkt', a:'bastion hurt'}, w:'abzug', a2:''},
-       {t:'verlaesst', a:'BA', w:'zielerfuellt', a2:'The Bastion has jumped'},
-       {t:'verlaesst', a:'BA', w:'abzug', a2:''},
-       // The other end: she dies and the mission is lost. Both ways out are
-       // written, so no path leaves it hanging.
+       {t:'verlaesst', a:'BA', wenn:{t:'gemerkt', a:'bastion hurt'}, w:'zielteil', a2:'The Bastion is through - badly damaged'},
+       {t:'verlaesst', a:'BA', solange:{t:'gemerkt', a:'bastion hurt'}, w:'zielerfuellt', a2:'The Bastion has jumped'},
+       {t:'verlaesst', a:'BA', d:12, w:'raus', a2:'TA'},
+       {t:'verlaesst', a:'BA', d:14, w:'abzug', a2:'', hold:true},
+       {t:'vernichtet', a:'TA', w:'bonusOk', a2:'The Tantalus is destroyed', fuer:'Tantalus'},
+       {t:'verlaesst', a:'TA', w:'bonusFail', a2:'The Tantalus got away', fuer:'Tantalus'},
        {t:'vernichtet', a:'BA', w:'zielverfehlt', a2:'GTD Bastion destroyed'},
-       {t:'vernichtet', a:'BA', w:'abzug', a2:''},
-       // Her drive carries her, and a bomber wing can take it out: without
-       // engines she stops where she stands and can never reach the node. She
-       // holds the mission open while she is bound for one (crossPending), so
-       // that way out has to be written or nothing ends it.
-       {t:'subsystem', a:'BA', b:'engines', w:'zielverfehlt',
-        a2:'The Bastion is crippled short of the node'},
-       {t:'subsystem', a:'BA', b:'engines', d:3, w:'abzug', a2:''},
-       // The net, far beyond what her run needs - she is through at about
-       // 104 s. Far out on purpose: a time net that fires early takes the
-       // real trigger's place and the mission looks broken (Silvio,
-       // 19.11.2026).
-       {t:'sek', a:400, w:'abzug', a2:''}
+       {t:'vernichtet', a:'BA', w:'nachschub', a2:'aus'},
+       {t:'vernichtet', a:'BA', d:12, w:'raus', a2:'TA'},
+       {t:'vernichtet', a:'BA', d:14, w:'abzug', a2:'', hold:true}
      ]},
 
   // The Great Hunt (fs1/sm3-08a), the second last FS1 mission. Delta
@@ -11865,7 +11889,23 @@ function evTrig(ev){
     case 'gescannt': {
       // FS1 round 2 (M7, Silvio 17.12.2026: the trap springs after 8 scans):
       // n - at least n of these ids are scanned, scans once done count on
-      if(ev.n) return evIds(ev.a).filter(function(id){ return evSeen(id) && noteScanned(id); }).length >= ev.n;
+      if(ev.n){
+        const ids = evIds(ev.a);
+        if(ids.filter(function(id){ return evSeen(id) && noteScanned(id); }).length >= ev.n) return true;
+        // F227 (M7, Silvio 22.12.2026: all containers destroyed before the
+        // first scan left the mission stuck): ohneRest - the count is also
+        // met once too few ships are left to ever reach it (every one of
+        // them scanned or still alive counts), so the trap springs anyway
+        if(ev.ohneRest && ids.every(evSeen))
+          return ids.filter(function(id){ return noteScanned(id) || byId(id).length > 0; }).length < ev.n;
+        return false;
+      }
+      // F227: vorhandene - only the ids that exist count (the remaining
+      // cargo of M7 may be shorter than the four it was meant for)
+      if(ev.vorhandene){
+        const ex = evIds(ev.a).filter(evSeen);
+        return ex.length > 0 && ex.every(function(id){ const us = byId(id); return noteScanned(id) || (us.length > 0 && us.every(function(u){ return u.scanned; })); });
+      }
       // Every ship of this id has been scanned - by any kind of scan.
       // v253: several ids joined with '+', all of them (Pandora's Box).
       return evIds(ev.a).every(function(id){
@@ -11879,6 +11919,8 @@ function evTrig(ev){
     }
     // F149: a note the mission wrote earlier with 'merken'.
     case 'gemerkt':      return !!EV_FLAG[ev.a];
+    // F227: none of these ids has a living ship (never came, or all gone)
+    case 'keineFracht':  return evIds(ev.a).every(function(id){ return !(evSeen(id) && byId(id).length > 0); });
     // F154: this capital ship reached her target on a ram course and struck.
     case 'gerammt':      return evIds(ev.a).every(function(id){ return !!EV_RAM[id]; });
     // F211 (Silvio 16.12.2026, M5: the Plato stuck in the node without her
@@ -11902,7 +11944,7 @@ function evTrig(ev){
 // by its own words and is not clickable.
 function evMeta(ev){
   return {kurz:ev.kurz||'', zu:ev.zu||'', sub:ev.sub||'',
-          soll:ev.soll||0, zaehl:ev.zaehl||'', col:ev.col||'',
+          soll:(ev.soll==='auto' ? evIds(ev.zu).filter(evSeen).length : (ev.soll||0)), zaehl:ev.zaehl||'', col:ev.col||'',
           knoten:ev.knoten||'', teil:ev.teil||0, subs:ev.subs||''};
 }
 function evFire(ev){
@@ -13128,6 +13170,7 @@ function buildScripted(def){
             kurz:e.kurz, zu:e.zu, sub:e.sub, soll:e.soll, zaehl:e.zaehl, keep:e.keep,
             col:e.col, fuer:e.fuer, einmal:e.einmal,
             n:e.n,                                 // FS1 round 2 (M7): 'gescannt' with a count
+            ohneRest:e.ohneRest, vorhandene:e.vorhandene,   // F227 (M7)
             ohneKisten:e.ohneKisten,               // F215 (M10): feldFrei without the cargo
             // F163: the jump node a hint button counts down to.
             knoten:e.knoten,

@@ -39,7 +39,11 @@ const MAXS = Number(OPT.sek || 300);
 //   kaempfer  fights like the strong one (also destroys and disables) but never
 //             scans or flies over - M7 hung exactly so
 //   untaetig  does nothing
-const SPIELER = (OPT.spieler ? OPT.spieler.split(',') : ['auftrag', 'schwach', 'kaempfer', 'untaetig']);
+//   zerstoerer  (F227, Silvio 22.12.2026: "ein Test, der sowas vorher aufzeigt") fights
+//             like the strong one but shoots every scan target to pieces before
+//             anyone can scan it; only played for missions with a scan order.
+//             The mission must still end or really go on - never hang.
+const SPIELER = (OPT.spieler ? OPT.spieler.split(',') : ['auftrag', 'schwach', 'kaempfer', 'untaetig', 'zerstoerer']);
 
 // ── Original file of a mission ────────────────────────────────────────────
 function origFile(def){
@@ -417,7 +421,9 @@ function sx(t){ return Array.isArray(t) ? '(' + t.map(sx).join(' ') + ')' : (typ
 // ── Dynamic part: in the game ─────────────────────────────────────────────
 async function pruefung(page, url, MAXS, D, N){
   const runs = [];
+  const hasScan = (D.u || []).some(u => u.scan || u.scanSubs);
   for(const mode of SPIELER) for(let saat = 1; saat <= N; saat++){
+    if(mode === 'zerstoerer' && (!hasScan || saat > 1)) continue;   // one run is enough: it is the same every time
     await page.goto(url + '&saat=' + saat); await page.waitForTimeout(300);
     await page.evaluate(HELPERS + '\nFS.fakeImages(); launchGame();'); await page.waitForTimeout(200);
     const r = await page.evaluate(runInPage, {MAXS, mode, D: JSON.parse(JSON.stringify(D)), STOER: OPT.stoer || ''});
@@ -543,7 +549,7 @@ function runInPage({MAXS, mode, D, STOER}){
     }
     // the players
     const killEvery = mode === 'schwach' ? 8 : 3;
-    if((mode === 'auftrag' || mode === 'schwach' || mode === 'kaempfer') && s % killEvery === killEvery - 1){
+    if((mode === 'auftrag' || mode === 'schwach' || mode === 'kaempfer' || mode === 'zerstoerer') && s % killEvery === killEvery - 1){
       // a player who does his job: the small craft closest to a ship he has
       // to protect goes first, else the one closest to him
       const pI = protIds();
@@ -557,7 +563,13 @@ function runInPage({MAXS, mode, D, STOER}){
       // hull at the floor (damageEnemy, captureLock), so the player model does too
       if(best) best.hp = (best.captureLock && !PREY_HIT) ? Math.min(best.hp, best.maxHp * DISABLE_HULL_FLOOR) : 0;
     }
-    if((mode === 'auftrag' || mode === 'schwach' || mode === 'kaempfer') && s % 3 === 2){
+    if(mode === 'zerstoerer'){
+      // F227: every scan target goes up the moment it exists, before any scan
+      for(const o of enemies.concat(allies)) if((o.scan || o.scanSubs) && !o.dead && !o.scanned && !o.invuln && !(o.warp > 0)){
+        if(enemies.includes(o)) damageEnemy(o, 1e9, o.x, o.y, true, 'laser', null); else { o.hp = 0; }
+      }
+    }
+    if((mode === 'auftrag' || mode === 'schwach' || mode === 'kaempfer' || mode === 'zerstoerer') && s % 3 === 2){
       // the open buttons: scan, fly over, destroy, disable
       const vis = [];
       for(const ob of (MLOG.objs || [])){
@@ -566,7 +578,7 @@ function runInPage({MAXS, mode, D, STOER}){
         for(const u of us){
           const col = verbOf(ob, u);
           // a scan target (scan/scanSubs) is scanned; any other is flown over
-          if(col === 'none' && mode === 'kaempfer') continue;   // he never scans or flies over
+          if(col === 'none' && (mode === 'kaempfer' || mode === 'zerstoerer')) continue;   // he never scans or flies over
           if(col === 'none'){ if(u.scan || u.scanSubs){ u.scanned = true; if(u.subs) for(const x of u.subs) x.scanned = true; } vis.push(u); }
           else if(col === 'destroy' && enemies.includes(u) && !(u.type === 'fighter' || u.type === 'bomber')) damageEnemy(u, 1e6, u.x, u.y, true, 'laser', null);
           else if(col === 'disable' && u.subs){ const want = String(ob.sub || 'engines').split('+'); for(const x of u.subs) if(want.indexOf(x.id) >= 0){ x.dead = true; x.hp = 0; } }   // F215: 'engines+weapons'
