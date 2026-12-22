@@ -32,6 +32,8 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F221 | **FS1 Runde 5 neu gebaut (M21 Evangelist, M22 Doomsday, M23 The Fall of Vasuda Prime, M24 Exodus, M25 Last Hope)** nach `/mnt/project-files/umbau/neubau/Runde5-Entwurf.md` und Silvios Entscheidungen vom 19. bis 22.12.2026 | v592 |
+| F220 | **Silvios Test v591**, alle Punkte mitbehoben (M3, M12, M16, M19, M20) | v592 |
 | F219 | **FS1 Runde 4 neu gebaut (M16 Where Eagles Dare, M17 Tenderizer, M18 Shell Game, M19 Enter the Dragon, M20 Playing Judas)** nach `/mnt/project-files/umbau/neubau/Runde4-Entwurf.md` und Silvios Entscheidungen vom 19.12.2026; neue allgemeine Bausteine siehe Abschnitt | v591 |
 | F218 | **Silvios Test v590 (19.12.2026)**, alle sieben Punkte im Bau von Runde 4 mitbehoben (M3, M5, M8, M11, M13, M15) | v591 |
 | F216 | **Silvios Test v589 gebaut in v590:** Spielerschiff wendet wie vor dem Umbau (nur Spieler), Lucifer-Strahl aus dem Rumpf-Datenblatt, Halkins dockt Bauch an Bauch, M11 Schleppwellen, M7 Jäger fliegen nach der Jagd ab, M8 endet (Flügelmänner nehmen offene Lahmlege-Aufträge), M12 Hinweis weg, M13 Transporter verteilt und landen nach und nach im Pinnacle-Hangar, M15 kürzer. 16 Nachbau-Meldungen von Silvio als gewollt entschieden | v590 |
@@ -64,7 +66,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
-| F220 | **Silvios Test v591 (19.12.2026, sammeln, noch nicht bauen):** M3 endet, wenn der Kreuzer einspringt und gleich wieder abspringt, obwohl die Kiste noch ungescannt im Feld ist; M16 für den Spieler nicht zu überleben (Flügelmänner fallen binnen Sekunden, dann jagen ihn alle); M19 lahme Dragon feuert weiter Raketen auf die Charon; M20 Mephisto springen waagerecht ab, Frachter richten sich beim Andocken nicht zur Kiste aus; M12 Orion heißt GTD Myrmidon |
 | F212 | **Restmeldungen des Abgleich-Werkzeugs ohne Silvios Entscheidung** (aus F211, 17.12.2026): M2 Befehl an W4 (sek 54) und an AC (nahe AC) lösen nie aus; M3 „Destroy the second wave“ erscheint nie (nur wenn ein Frachter entkommt); übrige statische Abweichungen M1–M5 nicht als gewollt markiert. Nicht als gewollt werten, bevor Silvio entscheidet |
 | — | Eine Prüfung, die eine doppelt belegte Missionsnummer von selbst meldet (siehe Nachtrag v333 unter F129). Angeboten am 19.11.2026, Silvios Entscheidung fehlt noch |
 | F132 | `warpsim` meldet bei jedem absprungenden Jäger einen „stop“ (Tempo fällt beim Aussprung schlagartig auf null). Das ist vermutlich genau das gewollte Verhalten — beim Absprung bleibt die Position stehen und nur das Bild fährt in den Wirbel —, also prüft `warpsim` hier wohl das Falsche. Besteht schon in v333 (M19, abgenommen); am 19.11.2026 beim Bau von M24 aufgefallen. **23.11.2026 (v345):** dieselbe Prüfung meldet jetzt auch den umgekehrten Fall — bei den sechs Konvoischiffen von M26 springt das **Bild** im ersten Bild des Wirbels um rund 5 Bildpunkte vor (2,56 → 5,12). Der Rumpf steht dabei still (im Spiel nachgemessen: Querfahrt gesperrt, Bahnantrieb 0). Es ist also wieder das Bild, das mit Anlauf in den Wirbel fährt, und nicht das Schiff . **28.11.2026 (v385):** dieselbe Prüfung meldet einen dritten Fall — ein Transporter, der zum Andocken einspringt, steht im Wirbel still und fährt beim Schließen schlagartig auf 0,88 Bildpunkte je Schritt an (M30: Omega 1 und Omega 2). **28.11.2026 (v388):** in M31 melden dieselben beiden Transporter beim **Absprung** den Fall aus M26 (2,13 → 4,27 Bildpunkte je Schritt), und die drei eigenen Staffeln den Fall aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu, es sind dieselben zwei Muster. **28.11.2026 (v391):** in M32 melden dieselbe Prüfung drei Fälle des Musters aus M19 (Tempo fällt beim Aussprung auf null) — ein Ulysses-Flügelmann, die Ursa und ein Medusa-Bomber. Die Bastion und die Gladiator, beide auf Zeitfahrt, melden nichts; der neue Absprung im Knoten (F160) ist also sauber. **Das ist nicht neu:** M8 („Shieldbreaker", längst abgenommen) meldet für ihre Elysium genau dasselbe. **1.12.2026 (v394):** in M33 meldet dieselbe Prüfung fünf Fälle, alle aus denselben zwei Mustern — die Lucifer (still, Absprung in den Sol-Knoten), ein Thoth und der Flügelmann mit dem Muster aus M26 (das Bild fährt mit Anlauf in den Wirbel), zwei von der Bastion aufgestellte Kleinschiffe mit dem Muster aus M19 (Tempo fällt beim Aussprung auf null). Nichts davon ist neu. **2.12.2026 (v398):** in M34 meldet dieselbe Prüfung drei
@@ -90,7 +91,22 @@ Gebaut (nur Werkzeuge, nichts am Spiel):
 
 Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4, M6–M13, M15 (M1, M5, M14 sauber). Darunter: M7 endet nie, wenn nicht gescannt wird; M8 endet beim starken Spieler nie (Asmodeus 1 nur Triebwerk aus, „Cover the Elysium“ erscheint nie); M10 endet beim untätigen Spieler nie. Liste: `MISSIONEN=alle node tools/nachbau.js hlp_shooter_v589_logic.html`.
 
-## F220 — Silvios Test v591 (19.12.2026), offen, erst sammeln
+## F221 — FS1 Runde 5 neu gebaut (M21 bis M25), v592, 22.12.2026, Urteil offen
+
+Entwurf: `/mnt/project-files/umbau/neubau/Runde5-Entwurf.md`, Silvios Go 22.12.2026 („bau los“). Keine Nummernverschiebung.
+
+- M21: Mit den Originalzahlen fielen alle Flügelmänner in rund 20 Sekunden und die Eva stand nach 3 Minuten bei etwa 80 %. Silvio (Karte 22.12.): „Mehr Bomber, mit Nachschub“, also 6 Medusa, 4 Ulysses, 2 Hercules in sechs Wellen. Eva fällt im Nachbau nach knapp 2 Minuten.
+- M19 und M21 enden nicht, wenn der Spieler gar nichts tut: Silvio (Karte 22.12.) „Ja, wie bei M16, M17 und M20“.
+- M22: nie zu Ende, bevor die Galatea zerstört ist; die Kapseln starten nach Bheema und Rama oder unter 75 % Hülle. Mehr Rama-Wellen als im Original, damit das Feld nicht leer steht, während die Lucifer sie zerstört.
+- M23: Hintergrund, Planet und Bombardementstrahl rechnerisch gleich mit v591. Neu global: `beamsWhenCalled` hält alle Geschütze still, nicht nur die Strahlen (die Türme der Lucifer schossen seit dem Umbau alle Flügelmänner ab). Dafür anderthalbmal so viele Jäger, Startzeiten vorgezogen.
+- M24: die Abschnitte folgen in der Reihenfolge des Originals, jeweils sobald die Angreifer davor weg sind (sonst fast 5 Minuten mit viel Leerlauf); zwei- bis dreimal so viele Shivaner.
+- M25: wie Entwurf, Phidias-Drohnen, Knopf für die PVT Isis.
+- Global: Befehl `chase` mit `sub` (ein Subsystem als Ziel). Ein Schiff mit Befehl, das per `raus` abspringt, blieb nicht stehen, sondern sprang zur Seite (Lucifer in M22).
+- Beobachtung: M22 bis M25 gelingen im Nachbau meist auch einem untätigen Spieler (Frage an Silvio 22.12.).
+
+## F220 — Silvios Test v591 (19.12.2026), gebaut in v592, Urteil offen
+
+Gebaut: M3 Omega bleibt, solange die Kiste ungescannt im Feld ist (wird die Kiste zerstört, springt sie ab und die Mission endet). M16 zwei Flügelmänner mehr, weniger Gegner, Wellen nacheinander statt gleichzeitig; Kappa finden ihre Kisten auch, wenn ein Gegner sie beansprucht hatte. M19 ein aus dem Kampf genommenes Schiff feuert nichts mehr. M20 ein abspringender Frachter behält die Richtung seines Wirbels. M12 GTD Myrmidon. Prüfungen: `fieldsim` „F220 …“ und „F221 …“.
 
 Silvio: „Erstmal zum Sammeln.“
 

@@ -238,6 +238,11 @@ function rollSync(o){
 // instead of circling it. Returns the distance left.
 function frSteer(o, tx, ty, spd){
   const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy);
+  // F220 (M20, Silvio 19.12.2026: "Die Mephisto-Frachter warpen komplett
+  // waagerecht nach links aus, selbst sie schraeg liegen"): her vortex is set
+  // where her nose points as the jump begins (fsWarp). From then on she holds
+  // that course - she went on turning towards her exit, cargo and all.
+  if(o.warpOut > 0) return d;
   if(d < 0.5){ o.x = tx; o.y = ty; return 0; }
   const want = Math.atan2(dy, dx);
   if(o.head == null) o.head = (o.ang || 0) + (o.flip ? Math.PI : 0);

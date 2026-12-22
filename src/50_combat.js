@@ -1603,6 +1603,11 @@ function aimReactor(e, t){
 function aimPointOn(e, t){
   const r = aimReactor(e, t);
   if(r) return reactorPos(t, r);
+  // F221 (M21, Gamma): a 'chase' order may name a subsystem (bef.sub) - the
+  // craft aims at it as long as it works, then at the hull.
+  if(e && e.bef && e.bef.t === 'chase' && e.bef.sub && t && t.subs && String(e.bef.z||'').split('+').indexOf(t.uid) >= 0){
+    for(const s of t.subs) if(s.id === e.bef.sub && !s.dead){ const p = subPos(t, s); p.eng = true; return p; }
+  }
   // F210 (Silvio: "Bei einem Disable-Auftrag koennen sie genauso versuchen es
   // zu disablen"): on a ship marked to disable ours aim at her engines.
   if(e && e.side === 'ally' && t && t.subs && objMark(t) === 'disable'){
@@ -3178,6 +3183,9 @@ function flakTurrets(e, ally, fl){
 // F174 (M44): a hostile ship standing hidden in the EMP field is silent
 // until her stage is revealed ('aufdecken'). Ours keep their old rule.
 function holdsFire(e){
+  // F221 (M23): the Lucifer over Vasuda Prime is scenery to the last turret
+  // until a capital ship of ours is called in, not only with her beams.
+  if(e && e.beamsWhenCalled && typeof CALLED_CAP !== 'undefined' && !CALLED_CAP) return true;
   return !!(e && (e.noFire || (e.hidden && e.side !== 'ally' && allies.indexOf(e) < 0)));
 }
 function capitalFire(e){

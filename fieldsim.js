@@ -10072,6 +10072,44 @@ fs2run('M59 A Lion at the Door: a realistic player', 59, {kps:2, maxSec:600, tra
 fs2run('M59 A Lion at the Door: the player out of it', 59, {idle:true, maxSec:600, track:['BH','VI','CA','LI','LE','AR','AQ','SC','GO','FA','FB','FC','FD','CT','DA','DE','EP']});
 fs2run('M60 Mystery of the Trinity: a realistic player', 60, {kps:2, maxSec:600, track:['TR','DI','W1','W2','W3','W4','W5','W6','W7','W8','W9','WA','WB','WC','WD','WE','WF','WG','WH','WI','WJ','WK','WL','WM','WN','WO','WP','ZE','KA','IO'], extra:`if(k===600){const t=byId('TR')[0]; if(t){player.x=t.x-60*FIELD_K; player.y=t.y;}}`});
 fs2run('M56 The Place of Chariots: a realistic player', 56, {kps:2, maxSec:400, track:['BO','IC','F1','F2','F3','CA','AQ','AR','PI','VI','DM'], extra:`if(k%1500===0) tl.push('bo '+sec0()+' '+JSON.stringify(Object.keys((byId('BO')[0]||{})._chunkT||{}))+' ic:'+JSON.stringify((byId('IC')[0]||{}).hidden)); if(k%1500===0) tl.push('flags '+sec0()+' '+Object.keys(EV_FLAG).join(',')+' T:'+['T1','T2','T3'].map(i=>byId(i).length+'/'+(byId(i)[0]&&byId(i)[0].scanned)).join(' '));if(k%100===0){ const ids=['S1','S2','S3','S4','S5','S6','S7','S8','T1','T2','T3']; ids.forEach((id,n)=>{ const u=byId(id)[0]; if(u && !u.scanned && sec0()>20+n*4) u.scanned=true; }); if(EV_FLAG.trans) for(const u of byId('BO')) u.hp=Math.max(0,u.hp-u.maxHp*0.02); }`+dpsCode({F1:6,F2:6,F3:6})});
+// ── F220 / F221 (v592): Silvio's test of v591 and round 5 ─────────────────
+scenario('F220 M3: the crate never scanned - the Omega does not leave and the mission stays open', 'm=3', `
+  const r = {}; let k = 0;
+  FS.step(300);
+  for(; k<9000 && !waveOver; k+=10){ FS.step(10); lives = 20; player.hp = player.maxHp; if(k%200===0) FS.killSmall(); }
+  r.crateThere = byId('P1').length > 0; r.unscanned = !byId('P1').some(u=>u.scanned);
+  r.omegaStays = !EV_LEFT.OM; r.open = !waveOver;
+  return r;`);
+scenario('F220 M20: a freighter jumping out with her cargo keeps her nose on the vortex', 'm=20', `
+  const r = {}; let k = 0, worst = 0, seen = 0; const a0 = {};
+  for(; k<16000 && !waveOver && seen<120; k+=2){ FS.step(2); lives = 20; player.hp = player.maxHp;
+    for(const id of ['DU1','DU2','RT1','RT2']) for(const o of byId(id)) if(o.warpOut > 0){ seen++;
+      const n = ordNose(o); if(a0[id] === undefined) a0[id] = n; worst = Math.max(worst, Math.abs(ordWrap(n - a0[id]))); } }
+  r.seen = seen > 20; r.turnsDeg = Math.round(worst*180/Math.PI); r.holdsHerNose = worst < 0.05;
+  return r;`);
+scenario('F220 M19: a small craft taken out of the fight launches nothing', 'm=19', `
+  const r = {}; let k = 0;
+  FS.step(300);
+  const d = byId('DR')[0]; r.there = !!d;
+  d.scenery = true; d.invuln = true;
+  let n = 0; const f = fireSecondaries, g = smallFire;
+  fireSecondaries = function(e){ if(e === d) n++; return f.apply(this, arguments); };
+  smallFire = function(e){ if(e === d) n++; return g.apply(this, arguments); };
+  for(; k<600; k+=10) FS.step(10);
+  r.silent = n === 0;
+  return r;`);
+scenario('F221 M22: the Lucifer jumps out where she stands', 'm=22', `
+  const r = {}; FS.step(200);
+  evFire({t:'sek', w:'einwarpen', a:'LU', wa:'LU', a2:'LU'}); FS.step(700);
+  const L = byId('LU')[0]; r.there = !!L; const x = L.x;
+  evFire({t:'sek', w:'raus', a:'LU', wa:'LU', a2:'LU'}); FS.step(3);
+  r.leaving = L.warpOut > 0; r.stays = Math.abs(L.x - x) < 40;
+  return r;`);
+scenario('F221 M23: the Lucifer over Vasuda Prime is silent, the planet beam stands', 'm=23', `
+  const r = {}; FS.step(300);
+  const L = byId('LU')[0]; r.there = !!L; r.silent = holdsFire(L) === true;
+  r.beam = !!L.bombard && L.bombard.px === 0.14 && SCRIPT_WAVES[23].planet.fix === true;
+  return r;`);
 // FS2 round 2 (M61-M66)
 const R2_61 = ['LY','AC','AS','VI','LI','PI','TA','GE','SC','IB','AQ','CN','RA'];
 fs2run('M61 The Great Hunt: a realistic player', 61, {kps:2, maxSec:480, track:R2_61, extra:dpsCode({AS:1.2,IB:1.2})});

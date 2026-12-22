@@ -1875,7 +1875,10 @@ function update(){
     const e=enemies[i];
     if(e.rollT!=null) continue;        // dying: adrift, see deathRollTick()
     // F202 (GRUNDREGELN 5): every ship flies by her order (32_orders.js).
-    if(e._ordOut && e.warpOut>0){ if(--e.warpOut<=0) enemies.splice(i,1); continue; }
+    // F221: also one sent off by the mission ('raus', 'abzug') - she fell
+    // through to the old boss path, which snapped the Lucifer of M22 260 m
+    // sideways as her vortex opened.
+    if((e._ordOut || e._ord) && e.warpOut>0){ if(--e.warpOut<=0) enemies.splice(i,1); continue; }
     // F209: her order (and the heading it gives) is set as she comes in
     if(e.warp > 0 && !e._ord && ORD_TYPES[e.type]) ordInit(e);
     if(ordFlies(e)){

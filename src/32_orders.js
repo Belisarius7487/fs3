@@ -195,7 +195,11 @@ function ordTarget(o){
     return best;
   }
   const l = byId(z);
-  for(const t of l) if(t && !t.dead && t.hp > 0 && !(t.warp > 0)) return t;
+  for(const t of l) if(t && !t.dead && t.hp > 0 && !(t.warp > 0)){
+    // F221: an order on a subsystem (bef.sub) is spent once that is knocked out
+    if(o.bef.sub && t.subs && t.subs.some(function(s){ return s.id === o.bef.sub && s.dead; })) continue;
+    return t;
+  }
   return null;
 }
 
@@ -301,7 +305,9 @@ function ordEnemy(e){
   if(ordSmall(e)){
     // F208: a craft that plays dead in the original (holdFire) fires
     // nothing, missiles included, until an order or the player wakes her.
-    if(!coverHolds() && !e.holdFire && !e.silent){
+    // F220 (M19): nor does one taken out of the fight (kulisse) - the disabled
+    // Dragon went on launching missiles at the Charon.
+    if(!coverHolds() && !e.holdFire && !e.silent && !e.scenery && !e.noFire){
       if(--e.fT <= 0) smallFire(e, tgt || smallTarget(e));
       turretTick(e, false);
       fireSecondaries(e, WPN[e.type]);
@@ -318,6 +324,7 @@ function ordAlly(a){
   if(a.dead || a.warpOut > 0) return;
   if(ordSmall(a)){
     if(a.disguised && coverHolds()) return;
+    if(a.scenery || a.noFire) return;   // F220: out of the fight
     if(--a.fT <= 0) smallFire(a, tg || smallTarget(a));
     turretTick(a, false);
     fireSecondaries(a, a.secCfg || WPN[a.type]);

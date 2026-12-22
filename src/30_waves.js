@@ -942,7 +942,10 @@ function claimCargo(e){
   let best = null, bd = 1e18;
   for(const c of byId(e.dockTo)){
     if(c.type!=='container' || c.carried || c.stranded) continue;
-    if(c.resBy && c.resBy!==e && unitAlive(c.resBy)) continue;
+    // F220 (M16): only a freighter of her own side keeps her off. An enemy on
+    // his way there does not - she used to turn back at once with 'found no
+    // cargo' while the container was still lying there. Whoever docks first has it.
+    if(c.resBy && c.resBy!==e && unitAlive(c.resBy) && (c.resBy.side==='ally') === (e.side==='ally')) continue;
     let d = (c.x-e.x)*(c.x-e.x) + (c.y-e.y)*(c.y-e.y);
     // F99 (v283): one lying the way up she needs it first (dkPlanFor);
     // only if none is left does she roll for another
@@ -3655,7 +3658,9 @@ const SCRIPT_WAVES = {
   // the containers, the Omega comes for the prototype once the field is
   // clear, Scorpio hunts her and the Orff ends it.
   3: {name:'Small Deadly Space', era:'fs1', orig:3, mass:0.57, ship:'fiapollo', fac:'hol', o:'clear', live:30,
-      abgleich:{gewollt:{'pruefung:knopf:DESTROY THE SECOND WAVE':'Silvio 18.12.2026: Ja, passt'}, namen:{W1:'Alpha 2', CG:'Cargo 3+Cargo 4+Cargo 6+Cargo 7+Cargo 8+Cargo 9', C5:'Cargo 5', P1:'Cargo 2', C1:'Cargo 1',
+      abgleich:{gewollt:{'pruefung:ende:untaetig':'Silvio 19.12.2026: einfach enden darf die Mission nicht, wenn die Kiste noch da, aber nicht gescannt ist',
+                       'pruefung:ende:kaempfer':'Silvio 19.12.2026: einfach enden darf die Mission nicht, wenn die Kiste noch da, aber nicht gescannt ist',
+                       'pruefung:knopf:DESTROY THE SECOND WAVE':'Silvio 18.12.2026: Ja, passt'}, namen:{W1:'Alpha 2', CG:'Cargo 3+Cargo 4+Cargo 6+Cargo 7+Cargo 8+Cargo 9', C5:'Cargo 5', P1:'Cargo 2', C1:'Cargo 1',
                        SC:'Scorpio 1+Scorpio 2', S3:'Scorpio 3', SC2:'Scorpio#2', SC3:'Scorpio#3', SC4:'Scorpio#4',
                        SC5:'Scorpio#5', SC6:'Scorpio#6', SC7:'Scorpio#7', SC8:'Scorpio#8'}},
       ziel:'Secure the area', zielKurz:'Secure area',
@@ -3714,7 +3719,7 @@ const SCRIPT_WAVES = {
        {id:'SC8', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:764.0, y:254.0, noShield:true, bef:{t:'chase', z:'player+W1+EP+DE'}},
        {id:'SC8', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:759.4, y:254.0, noShield:true, bef:{t:'chase', z:'player+W1+EP+DE'}},
        {id:'SC8', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:739.5, y:254.0, noShield:true, bef:{t:'chase', z:'player+W1+EP+DE'}},
-       {id:'OF', mark:'protect', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, label:'GTC Orff', x:761.7, y:254.0, noShield:true, bef:{t:'wp', p:[[591.0,253.5],[578.3,254.0],[681.5,179.8],[698.2,254.0]]}}
+       {id:'OF', mark:'protect', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, label:'GTC Orff', x:761.7, y:254.0, noShield:true, stay:true, bef:{t:'wp', p:[[591.0,253.5],[578.3,254.0],[681.5,179.8],[698.2,254.0]]}}
      ], ev:[
        {t:'sek', a:11, w:'befehl', wa:'W1', bef:{t:'chase', z:'AR'}},
        {t:'sek', a:11, w:'befehl', wa:'EP', bef:{t:'chase', z:'CN'}},
@@ -3742,12 +3747,14 @@ const SCRIPT_WAVES = {
        {t:'alleZerstoert', a:'PI', wenn:[{t:'alleZerstoert', a:'AR+AR3+CN+VI'},{t:'anzahlUnter', a:'F1+F2', b:1}], d:2, w:'einwarpen', a2:'OM'},
        {t:'anzahlUnter', a:'F1+F2', b:1, wenn:[{t:'alleZerstoert', a:'AR+AR3+CN+VI'},{t:'alleZerstoert', a:'PI'}], d:2, w:'einwarpen', a2:'OM'},
        // F218 (Silvio 19.12.2026: "Die Omega dockt auch an dem Container, wenn man ihn nicht scannt"):
-       // she docks only once the prototype is scanned (F178); still unscanned when the Orff comes, she leaves empty
+       // she docks only once the prototype is scanned (F178). F220 (Silvio 19.12.2026: "einfach enden darf die
+       // Mission nicht, wenn die Kiste noch da, aber nicht gescannt ist"): she waits for the scan, however long;
+       // only with the prototype shot unscanned does she leave empty
        {t:'gescannt', a:'P1', w:'andocken', a2:'OM'},
        {t:'da', a:'OM', wenn:{t:'gescannt', a:'P1'}, w:'andocken', a2:'OM'},
-       {t:'da', a:'OF', solange:{t:'gescannt', a:'P1'}, w:'bonusFail', a2:'Prototype not found', fuer:'Prototype'},
-       {t:'da', a:'OF', solange:{t:'gescannt', a:'P1'}, w:'befehl', wa:'OM', bef:{t:'depart'}},
        {t:'vernichtet', a:'P1', solange:{t:'gescannt', a:'P1'}, w:'bonusFail', a2:'Prototype lost', fuer:'Prototype'},
+       {t:'vernichtet', a:'P1', solange:{t:'gescannt', a:'P1'}, w:'andocken', a2:'OM'},   // nothing there any more: she jumps out empty (jumpIfEmpty)
+       {t:'da', a:'OM', wenn:{t:'vernichtet', a:'P1'}, solange:{t:'gescannt', a:'P1'}, w:'andocken', a2:'OM'},   // nothing there any more: she jumps out empty (jumpIfEmpty)
        // Scorpio: 6 s after she docks, unless the Orff is there already
        {t:'da', a:'OM', d:3, solange:{t:'da', a:'OF'}, w:'einwarpen', a2:'SC'},
        {t:'da', a:'OM', d:3, solange:{t:'da', a:'OF'}, w:'einwarpen', a2:'S3'},
@@ -4976,7 +4983,7 @@ const SCRIPT_WAVES = {
        // Her beams go down this list in order (beamFocus): Orion last but one, the station last.
        {id:'L1', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', invuln:true, shieldShow:true, wait:true, x:690.0, y:280.0,
         beamFocus:'R1>H1>F1>F2>O1>ST', bef:{t:'none'}, label:'SD Lucifer'},
-       {id:'O1', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, still:true, noWarp:true, stay:true, x:132.0, y:314.0, label:'GTD Orion'}
+       {id:'O1', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, still:true, noWarp:true, stay:true, x:132.0, y:314.0, label:'GTD Myrmidon'}
      ], ev:[
        {t:'sek', a:1, w:'einwarpen', a2:'T1'},
        {t:'sek', a:5, w:'einwarpen', a2:'E1'},
@@ -5340,12 +5347,10 @@ const SCRIPT_WAVES = {
   // The first twenty seconds carry no refugee, so the player can take the
   // scene in before he has anyone to cover (Silvio, 21.11.2026).
   23:{name:'The Fall of Vasuda Prime', era:'fs1', orig:21, ship:'fiherc', pri:['prom1','banshee'],
-      fac:'hol', o:'clear', live:10,
+      fac:'hol', o:'clear', live:30,
+      abgleich:{ohne:true},
       neb:'Vasuda',
       planet:{key:'VasudaPrime-03B', x:700, y:300, w:260, fix:true},
-      // The Shivan fighters are here for the convoy, not for the player;
-      // the hunt moves on to each wave as it lifts off.
-      hunt:'T1', huntShare:0.8,
       // F149 round 5: Silvio's own words, 27.11.2026.
       ziel:'Cover the refugee ships out of Vasuda Prime',
       zielKurz:'Refugees', zielZu:'T1+T2+T3', zielSoll:14, zielZaehl:'gerettet',
@@ -5355,41 +5360,83 @@ const SCRIPT_WAVES = {
              ziele:['Cover the refugee ships out of Vasuda Prime']}, u:[
        {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', invuln:true, shieldShow:true,
         x:175, y:200, still:true, noWarp:true, noHold:true,
-        beamsWhenCalled:true, beamMul:4,
+        beamsWhenCalled:true,
         // dx/dy is the mount Silvio marked on her side view, dead on one
         // of her two beam points; px/py the spot on the planet, in shares
         // of its radius from the middle.
         bombard:{dx:0.353, dy:0.087, px:0.14, py:0.50, w:0.022},
         label:'SD Lucifer'},
-       {id:'A1', c:'fi', n:2, size:3, spr:'fiherc', side:'ally'},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:40.0, y:280.0, bef:{t:'guard', z:'T1+T2+T3'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:36.0, y:292.0, bef:{t:'guard', z:'T1+T2+T3'}},
        // Three lifts out of the atmosphere. cross below zero: they come in
        // at the right edge, out of the planet's quarter, and run left.
-       {id:'T1', mark:'protect', c:'tr', n:1, spr:'trisis',  side:'ally', warpIn:true, t:20, x:248, y:150, cross:-0.12, label:'PVT Isis'},
-       {id:'T1', mark:'protect', c:'tr', n:1, spr:'trisis',  side:'ally', warpIn:true, t:25, x:252, y:250, cross:-0.12, label:'PVT Anhur'},
-       {id:'T1', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', warpIn:true, t:30, x:246, y:330, cross:-0.12, label:'PVF Satis'},
-       {id:'T1', mark:'protect', c:'ep', n:1, spr:'epra',    side:'ally', warpIn:true, t:35, x:256, y:195, cross:-0.18, label:'Escape pod 1'},
-       {id:'T1', mark:'protect', c:'tr', n:1, spr:'trisis',  side:'ally', warpIn:true, t:40, x:250, y:290, cross:-0.12, label:'PVT Nekhbet'},
-       {id:'T2', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', warpIn:true, t:54, x:262, y:165, cross:-0.12, label:'PVF Nekhen'},
-       {id:'T2', mark:'protect', c:'tr', n:1, spr:'trisis',  side:'ally', warpIn:true, t:59, x:258, y:310, cross:-0.12, label:'PVT Sokar'},
-       {id:'T2', mark:'protect', c:'ep', n:1, spr:'epra',    side:'ally', warpIn:true, t:64, x:266, y:225, cross:-0.18, label:'Escape pod 2'},
-       {id:'T2', mark:'protect', c:'tr', n:1, spr:'trisis',  side:'ally', warpIn:true, t:69, x:260, y:345, cross:-0.12, label:'PVT Khonsu'},
-       {id:'T2', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', warpIn:true, t:74, x:264, y:185, cross:-0.12, label:'PVF Sekhmet'},
-       {id:'T3', mark:'protect', c:'tr', n:1, spr:'trisis',  side:'ally', warpIn:true, t:88, x:272, y:265, cross:-0.12, label:'PVT Wadjet'},
-       {id:'T3', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', warpIn:true, t:93, x:276, y:340, cross:-0.12, label:'PVF Hathor'},
-       {id:'T3', mark:'protect', c:'ep', n:1, spr:'epra',    side:'ally', warpIn:true, t:98, x:270, y:160, cross:-0.18, label:'Escape pod 3'},
-       {id:'T3', mark:'protect', c:'ep', n:1, spr:'epra',    side:'ally', warpIn:true, t:103, x:274, y:300, cross:-0.18, label:'Escape pod 4'},
+       {id:'T1', mark:'protect', c:'tr', n:1, spr:'trisis',  side:'ally', noShield:true, warpIn:true, t:5, x:248, y:150, cross:-0.12, label:'PVT Isis'},
+       {id:'T1', mark:'protect', c:'tr', n:1, spr:'trisis',  side:'ally', noShield:true, warpIn:true, t:9, x:252, y:250, cross:-0.12, label:'PVT Anhur'},
+       {id:'T1', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, warpIn:true, t:13, x:246, y:330, cross:-0.12, label:'PVF Satis'},
+       {id:'T1', mark:'protect', c:'ep', n:1, spr:'epra',    side:'ally', noShield:true, warpIn:true, t:17, x:256, y:195, cross:-0.18, label:'Escape pod 1'},
+       {id:'T1', mark:'protect', c:'tr', n:1, spr:'trisis',  side:'ally', noShield:true, warpIn:true, t:21, x:250, y:290, cross:-0.12, label:'PVT Nekhbet'},
+       {id:'T2', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, warpIn:true, t:29, x:262, y:165, cross:-0.12, label:'PVF Nekhen'},
+       {id:'T2', mark:'protect', c:'tr', n:1, spr:'trisis',  side:'ally', noShield:true, warpIn:true, t:33, x:258, y:310, cross:-0.12, label:'PVT Sokar'},
+       {id:'T2', mark:'protect', c:'ep', n:1, spr:'epra',    side:'ally', noShield:true, warpIn:true, t:37, x:266, y:225, cross:-0.18, label:'Escape pod 2'},
+       {id:'T2', mark:'protect', c:'tr', n:1, spr:'trisis',  side:'ally', noShield:true, warpIn:true, t:41, x:260, y:345, cross:-0.12, label:'PVT Khonsu'},
+       {id:'T2', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, warpIn:true, t:45, x:264, y:185, cross:-0.12, label:'PVF Sekhmet'},
+       {id:'T3', mark:'protect', c:'tr', n:1, spr:'trisis',  side:'ally', noShield:true, warpIn:true, t:54, x:272, y:265, cross:-0.12, label:'PVT Wadjet'},
+       {id:'T3', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, warpIn:true, t:58, x:276, y:340, cross:-0.12, label:'PVF Hathor'},
+       {id:'T3', mark:'protect', c:'ep', n:1, spr:'epra',    side:'ally', noShield:true, warpIn:true, t:62, x:270, y:160, cross:-0.18, label:'Escape pod 3'},
+       {id:'T3', mark:'protect', c:'ep', n:1, spr:'epra',    side:'ally', noShield:true, warpIn:true, t:66, x:274, y:300, cross:-0.18, label:'Escape pod 4'},
+       // Half as many again as in the approved version: her silent guns no longer
+       // cost refugees (F221), so the count saved stays where it was.
        // The hunters come in beside the convoy, so their run starts at
        // once instead of being flown in from the edge.
-       {id:'S1', c:'fi', n:1, size:4, spr:'fiscorpion',  fac:'shivan', t:22, x:300, y:230, label:'SF Scorpio'},
-       {id:'S2', c:'fi', n:1, size:4, spr:'fimanticore', fac:'shivan', t:32, x:305, y:320, label:'SF Manticore'},
-       {id:'S3', c:'fi', n:1, size:5, spr:'fiscorpion',  fac:'shivan', t:55, x:310, y:250, label:'SF Scorpio'},
-       {id:'S4', c:'fi', n:1, size:5, spr:'fimanticore', fac:'shivan', t:61, x:312, y:180, label:'SF Manticore'},
-       {id:'S5', c:'fi', n:1, size:6, spr:'fiscorpion',  fac:'shivan', t:89, x:316, y:330, label:'SF Scorpio'},
-       {id:'S6', c:'fi', n:1, size:6, spr:'fimanticore', fac:'shivan', t:95, x:318, y:270, label:'SF Manticore'}
+       {id:'S1', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:7, x:300, y:206, bef:{t:'chase', z:'T1'}},
+       {id:'S1', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:7, x:304, y:218, bef:{t:'chase', z:'T1'}},
+       {id:'S1', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:7, x:286, y:218, bef:{t:'chase', z:'T1'}},
+       {id:'S1', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:7, x:300, y:230, bef:{t:'chase', z:'T1'}},
+       {id:'S1', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:7, x:304, y:242, bef:{t:'chase', z:'T1'}},
+       {id:'S1', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:7, x:286, y:242, bef:{t:'chase', z:'T1'}},
+       {id:'S2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:14, x:305, y:296, bef:{t:'chase', z:'T1'}},
+       {id:'S2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:14, x:309, y:308, bef:{t:'chase', z:'T1'}},
+       {id:'S2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:14, x:291, y:308, bef:{t:'chase', z:'T1'}},
+       {id:'S2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:14, x:305, y:320, bef:{t:'chase', z:'T1'}},
+       {id:'S2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:14, x:309, y:332, bef:{t:'chase', z:'T1'}},
+       {id:'S2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:14, x:291, y:332, bef:{t:'chase', z:'T1'}},
+       {id:'S3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:30, x:310, y:226, bef:{t:'chase', z:'T2'}},
+       {id:'S3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:30, x:314, y:238, bef:{t:'chase', z:'T2'}},
+       {id:'S3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:30, x:296, y:238, bef:{t:'chase', z:'T2'}},
+       {id:'S3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:30, x:310, y:250, bef:{t:'chase', z:'T2'}},
+       {id:'S3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:30, x:314, y:262, bef:{t:'chase', z:'T2'}},
+       {id:'S3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:30, x:296, y:262, bef:{t:'chase', z:'T2'}},
+       {id:'S3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:30, x:310, y:274, bef:{t:'chase', z:'T2'}},
+       {id:'S4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:36, x:312, y:156, bef:{t:'chase', z:'T2'}},
+       {id:'S4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:36, x:294, y:156, bef:{t:'chase', z:'T2'}},
+       {id:'S4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:36, x:316, y:168, bef:{t:'chase', z:'T2'}},
+       {id:'S4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:36, x:312, y:180, bef:{t:'chase', z:'T2'}},
+       {id:'S4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:36, x:294, y:180, bef:{t:'chase', z:'T2'}},
+       {id:'S4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:36, x:316, y:192, bef:{t:'chase', z:'T2'}},
+       {id:'S4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:36, x:312, y:204, bef:{t:'chase', z:'T2'}},
+       {id:'S4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:36, x:294, y:204, bef:{t:'chase', z:'T2'}},
+       {id:'S5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:55, x:316, y:294, bef:{t:'chase', z:'T3'}},
+       {id:'S5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:55, x:320, y:306, bef:{t:'chase', z:'T3'}},
+       {id:'S5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:55, x:302, y:306, bef:{t:'chase', z:'T3'}},
+       {id:'S5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:55, x:316, y:318, bef:{t:'chase', z:'T3'}},
+       {id:'S5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:55, x:320, y:330, bef:{t:'chase', z:'T3'}},
+       {id:'S5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:55, x:302, y:330, bef:{t:'chase', z:'T3'}},
+       {id:'S5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:55, x:316, y:342, bef:{t:'chase', z:'T3'}},
+       {id:'S5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:55, x:320, y:354, bef:{t:'chase', z:'T3'}},
+       {id:'S5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', t:55, x:302, y:354, bef:{t:'chase', z:'T3'}},
+       {id:'S6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:61, x:318, y:234, bef:{t:'chase', z:'T3'}},
+       {id:'S6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:61, x:322, y:246, bef:{t:'chase', z:'T3'}},
+       {id:'S6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:61, x:304, y:246, bef:{t:'chase', z:'T3'}},
+       {id:'S6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:61, x:318, y:258, bef:{t:'chase', z:'T3'}},
+       {id:'S6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:61, x:322, y:270, bef:{t:'chase', z:'T3'}},
+       {id:'S6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:61, x:304, y:270, bef:{t:'chase', z:'T3'}},
+       {id:'S6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:61, x:318, y:282, bef:{t:'chase', z:'T3'}},
+       {id:'S6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:61, x:322, y:294, bef:{t:'chase', z:'T3'}},
+       {id:'S6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', t:61, x:304, y:294, bef:{t:'chase', z:'T3'}}
      ], ev:[
-       // the hunt follows each lift as it comes up
-       {t:'sek', a:54, w:'jagd', a2:'T2'},
-       {t:'sek', a:88, w:'jagd', a2:'T3'},
+       // a lift that is gone: its hunters go for the next one
+       {t:'alleZerstoert', a:'T1', w:'befehl', wa:'S1+S2', bef:{t:'chase', z:'T2+T3'}},
+       {t:'alleZerstoert', a:'T2', w:'befehl', wa:'S1+S2+S3+S4', bef:{t:'chase', z:'T3'}},
        // 14 ships lift off, every one is either saved or lost - so the two
        // results cover every run between them and never both fire: four or
        // more away means at most ten lost, eleven lost means at most three
@@ -5417,13 +5464,16 @@ const SCRIPT_WAVES = {
                        C5:'C-05B', C1:'C-01B', C2:'C-02A', C3:'C-03A', VG:'Virgo', CN:'Cancer', AN:'PVSG Ankh 01+PVSG Ankh 02+PVSG Ankh 03',
                        AR:'Aries', T1:'Taurus 1', T2:'Taurus 2', T3:'Taurus 3', IO:'Iota', K1:'Kappa 1', K2:'Kappa 2', K3:'Kappa 3'}},
       ziel:'Clear the area of all hostile ships',
-      zielKurz:'Hostiles', zielZu:'VG+CN+AN', zielSoll:10, zielZaehl:'abschuss',
+      zielKurz:'Hostiles', zielZu:'VG+CN+AN', zielSoll:8, zielZaehl:'abschuss',
       brief:{text:'We\'ve located a Hammer of Light supply depot. Transports and freighters '+
                   'are loading there and must not get away. Clear the area of all hostile ships. '+
                   'More Hammer of Light freighters are expected to come for the cargo and have to be stopped.',
              ziele:['Clear the area of all hostile ships', 'Destroy the Gemini transports', 'Secure the area']}, u:[
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:41.3, y:245.6, bef:{t:'none'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:42.2, y:265.4, bef:{t:'none'}},
+       // two more wingmen than the original, three Virgo, two Cancer and four Aries instead of 4/3/6 (F220: nobody survived it)
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:36.0, y:227.0, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:36.0, y:305.0, bef:{t:'none'}},
        {id:'WB', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:35.1, y:274.2, bef:{t:'chase', z:'G1+G2+G3+G4'}},
        {id:'WB', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:30.7, y:283.0, bef:{t:'chase', z:'G1+G2+G3+G4'}},
        {id:'WB', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:39.5, y:291.7, bef:{t:'chase', z:'G1+G2+G3+G4'}},
@@ -5438,19 +5488,15 @@ const SCRIPT_WAVES = {
        {id:'VG', c:'fi', n:1, size:1, spr:'fiseth', x:192.3, y:243.4, bef:{t:'wp', p:[[185.3,252.7],[170.8,257.9],[170.4,269.8],[185.3,278.6],[199.8,250.9],[201.5,234.7]], loop:true}},
        {id:'VG', c:'fi', n:1, size:1, spr:'fiseth', x:195.4, y:254.4, bef:{t:'wp', p:[[185.3,252.7],[170.8,257.9],[170.4,269.8],[185.3,278.6],[199.8,250.9],[201.5,234.7]], loop:true}},
        {id:'VG', c:'fi', n:1, size:1, spr:'fiseth', x:192.3, y:265.4, bef:{t:'wp', p:[[185.3,252.7],[170.8,257.9],[170.4,269.8],[185.3,278.6],[199.8,250.9],[201.5,234.7]], loop:true}},
-       {id:'VG', c:'fi', n:1, size:1, spr:'fiseth', x:198.5, y:247.8, bef:{t:'wp', p:[[185.3,252.7],[170.8,257.9],[170.4,269.8],[185.3,278.6],[199.8,250.9],[201.5,234.7]], loop:true}},
        {id:'AN', c:'sg', n:1, spr:'sgankh', noShield:true, x:171.2, y:239.5},
        {id:'AN', c:'sg', n:1, spr:'sgankh', noShield:true, x:201.1, y:266.3},
        {id:'AN', c:'sg', n:1, spr:'sgankh', noShield:true, x:716.2, y:234.7},
-       {id:'CN', c:'fi', n:1, size:1, spr:'fiseth', wait:true, at:'G2', atBack:-30, bef:{t:'guard', z:'G1+G2+G3+G4'}},
        {id:'CN', c:'fi', n:1, size:1, spr:'fiseth', wait:true, at:'G2', atBack:-30, bef:{t:'guard', z:'G1+G2+G3+G4'}},
        {id:'CN', c:'fi', n:1, size:1, spr:'fiseth', wait:true, at:'G2', atBack:-30, bef:{t:'guard', z:'G1+G2+G3+G4'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:727.1, y:234.7, bef:{t:'guard', z:'T1+T2+T3'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:727.1, y:243.4, bef:{t:'guard', z:'T1+T2+T3'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:727.1, y:252.2, bef:{t:'guard', z:'T1+T2+T3'}},
        {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:727.1, y:261.0, bef:{t:'guard', z:'T1+T2+T3'}},
-       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:727.1, y:269.8, bef:{t:'guard', z:'T1+T2+T3'}},
-       {id:'AR', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:727.1, y:278.6, bef:{t:'guard', z:'T1+T2+T3'}},
        {id:'T1', c:'fr', n:1, spr:'frmaat', noShield:true, wait:true, warpIn:true, mark:'destroy', x:732.4, y:225.9, dockTo:'C2', escape:0.25, escWarp:true, label:'PVFr Taurus 1'},
        {id:'T2', c:'fr', n:1, spr:'frsatis', noShield:true, wait:true, warpIn:true, mark:'destroy', x:730.7, y:252.7, dockTo:'C1', escape:0.25, escWarp:true, label:'PVFr Taurus 2'},
        {id:'T3', c:'fr', n:1, spr:'frmaat', noShield:true, wait:true, warpIn:true, mark:'destroy', x:734.6, y:279.4, dockTo:'C3', escape:0.25, escWarp:true, label:'PVFr Taurus 3'},
@@ -5468,19 +5514,20 @@ const SCRIPT_WAVES = {
        {t:'beschossen', a:'G1+G2+G3+G4+VG+AN', w:'merken', a2:'seen'},
        {t:'gemerkt', a:'seen', w:'befehl', wa:'VG', bef:{t:'guard', z:'G1+G2+G3+G4'}},
        {t:'gemerkt', a:'seen', w:'befehl', wa:'G1+G2+G3+G4', bef:{t:'depart', node:'VA'}},
-       {t:'gemerkt', a:'seen', d:5, w:'einwarpen', a2:'CN'},
+       {t:'alleZerstoert', a:'VG', w:'einwarpen', a2:'CN'},
        {t:'alleZerstoert', a:'G1+G2+G3+G4', w:'nebenEnde', a2:'', fuer:'Gemini'},
-       // Gemini gone: Aries 7 s (original 20) later, Taurus 3 s after them; Iota 7 s (original 20), Kappa 3 s after her
-       {t:'alleZerstoert', a:'G1+G2+G3+G4', d:7, w:'einwarpen', a2:'AR'},
+       // F220: the waves no longer pile up - Cancer once Virgo is down, Aries and Iota once the depot's guard is down too.
+       // Gemini gone: Aries 5 s (original 20) later, Taurus 3 s after them; Iota 7 s (original 20), Kappa 3 s after her
+       {t:'alleZerstoert', a:'G1+G2+G3+G4+VG+CN', d:5, w:'einwarpen', a2:'AR'},
        {t:'da', a:'AR', d:3, w:'einwarpen', a2:'T1'},
        {t:'da', a:'AR', d:3, w:'einwarpen', a2:'T2'},
        {t:'da', a:'AR', d:3, w:'einwarpen', a2:'T3'},
-       {t:'alleZerstoert', a:'G1+G2+G3+G4', d:7, w:'einwarpen', a2:'IO'},
+       {t:'alleZerstoert', a:'G1+G2+G3+G4+VG+CN', d:5, w:'einwarpen', a2:'IO'},
        {t:'da', a:'IO', d:3, w:'einwarpen', a2:'K1'},
        {t:'da', a:'IO', d:3, w:'einwarpen', a2:'K2'},
        {t:'da', a:'IO', d:3, w:'einwarpen', a2:'K3'},
        {t:'da', a:'T1', w:'befehl', wa:'WB', bef:{t:'chase', z:'T1+T2+T3'}},
-       {t:'da', a:'AR', w:'ziel', a2:'Secure the area', kurz:'Secure area', zu:'AR+T1+T2+T3', soll:9, zaehl:'abschuss'},
+       {t:'da', a:'AR', w:'ziel', a2:'Secure the area', kurz:'Secure area', zu:'AR+T1+T2+T3', soll:7, zaehl:'abschuss'},
        // the results
        {t:'alleZerstoert', a:'VG+CN+AN', wenn:[{t:'da', a:'CN'}, {t:'alleZerstoert', a:'G1+G2+G3+G4'}], w:'zielerfuellt', a2:'The depot is clear'},
        {t:'alleZerstoert', a:'AR+T1+T2+T3', wenn:{t:'da', a:'T1'}, w:'zielEnde', a2:'The area is secure'},
@@ -5488,203 +5535,353 @@ const SCRIPT_WAVES = {
        {t:'alleZerstoert', a:'VG+CN+AN+AR+T1+T2+T3', wenn:[{t:'da', a:'CN'}, {t:'da', a:'T1'}], d:3, w:'abzug', a2:'', hold:true}
      ]},
 
-  // Exodus (fs1/sm3-01a). Vasuda Prime has burned and Terrans fly escort
-  // for Vasudans for the first time. In the original the Kappa freighters
-  // leave on two different waypoint paths, one ending at the Aldebaran
-  // node and one at the Sirius node, while the Shivans hunt them down.
-  // Here the convoys come out of the Vasuda node on the right, one lot
-  // after another, cross the field and jump out inside one of the two
-  // nodes on the left (Silvio, 23.11.2026). Replaces the old mission 26,
-  // 'The Minefield'.
-  24:{name:'Exodus', era:'fs1', orig:22, ship:'fiherc', pri:['prom1','banshee'],
-      fac:'hol', o:'clear', live:6,
-      // Scenery. Two thirds of each sphere stands in the picture; a ship
-      // jumps in or out anywhere inside one, it need not meet the middle.
-      nodes:[{id:'VA', x:783, y:277, label:'Vasuda Jump Node'},
-             {id:'SI', x:17,  y:130, label:'Sirius Jump Node'},
-             {id:'AL', x:17,  y:424, label:'Aldebaran Jump Node'}],
-      // The Shivans are after the convoy, not the player; the hunt moves
-      // on with each lot that comes through (as in M25).
-      hunt:'KA', huntShare:0.8,
-      ziel:'Escort Vasudan convoys to the jump nodes',
-      // F148/F149 round 6: the button carries the convoy, counted by how
-      // many of the six ids left the field in one piece ('durch'). 'uebrig'
-      // would be wrong here - it falls on every successful jump out.
-      zielKurz:'Vasudan convoys', zielZu:'KA+KB+KC+KD+KE+KF',
-      zielSoll:6, zielZaehl:'durch',
-      // Silvio's own words, 28.11.2026.
+  // Exodus (fs1/sm3-01a), rebuilt for round 5 (F221), factor 0.232. Convoys
+  // between three nodes, part after part as in the original. The Sirius node
+  // stands above the line, as far off it as in the original (Silvio, 19.12.2026).
+  // Two to three times the original's Shivans: with its numbers the wingmen
+  // alone brought every ship through without the player firing a shot.
+  24:{name:'Exodus', era:'fs1', orig:22, mass:0.232, ship:'fiherc', fac:'hol', o:'clear', live:30,
+      start:[93.1, 344.4],
+      nodes:[{id:'VA', x:591.0, y:423.5, label:'Vasuda Jump Node'},
+             {id:'SI', x:350.0, y:85.4, label:'Sirius Jump Node'},
+             {id:'AL', x:153.2, y:423.5, label:'Aldebaran Jump Node'}],
+      abgleich:{namen:{W:'Alpha 2+Alpha 3+Alpha 4', DL:'Delta', EP:'Epsilon', IN:'Indra', KL:'Kali', KL2:'Kali#2', RH:'Rho', AS:'Asura',
+                       PI:'Pi 1+Pi 2+Pi 4', PI3:'Pi 3', MU:'Mu', AJ:'Arjuna', KR:'Krishna', KR2:'Krishna#2', KR3:'Krishna#3', BH:'Bheema',
+                       BH2:'Bheema#2', BH3:'Bheema#3', OM:'Omicron', CA:'Cain', AB:'Abel', VS:'Vishnu 1', ME:'Mecross', IO:'Iota',
+                       RA:'Rama 1+Rama 2+Rama 3+Rama 4+Rama 5', ZE:'Zeta', CK5:'VC 3 16', CK6:'VAC 4 17', CK2:'VAC 4 61', CK3:'VAC 4 60',
+                       CTH1:'Cargo 1', CTH2:'Cargo 2', CTH3:'Cargo 3', K1:'Kappa 1', K2:'Kappa 2', K3:'Kappa 3', K4:'Kappa 4', K5:'Kappa 5',
+                       K6:'Kappa 6', K9:'Kappa 9', K10:'Kappa 10', K11:'Kappa 11', TH1:'Theta 1', TH2:'Theta 2', TH3:'Theta 3', PH1:'Phi 1',
+                       PH2:'Phi 2', PH3:'Phi 3', PH4:'Phi 4', PH5:'Phi 5', PH6:'Phi 6', PH7:'Phi 7'}},
+      ziel:'Protect the convoy', zielKurz:'Convoy', zielZu:'K4+K5+K6+K9+K10+K11+K1+K2+K3+TH1+TH2+TH3', zielSoll:12, zielZaehl:'durch',
       brief:{text:'Vasuda Prime has fallen and only a few ships made it out in one piece. '+
                   'Those who made it are being hunted by the Shivans ever since and it\'s our '+
                   'job to keep them safe.\n'+
                   'We\'re sending you to Alpha Centauri where refugee convoys will arrive from '+
                   'Vasuda and either head off to Aldebaran or to Sirius. Protect these few '+
                   'survivors at all costs.',
-             ziele:['Escort Vasudan convoys to the jump nodes']}, u:[
-       {id:'A1', c:'fi', n:2, size:3, spr:'fiherc', side:'ally'},
-       // First lot, for the Aldebaran node below left.
-       {id:'KA', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', warpIn:true, t:6,
-        x:762, y:252, cross:-0.30, toNode:'AL', label:'PVFr Kappa 4'},
-       {id:'KB', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', warpIn:true, t:11,
-        x:768, y:300, cross:-0.30, toNode:'AL', label:'PVFr Kappa 9'},
-       // Second lot, the two with cargo, for the Sirius node above left.
-       // The containers sit on their freighters from the start and jump
-       // out with them (F100).
-       {id:'KC', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', warpIn:true, t:40,
-        x:760, y:243, cross:-0.28, toNode:'SI', label:'PVFr Kappa 5'},
-       {id:'KD', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', warpIn:true, t:45,
-        x:766, y:291, cross:-0.28, toNode:'SI', label:'PVFr Kappa 6'},
-       // F137: the cargo comes WITH its freighter - same second, same jump.
-       // Spawned at wave start it stood in the middle of the field for
-       // forty seconds and then snapped across onto her (Silvio, 23.11.2026:
-       // "ich hab 2 Frachtcontainer im Feld stehen, die einfach despawnen").
-       // With warpIn and her second, tickDockWarp pairs the two and the
-       // cargo comes out of her vortex.
-       {id:'C1', mark:'protect', c:'fc', n:1, spr:'fcvc3',  side:'ally', ride:'KC',
-        warpIn:true, t:40, x:760, y:243, label:'Cargo VC3'},
-       {id:'C2', mark:'protect', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'KD',
-        warpIn:true, t:45, x:766, y:291, label:'Cargo VAC4'},
-       // Third lot: one up, one down.
-       {id:'KE', mark:'protect', c:'tr', n:1, spr:'trisis',  side:'ally', warpIn:true, t:78,
-        x:764, y:264, cross:-0.34, toNode:'SI', label:'PVT Mu 1'},
-       {id:'KF', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', warpIn:true, t:83,
-        x:770, y:312, cross:-0.30, toNode:'AL', label:'PVFr Kappa 10'},
-       // The hunters come in beside the convoy, so their run starts at
-       // once instead of being flown in from the edge (M24).
-       {id:'S1', c:'fi', n:1, size:3, spr:'fiscorpion', fac:'shivan', t:14, x:690, y:275},
-       {id:'S2', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan', t:30, x:620, y:230},
-       {id:'S3', c:'bo', n:1, size:2, spr:'boshaitan',  fac:'shivan', t:48, x:660, y:300},
-       {id:'S4', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan', t:62, x:560, y:180},
-       {id:'S5', c:'bo', n:1, size:2, spr:'bonephilim', fac:'shivan', t:86, x:640, y:330},
-       {id:'S6', c:'fi', n:1, size:4, spr:'fiscorpion', fac:'shivan', t:92, x:600, y:250},
-       {id:'S7', c:'fi', n:1, size:1, spr:'fidragon',   fac:'shivan', t:104, x:520, y:270}
+             ziele:['Protect the convoy']}, u:[
+       {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:94.0, y:333.4, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:84.3, y:355.4, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:80.8, y:329.1, bef:{t:'none'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:48.7, y:337.8, bef:{t:'none'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:35.1, y:351.0, bef:{t:'none'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:88.3, y:333.4, bef:{t:'none'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:79.0, y:344.4, bef:{t:'none'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:88.7, y:355.4, bef:{t:'none'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:74.6, y:366.4, bef:{t:'none'}},
+       // first convoy, in the field from the start: one for the Aldebaran node, two with cargo for the Sirius node
+       {id:'K4', c:'fr', n:1, spr:'frsatis', side:'ally', x:584.4, y:392.7, noShield:true, mark:'protect', label:'PVFr Kappa 4', bef:{t:'depart', node:'AL'}},
+       {id:'K5', c:'fr', n:1, spr:'frbast', side:'ally', x:602.0, y:423.5, noShield:true, mark:'protect', label:'PVFr Kappa 5', bef:{t:'depart', node:'SI'}},
+       {id:'CK5', c:'fc', n:1, spr:'fcvc3', side:'ally', x:602.0, y:423.5, noShield:true, ride:'K5'},
+       {id:'K6', c:'fr', n:1, spr:'frmaat', side:'ally', x:613.0, y:456.4, noShield:true, mark:'protect', label:'PVFr Kappa 6', bef:{t:'depart', node:'SI'}},
+       {id:'CK6', c:'fc', n:1, spr:'fcvac4', side:'ally', x:613.0, y:456.4, noShield:true, ride:'K6'},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:401.8, y:414.7, bef:{t:'chase', z:'K4'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:410.8, y:439.7, bef:{t:'chase', z:'K4'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:392.8, y:439.7, bef:{t:'chase', z:'K4'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:403.1, y:432.2, bef:{t:'chase', z:'K4'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:412.1, y:407.2, bef:{t:'chase', z:'K4'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:394.1, y:457.2, bef:{t:'chase', z:'K4'}},
+       {id:'KL', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:628.8, y:397.1, bef:{t:'chase', z:'K5+K6'}},
+       {id:'KL', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:637.8, y:422.1, bef:{t:'chase', z:'K5+K6'}},
+       {id:'KL', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:619.8, y:372.1, bef:{t:'chase', z:'K5+K6'}},
+       {id:'KL', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:626.2, y:441.0, bef:{t:'chase', z:'K5+K6'}},
+       {id:'KL', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:635.2, y:466.0, bef:{t:'chase', z:'K5+K6'}},
+       {id:'KL', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:617.2, y:466.0, bef:{t:'chase', z:'K5+K6'}},
+       {id:'KL2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:628.8, y:397.1, bef:{t:'chase', z:'K5+K6'}},
+       {id:'KL2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:637.8, y:372.1, bef:{t:'chase', z:'K5+K6'}},
+       {id:'KL2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:619.8, y:422.1, bef:{t:'chase', z:'K5+K6'}},
+       {id:'KL2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:626.2, y:441.0, bef:{t:'chase', z:'K5+K6'}},
+       {id:'KL2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:635.2, y:466.0, bef:{t:'chase', z:'K5+K6'}},
+       {id:'KL2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:617.2, y:416.0, bef:{t:'chase', z:'K5+K6'}},
+       // the battered Vasudan fighters, each with the hull she has in the original
+       {id:'PH1', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:693.3, y:397.1, hurt:0.93, label:'Phi 1', bef:{t:'depart', node:'SI'}},
+       {id:'PH2', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:689.8, y:414.7, hurt:0.63, label:'Phi 2', bef:{t:'depart', node:'SI'}},
+       {id:'PH3', c:'fi', n:1, size:1, spr:'fiseth', side:'ally', wait:true, warpIn:true, x:693.8, y:432.2, hurt:0.09, label:'Phi 3', bef:{t:'depart', node:'SI'}},
+       {id:'PH4', c:'fi', n:1, size:1, spr:'fihorus', side:'ally', wait:true, warpIn:true, x:683.7, y:449.8, hurt:0.63, label:'Phi 4', bef:{t:'depart', node:'SI'}},
+       {id:'PH5', c:'fi', n:1, size:1, spr:'fihorus', side:'ally', wait:true, warpIn:true, x:686.3, y:405.9, hurt:0.36, label:'Phi 5', bef:{t:'depart', node:'SI'}},
+       {id:'PH6', c:'fi', n:1, size:1, spr:'fihorus', side:'ally', wait:true, warpIn:true, x:676.7, y:423.5, hurt:0.12, label:'Phi 6', bef:{t:'depart', node:'SI'}},
+       {id:'PH7', c:'fi', n:1, size:1, spr:'fiseth', side:'ally', wait:true, warpIn:true, x:679.3, y:441.0, hurt:0.83, label:'Phi 7', bef:{t:'depart', node:'SI'}},
+       {id:'K9', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:581.8, y:392.7, noShield:true, mark:'protect', label:'PVFr Kappa 9', bef:{t:'depart', node:'AL'}},
+       {id:'K10', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:587.1, y:454.2, noShield:true, mark:'protect', label:'PVFr Kappa 10', bef:{t:'depart', node:'AL'}},
+       {id:'K11', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:577.0, y:423.5, noShield:true, mark:'protect', label:'PVFr Kappa 11', bef:{t:'depart', node:'AL'}},
+       {id:'RH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:686.3, y:414.7, hurt:0.76, bef:{t:'guard', z:'K11'}},
+       {id:'RH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, x:677.5, y:432.2, hurt:0.34, bef:{t:'guard', z:'K11'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:381.6, y:410.3, bef:{t:'none'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:390.6, y:435.3, bef:{t:'none'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:366.6, y:436.6, bef:{t:'none'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:357.6, y:461.6, bef:{t:'none'}},
+       {id:'AS', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:368.8, y:423.5, bef:{t:'none'}},
+       {id:'AS', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:377.8, y:398.5, bef:{t:'none'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fihorus', side:'ally', wait:true, warpIn:true, x:292.4, y:403.7, bef:{t:'guard', z:'MU'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fihorus', side:'ally', wait:true, warpIn:true, x:289.8, y:416.9, bef:{t:'guard', z:'MU'}},
+       {id:'PI3', c:'fi', n:1, size:1, spr:'fihorus', side:'ally', wait:true, warpIn:true, x:290.7, y:430.1, bef:{t:'guard', z:'MU'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fihorus', side:'ally', wait:true, warpIn:true, x:284.5, y:443.2, bef:{t:'guard', z:'MU'}},
+       {id:'MU', c:'tr', n:1, spr:'trisis', side:'ally', wait:true, warpIn:true, x:358.3, y:392.7, noShield:true, hurt:0.83, label:'PVT Mu', bef:{t:'depart', node:'VA'}},
+       {id:'MU', c:'tr', n:1, spr:'trisis', side:'ally', wait:true, warpIn:true, x:347.8, y:423.5, noShield:true, hurt:0.77, label:'PVT Mu', bef:{t:'depart', node:'VA'}},
+       {id:'MU', c:'tr', n:1, spr:'trisis', side:'ally', wait:true, warpIn:true, x:349.1, y:454.2, noShield:true, hurt:0.87, label:'PVT Mu', bef:{t:'depart', node:'VA'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:533.1, y:403.7, bef:{t:'chase', z:'MU'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:524.1, y:428.7, bef:{t:'chase', z:'MU'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:542.1, y:428.7, bef:{t:'chase', z:'MU'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:528.7, y:416.9, bef:{t:'chase', z:'MU'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:519.7, y:391.9, bef:{t:'chase', z:'MU'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:537.7, y:441.9, bef:{t:'chase', z:'MU'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:528.7, y:430.1, bef:{t:'chase', z:'MU'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:519.7, y:455.1, bef:{t:'chase', z:'MU'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:537.7, y:405.1, bef:{t:'chase', z:'MU'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:538.3, y:443.2, bef:{t:'chase', z:'MU'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:529.3, y:468.2, bef:{t:'chase', z:'MU'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:547.3, y:468.2, bef:{t:'chase', z:'MU'}},
+       {id:'K1', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:602.4, y:390.5, noShield:true, mark:'protect', label:'PVFr Kappa 1', bef:{t:'depart', node:'AL'}},
+       {id:'K2', c:'fr', n:1, spr:'frmaat', side:'ally', wait:true, warpIn:true, x:595.4, y:423.5, noShield:true, mark:'protect', label:'PVFr Kappa 2', bef:{t:'depart', node:'AL'}},
+       {id:'CK2', c:'fc', n:1, spr:'fcvac4', side:'ally', wait:true, warpIn:true, x:595.4, y:423.5, noShield:true, ride:'K2'},
+       {id:'K3', c:'fr', n:1, spr:'frmaat', side:'ally', wait:true, warpIn:true, x:603.8, y:458.6, noShield:true, mark:'protect', label:'PVFr Kappa 3', bef:{t:'depart', node:'AL'}},
+       {id:'CK3', c:'fc', n:1, spr:'fcvac4', side:'ally', wait:true, warpIn:true, x:603.8, y:458.6, noShield:true, ride:'K3'},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:373.2, y:414.7, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:364.2, y:389.7, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:378.5, y:432.2, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:387.5, y:457.2, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:373.7, y:423.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:364.7, y:448.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:373.2, y:414.7, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:382.2, y:389.7, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:378.5, y:432.2, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:369.5, y:457.2, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:373.7, y:423.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:382.7, y:448.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:373.2, y:414.7, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:364.2, y:389.7, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:378.5, y:432.2, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:387.5, y:457.2, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:373.7, y:423.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:364.7, y:448.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'TH1', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:165.5, y:388.3, noShield:true, mark:'protect', label:'GTFr Theta 1', bef:{t:'depart', node:'VA'}},
+       {id:'CTH1', c:'fc', n:1, spr:'fctc2', side:'ally', wait:true, warpIn:true, x:165.5, y:388.3, noShield:true, ride:'TH1'},
+       {id:'TH2', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:148.0, y:423.5, noShield:true, mark:'protect', label:'GTFr Theta 2', bef:{t:'depart', node:'VA'}},
+       {id:'CTH2', c:'fc', n:1, spr:'fctc2', side:'ally', wait:true, warpIn:true, x:148.0, y:423.5, noShield:true, ride:'TH2'},
+       {id:'TH3', c:'fr', n:1, spr:'frposeidon', side:'ally', wait:true, warpIn:true, x:157.6, y:458.6, noShield:true, mark:'protect', label:'GTFr Theta 3', bef:{t:'depart', node:'VA'}},
+       {id:'CTH3', c:'fc', n:1, spr:'fctc2', side:'ally', wait:true, warpIn:true, x:157.6, y:458.6, noShield:true, ride:'TH3'},
+       {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:447.4, y:412.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:456.4, y:387.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:452.3, y:423.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:443.3, y:448.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:456.2, y:434.4, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:465.2, y:459.4, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:447.4, y:412.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:438.4, y:387.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:452.3, y:423.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:461.3, y:448.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:456.2, y:434.4, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:447.2, y:459.4, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:447.4, y:412.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:456.4, y:387.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:452.3, y:423.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:443.3, y:448.5, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:456.2, y:434.4, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'BH3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:465.2, y:459.4, bef:{t:'chase', z:'TH1+TH2+TH3'}},
+       {id:'OM', c:'fi', n:1, size:1, spr:'fihorus', side:'ally', wait:true, warpIn:true, x:318.3, y:416.9, bef:{t:'depart', node:'VA'}},
+       {id:'OM', c:'fi', n:1, size:1, spr:'fihorus', side:'ally', wait:true, warpIn:true, x:310.4, y:430.1, bef:{t:'depart', node:'VA'}},
+       {id:'CA', c:'cr', n:1, spr:'crcain', fac:'shivan', wait:true, warpIn:true, x:670.9, y:405.9, noShield:true, hurt:0.63, mark:'destroy', label:'SC Cain', bef:{t:'depart', node:'SI'}},
+       {id:'AB', c:'cr', n:1, spr:'crcain', fac:'shivan', wait:true, warpIn:true, x:764.0, y:405.9, noShield:true, hurt:0.53, mark:'destroy', label:'SC Abel', bef:{t:'depart', node:'SI'}},
+       {id:'VS', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:716.6, y:397.1, bef:{t:'guard', z:'CA+AB'}},
+       {id:'ME', c:'cr', n:1, spr:'craten', side:'ally', wait:true, warpIn:true, x:348.6, y:405.9, noShield:true, mark:'protect', stay:true, label:'PVC Mecross', bef:{t:'wp', p:[[439.1,405.9],[535.7,405.9]]}},
+       {id:'IO', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, warpIn:true, x:378.5, y:383.9, bef:{t:'guard', z:'ME'}},
+       {id:'IO', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, warpIn:true, x:369.7, y:436.6, bef:{t:'guard', z:'ME'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:595.9, y:383.9, hurt:0.24, bef:{t:'chase', z:'ME'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:586.9, y:358.9, hurt:0.24, bef:{t:'chase', z:'ME'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:602.9, y:397.1, hurt:1, bef:{t:'chase', z:'ME'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:611.9, y:422.1, hurt:1, bef:{t:'chase', z:'ME'}},
+       {id:'RA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:604.2, y:414.7, hurt:0.69, bef:{t:'chase', z:'ME'}},
+       {id:'RA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:595.2, y:439.7, hurt:0.69, bef:{t:'chase', z:'ME'}},
+       {id:'RA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:613.2, y:389.7, hurt:0.69, bef:{t:'chase', z:'ME'}},
+       {id:'RA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:609.5, y:430.1, hurt:0.93, bef:{t:'chase', z:'ME'}},
+       {id:'RA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:600.5, y:455.1, hurt:0.93, bef:{t:'chase', z:'ME'}},
+       {id:'RA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:597.2, y:445.4, hurt:0.84, bef:{t:'chase', z:'ME'}},
+       {id:'RA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:606.2, y:470.4, hurt:0.84, bef:{t:'chase', z:'ME'}},
+       {id:'ZE', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:103.6, y:397.1, bef:{t:'guard', z:'ME'}},
+       {id:'ZE', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:95.7, y:410.3, bef:{t:'guard', z:'ME'}},
+       {id:'ZE', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:103.6, y:423.5, bef:{t:'guard', z:'ME'}},
+       {id:'ZE', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:94.4, y:436.6, bef:{t:'guard', z:'ME'}}
      ], ev:[
-       // F149 round 6 (Silvio, 28.11.2026): a red pointer, not an order.
-       // The mission is won on the convoys, so this is never scored and it
-       // stays out of the pause screen ('tipp'); a click takes the nearest
-       // hunter worth shooting at.
-       {t:'da', a:'S1', w:'hinweis', a2:'Shivan forces',
-        kurz:'Shivan forces', zu:'*', col:'destroy'},
-       // the hunt follows each lot as it comes out
-       {t:'sek', a:40, w:'jagd', a2:'KC'},
-       {t:'sek', a:78, w:'jagd', a2:'KE'},
-       // Six ships lift out, each of them either gets through or dies, so
-       // the three results cover every run between them. Order matters:
-       // the last one to fire is the one that stands.
-       {t:'verlaesst',    a:'KA+KB+KC+KD+KE+KF', w:'zielerfuellt', a2:'Both convoys reached the jump nodes'},
-       {t:'alleZerstoert', a:'KA+KB+KC+KD+KE+KF', wenn:{t:'verloren', a:1}, w:'zielteil', a2:'Part of the convoys never made it'},
-       {t:'vernichtet',   a:'KA+KB+KC+KD+KE+KF', w:'zielverfehlt', a2:'The convoys were wiped out'},
-       // The end hangs on the convoys, not on the Shivans: every lot is
-       // seen before this can hold, so it cannot fire in a gap between two
-       // of them.
-       {t:'alleZerstoert', a:'KA+KB+KC+KD+KE+KF', w:'nachschub', a2:'aus'},
-       {t:'alleZerstoert', a:'KA+KB+KC+KD+KE+KF', d:6, w:'abzug', a2:'', hold:true}
+       {t:'sek', a:4, w:'einwarpen', a2:'IN'},
+       {t:'sek', a:10, w:'einwarpen', a2:'KL'},
+       {t:'alleZerstoert', a:'KL', d:1, w:'einwarpen', a2:'KL2'},
+       {t:'alleZerstoert', a:'W', d:5, w:'einwarpen', a2:'EP'},
+       // the parts follow in the original's order; each comes as its trigger there fires or
+       // as soon as the attackers of the part before are gone, so nobody waits out a crossing
+       {t:'alleZerstoert', a:'IN+KL+KL2', d:2, w:'einwarpen', a2:'PH3'},
+       {t:'alleZerstoert', a:'IN+KL+KL2', d:3, w:'einwarpen', a2:'PH1'},
+       {t:'alleZerstoert', a:'IN+KL+KL2', d:4, w:'einwarpen', a2:'PH2'},
+       {t:'alleZerstoert', a:'IN+KL+KL2', d:4, w:'einwarpen', a2:'PH4'},
+       {t:'alleZerstoert', a:'IN+KL+KL2', d:5, w:'einwarpen', a2:'PH5'},
+       {t:'alleZerstoert', a:'IN+KL+KL2', d:6, w:'einwarpen', a2:'PH7'},
+       {t:'alleZerstoert', a:'IN+KL+KL2', d:7, w:'einwarpen', a2:'PH6'},
+       {t:'alleZerstoert', a:'IN+KL+KL2', d:2, w:'einwarpen', a2:'K9'},
+       {t:'alleZerstoert', a:'IN+KL+KL2', d:4, w:'einwarpen', a2:'K11'},
+       {t:'alleZerstoert', a:'IN+KL+KL2', d:6, w:'einwarpen', a2:'K10'},
+       {t:'alleZerstoert', a:'IN+KL+KL2', d:2, w:'einwarpen', a2:'RH'},
+       {t:'alleZerstoert', a:'IN+KL+KL2', d:4, w:'einwarpen', a2:'AS'},
+       // the way back: Mu with Pi, hunted by Arjuna
+       {t:'alleZerstoert', a:'AS', d:2, w:'einwarpen', a2:'PI'},
+       {t:'alleZerstoert', a:'AS', d:2, w:'einwarpen', a2:'PI3'},
+       {t:'alleZerstoert', a:'AS', d:2, w:'einwarpen', a2:'MU'},
+       {t:'da', a:'MU', d:3, w:'einwarpen', a2:'AJ'},
+       {t:'alleZerstoert', a:'MU', w:'befehl', wa:'PI+PI3', bef:{t:'depart', node:'VA'}},
+       {t:'alleZerstoert', a:'AJ', d:2, w:'einwarpen', a2:'K1'},
+       {t:'alleZerstoert', a:'AJ', d:2, w:'einwarpen', a2:'K2'},
+       {t:'alleZerstoert', a:'AJ', d:2, w:'einwarpen', a2:'CK2'},
+       {t:'alleZerstoert', a:'AJ', d:2, w:'einwarpen', a2:'K3'},
+       {t:'alleZerstoert', a:'AJ', d:2, w:'einwarpen', a2:'CK3'},
+       {t:'da', a:'K1', d:3, w:'einwarpen', a2:'KR'},
+       {t:'alleZerstoert', a:'KR', d:1, w:'einwarpen', a2:'KR2'},
+       {t:'alleZerstoert', a:'KR2', d:1, w:'einwarpen', a2:'KR3'},
+       {t:'alleZerstoert', a:'KR3', d:2, w:'einwarpen', a2:'TH1'},
+       {t:'alleZerstoert', a:'KR3', d:2, w:'einwarpen', a2:'CTH1'},
+       {t:'alleZerstoert', a:'KR3', d:2, w:'einwarpen', a2:'TH2'},
+       {t:'alleZerstoert', a:'KR3', d:2, w:'einwarpen', a2:'CTH2'},
+       {t:'alleZerstoert', a:'KR3', d:2, w:'einwarpen', a2:'TH3'},
+       {t:'alleZerstoert', a:'KR3', d:2, w:'einwarpen', a2:'CTH3'},
+       {t:'da', a:'TH1', d:3, w:'einwarpen', a2:'BH'},
+       {t:'alleZerstoert', a:'BH', d:1, w:'einwarpen', a2:'BH2'},
+       {t:'alleZerstoert', a:'BH2', d:1, w:'einwarpen', a2:'BH3'},
+       {t:'alleZerstoert', a:'BH3', d:2, w:'einwarpen', a2:'OM'},
+       {t:'rumpfUnter', a:'PI3', b:75, w:'merken', a2:'pi3'},
+       {t:'da', a:'OM', d:2, w:'einwarpen', a2:'CA'},
+       {t:'da', a:'OM', d:4, w:'einwarpen', a2:'AB'},
+       {t:'da', a:'AB', wenn:{t:'gemerkt', a:'pi3'}, w:'einwarpen', a2:'VS'},
+       {t:'da', a:'CA', w:'nebenziel', a2:'Destroy the SC Cain', kurz:'SC Cain', zu:'CA'},
+       {t:'da', a:'AB', w:'nebenziel', a2:'Destroy the SC Abel', kurz:'SC Abel', zu:'AB'},
+       {t:'vernichtet', a:'CA', w:'nebenOk', a2:'The SC Cain is destroyed', fuer:'SC Cain'},
+       {t:'verlaesst', a:'CA', w:'nebenFail', a2:'The SC Cain got away', fuer:'SC Cain'},
+       {t:'verlaesst', a:'CA', w:'merken', a2:'got away'},
+       {t:'vernichtet', a:'AB', w:'nebenOk', a2:'The SC Abel is destroyed', fuer:'SC Abel'},
+       {t:'verlaesst', a:'AB', w:'nebenFail', a2:'The SC Abel got away', fuer:'SC Abel'},
+       {t:'verlaesst', a:'AB', w:'merken', a2:'got away'},
+       {t:'alleZerstoert', a:'K4+K5+K6+K9+K10+K11+K1+K2+K3+TH1+TH2+TH3', w:'zielEnde', a2:''},
+       // both cruisers destroyed: the Mecross; one of them away: she never comes and the mission ends
+       {t:'alleZerstoert', a:'CA+AB', d:2, solange:{t:'gemerkt', a:'got away'}, w:'einwarpen', a2:'ME'},
+       {t:'da', a:'ME', w:'einwarpen', a2:'IO'},
+       {t:'alleZerstoert', a:'CA+AB', d:3, wenn:[{t:'gemerkt', a:'got away'}, {t:'alleZerstoert', a:'K4+K5+K6+K9+K10+K11+K1+K2+K3+TH1+TH2+TH3'}], w:'abzug', a2:'', hold:true},
+       {t:'da', a:'ME', w:'nebenziel', a2:'Protect the PVC Mecross', kurz:'Mecross', zu:'ME'},
+       {t:'vernichtet', a:'ME', w:'nebenFail', a2:'The PVC Mecross is lost', fuer:'Mecross'},
+       {t:'da', a:'ME', d:3, w:'einwarpen', a2:'RA'},
+       {t:'da', a:'RA', w:'nebenziel', a2:'Secure the area until relief arrives', kurz:'Secure area', zu:'RA', col:'destroy', soll:11, zaehl:'abschuss'},
+       {t:'alleZerstoert', a:'RA', d:3, w:'einwarpen', a2:'ZE'},
+       {t:'da', a:'ZE', w:'nebenOk', a2:'The area is secure', fuer:'Secure area'},
+       {t:'da', a:'ZE', solange:{t:'vernichtet', a:'ME'}, w:'nebenOk', a2:'The PVC Mecross is safe', fuer:'Mecross'},
+       {t:'da', a:'ZE', d:3, wenn:{t:'alleZerstoert', a:'K4+K5+K6+K9+K10+K11+K1+K2+K3+TH1+TH2+TH3'}, w:'abzug', a2:'', hold:true}
      ]},
 
-  // Last Hope (fs1/sm3-02a). The Vasudan destroyer Hope limps out of
-  // Antares badly shot up; a repair transport patches her while the
-  // Shivans try to finish her off. In the original the Isis docks and
-  // repairs fifteen turrets one by one - here she sends the ten Phidias
-  // drones of v275 (F89), which so far only ran in the test mission, so
-  // the player has the Hope AND the drones to cover. Her hull whole, the
-  // Vasudan relief jumps in and she leaves. Replaces the old mission 27
-  // "The Repair"; that one's docking case lives on in docksim as a def of
-  // its own.
-  25:{name:'Last Hope', era:'fs1', orig:23, ship:'fivalyrie', pri:['prom1','banshee'],
-      fac:'hol', o:'clear', live:8,
-      ziel:'Cover the repair of the PVD Hope',
-      zielKurz:'PVD Hope', zielZu:'HO',
-      // Silvio's own words, 28.11.2026.
+  // Last Hope (fs1/sm3-02a), rebuilt for round 5 (F221), factor 0.191. The
+  // Hope waits with 36 % hull and no guns; wave after wave comes for her until
+  // the Thoths take over. Phidias drones instead of the docked Isis.
+  25:{name:'Last Hope', era:'fs1', orig:23, mass:0.191, ship:'fivalyrie', fac:'hol', o:'clear', live:30,
+      start:[42.6, 196.0],
+      nodes:[{id:'AN', x:613.4, y:223.2, label:'Antares Jump Node'}],
+      abgleich:{namen:{HO:'Hope', W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', EP:'Epsilon', PI:'Pi', IN:'Indra', IN2:'Indra#2', AJ:'Arjuna',
+                       AS:'Asura', AS2:'Asura#2', BH:'Bheema', KR:'Krishna', LI:'Lightning', TH:'Thunder', VS:'Vishnu', ME:'Mecross',
+                       DU:'Durga 1+Durga 2+Durga 3', DU4:'Durga 4', KA:'Kali', KA2:'Kali#2', RA:'Rama', RA2:'Rama#2', MU:'Mu', RO:'Rho',
+                       IS:'Isis Repair'}},
+      ziel:'Protect the PVD Hope', zielKurz:'Hope', zielZu:'HO',
       brief:{text:'The PVD Hope escaped Antares, but got badly beaten and is now holding '+
                   'position awaiting urgent repairs. A Vasudan transport is sending repair '+
                   'drones to patch her up. Shivan forces are pursing her to finish her off. '+
                   'Cover the Hope and the drones until the repairs are done.',
-             ziele:['Cover the repair of the PVD Hope']}, u:[
-       // hurt: the share of her hull she starts with. stay: she never
-       // leaves on her own, so a field gone quiet between two waves
-       // cannot end the mission - only the 'raus' below sends her off.
-       {id:'HO', mark:'protect', c:'de', n:1, spr:'detyphon', side:'ally',
-        x:240, y:265, still:true, noWarp:true, stay:true, hurt:0.35,
-        label:'PVD Hope'},
-       // F149 round 6 (Silvio, 28.11.2026): she is an order of her own, so
-       // she wears the protect mark - button colour and brackets come from
-       // the same place (F151), and objEndState needs the mark to tell a
-       // lost cruiser from a safe one at the end of the mission.
-       {id:'ME', mark:'protect', c:'cr', n:1, spr:'craten', side:'ally', x:170, y:400,
-        still:true, noWarp:true, label:'PVC Mecross'},
-       // repPct: per cent of her hull per second with all ten drones out,
-       // at full rate. They lose about two fifths of it flying from one
-       // damaged spot to the next, so 1.1 makes her 65 % good in a little
-       // under two minutes - measured in fieldsim, not guessed.
-       // F149 round 6 (Silvio, 28.11.2026): she carries the drones, so she
-       // is an order of her own and wears the protect mark - the button's
-       // colour and her brackets come from the same place (F151), and
-       // objEndState needs the mark to tell a lost transport from a safe one.
-       {id:'IS', mark:'protect', c:'tr', n:1, spr:'trisis', side:'ally', x:330, y:410,
-        warpIn:true, still:true, t:4, repair:'HO', repPct:1.1, label:'PVT Isis'},
-       {id:'A1', c:'fi', n:2, size:3, spr:'fivalyrie', side:'ally'},
-       // The Shivans jump in beside the Hope instead of at the edge, so
-       // their run on her starts at once (M24). Her hull covers roughly
-       // 190 to 290 on the grid, so 450 and up is clear of her.
-       {id:'IN', c:'bo', n:1, size:3, spr:'bonephilim',  fac:'shivan', t:12, x:470, y:300, label:'SB Indra'},
-       {id:'KR', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', t:18, x:520, y:170, label:'SF Krishna'},
-       {id:'AS', c:'bo', n:1, size:2, spr:'bonephilim',  fac:'shivan', wait:true, x:480, y:210, label:'SB Asura'},
-       // Silvio, 28.11.2026: "es warpt ein Shivanischer Kreuzer ein, der den
-       // Drohnen Transporter im Nu vernichtet, wenn der Spieler nicht
-       // schnell genug reagiert" - so she is an order of her own, in red.
-       {id:'LI', mark:'destroy', c:'cr', n:1, spr:'crcain', fac:'shivan', t:55, x:640, y:360, label:'SC Lightning'},
-       {id:'DU', c:'fi', n:1, size:2, spr:'fidragon',  fac:'shivan', wait:true, x:540, y:250, label:'SF Durga'},
-       {id:'BH', c:'bo', n:1, size:3, spr:'boshaitan', fac:'shivan', wait:true, x:500, y:380, label:'SB Bheema'},
-       // The Vasudan relief of the original: they come, she goes.
-       {id:'MU', c:'fi', n:1, size:4, spr:'fitoth', side:'ally', wait:true,
-        x:60, y:265, label:'PVF Mu'}
+             ziele:['Protect the PVD Hope', 'Protect the repair transport']}, u:[
+       {id:'HO', c:'de', n:1, spr:'detyphon', side:'ally', x:656.0, y:310.2, noShield:true, noWarp:true, stay:true, hurt:0.36, subsDown:'weapons', mark:'protect', label:'PVD Hope', bef:{t:'stay'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:37.3, y:182.0, bef:{t:'guard', z:'HO'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:42.6, y:210.1, bef:{t:'guard', z:'HO'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:35.1, y:217.1, bef:{t:'guard', z:'HO'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:47.0, y:234.7, bef:{t:'guard', z:'HO'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:41.3, y:245.6, bef:{t:'guard', z:'HO'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:48.3, y:256.6, bef:{t:'guard', z:'HO'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:39.5, y:267.6, bef:{t:'guard', z:'HO'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:61.5, y:177.6, bef:{t:'guard', z:'HO'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:65.9, y:188.5, bef:{t:'guard', z:'HO'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:65.9, y:203.5, bef:{t:'guard', z:'HO'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:61.5, y:214.5, bef:{t:'guard', z:'HO'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fihorus', side:'ally', wait:true, at:'HO', atSide:45, bef:{t:'none'}},
+       {id:'PI', c:'fi', n:1, size:1, spr:'fihorus', side:'ally', wait:true, at:'HO', atSide:45, bef:{t:'none'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:625.7, y:186.8, bef:{t:'chase', z:'HO'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:614.7, y:200.0, bef:{t:'chase', z:'HO'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:644.6, y:195.6, bef:{t:'chase', z:'HO'}},
+       {id:'IN2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:625.7, y:186.8, bef:{t:'chase', z:'HO'}},
+       {id:'IN2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:614.7, y:200.0, bef:{t:'chase', z:'HO'}},
+       {id:'IN2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:644.6, y:195.6, bef:{t:'chase', z:'HO'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:594.5, y:212.7, bef:{t:'guard', z:'AS+AS2'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:591.0, y:225.9, bef:{t:'chase', z:'HO'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:606.0, y:217.1, bef:{t:'chase', z:'HO'}},
+       {id:'AS2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:591.0, y:225.9, bef:{t:'chase', z:'HO'}},
+       {id:'AS2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:606.0, y:217.1, bef:{t:'chase', z:'HO'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:623.1, y:217.1, bef:{t:'chase', z:'HO'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:631.0, y:208.3, bef:{t:'chase', z:'HO'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:628.8, y:228.1, bef:{t:'chase', z:'HO'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:627.9, y:199.5, bef:{t:'guard', z:'BH'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:620.0, y:234.7, bef:{t:'guard', z:'BH'}},
+       {id:'LI', c:'cr', n:1, spr:'crcain', fac:'shivan', wait:true, warpIn:true, x:576.1, y:223.2, noShield:true, label:'SC Lightning', bef:{t:'chase', z:'HO'}},
+       {id:'TH', c:'cr', n:1, spr:'crcain', fac:'shivan', wait:true, warpIn:true, x:764.0, y:199.1, noShield:true, label:'SC Thunder', bef:{t:'chase', z:'HO'}},
+       {id:'VS', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:732.0, y:230.3, bef:{t:'guard', z:'TH'}},
+       {id:'VS', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:736.4, y:243.4, bef:{t:'guard', z:'TH'}},
+       {id:'ME', c:'cr', n:1, spr:'craten', side:'ally', wait:true, warpIn:true, x:670.1, y:182.0, noShield:true, label:'PVC Mecross', bef:{t:'chase', z:'TH'}},
+       {id:'DU', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:722.3, y:223.2, bef:{t:'chase', z:'HO'}},
+       {id:'DU', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:718.8, y:212.7, bef:{t:'chase', z:'HO'}},
+       {id:'DU', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:715.7, y:234.7, bef:{t:'chase', z:'HO'}},
+       {id:'DU4', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:718.8, y:245.6, bef:{t:'chase', z:'HO'}},
+       {id:'KA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:559.9, y:217.1, bef:{t:'chase', z:'HO'}},
+       {id:'KA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:544.9, y:225.9, bef:{t:'chase', z:'HO'}},
+       {id:'KA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:548.4, y:208.3, bef:{t:'chase', z:'HO'}},
+       {id:'KA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:555.9, y:234.7, bef:{t:'chase', z:'HO'}},
+       {id:'KA2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:559.9, y:217.1, bef:{t:'chase', z:'HO'}},
+       {id:'KA2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:544.9, y:225.9, bef:{t:'chase', z:'HO'}},
+       {id:'KA2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:548.4, y:208.3, bef:{t:'chase', z:'HO'}},
+       {id:'KA2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:555.9, y:234.7, bef:{t:'chase', z:'HO'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:559.9, y:199.5, bef:{t:'guard', z:'KA+KA2'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:530.0, y:223.2, bef:{t:'guard', z:'KA+KA2'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:559.9, y:199.5, bef:{t:'guard', z:'KA+KA2'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:530.0, y:223.2, bef:{t:'guard', z:'KA+KA2'}},
+       {id:'MU', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, warpIn:true, x:460.2, y:212.7, bef:{t:'guard', z:'HO'}},
+       {id:'MU', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, warpIn:true, x:463.7, y:223.2, bef:{t:'guard', z:'HO'}},
+       {id:'MU', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, warpIn:true, x:454.9, y:233.8, bef:{t:'guard', z:'HO'}},
+       {id:'MU', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, warpIn:true, x:471.2, y:244.3, bef:{t:'guard', z:'HO'}},
+       {id:'RO', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, warpIn:true, x:478.6, y:212.7, bef:{t:'guard', z:'HO'}},
+       {id:'RO', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, warpIn:true, x:486.1, y:223.2, bef:{t:'guard', z:'HO'}},
+       {id:'RO', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, warpIn:true, x:469.8, y:233.8, bef:{t:'guard', z:'HO'}},
+       {id:'RO', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, warpIn:true, x:475.1, y:244.3, bef:{t:'guard', z:'HO'}},
+       // ten Phidias drones as in the approved version (Silvio, 19.12.2026)
+       {id:'IS', c:'tr', n:1, spr:'trisis', side:'ally', wait:true, warpIn:true, x:631.0, y:223.2, noShield:true, mark:'protect', still:true, repair:'HO', repPct:1.1, label:'PVT Isis'}
      ], ev:[
-       // Three orders beside the Hope, so every result names the one it is
-       // meant for with 'fuer' - without it a result settles the objective
-       // opened LAST, which here would be the Shivan cruiser (F149).
-       // The transport, opened once she is out of her vortex (t:4), and the
-       // Vasudan cruiser that stands in the field from the start. Both are
-       // won when the Hope is away, lost when they are.
-       {t:'sek', a:8, w:'nebenziel', a2:'Protect the PVT Isis',
-        kurz:'PVT Isis', zu:'IS'},
-       {t:'sek', a:8, w:'nebenziel', a2:'Protect the PVC Mecross',
-        kurz:'PVC Mecross', zu:'ME'},
+       {t:'sek', a:3, w:'einwarpen', a2:'IN'},
+       {t:'sek', a:8, w:'einwarpen', a2:'PI'},
+       {t:'alleZerstoert', a:'IN', d:1, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'IN2'},
+       {t:'alleZerstoert', a:'IN+IN2', d:2, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'AJ'},
+       {t:'alleZerstoert', a:'IN+IN2', d:2, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'AS'},
+       {t:'alleZerstoert', a:'AS', d:1, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'AS2'},
+       {t:'alleZerstoert', a:'AS+AS2', d:2, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'BH'},
+       {t:'alleZerstoert', a:'AS+AS2', d:2, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'KR'},
+       {t:'alleZerstoert', a:'BH+KR', d:2, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'LI'},
+       {t:'alleZerstoert', a:'LI', d:2, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'TH'},
+       {t:'da', a:'TH', d:1, w:'einwarpen', a2:'VS'},
+       {t:'da', a:'TH', d:3, w:'einwarpen', a2:'ME'},
+       {t:'alleZerstoert', a:'TH', d:5, w:'befehl', wa:'ME', bef:{t:'depart'}},
+       {t:'alleZerstoert', a:'TH', d:2, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'DU'},
+       {t:'da', a:'DU', wenn:{t:'alleZerstoert', a:'PI'}, w:'einwarpen', a2:'DU4'},
+       {t:'alleZerstoert', a:'DU', d:2, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'KA'},
+       {t:'alleZerstoert', a:'KA', d:1, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'KA2'},
+       {t:'da', a:'KA', w:'einwarpen', a2:'RA'},
+       {t:'alleZerstoert', a:'RA', d:1, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'RA2'},
+       // the repair transport: 120 s in, with a fast player at the latest with Durga
+       {t:'sek', a:120, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'IS'},
+       {t:'da', a:'DU', solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'IS'},
+       {t:'da', a:'IS', w:'nebenziel', a2:'Protect the PVT Isis', kurz:'PVT Isis', zu:'IS'},
        {t:'vernichtet', a:'IS', w:'nebenFail', a2:'The PVT Isis is lost', fuer:'PVT Isis'},
-       {t:'vernichtet', a:'ME', w:'nebenFail', a2:'The PVC Mecross is lost', fuer:'PVC Mecross'},
-       {t:'verlaesst', a:'HO', w:'nebenOk', a2:'The PVT Isis came through', fuer:'PVT Isis'},
-       {t:'verlaesst', a:'HO', w:'nebenOk', a2:'The PVC Mecross came through', fuer:'PVC Mecross'},
-       // The Shivan cruiser - an order from the moment she is in the field.
-       // Left alive at the end she takes red from objEndState (mark destroy,
-       // still flying), so she needs no failure event of her own.
-       {t:'da', a:'LI', w:'nebenziel', a2:'Destroy the SC Lightning',
-        kurz:'SC Lightning', zu:'LI'},
-       {t:'vernichtet', a:'LI', w:'nebenOk', a2:'The SC Lightning is destroyed',
-        fuer:'SC Lightning'},
-       // Waves keep coming while she lives (solange: must NOT hold)
-       {t:'alleZerstoert', a:'IN', solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'AS'},
-       {t:'alleZerstoert', a:'KR', solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'DU'},
-       {t:'alleZerstoert', a:'AS', solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'BH'},
-       // Nothing named left to send: open reinforcements, so a good
-       // player never waits out the drones in an empty field.
-       {t:'alleZerstoert', a:'DU+BH', solange:{t:'vernichtet', a:'HO'}, w:'nachschub', a2:'shivan'},
-       // Won: her hull is whole, the relief arrives, she jumps out.
-       {t:'repariert', a:'HO', w:'einwarpen', a2:'MU'},
-       {t:'repariert', a:'HO', d:5, w:'raus', a2:'HO'},
-       // Repair broken off - all ten drones shot down, or the Isis killed
-       // first. The relief still comes, far enough out that it cannot take
-       // over from the line above (M24), and she limps away half mended.
-       {t:'reparaturGescheitert', a:'IS', w:'zielteil', a2:'The Hope left only half mended'},
-       {t:'reparaturGescheitert', a:'IS', d:25, w:'einwarpen', a2:'MU'},
-       {t:'reparaturGescheitert', a:'IS', d:30, w:'raus', a2:'HO'},
-       {t:'vernichtet', a:'IS', w:'zielteil', a2:'The Hope left only half mended'},
-       {t:'vernichtet', a:'IS', d:25, w:'einwarpen', a2:'MU'},
-       {t:'vernichtet', a:'IS', d:30, w:'raus', a2:'HO'},
-       // The ends - order counts: an 'abzug' closes every later event
-       {t:'verlaesst', a:'HO', wenn:{t:'repariert', a:'HO'}, w:'zielerfuellt', a2:'The Hope is whole and away'},
-       {t:'verlaesst', a:'HO', w:'nachschub', a2:'aus'},
-       {t:'verlaesst', a:'HO', d:6, w:'abzug', a2:'', hold:true},
+       {t:'repariert', a:'HO', w:'nebenOk', a2:'The repairs are done', fuer:'PVT Isis'},
+       // the Vasudan guard arrives: she is safe, the end hangs on it as in the original
+       {t:'alleZerstoert', a:'KA+KA2+RA+RA2', d:4, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'MU'},
+       {t:'alleZerstoert', a:'KA+KA2+RA+RA2', d:4, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'RO'},
+       {t:'da', a:'MU', solange:{t:'vernichtet', a:'IS'}, w:'nebenOk', a2:'The PVT Isis came through', fuer:'PVT Isis'},
+       {t:'da', a:'MU', w:'zielerfuellt', a2:'The Hope is safe'},
+       {t:'da', a:'MU', d:3, w:'abzug', a2:'', hold:true},
        {t:'vernichtet', a:'HO', w:'zielverfehlt', a2:'The Hope is lost'},
-       {t:'vernichtet', a:'HO', w:'nachschub', a2:'aus'},
-       {t:'vernichtet', a:'HO', d:6, w:'abzug', a2:'', hold:true}
+       {t:'vernichtet', a:'HO', d:5, w:'abzug', a2:'', hold:true}
      ]},
 
   // A Failure to Communicate (fs1/sm3-03a). The Lucifer stands over the
@@ -6733,7 +6930,7 @@ const SCRIPT_WAVES = {
   // Cargo 1 and leaves. No cargo button (as the original).
   19:{name:'Enter the Dragon', era:'fs1', orig:17, mass:0.49, ship:'fiulysses', pri:'dadv', fac:'hol', o:'clear', live:30,
       start:[61.5,233.8],
-      abgleich:{namen:{W:'Alpha 2+Alpha 3', WB:'Beta', DL:'Delta', CH:'Charon', SH:'Shakti', DR:'Arjuna 1',
+      abgleich:{gewollt:{'pruefung:ende:untaetig':'Silvio 22.12.2026: Spieler muss taetig werden (wie M7, M16, M17, M20)'}, namen:{W:'Alpha 2+Alpha 3', WB:'Beta', DL:'Delta', CH:'Charon', SH:'Shakti', DR:'Arjuna 1',
                        RA:'Rama', VS:'Vishnu', IN:'Indra 1', IN2:'Indra 2',
                        K1:'Cargo 1', K2:'Cargo 2', K3:'Cargo 3', K4:'Cargo 4', K5:'Cargo 5',
                        G1:'Sentry 1', G2:'Sentry 2', G3:'Sentry 3', G4:'Sentry 4', G5:'Sentry 5', G6:'Sentry 6',
@@ -6887,173 +7084,275 @@ const SCRIPT_WAVES = {
        {t:'gescannt', a:'LU', wenn:{t:'alleZerstoert', a:'KA1+KA2+KA3+DU1+DU2+RT1+RT2+GE1+GE2+EV'}, d:3, w:'abzug', a2:'', hold:true}
      ]},
 
-  // Evangelist (fs1/sm2-09a). The Shivan destroyer Eva holds the Deneb
-  // jump node to Vasuda Prime; the player leads the Medusa bombers that
-  // are sent to break her. The briefing's advice is kept as a secondary
-  // order: take her weapons subsystem out first and the bombs get
-  // through. Silvio, 19.11.2026: the hull stays open from the start -
-  // "Ja, der Rumpf muss nicht gesperrt werden. Sie haelt ohnehin schon
-  // genug aus." So whoever is in a hurry may bomb her straight away and
-  // pays for it with her turrets; the secondary order is then missed.
-  // No rearm: the Galatea is not at this fight in the original (she is
-  // reported under attack elsewhere), so no carrier stands in the field -
-  // the standard gate (home:true, F22) takes care of that by itself. The
-  // Medusa carries bombs enough.
-  // Left out: the twenty-bomb grind with repeated rearming, Beta wing,
-  // and the third Medusa of Alpha wing.
-  // The Eva was the ship the player scanned under cover in M22 - the
-  // same hull, now the target.
-  21:{name:'Evangelist', era:'fs1', orig:19, ship:'bomedusa', fac:'hol',
-      o:'clear', live:6,
-      // F149 round 5: Silvio's own words, 27.11.2026. The node is new with
-      // them - "Wenn wir schon sagen, dass sie einen Jumppoint blockiert,
-      // sollte auch einer in der Mission sein vor dem sie stehen kann."
-      nodes:[{id:'VA', x:620, y:250, label:'Vasuda Jump Node'}],
-      ziel:'Destroy the destroyer Eva',
-      zielKurz:'Eva', zielZu:'EV',
+  // Evangelist (fs1/sm2-09a), rebuilt for round 5 (F221) after the draft
+  // Runde5-Entwurf.md, factor 0.575. The Eva stands before the Deneb node;
+  // Alpha flies Medusas at her, Beta covers them, Gamma takes her guns.
+  // Without the Raja (she comes only after a failed Playing Judas). The one
+  // button of the original; the Eva moved in until all of her is on the field.
+  21:{name:'Evangelist', era:'fs1', orig:19, mass:0.575, ship:'bomedusa', fac:'hol', o:'clear', live:30,
+      start:[81.7, 412.9],
+      nodes:[{id:'VA', x:746.5, y:412.9, label:'Deneb-Vasuda Jump Node'}],
+      abgleich:{gewollt:{'pruefung:ende:untaetig':'Silvio 22.12.2026: Spieler muss taetig werden (wie M7, M16, M17, M20)'}, namen:{W:'Alpha 2+Alpha 3', WB:'Beta', WG:'Gamma', EV:'Eva', AJ:'Arjuna', KR:'Krishna', KR2:'Krishna#2', KR3:'Krishna#3', KR4:'Krishna#4'}},
+      ziel:'Destroy the SD Eva', zielKurz:'Eva', zielZu:'EV',
       brief:{text:'The Shivan destroyer Eva holds the Deneb jump node to Vasuda Prime. You '+
-                  'lead the Medusa bombers sent to destroy her. Knock out her weapons first '+
-                  'so your bombs can get through. If you go straight in, her turrets will '+
-                  'tear your wing apart.\n'+
-                  'When her guns are down, she\'ll likely charge her jump drive, so knock out '+
-                  'her Nav system as well.',
-             ziele:['Destroy SD Eva',
-                    'Disable her weapons subsystem',
-                    'Disable her navigation subsystem']}, u:[
-       {id:'A2', c:'bo', n:1, size:2, spr:'bomedusa', side:'ally'},
-       {id:'GA', c:'fi', n:1, size:2, spr:'fiherc', side:'ally'},
-       {id:'EV', mark:'destroy', c:'de', n:1, spr:'dedemon', fac:'shivan',
-        still:true, x:460, y:250, label:'SD Eva'},
-       {id:'RA', c:'cr', n:1, spr:'crcain', fac:'shivan',
-        still:true, x:300, y:400, label:'SC Raja'},
-       {id:'AR', c:'fi', n:1, size:2, spr:'fidragon', fac:'shivan', label:'SF Arjuna'},
-       {id:'KR', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', wait:true}
+                  'lead the Medusa bombers sent to destroy her. With the Lucifer in the system '+
+                  'as well, we cannot tolerate the presence of another Shivan capital ship.',
+             ziele:['Destroy the SD Eva']}, u:[
+       // Six Medusas, four Ulysses and two Hercules in six waves (Silvio, 22.12.2026):
+       // with the two, two and two of the original every wingman was gone in 20 s and
+       // she stood at 80 % after three minutes. A wave follows as the last one is gone.
+       {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:42.2, y:357.6, bef:{t:'chase', z:'EV'}},
+       {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:42.2, y:379.6, bef:{t:'chase', z:'EV'}},
+       {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:42.2, y:401.5, bef:{t:'chase', z:'EV'}},
+       {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:42.2, y:424.3, bef:{t:'chase', z:'EV'}},
+       {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:42.2, y:446.3, bef:{t:'chase', z:'EV'}},
+       {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:42.2, y:468.3, bef:{t:'chase', z:'EV'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:88.3, y:370.8, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:88.3, y:397.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:88.3, y:428.7, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:88.3, y:455.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       // Gamma goes for her guns; with them out the order is spent (ordTarget) and she takes anybody
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:72.5, y:383.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:72.5, y:441.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
+       {id:'W2', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:357.6, bef:{t:'chase', z:'EV'}},
+       {id:'W2', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:379.6, bef:{t:'chase', z:'EV'}},
+       {id:'W2', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:401.5, bef:{t:'chase', z:'EV'}},
+       {id:'W2', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:424.3, bef:{t:'chase', z:'EV'}},
+       {id:'W2', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:446.3, bef:{t:'chase', z:'EV'}},
+       {id:'W2', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:468.3, bef:{t:'chase', z:'EV'}},
+       {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:370.8, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:397.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:428.7, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:455.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WG2', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:383.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
+       {id:'WG2', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:441.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
+       {id:'W3', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:357.6, bef:{t:'chase', z:'EV'}},
+       {id:'W3', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:379.6, bef:{t:'chase', z:'EV'}},
+       {id:'W3', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:401.5, bef:{t:'chase', z:'EV'}},
+       {id:'W3', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:424.3, bef:{t:'chase', z:'EV'}},
+       {id:'W3', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:446.3, bef:{t:'chase', z:'EV'}},
+       {id:'W3', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:468.3, bef:{t:'chase', z:'EV'}},
+       {id:'WB3', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:370.8, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB3', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:397.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB3', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:428.7, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB3', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:455.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WG3', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:383.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
+       {id:'WG3', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:441.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
+       {id:'W4', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:357.6, bef:{t:'chase', z:'EV'}},
+       {id:'W4', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:379.6, bef:{t:'chase', z:'EV'}},
+       {id:'W4', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:401.5, bef:{t:'chase', z:'EV'}},
+       {id:'W4', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:424.3, bef:{t:'chase', z:'EV'}},
+       {id:'W4', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:446.3, bef:{t:'chase', z:'EV'}},
+       {id:'W4', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:468.3, bef:{t:'chase', z:'EV'}},
+       {id:'WB4', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:370.8, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB4', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:397.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB4', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:428.7, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB4', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:455.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WG4', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:383.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
+       {id:'WG4', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:441.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
+       {id:'W5', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:357.6, bef:{t:'chase', z:'EV'}},
+       {id:'W5', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:379.6, bef:{t:'chase', z:'EV'}},
+       {id:'W5', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:401.5, bef:{t:'chase', z:'EV'}},
+       {id:'W5', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:424.3, bef:{t:'chase', z:'EV'}},
+       {id:'W5', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:446.3, bef:{t:'chase', z:'EV'}},
+       {id:'W5', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:468.3, bef:{t:'chase', z:'EV'}},
+       {id:'WB5', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:370.8, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB5', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:397.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB5', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:428.7, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB5', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:455.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WG5', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:383.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
+       {id:'WG5', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:441.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
+       {id:'W6', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:357.6, bef:{t:'chase', z:'EV'}},
+       {id:'W6', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:379.6, bef:{t:'chase', z:'EV'}},
+       {id:'W6', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:401.5, bef:{t:'chase', z:'EV'}},
+       {id:'W6', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:424.3, bef:{t:'chase', z:'EV'}},
+       {id:'W6', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:446.3, bef:{t:'chase', z:'EV'}},
+       {id:'W6', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:468.3, bef:{t:'chase', z:'EV'}},
+       {id:'WB6', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:370.8, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB6', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:397.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB6', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:428.7, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WB6', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:455.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
+       {id:'WG6', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:383.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
+       {id:'WG6', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:441.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
+       {id:'EV', c:'de', n:1, spr:'dedemon', fac:'shivan', x:691.6, y:412.9, noShield:true, noWarp:true, noFlee:true, stay:true, mark:'destroy', label:'SD Eva', bef:{t:'stay'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', x:476.4, y:92.8, bef:{t:'none'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', x:485.2, y:151.2, bef:{t:'none'}},
+       // out of her hangar, four waves, as long as she lives
+       {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'EV', atBack:-60, bef:{t:'guard', z:'EV'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'EV', atBack:-60, bef:{t:'guard', z:'EV'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'EV', atBack:-60, bef:{t:'guard', z:'EV'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'EV', atBack:-60, bef:{t:'guard', z:'EV'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'EV', atBack:-60, bef:{t:'guard', z:'EV'}},
+       {id:'KR2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'EV', atBack:-60, bef:{t:'guard', z:'EV'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'EV', atBack:-60, bef:{t:'guard', z:'EV'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'EV', atBack:-60, bef:{t:'guard', z:'EV'}},
+       {id:'KR3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'EV', atBack:-60, bef:{t:'guard', z:'EV'}},
+       {id:'KR4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'EV', atBack:-60, bef:{t:'guard', z:'EV'}},
+       {id:'KR4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'EV', atBack:-60, bef:{t:'guard', z:'EV'}},
+       {id:'KR4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'EV', atBack:-60, bef:{t:'guard', z:'EV'}}
      ], ev:[
-       // col: the Eva wears a destroy mark, but these two orders are
-       // disable jobs on the same hull (F153).
-       {t:'sek', a:3, w:'nebenziel', a2:'Knock out the weapons on the Eva',
-        kurz:'Eva weapons', zu:'EV', sub:'weapons', col:'disable'},
-       {t:'subsystem', a:'EV', b:'weapons', w:'nebenOk', a2:'The guns of the Eva are out',
-        fuer:'Eva weapons'},
-       {t:'subsystem', a:'EV', b:'weapons', d:1, w:'meldung', a2:'The Eva is disarmed - the bombs get through now'},
-       // Losing her guns starts her jump clock (checkDisarmFlee): a
-       // destroyer runs 25 s after she is disarmed. With her navigation
-       // gone that clock buys her nothing. d:2 so the order above is
-       // written into the log before this one opens.
-       {t:'subsystem', a:'EV', b:'weapons', d:2, w:'nebenziel',
-        a2:'Knock out the navigation on the Eva',
-        kurz:'Eva navigation', zu:'EV', sub:'navigation', col:'disable'},
-       {t:'subsystem', a:'EV', b:'navigation', wenn:{t:'subsystem', a:'EV', b:'weapons'},
-        w:'nebenOk', a2:'The Eva cannot jump out any more', fuer:'Eva navigation'},
-       // her escort notices the bombing run, not the approach
-       {t:'rumpfUnter', a:'EV', b:85, w:'meldung', a2:'Shivan fighters inbound'},
-       {t:'rumpfUnter', a:'EV', b:85, d:1, w:'einwarpen', a2:'KR'},
-       // bombed down with her turrets still firing: the secondary order
-       // is missed, and it is said so before the mission is won
-       {t:'vernichtet', a:'EV', solange:{t:'subsystem', a:'EV', b:'weapons'},
-        w:'nebenFail', a2:'Her guns were never silenced', fuer:'Eva weapons'},
+       {t:'sek', a:1, w:'einwarpen', a2:'KR'},
+       {t:'alleZerstoert', a:'KR', solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'KR2'},
+       {t:'alleZerstoert', a:'KR2', solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'KR3'},
+       {t:'alleZerstoert', a:'KR3', solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'KR4'},
+       {t:'alleZerstoert', a:'W', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'W2'},
+       {t:'alleZerstoert', a:'W2', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'W3'},
+       {t:'alleZerstoert', a:'W3', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'W4'},
+       {t:'alleZerstoert', a:'W4', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'W5'},
+       {t:'alleZerstoert', a:'W5', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'W6'},
+       {t:'alleZerstoert', a:'WB', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'WB2'},
+       {t:'alleZerstoert', a:'WB2', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'WB3'},
+       {t:'alleZerstoert', a:'WB3', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'WB4'},
+       {t:'alleZerstoert', a:'WB4', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'WB5'},
+       {t:'alleZerstoert', a:'WB5', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'WB6'},
+       {t:'alleZerstoert', a:'WG', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'WG2'},
+       {t:'alleZerstoert', a:'WG2', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'WG3'},
+       {t:'alleZerstoert', a:'WG3', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'WG4'},
+       {t:'alleZerstoert', a:'WG4', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'WG5'},
+       {t:'alleZerstoert', a:'WG5', d:2, solange:{t:'vernichtet', a:'EV'}, w:'einwarpen', a2:'WG6'},
+       // the end: only her death ends it (no jump, no clock)
        {t:'vernichtet', a:'EV', w:'zielerfuellt', a2:'The Eva is destroyed'},
-       {t:'vernichtet', a:'EV', d:2, w:'abzug', a2:''},
-       // She can now leave through the node, so the mission needs an end on
-       // that way too - without it nothing closes the wave once she is gone.
-       {t:'verlaesst', a:'EV', w:'nebenFail', a2:'The Eva kept her jump drive',
-        fuer:'Eva navigation'},
-       {t:'verlaesst', a:'EV', d:1, w:'zielverfehlt', a2:'The Eva escaped through the node'},
-       {t:'verlaesst', a:'EV', d:3, w:'abzug', a2:''}
+       {t:'vernichtet', a:'EV', d:3, w:'abzug', a2:'', hold:true}
      ]},
-  // Doomsday (fs1/sm2-10a). The Lucifer runs the Galatea down. Nephilim
-  // bombers and Manticores keep coming at her as long as she lives; under
-  // 75 % hull the Lucifer jumps in and the crew takes to the Hermes pods,
-  // which launch out of her fighter bay (F130) and run for the edge. The
-  // player's job turns from fighting the wings off to covering the pods.
-  // Silvio, 19.11.2026: "solange die Galatea lebt, feuert sie weiter" -
-  // she is never switched off, she fights to the end. The old mission 24
-  // ("The Ambush") is gone: it sat behind this one in the list and would
-  // have overwritten it without a word (see F129).
-  // live:12 - twice the usual six. live caps how many Shivans fly at once,
-  // so doubling the wings only shows up here (Silvio, 19.11.2026: the
-  // bomber waves are too easy to fight off, double them at least).
-  22:{name:'Doomsday', era:'fs1', orig:20, ship:'bomedusa', fac:'hol',
-      o:'clear', live:12,
-      // F149 round 5: Silvio's own words, 27.11.2026.
-      ziel:'Fight off the Shivan wings',
-      zielKurz:'Shivan wings', zielZu:'*',
+  // Doomsday (fs1/sm2-10a), rebuilt for round 5 (F221), factor 0.459. The
+  // Galatea dies here, by fire alone (Silvio, 19.12.2026: no scuttling), and
+  // the mission never ends before that. "Defend Galatea" is a hint, no order.
+  22:{name:'Doomsday', era:'fs1', orig:20, mass:0.459, ship:'bomedusa', fac:'hol', o:'clear', live:30,
+      start:[292.9, 191.2],
+      abgleich:{namen:{GA:'Galatea', LU:'Lucifer', W:'Alpha 2', WG:'Gamma', WB:'Beta', DL:'Delta', IN:'Indra', AJ:'Arjuna', BH:'Bheema', BH2:'Bheema#2',
+                       RA:'Rama', RA2:'Rama#2', RA3:'Rama', RA4:'Rama', RA5:'Rama', RA6:'Rama', RA7:'Rama', RA8:'Rama', RA9:'Rama', RA10:'Rama',
+                       RA11:'Rama', RA12:'Rama', AS:'Asura', AS2:'Asura#2', AS3:'Asura#3', AS4:'Asura#4', KR:'Krishna',
+                       H1:'Escape 1', H2:'Escape 2', H3:'Escape 3', H4:'Escape 4', H5:'Escape 5', H6:'Escape 6'}},
       brief:{text:'The Galatea is under heavy attack from Shivan fighters and bombers and '+
                   'unlikely to survive. The crew is preparing to disembark through escape '+
                   'pods. The Lucifer has been spotted in the area as well, so be prepared '+
                   'for anything.',
-             ziele:['Defend escape pods']}, u:[
-       // stay: she never jumps out, whatever the field looks like - she
-       // dies here (Silvio, 19.11.2026). noWarp: she stands there from the
-       // first second instead of warping in.
-       {id:'GA', mark:'protect', c:'de', n:1, spr:'deorionleft', side:'ally',
-        x:300, y:265, still:true, noWarp:true, stay:true, home:true,
-        faceLeft:true, label:'GTD Galatea'},
-       {id:'A2', c:'bo', n:1, size:2, spr:'bomedusa', side:'ally'},
-       // bigger wings than the original's pairs (Silvio: the Galatea is
-       // well armed, it may take more than a few at once)
-       // They jump in right beside her instead of at the edge, so their
-       // run starts at once (Silvio, 19.11.2026). Her hull reaches from
-       // about 180 to 420 on the grid, so 480 and up is clear of her.
-       {id:'BH', c:'bo', n:1, size:8, spr:'bonephilim', fac:'shivan', x:490, y:300, label:'SB Bheema'},
-       {id:'RA', c:'fi', n:1, size:8, spr:'fimanticore', fac:'shivan', x:520, y:180, label:'SF Rama'},
-       {id:'BH2', c:'bo', n:1, size:8, spr:'bonephilim', fac:'shivan', wait:true, x:500, y:200, label:'SB Asura'},
-       {id:'RA2', c:'fi', n:1, size:8, spr:'fimanticore', fac:'shivan', wait:true, x:530, y:350, label:'SF Krishna'},
-       {id:'BH3', c:'bo', n:1, size:8, spr:'bonephilim', fac:'shivan', wait:true, x:490, y:380, label:'SB Indra'},
-       {id:'RA3', c:'fi', n:1, size:8, spr:'fimanticore', fac:'shivan', wait:true, x:520, y:240, label:'SF Arjuna'},
-       // invulnerable like in M14 (F66: hits only flare her shield)
-       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', invuln:true, shieldShow:true,
-        x:697, stopX:660, y:265, wait:true, beamFocus:'GA', beamMul:7},
-       {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA',
-        cross:-2.9, label:'Escape pod'},
-       {id:'H2', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA',
-        cross:-2.9, label:'Escape pod'},
-       {id:'H3', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA',
-        cross:-2.9, label:'Escape pod'},
-       {id:'H4', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA',
-        cross:-2.9, label:'Escape pod'},
-       {id:'H5', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA',
-        cross:-2.9, label:'Escape pod'}
+             ziele:['Defend the Galatea', 'Cover the escape pods']}, u:[
+       {id:'GA', c:'de', n:1, spr:'deorionright', side:'ally', x:404.0, y:182.8, home:true, stay:true, noWarp:true, noShield:true, label:'GTD Galatea', bef:{t:'stay'}},
+       {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:278.4, y:189.9, bef:{t:'guard', z:'GA'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:258.2, y:225.0, bef:{t:'guard', z:'GA'}},
+       {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:273.1, y:234.7, bef:{t:'guard', z:'GA'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, at:'GA', atSide:45, bef:{t:'guard', z:'GA'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, at:'GA', atSide:45, bef:{t:'guard', z:'GA'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'GA', atSide:45, bef:{t:'none'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'GA', atSide:45, bef:{t:'none'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', x:492.7, y:225.0, bef:{t:'chase', z:'GA'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', x:470.3, y:243.4, bef:{t:'chase', z:'GA'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:521.2, y:225.0, bef:{t:'guard', z:'IN+BH+BH2'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', x:508.0, y:239.0, bef:{t:'guard', z:'IN+BH+BH2'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:624.4, y:445.4, bef:{t:'chase', z:'GA'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:606.0, y:466.5, bef:{t:'chase', z:'GA'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:624.4, y:445.4, bef:{t:'chase', z:'GA'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:606.0, y:466.5, bef:{t:'chase', z:'GA'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:764.0, y:456.0, bef:{t:'guard', z:'BH+BH2+AS+AS2+AS3+AS4'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:728.9, y:445.4, bef:{t:'guard', z:'BH+BH2+AS+AS2+AS3+AS4'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:738.6, y:467.4, bef:{t:'guard', z:'BH+BH2+AS+AS2+AS3+AS4'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:764.0, y:456.0, bef:{t:'guard', z:'BH+BH2+AS+AS2+AS3+AS4'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:728.9, y:445.4, bef:{t:'guard', z:'BH+BH2+AS+AS2+AS3+AS4'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:738.6, y:467.4, bef:{t:'guard', z:'BH+BH2+AS+AS2+AS3+AS4'}},
+       // more Rama waves than the original's two, so the field is never empty while the Lucifer burns her
+       {id:'RA3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:764.0, y:456.0, bef:{t:'chase', z:'GA'}},
+       {id:'RA3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:728.9, y:445.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:738.6, y:467.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:764.0, y:456.0, bef:{t:'chase', z:'GA'}},
+       {id:'RA4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:728.9, y:445.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:738.6, y:467.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA5', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:764.0, y:456.0, bef:{t:'chase', z:'GA'}},
+       {id:'RA5', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:728.9, y:445.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA5', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:738.6, y:467.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:764.0, y:456.0, bef:{t:'chase', z:'GA'}},
+       {id:'RA6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:728.9, y:445.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:738.6, y:467.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA7', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:764.0, y:456.0, bef:{t:'chase', z:'GA'}},
+       {id:'RA7', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:728.9, y:445.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA7', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:738.6, y:467.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA8', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:764.0, y:456.0, bef:{t:'chase', z:'GA'}},
+       {id:'RA8', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:728.9, y:445.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA8', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:738.6, y:467.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA9', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:764.0, y:456.0, bef:{t:'chase', z:'GA'}},
+       {id:'RA9', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:728.9, y:445.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA9', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:738.6, y:467.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA10', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:764.0, y:456.0, bef:{t:'chase', z:'GA'}},
+       {id:'RA10', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:728.9, y:445.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA10', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:738.6, y:467.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA11', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:764.0, y:456.0, bef:{t:'chase', z:'GA'}},
+       {id:'RA11', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:728.9, y:445.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA11', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:738.6, y:467.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA12', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:764.0, y:456.0, bef:{t:'chase', z:'GA'}},
+       {id:'RA12', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:728.9, y:445.4, bef:{t:'chase', z:'GA'}},
+       {id:'RA12', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:738.6, y:467.4, bef:{t:'chase', z:'GA'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:124.7, y:225.0, bef:{t:'chase', z:'GA'}},
+       {id:'AS2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:124.7, y:225.0, bef:{t:'chase', z:'GA'}},
+       {id:'AS3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:124.7, y:225.0, bef:{t:'chase', z:'GA'}},
+       {id:'AS4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, x:124.7, y:225.0, bef:{t:'chase', z:'GA'}},
+       {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 1'},
+       {id:'H2', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 2'},
+       {id:'H3', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 3'},
+       {id:'H4', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 4'},
+       {id:'H5', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 5'},
+       {id:'H6', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 6'},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:78.6, y:217.1, bef:{t:'chase', z:'H1+H2+H3+H4+H5+H6'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:35.1, y:232.9, bef:{t:'chase', z:'H1+H2+H3+H4+H5+H6'}},
+       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', wait:true, warpIn:true, x:326.3, y:56.4, invuln:true, shieldShow:true, beamFocus:'GA', label:'SD Lucifer', bef:{t:'chase', z:'GA'}}
      ], ev:[
-       // wings keep coming while she lives (solange: the condition must NOT hold)
+       {t:'sek', a:1, w:'hinweis', a2:'Defend Galatea', zu:'GA', col:'none'},
+       {t:'sek', a:2, w:'einwarpen', a2:'WB'},
+       {t:'alleZerstoert', a:'WB', d:8, solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'DL'},
+       {t:'sek', a:80, solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'DL'},
+       {t:'sek', a:15, solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'BH'},
+       {t:'sek', a:18, solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'RA'},
+       // nothing left to fight: the next wave comes at once
+       {t:'alleZerstoert', a:'IN+AJ', d:2, solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'BH'},
+       {t:'alleZerstoert', a:'IN+AJ', d:3, solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'RA'},
        {t:'alleZerstoert', a:'BH', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'BH2'},
        {t:'alleZerstoert', a:'RA', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'RA2'},
-       {t:'alleZerstoert', a:'BH2', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'BH3'},
-       {t:'alleZerstoert', a:'RA2', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'RA3'},
-       // nothing named left to send: open reinforcements, so a very good
-       // player never stands in an empty field with the Galatea still up
-       {t:'alleZerstoert', a:'BH3+RA3', solange:{t:'vernichtet', a:'GA'}, w:'nachschub', a2:'shivan'},
-       // under 75 % she calls it: the Lucifer arrives, the crew goes
-       {t:'rumpfUnter', a:'GA', b:75, w:'einwarpen', a2:'LU'},
-       // fallback, so the mission cannot stall if she is never worn down.
-       // It took over in v335: a player who fights the bombers off well
-       // keeps her above 75 % past 150 s, and then the Lucifer came in at
-       // 85 % (Silvio). Far enough out now to be a brake and nothing else.
-       {t:'sek', a:300, w:'einwarpen', a2:'LU'},
-       // 'durch': the pods are counted as they leave the field in one
-       // piece. 'gerettet' would read protSaved, which the Galatea is
-       // counted into as well.
-       {t:'da', a:'LU', d:2, w:'ziel', a2:'Cover the escape pods',
-        kurz:'Escape pods', zu:'H1+H2+H3+H4+H5', soll:5, zaehl:'durch'},
-       {t:'da', a:'LU', d:2, w:'einwarpen', a2:'H1'},
-       {t:'da', a:'LU', d:7, w:'einwarpen', a2:'H2'},
-       {t:'da', a:'LU', d:12, w:'einwarpen', a2:'H3'},
-       {t:'da', a:'LU', d:17, w:'einwarpen', a2:'H4'},
-       {t:'da', a:'LU', d:22, w:'einwarpen', a2:'H5'},
-       {t:'vernichtet', a:'GA', w:'nachschub', a2:'aus'},
-       // the ends - order counts: an 'abzug' closes every later event
-       {t:'verlaesst', a:'H1+H2+H3+H4+H5', w:'zielerfuellt', a2:'Every pod is away'},
-       {t:'vernichtet', a:'H1+H2+H3+H4+H5', w:'zielverfehlt', a2:'Every pod is lost'},
-       {t:'alleZerstoert', a:'H1+H2+H3+H4+H5',
-        solange:[{t:'verlaesst', a:'H1+H2+H3+H4+H5'}, {t:'vernichtet', a:'H1+H2+H3+H4+H5'}],
-        w:'zielteil', a2:'Part of her crew got away'},
-       // She dies in this mission, whatever else happens (Silvio,
-       // 19.11.2026) - so the Lucifer stays until she is gone. No idle
-       // waiting comes of it: the wings keep coming while the Galatea lives.
-       {t:'alleZerstoert', a:'H1+H2+H3+H4+H5', wenn:{t:'vernichtet', a:'GA'},
-        w:'raus', a2:'LU'},
-       {t:'alleZerstoert', a:'H1+H2+H3+H4+H5', wenn:{t:'vernichtet', a:'GA'},
-        d:6, w:'abzug', a2:'', hold:true}
+       {t:'sek', a:50, solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'AS'},
+       {t:'alleZerstoert', a:'KR', d:2, solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'AS'},
+       {t:'alleZerstoert', a:'AS3', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'RA3'},
+       {t:'alleZerstoert', a:'RA3', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'RA4'},
+       {t:'alleZerstoert', a:'RA4', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'RA5'},
+       {t:'alleZerstoert', a:'RA5', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'RA6'},
+       {t:'alleZerstoert', a:'RA6', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'RA7'},
+       {t:'alleZerstoert', a:'RA7', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'RA8'},
+       {t:'alleZerstoert', a:'RA8', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'RA9'},
+       {t:'alleZerstoert', a:'RA9', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'RA10'},
+       {t:'alleZerstoert', a:'RA10', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'RA11'},
+       {t:'alleZerstoert', a:'RA11', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'RA12'},
+       {t:'alleZerstoert', a:'AS', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'AS2'},
+       {t:'alleZerstoert', a:'AS2', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'AS3'},
+       {t:'alleZerstoert', a:'AS3', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'AS4'},
+       {t:'alleZerstoert', a:'IN+BH+BH2', solange:{t:'vernichtet', a:'GA'}, w:'befehl', wa:'AJ', bef:{t:'chase', z:'GA'}},
+       {t:'alleZerstoert', a:'BH+BH2+AS+AS2+AS3+AS4', solange:{t:'vernichtet', a:'GA'}, w:'befehl', wa:'RA+RA2', bef:{t:'chase', z:'GA'}},
+       // the crew leaves: 3 s after Bheema and Rama, or with her hull under 75 %, whichever is first (Silvio, 22.12.2026)
+       {t:'rumpfUnter', a:'GA', b:75, w:'merken', a2:'evac'},
+       {t:'alleZerstoert', a:'BH+BH2+RA+RA2', d:3, w:'merken', a2:'evac'},
+       {t:'gemerkt', a:'evac', solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'H1'},
+       {t:'gemerkt', a:'evac', d:1.5, solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'H2'},
+       {t:'gemerkt', a:'evac', d:7, solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'H3'},
+       {t:'gemerkt', a:'evac', d:8.5, solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'H4'},
+       {t:'gemerkt', a:'evac', d:10, solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'H5'},
+       {t:'gemerkt', a:'evac', d:14, solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'H6'},
+       {t:'da', a:'H1', w:'ziel', a2:'Cover the escape pods', kurz:'Escape pods', zu:'H1+H2+H3+H4+H5+H6', soll:6, zaehl:'durch'},
+       {t:'da', a:'H1', d:4, w:'einwarpen', a2:'KR'},
+       // clear of her, each pod jumps out on her own
+       {t:'da', a:'H1', d:8, w:'raus', a2:'H1'},
+       {t:'da', a:'H2', d:8, w:'raus', a2:'H2'},
+       {t:'da', a:'H3', d:8, w:'raus', a2:'H3'},
+       {t:'da', a:'H4', d:8, w:'raus', a2:'H4'},
+       {t:'da', a:'H5', d:8, w:'raus', a2:'H5'},
+       {t:'da', a:'H6', d:8, w:'raus', a2:'H6'},
+       {t:'alleZerstoert', a:'H1+H2+H3+H4+H5+H6', w:'befehl', wa:'KR', bef:{t:'chase', z:'GA'}},
+       // the Lucifer 9 s after Escape 5, only while the Galatea lives
+       {t:'da', a:'H5', d:9, solange:{t:'vernichtet', a:'GA'}, w:'einwarpen', a2:'LU'},
+       // the Galatea is gone: the bombers leave, the Lucifer 6 s later
+       {t:'vernichtet', a:'GA', w:'hinweisAus', a2:'Defend Galatea'},
+       {t:'vernichtet', a:'GA', w:'befehl', wa:'IN+BH+BH2+AS+AS2+AS3+AS4', bef:{t:'depart'}},
+       {t:'vernichtet', a:'GA', d:6, w:'raus', a2:'LU'},
+       // the end: never before she is destroyed (Silvio, 20.12.2026), and only with the pods decided
+       {t:'alleZerstoert', a:'H1+H2+H3+H4+H5+H6', w:'zielEnde', a2:''},
+       {t:'alleZerstoert', a:'H1+H2+H3+H4+H5+H6', wenn:{t:'vernichtet', a:'GA'}, d:8, w:'abzug', a2:'', hold:true},
+       // pods still in her hangar when she goes are lost with her
+       {t:'vernichtet', a:'GA', d:20, w:'abzug', a2:'', hold:true}
      ]},
 
   // Good Luck (fs1/sm3-09a), the LAST FS1 mission. The alliance has followed
