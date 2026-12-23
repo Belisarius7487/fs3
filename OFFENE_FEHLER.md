@@ -120,7 +120,7 @@ Silvios Worte (23.12.2026):
 - **Prüfung gemacht (v605, nichts am Spiel geändert):** Werkzeug `tools/punkte.js`, Bericht `/mnt/project-files/punkte/Punkte-M1-M30.md`. Punkte = selbst abgeschossene Hülle (Schild beim Tod des Schiffs), Scan 200, Kaperung 250/100, Asteroid 40, Aufträge 0, eigenes Missionsschiff verloren −900.
 - **Gefundene Fehler, noch zu beheben:** (1) Rufpreis `allyCost` rechnet mit der alten HULL-Tabelle, `allyRefunds` mit der Datenblatt-Hülle: Fenris kostet 840, bringt heil 340 zurück; Orion kostet 5455, bringt mit halber Hülle alles zurück. (2) Container unter Schutzauftrag geben beim Abschuss Punkte (M3, M18). (3) −900 pauschal (`GUARD_PENALTY`), auch für jedes Watchdog in M26 und für Halkins (M12) und Nelson (M13), die in allen Läufen fallen. (4) Abzüge für entkommene Gegner (`fleePenalty`, `ESCAPE_PENALTY`) lösen nie aus, weil Schiffe mit Befehl in 60_effects.js vorher aus der Liste gehen. (5) `plogKill` nennt im Protokoll die alten festen Werte (`e.pts`) statt der gutgeschriebenen.
 - Zu beachten: in FS2 hängen Waffen am aktuellen Punktestand (`weaponOpen`), ein Punktverlust würde sie wieder sperren.
-- Offen bei Silvio: sollen Aufträge selbst Punkte geben? Danach: Höhe des Punktverlusts.
+- Silvio, 23.12.2026: „Die Fehler müssen natürlich behoben werden. Aber wie machen wir das mit den Punkten? Erreichte Ziele sollten definitiv Punkte geben“. Offen: Werte je Ziel, danach Höhe des Punktverlusts.
 
 ## F233 — M29: Omegas drehten vor dem Absprung (23.12.2026), v605, Urteil offen
 
