@@ -37,6 +37,7 @@ Diese Regeln gelten für jede Mission. Schiffs-, Waffen- und Verhaltenswerte wer
 ## 5. Verhalten
 - Wohin ein Schiff fährt, bestimmt allein sein Befehl aus der Originaldatei: Wegpunkte, jage X, bleib stehen oder keiner.
 - Das Verhalten je Befehl ist für alle Schiffe gleich. Die Klasse wirkt nur über die Werte im Datenblatt (Tempo, Trägheit, Wendigkeit, starre Kanonen oder Geschütztürme).
+- Ausnahme für gerufene Schiffe (Silvio, 23.12.2026, F235, noch nicht gebaut): Sie haben keinen Befehl aus der Originaldatei, der Schiffstyp bestimmt ihn. Fenris und Zerstörer greifen an, Leviathan beschützt; fehlt die eigene Aufgabe, übernimmt das Schiff die andere. Disable-Ziele beschießen sie nicht.
 - Alle Schiffe fliegen dorthin, wohin die Nase zeigt.
 - Kreuzende Großkampfschiffe ziehen vor oder hinter einander vorbei. Zusammenstoß nur beim Befehl Rammen.
 - Kleinschiffe sind immer vor den Großkampfschiffen. Keine Zusammenstöße.
