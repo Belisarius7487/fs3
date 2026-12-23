@@ -110,6 +110,8 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 
 ## F234 — Items abschaffen, Punktverlust beim Tod, Supportschiffe in Spielernähe (23.12.2026), v607, Urteil offen
 
+**Silvio, 23.12.2026, zu v607:** „Game Over und Rücksetzung zum Start der Mission klappt. Punkteanzeige sieht auch gut aus“. Noch ohne Urteil: Rufpreise, Schwierigkeit ohne Reparatur-Items.
+
 **Gebaut in v606** (Silvios Go 23.12.2026: „ja das passt, du hast mein Go“):
 
 - Reparatur- und Lebens-Items, Leben und die Wartezeit am Missionsende sind entfernt. Start mit 0 Punkten.
