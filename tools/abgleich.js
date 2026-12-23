@@ -519,6 +519,13 @@ function runInPage({MAXS, mode, weg, D, STOER}){
       const norm = x => String(x).replace(/^deorionleft$/, 'deorionright'), us = (D.u || []).filter(u => u.id === o.uid && u.spr);
       if(us.length && !us.some(u => norm(u.spr) === norm(o.img))) (R.rumpf = R.rumpf || {})[o.uid] = us[0].spr + ' > ' + o.img;
     }
+    // F231 (Silvio 23.12.2026: "Die Rettungskapseln starten nicht von der Fighterbay der
+    // Arcadia sondern von ihrem unteren Ausleger"): a ship that launches or takes in
+    // craft needs her model's bay paths, else they use a made-up spot under her belly
+    for(const u of D.u || []) for(const h of [u.from, u.land]) if(h){
+      const t = byId(h)[0];
+      if(t && !podPaths(t)) (R.startdeck = R.startdeck || {})[h] = t.img;
+    }
     { const now = {}; for(const o of enemies.concat(allies)) if(o.uid && !o.dead) now[o.uid] = (now[o.uid] || 0) + 1;
       for(const k of Object.keys(R.last || {})) if((now[k] || 0) < R.last[k]) R.losses.push(s + ' s ' + k + ' -' + (R.last[k] - (now[k] || 0)));
       R.last = now; }
@@ -721,6 +728,8 @@ const HELPERS = (() => { const fsrc = fs.readFileSync(path.join(ROOT, 'fieldsim.
     for(const r of runs) for(const [k, g] of Object.entries(r.guard)) if(g.n >= 10 && g.out/g.n > 0.25 && !P.some(x => x.includes('[pruefung:schutz:' + k + ']'))) pp('schutz:' + k, 'Schutz ' + k + ' (' + r.mode + '): ' + Math.round(100*g.out/g.n) + ' % der Zeit weit weg vom Schutzschiff (bis ' + g.max + ' m)');
     const dis = new Set(runs.flatMap(r => r.disabled));
     const past = new Set(runs.flatMap(r => Object.keys(r.passBy).filter(k => r.passBy[k].over > 40).map(k => k.split("@")[0] + " (" + Math.round(r.passBy[k].over) + " m)")));
+    { const sd = Object.assign({}, ...runs.map(r => r.startdeck || {}));
+      for(const [k, v] of Object.entries(sd)) pp('startdeck:' + k, 'Keine Fighterbay-Daten im Modell: ' + k + ' (' + v + '), Kapseln starten oder landen am Bauch'); }
     if(past.size) pp('vorbei', 'Schiff fliegt an seinem letzten Wegpunkt vorbei: ' + [...past].slice(0, 6).join('; '));
     if(dis.size) pp('schonen', 'Eigene Jaeger zielen auf lahmgelegte/zu schonende Schiffe: ' + [...dis].slice(0, 6).join('; '));
     for(const art of SPIELER){

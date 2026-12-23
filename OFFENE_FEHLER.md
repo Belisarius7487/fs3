@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F231 | **Silvios Test v602 (23.12.2026)**: M26 Kapseln starten aus der echten Fighterbay der Arcadia statt am unteren Ausleger, Hope früher bei der Faustus; M29 leichter, verlorene Staffeln werden ersetzt; M30 Gladiator springt am Ende mit ab. Neue Prüfung `startdeck` | v603 |
 | F230 | **M26 bis M30 Bild für Bild durchgesehen** (Silvio, 23.12.2026: „In diesen Missionen läuft soviel falsch, dass ich schon wieder keinen Bock mehr habe.“). Kapseln schneller, Station am Start heil, Omegas springen wirklich im Knoten ab, Gegnerwellen über die ganze Mission | v602 |
 | F229 | **M26: Station war ein Aten statt der Arcadia** (Silvio, 23.12.2026: „In M26 war die Installation ein Aten Kreuzer. Wieso hast du dazu nichts gesagt?“). Behoben, Hope neu gestellt, neue Prüfung auf falsche Rümpfe | v601 |
 | F228 | **FS1 Runde 6 (M26 bis M30), von Opus geprüft und umgebaut** (Silvio 22.12.2026: „Da du mit Sonnet wieder Scheiße gebaut hast, darf Opus deinen Bau jetzt nochmal prüfen“). Funde und Messwerte im Abschnitt F228; Silvio hat noch zu entscheiden, ob shivanische Bomber echte Bomben tragen | v600 |
@@ -103,6 +104,18 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 
 - **Gebaut v599:** Auslöser `gescannt` kennt `ohneRest` (zu wenige Schiffe übrig, um n je zu erreichen) und `vorhandene`; neuer Auslöser `keineFracht` (keine der Kennungen hat ein lebendes Schiff); `soll:'auto'` am Scan-Knopf zählt die gesehenen Kennungen. M7: Falle (umbenennen, kette, AJ1) löst mit `ohneRest` auch ohne n Scans aus, bei `keineFracht` nach 5 s wird der Scan-Auftrag rot (`merken lost`), die Wächter bleiben. **Neue Prüfung:** Spieler `zerstoerer` in `tools/abgleich.js` (nur Missionen mit Scan-Auftrag, ein Lauf): zerstört jedes Scanziel jede Sekunde, scannt nie. Gegen v597 rot (Mission endet nicht), gegen v599 grün (Ende bei 68 s). Auch alle anderen Scan-Missionen laufen jetzt damit.
 - **v600:** `zerstoerer` zerstört nur noch, was der Spieler wirklich treffen kann (eigene Schiffe nimmt sein Feuer nie mit, Unverwundbares scannt er), weiter rot gegen v598. **Zweiter Spieler `verlust`:** je ein Lauf je eigenem Schlüsselschiff, das 2 s nach seiner Ankunft verloren geht; gegen eine absichtlich kaputte M26 rot. Fund: M13 endete nie, wenn die Pinnacle früh fällt (Transporter warteten ewig). Jetzt: Auftrag rot, Transporter springen ab, Mission endet.
+
+## F231 — Silvios Test v602: M26, M29, M30 (23.12.2026), v603, Urteil offen
+
+- „Was heißt Bomber tragen keine echten Bomben?“ Beantwortet: Nephilim und Shaitan tragen bei uns nur Raketen (MX-50, Synaptic, Phoenix), im Original meist Bomben. Ob das global geändert wird, ist weiter seine Entscheidung (Karte offen).
+- „M26: Die Rettungskapseln starten nicht von der Fighterbay der Arcadia sondern von ihrem unteren Ausleger. Zudem ist die Typhon zu langsam bis sie bei der Faustus ist.“
+  - Der Arcadia fehlten die Anflugwege der Fighterbay, ersatzweise galt die Bauchmitte. Jetzt aus dem Originalmodell (`$bay01` bis `$bay06`) mit tools/pof/mkbays.py. Die Station wird von vorn gezeigt, die Öffnung zeigt also zum Betrachter: die Kapsel kommt links der Mitte nach vorn heraus (`bayFront`), global für jeden so gezeigten Rumpf.
+  - Neue Prüfung `startdeck` in tools/abgleich.js: wer Kapseln startet oder aufnimmt, braucht diese Modelldaten. Gegen die alten Daten rot.
+  - Hope: Tempo ist global, deshalb kürzere Strecke (535 bis 824 m statt 350 bis 714 m): ca. 85 statt 107 s, und sie hält näher an der Faustus. Gegnerwellen entsprechend früher.
+- „M30: Ich bin mir nicht mehr sicher was die Entscheidung war ob Gladiator mit dabei sein soll oder nicht, aber sie sollte schon auch abspringen, wenn die Mission endet.“ Sie bleibt (sein Wunsch vom 1.12.) und springt 12 s nach der Bastion ab, auch wenn die Bastion fällt.
+- „Der Kampf gegen die Anvil ist deutlich zu schwer, weil man irgendwann alleine da steht und alle Flügelmänner gefallen sind.“
+  - M29: Alpha, Beta und Gamma werden je zweimal ersetzt (Alpha, sobald sie weg ist; Beta und Gamma, sobald weniger als fünf Begleitjäger übrig sind). Aries und Virgo wie im Original je 3 Wellen (vorher 7), alle 32 s; Leo 4 statt 6. Untätiger Spieler verliert die Omegas weiterhin.
+- Im echten Spiel mit Modellen nicht angesehen, nur im Nachbau mit Umrissen.
 
 ## F230 — M26 bis M30 Bild für Bild durchgesehen (23.12.2026), v602, Urteil offen
 

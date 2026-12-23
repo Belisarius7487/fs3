@@ -1746,9 +1746,17 @@ const POD_IN_DEPTH = 0.5;  // how much deeper into her she goes after the last p
 // dock: with her facing, her turn and her roll.
 function podBayPt(t, q){
   const img = IMGS[t.img]; if(!img) return {x:t.x, y:t.y};
-  const s = (t.flip ? -1 : 1)*(t.turnC != null ? t.turnC : 1);
+  // F231: a hull seen from the front shows the same picture flipped or not
+  // (f3dMat), so her bays stay on their side
+  const s = podFront(t) ? 1 : (t.flip ? -1 : 1)*(t.turnC != null ? t.turnC : 1);
   return {x:t.x + (img.width*t.sc*0.5)*q[0]*s,
           y:t.y + (img.height*t.sc*0.5)*q[1]*(t.rollC != null ? t.rollC : 1)};
+}
+// F231 (M26, Silvio 23.12.2026: the pods left the Arcadia by her lower arm):
+// a hull seen from the front has her bay opening towards the viewer.
+function podFront(t){
+  const m = (typeof mountsFor === 'function') ? mountsFor(t.img) : null;
+  return !!(m && m.bayFront);
 }
 function podPaths(t){
   const m = (typeof mountsFor === 'function') ? mountsFor(t.img) : null;
@@ -1948,16 +1956,19 @@ function podLaunch(a){
   // the inside, and that point still sits over the hull.
   const b = eBox(t), m = 30*FIELD_K;
   const clear = a.x < b[0]-m || a.x > b[0]+b[2]+m || a.y < b[1]-m || a.y > b[1]+b[3]+m;
-  const wantD = clear ? 1 : Math.min(1, path[path.length-1][2]);
-  a.podD += (wantD - a.podD)*0.06;
+  // F231: an opening that faces the viewer is flown out of towards him, at
+  // the path's own depth, in front of the hull
+  const front = podFront(t);
+  const wantD = clear ? 1 : front ? Math.min(1, path[0][2]) : Math.min(1, path[path.length-1][2]);
+  a.podD += (wantD - a.podD)*(front ? 0.03 : 0.06);
   // out in the play plane and clear of her hull: she is free. The path's
   // outermost point lies far outside the ship (the Orion's is twice her
   // half length out) and is only the approach point for landing.
-  if(clear && a.podD >= 0.97) return podFree(a);
+  if((clear || front) && a.podD >= 0.97) return podFree(a);
   const q = podBayPt(t, path[a.bayStep]);
   if(Math.hypot(q.x - a.x, q.y - a.y) < POD_CATCH){
-    if(a.bayStep <= 0) return podFree(a);
-    a.bayStep--;
+    if(a.bayStep > 0) a.bayStep--;
+    else if(!front) return podFree(a);
   }
   const g = podBayPt(t, path[a.bayStep]);
   const dx = g.x - a.x, dy = g.y - a.y, d = Math.hypot(dx, dy) || 0.001;
@@ -5989,7 +6000,7 @@ const SCRIPT_WAVES = {
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:36.0, y:274.2, bef:{t:'guard', z:'H1+H2+H3+H4'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:42.6, y:287.3, bef:{t:'guard', z:'H1+H2+H3+H4'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:35.1, y:300.5, bef:{t:'guard', z:'H1+H2+H3+H4'}},
-       {id:'HO', c:'de', n:1, spr:'detyphon', side:'ally', wait:true, x:153.7, y:379.6, warpIn:true, noShield:true, stay:true, label:'PVD Hope', bef:{t:'wp', p:[[313.5,379.6]]}},
+       {id:'HO', c:'de', n:1, spr:'detyphon', side:'ally', wait:true, x:235.0, y:379.6, warpIn:true, noShield:true, stay:true, label:'PVD Hope', bef:{t:'wp', p:[[362.0,379.6]]}},
        {id:'AC', c:'cr', n:1, spr:'scfaustus', side:'ally', x:518.6, y:348.8, noShield:true, still:true, stay:true, noWarp:true, mark:'protect', label:'Aquilae Communications', bef:{t:'stay'}},
        {id:'WD', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:549.3, y:348.8, noShield:true, bef:{t:'stay'}},
        {id:'WD', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:487.8, y:348.8, noShield:true, bef:{t:'stay'}},
@@ -6075,8 +6086,8 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'IN', d:10, w:'freigeben', a2:'H3'},
        {t:'vernichtet', a:'IN', d:10, w:'freigeben', a2:'H4'},
        // an extra Karna wing while the station still stands: the wait for the first attack was too long
-       {t:'sek', a:24, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'einwarpen', a2:'KA2'},
-       {t:'sek', a:40, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'einwarpen', a2:'KA'},
+       {t:'sek', a:8, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'einwarpen', a2:'KA2'},
+       {t:'sek', a:18, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'einwarpen', a2:'KA'},
        {t:'da', a:'KA', d:12, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'einwarpen', a2:'KR'},
        {t:'da', a:'KR', d:14, solange:[{t:'vernichtet', a:'AC'},{t:'vernichtet', a:'HO'}], w:'einwarpen', a2:'AS'},
        {t:'da', a:'AS', w:'einwarpen', a2:'RA'},
@@ -6402,7 +6413,7 @@ const SCRIPT_WAVES = {
   29:{name:'Black Omega', era:'fs1', orig:27, mass:0.140, ship:'boursa', sec:'harbinger', fac:'hol', o:'clear', live:30,
       start:[68.1, 258.8],
       nodes:[{id:'DN', x:759.2, y:258.8, label:'Altair Jump Node'}],
-      abgleich:{datei:'fs1/sm3-06a.fs2', namen:{W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', WG:'Gamma', O1:'Omega 1', O2:'Omega 2', AN:'Anvil', AR:'Aries', AR2:'Aries#2', AR3:'Aries#3', AR4:'Aries#4', AR5:'Aries#5', AR6:'Aries#6', AR7:'Aries#7', VI:'Virgo', VI2:'Virgo#2', VI3:'Virgo#3', VI4:'Virgo#4', VI5:'Virgo#5', VI6:'Virgo#6', VI7:'Virgo#7', LE:'Leo', LE2:'Leo#2', LE3:'Leo#3', LE4:'Leo#4', LE5:'Leo#5', LE6:'Leo#6'}},
+      abgleich:{datei:'fs1/sm3-06a.fs2', namen:{W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', WG:'Gamma', W2:'Alpha#2', W3:'Alpha#3', WB2:'Beta#2', WB3:'Beta#3', WG2:'Gamma#2', WG3:'Gamma#3', O1:'Omega 1', O2:'Omega 2', AN:'Anvil', AR:'Aries', AR2:'Aries#2', AR3:'Aries#3', AR4:'Aries#4', AR5:'Aries#5', AR6:'Aries#6', AR7:'Aries#7', VI:'Virgo', VI2:'Virgo#2', VI3:'Virgo#3', VI4:'Virgo#4', VI5:'Virgo#5', VI6:'Virgo#6', VI7:'Virgo#7', LE:'Leo', LE2:'Leo#2', LE3:'Leo#3', LE4:'Leo#4', LE5:'Leo#5', LE6:'Leo#6'}},
       ziel:'Escort Omega 1 and Omega 2 to the node', zielKurz:'Omega transports', zielZu:'O1+O2', zielSoll:2, zielZaehl:'durch',
       brief:{text:'The records from Altair IV have been partially deciphered and need to be '+
                   'transported to Terran space. Omega 1 and Omega 2 are carrying them and '+
@@ -6425,6 +6436,28 @@ const SCRIPT_WAVES = {
        {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:67.2, y:280.8, bef:{t:'guard', z:'O1+O2'}},
        {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:63.7, y:287.3, bef:{t:'guard', z:'O1+O2'}},
        {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:60.2, y:228.1, bef:{t:'guard', z:'O1+O2'}},
+       {id:'W2', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, x:205, y:235, warpIn:true, bef:{t:'chase', z:'AN'}},
+       {id:'W2', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, x:212, y:242, warpIn:true, bef:{t:'chase', z:'AN'}},
+       {id:'W2', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, x:200, y:249, warpIn:true, bef:{t:'chase', z:'AN'}},
+       {id:'W3', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, x:205, y:235, warpIn:true, bef:{t:'chase', z:'AN'}},
+       {id:'W3', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, x:212, y:242, warpIn:true, bef:{t:'chase', z:'AN'}},
+       {id:'W3', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, x:200, y:249, warpIn:true, bef:{t:'chase', z:'AN'}},
+       {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, x:190, y:200, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, x:183, y:207, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, x:186, y:214, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, x:178, y:221, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'WB3', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, x:190, y:200, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'WB3', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, x:183, y:207, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'WB3', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, x:186, y:214, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'WB3', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, x:178, y:221, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'WG2', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:190, y:280, warpIn:true, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG2', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:183, y:287, warpIn:true, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG2', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:186, y:294, warpIn:true, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG2', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:178, y:301, warpIn:true, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG3', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:190, y:280, warpIn:true, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG3', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:183, y:287, warpIn:true, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG3', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:186, y:294, warpIn:true, bef:{t:'guard', z:'O1+O2'}},
+       {id:'WG3', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, x:178, y:301, warpIn:true, bef:{t:'guard', z:'O1+O2'}},
        {id:'O1', c:'tr', n:1, spr:'trelysium', side:'ally', x:35.1, y:245.6, noShield:true, mark:'protect', label:'GTT Omega 1', bef:{t:'wp', p:[[757.0,245.6]], dep:3}},
        {id:'O2', c:'tr', n:1, spr:'trelysium', side:'ally', x:44.3, y:272.0, noShield:true, mark:'protect', label:'GTT Omega 2', bef:{t:'wp', p:[[764.0,272.0]], dep:3}},
        {id:'AN', c:'de', n:1, spr:'detyphon', x:462.4, y:109.5, noShield:true, mark:'destroy', label:'PVD Anvil', bef:{t:'wp', p:[[472.5,185.9],[566.0,258.8]]}},
@@ -6437,18 +6470,6 @@ const SCRIPT_WAVES = {
        {id:'AR3', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-30, atBack:-20, bef:{t:'chase', z:'O2'}},
        {id:'AR3', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-36, atBack:-6, bef:{t:'chase', z:'O2'}},
        {id:'AR3', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-42, atBack:8, bef:{t:'chase', z:'O2'}},
-       {id:'AR4', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-30, atBack:-20, bef:{t:'chase', z:'O2'}},
-       {id:'AR4', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-36, atBack:-6, bef:{t:'chase', z:'O2'}},
-       {id:'AR4', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-42, atBack:8, bef:{t:'chase', z:'O2'}},
-       {id:'AR5', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-30, atBack:-20, bef:{t:'chase', z:'O2'}},
-       {id:'AR5', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-36, atBack:-6, bef:{t:'chase', z:'O2'}},
-       {id:'AR5', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-42, atBack:8, bef:{t:'chase', z:'O2'}},
-       {id:'AR6', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-30, atBack:-20, bef:{t:'chase', z:'O2'}},
-       {id:'AR6', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-36, atBack:-6, bef:{t:'chase', z:'O2'}},
-       {id:'AR6', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-42, atBack:8, bef:{t:'chase', z:'O2'}},
-       {id:'AR7', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-30, atBack:-20, bef:{t:'chase', z:'O2'}},
-       {id:'AR7', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-36, atBack:-6, bef:{t:'chase', z:'O2'}},
-       {id:'AR7', c:'fi', n:1, size:1, spr:'fitoth', wait:true, at:'AN', atSide:-42, atBack:8, bef:{t:'chase', z:'O2'}},
        {id:'VI', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-30, atBack:30, bef:{t:'guard', z:'AN'}},
        {id:'VI', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-36, atBack:44, bef:{t:'guard', z:'AN'}},
        {id:'VI', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-42, atBack:58, bef:{t:'guard', z:'AN'}},
@@ -6458,18 +6479,6 @@ const SCRIPT_WAVES = {
        {id:'VI3', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-30, atBack:30, bef:{t:'guard', z:'AN'}},
        {id:'VI3', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-36, atBack:44, bef:{t:'guard', z:'AN'}},
        {id:'VI3', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-42, atBack:58, bef:{t:'guard', z:'AN'}},
-       {id:'VI4', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-30, atBack:30, bef:{t:'guard', z:'AN'}},
-       {id:'VI4', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-36, atBack:44, bef:{t:'guard', z:'AN'}},
-       {id:'VI4', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-42, atBack:58, bef:{t:'guard', z:'AN'}},
-       {id:'VI5', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-30, atBack:30, bef:{t:'guard', z:'AN'}},
-       {id:'VI5', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-36, atBack:44, bef:{t:'guard', z:'AN'}},
-       {id:'VI5', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-42, atBack:58, bef:{t:'guard', z:'AN'}},
-       {id:'VI6', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-30, atBack:30, bef:{t:'guard', z:'AN'}},
-       {id:'VI6', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-36, atBack:44, bef:{t:'guard', z:'AN'}},
-       {id:'VI6', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-42, atBack:58, bef:{t:'guard', z:'AN'}},
-       {id:'VI7', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-30, atBack:30, bef:{t:'guard', z:'AN'}},
-       {id:'VI7', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-36, atBack:44, bef:{t:'guard', z:'AN'}},
-       {id:'VI7', c:'fi', n:1, size:1, spr:'fihorus', wait:true, at:'AN', atSide:-42, atBack:58, bef:{t:'guard', z:'AN'}},
        {id:'LE', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:600.2, y:396.2, bef:{t:'chase', z:'O1'}},
        {id:'LE', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:613.4, y:401.5, bef:{t:'chase', z:'O1'}},
        {id:'LE2', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:600.2, y:396.2, bef:{t:'chase', z:'O1'}},
@@ -6478,33 +6487,26 @@ const SCRIPT_WAVES = {
        {id:'LE3', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:613.4, y:401.5, bef:{t:'chase', z:'O1'}},
        {id:'LE4', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:600.2, y:396.2, bef:{t:'chase', z:'O1'}},
        {id:'LE4', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:613.4, y:401.5, bef:{t:'chase', z:'O1'}},
-       {id:'LE5', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:600.2, y:396.2, bef:{t:'chase', z:'O1'}},
-       {id:'LE5', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:613.4, y:401.5, bef:{t:'chase', z:'O1'}},
-       {id:'LE6', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:600.2, y:396.2, bef:{t:'chase', z:'O1'}},
-       {id:'LE6', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:613.4, y:401.5, bef:{t:'chase', z:'O1'}}
      ], ev:[
        {t:'sek', a:1, w:'nebenziel', a2:'Destroy the Anvil', kurz:'Anvil', zu:'AN', col:'destroy'},
        {t:'sek', a:2, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'AR'},
        {t:'sek', a:4, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'VI'},
-       {t:'sek', a:22, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'AR2'},
-       {t:'sek', a:24, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'VI2'},
-       {t:'sek', a:42, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'AR3'},
-       {t:'sek', a:44, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'VI3'},
-       {t:'sek', a:62, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'AR4'},
-       {t:'sek', a:64, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'VI4'},
-       {t:'sek', a:82, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'AR5'},
-       {t:'sek', a:84, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'VI5'},
-       {t:'sek', a:102, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'AR6'},
-       {t:'sek', a:104, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'VI6'},
-       {t:'sek', a:122, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'AR7'},
-       {t:'sek', a:124, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'VI7'},
+       {t:'sek', a:34, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'AR2'},
+       {t:'sek', a:36, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'VI2'},
+       {t:'sek', a:66, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'AR3'},
+       {t:'sek', a:68, solange:[{t:'anzahlUnter', a:'O1+O2', b:1},{t:'vernichtet', a:'AN'}], w:'einwarpen', a2:'VI3'},
        {t:'sek', a:7, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'LE'},
-       {t:'sek', a:29, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'LE2'},
-       {t:'sek', a:51, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'LE3'},
-       {t:'sek', a:73, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'LE4'},
-       {t:'sek', a:95, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'LE5'},
-       {t:'sek', a:117, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'LE6'},
-       {t:'allyNahe', a:'AN', wer:'WG', b:160, w:'befehl', wa:'WG', bef:{t:'chase', z:'AN', sub:'weapons'}},
+       {t:'sek', a:33, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'LE2'},
+       {t:'sek', a:59, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'LE3'},
+       {t:'sek', a:85, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'LE4'},
+       // a wing of ours that is lost is replaced: the player must not end up alone against the Anvil
+       {t:'alleZerstoert', a:'W', d:3, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'W2'},
+       {t:'alleZerstoert', a:'W2', d:3, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'W3'},
+       {t:'anzahlUnter', a:'WB+WG', b:5, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'WG2'},
+       {t:'anzahlUnter', a:'WB+WG+WG2', b:5, wenn:{t:'da', a:'WG2'}, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'WB2'},
+       {t:'anzahlUnter', a:'WB+WG+WG2+WB2', b:5, wenn:{t:'da', a:'WB2'}, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'WG3'},
+       {t:'anzahlUnter', a:'WB+WG+WG2+WB2+WG3', b:5, wenn:{t:'da', a:'WG3'}, solange:{t:'anzahlUnter', a:'O1+O2', b:1}, w:'einwarpen', a2:'WB3'},
+       {t:'allyNahe', a:'AN', wer:'WG+WG2+WG3', b:200, w:'befehl', wa:'WG+WG2+WG3', bef:{t:'chase', z:'AN', sub:'weapons'}},
        {t:'vernichtet', a:'AN', w:'nebenOk', a2:'The Anvil is destroyed', fuer:'Anvil'},
        {t:'vernichtet', a:'AN', w:'merken', a2:'anvil done'},
        {t:'verlaesst', a:'AN', w:'nebenFail', a2:'The Anvil got away', fuer:'Anvil'},
@@ -6687,12 +6689,14 @@ const SCRIPT_WAVES = {
        {t:'verlaesst', a:'BA', wenn:{t:'gemerkt', a:'bastion hurt'}, w:'zielteil', a2:'The Bastion is through - badly damaged'},
        {t:'verlaesst', a:'BA', solange:{t:'gemerkt', a:'bastion hurt'}, w:'zielerfuellt', a2:'The Bastion has jumped'},
        {t:'verlaesst', a:'BA', d:12, w:'raus', a2:'TA'},
+       {t:'verlaesst', a:'BA', d:12, w:'raus', a2:'GL'},
        {t:'verlaesst', a:'BA', d:14, w:'abzug', a2:'', hold:true},
        {t:'vernichtet', a:'TA', w:'bonusOk', a2:'The Tantalus is destroyed', fuer:'Tantalus'},
        {t:'verlaesst', a:'TA', w:'bonusFail', a2:'The Tantalus got away', fuer:'Tantalus'},
        {t:'vernichtet', a:'BA', w:'zielverfehlt', a2:'GTD Bastion destroyed'},
        {t:'vernichtet', a:'BA', w:'nachschub', a2:'aus'},
        {t:'vernichtet', a:'BA', d:12, w:'raus', a2:'TA'},
+       {t:'vernichtet', a:'BA', d:12, w:'raus', a2:'GL'},
        {t:'vernichtet', a:'BA', d:14, w:'abzug', a2:'', hold:true}
      ]},
 

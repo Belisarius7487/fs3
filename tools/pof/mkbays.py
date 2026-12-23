@@ -23,7 +23,14 @@ DESTROYERS = {
     'dehatshepsut': ('mv_assets_v',   'Capital2V-01'),
     'dedemon':      ('mv_assets_s',   'Demon'),
     'deravana':     ('mv_assets_s',   'Ravana'),
+    # F231 (M26, Silvio 23.12.2026): the Arcadia launches escape pods too
+    'inarcadia':    ('mv_assets_t_2', 'Arcadia'),
 }
+# Hulls the game shows from the front (F3D_VIEW = 90 degrees in
+# 59_field3d.js): dx runs across her beam (x mirrored like the web model),
+# depth along her length, her bow towards the viewer. Their bays carry
+# 'bayFront': the opening faces the viewer.
+FRONT = {'inarcadia'}
 
 def _str(d, p):
     n = struct.unpack_from('<i', d, p)[0]
@@ -76,9 +83,14 @@ def main():
         bays = []
         for pname, pts in sorted(read_paths(src)[1]):
             if not pname.lower().startswith('$bay') or len(pts) < 2: continue
+            if key in FRONT:
+                bays.append([[round(-(x-cx)/hx, 3), round(-(y-cy)/hy, 3), round((z-cz)/hz, 3)]
+                             for x, y, z in pts])
+                continue
             bays.append([[round(sg*(z-cz)/hz, 3), round(-(y-cy)/hy, 3), round((x-cx)/hx, 3)]
                          for x, y, z in pts])
         mounts[key]['bays'] = bays
+        if key in FRONT: mounts[key]['bayFront'] = True
         print(key, len(bays), 'bay paths')
     with open(mounts_path, 'w', encoding='utf-8') as fh:
         json.dump(mounts, fh, indent=2, ensure_ascii=False)   # the file's own layout
