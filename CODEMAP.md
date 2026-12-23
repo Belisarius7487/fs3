@@ -56,7 +56,7 @@ git add CODEMAP.md
 ## Full index
 
 <!-- AUTO:START -->
-Generated from `hlp_shooter_v611_logic.html` by `codemap.py` — do not edit by hand.
+Generated from `hlp_shooter_v612_logic.html` by `codemap.py` — do not edit by hand.
 
 ### DATA SHEETS (line 46)
 - data: `SHEETS`
@@ -1879,33 +1879,33 @@ Generated from `hlp_shooter_v611_logic.html` by `codemap.py` — do not edit by 
 
 ### PROGRESS ON THE BRACKETS (F89, Silvio 23.10.2026) (line 40767)
 - `bracketProgress()` 40779
-- `bracketState()` 40805 — the corner colours and the pulse for o's brackets; null when nothing…
-- `markBox()` 40820
-- `markText()` 40828
+- `bracketState()` 40810 — the corner colours and the pulse for o's brackets; null when nothing…
+- `markBox()` 40825
+- `markText()` 40833
 - data: `BRK_BOARD_COL`, `BRK_LOST_COL`, `LOCK_RING_R`
 
-### MISSION MARKS (v253, Silvio) (line 40833)
-- `isEscapePod()` 40847 — F89: every escape pod sent off is a ship to protect, without a mark s…
-- `missionMark()` 40848
-- `drawMissionMark()` 40854
-- `drawTargetMarks()` 40896
+### MISSION MARKS (v253, Silvio) (line 40838)
+- `isEscapePod()` 40852 — F89: every escape pod sent off is a ship to protect, without a mark s…
+- `missionMark()` 40853
+- `drawMissionMark()` 40859
+- `drawTargetMarks()` 40901
 - data: `MARK_WORDS`, `MARK_COL`
 
-### RADAR AND TARGET VIEW IN THE BAR (v210, draft of 10.10.) (line 40965)
-- `radarImgs()` 40971
-- `radarIcon()` 40976
-- `radarIconOf()` 40987
-- `drawBarRadar()` 40994
-- `barTargetModel()` 41038 — the target's model, drawn by the field renderer through a camera of i…
+### RADAR AND TARGET VIEW IN THE BAR (v210, draft of 10.10.) (line 40970)
+- `radarImgs()` 40976
+- `radarIcon()` 40981
+- `radarIconOf()` 40992
+- `drawBarRadar()` 40999
+- `barTargetModel()` 41043 — the target's model, drawn by the field renderer through a camera of i…
 - data: `RADAR_IMG`, `RADAR_ICO_K`
 
-### SUBSYSTEM ICONS IN THE TARGET VIEW (F89, Silvio 23.10.2026) (line 41066)
-- `subIconPath()` 41080
-- `drawEngineGlyph()` 41086
-- `drawSubIcon()` 41104
-- `drawBarSubIcons()` 41117 — the icons of e's subsystems in the box x, y, w, h: three on top, two…
-- `drawBarReactors()` 41159 — five names in a column, the locked one bracketed. Picked with the sam…
-- `drawBarScope()` 41188 — called at the end of drawHUDHLP with the first free x after the ship…
+### SUBSYSTEM ICONS IN THE TARGET VIEW (F89, Silvio 23.10.2026) (line 41071)
+- `subIconPath()` 41085
+- `drawEngineGlyph()` 41091
+- `drawSubIcon()` 41109
+- `drawBarSubIcons()` 41122 — the icons of e's subsystems in the box x, y, w, h: three on top, two…
+- `drawBarReactors()` 41164 — five names in a column, the locked one bracketed. Picked with the sam…
+- `drawBarScope()` 41193 — called at the end of drawHUDHLP with the first free x after the ship…
 - data: `SUB_ICON_D`, `SUB_ICON_P`, `SUB_ICON_ORDER`, `SUB_DEAD_COL`, `SUB_SHORT`, `SUB_SHORT_H`
 
 <!-- AUTO:END -->
