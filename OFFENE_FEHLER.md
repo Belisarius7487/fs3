@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F230 | **M26 bis M30 Bild für Bild durchgesehen** (Silvio, 23.12.2026: „In diesen Missionen läuft soviel falsch, dass ich schon wieder keinen Bock mehr habe.“). Kapseln schneller, Station am Start heil, Omegas springen wirklich im Knoten ab, Gegnerwellen über die ganze Mission | v602 |
 | F229 | **M26: Station war ein Aten statt der Arcadia** (Silvio, 23.12.2026: „In M26 war die Installation ein Aten Kreuzer. Wieso hast du dazu nichts gesagt?“). Behoben, Hope neu gestellt, neue Prüfung auf falsche Rümpfe | v601 |
 | F228 | **FS1 Runde 6 (M26 bis M30), von Opus geprüft und umgebaut** (Silvio 22.12.2026: „Da du mit Sonnet wieder Scheiße gebaut hast, darf Opus deinen Bau jetzt nochmal prüfen“). Funde und Messwerte im Abschnitt F228; Silvio hat noch zu entscheiden, ob shivanische Bomber echte Bomben tragen | v600 |
 | F227 | **M7 Plotstopper behoben** (alle Container zerstört vor dem ersten Scan). Prüfungen `zerstoerer` und `verlust` in tools/abgleich.js; `verlust` fand einen weiteren Hänger in M13 (Pinnacle verloren), behoben | v600 |
@@ -103,11 +104,24 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 - **Gebaut v599:** Auslöser `gescannt` kennt `ohneRest` (zu wenige Schiffe übrig, um n je zu erreichen) und `vorhandene`; neuer Auslöser `keineFracht` (keine der Kennungen hat ein lebendes Schiff); `soll:'auto'` am Scan-Knopf zählt die gesehenen Kennungen. M7: Falle (umbenennen, kette, AJ1) löst mit `ohneRest` auch ohne n Scans aus, bei `keineFracht` nach 5 s wird der Scan-Auftrag rot (`merken lost`), die Wächter bleiben. **Neue Prüfung:** Spieler `zerstoerer` in `tools/abgleich.js` (nur Missionen mit Scan-Auftrag, ein Lauf): zerstört jedes Scanziel jede Sekunde, scannt nie. Gegen v597 rot (Mission endet nicht), gegen v599 grün (Ende bei 68 s). Auch alle anderen Scan-Missionen laufen jetzt damit.
 - **v600:** `zerstoerer` zerstört nur noch, was der Spieler wirklich treffen kann (eigene Schiffe nimmt sein Feuer nie mit, Unverwundbares scannt er), weiter rot gegen v598. **Zweiter Spieler `verlust`:** je ein Lauf je eigenem Schlüsselschiff, das 2 s nach seiner Ankunft verloren geht; gegen eine absichtlich kaputte M26 rot. Fund: M13 endete nie, wenn die Pinnacle früh fällt (Transporter warteten ewig). Jetzt: Auftrag rot, Transporter springen ab, Mission endet.
 
+## F230 — M26 bis M30 Bild für Bild durchgesehen (23.12.2026), v602, Urteil offen
+
+- „Wieso fliegen die Escape Pods so ultra lahmarschig und wieso hat die Station bereits Schaden obwohl die Lucifer erst reinwarpt?“ / „In diesen Missionen läuft soviel falsch, dass ich schon wieder keinen Bock mehr habe.“
+- Global: Rettungskapseln fliegen mit dem vollen Tempo ihres Datenblatts (vorher wie Großschiffe mit dem Missionsfaktor gebremst, 9 statt 77 m/s). Betrifft auch M5, M22; dort nachgemessen, Ergebnisse wie vorher.
+- Global: Ein Schiff mit einem Fahrbefehl bekommt nach dem Abdocken keine Querfahrt mehr dazu. In M28 schob sie die Omegas waagerecht am Sprungknoten vorbei aus dem Feld, das zählte trotzdem als geschafft. Nur M28 war betroffen (M1 bis M30 durchsucht). Neue Prüfung `vorbei` in tools/abgleich.js, gegen v601 rot (229 und 246 m vorbei).
+- Rote Zielklammern fehlten an Zenith, Benedict, Anvil und Tantalus, obwohl sie rote Knöpfe haben. Ergänzt.
+- M26: Station startet mit voller Hülle (Original 31 %), Lucifer warpt nach 5 s ein, die Station fällt bei ca. 58 s. Zwei Karna zusätzlich bei 24 s, Krishna und Asura nach der Uhr. Je 7 Läufe: starker Spieler 7, schwacher 3, untätiger 1 Erfolg.
+- M27: Zenith startet näher am Knoten (X 1000 statt 591), mehr Begleiter, Wellen nach der Uhr solange sie lebt; entwaffnet halten sich die Flügelmänner 40 s zurück, dann greifen sie sie an. Benedict kommt bei 60 s (Original 190) oder sobald die Zenith weg ist; die Flügelmänner nehmen sich zuerst ihre Thoth vor. Untätiger Spieler: 55 bis 127 s. Delta kommt bis zu dreimal, damit der Spieler nicht allein ist.
+- M28: Alles außer Lucifer und Knoten steht 400 m weiter rechts, weil die Elysium 5,8 m/s fährt; Mission ca. 181 s. Indra ab 3 s statt 23 s. Starker Spieler schafft beide Omegas, untätiger keinen.
+- M29: Aries, Virgo alle 20 s, solange die Anvil lebt, Leo sechsmal alle 22 s. 157 s; untätiger Spieler verliert die Omegas.
+- M30: alle Wellen nach der Uhr über die ganze Fahrt (182 s). Die Bastion kommt weiter auch bei untätigem Spieler durch (ca. 55 bis 65 % Hülle): mehr Bomber ändern daran kaum etwas, solange sie keine echten Bomben tragen (offene Entscheidung in F228).
+- Im echten Spiel mit Modellen nicht angesehen, nur im Nachbau mit Umrissen.
+
 ## F229 — M26: Station war ein Aten statt der Arcadia (23.12.2026), v601, Urteil offen
 
 - „In M26 war die Installation ein Aten Kreuzer. Wieso hast du dazu nichts gesagt?“ / „wieso übersiehst du sowas offensichtliches?“
 - Ursache: Der Arcadia-Rumpf fehlte in der Zuordnung eigener Großkampfschiffe (`ALLY_ID`), das Spiel nahm dann stillschweigend den Aten. Betraf v599 und v600, nur M26. Jetzt `ter_arcadia` ohne Sonderwerte.
-- Mit der echten Station (34 483 Hülle) gilt wieder der Entwurf: 31 % Hülle, sie fällt durch die Lucifer nach ca. 36 s. Die v599/v600-Angabe „volle Hülle“ beruhte auf dem Aten. Die Hope startet jetzt 350/850 und fährt nach 714/850, sonst steckte sie in der Station.
+- Mit der echten Station (34 483 Hülle) galt in v601 der Entwurf: 31 % Hülle, sie fiel durch die Lucifer nach ca. 36 s (seit v602 volle Hülle, siehe F230). Die v599/v600-Angabe „volle Hülle“ beruhte auf dem Aten. Die Hope startet jetzt 350/850 und fährt nach 714/850, sonst steckte sie in der Station.
 - Gemessen je 3 Läufe: starker Spieler 3 von 3, schwacher 1 von 3, untätiger 0 von 3; Mission 94 bis 107 s.
 - Neue Prüfung `rumpf` in tools/abgleich.js (Stufe `nachbau`): das Modell im Feld muss das der Mission sein. Gegen v600 rot.
 

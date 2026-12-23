@@ -83,7 +83,9 @@ let MAP_K = 1;
 // Speed in game units per logic step, turn rate in radians per logic step.
 // Silvio 16.12.2026: small craft (fighters, bombers - the player's too) keep
 // their speed; only the bigger ships run at the map scale.
-function sheetStep(rec){ return rec.v * SHEET_UPM / TICK_HZ * (sheetIsSmall(rec) ? 1 : MAP_K); }
+// Silvio 23.12.2026 ("wieso fliegen die Escape Pods so ultra lahmarschig"): an
+// escape pod is as small as a fighter and keeps her speed as well.
+function sheetStep(rec){ return rec.v * SHEET_UPM / TICK_HZ * (sheetIsSmall(rec) || rec.c === 'ep' ? 1 : MAP_K); }
 function sheetTurn(rec){ return rec.w / TICK_HZ; }
 function sheetIsSmall(rec){ return rec.c === 'fi' || rec.c === 'bo'; }
 function sheetIsCapital(rec){

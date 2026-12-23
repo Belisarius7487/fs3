@@ -447,7 +447,7 @@ async function pruefung(page, url, MAXS, D, N){
 function runInPage({MAXS, mode, weg, D, STOER}){
   // self-test of this tool (stoer=jagd): enemy small craft ignore their orders
   if(STOER === 'jagd'){ const _st = smallTarget; smallTarget = function(e){ return enemies.includes(e) ? player : _st.apply(this, arguments); }; }
-  const R = {mode, befehl: [], copy: [], aim: {}, guard: {}, disabled: [], objs: [], endT: -1, errs: [], seen: {}, alive: {}, losses: [], fired: {}};
+  const R = {mode, befehl: [], copy: [], aim: {}, guard: {}, disabled: [], passBy: {}, objs: [], endT: -1, errs: [], seen: {}, alive: {}, losses: [], fired: {}};
   const def = D;
   const wantWa = d => d.wa !== undefined ? d.wa : (d.a2 !== undefined ? d.a2 : d.a);
   // the event copy of buildScripted: every field of the mission must arrive
@@ -555,6 +555,12 @@ function runInPage({MAXS, mode, weg, D, STOER}){
         const r = R.guard[o.uid + '>' + o.bef.z] = R.guard[o.uid + '>' + o.bef.z] || {n: 0, out: 0, max: 0, born: s};
         if(s - r.born < 6) continue;   // time to reach her after the warp-in
         r.n++; if(d > lim){ r.out++; r.max = Math.max(r.max, Math.round(metres(d))); }
+      }
+      // F230 (M28): a ship on waypoints must reach her last one, not pass it by
+      if(!small && o.bef.t === 'wp' && !o.bef.loop && o.bef.p && o.bef.p.length && (o.wpI || 0) === o.bef.p.length - 1 && !(o.warp > 0) && !(o.warpOut > 0) && o.rollT == null){
+        const q = o.bef.p[o.bef.p.length - 1], d = metres(Math.hypot(q[0]*FIELD_K - o.x, q[1]*FIELD_K - o.y));
+        const key = o.uid + '@' + q.join('/'), r = R.passBy[key] = R.passBy[key] || {min: d, over: 0};
+        r.min = Math.min(r.min, d); r.over = Math.max(r.over, d - r.min);
       }
       if(o.side === 'ally' && small){
         let t = null; try { t = smallTarget(o); } catch(e){}
@@ -714,6 +720,8 @@ const HELPERS = (() => { const fsrc = fs.readFileSync(path.join(ROOT, 'fieldsim.
     for(const r of runs) for(const [k, n] of Object.entries(r.markStay || {})) if(n > 3 && !P.some(x => x.includes('[pruefung:marke:' + k + ']'))) pp('marke:' + k, 'Marke ' + k + ' (' + r.mode + '): noch ' + n + ' s gelb markiert, obwohl das Triebwerk schon aus ist');
     for(const r of runs) for(const [k, g] of Object.entries(r.guard)) if(g.n >= 10 && g.out/g.n > 0.25 && !P.some(x => x.includes('[pruefung:schutz:' + k + ']'))) pp('schutz:' + k, 'Schutz ' + k + ' (' + r.mode + '): ' + Math.round(100*g.out/g.n) + ' % der Zeit weit weg vom Schutzschiff (bis ' + g.max + ' m)');
     const dis = new Set(runs.flatMap(r => r.disabled));
+    const past = new Set(runs.flatMap(r => Object.keys(r.passBy).filter(k => r.passBy[k].over > 40).map(k => k.split("@")[0] + " (" + Math.round(r.passBy[k].over) + " m)")));
+    if(past.size) pp('vorbei', 'Schiff fliegt an seinem letzten Wegpunkt vorbei: ' + [...past].slice(0, 6).join('; '));
     if(dis.size) pp('schonen', 'Eigene Jaeger zielen auf lahmgelegte/zu schonende Schiffe: ' + [...dis].slice(0, 6).join('; '));
     for(const art of SPIELER){
       const rs = runs.filter(r => r.art === art), hang = rs.filter(r => r.endT < 0), er = rs.filter(r => r.errs.length);
