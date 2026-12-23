@@ -4693,7 +4693,7 @@ const SCRIPT_WAVES = {
       abgleich:{gewollt:{'pruefung:knopf:CAPTURE THE RAMSES':'Silvio 18.12.2026: Fluegelmaenner schuetzen die Frachter', 'pruefung:befehl:9':'Silvio 18.12.2026: passt', 'pruefung:ende:untaetig':'Silvio 18.12.2026: Kisten muessen zerstoert werden'}, namen:{W:'Alpha 2+Alpha 3+Alpha 4', R1:'Ramses', D1:'Cargo 1', D2:'Cargo 2', D3:'Cargo 3', D4:'Cargo 4', D5:'Cargo 5', D6:'Cargo 6',
                        D7:'Cargo 7', D8:'Cargo 8', D9:'Cargo 9', D10:'Cargo 10', D11:'Cargo 11', D12:'Cargo 12', D13:'Cargo 13', D14:'Cargo 14',
                        D15:'Cargo 15', D16:'Cargo 16', T1:'Turtle 1', T2:'Turtle 2', T3:'Turtle 3', T4:'Turtle 4', AR:'Aries', VG:'Virgo', VG2:'-',
-                       TA:'Taranis', RA:'Rama', RA2:'-', RA3:'-', RA4:'-', IN:'Indra', IN2:'-', IN3:'-', OM:'-'}},
+                       TA:'Taranis', RA:'Rama', RA2:'-', RA3:'-', RA4:'-', IN:'Indra', IN2:'-', IN3:'-', OM:'-', W2:'-', W3:'-', W4:'-'}},
       ziel:'Capture the Ramses',
       zielKurz:'Ramses', zielZu:'R1', zielCol:'disable', zielSub:'engines+weapons',
       brief:{text:'The Vasudans established a supply depot in this sector. We are ordered to destroy it. '+
@@ -4704,6 +4704,17 @@ const SCRIPT_WAVES = {
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:343.7, bef:{t:'none'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:331.0, bef:{t:'none'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', y:356.0, bef:{t:'none'}},
+       // v608 (Silvio 23.12.2026: "die Fluegelmaenner fallen dort wie die Fliegen"): a lost
+       // wing is replaced, three times at the most, as in M29. They stay with the player.
+       {id:'W2', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:330, y:331.0, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'W2', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:337, y:343.7, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'W2', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:330, y:356.0, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'W3', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:330, y:331.0, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'W3', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:337, y:343.7, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'W3', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:330, y:356.0, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'W4', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:330, y:331.0, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'W4', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:337, y:343.7, warpIn:true, bef:{t:'guard', z:'player'}},
+       {id:'W4', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, x:330, y:356.0, warpIn:true, bef:{t:'guard', z:'player'}},
        {id:'R1', c:'cr', n:1, spr:'craten', x:611.5, y:294.5, noShield:true, subs:'engines+weapons', capture:true, mark:'disable', label:'PVC Ramses',
         bef:{t:'wp', p:[[488.3,295.2],[637.6,295.2],[759.6,295.2],[609.5,295.2]], loop:true, h:-3.10}},
        {id:'D1', c:'fc', n:1, spr:'fcvc3', mark:'destroy', noShield:true, x:739.6, y:343.7},
@@ -4735,14 +4746,14 @@ const SCRIPT_WAVES = {
        {id:'VG2', c:'fi', n:1, size:1, spr:'fianubis', wait:true, at:'R1', atSide:22, bef:{t:'guard', z:'R1'}},
        {id:'VG2', c:'fi', n:1, size:1, spr:'fianubis', wait:true, at:'R1', atSide:22, bef:{t:'guard', z:'R1'}},
        {id:'TA', c:'cr', n:1, spr:'crcain', fac:'shivan', x:687.3, y:94.3, noShield:true, noKill:true, navProof:true, label:'SC Taranis', bef:{t:'chase', z:'R1', h:2.38}},
-       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:701.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W'}},
-       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:710.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W'}},
-       {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:701.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W'}},
-       {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:710.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W'}},
-       {id:'RA3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:701.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W'}},
-       {id:'RA3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:710.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W'}},
-       {id:'RA4', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:701.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W'}},
-       {id:'RA4', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:710.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:701.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W+W2+W3+W4'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:710.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W+W2+W3+W4'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:701.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W+W2+W3+W4'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:710.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W+W2+W3+W4'}},
+       {id:'RA3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:701.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W+W2+W3+W4'}},
+       {id:'RA3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:710.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W+W2+W3+W4'}},
+       {id:'RA4', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:701.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W+W2+W3+W4'}},
+       {id:'RA4', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:710.1, y:248.5, bef:{t:'chase', z:'R1+AR+player+W+W2+W3+W4'}},
        {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'R1', atSide:-30, bef:{t:'chase', z:'R1'}},
        {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'R1', atSide:-30, bef:{t:'chase', z:'R1'}},
        {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'R1', atSide:-30, bef:{t:'chase', z:'R1'}},
@@ -4771,8 +4782,8 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'T4', w:'bonusOk', a2:'A Satis destroyed', fuer:'Freighter'},
        {t:'verlaesst', a:'T1+T2+T3+T4', w:'bonusFail', a2:'The freighters got away', fuer:'Freighter'},
        // HoL Engage: the player within 880 m of cargo 11 (original 2000)
-       {t:'nahe', a:'D11', b:386, w:'befehl', wa:'AR', bef:{t:'chase', z:'player+W'}},
-       {t:'beschossen', a:'AR', w:'befehl', wa:'AR', bef:{t:'chase', z:'player+W'}},
+       {t:'nahe', a:'D11', b:386, w:'befehl', wa:'AR', bef:{t:'chase', z:'player+W+W2+W3+W4'}},
+       {t:'beschossen', a:'AR', w:'befehl', wa:'AR', bef:{t:'chase', z:'player+W+W2+W3+W4'}},
        // Virgo: Aries down (75 %) or 40 s (original 120), near the Ramses; two waves
        {t:'alleZerstoert', a:'AR', w:'einwarpen', a2:'VG'},
        {t:'sek', a:40, w:'einwarpen', a2:'VG'},
@@ -4805,6 +4816,14 @@ const SCRIPT_WAVES = {
        {t:'gemerkt', a:'ramses', d:8, w:'befehl', wa:'IN', bef:{t:'depart'}},
        {t:'gemerkt', a:'ramses', d:8, w:'befehl', wa:'IN2', bef:{t:'depart'}},
        {t:'gemerkt', a:'ramses', d:8, w:'befehl', wa:'IN3', bef:{t:'depart'}},
+       // the replacement wings, not once both orders are settled
+       {t:'gemerkt', a:'ramses', wenn:{t:'gemerkt', a:'depot'}, w:'merken', a2:'both settled'},
+       {t:'alleZerstoert', a:'W', d:3, solange:{t:'gemerkt', a:'both settled'}, w:'einwarpen', a2:'W2'},
+       // the next once the Ramses' guns are out, the last with the Rama: sent one right
+       // after the other they all fell to those guns within 50 s
+       {t:'alleZerstoert', a:'W2', d:3, wenn:{t:'subsystem', a:'R1', b:'weapons'}, solange:{t:'gemerkt', a:'both settled'}, w:'einwarpen', a2:'W3'},
+       {t:'alleZerstoert', a:'W2', d:3, wenn:{t:'vernichtet', a:'R1'}, solange:{t:'gemerkt', a:'both settled'}, w:'einwarpen', a2:'W3'},
+       {t:'alleZerstoert', a:'W3', d:3, wenn:{t:'da', a:'RA'}, solange:{t:'gemerkt', a:'both settled'}, w:'einwarpen', a2:'W4'},
        // the end: the Ramses settled, the depot gone and no enemy left
        {t:'feldFrei', b:3, ohneKisten:true, wenn:{t:'gemerkt', a:'ramses'}, w:'abzug', a2:''}
      ]},

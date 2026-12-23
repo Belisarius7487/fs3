@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Offen: Supportschiffe in Spielernähe (nur Frage) | v607 |
+| F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Offen: Supportschiffe in Spielernähe (nur Frage) | v608 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
 | F231 | **Silvios Test v602 (23.12.2026)**: M26 Kapseln starten aus der echten Fighterbay der Arcadia statt am unteren Ausleger, Hope früher bei der Faustus; M29 leichter, verlorene Staffeln werden ersetzt; M30 Gladiator springt am Ende mit ab. Neue Prüfung `startdeck` | v603 |
@@ -114,8 +114,8 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 
 **Silvios Testlauf v607, M1 bis M12 (Practice Log, 23.12.2026):** 30.560 Punkte verdient, 13 Tode, 2 gerufene Leviathan, Stand 15.893. Tode: M3 1, M7 1, M8 2, M9 2, M10 7, sonst keine. Punktestand nach M9 16.150, nach M10 10.760. Auffällig nur M10 (7 Tode in 2:40, meist Geschützfeuer; Ramses und alle vier Turtles verloren).
 
-- **Offen, M10 (Silvio, 23.12.2026):** „Ja, die Flügelmänner fallen dort wie die Fliegen, weshalb man dort schnell allein dasteht“. Nachgemessen (9 Läufe v607): alle drei Flügelmänner sind nach 10 bis 26 s tot, die Mission dauerte bei Silvio 160 s. Schaden an ihnen: Ramses knapp die Hälfte, sonst Aries, Turtles, Taranis. Original hat auch nur Alpha und keinen Ersatz. Frage an Silvio: Ersatzstaffeln wie in M29, weniger Gegner oder so lassen.
-- **Offen, Anzeige M5:** Plato fällt (1:26) und der Knopf geht automatisch auf Fehlschlag (rot +0), 5 s später macht die Mission daraus Teilerfolg (gelb +500), wenn die Kapsel durch ist. Punkte stimmen, das rote +0 ist verfrüht. Global lösen, nicht nur in M5.
+- **M10 (Silvio, 23.12.2026):** „Ja, die Flügelmänner fallen dort wie die Fliegen, weshalb man dort schnell allein dasteht“. Nachgemessen (9 Läufe v607): alle drei Flügelmänner sind nach 10 bis 26 s tot, die Mission dauerte bei Silvio 160 s. Schaden an ihnen: Ramses knapp die Hälfte, sonst Aries, Turtles, Taranis. Original hat auch nur Alpha und keinen Ersatz. **Gebaut in v608 (Karten: „Ersatzstaffeln wie in M29“, „Ja, drei Staffeln“):** je drei Valkyries, die beim Spieler bleiben; die erste 3 s nach dem Verlust der Flügelmänner, die zweite sobald die Waffen der Ramses aus sind (oder sie zerstört ist), die dritte mit der ersten Rama-Welle. Keine mehr, wenn Ramses und Depot entschieden sind. Gemessen: Flügelmänner im Feld bis rund 118 s statt 26 s. Direkt nacheinander geschickt fielen sie alle in 50 s.
+- **Anzeige M5, behoben in v608:** Plato fällt (1:26) und der Knopf geht automatisch auf Fehlschlag (rot +0), 5 s später macht die Mission daraus Teilerfolg (gelb +500), wenn die Kapsel durch ist. Punkte stimmen, das rote +0 war verfrüht. Jetzt wartet es global, solange die Mission noch auf Teilerfolg entscheiden kann.
 
 **Gebaut in v606** (Silvios Go 23.12.2026: „ja das passt, du hast mein Go“):
 

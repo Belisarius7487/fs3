@@ -1330,6 +1330,10 @@ function mlogPayObjectives(now){
     if(o.line || o.st === 'open' || o.paidSt === o.st) continue;
     if(o.side === 'ruf' || o.side === 'tipp' || o.side === 'uhr') continue;
     if(!now && o.auto && !o.autoUsed && fc - (o.stT||0) < OBJ_PTS_WAIT) continue;
+    // An automatic failure of the main order is not final while the mission can
+    // still call it a partial success (M5: the Plato is lost, her crew not yet).
+    if(!now && o.auto && !o.autoUsed && !o.side && o.st === 'fail' && !waveOver &&
+       EV.some(function(ev){ return ev.w === 'zielteil' && !ev.done; })) continue;
     const p = objPts(o);
     score = Math.max(0, score + p - (o.paid||0));
     o.paid = p; o.paidSt = o.st;

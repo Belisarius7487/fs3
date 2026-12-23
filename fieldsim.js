@@ -10060,6 +10060,12 @@ scenario('F234 objectives pay: 1000 main, 500 bonus, half for a part, nothing fo
   // an automatic result waits for the mission's own word
   MLOG.objs = [{txt:'T', side:'', st:'done', auto:true, stT:fc, zu:'x'}]; score = 100; mlogPayObjectives(); r.autoWaits = score === 100;
   MLOG.objs[0].stT = fc - OBJ_PTS_WAIT; mlogPayObjectives(); r.autoPays = score === 1100;
+  // M5: no +0 while the mission can still make a partial success of it
+  { const ev0 = EV; EV = [{w:'zielteil'}]; PTS_MSGS = [];
+    MLOG.objs = [{txt:'T', side:'', st:'fail', auto:true, stT:fc - 500, zu:'x'}]; score = 100; mlogPayObjectives();
+    r.failWaits = PTS_MSGS.length === 0;
+    MLOG.objs[0].st = 'part'; MLOG.objs[0].autoUsed = true; mlogPayObjectives();
+    r.partOnly = PTS_MSGS.length === 1 && PTS_MSGS[0].txt === '+500' && score === 600; EV = ev0; }
   // a bare result line is no order
   MLOG.objs = []; score = 100; mlogResult('done', 'JUST A LINE'); mlogLogButtons(); r.lineIsFree = score === 100;
   return r;`);
