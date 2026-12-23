@@ -122,7 +122,8 @@ Silvios Worte (23.12.2026):
 - Zu beachten: in FS2 hängen Waffen am aktuellen Punktestand (`weaponOpen`), ein Punktverlust würde sie wieder sperren.
 - Silvio, 23.12.2026: „Die Fehler müssen natürlich behoben werden. Aber wie machen wir das mit den Punkten? Erreichte Ziele sollten definitiv Punkte geben“. **Entschieden (Karte, 23.12.2026): Hauptziel 1000, Neben- und Bonusziel je 500**, Teilerfolg die Hälfte, Fehlschlag 0, global für alle Missionen.
 - Silvio, 23.12.2026: „Hier bin ich geneigt 1000 Punkte je Tod zu sagen, aber ohne Startguthaben für den Spieler, denn M1 und M2 sind relativ einfache Missionen, die die Flügelmänner und die Orff praktisch alleine schaffen.“ Also: Tod −1000, Start mit 0, unter 1000 Punkten ist der Tod Game Over (in M1 also schon der erste).
-- Offen: Abzüge für verlorene eigene (900) und entkommene Schiffe streichen oder reparieren?
+- Silvio, 23.12.2026: „Die 900 Punkte sind vermutlich ein alter Wert aus einer sehr viel früheren Fassung“ (stimmt, schon in v103). Vorschlag: beide Abzüge (verlorene eigene, entkommene Schiffe) streichen, die Zielpunkte übernehmen das; Go steht aus.
+- Silvio, 23.12.2026, Anzeige: „Ich mag deine Idee mit der Anzeige +1000 (am besten in grün), +500 (in grün, wenn es ein Neben-/Bonusziel war oder in gelb, wenn es nur ein Teilerfolg war) und ein rotes +0, wenn es ein Fehlschlag war.“ Teilerfolg bei Neben-/Bonusziel: +250 gelb.
 - Silvio, 23.12.2026, zu Zielen, die die Flügelmänner allein schaffen: „die Arbeit der Flügelmänner wird dem Spieler gutgeschrieben, aber den Spieler selbst bekommt dann keine Punkte für Abschüsse, daher ist das vertretbar“. Also: Zielpunkte immer, Abschusspunkte nur für eigene Treffer.
 - Zerstörer sind KEIN Punkteproblem (Silvio: allein „praktisch nicht machbar“, nachgemessen im Nachbau mit Dauerfeuer, höchstens 120 s): Anteil des Spielers M21 rund 4.000, M29 rund 7.700, M30 rund 1.900. Keine Obergrenze nötig.
 
