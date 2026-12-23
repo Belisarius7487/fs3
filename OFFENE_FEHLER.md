@@ -118,6 +118,8 @@ Silvio, 23.12.2026: „Supportschiffe kommen nicht immer an einer festen Positio
 - Nächster Gegner ab der festen Stelle (Spieler untätig, 20/45/75 s, einmal gemessen): M11 985 m durchgehend, M2 778 bis 1363 m, M16 1352 m bei 20 s. Dort trifft ein Fenris nichts. In M18, M19, M27 und M29 kommen Gegner zeitweise von selbst in Reichweite.
 - Der Respawn-Abstand von 400 m taugt hier nicht: in M16, M27 und M29 reicht ein Fenris nicht so weit. Der Abstand muss kleiner sein als die eigene Reichweite.
 - Preis: näher am Gegner verliert das Schiff mehr Hülle, also kommen weniger Punkte zurück.
+- Silvio, 23.12.2026 19:19: „Wir müssen das erstmal weiter durchsprechen, denn die Frage ist ja auch wie sich ein gerufenes Schiff verhalten soll. Bleibt es stehen, fährt es hin und her?“ Karte zum Einsprungort zurückgezogen, erst das Verhalten klären.
+- Tempo = Datenblatt x Kartenmaßstab (`sheetStep`): Fenris 38,7 m/s x 0,16 = rund 6 m/s in M11, 17 m/s in M10. Der Befehl `chase` hält 300 m vor dem Rumpf des Ziels.
 - Grundregeln: kein Verbot. „Der Spieler ist immer links“ regelt die Startseite; ist der Spieler nach rechts geflogen, käme das Schiff auch dort. Die Colossus steht weiter fest.
 
 ## F234 — Items abschaffen, Punktverlust beim Tod, Supportschiffe in Spielernähe (23.12.2026), v610, M10 abgenommen, Testlauf ab M13 und Rufpreise offen
