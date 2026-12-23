@@ -119,6 +119,9 @@ Silvio, 23.12.2026: „Supportschiffe kommen nicht immer an einer festen Positio
 - Der Respawn-Abstand von 400 m taugt hier nicht: in M16, M27 und M29 reicht ein Fenris nicht so weit. Der Abstand muss kleiner sein als die eigene Reichweite.
 - Preis: näher am Gegner verliert das Schiff mehr Hülle, also kommen weniger Punkte zurück.
 - Silvio, 23.12.2026 19:19: „Wir müssen das erstmal weiter durchsprechen, denn die Frage ist ja auch wie sich ein gerufenes Schiff verhalten soll. Bleibt es stehen, fährt es hin und her?“ Karte zum Einsprungort zurückgezogen, erst das Verhalten klären.
+- Silvio, 23.12.2026 19:21: „Was wenn es ein Destroy und ein Protect und ein Disable-Ziel gleichzeitig gibt? Was soll das Supportschiff dann machen?“
+- Silvio, 23.12.2026 19:24: „Vielleicht können wir das pro Schiffsklasse klären? Es macht ja keinen Sinn einen ZERSTÖRER zu rufen, wenn man etwas beschützen will. Bei Fenris und Leviathan können wir ja unterscheiden. Der eine beschützt, wenn es etwas zu beschützen gibt und der andere greift an, wenn es etwas anzugreifen gibt. Ist eines von beiden nicht verfügbar, schwenkt er auf das andere um. Sinnvoll?“
+- Vorschlag dazu (noch nicht bestätigt): Fenris greift an, Leviathan beschützt, Zerstörer greifen an. Disable-Ziele beschießen sie nie (`gunsSpare`, schon so). Grundregel 5 (Verhalten je Befehl für alle gleich, Klasse nur über Werte) braucht dafür einen Zusatz: der Schiffstyp bestimmt, welchen Befehl ein gerufenes Schiff bekommt.
 - Tempo = Datenblatt x Kartenmaßstab (`sheetStep`): Fenris 38,7 m/s x 0,16 = rund 6 m/s in M11, 17 m/s in M10. Der Befehl `chase` hält 300 m vor dem Rumpf des Ziels.
 - Grundregeln: kein Verbot. „Der Spieler ist immer links“ regelt die Startseite; ist der Spieler nach rechts geflogen, käme das Schiff auch dort. Die Colossus steht weiter fest.
 
