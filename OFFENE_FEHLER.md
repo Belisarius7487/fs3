@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
 | F231 | **Silvios Test v602 (23.12.2026)**: M26 Kapseln starten aus der echten Fighterbay der Arcadia statt am unteren Ausleger, Hope früher bei der Faustus; M29 leichter, verlorene Staffeln werden ersetzt; M30 Gladiator springt am Ende mit ab. Neue Prüfung `startdeck` | v603 |
 | F230 | **M26 bis M30 Bild für Bild durchgesehen** (Silvio, 23.12.2026: „In diesen Missionen läuft soviel falsch, dass ich schon wieder keinen Bock mehr habe.“). Kapseln schneller, Station am Start heil, Omegas springen wirklich im Knoten ab, Gegnerwellen über die ganze Mission | v602 |
 | F229 | **M26: Station war ein Aten statt der Arcadia** (Silvio, 23.12.2026: „In M26 war die Installation ein Aten Kreuzer. Wieso hast du dazu nichts gesagt?“). Behoben, Hope neu gestellt, neue Prüfung auf falsche Rümpfe | v601 |
@@ -104,6 +105,13 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 
 - **Gebaut v599:** Auslöser `gescannt` kennt `ohneRest` (zu wenige Schiffe übrig, um n je zu erreichen) und `vorhandene`; neuer Auslöser `keineFracht` (keine der Kennungen hat ein lebendes Schiff); `soll:'auto'` am Scan-Knopf zählt die gesehenen Kennungen. M7: Falle (umbenennen, kette, AJ1) löst mit `ohneRest` auch ohne n Scans aus, bei `keineFracht` nach 5 s wird der Scan-Auftrag rot (`merken lost`), die Wächter bleiben. **Neue Prüfung:** Spieler `zerstoerer` in `tools/abgleich.js` (nur Missionen mit Scan-Auftrag, ein Lauf): zerstört jedes Scanziel jede Sekunde, scannt nie. Gegen v597 rot (Mission endet nicht), gegen v599 grün (Ende bei 68 s). Auch alle anderen Scan-Missionen laufen jetzt damit.
 - **v600:** `zerstoerer` zerstört nur noch, was der Spieler wirklich treffen kann (eigene Schiffe nimmt sein Feuer nie mit, Unverwundbares scannt er), weiter rot gegen v598. **Zweiter Spieler `verlust`:** je ein Lauf je eigenem Schlüsselschiff, das 2 s nach seiner Ankunft verloren geht; gegen eine absichtlich kaputte M26 rot. Fund: M13 endete nie, wenn die Pinnacle früh fällt (Transporter warteten ewig). Jetzt: Auftrag rot, Transporter springen ab, Mission endet.
+
+## F232 — M28: Omegas schneller am Knoten, kürzere Pausen (23.12.2026), v604, Urteil offen
+
+- „M28: Die Omega Transporter dürfen gerne schneller zum Knoten fliegen und die Pausen zwischen Gegnerwelle zerstört und neuer Gegnerwelle dürfen auch etwas kürzer werden, denn sonst entstehen unnötige Wartezeiten.“
+- Tempo ist global, deshalb kürzerer Weg: alles außer Lucifer und Knoten steht 296 m weiter rechts. Mission ca. 131 statt 181 s.
+- Jede Welle kommt 3 s nach der Zerstörung der vorigen, spätestens nach der Uhr (Indra 10 s, Rama und Arjuna abwechselnd 7 s). Vorher bis 16 s leeres Feld. Indra jetzt 7 statt 5 Wellen, weil sie schneller nachrücken.
+- Je 4 Läufe: starker Spieler 4 Erfolge, schwacher 1, untätiger 1 (sonst Teilerfolg).
 
 ## F231 — Silvios Test v602: M26, M29, M30 (23.12.2026), v603, Urteil offen
 
