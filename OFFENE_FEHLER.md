@@ -112,6 +112,10 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 
 **Silvio, 23.12.2026, zu v607:** „Game Over und Rücksetzung zum Start der Mission klappt. Punkteanzeige sieht auch gut aus“. Noch ohne Urteil: Rufpreise, Schwierigkeit ohne Reparatur-Items.
 
+**Silvios Testlauf v607, M1 bis M12 (Practice Log, 23.12.2026):** 30.560 Punkte verdient, 13 Tode, 2 gerufene Leviathan, Stand 15.893. Tode: M3 1, M7 1, M8 2, M9 2, M10 7, sonst keine. Punktestand nach M9 16.150, nach M10 10.760. Auffällig nur M10 (7 Tode in 2:40, meist Geschützfeuer; Ramses und alle vier Turtles verloren).
+
+- **Offen, Anzeige M5:** Plato fällt (1:26) und der Knopf geht automatisch auf Fehlschlag (rot +0), 5 s später macht die Mission daraus Teilerfolg (gelb +500), wenn die Kapsel durch ist. Punkte stimmen, das rote +0 ist verfrüht. Global lösen, nicht nur in M5.
+
 **Gebaut in v606** (Silvios Go 23.12.2026: „ja das passt, du hast mein Go“):
 
 - Reparatur- und Lebens-Items, Leben und die Wartezeit am Missionsende sind entfernt. Start mit 0 Punkten.
