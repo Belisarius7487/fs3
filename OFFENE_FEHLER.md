@@ -32,8 +32,8 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F228 | **FS1 Runde 6 neu gebaut (M26 A Failure to Communicate, M27 Reaching the Zenith, M28 Running the Gauntlet, M29 Black Omega, M30 Clash of the Titans)** nach `/mnt/project-files/umbau/neubau/Runde6-Entwurf.md` und Silvios Entscheidungen vom 22.12.2026 (Go 20:21). Messwerte und Abweichungen im Abschnitt F228 | v599 |
-| F227 | **M7 Plotstopper behoben** (Silvio, 22.12.2026): alle Container zerstört vor dem ersten Scan, Mission läuft weiter (Scan-Knopf rot, Falle löst aus, Wächter bleiben). Neue Nachbau-Prüfung mit Spieler `zerstoerer` (tools/abgleich.js), gegen die alte M7 rot, gegen die neue grün | v599 |
+| F228 | **FS1 Runde 6 (M26 bis M30), von Opus geprüft und umgebaut** (Silvio 22.12.2026: „Da du mit Sonnet wieder Scheiße gebaut hast, darf Opus deinen Bau jetzt nochmal prüfen“). Funde und Messwerte im Abschnitt F228; Silvio hat noch zu entscheiden, ob shivanische Bomber echte Bomben tragen | v600 |
+| F227 | **M7 Plotstopper behoben** (alle Container zerstört vor dem ersten Scan). Prüfungen `zerstoerer` und `verlust` in tools/abgleich.js; `verlust` fand einen weiteren Hänger in M13 (Pinnacle verloren), behoben | v600 |
 | F226 | **Asteroiden: Staubexplosion statt Schiffs-Druckwelle** (Silvio, 22.12.2026), v597: kurzer Blitz mit Funken, strukturierte braune Staubwolke (FS-Rauchbilder), Staubstreifen, kantige drehende Gesteinsbrocken mit Staubspur; Silvio sah die Bilder: „das hat was“; `&dustfx=0` = alt | v597 |
 | F225 | **Warptunnel vereinzelt nicht zu sehen** (Silvio, 22.12.2026), v596: Neigung der Scheibe am Blickstrahl gemessen (`warpLean`), Prüfstufe `warpneigung` | v596 |
 | F219 | **FS1 Runde 4 neu gebaut (M16 Where Eagles Dare, M17 Tenderizer, M18 Shell Game, M19 Enter the Dragon, M20 Playing Judas)** nach `/mnt/project-files/umbau/neubau/Runde4-Entwurf.md` und Silvios Entscheidungen vom 19.12.2026; neue allgemeine Bausteine siehe Abschnitt | v591 |
@@ -94,14 +94,29 @@ Gebaut (nur Werkzeuge, nichts am Spiel):
 
 Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4, M6–M13, M15 (M1, M5, M14 sauber). Darunter: M7 endet nie, wenn nicht gescannt wird; M8 endet beim starken Spieler nie (Asmodeus 1 nur Triebwerk aus, „Cover the Elysium“ erscheint nie); M10 endet beim untätigen Spieler nie. Liste: `MISSIONEN=alle node tools/nachbau.js hlp_shooter_v589_logic.html`.
 
-## F227 — M7 Plotstopper: Container zerstört vor dem ersten Scan (22.12.2026), v599, Urteil offen
+## F227 — M7 Plotstopper: Container zerstört vor dem ersten Scan (22.12.2026), v600, Urteil offen
 
 - „Habe einen Plotstopper in M7 gefunden. Wenn alle Frachtcontainer zerstört wurden bevor auch nur einer gescannt wurde, gehts mit der Mission nicht mehr weiter.“
 - Entschieden (Silvio, Karte 22.12.2026 19:34): „Mission läuft weiter“. Der Scan-Auftrag wird rot, die Falle löst trotzdem aus, die Wächter müssen weiter zerstört werden. Kommt in den nächsten Bau (Thread mit den nächsten 5 Missionen ab M26, Silvio 22.12.2026 19:35). **Dazu eine neue Prüfung, die so etwas vorher aufzeigt:** jede Mission mit Scan-Auftrag wird im Nachbau auch gespielt, wenn alle scanbaren Ziele vor dem ersten Scan zerstört werden; sie muss trotzdem enden oder weiterlaufen (gegen die jetzige Fassung rot).
 
 - **Gebaut v599:** Auslöser `gescannt` kennt `ohneRest` (zu wenige Schiffe übrig, um n je zu erreichen) und `vorhandene`; neuer Auslöser `keineFracht` (keine der Kennungen hat ein lebendes Schiff); `soll:'auto'` am Scan-Knopf zählt die gesehenen Kennungen. M7: Falle (umbenennen, kette, AJ1) löst mit `ohneRest` auch ohne n Scans aus, bei `keineFracht` nach 5 s wird der Scan-Auftrag rot (`merken lost`), die Wächter bleiben. **Neue Prüfung:** Spieler `zerstoerer` in `tools/abgleich.js` (nur Missionen mit Scan-Auftrag, ein Lauf): zerstört jedes Scanziel jede Sekunde, scannt nie. Gegen v597 rot (Mission endet nicht), gegen v599 grün (Ende bei 68 s). Auch alle anderen Scan-Missionen laufen jetzt damit.
+- **v600:** `zerstoerer` zerstört nur noch, was der Spieler wirklich treffen kann (eigene Schiffe nimmt sein Feuer nie mit, Unverwundbares scannt er), weiter rot gegen v598. **Zweiter Spieler `verlust`:** je ein Lauf je eigenem Schlüsselschiff, das 2 s nach seiner Ankunft verloren geht; gegen eine absichtlich kaputte M26 rot. Fund: M13 endete nie, wenn die Pinnacle früh fällt (Transporter warteten ewig). Jetzt: Auftrag rot, Transporter springen ab, Mission endet.
 
-## F228 — FS1 Runde 6: M26 bis M30 neu gebaut (22.12.2026), v599, Urteil offen
+## F228 — FS1 Runde 6: M26 bis M30 neu gebaut (22.12.2026), v600, Urteil offen
+
+**Prüfung durch Opus (v600), Silvio: „Da du mit Sonnet wieder Scheiße gebaut hast, darf Opus deinen Bau jetzt nochmal prüfen“.** Was hier steht, geht den v599-Angaben darunter vor.
+- Das Abgleichwerkzeug verglich M24 bis M30 mit den falschen Originaldateien (`abgleich.datei` fehlte); viele Befehle stimmten deshalb nicht. Jetzt gelten in M26 bis M30 die Befehle des Originals, erfundene Wellen in M26 sind weg.
+- Global: Bomber mit dem Befehl, ein Subsystem auszuschalten, werfen keine Bomben auf das Schiff (Zenith starb sonst in 8 s). Bewacher bleiben bei ihrem Schützling; zwei Staffeln, die sich gegenseitig bewachen, treiben nicht mehr aus dem Feld. Schiffe mit festgelegtem Ziel (`fireOnly`) schießen auch ihre Raketen nur dorthin (Lucifer traf die Aquilae Communications). Neues Feld `unhurt` (nimmt keinen Schaden bis `freigeben`), `allyNahe` kennt `wer`.
+- M26: Kapseln unverwundbar bis 10 s nach dem Fall der Station, Bomber kommen alle 20 s nach der Uhr. Gemessen je 4 Läufe: starker Spieler 3 von 4 Erfolg, schwacher 2 von 4, untätiger 1 von 4.
+- M27: Altair-Knoten steht im Feld, Alpha/Beta/Gamma schalten Kommunikation und Waffen der Zenith aus wie im Original, 50 bis 78 s. Gelingt auch bei untätigem Spieler.
+- M28: Lucifer ganz im Feld und frei vom Knoten, feuert nicht und wird ignoriert; fällt die Rosetta vor dem Transfer, endet die Mission bald statt nach 3 Minuten.
+- M29: Omegas überlappen nicht mehr, Aries und Virgo starten aus der Anvil und kommen nicht mehr, sobald sie zerstört ist.
+- M30: alles nach links gerückt, Arjuna/Indra/Bheema starten aus der Tantalus; Bastion kommt auch bei untätigem Spieler durch (ca. 74 % Hülle).
+- **Offene Entscheidung (Silvio):** In den Originalen tragen Nephilim und Shaitan meist echte Bomben, bei uns nur Raketen. Deshalb ist die Bastion kaum in Gefahr. Probe: Bastion dann ca. 63 % bei untätigem Spieler, M25 und M26 werden spürbar schwerer. Global, betrifft abgenommene Missionen, nicht geändert.
+- Im echten Spiel mit Modellen nicht angesehen (Server aus der Cloud nicht erreichbar).
+- `warpsim` 26-30 meldet Tempo-Sprünge beim Ein- und Ausspringen (Manticore 1,66 auf 2,28, Flügelmänner beim Absprung auf 0). Gleiche Art in der abgenommenen M25, also allgemein und nicht aus dieser Runde; nicht geändert.
+
+**Stand v599 (Sonnet), überholt wo oben anders:**
 
 - Grundlage: `Runde6-Entwurf.md` (Entscheidungen im Gedächtnis `fs3-runde6-entwurf`), Silvios Go 22.12.2026 20:21. Keine Nummernverschiebung, alte Blöcke M26 bis M30 ersetzt; Gladiator in M30 bleibt wie entworfen.
 - **Silvio-Regeln dieser Runde:** M26 Hope warpt mit dem Spieler am Start ein, Kapseln fliegen sofort zu ihr; fällt die Hope vor der Ankunft, ist die Mission verloren; keine Isis; M27 Benedict mit rotem Bonusknopf, keine Zusatzknöpfe Zenith communications / Anvil Weapons; M28 Lucifer feuert mit keinem Geschütz und kein eigenes Schiff greift sie an; M30 Tantalus jagt die Bastion, keine Sonderwerte.

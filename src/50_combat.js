@@ -1370,6 +1370,17 @@ function guardNear(e, t){
 function guardStay(e){
   const g = e._guard;
   if(!g || g === player || g.dead || g.warpOut > 0 || g.side !== 'ally') return null;
+  // FS1 round 6 (M27): two wings told to guard each other (Beta and Gamma of
+  // the original) have no fixed point between them - each took its place
+  // beside the other and the whole group drifted off the field. They fight
+  // the nearest small foe and hold around the spot they are at.
+  if(isSmallShip(g) && g.bef && g.bef.t === 'guard' && evIds(g.bef.z).indexOf(e.uid) >= 0){
+    const f = nearestOf(enemies, e, 'small');
+    if(f) return f;
+    if(!e._gP) e._gP = {x: Math.max(0.1*MW, Math.min(0.9*MW, e.x)), y: Math.max(HUD_H + 0.1*MH, Math.min(0.9*MH, e.y))};
+    if(e._gA == null) e._gA = Math.random()*Math.PI*2;
+    return {x: e._gP.x + Math.cos(e._gA)*0.5*fireRange(), y: e._gP.y + Math.sin(e._gA)*0.5*fireRange(), pseudo:true};
+  }
   const R = GUARD_STAY_R*fireRange();
   let best = null, bd = R*R;
   for(const o of enemies){
@@ -1401,6 +1412,10 @@ function smallTarget0(e){
     const _nq = (typeof nodeRunPoint === 'function') ? nodeRunPoint() : null;
     if(_nq && !e.drone) return _nq;
     if(e.type==='bomber'){
+      // FS1 round 6 (M27, M28): a bomber guarding a ship of ours stays with
+      // her like a fighter does. She used to leave her for the nearest large
+      // foe and with nobody to go for she flew straight out of the field.
+      if(e.bef && e.bef.t==='guard'){ const _g = guardStay(e); if(_g) return _g; }
       const big = nearestOf(enemies, e, 'large');
       if(big){
         // A boss takes every bomber we have (the Lucifer's reactors, M75).
@@ -1418,7 +1433,18 @@ function smallTarget0(e){
       const bmb = nearestOf(enemies, e, 'bomber');
       if(bmb) return bmb;
     }
-    return nearestOf(enemies, e, 'small') || nearestOf(enemies, e, 'any') || e;
+    const _ns = nearestOf(enemies, e, 'small');
+    if(_ns) return _ns;
+    const _na = nearestOf(enemies, e, 'any');
+    // FS1 round 6 (M27, Delta): on guard with nothing small left she does not
+    // go and finish off a ship that is already crippled - she stays with the
+    // player. To sink it is not her order.
+    if(_na && e.bef && e.bef.t==='guard' && e._guard === player && !isSmallShip(_na) &&
+       typeof hasSubsystems === 'function' && hasSubsystems(_na) && (!subOK(_na, 'engines') || !subOK(_na, 'weapons'))){
+      if(e._gA == null) e._gA = Math.random()*Math.PI*2;
+      return {x: player.x + Math.cos(e._gA)*0.6*fireRange(), y: player.y + Math.sin(e._gA)*0.6*fireRange(), pseudo:true};
+    }
+    return _na || e;
   }
   // Hostile factions at each other's throats. Out of the Dark, Into the
   // Night is the first of them: the unknowns cut into the Vasudans before
@@ -2905,9 +2931,19 @@ function initWeapons(e){
 }
 
 // Sluggish but homing secondary weapon.
-function eSecondary(x, y, fac, s){
-  if(!playerSeen()) return;          // nothing to aim at: a Ptah out of sight (v170)
-  const ang = Math.atan2(player.y-y, player.x-x);
+function eSecondary(x, y, fac, s, from){
+  // FS1 round 6 (M26): a ship bound to her focus list (fireOnly) fires her
+  // missiles at that list too. They went for the player and homed on
+  // whatever was near - the Lucifer picked off the sentries of the Aquilae
+  // Communications while she was meant to shoot at the installation only.
+  let foc = null;
+  if(from && from.fireOnly){
+    for(const id of String(from.beamFocus||'').split('>')) if(!foc) foc = byId(id).find(function(o){ return !o.dead && !(o.warp>0) && !(o.warpOut>0); }) || null;
+    if(!foc) return;
+  }
+  else if(!playerSeen()) return;          // nothing to aim at: a Ptah out of sight (v170)
+  const _at = foc || player;
+  const ang = Math.atan2(_at.y-y, _at.x-x);
   const isBomb = (s.type === 'bomb');
   sndAiSec(x, isBomb, y);
   const vs = pSpd(s.spd)*TEMPO_K;     // v212: pSpd
@@ -2915,7 +2951,7 @@ function eSecondary(x, y, fac, s){
     x:x, y:y,
     vx:Math.cos(ang)*vs, vy:Math.sin(ang)*vs,
     w:isBomb?15:11, h:isBomb?15:6,
-    big:false, faction:fac||'ntf',
+    big:false, faction:fac||'ntf', tgt:foc||undefined,
     kind:s.type, dmg:s.dmg, hom:true, turn:s.turn, spd:vs,
     life:isBomb?560:440,
     hp:isBomb?1:0            // hp>0 means it can be shot down
@@ -2970,7 +3006,7 @@ function fireSecondaries(e, cfg){
         e.secT[i] = (e.secT[i]*(AI_SEC_RATE[lo.s]||1))|0;
       }
       else if(e.side==='ally') aSecondary(pts[i].x, pts[i].y, e.faction, _cs, e);
-      else                eSecondary(pts[i].x, pts[i].y, e.faction, _cs);
+      else                eSecondary(pts[i].x, pts[i].y, e.faction, _cs, e);
     }
   }
 }

@@ -43,7 +43,11 @@ const MAXS = Number(OPT.sek || 300);
 //             like the strong one but shoots every scan target to pieces before
 //             anyone can scan it; only played for missions with a scan order.
 //             The mission must still end or really go on - never hang.
-const SPIELER = (OPT.spieler ? OPT.spieler.split(',') : ['auftrag', 'schwach', 'kaempfer', 'untaetig', 'zerstoerer']);
+//   verlust   (Silvio 22.12.2026, the same request) plays like the strong one, but
+//             loses one key ship of ours two seconds after it is there: one run
+//             for every ship of ours that is no fighter, bomber or sentry gun
+//             and can be shot down. The mission must end without it as well.
+const SPIELER = (OPT.spieler ? OPT.spieler.split(',') : ['auftrag', 'schwach', 'kaempfer', 'untaetig', 'zerstoerer', 'verlust']);
 
 // ── Original file of a mission ────────────────────────────────────────────
 function origFile(def){
@@ -422,18 +426,25 @@ function sx(t){ return Array.isArray(t) ? '(' + t.map(sx).join(' ') + ')' : (typ
 async function pruefung(page, url, MAXS, D, N){
   const runs = [];
   const hasScan = (D.u || []).some(u => u.scan || u.scanSubs);
-  for(const mode of SPIELER) for(let saat = 1; saat <= N; saat++){
-    if(mode === 'zerstoerer' && (!hasScan || saat > 1)) continue;   // one run is enough: it is the same every time
+  // the key ships of the 'verlust' runs, one run each
+  const KEYS = [...new Set((D.u || []).filter(u => u.side === 'ally' && u.id && !['fi', 'bo', 'sg', 'ast'].includes(u.c) && !u.invuln && !u.noKill).map(u => u.id))];
+  const plan = [];
+  for(const mode of SPIELER){
+    if(mode === 'verlust'){ for(const id of KEYS) plan.push({mode, saat: 1, weg: id}); continue; }
+    if(mode === 'zerstoerer'){ if(hasScan) plan.push({mode, saat: 1}); continue; }   // one run is enough: it is the same every time
+    for(let saat = 1; saat <= N; saat++) plan.push({mode, saat});
+  }
+  for(const {mode, saat, weg} of plan){
     await page.goto(url + '&saat=' + saat); await page.waitForTimeout(300);
     await page.evaluate(HELPERS + '\nFS.fakeImages(); launchGame();'); await page.waitForTimeout(200);
-    const r = await page.evaluate(runInPage, {MAXS, mode, D: JSON.parse(JSON.stringify(D)), STOER: OPT.stoer || ''});
-    r.mode = mode + ' ' + saat; r.art = mode;
+    const r = await page.evaluate(runInPage, {MAXS, mode, weg: weg || '', D: JSON.parse(JSON.stringify(D)), STOER: OPT.stoer || ''});
+    r.mode = mode + ' ' + (weg || saat); r.art = mode;
     runs.push(r);
   }
   return runs;
 }
 // runs inside the page
-function runInPage({MAXS, mode, D, STOER}){
+function runInPage({MAXS, mode, weg, D, STOER}){
   // self-test of this tool (stoer=jagd): enemy small craft ignore their orders
   if(STOER === 'jagd'){ const _st = smallTarget; smallTarget = function(e){ return enemies.includes(e) ? player : _st.apply(this, arguments); }; }
   const R = {mode, befehl: [], copy: [], aim: {}, guard: {}, disabled: [], objs: [], endT: -1, errs: [], seen: {}, alive: {}, losses: [], fired: {}};
@@ -549,7 +560,7 @@ function runInPage({MAXS, mode, D, STOER}){
     }
     // the players
     const killEvery = mode === 'schwach' ? 8 : 3;
-    if((mode === 'auftrag' || mode === 'schwach' || mode === 'kaempfer' || mode === 'zerstoerer') && s % killEvery === killEvery - 1){
+    if((mode === 'auftrag' || mode === 'schwach' || mode === 'kaempfer' || mode === 'zerstoerer' || mode === 'verlust') && s % killEvery === killEvery - 1){
       // a player who does his job: the small craft closest to a ship he has
       // to protect goes first, else the one closest to him
       const pI = protIds();
@@ -563,13 +574,25 @@ function runInPage({MAXS, mode, D, STOER}){
       // hull at the floor (damageEnemy, captureLock), so the player model does too
       if(best) best.hp = (best.captureLock && !PREY_HIT) ? Math.min(best.hp, best.maxHp * DISABLE_HULL_FLOOR) : 0;
     }
-    if(mode === 'zerstoerer'){
-      // F227: every scan target goes up the moment it exists, before any scan
-      for(const o of enemies.concat(allies)) if((o.scan || o.scanSubs) && !o.dead && !o.scanned && !o.invuln && !(o.warp > 0)){
-        if(enemies.includes(o)) damageEnemy(o, 1e9, o.x, o.y, true, 'laser', null); else { o.hp = 0; }
+    if(mode === 'verlust'){
+      // the key ship of this run is lost two seconds after it has come out of
+      // its vortex or its hangar; a ship that cannot be hurt yet falls later
+      for(const o of byId(weg)) if(!o.dead && !(o.warp > 0) && !(o.warpOut > 0) && !o.invuln && !o.unhurt && !o.keepAlive){
+        o._wegT = (o._wegT || 0) + 1; if(o._wegT > 2) o.hp = 0;
       }
     }
-    if((mode === 'auftrag' || mode === 'schwach' || mode === 'kaempfer' || mode === 'zerstoerer') && s % 3 === 2){
+    if(mode === 'zerstoerer'){
+      // F227: every scan target goes up the moment it exists, before any scan.
+      // Only what the player can really shoot: his fire never harms a ship of
+      // our own side (the sentries of M17), and a hull nothing can hurt (the
+      // Lucifer of M20) is still there to be scanned, so he scans that one.
+      for(const o of enemies) if((o.scan || o.scanSubs) && !o.dead && !o.scanned && !(o.warp > 0)){
+        if(!o.invuln) damageEnemy(o, 1e9, o.x, o.y, true, 'laser', null);
+        else { o.scanned = true; if(o.subs) for(const x of o.subs) x.scanned = true; }
+      }
+      for(const o of allies) if((o.scan || o.scanSubs) && !o.dead && !(o.warp > 0)) o.scanned = true;
+    }
+    if((mode === 'auftrag' || mode === 'schwach' || mode === 'kaempfer' || mode === 'zerstoerer' || mode === 'verlust') && s % 3 === 2){
       // the open buttons: scan, fly over, destroy, disable
       const vis = [];
       for(const ob of (MLOG.objs || [])){
@@ -651,10 +674,14 @@ const HELPERS = (() => { const fsrc = fs.readFileSync(path.join(ROOT, 'fieldsim.
     const P = [], GEW = (def.abgleich && def.abgleich.gewollt) || {};
     const isGew = k => Object.keys(GEW).some(g => g === k || (g.endsWith('*') && k.startsWith(g.slice(0, -1))));
     const pp = (k, txt) => { k = 'pruefung:' + k; if(!isGew(k)) P.push('[' + k + '] ' + txt); };
-    if(runs[0].copy.length) pp('kopie', 'Ereigniskopie: ' + runs[0].copy.length + ' Feld(er) kommen nicht an:\n    ' + runs[0].copy.slice(0, 12).join('\n    '));
+    if(runs.length && runs[0].copy.length) pp('kopie', 'Ereigniskopie: ' + runs[0].copy.length + ' Feld(er) kommen nicht an:\n    ' + runs[0].copy.slice(0, 12).join('\n    '));
     // buttons: green in at least one run
     const st = {};
-    for(const r of runs) for(const o of r.objs){ const k = o.side + ': ' + o.txt; (st[k] = st[k] || {}); st[k][r.mode] = o.st; }
+    // a run that takes a key ship away on purpose may add a red result line that no
+    // normal player ever sees ('The Ramses is lost'): it can never turn green, so
+    // it is only judged here if one of the normal players has that button as well
+    const normal = new Set([].concat(...runs.filter(r => r.art !== 'verlust').map(r => r.objs.map(o => o.side + ': ' + o.txt))));
+    for(const r of runs) for(const o of r.objs) if(r.art !== 'verlust' || normal.has(o.side + ': ' + o.txt)){ const k = o.side + ': ' + o.txt; (st[k] = st[k] || {}); st[k][r.mode] = o.st; }
     const stS = v => { const c = {}; for(const x of Object.values(v)) c[x] = (c[x] || 0) + 1; return Object.entries(c).map(([a, b]) => b + 'x ' + a).join(' '); };
     for(const [k, v] of Object.entries(st)) if(!Object.values(v).includes('done')) pp('knopf:' + k.replace(/^\w+: /, ''), 'Knopf nie gruen: ' + k + ' (' + stS(v) + ' in ' + runs.length + ' Laeufen)');
     (def.ev || []).forEach((e, i) => { if(['nebenziel', 'bonus', 'ziel'].includes(e.w) && !runs.some(r => r.fired[i])) pp('knopf:' + String(e.a2 || '').toUpperCase(), 'Knopf erscheint in keinem Lauf: ' + e.w + ' "' + e.a2 + '" (Ausloeser ' + e.t + ' ' + e.a + ')'); });

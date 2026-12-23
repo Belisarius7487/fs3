@@ -237,6 +237,14 @@ function aiSecondary(e, x, y, lo, sec){
   else tgt = aiSmallTarget(e, x, y);
   if(!tgt) return false;
   const bomb = (w.cls === 'bomb');
+  // FS1 round 6 (M27): sent to knock out a subsystem (bef.sub) she drops no
+  // bombs on that ship - the order is to disarm her, not to sink her. Eight
+  // of ours had the Zenith down in eight seconds before she was disarmed.
+  if(bomb && e.bef && e.bef.t === 'chase' && e.bef.sub && tgt.uid && evIds(e.bef.z).indexOf(tgt.uid) >= 0) return false;
+  // And on guard she leaves a ship alone that holds its fire or has lost its
+  // guns: it is no threat to her ward, and to sink it is not her order.
+  if(bomb && ally && e.bef && e.bef.t === 'guard' &&
+     (tgt.holdFire || (typeof hasSubsystems === 'function' && hasSubsystems(tgt) && !subOK(tgt, 'weapons')))) return false;
   // The FS1 rounds have no sound of their own for the AI (v240): the MX-64's
   // and the Cyclops' stand in.
   sndStart((typeof SND_BUF === 'undefined' || SND_BUF['sec_'+key]) ? 'sec_'+key : (w.cls==='bomb' ? 'sec_cyclops' : 'sec_mx64'), x, 1, false, 'ai_sec', y);

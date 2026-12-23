@@ -2379,6 +2379,9 @@ function updateAllies(){
     }
     // Held above a sliver while the mission needs her (noKill, v169).
     if(a.keepAlive && a.hp < a.maxHp*0.05) a.hp = a.maxHp*0.05;
+    // FS1 round 6 (M26): untouchable, but no scenery - she keeps the hull she
+    // came with until 'freigeben' (damageEnemy() does the same for theirs).
+    if(a.unhurt){ if(a._uhp == null) a._uhp = a.hp; else if(a.hp < a._uhp) a.hp = a._uhp; }
     // F174 (M40): 'beschossen' for one of ours too. Enemy fire on allies
     // never passes through damageEnemy(), where EV_HIT is set, so a hit is
     // read off her hull here - the science cruisers lose their drive with
