@@ -3219,6 +3219,10 @@ function flakTurrets(e, ally, fl){
 // F174 (M44): a hostile ship standing hidden in the EMP field is silent
 // until her stage is revealed ('aufdecken'). Ours keep their old rule.
 function holdsFire(e){
+  // F234 (M10): neutral in the original (silent), or playing dead until she is
+  // provoked (holdFire). Asked only in ordEnemy() before, so a freighter that
+  // flies the old way (dockTo without an order) went on firing: the Turtles.
+  if(e && (e.silent || e.holdFire)) return true;
   // F221 (M23): the Lucifer over Vasuda Prime is scenery to the last turret
   // until a capital ship of ours is called in, not only with her beams.
   if(e && e.beamsWhenCalled && typeof CALLED_CAP !== 'undefined' && !CALLED_CAP) return true;

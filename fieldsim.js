@@ -10069,6 +10069,20 @@ scenario('F234 objectives pay: 1000 main, 500 bonus, half for a part, nothing fo
   // a bare result line is no order
   MLOG.objs = []; score = 100; mlogResult('done', 'JUST A LINE'); mlogLogButtons(); r.lineIsFree = score === 100;
   return r;`);
+// v610: 'silent' reached the ship, but a freighter on a dock run without an
+// order was never asked - the Turtles shot Silvio's wingmen down (M10).
+scenario('F234 neutral freighters never fire, not even when shot at', 'm=10', `
+  FS.fakeImages(); launchGame();
+  let seen = 0, shots = 0, max = 0;
+  const cf = capitalFire;
+  capitalFire = function(e){ const n = eBullets.length; cf(e); if(e.type==='freighter') shots += Math.max(0, eBullets.length - n); };
+  for(let k=0;k<2400;k++){ if(typeof briefOpen!=='undefined'&&briefOpen) briefClose();
+    player.hp = player.maxHp; update();
+    const T = enemies.filter(e=>/^T[1-4]$/.test(e.uid||'')); max = Math.max(max, T.length);
+    for(const t of T) if(!(t.warp>0)){ seen++; if(k===600) damageEnemy(t, 5, t.x, t.y, true); } }
+  capitalFire = cf;
+  const r = {fourTurtles: max === 4, seenInField: seen > 1000, noShots: shots === 0};
+  return r;`);
 scenario('F234 rocks and protected cargo bring nothing, a foe her hull', 'm=3', `
   const r = {}; FS.step(500);   // the cargo button comes after 3 s
 
