@@ -10211,6 +10211,44 @@ scenario('F223 M25: ten drones mend at the rate the mission sets', 'm=25', `
   for(let k=0;k<2500;k++){ clear(); FS.step(1); } const h0 = H.hp/H.maxHp; for(let k=0;k<2000;k++){ clear(); FS.step(1); }
   const pct = (H.hp/H.maxHp - h0)*100/20; r.pct = Math.round(pct*100)/100; r.atRate = H.hp >= H.maxHp || pct > I.repPct*0.85;
   return r;`);
+// F235 (Silvio 23.12.2026): a called ship comes in beside the player and finds
+// her own work: Fenris and destroyers attack, the Leviathan protects.
+const F235 = `
+  const M = SHEET_UPM, live = () => { player.hp = player.maxHp; };
+  const run = n => { for(let i=0;i<n;i++){ live(); FS.step(TICK_HZ); } };
+  const call = id => { score = 1e6; allyCd = 0; return callAlly(id) ? allies[allies.length-1] : null; };
+  const send = a => { allies.splice(allies.indexOf(a), 1); };
+`;
+scenario('F235 a called ship comes in left of the player, at his height, clear of the big foes', 'm=10', F235 + `
+  const r = {}; run(10);
+  for(const id of ['ter_fenris','ter_leviathan','ter_orion']) for(const [px,py] of [[700,500],[1000,600],[900,450]]){
+    player.x = px*M; player.y = py*M;
+    const a = call(id); const k = hullBox(a), n = id + '@' + px;
+    r[n + ' left'] = a.x + hullWidth(a.img)/2 < player.x;
+    r[n + ' near'] = (player.x - a.x)/M < 450 && Math.abs(player.y - a.y)/M < 260;
+    r[n + ' inField'] = a.x - ordHalfLen(a) > -1 && a.x + ordHalfLen(a) < MW + 1;
+    r[n + ' clear'] = enemies.every(e => !isCapital(e) || e.dead || Math.hypot(Math.max(0, Math.abs(a.x - hullBox(e).cx) - ordHalfLen(a) - hullBox(e).hw), Math.max(0, Math.abs(a.y - hullBox(e).cy) - halfH(a) - hullBox(e).hh)) >= 149*M);
+    send(a);
+  }
+  return r;`);
+scenario('F235 the Fenris attacks, the Leviathan protects', 'm=29', F235 + `
+  const r = {}; run(12);
+  const f = call('ter_fenris'); const x0 = f.x; run(12);
+  r.fenrisAttacks = !!f._job && f._job.kind === 'attack'; r.fenrisDrives = f.x - x0 > 20*M; send(f);
+  const l = call('ter_leviathan'); run(6);
+  r.leviathanGuards = !!l._job && l._job.kind === 'guard' && protShips().indexOf(l._job.t) >= 0;
+  return r;`);
+scenario('F235 with nothing to do she closes up to the player', 'm=7', F235 + `
+  const r = {}; run(12);
+  player.x = 200*M; const a = call('ter_fenris'); run(4); r.noJob = !a._job; const x0 = a.x;
+  player.x = 1200*M; run(12); r.follows = a.x - x0 > 20*M; r.stays = allies.indexOf(a) >= 0;
+  return r;`);
+scenario('F235 launchers of our big ships fire, never at a ship to be disabled', 'm=19', F235 + `
+  const r = {}; run(6); const a = call('ter_fenris'); let n = 0, bad = 0;
+  const o = aSecondary; aSecondary = function(x, y, fc, s, from, at){ if(from === a){ n++; if(!at || gunsSpare(at)) bad++; } return o.apply(this, arguments); };
+  for(let i=0;i<20;i++){ a.hp = a.maxHp; run(1); }
+  aSecondary = o; r.fires = n > 0; r.neverSpared = bad === 0; r.n = n;
+  return r;`);
 // FS2 round 2 (M61-M66)
 const R2_61 = ['LY','AC','AS','VI','LI','PI','TA','GE','SC','IB','AQ','CN','RA'];
 fs2run('M61 The Great Hunt: a realistic player', 61, {kps:2, maxSec:480, track:R2_61, extra:dpsCode({AS:1.2,IB:1.2})});

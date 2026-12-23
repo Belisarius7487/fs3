@@ -2977,7 +2977,11 @@ function fireSecondaries(e, cfg){
   if(!pts || !pts.length) return;
   // An escort launches only when there is something to launch at.
   // Without this the load went out on the clock, straight to the right.
-  const atg = (e.side==='ally') ? nearestEnemy(e.x, e.y) : null;
+  // F235: a big ship's launchers take what her turrets may take (gunTarget),
+  // within the reach of the round - never a ship that is only to be disabled.
+  const _big = e.side==='ally' && !e.small && !ordSmall(e);
+  const atg = _big ? gunTarget(e, 'A', e, pSpd(cfg.sec.spd)*TEMPO_K*ALLY_MSL_LIFE) :
+              (e.side==='ally') ? nearestEnemy(e.x, e.y) : null;
   if(e.side==='ally' && !atg){
     for(let i=0;i<e.secT.length;i++) if(e.secT[i]<30) e.secT[i]=30;
     return;
@@ -2993,6 +2997,7 @@ function fireSecondaries(e, cfg){
         if(e.secAmmo<=0) return;
         e.secAmmo--;
       }
+      if(_big){ aSecondary(pts[i].x, pts[i].y, e.faction, Object.assign({}, _cs, {aDmg:_cs.dmg}), e, atg); continue; }
       const lo = aiLoadout(e);
       // F164 (v400): a loadout the mission handed this wing beats the one its
       // hull carries by default. Without this the Ursas of M34 fired the AI
@@ -3020,9 +3025,12 @@ function fireSecondaries(e, cfg){
 // bomb our bombers launched went after the nearest fighter instead of the
 // hull they were flying their run on, and on the Lucifer it never reached a
 // reactor at all. focusOn is what smallTarget already set on the bomber.
-function aSecondary(x, y, fac, s, from){
-  const foc = (from && from.focusOn && !from.focusOn.dead &&
-               enemies.indexOf(from.focusOn) >= 0) ? from.focusOn : null;
+const ALLY_MSL_LIFE = 220;     // steps an escort's missile flies
+// at: the target a big ship's launcher has picked (F235); her round does the
+// same damage as a hostile launcher's (aDmg).
+function aSecondary(x, y, fac, s, from, at){
+  const foc = at || ((from && from.focusOn && !from.focusOn.dead &&
+               enemies.indexOf(from.focusOn) >= 0) ? from.focusOn : null);
   // F164 (v399): and the reactor its bomber is working, so the bomb does not
   // pick a different one on the way in.
   const far = (foc && from && from.aimReactor && !from.aimReactor.dead &&
@@ -3036,7 +3044,7 @@ function aSecondary(x, y, fac, s, from){
     x:x, y:y,
     vx:Math.cos(ang)*pSpd(s.spd)*TEMPO_K, vy:Math.sin(ang)*pSpd(s.spd)*TEMPO_K,
     w:isBomb?16:18, h:isBomb?16:6,
-    sec:true, type:s.type, homing:true, life:isBomb?300:220,
+    sec:true, type:s.type, homing:true, life:isBomb?300:ALLY_MSL_LIFE,
     target:foc, aimR:far,
     // F164 (M34): a wing with a loadout of its own carries its own warhead
     // (aDmg, from the weapon's line in 56_banks.js - a Harbinger is 3200,

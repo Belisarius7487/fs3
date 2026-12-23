@@ -1460,20 +1460,24 @@ function drawTicketMsgs(){
 function allyLabel(d){
   return (typeof currentEra !== 'undefined' && (currentEra === 'fs1' || currentEra === 'str')) ? String(d.label).replace(/^GV/, 'PV') : d.label;
 }
+// role (F235, Silvio 23.12.2026): what a called ship does of her own accord -
+// 'attack' goes for the foe's big ships, 'guard' for the ship to protect; with
+// no job of her own kind she takes the other one (callJob, 32_orders.js). A
+// hull without a role is not decided yet and holds where she came in.
 const ALLY_DEFS = {
-  ter_fenris:     {cls:'cruiser',   fac:'terran',  spr:'crfenris',     label:'GTC Fenris', era:['fs1','str','fs2']},
-  ter_leviathan:  {cls:'cruiser',   fac:'terran',  spr:'crleviathan',  label:'GTC Leviathan', era:['fs1','str','fs2']},
+  ter_fenris:     {cls:'cruiser',   role:'attack', fac:'terran',  spr:'crfenris',     label:'GTC Fenris', era:['fs1','str','fs2']},
+  ter_leviathan:  {cls:'cruiser',   role:'guard', fac:'terran',  spr:'crleviathan',  label:'GTC Leviathan', era:['fs1','str','fs2']},
   ter_aeolus:     {cls:'cruiser',   fac:'terran',  spr:'craeolus',     label:'GTC Aeolus', era:['fs2']},
   ter_deimos:     {cls:'corvette',  fac:'terran',  spr:'codeimos',     label:'GTCv Deimos', era:['fs2']},
   // Mission use only: the science vessel (the Plato, FS1 M5).
   ter_faustus:    {cls:'cruiser',   fac:'terran',  spr:'scfaustus',    label:'GTSC Faustus'},
-  ter_orion:      {cls:'destroyer', fac:'terran',  spr:'deorionright', label:'GTD Orion', era:['fs1','str','fs2']},
-  ter_hecate:     {cls:'destroyer', fac:'terran',  spr:'dehecate',     label:'GTD Hecate', era:['fs2']},
+  ter_orion:      {cls:'destroyer', role:'attack', fac:'terran',  spr:'deorionright', label:'GTD Orion', era:['fs1','str','fs2']},
+  ter_hecate:     {cls:'destroyer', role:'attack', fac:'terran',  spr:'dehecate',     label:'GTD Hecate', era:['fs2']},
   vas_aten:       {cls:'cruiser',   fac:'vasudan', spr:'craten',       label:'GVC Aten', era:['fs1','str','fs2']},
   vas_mentu:      {cls:'cruiser',   fac:'vasudan', spr:'crmentu',      label:'GVC Mentu', era:['fs2']},
   vas_sobek:      {cls:'corvette',  fac:'vasudan', spr:'cosobek',      label:'GVCv Sobek', era:['fs2']},
-  vas_typhon:     {cls:'destroyer', fac:'vasudan', spr:'detyphon',     label:'GVD Typhon', era:['fs1','str','fs2']},
-  vas_hatshepsut: {cls:'destroyer', fac:'vasudan', spr:'dehatshepsut', label:'GVD Hatshepsut', era:['fs2']},
+  vas_typhon:     {cls:'destroyer', role:'attack', fac:'vasudan', spr:'detyphon',     label:'GVD Typhon', era:['fs1','str','fs2']},
+  vas_hatshepsut: {cls:'destroyer', role:'attack', fac:'vasudan', spr:'dehatshepsut', label:'GVD Hatshepsut', era:['fs2']},
   // Kept as class destroyer on purpose: hull, weapons, targeting and
   // explosions all key off the class, and she needs none of that changed.
   // Only her placement and her deadline are special.
@@ -2023,7 +2027,7 @@ function callAlly(id){
   if(typeof rufHintDone === 'function') rufHintDone();
   STATS.escortsCalled++;
   plogCall(a, cost);
-  if(!a.colossus) assignStation(a);   // she has one station and it is the top
+  if(!a.colossus) callStation(a);     // beside the player (F235); the Colossus has one station, the top
   allies.push(a);
   setCallMenu(false);
   // The enemy notices. First answer comes after a short delay rather than

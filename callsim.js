@@ -135,7 +135,7 @@ const world = `
   let score = 1e9; function allyCost(id){ return 1; }
   function mkAlly(id){ return {id:id}; }
   function initSubsystems(){}
-  function assignStation(){}
+  function assignStation(){} function callStation(){}
   function setCallMenu(){}
   let capBomberCd=0; const CAP_BOMBER_DELAY=0;
   // One fleet per cycle here; the Shivan cycle's tabs are fieldsim's.

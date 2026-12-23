@@ -10,6 +10,7 @@
 //   {t:'depart', node:'ID'}              leave by jump, in that node or here
 //   {t:'ram', z:'ID'}                    ram ship ID
 //   {t:'guard', z:'ID'}                  protect ship ID (small craft: her attackers)
+//   {t:'called', role:'attack'}          a ship the player called: finds her own job (F235)
 // The behaviour of an order is the same for every ship. The class only acts
 // through the sheet values: top speed, acceleration and braking time, turn
 // rate and its run-up (inertia), fixed guns or turrets.
@@ -258,6 +259,13 @@ function ordMove(o){
       if(b.t === 'chase' && d < ordHalfLen(o) + ordHalfLen(t) + ORD_STANDOFF_M*SHEET_UPM) vd = 0;
       if(b.t === 'ram' && ordRamHit(o, t)) return null;
     }
+  } else if(b.t === 'called'){
+    const c = callDrive(o);
+    if(c){
+      hd = c.hd; vd = c.vd; o._dist = c.d;
+      // A giant that cannot turn does not run away from her job.
+      if(o.noTurn && Math.abs(ordWrap(hd - o.head)) > Math.PI/2) vd = 0;
+    }
   } else if(b.t === 'depart'){
     const n = (b.node && typeof jnById === 'function') ? jnById(b.node) : null;
     if(!n){ if(ordNavOK(o)) ordJumpOut(o); return null; }
@@ -335,6 +343,144 @@ function ordAlly(a){
   }
   allyFire(a);
   updateBeams(a);
+  // F235: the launchers of our big ships never fired, the foe's always did
+  // (GRUNDREGELN 4: every capital ship fights with her standard weapons).
+  if(!a.noFire && subOK(a, 'weapons')) fireSecondaries(a, WPN[a.type]);
+}
+
+// ── SHIPS THE PLAYER CALLS (F235, Silvio 23.12.2026) ─────────
+// She jumps in to the left of the player, at his height, nose to the right,
+// and then finds her own work: an attacker (Fenris, destroyers) goes for the
+// ships marked to destroy, then for any other big foe; a protector
+// (Leviathan) for the protected ship in the most danger. With no job of her
+// kind she takes the other one, with none at all she closes up to the player.
+// She keeps a job until it is done, so she does not swing between two.
+// Ships marked to disable are never her target (gunsSpare).
+const CALL_GAP_M = 60;         // clear water between her bow and the player
+const CALL_FOE_M = 150;        // ... and to the hull of a hostile capital ship
+const CALL_OWN_M = 10;         // ... and to any other big hull
+const CALL_STEP_M = 25;        // grid of the search for a free place
+const CALL_FOLLOW_M = 300;     // the player further off than this: she follows ...
+const CALL_FOLLOW_STOP_M = 150;// ... until she is this close again (both from her hull)
+const CALL_WARD_M = 80;        // a protector holds this far off her ward's hull
+const CALL_REACH = 0.8;        // an attacker closes to this share of her guns' reach
+const CALL_LOOK = 50;          // steps between two looks for work
+
+function callStation(a){
+  applySheet(a);
+  const f = ordField(), U = SHEET_UPM, hl = ordHalfLen(a), hh = halfH(a);
+  const x0 = f.x0 + hl, x1 = Math.max(x0, f.x1 - hl), y0 = f.y0 + hh, y1 = Math.max(y0, f.y1 - hh);
+  const wx = Math.max(x0, Math.min(x1, player.x - CALL_GAP_M*U - hl));
+  const wy = Math.max(y0, Math.min(y1, player.y));
+  const list = [];
+  for(const o of enemies.concat(allies)){
+    if(o === a || o.dead || o.small || ordSmall(o) || o.warpOut > 0 || o.type === 'asteroid' || o.type === 'container') continue;
+    const b = hullBox(o);
+    list.push({b:b, need:(o.side !== 'ally' && isCapital(o) ? CALL_FOE_M : CALL_OWN_M)*U});
+  }
+  // Room left over at the tightest neighbour; 0 and more is a free place.
+  const room = function(x, y){
+    let m = 1e9;
+    for(const q of list){
+      const dx = Math.max(0, Math.abs(x - q.b.cx) - hl - q.b.hw), dy = Math.max(0, Math.abs(y - q.b.cy) - hh - q.b.hh);
+      m = Math.min(m, Math.hypot(dx, dy) - q.need);
+    }
+    return m;
+  };
+  let bx = wx, by = wy;
+  if(room(wx, wy) < 0){
+    // The nearest free place: to the left before up or down, to the right
+    // only when nothing else is free. None at all: the roomiest one.
+    let bc = 1e12, br = -1e12, rx = wx, ry = wy;
+    const st = CALL_STEP_M*U;
+    const try1 = function(x, y){
+      const r = room(x, y);
+      if(r > br){ br = r; rx = x; ry = y; }
+      if(r < 0) return;
+      const c = (x <= wx ? wx - x : 3*(x - wx)) + 1.5*Math.abs(y - wy);
+      if(c < bc){ bc = c; bx = x; by = y; }
+    };
+    for(let i = -Math.ceil((wx - x0)/st); i <= Math.ceil((x1 - wx)/st); i++)
+      for(let j = -Math.ceil((wy - y0)/st); j <= Math.ceil((y1 - wy)/st); j++)
+        try1(Math.max(x0, Math.min(x1, wx + i*st)), Math.max(y0, Math.min(y1, wy + j*st)));
+    if(bc >= 1e12){ bx = rx; by = ry; }
+  }
+  a.x = a.warpX = a.targetX = bx; a.y = a.warpY = by; a.vy = 0;
+  a.minY = y0; a.maxY = y1;
+  const d = ALLY_DEFS[a.id];
+  a.bef = {t: d && d.role ? 'called' : 'none', role: d && d.role};
+}
+
+// How near she has to come for all her guns to reach.
+function callReach(o){
+  let r = Infinity;
+  const p = (mountsFor(o.img) || {}).primary || [];
+  for(let i = 0; i < p.length; i++) r = Math.min(r, gunRange(capGun(o, i)));
+  return r;
+}
+function callFoe(e){
+  return !(e.dead || e.warp > 0 || e.warpOut > 0 || e.scenery || e.invuln || e.hidden || e.ignored || e.neutral ||
+           ordSmall(e) || e.type === 'asteroid' || e.type === 'container' || neutralLike(e) || gunsSpare(e));
+}
+function callAttackJob(o){
+  let best = null, bs = 1e18;
+  for(const e of enemies){
+    if(!callFoe(e)) continue;
+    const marked = objMark(e) === 'destroy';
+    if(!marked && !isCapital(e)) continue;
+    const s = Math.hypot(e.x - o.x, e.y - o.y) + (marked ? 0 : 1e9);
+    if(s < bs){ bs = s; best = e; }
+  }
+  return best;
+}
+function callThreat(p){
+  let th = 0;
+  for(const e of protAttackers(p)) th += protWeight(e);
+  return th;
+}
+function callGuardJob(o){
+  let best = null, bs = -1e18;
+  for(const p of protShips()){
+    if(p === o) continue;
+    const s = callThreat(p)*1e9 - Math.hypot(p.x - o.x, p.y - o.y);
+    if(s > bs){ bs = s; best = p; }
+  }
+  return best;
+}
+function callJob(o){
+  const j = o._job, own = o.bef.role;
+  const live = j && !j.t.dead && (j.kind === 'attack' ? enemies.indexOf(j.t) >= 0 && callFoe(j.t)
+                                                      : protShips().indexOf(j.t) >= 0);
+  // A ward nobody attacks is left for one in danger; anything else she finishes.
+  if(live && j.kind === own && !(own === 'guard' && !callThreat(j.t))) return j;
+  for(const kind of own === 'guard' ? ['guard', 'attack'] : ['attack', 'guard']){
+    if(live && j.kind === kind && kind !== 'guard') return j;
+    const t = kind === 'guard' ? callGuardJob(o) : callAttackJob(o);
+    if(!t) continue;
+    if(live && kind === 'guard' && j.kind === 'guard' && !callThreat(t)) return j;
+    return {kind:kind, t:t};
+  }
+  return null;
+}
+// Where she steers this step: heading, wanted speed, distance. null: she holds.
+function callDrive(o){
+  if(o._jobT == null || --o._jobT <= 0){ o._job = callJob(o); o._jobT = CALL_LOOK; }
+  const j = o._job, U = SHEET_UPM, hl = ordHalfLen(o);
+  let t, near, far;
+  if(j && !j.t.dead){
+    t = j.t;
+    const hulls = hl + ordHalfLen(t);
+    near = j.kind === 'guard' ? hulls + CALL_WARD_M*U
+         : Math.max(hulls + CALL_WARD_M*U, Math.min(hulls + ORD_STANDOFF_M*U, callReach(o)*CALL_REACH));
+    far = near*1.1;
+  } else {
+    if(!player || player.dead || GS !== 'playing') return null;
+    t = player; near = hl + CALL_FOLLOW_STOP_M*U; far = hl + CALL_FOLLOW_M*U;
+  }
+  const d = Math.hypot(t.x - o.x, t.y - o.y);
+  if(d > far) o._callGo = true; else if(d < near) o._callGo = false;
+  if(!o._callGo) return null;
+  return {hd: Math.atan2(t.y - o.y, t.x - o.x), vd: o.spd || 0, d: d};
 }
 
 // ── WINGMEN AND PROTECTED SHIPS ──────────────────────────────
