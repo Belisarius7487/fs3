@@ -1682,7 +1682,7 @@ scenario('New look: no Courier left in these', 'm=50', `
   const cap = enemies.find(e=>e.type==='cruiser'||e.type==='corvette') || enemies[0];
   SUB_MSGS.push({x:300, y:250, txt:'DOCKED', life:150, ml:150, ally:true, tone:'good'});
   TICKET_MSGS.push({x:320, y:260, kind:'cruiser', life:150, ml:150, rep:false});
-  ptsShow(1000, 'TEST', 'good');
+  ptsShow(1000, 'good');
   notice('TEST NOTICE', 'info');
   ctx.fillText = function(){ if(inside) used.push(ctx.font); return of.apply(this, arguments); };
   objAnnounce('NEW OBJECTIVE', 'TEST', 'new'); objCard.t0 = fc - 40;

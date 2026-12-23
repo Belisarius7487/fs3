@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Offen: Supportschiffe in Spielernähe (nur Frage) | v606 |
+| F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Offen: Supportschiffe in Spielernähe (nur Frage) | v607 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
 | F231 | **Silvios Test v602 (23.12.2026)**: M26 Kapseln starten aus der echten Fighterbay der Arcadia statt am unteren Ausleger, Hope früher bei der Faustus; M29 leichter, verlorene Staffeln werden ersetzt; M30 Gladiator springt am Ende mit ab. Neue Prüfung `startdeck` | v603 |
@@ -108,12 +108,12 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 - **Gebaut v599:** Auslöser `gescannt` kennt `ohneRest` (zu wenige Schiffe übrig, um n je zu erreichen) und `vorhandene`; neuer Auslöser `keineFracht` (keine der Kennungen hat ein lebendes Schiff); `soll:'auto'` am Scan-Knopf zählt die gesehenen Kennungen. M7: Falle (umbenennen, kette, AJ1) löst mit `ohneRest` auch ohne n Scans aus, bei `keineFracht` nach 5 s wird der Scan-Auftrag rot (`merken lost`), die Wächter bleiben. **Neue Prüfung:** Spieler `zerstoerer` in `tools/abgleich.js` (nur Missionen mit Scan-Auftrag, ein Lauf): zerstört jedes Scanziel jede Sekunde, scannt nie. Gegen v597 rot (Mission endet nicht), gegen v599 grün (Ende bei 68 s). Auch alle anderen Scan-Missionen laufen jetzt damit.
 - **v600:** `zerstoerer` zerstört nur noch, was der Spieler wirklich treffen kann (eigene Schiffe nimmt sein Feuer nie mit, Unverwundbares scannt er), weiter rot gegen v598. **Zweiter Spieler `verlust`:** je ein Lauf je eigenem Schlüsselschiff, das 2 s nach seiner Ankunft verloren geht; gegen eine absichtlich kaputte M26 rot. Fund: M13 endete nie, wenn die Pinnacle früh fällt (Transporter warteten ewig). Jetzt: Auftrag rot, Transporter springen ab, Mission endet.
 
-## F234 — Items abschaffen, Punktverlust beim Tod, Supportschiffe in Spielernähe (23.12.2026), v606, Urteil offen
+## F234 — Items abschaffen, Punktverlust beim Tod, Supportschiffe in Spielernähe (23.12.2026), v607, Urteil offen
 
 **Gebaut in v606** (Silvios Go 23.12.2026: „ja das passt, du hast mein Go“):
 
 - Reparatur- und Lebens-Items, Leben und die Wartezeit am Missionsende sind entfernt. Start mit 0 Punkten.
-- Zielpunkte (`mlogPayObjectives`, 70_ui.js): Haupt 1000, Neben/Bonus 500, Teilerfolg halb, Fehlschlag 0; Anzeige oben in der Mitte (grün, gelb, rot). Ändert die Mission ein Ergebnis später, werden die Punkte berichtigt.
+- Zielpunkte (`mlogPayObjectives`, 70_ui.js): Haupt 1000, Neben/Bonus 500, Teilerfolg halb, Fehlschlag 0; Anzeige in der Leiste neben SCORE (grün, gelb, rot), nacheinander, ohne Zielnamen (v607; in v606 stand sie auf dem Spielfeld, ohne Silvios Entscheidung: „Wo haben wir beschlossen, dass die Punkteanzeigen auf dem Spielfeld dargestellt werden?“). Ändert die Mission ein Ergebnis später, werden die Punkte berichtigt.
 - Tod: −1000 (`DEATH_COST`), unter 1000 Game Over, danach dieselbe Mission mit dem Punktestand von ihrem Beginn (`restartMission`). Übungsmodus: Tod kostet nichts.
 - Rufpreis = Datenblatt-Hülle (Fenris 340, Leviathan 839, Orion 34.483), Rückgabe = Resthülle.
 - Abzüge −900, entkommene Gegner und entkommene Frachter gestrichen. Asteroiden und Schiffe/Kisten mit Schutzauftrag geben keine Punkte. Das Protokoll nennt die echten Punkte. FS2-Waffen bleiben nach einem Tod freigeschaltet (`scoreTop`).

@@ -309,13 +309,13 @@ function draw(){
   // back before the strip is drawn.
   ctx.setTransform(RES_X, 0, 0, RES_Y, 0, 0);
   drawHUD();
+  drawPtsMsgs();                          // F234: in the bar
   // Blackout is drawn over the strip rather than skipping it, so the
   // instruments visibly fail instead of quietly disappearing.
   drawEmpHudGlitch();
   // F89: no countdown row - the corners of the ship run grey instead
   drawPlogCard();
   drawFieldBanner();
-  drawPtsMsgs();                          // F234
   tickFps();
   drawFps();
   drawObjCount();
@@ -1333,35 +1333,30 @@ function mlogPayObjectives(now){
     const p = objPts(o);
     score = Math.max(0, score + p - (o.paid||0));
     o.paid = p; o.paidSt = o.st;
-    ptsShow(p, o.kurz || o.txt, o.st === 'done' ? 'good' : (o.st === 'part' ? 'part' : 'bad'));
+    ptsShow(p, o.st === 'done' ? 'good' : (o.st === 'part' ? 'part' : 'bad'));
   }
 }
-// The points as they come and go: green for a success, yellow for a partial
-// one, a red +0 for a failure, red for a death.
-const PTS_TIME = 300, PTS_IN = 12, PTS_FADE = 60;
+// The points as they come and go, in the bar beside the word SCORE (Silvio,
+// 23.12.2026: not on the field): green for a success, yellow for a partial
+// one, a red +0 for a failure, red for a death. One after the other when
+// several come at once, each a little shorter then.
+const PTS_TIME = 250, PTS_TIME_MORE = 130, PTS_IN = 10, PTS_FADE = 30;
 const PTS_COL = {good:'#4dff88', part:'#ffcc44', bad:'#ff5533'};
 let PTS_MSGS = [];
-function ptsShow(n, name, tone){
-  PTS_MSGS.push({txt:(n < 0 ? '-' : '+')+Math.abs(n), name:String(name||'').toUpperCase(), tone:tone, t0:fc});
-  if(PTS_MSGS.length > 5) PTS_MSGS.shift();
+function ptsShow(n, tone){
+  PTS_MSGS.push({txt:(n < 0 ? '-' : '+')+Math.abs(n), tone:tone, t0:null});
 }
 function drawPtsMsgs(){
-  PTS_MSGS = PTS_MSGS.filter(function(m){ return fc - m.t0 < PTS_TIME; });
-  let y = HUD_H + 44;
-  for(const m of PTS_MSGS){
-    const age = fc - m.t0;
-    const a = age < PTS_IN ? age/PTS_IN : (age > PTS_TIME-PTS_FADE ? (PTS_TIME-age)/PTS_FADE : 1);
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, Math.min(1, a));
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
-    ctx.fillStyle = PTS_COL[m.tone]; ctx.font = thValue(24, true);
-    ctx.fillText(m.txt, W/2, y);
-    if(m.name){ ctx.fillStyle = TH('textBright'); ctx.font = thValue(11, true); ctx.fillText(thFit(m.name, 360), W/2, y+19); }
-    ctx.restore();
-    y += m.name ? 46 : 32;
-  }
-  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  const m = PTS_MSGS[0]; if(!m) return;
+  if(m.t0 == null) m.t0 = fc;
+  const age = fc - m.t0, T = PTS_MSGS.length > 1 ? PTS_TIME_MORE : PTS_TIME;
+  if(age >= T){ PTS_MSGS.shift(); return; }
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, age/PTS_IN, (T-age)/PTS_FADE));
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = PTS_COL[m.tone]; ctx.font = thValue(11, true);
+  ctx.fillText(m.txt, 68, 9);
+  ctx.restore();
 }
 function mlogLogButtons(){
   mlogPayObjectives();

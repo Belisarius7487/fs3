@@ -1007,7 +1007,7 @@ function playerDie(){STATS.livesLost++; player.mvx=0; player.mvy=0;
   if(!practiceMode){
     if(!canPayDeath()){GS='gameover';gameOverAt=performance.now();return;}
     plogLoss('death'); score = Math.max(0, score - DEATH_COST);
-    ptsShow(-DEATH_COST, '', 'bad');
+    ptsShow(-DEATH_COST, 'bad');
   }
   player.hp=player.maxHp;
   // F164 (v404): where he comes back. A mission that names a ship puts him
