@@ -122,6 +122,7 @@ Silvios Worte (23.12.2026):
 - Zu beachten: in FS2 hängen Waffen am aktuellen Punktestand (`weaponOpen`), ein Punktverlust würde sie wieder sperren.
 - Silvio, 23.12.2026: „Die Fehler müssen natürlich behoben werden. Aber wie machen wir das mit den Punkten? Erreichte Ziele sollten definitiv Punkte geben“. Offen: Werte je Ziel, danach Höhe des Punktverlusts.
 - Silvio, 23.12.2026, zu Zielen, die die Flügelmänner allein schaffen: „die Arbeit der Flügelmänner wird dem Spieler gutgeschrieben, aber den Spieler selbst bekommt dann keine Punkte für Abschüsse, daher ist das vertretbar“. Also: Zielpunkte immer, Abschusspunkte nur für eigene Treffer.
+- Zerstörer sind KEIN Punkteproblem (Silvio: allein „praktisch nicht machbar“, nachgemessen im Nachbau mit Dauerfeuer, höchstens 120 s): Anteil des Spielers M21 rund 4.000, M29 rund 7.700, M30 rund 1.900. Keine Obergrenze nötig.
 
 ## F233 — M29: Omegas drehten vor dem Absprung (23.12.2026), v605, Urteil offen
 
