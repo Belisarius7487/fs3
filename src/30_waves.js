@@ -5981,11 +5981,11 @@ const SCRIPT_WAVES = {
                   'Escape Pods.\n'+
                   'The PVD Hope is on its way, but no ETA can be given.',
              ziele:['Protect the Aquilae Communications', 'Get the escape pods aboard the Hope']}, u:[
-       {id:'IN', c:'in', n:1, spr:'inarcadia', side:'ally', x:245.9, y:138.0, noShield:true, still:true, noWarp:true, stay:true, label:'GTI Aquilae Installation', bef:{t:'stay'}},
+       {id:'IN', c:'in', n:1, spr:'inarcadia', side:'ally', x:245.9, y:138.0, noShield:true, still:true, noWarp:true, stay:true, label:'GTI Aquilae Installation', hurt:0.31, bef:{t:'stay'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:36.0, y:274.2, bef:{t:'guard', z:'H1+H2+H3+H4'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:42.6, y:287.3, bef:{t:'guard', z:'H1+H2+H3+H4'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:35.1, y:300.5, bef:{t:'guard', z:'H1+H2+H3+H4'}},
-       {id:'HO', c:'de', n:1, spr:'detyphon', side:'ally', wait:true, x:210.8, y:225.9, warpIn:true, noShield:true, stay:true, label:'PVD Hope', bef:{t:'wp', p:[[324.9,337.8]]}},
+       {id:'HO', c:'de', n:1, spr:'detyphon', side:'ally', wait:true, x:153.7, y:379.6, warpIn:true, noShield:true, stay:true, label:'PVD Hope', bef:{t:'wp', p:[[313.5,379.6]]}},
        {id:'AC', c:'cr', n:1, spr:'scfaustus', side:'ally', x:518.6, y:348.8, noShield:true, still:true, stay:true, noWarp:true, mark:'protect', label:'Aquilae Communications', bef:{t:'stay'}},
        {id:'WD', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:549.3, y:348.8, noShield:true, bef:{t:'stay'}},
        {id:'WD', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:487.8, y:348.8, noShield:true, bef:{t:'stay'}},
@@ -11608,6 +11608,8 @@ const ALLY_ID = {
   scimhotep:'vas_imhotep', incheops:'vas_cheops', inastbase:'ter_talus',
   // STR round 3 (Bad Blood)
   inabydos:'vas_abydos',
+  // F229: was missing, so the Aquilae installation of M26 came out as an Aten
+  inarcadia:'ter_arcadia',
   // STR round 4 (Blood of the Innocents)
   inkarnak:'vas_karnak'
 };

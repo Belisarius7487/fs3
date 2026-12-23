@@ -511,6 +511,14 @@ function runInPage({MAXS, mode, weg, D, STOER}){
     }
     if(R.errs.length) break;
     for(const o of enemies.concat(allies)) if(o.uid){ R.seen[o.uid] = 1; R.alive[o.uid] = (R.alive[o.uid] || 0); }
+    // F229 (Silvio 23.12.2026: "In M26 war die Installation ein Aten Kreuzer"): the hull
+    // that is really in the field must be the one the mission names; a hull missing
+    // from ALLY_ID used to fall back to an Aten without a word
+    for(const o of enemies.concat(allies)) if(o.uid && o.img && !o._rumpfOk){
+      o._rumpfOk = 1;
+      const norm = x => String(x).replace(/^deorionleft$/, 'deorionright'), us = (D.u || []).filter(u => u.id === o.uid && u.spr);
+      if(us.length && !us.some(u => norm(u.spr) === norm(o.img))) (R.rumpf = R.rumpf || {})[o.uid] = us[0].spr + ' > ' + o.img;
+    }
     { const now = {}; for(const o of enemies.concat(allies)) if(o.uid && !o.dead) now[o.uid] = (now[o.uid] || 0) + 1;
       for(const k of Object.keys(R.last || {})) if((now[k] || 0) < R.last[k]) R.losses.push(s + ' s ' + k + ' -' + (R.last[k] - (now[k] || 0)));
       R.last = now; }
@@ -675,6 +683,8 @@ const HELPERS = (() => { const fsrc = fs.readFileSync(path.join(ROOT, 'fieldsim.
     const isGew = k => Object.keys(GEW).some(g => g === k || (g.endsWith('*') && k.startsWith(g.slice(0, -1))));
     const pp = (k, txt) => { k = 'pruefung:' + k; if(!isGew(k)) P.push('[' + k + '] ' + txt); };
     if(runs.length && runs[0].copy.length) pp('kopie', 'Ereigniskopie: ' + runs[0].copy.length + ' Feld(er) kommen nicht an:\n    ' + runs[0].copy.slice(0, 12).join('\n    '));
+    { const rf = Object.assign({}, ...runs.map(r => r.rumpf || {}));
+      for(const [k, v] of Object.entries(rf)) pp('rumpf:' + k, 'Falscher Rumpf im Feld: ' + k + ' (Mission > Spiel) ' + v); }
     // buttons: green in at least one run
     const st = {};
     // a run that takes a key ship away on purpose may add a red result line that no

@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F229 | **M26: Station war ein Aten statt der Arcadia** (Silvio, 23.12.2026: „In M26 war die Installation ein Aten Kreuzer. Wieso hast du dazu nichts gesagt?“). Behoben, Hope neu gestellt, neue Prüfung auf falsche Rümpfe | v601 |
 | F228 | **FS1 Runde 6 (M26 bis M30), von Opus geprüft und umgebaut** (Silvio 22.12.2026: „Da du mit Sonnet wieder Scheiße gebaut hast, darf Opus deinen Bau jetzt nochmal prüfen“). Funde und Messwerte im Abschnitt F228; Silvio hat noch zu entscheiden, ob shivanische Bomber echte Bomben tragen | v600 |
 | F227 | **M7 Plotstopper behoben** (alle Container zerstört vor dem ersten Scan). Prüfungen `zerstoerer` und `verlust` in tools/abgleich.js; `verlust` fand einen weiteren Hänger in M13 (Pinnacle verloren), behoben | v600 |
 | F226 | **Asteroiden: Staubexplosion statt Schiffs-Druckwelle** (Silvio, 22.12.2026), v597: kurzer Blitz mit Funken, strukturierte braune Staubwolke (FS-Rauchbilder), Staubstreifen, kantige drehende Gesteinsbrocken mit Staubspur; Silvio sah die Bilder: „das hat was“; `&dustfx=0` = alt | v597 |
@@ -102,12 +103,20 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 - **Gebaut v599:** Auslöser `gescannt` kennt `ohneRest` (zu wenige Schiffe übrig, um n je zu erreichen) und `vorhandene`; neuer Auslöser `keineFracht` (keine der Kennungen hat ein lebendes Schiff); `soll:'auto'` am Scan-Knopf zählt die gesehenen Kennungen. M7: Falle (umbenennen, kette, AJ1) löst mit `ohneRest` auch ohne n Scans aus, bei `keineFracht` nach 5 s wird der Scan-Auftrag rot (`merken lost`), die Wächter bleiben. **Neue Prüfung:** Spieler `zerstoerer` in `tools/abgleich.js` (nur Missionen mit Scan-Auftrag, ein Lauf): zerstört jedes Scanziel jede Sekunde, scannt nie. Gegen v597 rot (Mission endet nicht), gegen v599 grün (Ende bei 68 s). Auch alle anderen Scan-Missionen laufen jetzt damit.
 - **v600:** `zerstoerer` zerstört nur noch, was der Spieler wirklich treffen kann (eigene Schiffe nimmt sein Feuer nie mit, Unverwundbares scannt er), weiter rot gegen v598. **Zweiter Spieler `verlust`:** je ein Lauf je eigenem Schlüsselschiff, das 2 s nach seiner Ankunft verloren geht; gegen eine absichtlich kaputte M26 rot. Fund: M13 endete nie, wenn die Pinnacle früh fällt (Transporter warteten ewig). Jetzt: Auftrag rot, Transporter springen ab, Mission endet.
 
+## F229 — M26: Station war ein Aten statt der Arcadia (23.12.2026), v601, Urteil offen
+
+- „In M26 war die Installation ein Aten Kreuzer. Wieso hast du dazu nichts gesagt?“ / „wieso übersiehst du sowas offensichtliches?“
+- Ursache: Der Arcadia-Rumpf fehlte in der Zuordnung eigener Großkampfschiffe (`ALLY_ID`), das Spiel nahm dann stillschweigend den Aten. Betraf v599 und v600, nur M26. Jetzt `ter_arcadia` ohne Sonderwerte.
+- Mit der echten Station (34 483 Hülle) gilt wieder der Entwurf: 31 % Hülle, sie fällt durch die Lucifer nach ca. 36 s. Die v599/v600-Angabe „volle Hülle“ beruhte auf dem Aten. Die Hope startet jetzt 350/850 und fährt nach 714/850, sonst steckte sie in der Station.
+- Gemessen je 3 Läufe: starker Spieler 3 von 3, schwacher 1 von 3, untätiger 0 von 3; Mission 94 bis 107 s.
+- Neue Prüfung `rumpf` in tools/abgleich.js (Stufe `nachbau`): das Modell im Feld muss das der Mission sein. Gegen v600 rot.
+
 ## F228 — FS1 Runde 6: M26 bis M30 neu gebaut (22.12.2026), v600, Urteil offen
 
 **Prüfung durch Opus (v600), Silvio: „Da du mit Sonnet wieder Scheiße gebaut hast, darf Opus deinen Bau jetzt nochmal prüfen“.** Was hier steht, geht den v599-Angaben darunter vor.
 - Das Abgleichwerkzeug verglich M24 bis M30 mit den falschen Originaldateien (`abgleich.datei` fehlte); viele Befehle stimmten deshalb nicht. Jetzt gelten in M26 bis M30 die Befehle des Originals, erfundene Wellen in M26 sind weg.
 - Global: Bomber mit dem Befehl, ein Subsystem auszuschalten, werfen keine Bomben auf das Schiff (Zenith starb sonst in 8 s). Bewacher bleiben bei ihrem Schützling; zwei Staffeln, die sich gegenseitig bewachen, treiben nicht mehr aus dem Feld. Schiffe mit festgelegtem Ziel (`fireOnly`) schießen auch ihre Raketen nur dorthin (Lucifer traf die Aquilae Communications). Neues Feld `unhurt` (nimmt keinen Schaden bis `freigeben`), `allyNahe` kennt `wer`.
-- M26: Kapseln unverwundbar bis 10 s nach dem Fall der Station, Bomber kommen alle 20 s nach der Uhr. Gemessen je 4 Läufe: starker Spieler 3 von 4 Erfolg, schwacher 2 von 4, untätiger 1 von 4.
+- M26: Kapseln unverwundbar bis 10 s nach dem Fall der Station, Bomber kommen alle 20 s nach der Uhr. Messwerte und Station siehe F229.
 - M27: Altair-Knoten steht im Feld, Alpha/Beta/Gamma schalten Kommunikation und Waffen der Zenith aus wie im Original, 50 bis 78 s. Gelingt auch bei untätigem Spieler.
 - M28: Lucifer ganz im Feld und frei vom Knoten, feuert nicht und wird ignoriert; fällt die Rosetta vor dem Transfer, endet die Mission bald statt nach 3 Minuten.
 - M29: Omegas überlappen nicht mehr, Aries und Virgo starten aus der Anvil und kommen nicht mehr, sobald sie zerstört ist.

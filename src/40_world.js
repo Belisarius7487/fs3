@@ -1700,6 +1700,10 @@ const ALLY_DEFS = {
   ter_halkins:    {cls:'cruiser',   fac:'terran',  spr:'frchronos',    label:'GTFr Halkins', noFire:true},
   ter_tombaugh:   {cls:'destroyer', fac:'terran',  spr:'inarcadia',    label:'Tombaugh Station',
                    stay:true, hullMul:1.5},
+  // F229 (M26): an Arcadia installation of a rebuilt mission, straight from the
+  // data sheet, no hull factor of its own.
+  ter_arcadia:    {cls:'destroyer', fac:'terran',  spr:'inarcadia',    label:'GTI Arcadia',
+                   stay:true},
   // M28 (F142): the Aquilae installation the Lucifer burns down. Tougher
   // than Tombaugh on purpose - Silvio, 24.11.2026: "So schnell schafft es
   // nicht mal die Lucifer die Station zu zerstoeren", so she has to hold
