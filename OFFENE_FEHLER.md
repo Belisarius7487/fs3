@@ -32,7 +32,8 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Offen: Supportschiffe in Spielernähe (nur Frage) | v610 |
+| F235 | **Gerufene Supportschiffe in Spielernähe** (Silvio, 23.12.2026: Frage nach den Folgen, kein Bauauftrag). Folgen gemessen, Entscheidung liegt bei Silvio | nicht gebaut |
+| F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
 | F231 | **Silvios Test v602 (23.12.2026)**: M26 Kapseln starten aus der echten Fighterbay der Arcadia statt am unteren Ausleger, Hope früher bei der Faustus; M29 leichter, verlorene Staffeln werden ersetzt; M30 Gladiator springt am Ende mit ab. Neue Prüfung `startdeck` | v603 |
@@ -107,6 +108,17 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 
 - **Gebaut v599:** Auslöser `gescannt` kennt `ohneRest` (zu wenige Schiffe übrig, um n je zu erreichen) und `vorhandene`; neuer Auslöser `keineFracht` (keine der Kennungen hat ein lebendes Schiff); `soll:'auto'` am Scan-Knopf zählt die gesehenen Kennungen. M7: Falle (umbenennen, kette, AJ1) löst mit `ohneRest` auch ohne n Scans aus, bei `keineFracht` nach 5 s wird der Scan-Auftrag rot (`merken lost`), die Wächter bleiben. **Neue Prüfung:** Spieler `zerstoerer` in `tools/abgleich.js` (nur Missionen mit Scan-Auftrag, ein Lauf): zerstört jedes Scanziel jede Sekunde, scannt nie. Gegen v597 rot (Mission endet nicht), gegen v599 grün (Ende bei 68 s). Auch alle anderen Scan-Missionen laufen jetzt damit.
 - **v600:** `zerstoerer` zerstört nur noch, was der Spieler wirklich treffen kann (eigene Schiffe nimmt sein Feuer nie mit, Unverwundbares scannt er), weiter rot gegen v598. **Zweiter Spieler `verlust`:** je ein Lauf je eigenem Schlüsselschiff, das 2 s nach seiner Ankunft verloren geht; gegen eine absichtlich kaputte M26 rot. Fund: M13 endete nie, wenn die Pinnacle früh fällt (Transporter warteten ewig). Jetzt: Auftrag rot, Transporter springen ab, Mission endet.
+
+## F235 — Gerufene Supportschiffe in Spielernähe (23.12.2026), nicht gebaut, Entscheidung offen
+
+Silvio, 23.12.2026: „Supportschiffe kommen nicht immer an einer festen Position ins Spielfeld: Bisher kommen gerufene Schiffe meist oben links aufs Spielfeld. Was wäre der Impact, wenn sie immer in der Nähe des Spielers erscheinen mit Sicherheitsabstand evtl.?“ Und: „Wir wollen noch die Supportschiff-Positionen angehen. Erst danach lohnt ein ganzer Testlauf“. Kein Bauauftrag.
+
+- Heute (`mkAlly`, `assignStation` in 40_world.js): feste Stelle links (Fenris 273 m, Orion 478 m vom Rand), Höhe nach Abstand zu anderen Großkampfschiffen. Gerufene Schiffe haben keinen Befehl und fahren nicht (Fenris 30 s beobachtet).
+- Reichweite der Geschütze hängt am Kartenmaßstab der Mission (`gunRange`). Größte Reichweite Fenris / Orion in m: M16 319/487, M27 317/483, M29 372/569, M11 426/650, M7 505/772, M2 612/934, M4 718/1097, M18 745/1137, M10 1170/1787, M19 1303/1990, M21 1530/2336.
+- Nächster Gegner ab der festen Stelle (Spieler untätig, 20/45/75 s, einmal gemessen): M11 985 m durchgehend, M2 778 bis 1363 m, M16 1352 m bei 20 s. Dort trifft ein Fenris nichts. In M18, M19, M27 und M29 kommen Gegner zeitweise von selbst in Reichweite.
+- Der Respawn-Abstand von 400 m taugt hier nicht: in M16, M27 und M29 reicht ein Fenris nicht so weit. Der Abstand muss kleiner sein als die eigene Reichweite.
+- Preis: näher am Gegner verliert das Schiff mehr Hülle, also kommen weniger Punkte zurück.
+- Grundregeln: kein Verbot. „Der Spieler ist immer links“ regelt die Startseite; ist der Spieler nach rechts geflogen, käme das Schiff auch dort. Die Colossus steht weiter fest.
 
 ## F234 — Items abschaffen, Punktverlust beim Tod, Supportschiffe in Spielernähe (23.12.2026), v610, M10 abgenommen, Testlauf ab M13 und Rufpreise offen
 
