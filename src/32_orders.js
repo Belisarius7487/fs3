@@ -285,7 +285,10 @@ function ordMove(o){
   if(b.t === 'wp' && (b.dep != null || b.weiter) && !b.loop && b.p && o.wpI >= b.p.length){
     hd = o.head; vd = sp; o._dist = 1e9;
     o._depT = (o._depT || 0) + 1;
-    if(b.dep != null && o._depT >= b.dep*TICK_HZ && ordNavOK(o)){ ordJumpOut(o); return null; }
+    // F233 (Silvio 23.12.2026, M29: "machen die beiden Omegas ... nochmal eine
+    // Drehung bevor sie herauswarpen"): the field edge would turn her round
+    // before the seconds are up - she jumps there and then instead.
+    if(b.dep != null && ordNavOK(o) && (o._depT >= b.dep*TICK_HZ || ordEdge(o, hd) !== hd)){ ordJumpOut(o); return null; }
   }
   ordDrive(o, ordEdge(o, hd), vd, o._edge ? 0 : (o._dist || 0));
   o._dist = 0;

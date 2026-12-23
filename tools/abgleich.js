@@ -519,6 +519,13 @@ function runInPage({MAXS, mode, weg, D, STOER}){
       const norm = x => String(x).replace(/^deorionleft$/, 'deorionright'), us = (D.u || []).filter(u => u.id === o.uid && u.spr);
       if(us.length && !us.some(u => norm(u.spr) === norm(o.img))) (R.rumpf = R.rumpf || {})[o.uid] = us[0].spr + ' > ' + o.img;
     }
+    // F233 (Silvio 23.12.2026, M29: "nochmal eine Drehung bevor sie herauswarpen"): past her
+    // last waypoint a ship that is to jump flies on straight until she does
+    for(const o of enemies.concat(allies)) if(o.uid && !o.dead && o.bef && o.bef.t === 'wp' && o.bef.dep != null && o.bef.p && o.wpI >= o.bef.p.length && o.head != null){
+      if(o._depH == null) o._depH = o.head;
+      const w = Math.abs(Math.atan2(Math.sin(o.head - o._depH), Math.cos(o.head - o._depH)))*57.3;
+      if(w > 25) (R.depTurn = R.depTurn || {})[o.uid] = Math.max((R.depTurn || {})[o.uid] || 0, Math.round(w));
+    }
     // F231 (Silvio 23.12.2026: "Die Rettungskapseln starten nicht von der Fighterbay der
     // Arcadia sondern von ihrem unteren Ausleger"): a ship that launches or takes in
     // craft needs her model's bay paths, else they use a made-up spot under her belly
@@ -728,6 +735,8 @@ const HELPERS = (() => { const fsrc = fs.readFileSync(path.join(ROOT, 'fieldsim.
     for(const r of runs) for(const [k, g] of Object.entries(r.guard)) if(g.n >= 10 && g.out/g.n > 0.25 && !P.some(x => x.includes('[pruefung:schutz:' + k + ']'))) pp('schutz:' + k, 'Schutz ' + k + ' (' + r.mode + '): ' + Math.round(100*g.out/g.n) + ' % der Zeit weit weg vom Schutzschiff (bis ' + g.max + ' m)');
     const dis = new Set(runs.flatMap(r => r.disabled));
     const past = new Set(runs.flatMap(r => Object.keys(r.passBy).filter(k => r.passBy[k].over > 40).map(k => k.split("@")[0] + " (" + Math.round(r.passBy[k].over) + " m)")));
+    { const dt = Object.assign({}, ...runs.map(r => r.depTurn || {}));
+      for(const [k, v] of Object.entries(dt)) pp('drehung:' + k, 'Schiff dreht nach dem letzten Wegpunkt noch um ' + v + ' Grad, bevor es abspringt: ' + k); }
     { const sd = Object.assign({}, ...runs.map(r => r.startdeck || {}));
       for(const [k, v] of Object.entries(sd)) pp('startdeck:' + k, 'Keine Fighterbay-Daten im Modell: ' + k + ' (' + v + '), Kapseln starten oder landen am Bauch'); }
     if(past.size) pp('vorbei', 'Schiff fliegt an seinem letzten Wegpunkt vorbei: ' + [...past].slice(0, 6).join('; '));
