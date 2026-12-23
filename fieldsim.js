@@ -5472,6 +5472,28 @@ scenario('F89 boarding: the corners of the prize turn green one by one (M4)', 'm
   r.taken = FS.until(()=>!!EV_TAKEN.O1, 400, true) >= 0;
   return r;`);
 
+// F237: a transport of ours takes the scientists off the Asimov and jumps out;
+// the Asimov's corners never turn red, neither while she holds nor after.
+scenario('F237 M14: the Asimov gets no red frame from our own transport', 'm=14', `
+  const r = {};
+  const as = () => byId('AS')[0], t1 = () => byId('T1')[0];
+  const keep = () => { for(const a of [as(), byId('RV')[0], t1(), player]) if(a){ a.hp = a.maxHp || a.hp; } };
+  FS.step(300);
+  let docked = false, gone = false, red = 0, green = 0, after = 0;
+  for(let k = 0; k < 20000 && after < 300; k += 5){
+    if(!gone) FS.killSmall();
+    keep(); FS.step(5);
+    const o = as(); if(!o) break;
+    if(o._boardBy) docked = true;
+    if(docked && !t1()){ gone = true; after += 5; }
+    const st = bracketState(o);
+    if(st){ if(st.kind === 'lost') red++; if(st.kind === 'board') green++; }
+  }
+  r.docked = docked; r.transportGone = gone;
+  r.greenWhileDocked = green > 0;
+  r.neverRed = red === 0;
+  return r;`);
+
 // F89 step 2: flight and a clock on a ship - the corners turn grey one
 // after another and the brackets pulse, faster the less time is left.
 scenario('F89 flight: grey corners and a pulse that quickens', 'm=29', `

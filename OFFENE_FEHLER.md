@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F237 | **M14: roter Rahmen an der Asimov** (Silvio, 23.12.2026: „Wenn die Omega mit der Asimov gedockt hat, bekommt die Asimov einen roten Rahmen.“). Behoben, Rahmen bleibt grün | v612 |
 | F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -1372,3 +1373,9 @@ Noch nichts behoben. Vor dem Bau die Originaldateien (`fs2/`) zu Ankunftsorten, 
 ## F207 Balance Hülle/Schild (v544)
 
 Silvio 16.12.2026: „wir müssen die Hüllen anpassen, aber das darf nicht je nach Mission geschehen, sondern muss global festgelegt sein“, „es muss weiterhin von Schiff zu Schiff abhängen, nicht je Klasse“, „du kannst nicht nur die Hülle runter rechnen, denn wir haben auch noch die Schilde“, „Anubis könnte 3 Sekunden vertragen, aber 7 Sekunden für die Fenris ist deutlich zu wenig“. Auf Vorschlag gebaut (Silvio „in Ordnung“): `balFactor()` in `src/08_sheet_apply.js`, Zeit T = 3 s · (t/t_Anubis)^p, p so, dass die Fenris N s hält; t = (Hülle+Schild)/17. Beispiel N=30: Apollo 4,3 s, Osiris 7,3, Bast 10,7, Elysium 16, Isis 21, Fenris 30. v549: Silvio wählte nach zwei Läufen (30 „zu zäh“) per Karte **20** – fest eingebaut, Schalter entfernt (Anubis 3 s, Apollo 4,1, Bast 8,6, Elysium 12, Isis 15, Fenris 20, Leviathan 49). v550: Silvio (Karte) „Ja, unsere Seite zäher“ – Spieler und eigene Jäger/Bomber behalten den Tabellenwert (`balFactorFor`), in GRUNDREGELN 3 eingetragen. Prüfmission 88 (Wellen Anubis, Seth/Horus, Osiris, Bast/Elysium/Isis stehend, Fenris). Spielerschiff bleibt beim Tabellenwert. Urteil offen.
+
+## F237 — M14: roter Rahmen an der Asimov nach dem Andocken (gebaut v612, Urteil offen)
+
+Silvio, 23.12.2026: „M14: Wenn die Omega mit der Asimov gedockt hat, bekommt die Asimov einen roten Rahmen.“
+
+Ursache: Der eigene Transporter stand nach seinem Absprung nicht mehr in der Liste der Verbündeten, `bracketProgress` (`src/72_target.js`) hielt ihn deshalb für einen feindlichen Enterer (F174) und färbte alle vier Ecken rot. Jetzt zeigt ein eigenes Schiff das Entern nur, solange das andere Schiff noch im Feld ist. Gilt für alle Missionen. Prüfung: fieldsim „F237 M14“ (schlägt in v611 fehl).

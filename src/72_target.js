@@ -263,12 +263,17 @@ const BRK_LOST_COL = '#ff4a33';       // F174: one of ours being taken
 function bracketProgress(o){
   if(!o || o.dead) return null;
   // boarding: the transport holding on her (holdT counts down from dockHold)
-  const b = o._boardBy;
-  if(b && !b.dead && b.dockHold > 0 && b.holdT != null){
+  // F237 (M14, Silvio 23.12.2026): once our own transport had jumped out with
+  // the Asimov's scientists she was no longer on the ally list, counted as an
+  // enemy boarder and turned the Asimov's corners red. A ship of ours shows
+  // the boarding only while the other one is still on the field.
+  const b = o._boardBy, ours = allies.indexOf(o) >= 0;
+  const here = b && (allies.indexOf(b) >= 0 || enemies.indexOf(b) >= 0);
+  if(b && !b.dead && b.dockHold > 0 && b.holdT != null && (here || !ours)){
     // F174 (M40, Silvio: "Bei der Ratna muss es umgekehrt laufen"): one of
     // ours boarded by the enemy - her corners start green and turn red one
     // after another; all four red and she is gone.
-    const foe = allies.indexOf(o) >= 0 && allies.indexOf(b) < 0;
+    const foe = ours && allies.indexOf(b) < 0;
     return {kind: foe ? 'lost' : 'board', f: Math.max(0, Math.min(1, 1 - b.holdT/b.dockHold))};
   }
   // flight or a clock: whichever brings her jump closest counts
