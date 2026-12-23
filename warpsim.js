@@ -133,7 +133,7 @@ const BODY = `
   let t = 0, done = -1;
   let lastJump = -1e9; const DRAW_TAIL = 40;
   while(t < MAXT){
-    player.hp = player.maxHp; player.sh = player.maxSh; lives = 3;
+    player.hp = player.maxHp; player.sh = player.maxSh;
     if(t % 200 === 0){
       for(const e of enemies){
         if(e.warp>0 || e.invuln || e.scenery) continue;
@@ -145,7 +145,6 @@ const BODY = `
         if(e._age != null && t - e._age < 1500) continue;
         e.hp = 0;
       }
-      ITEMS.length = 0;
     }
     // v250: draw only round a jump. A drawn frame costs ~40 ms in the cloud
     // (no GPU), the game logic ~0.2 ms - drawing every one of up to 40000

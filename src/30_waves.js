@@ -214,9 +214,8 @@ let CAMP = {};
 function campReset(){ CAMP = {orffOk:true, taranisAlive:true, cargoLost:0}; }
 
 // A freighter that reaches the edge got away. The briefing for Small
-// Deadly Space is explicit that this is a defeat - they bring back
-// reinforcements - so it costs points, like a lost escort does.
-const RUNNER_PENALTY = 200;
+// Deadly Space is explicit that this is a defeat.
+// (F234: the 200 points it cost are gone; objectives carry the points now.)
 
 // Ein Laeufer soll gejagt und nicht abgeschossen werden. Aus der Laenge
 // allein waere die Bast 169 Rumpf, also 1,1 s Spielerfeuer. Mit 2.5 sind
@@ -381,7 +380,7 @@ function buildFS1Wave(n){
 // third copy, so they are folded together here first.
 //   award  (v202: no longer pays - the player is paid for his damage as it
 //          lands, damageEnemy). Kept for the death roll's bookkeeping.
-//   drop   pickups fall. Only from a kill the player earned.
+//   drop   unused since F234 (no pickups any more)
 // v253 (Silvio, "spuerbar"): reach, push, share of the hull at the centre.
 const CARGO_SHOCK = [200, 3.4, 0.13];
 function killEnemy(e, idx, award, drop){
@@ -395,7 +394,6 @@ function killEnemy(e, idx, award, drop){
   payShieldPts(e);              // v202: her shield, shot down by the player
   statKill(e.type);
   plogKill(e);
-  if(drop) maybeDropTicket(e);
   triggerExpl(e.x, e.y, e.type, e.faction||'ntf', e);
   // v253: a blast wave that hurts (Pandora's Box): close by about a tenth
   // of the player's hull, and a hard push.
@@ -590,7 +588,7 @@ function drawScanRing(e){
 // skip an entry.
 // A non-combatant on the friendly side. It sits where it is put and does
 // nothing; the point is that it has to survive. guard:true hands it to the
-// existing bookkeeping, which already fires GUARD_PENALTY on its death.
+// existing bookkeeping, which counts it as lost on its death.
 // Welcher Typzweig einen Schuetzling traegt. Frachtcontainer bleiben
 // Container, alles andere laeuft ueber den Frachterzweig - der Rumpf kommt
 // ohnehin aus der Laenge, es geht hier nur um das Verhalten.
@@ -1718,7 +1716,6 @@ function tickEscapers(){
       plogLoss('escaped', e);
       // F134: name her, the same way a ship reaching the jump point is named
       if(typeof plogEvent === 'function') plogEvent(plogName(e)+' escaped', 'bad');
-      score = Math.max(0, score - Math.round((e.pts||200)*ESCAPE_PENALTY));
       SUB_MSGS.push({x:Math.min(e.x, CAM.x+camHalfW()*0.8), y:e.y, txt:'TARGET ESCAPED',
                      logTxt: plogName(e)+' ESCAPED', life:170, ml:170,
                      ally:false, tone:'bad'});
@@ -2615,7 +2612,10 @@ function testShip(){
 }
 const UI_SHIPS   = UI_SHIPS_MATCH ? parseInt(UI_SHIPS_MATCH[1],10) : 1;
 const UI_TICKETS = /[?&]ui=1/.test(location.search);
-const UI_START_PTS = 20000;     // v202: what ?ui=1 starts with, to call support
+// v202: what ?ui=1 starts with, to call support. F234: an Orion costs her
+// 34483 points of hull now. ?pts=N starts with N instead, to test a game over.
+const UI_START_PTS = 50000;
+const START_PTS = (function(){ const m = location.search.match(/[?&]pts=(\d+)/); return m ? Number(m[1]) : (UI_TICKETS ? UI_START_PTS : 0); })();
 // ?wpn=1 opens every weapon whatever the score. Separate from ?ui=1 on
 // purpose, so the locked rows can still be looked at with ui alone.
 const UI_WEAPONS = /[?&]wpn=1/.test(location.search);
@@ -12838,7 +12838,10 @@ function tickEvents(){
   const _foe = enemies.some(function(e){ return !e.dead; })
             || spawnQ.some(function(q){ return q.type!=='protect' && q.type!=='allyfi' && q.type!=='allybo'; });
   FIELD_FREE_T = _foe ? 0 : FIELD_FREE_T + 1;
-  const _foeK = enemies.some(function(e){ return !e.dead && e.type !== 'container'; })
+  // v606 (M10): nor does a ship shot dead in space whose hull is locked for the
+  // boarding - with the transport lost nobody could ever take or destroy her.
+  const _hulk = function(e){ return !!e.captureLock && hasSubsystems(e) && !subOK(e, 'engines') && !subOK(e, 'weapons'); };
+  const _foeK = enemies.some(function(e){ return !e.dead && e.type !== 'container' && !_hulk(e); })
             || spawnQ.some(function(q){ return q.type!=='protect' && q.type!=='allyfi' && q.type!=='allybo' && q.type!=='container'; });
   FIELD_FREE_K = _foeK ? 0 : FIELD_FREE_K + 1;
   // Ort mitschreiben, solange die Schiffe noch da sind.

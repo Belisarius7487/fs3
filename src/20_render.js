@@ -1804,11 +1804,11 @@ function clearResumeHold(){
 
 const K={};
 const MOUSE={x:400,y:250,down:false,sx:400,sy:250,scr:false};
-// Ten, because the game asks for far more than it did when this was three
-// and hull damage now carries across waves.
-const LIVES_START = 10;
-const LIVES_ICONS_MAX = 4;   // above this the bar shows a count, not a row
-let score=0,lives=LIVES_START,wave=0,fc=0;
+// F234 (Silvio, 23.12.2026): no lives any more. A death costs points, and a
+// player who cannot pay for it is out: the mission starts over with the
+// points he had as it began. Nobody starts with any.
+const DEATH_COST = 1000;
+let score=0,scoreTop=0,wave=0,fc=0;   // scoreTop: the most points of this run, what the FS2 weapon unlocks go by
 // the star drift carries on from where the loading page left it
 if(FS3_SKY && typeof FS3_SKY.fc === 'number') fc = FS3_SKY.fc;
 // Elapsed time of the current run, in logic steps. Only counts while the

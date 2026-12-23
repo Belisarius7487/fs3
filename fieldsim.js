@@ -33,7 +33,11 @@ fs.writeFileSync(tmp, html);
 // In-page helpers. Everything here runs against the game's own globals.
 const HELPERS = `
   window.FS = {
+    // F234: a test pilot can always pay for his next ship, or the run would
+    // stand still on the game over screen. FS.canPay is the game's own rule.
+    canPay: (typeof canPayDeath === 'function') ? canPayDeath : null,
     fakeImages(){
+      if(typeof canPayDeath === 'function') canPayDeath = ()=>true;
       for(const k of Object.keys(HULL_LEN)){
         const small = /^(fi|bo|sg|fc|ep)/.test(k) && HULL_LEN[k] < 80;
         const c = document.createElement('canvas');
@@ -63,7 +67,7 @@ const HELPERS = `
     // it, exactly as the player's first click does.
     step(n){ for(let i=0;i<n;i++){ player.hp = player.maxHp; player.sh = player.maxSh;
              if(typeof briefOpen !== 'undefined' && briefOpen) briefClose();
-             if(typeof lives!=='undefined') lives = 3; update(); if(i%25===0) draw(); } },
+             update(); if(i%25===0) draw(); } },
     // Shoot down every enemy fighter and bomber that is out of its vortex,
     // the bombs in flight and rocks closing on an escort - what a player
     // defending one does.
@@ -283,7 +287,6 @@ scenario('Respawn m=98: left, by his wing, clear of foes', 'm=98', `
   const bb = window._briefBtnRect;
   if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
   FS.step(4*TICK_HZ);
-  lives = 5;
   // a foe parked right where he would come back by default
   const foe = enemies.find(e => e.type === 'fighter' || e.type === 'bomber');
   const wing = allies.filter(a => a.type === 'fighter' && !a.dead);
@@ -1197,7 +1200,7 @@ scenario('The changeover darkness covers the picture, not a patch of world', 'm=
 scenario('A death with rounds still in flight does not end update()', 'm=29', `
   const r = {};
   FS.step(60);
-  lives = 5;                       // not the last one: playerDie() runs through
+  score = 5000;                    // he can pay: playerDie() runs through
   player.sh = 0; player.shDelay = 0; player.hp = 1;
   const B = pBox(), cx = B[0] + B[2]/2, cy = B[1] + B[3]/2;
   eBullets.length = 0;
@@ -1211,7 +1214,7 @@ scenario('A death with rounds still in flight does not end update()', 'm=29', `
   try{ update(); }catch(e){ thrown = String(e && e.message || e); }
   r.thrown = thrown || 'nothing';
   r.updateSurvives = thrown === '';
-  r.sheDied = lives === 4;
+  r.sheDied = score === 5000 - DEATH_COST;
   return r;`);
 
 // One opening, and its mouth faces the ship: it spits her out coming in and
@@ -1600,30 +1603,8 @@ scenario('M28 the Lucifer holds fire when the station is gone', 'm=26', `
 for(const m of Array.from({length:80},(_,i)=>i+1)) if(m!==22 && m!==23 && m!==61 && m!==71) scenario('M' + String(m).padStart(2,'0') + ' plays to the end', 'm=' + m, `
   // v208: speeds unchanged in a world FIELD_K times larger - more time
   const t = FS.until(()=>waveOver, 40000*Math.max(1, Math.min(4, FIELD_K/2)), false, true);
-  ITEMS.length = 0;     // pickups hold the jump open until they expire
   const j = FS.until(()=>wave === ${m}+1, 6000, false, false);
   return {ends: t >= 0, nextWave: j >= 0};`);
-
-scenario('Pickups are drawn to the ship', 'm=1', `
-  FS.step(200);
-  const r = {};
-  tickets.cruiser = 0;
-  ITEMS.push({x:player.x+100, y:player.y, vx:ITEM_DRIFT, vy:0, kind:'cruiser', life:5000});
-  ITEMS.push({x:player.x+400, y:player.y+100, vx:0, vy:0, kind:'repair', life:5000});
-  const far = ITEMS[1];
-  FS.step(60);
-  r.nearOneCollected = tickets.cruiser===1;
-  r.farOneLeftAlone = ITEMS.includes(far) && !far.caught;
-  // Caught, it keeps following even if the ship pulls away.
-  player.x = 100; player.y = 250;
-  ITEMS.push({x:210, y:250, vx:0, vy:0, kind:'corvette', life:5000});
-  const c = ITEMS[ITEMS.length-1];
-  FS.step(1);
-  r.caught = c.caught===true;
-  let got = false;
-  for(let k=0;k<200 && !got;k++){ player.x = 60; player.y = 250; FS.step(1); got = !ITEMS.includes(c); }
-  r.followsAndArrives = got;
-  return r;`);
 
 scenario('Title: fullscreen button', '', `
   const r = {};
@@ -1696,13 +1677,12 @@ scenario('New look: no Courier left in these', 'm=50', `
   let inside = 0;
   const wrap = name=>{ const f = window[name]; window[name] = function(){ inside++; try{ return f.apply(this, arguments); } finally{ inside--; } }; };
   ['drawFieldBanner','drawFleeWarning','drawFps','drawObjCount','drawPaused',
-   'drawSubMsgs','drawTicketMsgs','drawItems','drawHullBlocks','drawSubsystems'].forEach(wrap);
+   'drawSubMsgs','drawPtsMsgs','drawTicketMsgs','drawHullBlocks','drawSubsystems'].forEach(wrap);
   // Something in each of them to draw.
   const cap = enemies.find(e=>e.type==='cruiser'||e.type==='corvette') || enemies[0];
   SUB_MSGS.push({x:300, y:250, txt:'DOCKED', life:150, ml:150, ally:true, tone:'good'});
   TICKET_MSGS.push({x:320, y:260, kind:'cruiser', life:150, ml:150, rep:false});
-  ITEMS.push({x:340, y:270, vx:0, vy:0, kind:'life', life:500});
-  ITEMS.push({x:360, y:270, vx:0, vy:0, kind:'corvette', life:500});
+  ptsShow(1000, 'TEST', 'good');
   notice('TEST NOTICE', 'info');
   ctx.fillText = function(){ if(inside) used.push(ctx.font); return of.apply(this, arguments); };
   objAnnounce('NEW OBJECTIVE', 'TEST', 'new'); objCard.t0 = fc - 40;
@@ -1761,34 +1741,16 @@ scenario('Hull band: calm, lit by a hit, full when nearly dead', 'm=51', `
                       && hullBandCol(0)==='rgb(255,74,51)' && hullBandCol(0.75)!==hullBandCol(0.8);
   return r;`);
 
-scenario('Pickups light up the bar, not the field', 'm=29', `
+scenario('The bar lights up, softly', 'm=29', `
   const r = {};
   FS.step(300);
-  const take = (kind)=>{ ITEMS.push({x:player.x+5, y:player.y, vx:0, vy:0, kind:kind, life:500}); FS.step(3); };
-  TICKET_MSGS.length = 0; BAR_PULSE = {};
-  take('cruiser');
-  r.ticketLightsItsSymbol = !!BAR_PULSE['ticket:cruiser'] && !BAR_PULSE['ticket:cruiser'].weak;
-  r.noWordsInTheField = TICKET_MSGS.length===0;
-  // The harness puts the hull back to full every step, so these two take
-  // the pickup straight through updateItems().
-  const takeNow = (kind)=>{ ITEMS.push({x:player.x+5, y:player.y, vx:0, vy:0, kind:kind, life:500}); updateItems(); };
-  player.hp = player.maxHp*0.5; takeNow('repair');
-  r.repairLightsTheHull = !!BAR_PULSE.hull && !BAR_PULSE.hull.weak;
-  // The harness keeps the hull at full, so this one changes nothing.
-  delete BAR_PULSE.hull; take('repair');
-  r.repairAtFullIsDimmed = !!BAR_PULSE.hull && BAR_PULSE.hull.weak;
-  lives = LIVES_MAX - 1; take('life');
-  r.lifeLightsLives = !!BAR_PULSE.lives && !BAR_PULSE.lives.weak;
-  lives = LIVES_MAX; delete BAR_PULSE.lives; takeNow('life');
-  r.lifeAtMaxIsDimmed = !!BAR_PULSE.lives && BAR_PULSE.lives.weak;
   // Drawn: the glow ring goes round the hull bar and the ticket cell.
   const rings = []; const og = thGlowPath;
   thGlowPath = function(x,y,w,h){ rings.push({x,y,w,h}); return og.apply(this, arguments); };
   barPulse('hull'); FS.step(40); draw(); thGlowPath = og;
   r.ringAroundHull = rings.some(g=>g.x===109 && g.w===56);   // the v187 bar (lives icon back); v210: bars 50 wide
   // v202: no ticket cells in the bar any more
-  // Its time is up: the pulse is over and gone. (Stepping the game to get
-  // there would let loot from the fight light it up again.)
+  // Its time is up: the pulse is over and gone. 
   barPulse('hull'); BAR_PULSE.hull.t0 = fc - BAR_PULSE_T;
   r.andItEnds = barPulseLevel('hull')===0 && !BAR_PULSE.hull;
   r.softNotHard = (()=>{ barPulse('hull'); const a = barPulseLevel('hull'); FS.step(10); const b = barPulseLevel('hull'); return a===0 && b>0 && b<1; })();
@@ -2091,12 +2053,12 @@ scenario('Practice mode', 'm=38&practice=1', `
   const r = {};
   FS.step(100);
   r.onFromTheAddress = practiceMode===true;
-  const l0 = lives; playerDie();
-  r.noLifeLost = lives===l0;
-  FS.until(()=>waveOver, 40000, false, true); ITEMS.length = 0;
+  score = 5000; playerDie();
+  r.noPointsLost = score===5000;
+  FS.until(()=>waveOver, 40000, false, true);
   const w = wave; FS.until(()=>wave===w+1, 6000, false, false);
-  practiceMode = false; const l1 = lives; playerDie();
-  r.offCostsALife = lives===l1-1;
+  practiceMode = false; score = 5000; playerDie();
+  r.offCostsPoints = score===5000-DEATH_COST;
   return r;`);
 
 // F174: on m=47 - the Hecate of the old M42 sails in the Second Escape now.
@@ -2123,16 +2085,11 @@ scenario('Practice log', 'm=45&practice=1', `
   const b0 = PL.bolts; for(const b of player.pb) b.t = 0; player.en = player.enMax; pShoot(); FS.step(1);
   r.boltsCounted = PL.bolts > b0;
   // Clear the wave: it is closed and the next one opens.
-  FS.until(()=>waveOver, 40000, false, true); ITEMS.length = 0;
+  FS.until(()=>waveOver, 40000, false, true);
   FS.step(2);
   r.cardShown = (function(){ let n=0; const _t=thPlate; thPlate=function(){ n++; return _t.apply(this, arguments); };
     try{ drawPlogCard(); } finally { thPlate=_t; } return n>0; })();
   const w = wave; FS.until(()=>wave===w+1, 6000, false, false);
-  // Lives: every pickup counts, also at the maximum.
-  lives = LIVES_MAX; const l0 = PL.picked.life||0;
-  // Plain updates: FS.step puts the lives back to 3 every step.
-  ITEMS.push({x:player.x, y:player.y, vx:0, vy:0, kind:'life', life:5000}); update(); update(); update();
-  r.lifeAtMaxCounted = (PL.picked.life||0)===l0+1 && PL.picked.lifeFull===1;
   // A call is logged by name, with what it cost (v202: points).
   score = 1e6; PL._score = score;
   const _ar = allyReady; allyReady = function(){ return true; };
@@ -3057,7 +3014,6 @@ scenario('v170: M75 subspace', 'm=73', `
   FS.step(200);
   r.whiteOut = whiteOut > 0 || FINALE.length === 0;
   r.ends = FS.until(()=>waveOver, 8000, true, true) >= 0;
-  ITEMS.length = 0;
   r.next = FS.until(()=>wave===74, 6000, false, false) >= 0;
   r.shieldBack = player.maxSh > 0;
   return r;`);
@@ -3295,14 +3251,12 @@ scenario('v176: M75 a missed jump costs points, not lives', 'm=73', `
   const rr = l.reactors.find(x=>!x.dead); const p = reactorPos(l, rr);
   damageEnemy(l, 99999, p.x, p.y, true, 'bolt');
   const downBefore = l.reactors.filter(x=>x.dead).length;
-  const lives0 = lives;
   // Let the clock run out; keep the small craft down so the allies live.
   FS.until(()=>missionTimerLeft() < 30, 20000, true, false);
   let sB = score;
   for(let i=0;i<200 && !missedJumps;i++){ sB = score; FS.step(1); }
   r.missed = missedJumps === 1;
   r.pointsTaken = score <= sB - MISSED_JUMP_PENALTY + 50;
-  r.noLifeLost = lives >= lives0;
   r.reactorsKept = l.reactors.filter(x=>x.dead).length >= downBefore && !l.dead;
   r.timerAgain = missionTimerLeft() > 110*TICK_HZ;   // 120 s since v177
   r.fieldCleared = !enemies.some(e=>(e.type==='fighter'||e.type==='bomber') && !(e.warp>0));
@@ -3399,7 +3353,6 @@ scenario('v177: M78 the Mara in disguise, nine Sathanas, three comm nodes', 'm=7
   FS.step(5);
   r.bigBlast = BLAST_FUSE.length > 0 || DANGER.length > 0;
   r.ends = FS.until(()=>waveOver, 20000, true, true) >= 0;
-  ITEMS.length = 0;
   FS.until(()=>wave===77, 6000, false, false);
   r.shipBack = player.ship !== 'fimara';
   return r;`);
@@ -10072,17 +10025,74 @@ fs2run('M59 A Lion at the Door: a realistic player', 59, {kps:2, maxSec:600, tra
 fs2run('M59 A Lion at the Door: the player out of it', 59, {idle:true, maxSec:600, track:['BH','VI','CA','LI','LE','AR','AQ','SC','GO','FA','FB','FC','FD','CT','DA','DE','EP']});
 fs2run('M60 Mystery of the Trinity: a realistic player', 60, {kps:2, maxSec:600, track:['TR','DI','W1','W2','W3','W4','W5','W6','W7','W8','W9','WA','WB','WC','WD','WE','WF','WG','WH','WI','WJ','WK','WL','WM','WN','WO','WP','ZE','KA','IO'], extra:`if(k===600){const t=byId('TR')[0]; if(t){player.x=t.x-60*FIELD_K; player.y=t.y;}}`});
 fs2run('M56 The Place of Chariots: a realistic player', 56, {kps:2, maxSec:400, track:['BO','IC','F1','F2','F3','CA','AQ','AR','PI','VI','DM'], extra:`if(k%1500===0) tl.push('bo '+sec0()+' '+JSON.stringify(Object.keys((byId('BO')[0]||{})._chunkT||{}))+' ic:'+JSON.stringify((byId('IC')[0]||{}).hidden)); if(k%1500===0) tl.push('flags '+sec0()+' '+Object.keys(EV_FLAG).join(',')+' T:'+['T1','T2','T3'].map(i=>byId(i).length+'/'+(byId(i)[0]&&byId(i)[0].scanned)).join(' '));if(k%100===0){ const ids=['S1','S2','S3','S4','S5','S6','S7','S8','T1','T2','T3']; ids.forEach((id,n)=>{ const u=byId(id)[0]; if(u && !u.scanned && sec0()>20+n*4) u.scanned=true; }); if(EV_FLAG.trans) for(const u of byId('BO')) u.hp=Math.max(0,u.hp-u.maxHp*0.02); }`+dpsCode({F1:6,F2:6,F3:6})});
+// ── F234 (v606): no items, no lives - points for objectives, a death costs some
+scenario('F234 a death costs 1000 points, and says so', 'm=1', `
+  const r = {}; FS.step(200);
+  score = 2500; PL._score = 2500; PTS_MSGS = []; playerDie();
+  r.cost = score === 1500; r.goesOn = GS === 'playing';
+  r.shown = PTS_MSGS.length === 1 && PTS_MSGS[0].txt === '-1000' && PTS_MSGS[0].tone === 'bad';
+  const l0 = PL.loss; update(); r.logged = PL.loss - l0 >= 1000 && PL.events.some(e=>/^death/.test(e.txt));
+  return r;`);
+scenario('F234 game over: too few points, the same mission again with the points it began with', 'm=3', `
+  const r = {}; canPayDeath = FS.canPay; score = 300; MISSION_START.score = 300;
+  FS.step(400);
+  score = 999; playerDie();
+  r.over = GS === 'gameover';
+  toTitleOrLaunch();
+  r.playing = GS === 'playing'; r.sameMission = wave === 3; r.pointsBack = score === 300;
+  r.fresh = MLOG.t === 0 && MLOG.objs.length === 0 && spawnT === 0 && player.hp === player.maxHp;
+  FS.step(300); r.runs = spawnT > 0 && enemies.length + allies.length > 0 && MLOG.objs.length > 0;
+  score = 1000; playerDie(); r.exactlyEnough = GS === 'playing' && score === 0;
+  return r;`);
+scenario('F234 objectives pay: 1000 main, 500 bonus, half for a part, nothing for a failure', 'm=1', `
+  const r = {}; FS.step(200);
+  const go = (side, st)=>{ MLOG.objs = [{txt:'T', kurz:'T', side:side, st:'open', zu:''}]; score = 100; PTS_MSGS = [];
+    mlogLogButtons(); const before = score; MLOG.objs[0].st = st; mlogLogButtons(); mlogLogButtons();
+    return (before - 100)+'|'+(score - 100)+'|'+(PTS_MSGS.length ? PTS_MSGS[0].txt+' '+PTS_MSGS[0].tone : '-')+'|'+PTS_MSGS.length; };
+  r.main  = go('', 'done')      === '0|1000|+1000 good|1';
+  r.mainPart = go('', 'part')   === '0|500|+500 part|1';
+  r.fail  = go('', 'fail')      === '0|0|+0 bad|1';
+  r.bonus = go('bonus', 'done') === '0|500|+500 good|1';
+  r.side  = go('neben', 'part') === '0|250|+250 part|1';
+  r.hint  = go('tipp', 'done')  === '0|0|-|0';
+  // a result the mission corrects later takes back what was too much
+  go('', 'done'); MLOG.objs[0].st = 'fail'; mlogLogButtons(); r.corrected = score === 100;
+  // an automatic result waits for the mission's own word
+  MLOG.objs = [{txt:'T', side:'', st:'done', auto:true, stT:fc, zu:'x'}]; score = 100; mlogPayObjectives(); r.autoWaits = score === 100;
+  MLOG.objs[0].stT = fc - OBJ_PTS_WAIT; mlogPayObjectives(); r.autoPays = score === 1100;
+  // a bare result line is no order
+  MLOG.objs = []; score = 100; mlogResult('done', 'JUST A LINE'); mlogLogButtons(); r.lineIsFree = score === 100;
+  return r;`);
+scenario('F234 rocks and protected cargo bring nothing, a foe her hull', 'm=3', `
+  const r = {}; FS.step(500);   // the cargo button comes after 3 s
+
+  const hit = e=>{ score = 0; SCORE_FRAC = 0; const h = e.hp; damageEnemy(e, 5, e.x, e.y, true, 'bolt'); return e.hp < h ? score : 'no damage'; };
+  const cargo = byId('CG')[0] || byId('C5')[0] || byId('P1')[0];
+  r.cargoThere = !!cargo; if(cargo){ cargo.invuln = false; r.cargo = hit(cargo) === 0; }
+  const foe = enemies.find(e=>e.type==='fighter' && !e.friend);
+  r.foeThere = !!foe; if(foe){ foe.sh = 0; foe.warp = 0; r.foe = hit(foe) > 0; }
+  if(foe){ const t = foe.type, u = foe.uid; foe.uid = ''; foe.type = 'asteroid'; r.rock = noPts(foe); foe.type = t; foe.uid = u; }
+  return r;`);
+scenario('F234 support costs the hull she really has', 'm=1&ui=1', `
+  const r = {}; FS.step(100);
+  r.startPoints = score >= UI_START_PTS;
+  score = 1e6; callCd = 0;
+  const _ar = allyReady; allyReady = ()=>true;
+  const n = allies.length, cost = allyCost('ter_fenris'); callAlly('ter_fenris'); allyReady = _ar; FS.step(20);
+  const a = allies.find(x=>x.callCost);
+  r.cost = cost; r.paid = score <= 1e6 - cost + 50; r.hull = !!a && Math.abs(a.maxHp - cost) <= 1;
+  return r;`);
 // ── F220 / F221 (v592): Silvio's test of v591 and round 5 ─────────────────
 scenario('F220 M3: the crate never scanned - the Omega does not leave and the mission stays open', 'm=3', `
   const r = {}; let k = 0;
   FS.step(300);
-  for(; k<9000 && !waveOver; k+=10){ FS.step(10); lives = 20; player.hp = player.maxHp; if(k%200===0) FS.killSmall(); }
+  for(; k<9000 && !waveOver; k+=10){ FS.step(10); player.hp = player.maxHp; if(k%200===0) FS.killSmall(); }
   r.crateThere = byId('P1').length > 0; r.unscanned = !byId('P1').some(u=>u.scanned);
   r.omegaStays = !EV_LEFT.OM; r.open = !waveOver;
   return r;`);
 scenario('F220 M20: a freighter jumping out with her cargo keeps her nose on the vortex', 'm=20', `
   const r = {}; let k = 0, worst = 0, seen = 0; const a0 = {};
-  for(; k<16000 && !waveOver && seen<120; k+=2){ FS.step(2); lives = 20; player.hp = player.maxHp;
+  for(; k<16000 && !waveOver && seen<120; k+=2){ FS.step(2); player.hp = player.maxHp;
     for(const id of ['DU1','DU2','RT1','RT2']) for(const o of byId(id)) if(o.warpOut > 0){ seen++;
       const n = ordNose(o); if(a0[id] === undefined) a0[id] = n; worst = Math.max(worst, Math.abs(ordWrap(n - a0[id]))); } }
   r.seen = seen > 20; r.turnsDeg = Math.round(worst*180/Math.PI); r.holdsHerNose = worst < 0.05;

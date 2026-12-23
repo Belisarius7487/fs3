@@ -44,10 +44,9 @@ function hook(){
   };
   window.__pkt = d => {
     const st = (new Error().stack || '').split('\n').slice(2, 9).map(l => (l.match(/at (?:Object\.)?([\w$]+)/) || [])[1]);
-    const art = st.includes('payShieldPts') ? 'schild' : st.includes('awardPts') ? 'huelle' : st.includes('tickScan') ? 'scan' : st.includes('fleePenalty') || st.includes('runFlee') ? 'abzug-sprung'
+    const art = st.includes('payShieldPts') ? 'schild' : st.includes('awardPts') ? 'huelle' : st.includes('tickScan') ? 'scan' : st.includes('mlogPayObjectives') ? 'ziel' : st.includes('playerDie') ? 'tod'
       : st.includes('allyRefunds') ? 'rueckgabe' : (st.find(Boolean) || '?');
-    const wache = d === -GUARD_PENALTY && art === 'set';
-    const c = wache ? P.verlust : P.cur; P.book.push({t: P.t, d, art: wache ? 'schuetzling verloren' : art, wer: name(c), lbl: c && c.label || '', typ: c && c.type || '', img: c && c.img || '', frei: !!(c && c.friend), ord: !!(c && c._ordOut)});
+    const c = P.cur; P.book.push({t: P.t, d, art, wer: name(c), lbl: c && c.label || '', typ: c && c.type || '', img: c && c.img || '', frei: !!(c && c.friend), ord: !!(c && c._ordOut)});
   };
   P.watch = s => {
     P.t = s + 1;
@@ -64,7 +63,7 @@ function hook(){
 (async () => {
   let html = fs.readFileSync(logic, 'utf8');
   const raw = rawWaves(html);
-  html = swap(html, 'let score=0,lives=LIVES_START', 'let __sc=0; Object.defineProperty(window,"score",{configurable:true,get(){return __sc;},set(v){const d=v-__sc;__sc=v;if(d&&window.__pkt)window.__pkt(d);}});\nlet lives=LIVES_START', 1);
+  html = swap(html, 'let score=0,scoreTop=0', 'let __sc=0; Object.defineProperty(window,"score",{configurable:true,get(){return __sc;},set(v){const d=v-__sc;__sc=v;if(d&&window.__pkt)window.__pkt(d);}});\nlet scoreTop=0', 1);
   const rd = f => JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')));
   html = html.replace(/<script([^>]*)>/, '<script$1>\nconst MOUNTS=' + rd('hlp_mounts_final.json') + ';\nconst OUTLINES=' + rd('hlp_outlines.json') + ';\n');
   const tmp = path.join(os.tmpdir(), 'punkte_' + process.pid + '.html');

@@ -116,10 +116,10 @@ function balanced(){
 const world = `
   const W=800,H=500,HUD_H=54, PLAYER_SPD_FIGHTER=3.2, PLAYER_SPD_BOMBER=2.4, PLAYER_TURN=0.14;
   const MW=W, MH=H, FIELD_K=1, TEMPO_K=1, CAM_BASE_Z=1, WX0=0, WX1=W, WY0=54, WY1=H, SIZE_UPM=3.75, FIELD_CX=W/2, FIELD_CY=(54+H)/2; const CAM={x:W/2, y:(54+H)/2, z:1, zt:1, over:false}; function camSees(){ return true; } function camHalfW(){ return W/2; } function camHalfH(){ return (H-54)/2; } function w2sX(x){ return x; } function w2sY(y){ return y; } function s2wX(x){ return x; } function s2wY(y){ return y; } function camFollow(){} function camSnap(){} function mouseTick(){} function worldSet(){} function worldForWave(){} function mouseAt(p){ if(typeof MOUSE!=="undefined"){ MOUSE.x=p.x; MOUSE.y=p.y; } } function mouseHold(){ if(typeof MOUSE!=='undefined' && typeof player!=='undefined'){ MOUSE.x=player.x; MOUSE.y=player.y; } }  // v208: the world is the old field in the sims; v209: tempo and zoom 1
-  let FS1_MODE=false, GS='playing', paused=false, callMenu=false, wave=1, score=0, allies=[], jump=false;
+  let FS1_MODE=false, GS='playing', paused=false, callMenu=false, wave=1, score=0, scoreTop=0, allies=[], jump=false;
   let settingsOpen=false, userPaused=false;
   let briefOpen=false, briefDef=null;            // F148
-  let SUB_MSGS=[], MOUSE={x:0,y:0}, lives=3, player={x:100,y:200,hullMult:1};
+  let SUB_MSGS=[], MOUSE={x:0,y:0}, player={x:100,y:200,hullMult:1};
   // Notices go to the column under the objective line; the column itself
   // is not under test here, only what is announced.
   let NOTICE_LOG=[]; function notice(t, tone){ NOTICE_LOG.push({txt:t, tone:tone}); }
@@ -844,8 +844,8 @@ ok('and a body that leaves the title is replaced, not wrapped round',
    /if\(GS==='title'\)\{ rollBodies\(\); return; \}/.test(src));
 ok('the title keeps moving while it sits there',
    /if\(GS==='title'\)\{ fc\+\+; tickStars\(\); tickNebula\(\); return; \}/.test(src));
-ok('Try Again goes back to the title rather than into the next run',
-   /function toTitleOrLaunch\(\)\{[\s\S]{0,160}?GS==='gameover'\){ enterTitle\(\)/.test(src));
+ok('after a game over the same mission starts again (F234)',
+   /function toTitleOrLaunch\(\)\{[\s\S]{0,160}?GS==='gameover'\){ restartMission\(\)/.test(src));
 ok('and nothing calls launchGame straight from the game over screen',
    !/gameOverAt>1500\) launchGame\(\)/.test(src));
 

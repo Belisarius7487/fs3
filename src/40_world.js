@@ -460,8 +460,20 @@ let HIT_DIR = null;
 // What the escorts and the wingmen destroy earns him nothing. Objectives,
 // scans and captures keep their own bonus.
 let SCORE_FRAC = 0;
-function awardPts(n){
-  if(!(n > 0)) return;
+// F234 (Silvio, 23.12.2026): a rock is worth nothing, and neither is what the
+// player is there to protect (the cargo of M3 and M18) or what is on our side.
+function noPts(e){
+  if(!e) return false;
+  if(e.type === 'asteroid' || e.friend) return true;
+  if(!e.uid) return false;
+  if(objMark(e) === 'protect') return true;
+  for(const o of MLOG.objs)
+    if(o.col === 'protect' && String(o.zu||'').split('+').indexOf(e.uid) >= 0) return true;
+  return false;
+}
+function awardPts(n, e){
+  if(!(n > 0) || noPts(e)) return;
+  if(e) e.ptsGot = (e.ptsGot||0) + n;      // what the log says she brought
   SCORE_FRAC += n;
   const w = Math.floor(SCORE_FRAC);
   if(w > 0){ score += w; SCORE_FRAC -= w; }
@@ -470,7 +482,7 @@ function awardPts(n){
 function payShieldPts(e){
   if(!e || e._shPaid) return;
   e._shPaid = true;
-  awardPts(e.shPts || 0);
+  awardPts(e.shPts || 0, e);
 }
 // The lowest a ship's hull is held at while a lock is on (no points below it).
 // v253: a prey's own side gets past the capture lock (PREY_HIT, set
@@ -500,7 +512,7 @@ function damageEnemy(e, dmg, hx, hy, fromPlayer, kind, src){
   if(e.reactorOnly){
     const r = reactorAt(e, hx, hy, kind==='sec' ? LUCI_REACTOR_R_SEC : 0);
     if(!r){ if(hx!=null && Math.random()<0.3) spawnFireball(hx, hy, 4, 6); return; }
-    if(fromPlayer && r.hp > 0) awardPts(Math.min(dmg, r.hp));
+    if(fromPlayer && r.hp > 0) awardPts(Math.min(dmg, r.hp), e);
     r.hp -= dmg;
     if(hx!=null) addShieldFlare(e, hx, hy, 1.4);
     if(r.hp <= 0){
@@ -595,7 +607,7 @@ function damageEnemy(e, dmg, hx, hy, fromPlayer, kind, src){
   // The plating: see hullMul() in 55_arms.js.
   const _hd = dmg * hullMul(e, src || (kind==='beam' ? 'beam' : ''));
   // the hull that really comes off, down to a lock's floor at the most
-  if(fromPlayer) awardPts(Math.max(0, Math.min(_hd, e.hp - hullLockFloor(e))));
+  if(fromPlayer) awardPts(Math.max(0, Math.min(_hd, e.hp - hullLockFloor(e))), e);
   e.hp -= _hd;
   dmgHit(e, hx, hy, _hd);          // what it leaves on the hull (v180)
   // A ship that is to be taken does not start to break up: the lock
@@ -1264,9 +1276,6 @@ let reinfAt = 0, reinfDone = false;
 // gegen zwei Bomberstaffeln, und Bomber sind gegen Grosskampfschiffe
 // gebaut. 0.70 sind 4550 und damit eine Aufgabe statt einer Verlustmeldung.
 const GUARD_HULL_FRAC = 0.70;
-const GUARD_PENALTY = 900;
-// Ein entkommener Gegner kostet, was er wert gewesen waere, noch einmal.
-const ESCAPE_PENALTY = 1.0;
 // Fahrt eines querenden Schuetzlings, Bildpunkte je Schritt. Bei 100
 // Schritten je Sekunde sind 0.42 rund 42 px/s, also gut 20 Sekunden fuer
 // die 880 Bildpunkte von links aussen bis rechts hinaus. Lange genug, um
@@ -1422,127 +1431,14 @@ const TICKET_START = {cruiser:1, corvette:0, destroyer:0, colossus:0};
 const TICKET_ORDER = ['cruiser','corvette','destroyer','colossus'];
 const TICKET_ABBR  = {cruiser:'CR', corvette:'CV', destroyer:'DE', colossus:'CO'};
 // Icons are looked up first and the letters are the fallback, the same way
-// the lives symbols work. Drop ticket_cruiser.png and friends into the
+// the other symbols work. Drop ticket_cruiser.png and friends into the
 // icons folder and they appear without a code change.
 const TICKET_ICON  = {cruiser:'ticket_cruiser', corvette:'ticket_corvette',
-                      destroyer:'ticket_destroyer', colossus:'ticket_colossus',
-                      repair:'item_repair'};
-// Repair is not a ticket and never appears in the counters, it only needs
-// to be drawn and named on the field.
-const REPAIR_COL = '#44ff88';
-
-// Share of a hull the player has to have removed personally.
-const TICKET_SHARE = {cruiser:0.40, corvette:0.30, destroyer:0.20, boss:0.20};
-// Five of ten waves carry no capital ship at all, so bombers cover the gap.
-const BOMBER_TICKET_CHANCE = 0.08;
-
-// Hull repair. Calling a support ship and holding still for it works in
-// FreeSpace because there are quiet minutes between events. There are none
-// here, so repair is a pickup: the cost is flying to it under fire.
-const REPAIR_DROP_BOMBER = 0.25;
-const REPAIR_DROP_FIGHTER = 0.10;
-const REPAIR_PCT = 0.20;      // share of maximum hull restored
-
-// Extra lives. Raised once the grace window came out and a single wave
-// could take a life in seconds. Measured across the eleven blueprints
-// this is one spare roughly every three waves, against one every five
-// and a half before.
-const LIFE_DROP_BOMBER = 0.05;
-const LIFE_DROP_FIGHTER = 0.016;
-const LIVES_MAX = 20;
-
-let ITEMS = [];
-const ITEM_LIFE = 20*100;      // twenty seconds before it is gone
-const ITEM_DRIFT = -0.45;
-const ITEM_R = 15;             // pickup radius on top of the ship's own size
-// The magnet. Within MAGNET_R of the ship a pickup is caught and from then
-// on flies to it, gaining MAGNET_PULL per step up to MAGNET_MAX - faster
-// than any hull flies, so a caught pickup always arrives.
-const MAGNET_R    = 120;
-const MAGNET_PULL = 0.45;
-const MAGNET_MAX  = 7.5;
-// Pickups used to drift off the left edge and vanish long before their
-// timer ran out, so one dropped on the left was often unreachable through
-// no fault of the player. They now bounce inside the field and disappear
-// on the timer alone.
-const ITEM_MARGIN = 20;
-
-function spawnTicket(x, y, kind){
-  ITEMS.push({x:x, y:y, kind:kind, life:ITEM_LIFE, ml:ITEM_LIFE,
-              vy:(Math.random()-0.5)*0.35});
-}
-
-// Called the moment an enemy dies, from both kill paths.
-function maybeDropTicket(e){
-  if(!e) return;
-  if(e.type==='fighter'){
-    if(Math.random() < REPAIR_DROP_FIGHTER) spawnTicket(e.x, e.y, 'repair');
-    // Independent roll, as it already is for bombers. Chaining it behind
-    // the repair roll quietly cost it a tenth of its chance.
-    if(Math.random() < LIFE_DROP_FIGHTER) spawnTicket(e.x, e.y, 'life');
-    return;
-  }
-  if(e.type==='bomber'){
-    // Independent rolls: a bomber is the best source of repairs and the
-    // only source of tickets in the waves without capital ships. The life
-    // roll is separate again so it is not crowded out by the others.
-    if(Math.random() < REPAIR_DROP_BOMBER) spawnTicket(e.x, e.y, 'repair');
-    if(Math.random() < LIFE_DROP_BOMBER) spawnTicket(e.x, e.y, 'life');
-    return;
-  }
-  // v202: no support tickets any more - support is paid for in points
-  // (allyCost). Repairs and lives still drop.
-}
-
-function updateItems(){
-  const pr = (IMGS[player.ship] ? IMGS[player.ship].height*playerSc()*0.5 : 16) + ITEM_R;
-  for(let i=ITEMS.length-1;i>=0;i--){
-    const it=ITEMS[i];
-    if(it.vx==null) it.vx=ITEM_DRIFT;
-    if(GS==='playing' && player.hp>0){
-      const mdx=player.x-it.x, mdy=player.y-it.y, md=Math.hypot(mdx,mdy);
-      if(md < MAGNET_R) it.caught = true;
-      if(it.caught && md > 0){
-        it.vx += mdx/md*MAGNET_PULL; it.vy += mdy/md*MAGNET_PULL;
-        const ms=Math.hypot(it.vx, it.vy);
-        if(ms > MAGNET_MAX){ it.vx=it.vx/ms*MAGNET_MAX; it.vy=it.vy/ms*MAGNET_MAX; }
-      }
-    }
-    it.x += it.vx; it.y += it.vy;
-    if(it.x<WX0+ITEM_MARGIN){ it.x=WX0+ITEM_MARGIN; it.vx=Math.abs(it.vx); }
-    else if(it.x>WX1-ITEM_MARGIN){ it.x=WX1-ITEM_MARGIN; it.vx=-Math.abs(it.vx); }
-    if(it.y<WY0+16){ it.y=WY0+16; it.vy=Math.abs(it.vy); }
-    else if(it.y>WY1-16){ it.y=WY1-16; it.vy=-Math.abs(it.vy); }
-    if(--it.life<=0){ ITEMS.splice(i,1); continue; }
-    if(GS==='playing' && player.hp>0){
-      const dx=it.x-player.x, dy=it.y-player.y;
-      if(dx*dx+dy*dy < pr*pr){
-        // What was collected lights up where it lands, in the bar. A
-        // pickup that changes nothing still shows, dimmed.
-        if(it.kind==='repair'){
-          plogPick('repair');
-          barPulse('hull', player.hp >= player.maxHp);
-          player.hp = Math.min(player.maxHp, player.hp + player.maxHp*REPAIR_PCT);
-        } else if(it.kind==='life'){
-          plogPick('life', lives >= LIVES_MAX);
-          barPulse('lives', lives >= LIVES_MAX);
-          lives = Math.min(LIVES_MAX, lives+1);
-        } else {
-          tickets[it.kind] = (tickets[it.kind]||0) + 1;
-          STATS.ticketsEarned++;
-          ticketFlash = 90; ticketFlashKind = it.kind;
-          barPulse('ticket:'+it.kind);
-        }
-        ITEMS.splice(i,1);
-      }
-    }
-  }
-}
+                      destroyer:'ticket_destroyer', colossus:'ticket_colossus'};
 let ticketFlash = 0, ticketFlashKind = null;
 let TICKET_MSGS = [];
 const TICKET_NAME = {cruiser:'CRUISER TICKET', corvette:'CORVETTE TICKET',
-                     destroyer:'DESTROYER TICKET', colossus:'COLOSSUS TICKET',
-                     repair:'HULL REPAIR', life:'EXTRA LIFE'};
+                     destroyer:'DESTROYER TICKET', colossus:'COLOSSUS TICKET'};
 
 // F89: the ticket texts ("+1 ...") are gone; the score box in the bar
 // carries the count.
@@ -1550,87 +1446,6 @@ function drawTicketMsgs(){
   for(let i=TICKET_MSGS.length-1;i>=0;i--) if(--TICKET_MSGS[i].life<=0) TICKET_MSGS.splice(i,1);
 }
 
-
-// Traces the sprite's own alpha edge instead of drawing a box around it.
-// The shadow follows the silhouette, so repeated draws build a rim that
-// sits on the visible outline and leaves the transparent area alone.
-function drawGlowIcon(ico, x, y, w, h, col, strength){
-  ctx.save();
-  ctx.shadowColor = col;
-  ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
-  for(let p=0;p<3;p++){
-    ctx.shadowBlur = ecoBlur((3 + p*3) * strength);
-    ctx.drawImage(ico, x, y, w, h);
-  }
-  ctx.shadowBlur = 0;
-  ctx.drawImage(ico, x, y, w, h);      // clean copy on top
-  ctx.restore();
-}
-
-function drawItems(){
-  for(const it of ITEMS){
-    const t=it.life/it.ml;
-    // Blink out over the last three seconds so an expiring ticket is
-    // obviously about to be lost.
-    if(it.life<300 && fc%20<8) continue;
-    const pulse=0.6+0.4*Math.sin(fc*0.12);
-    // v209: on the screen in a fixed size, placed through the camera
-    const isx=w2sX(it.x)|0, isy=w2sY(it.y)|0;
-    ctx.save();
-    camScreen();
-    ctx.translate(isx, isy);
-    ctx.globalCompositeOperation='lighter';
-    try{
-      const rep=(it.kind==='repair');
-      const g=ctx.createRadialGradient(0,0,0,0,0,20);
-      g.addColorStop(0,(rep?'rgba(70,255,140,':'rgba(120,235,255,')+(0.55*pulse).toFixed(2)+')');
-      g.addColorStop(1,rep?'rgba(70,255,140,0)':'rgba(120,235,255,0)');
-      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,20,0,Math.PI*2); ctx.fill();
-    }catch(ex){}
-    ctx.restore();
-    ctx.save();
-    camScreen();
-    ctx.translate(isx, isy);
-    // A life pickup wears the same symbol as the lives counter.
-    let icoKey=TICKET_ICON[it.kind];
-    if(it.kind==='life'){
-      icoKey = isBomberHull(player.ship)
-               ? 'bomberlives' : 'fighterlives';
-    }
-    const ico=ICONS[icoKey];
-    if(ico){
-      const hh=18, ww=Math.max(1,Math.round(ico.width*(hh/ico.height)));
-      drawGlowIcon(ico, -ww/2, -hh/2, ww, hh, REPAIR_COL, 0.55+0.75*pulse);
-    } else if(it.kind==='life'){
-      ctx.strokeStyle='rgba(90,255,160,'+(0.75+0.25*pulse).toFixed(2)+')';
-      ctx.lineWidth=1.6;
-      ctx.strokeRect(-10,-8,20,16);
-      ctx.fillStyle=REPAIR_COL;
-      ctx.font=thValue(10, true);
-      ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText('1UP',0,1);
-    } else if(it.kind==='repair'){
-      // A cross rather than letters: it has to be told apart from the
-      // tickets at a glance while something is shooting at you.
-      ctx.strokeStyle='rgba(90,255,160,'+(0.75+0.25*pulse).toFixed(2)+')';
-      ctx.lineWidth=1.6;
-      ctx.strokeRect(-10,-10,20,20);
-      ctx.fillStyle=REPAIR_COL;
-      ctx.fillRect(-6,-2,12,4);
-      ctx.fillRect(-2,-6,4,12);
-    } else {
-      ctx.strokeStyle='rgba(150,235,255,'+(0.7+0.3*pulse).toFixed(2)+')';
-      ctx.lineWidth=1.6;
-      ctx.strokeRect(-11,-8,22,16);
-      ctx.fillStyle='#bfefff';
-      ctx.font=thValue(10, true);
-      ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(TICKET_ABBR[it.kind]||'??',0,1);
-    }
-    ctx.restore();
-    ctx.textAlign='left'; ctx.textBaseline='top';
-  }
-}
 
 // ── ESCORTS ───────────────────────────────────────────────
 // At most one escort is ever deployed. The next call only
@@ -1812,7 +1627,9 @@ function refineTicket(kind){
 // she still has when the wave is won comes back (allyRefunds).
 function allyCost(id){
   const d = ALLY_DEFS[id]; if(!d) return Infinity;
-  return Math.round(allyHull(d));
+  // F234: the hull she really has - her data sheet's, as applySheet() gives it
+  const rec = sheetOf(d.spr);
+  return Math.round(rec ? rec.h*balFactorFor({side:'ally'}, rec) : allyHull(d));
 }
 function allyAffordable(id){
   return !!ALLY_DEFS[id] && score >= allyCost(id);
@@ -2408,7 +2225,7 @@ function updateAllies(){
       plogAllyLost(a);
       if(a.guard){ plogLoss('protected ship lost', a);
         if(!a.protCounted) protLost++;
-        guardLost = true; guardGone = true; score = Math.max(0, score-GUARD_PENALTY);
+        guardLost = true; guardGone = true;
         // The Orff coming through decides whether the Vasudan ace shows up
         // in the wave after this one.
         if(FS1_MODE && wave===1) CAMP.orffOk = false; }
@@ -2570,7 +2387,6 @@ function updateAllies(){
   updateCapResponse();
   updateBossCalls();
   updateVasudan();
-  updateItems();
   if(ticketFlash>0) ticketFlash--;
 }
 
@@ -2578,15 +2394,6 @@ function updateAllies(){
 // out, then jumps out and is gone. Letting one go costs score and nothing
 // else: tying a life to a timer would punish the player for being pinned
 // down by fighters at the wrong moment.
-// Losing a capital ship that was almost dead has to hurt more than a few
-// asteroids can repair. A cruiser is worth 400 on the kill, so 1000 lost
-// is a clear net loss rather than an inconvenience.
-const FLEE_PENALTY = {cruiser:1000, corvette:2000, destroyer:4000, boss:8000};
-function fleePenalty(e){
-  if(e && e.fleeFree) return 0;      // an escape the mission intends
-  return (e && FLEE_PENALTY[e.type]) || 1000;
-}
-
 // How long a ship keeps station once its guns are gone, before it gives up
 // and jumps. Bigger ships are slower to decide and cost more when they go.
 // Der Boss stand hier mit 35 Sekunden drin. Damit konnte eine Sathanas
@@ -2627,7 +2434,6 @@ function runFlee(e, i){
       // Withdrawn by the mission ('abzug'): not an escape.
       if(e.withdrawn){ enemies.splice(i,1); return true; }
       plogLoss('jumped out', e);
-      score = Math.max(0, score-fleePenalty(e));
       fleeEscaped++;
       if(e.iceni) icenEscapes++;      // she will be back, and heavier
       enemies.splice(i,1);
@@ -2672,7 +2478,6 @@ function reapEnemies(){
     if(e.hp<=0 && !e.dead && !e.rolled && startDeathRoll(e)) continue;
     if(e.hp<=0 && !e.dead){
       e.dead = true; payShieldPts(e); statKill(e.type); plogKill(e);
-      maybeDropTicket(e);
       triggerExpl(e.x, e.y, e.type, e.faction||'ntf', e);
       if(e.type==='boss'){ bossAlive=false; bossSlain=true; }
       enemies.splice(i,1);

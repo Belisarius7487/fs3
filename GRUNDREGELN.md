@@ -63,6 +63,9 @@ Diese Regeln gelten für jede Mission. Schiffs-, Waffen- und Verhaltenswerte wer
 - Die Mission endet, sobald jeder Knopf entschieden ist, ohne Wartezeit. Ein Bonusziel, dessen Schiff nie erscheint, zählt nicht.
 - Leerlauf: höchstens 5 Sekunden ohne Gegner oder offene Aufgabe. Hebel: n verkürzen oder eine Gegnerwelle verlängern, bis das Ereignis eintritt, dann sofort stoppen.
 - Respawn: auf der Spielerseite, auf Höhe des eigenen Flügels oder des wichtigsten offenen Ziels, mit Sicherheitsabstand zu Gegnern.
+- Punkte (Silvio, 23.12.2026): Hauptziel 1000, Neben- und Bonusziel 500, Teilerfolg die Hälfte, Fehlschlag 0, auch wenn Flügelmänner es schaffen. Dazu die eigenhändig abgeschossene Hülle. Keine Punkte für Asteroiden und für Schiffe oder Kisten mit Schutzauftrag.
+- Tod kostet 1000 Punkte. Reichen sie nicht, ist es Game Over, und dieselbe Mission beginnt neu mit dem Punktestand von ihrem Beginn. Keine Leben, keine Items zum Aufsammeln.
+- Ein gerufenes Schiff kostet seine Hüllenpunkte, zurück gibt es die Resthülle.
 - Freischaltungen in den Arks ergeben sich aus den Missionsdateien. Keine Schiffe, die es zu dem Zeitpunkt nicht gab, für beide Seiten.
 - Muss eine Mission ausgeglichen werden: nur über Zahl oder Art der Schiffe, nie über Werte.
 

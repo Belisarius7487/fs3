@@ -298,7 +298,6 @@ function draw(){
   drawEmpWarn();
   drawEmpFX();
   camOn();
-  drawItems();
   camScreen();
   drawTicketMsgs();
   drawSubMsgs();
@@ -316,6 +315,7 @@ function draw(){
   // F89: no countdown row - the corners of the ship run grey instead
   drawPlogCard();
   drawFieldBanner();
+  drawPtsMsgs();                          // F234
   tickFps();
   drawFps();
   drawObjCount();
@@ -1313,7 +1313,58 @@ function objAutoState(o){
 // F192: the play log carries the buttons too - when one appears and when it
 // turns, with who turned it: its own target ("by target") or its mission
 // ("by mission", the end of the mission included).
+// F234 (Silvio, 23.12.2026): a reached objective gives points - the main one
+// 1000, a second or bonus one 500, a partial success half, a failure none.
+// The wingmen may have done it. What a button has paid is kept on it, so a
+// result the mission corrects later is corrected in the points as well.
+const OBJ_PTS_MAIN = 1000, OBJ_PTS_SIDE = 500;
+function objPts(o){
+  const full = o.side ? OBJ_PTS_SIDE : OBJ_PTS_MAIN;
+  return o.st === 'done' ? full : (o.st === 'part' ? full/2 : 0);
+}
+// An automatic result waits half a second for the mission's own word (M6: the
+// Galatea jumps, and only then does the mission say she was badly damaged).
+const OBJ_PTS_WAIT = 50;
+function mlogPayObjectives(now){
+  for(const o of MLOG.objs){
+    if(o.line || o.st === 'open' || o.paidSt === o.st) continue;
+    if(o.side === 'ruf' || o.side === 'tipp' || o.side === 'uhr') continue;
+    if(!now && o.auto && !o.autoUsed && fc - (o.stT||0) < OBJ_PTS_WAIT) continue;
+    const p = objPts(o);
+    score = Math.max(0, score + p - (o.paid||0));
+    o.paid = p; o.paidSt = o.st;
+    ptsShow(p, o.kurz || o.txt, o.st === 'done' ? 'good' : (o.st === 'part' ? 'part' : 'bad'));
+  }
+}
+// The points as they come and go: green for a success, yellow for a partial
+// one, a red +0 for a failure, red for a death.
+const PTS_TIME = 300, PTS_IN = 12, PTS_FADE = 60;
+const PTS_COL = {good:'#4dff88', part:'#ffcc44', bad:'#ff5533'};
+let PTS_MSGS = [];
+function ptsShow(n, name, tone){
+  PTS_MSGS.push({txt:(n < 0 ? '-' : '+')+Math.abs(n), name:String(name||'').toUpperCase(), tone:tone, t0:fc});
+  if(PTS_MSGS.length > 5) PTS_MSGS.shift();
+}
+function drawPtsMsgs(){
+  PTS_MSGS = PTS_MSGS.filter(function(m){ return fc - m.t0 < PTS_TIME; });
+  let y = HUD_H + 44;
+  for(const m of PTS_MSGS){
+    const age = fc - m.t0;
+    const a = age < PTS_IN ? age/PTS_IN : (age > PTS_TIME-PTS_FADE ? (PTS_TIME-age)/PTS_FADE : 1);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, a));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
+    ctx.fillStyle = PTS_COL[m.tone]; ctx.font = thValue(24, true);
+    ctx.fillText(m.txt, W/2, y);
+    if(m.name){ ctx.fillStyle = TH('textBright'); ctx.font = thValue(11, true); ctx.fillText(thFit(m.name, 360), W/2, y+19); }
+    ctx.restore();
+    y += m.name ? 46 : 32;
+  }
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+}
 function mlogLogButtons(){
+  mlogPayObjectives();
   for(const o of MLOG.objs){
     if(o.side === 'ruf' || o.side === 'tipp' || o.side === 'uhr' || o.logSt === o.st) continue;
     const name = String(o.kurz || o.txt || '').toUpperCase();
@@ -1380,7 +1431,7 @@ function mlogObjective(txt){
 function mlogResult(st, txt){
   const o = mlogOpen();
   if(o){ o.st = st; o.stT = fc; o.autoUsed = true; }
-  else if(txt) MLOG.objs.push({txt:String(txt).toUpperCase(), st:st});
+  else if(txt) MLOG.objs.push({txt:String(txt).toUpperCase(), st:st, line:true});   // a line, no order of its own: no points
   if(txt && !(o && o.txt === String(txt).toUpperCase())) mlogLine(txt, st==='done'?'good':(st==='fail'?'bad':'part'));
 }
 function drawNotices(y0){
@@ -1702,7 +1753,7 @@ function drawObjCount(){
   if(!showObj) return;
   const ships = enemies.length + allies.length;
   const shots = pBullets.length + eBullets.length;
-  const junk  = debris.length + PARTS.length + ITEMS.length;
+  const junk  = debris.length + PARTS.length;
   drawReadout('OBJ '+ships+'/'+shots+'/'+junk, showFps ? 1 : 0, TH('text'));
 }
 
@@ -2055,7 +2106,7 @@ function settingsRows(){
      value:isFullscreen()?'ON':'OFF', on:isFullscreen(),
      act:'fullscreen', enabled:avail},
     {label:'PRACTICE MODE',
-     hint:'no lives are lost',
+     hint:'a death costs no points',
      value:practiceMode?'ON':'OFF', on:practiceMode,
      act:'practice', enabled:true},
     {label:'PRACTICE LOG', hint:'every wave of this run - copy it for balancing',
@@ -2218,10 +2269,10 @@ function drawBombIcon(cx, cy, col){
 
 // ── BAR PULSE ────────────────────────────────────────────────
 // Something in the bar calls attention to itself: soft pulses of the
-// kit's glow ring, n of them over t steps. weak: the same, dimmed - a
-// pickup that changed nothing. Keys: 'hull', 'lives', 'swap', 'rearm',
+// kit's glow ring, n of them over t steps. weak: the same, dimmed.
+// Keys: 'hull', 'swap', 'rearm',
 // 'ticket:<kind>'. Game steps, so a pause holds them.
-const BAR_PULSE_T = 150, BAR_PULSE_N = 3;      // pickups
+const BAR_PULSE_T = 150, BAR_PULSE_N = 3;
 const BAR_CALL_T  = 240, BAR_CALL_N  = 4;      // a button that can now be used
 const BAR_WEAK    = 0.4;
 let BAR_PULSE = {};
@@ -2447,11 +2498,11 @@ function objBarClick(p){
 // accent for anything that can be pressed.
 function drawHUDHLP(){
   // The bar since v186 (variant A, Silvio): 54 high as before, everything
-  // the player needs in one line - score, the three stores, lives, the
+  // the player needs in one line - score, the three stores, the
   // banks, support, tickets and the five buttons. Nothing on the field.
   var H2=HUD_H, mid=(H2/2)|0;
   // F148 (Silvio, 25.11.2026, with his edited screenshot of the bar): the
-  // stores, the lives and the two bank panels give up the foot of the bar,
+  // stores and the two bank panels give up the foot of the bar,
   // and the strip that frees carries the mission's orders as buttons. The
   // bar does not grow; only these columns are squeezed. Everything right
   // of them - support, radar, target view, buttons - keeps the full height.
@@ -2510,22 +2561,8 @@ function drawHUDHLP(){
   if(player.enEmptyT>0) player.enEmptyT--;
   x=bx+bw+27; thDivider(x, 4, HB-4); x+=6;
 
-  // 3  LIVES - the hull icon back in front of the count (Silvio, v187)
-  lab('LIVES', x, 8);
-  var lIco=ICONS[isBomberHull(player.ship)?'bomberlives':'fighterlives'], lW=13;
-  if(lIco){
-    var lh=10; lW=Math.max(1, Math.round(lIco.width*(lh/lIco.height)));
-    if(lW>16){ lh=lh*16/lW; lW=16; }
-    ctx.drawImage(lIco, x|0, (midB+5-lh/2)|0, lW, lh);
-  } else {
-    ctx.fillStyle=TH('text'); var ly=midB+2;
-    ctx.fillRect(x, ly+2, 11, 3); ctx.fillRect(x+2, ly, 7, 2);
-    ctx.fillRect(x+2, ly+5, 7, 2); ctx.fillRect(x+9, ly+2, 4, 3);
-  }
-  ctx.fillStyle=TH('textBright'); ctx.font=thValue(12, true);
-  ctx.fillText(String(lives), x+lW+4, midB+5);
-  var lPl=barPulseLevel('lives');
-  if(lPl>0) thGlowPath(x-4, 4, 44, HB-8, 4, lPl);
+  // 3  free: the lives stood here until F234. The place is kept for the
+  // afterburner and the countermeasures (Silvio, 23.12.2026).
   x+=40; thDivider(x, 4, HB-4); x+=6;
 
   // 4  PRIMARY: one row per bank, the firing ones lit, linked ones joined
@@ -3178,7 +3215,7 @@ function weaponOpen(w){
   // points - the Dante opens with the Shivan cycle (Silvio), and not before
   // it, whatever the score.
   if(w.fromWave) return waveReached(w);
-  return score >= (w.unlock||0);
+  return Math.max(score, scoreTop) >= (w.unlock||0);   // F234: a death does not lock it again
 }
 function waveReached(w){ return !w.fromWave || wave >= w.fromWave; }
 // The one place that puts a fit onto the ship (v186): the banks of the
@@ -4307,7 +4344,7 @@ function pointerConsumed(p){
 // wave in the same breath left no moment to stop.
 function toTitleOrLaunch(){
   NOTICES = [];
-  if(GS==='gameover'){ enterTitle(); return; }
+  if(GS==='gameover'){ restartMission(); return; }
   launchGame();
 }
 // A fresh sky every time the title comes up: another backdrop, another
@@ -4492,7 +4529,7 @@ function drawGO(){
   thButton(bx, by, bw, bh, (fc%60<42) ? 'on' : 'ready');
   ctx.textAlign='center';
   ctx.fillStyle = TH('textBright'); ctx.font = thLabel(11);
-  ctx.fillText('SPACE / ENTER  -  TRY AGAIN', bx+bw/2, by+bh/2+1);
+  ctx.fillText('SPACE / ENTER  -  RESTART MISSION', bx+bw/2, by+bh/2+1);
 
   ctx.textAlign='left'; ctx.textBaseline='top';
 }
@@ -4849,7 +4886,7 @@ function stepUpdate(){
 
 // ── PRACTICE LOG ─────────────────────────────────────────────
 // One record per wave of the run: points won and lost, objectives, deaths
-// and what caused them, tickets in and out, pickups, damage by source,
+// and what caused them, tickets in and out, damage by source,
 // kills, losses, weapons and a timeline. Recorded in every run, shown only
 // in practice mode - at the end of each wave as a card, and as a table in
 // the settings, from where it can be copied or saved for balancing.
@@ -4875,7 +4912,7 @@ function plogEvent(txt, tone){
 }
 function plogSync(){
   if(!PL) return;
-  PL._score = score; PL._lives = lives;
+  PL._score = score;
   PL._tickets = Object.assign({}, tickets);
   PL._hp = player.hp; PL._sh = player.sh;
 }
@@ -4885,7 +4922,7 @@ function plogStart(){
   const def = (!FS1_MODE && !TEST_MODE && SCRIPT_WAVES[wave]) ? SCRIPT_WAVES[wave] : null;
   PL = {wave:wave, name:def ? def.name : (waveTitle || 'random wave'), scripted:!!def,
         fac:currentFaction, ship:player.ship, t:0, tEnd:null,
-        gain:0, loss:0, cards:[], deaths:[], tGot:{}, tUsed:{}, picked:{},
+        gain:0, loss:0, cards:[], deaths:[], tGot:{}, tUsed:{},
         hull:0, shield:0, dmgBy:{}, stats0:Object.assign({}, STATS), stats:{},
         secFired:0, rearms:0, bolts:0, hits:0, allyLost:0, capLost:[], saved:0, lost:0, escaped:0,
         calls:[], refined:[],
@@ -4917,22 +4954,12 @@ function plogLoss(why, who){
 function plogKill(e){
   if(!PL || !e) return;
   if(e.type==='cruiser'||e.type==='corvette'||e.type==='destroyer'||e.type==='boss'||e.type==='station')
-    plogEvent(plogName(e)+' destroyed (+'+(e.pts||0)+')', 'good');
+    plogEvent(plogName(e)+' destroyed (+'+Math.round(e.ptsGot||0)+')', 'good');
 }
 function plogAllyLost(a){
   if(!PL || !a) return;
   PL.allyLost++;
   if(!a.small){ PL.capLost.push(plogName(a)); plogEvent(plogName(a)+' lost', 'bad'); }
-}
-// full: the pickup changed nothing (lives already at their maximum).
-function plogPick(kind, full){
-  if(!PL) return;
-  if(kind==='repair'){ PL.picked.repair = (PL.picked.repair||0) + 1; plogEvent('repair picked up', 'good'); }
-  if(kind==='life'){
-    PL.picked.life = (PL.picked.life||0) + 1;
-    if(full) PL.picked.lifeFull = (PL.picked.lifeFull||0) + 1;
-    plogEvent(full ? 'life picked up (already at maximum)' : 'life picked up', 'good');
-  }
 }
 // A support call, with what it cost.
 function plogCall(a, cost){
@@ -5025,7 +5052,7 @@ function plogKills(r){
 function plogText(){
   const L = [];
   L.push('FS3 '+GAME_VERSION+' - practice log - '+new Date().toISOString().replace('T',' ').substr(0,16));
-  L.push('run score '+score+', lives '+lives+', ship '+player.ship);
+  L.push('run score '+score+', ship '+player.ship);
   for(const r of plogRows()){
     const o = plogObj(r), k = plogKills(r), s = r.stats;
     L.push('');
@@ -5041,9 +5068,6 @@ function plogText(){
     L.push('  objectives: '+o.ok+' complete, '+o.bad+' failed'+
            (r.cards.length ? '  ['+r.cards.map(c=>c.head+': '+c.txt).join(' | ')+']' : ''));
     L.push('  deaths '+r.deaths.length+(r.deaths.length ? '  ['+r.deaths.map(d=>plogTime(d.t)+' '+d.cause).join(' | ')+']' : ''));
-    L.push('  picked up: lives '+(r.picked.life||0)+
-           (r.picked.lifeFull ? ' ('+r.picked.lifeFull+' at the maximum)' : '')+
-           ', repairs '+(r.picked.repair||0));
     L.push('  support calls: '+(r.calls.length ? r.calls.join(', ') : '-'));
     L.push('  damage taken: hull '+Math.round(r.hull)+', shield '+Math.round(r.shield)+
            '  by source '+Object.keys(r.dmgBy).map(x=>x+' '+Math.round(r.dmgBy[x])).join(', '));
@@ -5113,8 +5137,7 @@ function drawPlogCard(){
   line(col1, cy+81, 'HULL LOST', String(Math.round(r.hull)));
   line(col2, cy+30, 'CALLS', String(r.calls.length));
   line(col2, cy+47, 'KILLS', k.small+' small, '+k.cap+' capital');
-  line(col2, cy+64, 'PICKED UP', (r.picked.life||0)+' lives, '+(r.picked.repair||0)+' repairs');
-  line(col2, cy+81, 'LOSSES', r.allyLost+' allies, '+r.lost+' protected');
+  line(col2, cy+64, 'LOSSES', r.allyLost+' allies, '+r.lost+' protected');
   ctx.restore();
   ctx.textAlign = 'left'; ctx.textBaseline = 'top';
 }
@@ -5187,8 +5210,7 @@ function drawPlog(){
       'subsystems '+(s.subsKilled||0)+', bombs shot down '+(s.bombsShot||0)+', escaped '+r.escaped,
       'bolts '+r.bolts+', hits '+r.hits+(r.bolts?' ('+Math.round(100*r.hits/r.bolts)+' %)':'')+
         ', secondaries '+r.secFired+', rearms '+r.rearms,
-      'lives picked up '+(r.picked.life||0)+(r.picked.lifeFull ? ' ('+r.picked.lifeFull+' at max)' : '')+
-        ', repairs '+(r.picked.repair||0)+', calls '+(r.calls.join(', ')||'-'),
+      'calls '+(r.calls.join(', ')||'-'),
       'allies lost '+r.allyLost+', protected lost '+r.lost+' / through '+r.saved
     ];
     ctx.font = thValue(10, false);

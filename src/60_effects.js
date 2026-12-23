@@ -996,6 +996,8 @@ function pBox(){
   const bx=rotExtent(img.width*sc, img.height*sc, player.ang||0);
   return[player.x-bx[0]*.5,player.y-bx[1]*.5,bx[0],bx[1]];}
 
+// F234: can he pay for another ship?
+function canPayDeath(){ return score >= DEATH_COST; }
 function playerDie(){STATS.livesLost++; player.mvx=0; player.mvy=0;
   plogDeath();
   triggerExpl(player.x,player.y,'cruiser','terran',{img:player.ship,sc:playerSc(),player:true});
@@ -1003,7 +1005,9 @@ function playerDie(){STATS.livesLost++; player.mvx=0; player.mvy=0;
   // an den Rand und der Schild laufen unveraendert, damit sich der Fehler
   // trotzdem wie einer anfuehlt.
   if(!practiceMode){
-    if(--lives<=0){GS='gameover';gameOverAt=performance.now();return;}
+    if(!canPayDeath()){GS='gameover';gameOverAt=performance.now();return;}
+    plogLoss('death'); score = Math.max(0, score - DEATH_COST);
+    ptsShow(-DEATH_COST, '', 'bad');
   }
   player.hp=player.maxHp;
   // F164 (v404): where he comes back. A mission that names a ship puts him
@@ -1015,7 +1019,7 @@ function playerDie(){STATS.livesLost++; player.mvx=0; player.mvy=0;
   // Was player.sh=100. In an era without shields that handed back
   // something the player is not supposed to have yet.
   resetPlayerShield();
-  plogSync();}           // the refill is no repair
+  if(PL){ PL._hp = player.hp; PL._sh = player.sh; }}   // the refill is no repair
 
 
 // F202 (GRUNDREGELN 8): the player comes back on his own side, the left, at
@@ -1069,7 +1073,7 @@ function launchGame(){
   if(btn) btn.style.display='none';
   document.body.classList.add('nocursor');
   shipUnlocked=UI_SHIPS; shipSwapWave=-1; shipMenu=false;
-  score=0;lives=LIVES_START;wave=(FS1_MODE?fs1First()-1:(SCRIPT_ONE?SCRIPT_ONE-1:0));fc=0;currentFaction='ntf';icenEscapes=0;runTime=0;SCENES={};PLOG=[];PL=null;plogSel=-1;plogTop=0;
+  score=0;scoreTop=0;wave=(FS1_MODE?fs1First()-1:(SCRIPT_ONE?SCRIPT_ONE-1:0));fc=0;currentFaction='ntf';icenEscapes=0;runTime=0;SCENES={};PLOG=[];PL=null;plogSel=-1;plogTop=0;
   statsReset();
   // Tickets are cleared here and nowhere else: they survive losing a life
   // and are lost on game over.
@@ -1077,9 +1081,9 @@ function launchGame(){
            destroyer:TICKET_START.destroyer, colossus:TICKET_START.colossus};
   // ?ui=1: points to call with from the start (v202: support costs points;
   // the hangar needs a destroyer, the rearm panel a corvette)
-  if(UI_TICKETS) score += UI_START_PTS;
+  score += START_PTS;
   SCORE_FRAC = 0;
-  ITEMS=[];ticketFlash=0;TICKET_MSGS=[];SUB_MSGS=[];BAR_PULSE={};forcedPrev='';armsNow='std';PMODE_PREF=null;
+  ticketFlash=0;TICKET_MSGS=[];SUB_MSGS=[];PTS_MSGS=[];BAR_PULSE={};forcedPrev='';armsNow='std';PMODE_PREF=null;
   player={x:80,y:H/2,ang:0,head:0,aimAng:0,flip:false,vx:0,vy:0,
           hp:100,maxHp:100,sh:100,maxSh:100,
           shRecharge:0.22,shDelay:0,
@@ -1099,15 +1103,34 @@ function launchGame(){
   // was pressed, which since the speed cap is a visible drive across the field.
   mouseHold();
   runTime=0;
-  pBullets=[];eBullets=[];enemies=[];allies=[];allyCd=0;callMenu=false;shipMenu=false;userPaused=false;paused=false;PARTS=[];if(typeof FX_ANIMS!=='undefined')FX_ANIMS=[];ITEMS=[];
+  pBullets=[];eBullets=[];enemies=[];allies=[];allyCd=0;callMenu=false;shipMenu=false;userPaused=false;paused=false;PARTS=[];if(typeof FX_ANIMS!=='undefined')FX_ANIMS=[];
   resumeHold=false; sndAllOff();
   bossAlive=false;bossSlain=false;shakeT=0;shakeMag=0;campReset();rollBodies();nextWave();GS='playing';
 }
 window.launchGame=launchGame;
 
+// F234 (Silvio, 23.12.2026): after a game over the same mission starts again,
+// with the points the player had as it began. What he has unlocked stays.
+let MISSION_START = null;      // set by nextWave()
+function restartMission(){
+  const m = MISSION_START;
+  if(!m){ launchGame(); return; }
+  plogEnd();                   // the failed try keeps its line in the log
+  score = m.score; SCORE_FRAC = m.frac; icenEscapes = m.iceni; CAMP = Object.assign({}, m.camp);
+  wave = m.wave - 1;
+  pBullets=[]; PARTS=[]; if(typeof FX_ANIMS!=='undefined') FX_ANIMS=[];
+  SUB_MSGS=[]; TICKET_MSGS=[]; PTS_MSGS=[]; BAR_PULSE={};
+  shipMenu=false; userPaused=false; paused=false; resumeHold=false;
+  shakeT=0; shakeMag=0;
+  document.body.classList.add('nocursor');
+  sndAllOff();
+  nextWave(); GS='playing';
+}
+
 function nextWave(){
   plogEnd();              // the wave that just finished goes into the log
   wave++;waveOver=false;waveCd=0;bossAlive=false;bossSlain=false;
+  MISSION_START = {wave:wave, score:score, frac:SCORE_FRAC, iceni:icenEscapes, camp:Object.assign({}, CAMP)};   // F234
   // A hull lent for the last mission goes back first.
   releaseShip();
   // Crossing into the next cycle hands over the fleet.
@@ -1168,12 +1191,9 @@ function nextWave(){
                           MH*(0.34+0.14*i));
     if(a) allies.push(a);
   }
-  // Tickets carry over, the pickups on the field do not.
-  ITEMS=[];
   // Every mission starts with the ship as it left the hangar (v191,
   // Silvio): full hull, every rack full, the weapon store charged. Since
   // v186 the racks live in the banks; secAmmo alone filled nothing.
-  // The repair pickups are for the fight itself.
   // In the campaign the roster grows as the briefings hand it over; the
   // newest unlocked hull is assigned and the switch button stays hidden.
   if(FS1_MODE){
@@ -1230,6 +1250,7 @@ function update(){
   tickComms();
   tickRamming();
   tickEvents();
+  if(score > scoreTop) scoreTop = score;
   tickShipUnlocks();
   tickWeaponUnlocks();
   tickBarAttention();
@@ -1436,7 +1457,7 @@ function update(){
       // A protected non-combatant goes into allies, not enemies. Same hull
       // out of mkEnemy, but from there the ally paths handle it: enemy
       // bolts already test against allies, and updateAllies() already
-      // charges GUARD_PENALTY when something carrying guard dies.
+      // counts it as lost when something carrying guard dies.
       if(_sp.type==='protect'){ spawnProtected(_sp); continue; }
       // Verbuendetes Grosskampfschiff aus ALLY_DEFS.
       if(_sp.type==='ally'){
@@ -1485,7 +1506,7 @@ function update(){
         // STR round 3 (M49): a wreck of ours the player scans for survivors.
         if(_a && _sp.scan){ _a.scan = true; _a.noTarget = true; }
         // guard: a ship of ours the mission is about. Her loss costs
-        // GUARD_PENALTY like any escort job (M61, the Aeolus).
+        // the loss like any escort job (M61, the Aeolus).
         if(_a && _sp.guard){ _a.guard = true; guardWanted = true; guardSpawned = true; }
         // beamDelay: seconds before her beams first look for a target,
         // so two platforms do not open up together.
@@ -1611,11 +1632,7 @@ function update(){
       // Spieler noch flog. Gestartet wird jetzt aus der Dunkelheit.
       }
   }else{
-    // Do not pull the player out from under a ticket he can still reach.
-    // The clearing beat holds while anything is left on the field; the
-    // pickups expire on their own, so this cannot stall.
-    if(ITEMS.length>0 && waveCd<=TRANS_OUT+1) waveCd = TRANS_OUT+2;
-    else if(--waveCd<=0) nextWave();
+    if(--waveCd<=0){ mlogPayObjectives(true); nextWave(); }
   }
 
   if(eBullets.length>120)eBullets.splice(0,eBullets.length-120);
@@ -1965,7 +1982,6 @@ function update(){
         if(e.runner){
           fleeEscaped++;
           plogLoss('runner escaped', e);
-          score = Math.max(0, score - RUNNER_PENALTY);
           if(STATS.runnersEscaped==null) STATS.runnersEscaped = 0;
           STATS.runnersEscaped++;
         }

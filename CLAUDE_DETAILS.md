@@ -488,7 +488,8 @@ An die URL anhängen. Geprüft gegen den Code in v216:
 | Schalter | Wirkung |
 |---|---|
 | `?v=NNN` | nur zum Umgehen des Browser-Zwischenspeichers |
-| `&ui=1` | ein Ticket jeder Klasse: Kreuzer, Korvette, Zerstörer, Colossus |
+| `&ui=1` | Start mit 50.000 Punkten, um Supportschiffe zu rufen |
+| `&pts=N` | Start mit N Punkten (für Tod und Game Over) |
 | `&ships=N` | N Schiffe (1–9) sofort freigeschaltet |
 | `&wpn=1` | alle Waffen sofort verfügbar |
 | `&m=NN` | direkt in geschriebene Mission NN |
