@@ -709,6 +709,7 @@ function f3dWarmFx(){
       else if(p[1].addEventListener) p[1].addEventListener('load', function(){ if(F3D.gl) f3dFxTex(p[0], p[1]); }, {once: true});
     }
     f3dFxTex(M3D_BASE + 'fx/thrusters.webp');
+    f3dFxTex(M3D_BASE + 'fx/thrusters_ab.webp');   // F240
   }catch(e){}
 }
 // ── ONE LOADING BAR (v201) ───────────────────────────────────
@@ -2726,6 +2727,13 @@ const F3D_TH = {state: null, data: null};
 const F3D_TH_SP = {terran: 0, vasudan: 1, shivan: 2};
 const F3D_TH_GLOW = 2.3, F3D_TH_FLARE = 1.5;       // half sizes, in thruster radii
 const F3D_TH_LEN = [4.0, 10.0], F3D_TH_WID = 1.0;  // flame: length idle..full, half width
+// F240: on the afterburner the MediaVPs change all three pictures (the
+// species table's +Afterburn names: thrusterglow0Na, thruster02-0Na,
+// thruster03-0Na): models/fx/thrusters_ab.webp, laid out like
+// thrusters.webp. Sizes against the normal flame at full speed; the first
+// build only made the blue one half as long again, and at the zoom the game
+// is played at nobody saw it.
+const F3D_TH_AB = {glow: 2.6, flare: 2.4, len: 4.5, wid: 4.0};
 let F3D_TH_ARR = new Float32Array(6*6*3*16);
 function f3dThLoad(){
   if(F3D_TH.state) return F3D_TH.state === 'ready';
@@ -2744,11 +2752,9 @@ function f3dDrawsThr(key){
 }
 // How hard her engines run, 0..1 and a little over for the player's burn.
 function f3dThMag(e){
-  if(e.player && AB.on) return 2.2;    // F240
   if(e.player) return (typeof playerThrust === 'function') ? Math.min(1.2, playerThrust()) : 0.8;
   let m;
-  if(abBurns(e)) m = 2.0;              // F240
-  else if(e.small || e.type === 'fighter' || e.type === 'bomber') m = 0.35 + 0.65*Math.min(1, Math.abs(e.cs || 0)/(e.spd || 2));
+  if(e.small || e.type === 'fighter' || e.type === 'bomber') m = 0.35 + 0.65*Math.min(1, Math.abs(e.cs || 0)/(e.spd || 2));
   else m = 0.45 + Math.min(0.55, Math.hypot(e._fvx || 0, e._fvy || 0)*1.5);
   if(e.warp > 0) m *= 0.6;
   // engines shot out: a sputter (v180's damaged flames)
@@ -2762,7 +2768,8 @@ function f3dThDraw(it, M0, cam){
   if(!f3dThLoad() || !F3D_TH.data) return;
   const key = F3D_ALIAS[e.img] || e.img, G = F3D_TH.data[key];
   if(!G || !G.length) return;
-  const tex = f3dFxTex(M3D_BASE + 'fx/thrusters.webp'); if(!tex) return;
+  const nor = f3dFxTex(M3D_BASE + 'fx/thrusters.webp'), bst = abBurns(e) ? F3D_TH_AB : null;
+  const tex = (bst && f3dFxTex(M3D_BASE + 'fx/thrusters_ab.webp')) || nor; if(!tex) return;
   if(!f3dFxProg()) return;
   const hd = it.L.head, ext = hd.ext, cn = hd.centre;
   const sp = F3D_TH_SP[(typeof raceOf === 'function') ? raceOf(e.faction || 'terran') : 'terran'] || 0;
@@ -2782,15 +2789,15 @@ function f3dThDraw(it, M0, cam){
     // the glow and the flare face the camera; seen from her stern they
     // are brighter, from the side as FS shows them, a little less
     const face = 0.75 + 0.25*Math.abs(n[2]);
-    const hg = r*F3D_TH_GLOW*(0.85 + 0.25*mag), hf = r*F3D_TH_FLARE*(0.7 + 0.4*mag);
+    const hg = r*F3D_TH_GLOW*(0.85 + 0.25*mag)*(bst ? bst.glow : 1), hf = r*F3D_TH_FLARE*(0.7 + 0.4*mag)*(bst ? bst.flare : 1);
     k = f3dQuad(A, k, c, [hg, 0, 0], [0, hg, 0], [cu, 0, 1/3, 256/576], al*face*Math.min(1, 0.55 + 0.5*mag));
     k = f3dQuad(A, k, [c[0] + n[0]*r*0.3, c[1] + n[1]*r*0.3, c[2] + n[2]*r*0.3], [hf, 0, 0], [0, hf, 0], [cu, 256/576, 1/3, 256/576], al*face*0.8);
     // the flame, from the nozzle out along her direction, turned about its
     // own axis to face the camera (a beam, as FS draws it)
     const ax = Math.hypot(n[0], n[1]);
     if(ax > 0.08){
-      const len = r*(F3D_TH_LEN[0] + (F3D_TH_LEN[1] - F3D_TH_LEN[0])*Math.min(abBurns(e) ? 2.2 : 1.2, mag))*ax;
-      const d = [n[0]/ax, n[1]/ax, 0], w = [-d[1]*r*F3D_TH_WID, d[0]*r*F3D_TH_WID, 0];
+      const len = r*(F3D_TH_LEN[0] + (F3D_TH_LEN[1] - F3D_TH_LEN[0])*Math.min(1.2, mag))*ax*(bst ? bst.len : 1), wd = r*F3D_TH_WID*(bst ? bst.wid : 1);
+      const d = [n[0]/ax, n[1]/ax, 0], w = [-d[1]*wd, d[0]*wd, 0];
       const hl = len/2, cc = [c[0] + d[0]*hl, c[1] + d[1]*hl, c[2]];
       // the texture's hot end is its left edge: u runs out from the nozzle
       k = f3dQuad(A, k, cc, [d[0]*hl, d[1]*hl, 0], w, [cu, 512/576, 1/3, 64/576], al*Math.min(1, 0.5 + 0.6*mag));

@@ -3448,7 +3448,7 @@ function playerInertia(){
 }
 // How hard the drive burns: with the speed along the nose, for the flame.
 function playerThrust(){
-  if(AB.on) return 2.2;                // F240
+  if(AB.on) return 1.2;                // F240: full; the flame itself changes in f3dThDraw
   const a = player.head||0, spd = player.spd||3;
   const f = ((player.mvx||0)*Math.cos(a) + (player.mvy||0)*Math.sin(a)) / spd;
   return Math.max(0.45, Math.min(1.35, 0.85 + 0.5*f));

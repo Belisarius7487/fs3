@@ -310,7 +310,6 @@ function draw(){
   // back before the strip is drawn.
   ctx.setTransform(RES_X, 0, 0, RES_Y, 0, 0);
   drawHUD();
-  abNote();                    // F240
   drawPtsMsgs();                          // F234: in the bar
   // Blackout is drawn over the strip rather than skipping it, so the
   // instruments visibly fail instead of quietly disappearing.
@@ -4760,7 +4759,6 @@ function inputPress(ev){
   if(bindIs('overview', ev)){ CAM.over = !CAM.over; return true; }
   if(bindIs('burner', ev)) return true;           // held: read in abTick
   if(bindIs('decoy', ev)){ cmPlayer(); return true; }
-  if(ev.code==='KeyN' && abcmOn()){ abToggleSpeed(); return true; }   // F240: bench switch
   if(bindIs('fireSec', ev)){ SEC_HOLD.key = true; fireSecondary(); return true; }
   if(typeof tgtKey === 'function' && tgtKey(ev)) return true;   // v210: targeting
   if(bindIs('firePri', ev)) return true;          // held: read in the update (bindHeld)

@@ -3,9 +3,9 @@
 // only in a mission that says abcm:true (&m=87); every other mission runs as
 // before. Values: ships.tbl through the data sheet (ab: top speed in m/s,
 // tank, burn and recovery a second; cm: decoys aboard).
-// Missile speed: AB.sheet true = speed, turn and reach of the data sheet,
-// false = the old speeds. Key N switches it while the mission runs, for the
-// rounds fired from then on.
+// Missile speed: stays as it was. v618 had the data sheet's speed on a switch;
+// Silvio, 24.12.2026: with it there is no time to react, "Egal ob fuer
+// Nachbrenner oder Decoys".
 const AB_MIN_FUEL = 10;          // FSO: least fuel to light it
 const DEC_WAIT = 0.5;             // s between two decoys ($Fire Wait)
 const DEC_LIFE = [1, 2];          // s ($Lifetime Min / Max)
@@ -15,7 +15,7 @@ const DEC_CHANCE = {heat:1/3, aspect:1/2};   // FSO: 1 / default seeker strength
 const DEC_AI_P = 0.5;             // a computer pilot answers every second missile
 const AB_AI_FAR = 500;           // m: further off she lights it to close up
 const AB_AI_START = 0.35;        // share of the tank she waits for
-let AB = {on:false, btn:false, fuel:0, tank:0, cm:0, cmMax:0, cmT:0, key:'', sheet:true, warnT:0, fail:false};
+let AB = {on:false, btn:false, fuel:0, tank:0, cm:0, cmMax:0, cmT:0, key:'', warnT:0, fail:false};
 let DECOYS = [];
 
 function abcmOn(){
@@ -29,7 +29,6 @@ function abRefill(){
   AB.on = false; AB.tank = AB.fuel = a ? a[1] : 0;
   AB.cm = AB.cmMax = (r && r.cm) || 0; AB.cmT = 0;
 }
-function abToggleSpeed(){ AB.sheet = !AB.sheet; }
 
 // ── the player ──
 function abTick(){
@@ -86,22 +85,6 @@ function cmDrop(o, side){
 function mslHoming(b){ return b.hom || b.homing; }
 function mslKind(b){ const w = secDef(b.wpn); return w && w.homing === 'heat' ? 'heat' : 'aspect'; }
 function mslIsBomb(b){ return b.kind === 'bomb' || b.type === 'bomb'; }
-// Speed, turn and reach from the sheet, once per round. A round without a
-// sheet record (a capital ship's plain launcher) stays as it is.
-function mslFit(b, foe){
-  if(b._fit) return;
-  b._fit = true;
-  if(!AB.sheet || !b.wpn) return;
-  const w = secDef(b.wpn), s = w && gunSheet(w.name);
-  if(!s || !s.v) return;
-  const v = abStep(s.v), k = v/(Math.hypot(b.vx, b.vy) || 1);
-  b.vx *= k; b.vy *= k;
-  if(s.rng) b.life = Math.max(1, Math.round(s.rng*SHEET_UPM/v));
-  b._sh = true;
-  const rate = s.tt ? 2*Math.PI/s.tt*SHEETS[sheetStrand()].f.wendigkeit/TICK_HZ : null;    // rad a step
-  if(foe){ b.spd = v; if(rate) b.turn = rate; }
-  else { b.maxSpd = v/TEMPO_K; if(rate) b.turn = v*rate/TEMPO_K; }
-}
 function mslAngle(b, o){
   let d = Math.atan2(o.y - b.y, o.x - b.x) - Math.atan2(b.vy, b.vx);
   while(d > Math.PI) d -= Math.PI*2; while(d < -Math.PI) d += Math.PI*2;
@@ -119,7 +102,6 @@ function mslTick(){
     for(const b of list){
       if(foe ? !b.kind : !b.sec) continue;
       if(mslIsBomb(b)) continue;
-      mslFit(b, foe);
       if(!mslHoming(b)) continue;
       if(b.dec && b.dec.dead){ b.dec = null; b.lost = mslKind(b) === 'aspect'; }
       if(b.dec){
@@ -166,9 +148,6 @@ function mslGuide(b, to){
   if(b.dec && !b.dec.dead) return b.dec;
   if(b.lost) return null;
   b.tn = to || null;
-  // The player's rounds never turn back over their tail (v210); at the sheet
-  // speed the same goes for the enemy's.
-  if(to && b._sh && mslAngle(b, to) > Math.PI/2){ b.tn = null; return null; }
   return undefined;
 }
 
@@ -231,14 +210,4 @@ function abBarPress(p){
   if(hit(window._abRect)){ AB.btn = true; return true; }
   if(hit(window._cmRect)){ cmPlayer(); return true; }
   return false;
-}
-// Which missile speed is on: a line at the foot of the picture, bench only.
-function abNote(){
-  if(!abcmOn()) return;
-  ctx.save();
-  ctx.font = thValue(11, true); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const t = 'MISSILE SPEED: ' + (AB.sheet ? 'DATA SHEET' : 'AS BEFORE') + '   (N TO SWITCH)';
-  ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(W/2 - 150, H - 30, 300, 18);
-  ctx.fillStyle = AB.sheet ? '#ffd257' : '#9fd0ff'; ctx.fillText(t, W/2, H - 21);
-  ctx.restore();
 }

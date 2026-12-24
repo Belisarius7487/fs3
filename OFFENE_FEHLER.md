@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F240 | **Testmission Nachbrenner, Täuschkörper, Raketentempo (`&m=87`)** (Silvio, 24.12.2026: erst in einer Testmission ausprobieren „anstatt global jetzt schon zu beantworten“). Wirkt nur dort (`abcm:true`), M1 bis M32 unverändert | v618 |
+| F240 | **Testmission Nachbrenner und Täuschkörper (`&m=87`)**; Raketentempo entschieden: bleibt wie bisher; v619 echte Nachbrennerflammen, Urteil dazu offen (Silvio, 24.12.2026: erst in einer Testmission ausprobieren „anstatt global jetzt schon zu beantworten“). Wirkt nur dort (`abcm:true`), M1 bis M32 unverändert | v619 |
 | F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -111,7 +111,26 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 - **Gebaut v599:** Auslöser `gescannt` kennt `ohneRest` (zu wenige Schiffe übrig, um n je zu erreichen) und `vorhandene`; neuer Auslöser `keineFracht` (keine der Kennungen hat ein lebendes Schiff); `soll:'auto'` am Scan-Knopf zählt die gesehenen Kennungen. M7: Falle (umbenennen, kette, AJ1) löst mit `ohneRest` auch ohne n Scans aus, bei `keineFracht` nach 5 s wird der Scan-Auftrag rot (`merken lost`), die Wächter bleiben. **Neue Prüfung:** Spieler `zerstoerer` in `tools/abgleich.js` (nur Missionen mit Scan-Auftrag, ein Lauf): zerstört jedes Scanziel jede Sekunde, scannt nie. Gegen v597 rot (Mission endet nicht), gegen v599 grün (Ende bei 68 s). Auch alle anderen Scan-Missionen laufen jetzt damit.
 - **v600:** `zerstoerer` zerstört nur noch, was der Spieler wirklich treffen kann (eigene Schiffe nimmt sein Feuer nie mit, Unverwundbares scannt er), weiter rot gegen v598. **Zweiter Spieler `verlust`:** je ein Lauf je eigenem Schlüsselschiff, das 2 s nach seiner Ankunft verloren geht; gegen eine absichtlich kaputte M26 rot. Fund: M13 endete nie, wenn die Pinnacle früh fällt (Transporter warteten ewig). Jetzt: Auftrag rot, Transporter springen ab, Mission endet.
 
-## F240 — Testmission Nachbrenner, Täuschkörper und Raketentempo (24.12.2026), v618, Urteil offen
+## F240 — Testmission Nachbrenner und Täuschkörper (24.12.2026), v619, Urteil zu den Flammen offen
+
+**Silvios Test von v618 (24.12.2026):** „An den Antriebsflammen hat sich
+nichts geändert, wenn ich Tab drücke. Dafür gibts auch Grafiken in den
+MediaVPS“ — „Mit dem alten Modell und den Countermeasures macht es wirklich
+Spaß. Man kann Raketen entweder via Nachbrenner ausweichen bzw. entkommen
+oder via Decoys. … Das neue Modell hat mir nicht so zugesagt, denn damit ist
+es unmöglich schnell genug zu reagieren. Egal ob für Nachbrenner oder
+Decoys.“
+
+- **Entschieden: das Raketentempo bleibt wie bisher** (nicht das Datenblatt),
+  der Umschalter (N) ist in v619 entfernt. Nicht wieder vorschlagen.
+- **v619, Flammen:** Beim Brennen wurde nur die normale blaue Flamme etwas
+  länger gezeichnet, im Spielzoom unsichtbar. Jetzt die eigenen Bilder der
+  MediaVPs (+Afterburn der Speziestabelle: ThrusterGlow0Na, Thruster02-0Na,
+  Thruster03-0Na) in `models/fx/thrusters_ab.webp` (`v619-flammen.zip`, in
+  `fs3-build` entpacken), dazu größer (`F3D_TH_AB`, 59_field3d.js). Gilt für
+  jedes Schiff, das brennt. Ohne die Datei bleibt die Flamme blau, aber groß.
+
+Was v618 brachte:
 
 Silvio, 24.12.2026, auf die Frage, ob alle Raketen mit dem Tempo aus dem
 Datenblatt fliegen sollen: „Deine Frage würde ich in einer Testmission
@@ -121,9 +140,7 @@ ausprobieren anstatt global jetzt schon zu beantworten“.
   MX-50, Thoth mit Interceptor, Basilisk mit Hornet, dann dasselbe zu dritt).
   Tod kostet dort nichts.
 - **Tab halten** = Nachbrenner (volles Tempo in Nasenrichtung, Tank aus
-  ships.tbl), **X** = Täuschkörper, **N** = Raketentempo umschalten (nur in der
-  Testmission, unten steht, was gerade gilt; es gilt für neu gefeuerte
-  Raketen). Tank und Täuschkörper lassen sich in der Leiste auch drücken.
+  ships.tbl), **X** = Täuschkörper. Tank und Täuschkörper lassen sich in der Leiste auch drücken.
 - Alles steht in `src/68_burner.js` und läuft nur in Missionen mit
   `abcm:true`. Geprüft: M1 bis M32 laufen mit gleichem Zufall je 45 Sekunden
   Schritt für Schritt wie in v617.
@@ -136,8 +153,8 @@ ausprobieren anstatt global jetzt schon zu beantworten“.
   368, Interceptor 484; Apollo 116, mit Nachbrenner 271.
 - Klänge (`aburn_on`, `aburn_loop`, `aburn_fail`, `cm_launch`, `msl_warn`):
   `v618-klaenge.zip`, in `fs3-build` entpacken; ohne sie bleibt es still.
-- Danach einzeln zu entscheiden: Raketentempo global, Verhalten der
-  Computerpiloten, Warnton, Tasten. Global in M1 bis M32 erst auf sein Go.
+- Danach einzeln zu entscheiden: Verhalten der Computerpiloten, Warnton,
+  Tasten. Global in M1 bis M32 erst auf sein Go.
 
 ## F234 — Items abschaffen, Punktverlust beim Tod, Supportschiffe in Spielernähe (23.12.2026), v610, M10 abgenommen, Testlauf ab M13 und Rufpreise offen
 

@@ -1,6 +1,8 @@
 # v208: export the engine glow points (POF chunk FUEL) of every FS3 hull, in
 # the same mirrored model space webmodel.py writes (-x, y, z), so the game
 # normalises them with the model head's centre and ext (like the shields).
+# The burner pictures (models/fx/thrusters_ab.webp, F240) are the same atlas made
+# from the MediaVPs files with an a at the end (ThrusterGlow01a.dds ...).
 # Usage: python3 -I mkthrusters.py <pof tools dir> <out.json>
 # Per hull: list of [x, y, z, nx, ny, nz, radius] (one per glow point).
 import sys, json, os

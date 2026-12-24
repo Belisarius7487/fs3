@@ -3407,11 +3407,11 @@ const SCRIPT_WAVES = {
   // Test bench for the giants (F202 step 4), &m=89: the Colossus runs
   // straight along the bottom and never turns, the Sathanas has no order
   // and stands and fights above her. A few fighters on each side.
-  // Test bench for the afterburner, the countermeasures and the missile speed
+  // Test bench for the afterburner and the countermeasures
   // (F240, Silvio, 24.12.2026), &m=87 only. Seths with the MX-50 (heat), then
   // Thoths with the Interceptor (aspect), then Basilisks with the Hornet
-  // (swarm of four), and the same again in threes. Key N switches the missile
-  // speed (68_burner.js). arms: the missile each wing carries here. Dying
+  // (swarm of four), and the same again in threes. See 68_burner.js.
+  // arms: the missile each wing carries here. Dying
   // costs nothing.
   87:{name:'Test: Afterburner', era:'fs1', orig:22, ship:'fiapollo', noAnswer:true, abcm:true, fac:'shivan', o:'clear', live:30,
       arms:{M1:'mx50', M2:'mx50', I1:'interceptor', I2:'interceptor', H1:'hornet1', H2:'hornet1'},
