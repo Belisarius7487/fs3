@@ -2051,8 +2051,13 @@ function drawCtlColumn(title, rows, x, y, w, rowH){
   }
   return y + rows.length*rowH;
 }
+const CTL_ROW = 18;
+// F241: the room the longest key column takes, its heading and the line for
+// messages under it included. Both key pages use it, so the window neither
+// cuts a row off nor changes its height between them.
+function ctlRoom(){ return 16 + ctlRows('flight').length*CTL_ROW + 8 + 24; }
 function drawControlsTab(mx, my, mw, top, bottom, tgt){
-  const gap = 12, cw = (mw - 3*gap)/2, rowH = 18;
+  const gap = 12, cw = (mw - 3*gap)/2, rowH = CTL_ROW;
   if(tgt){
     // v210: the targeting keys - ships on the left, bombs and subsystems right
     const rows = ctlRows('target');
@@ -2137,8 +2142,10 @@ function drawSettings(){
   const tabH=22;    // the row of tabs under the title
   const doneH=DONE_H+gap;   // v208: DONE on every tab, as in the other windows
   const rowsH=Math.max(rows, SETTINGS_ROWS_MAX);
-  const mw=bw+gap*2, mh=bh*rowsH+gap*(rowsH+1)+30+tabH+doneH+hintH+verH;
-  const mx=(W-mw)/2, my=(H-mh)/2;
+  let room=bh*rowsH+gap*(rowsH-1);
+  if(settingsKeysPage()) room=Math.max(room, ctlRoom()-gap);
+  const mw=bw+gap*2, mh=room+gap*2+30+tabH+doneH+hintH+verH;
+  const mx=(W-mw)/2, my=Math.max((H-mh)/2, Math.min(HUD_H+4, H-mh-4));
   uiDialog(mx, my, mw, mh, 'rgba(0,14,6,0.96)', '#00aa44');
   ctx.fillStyle=UI('textBright','#00ee55');
   ctx.font=uiLabel(13, 'bold 13px Courier New');
@@ -2165,11 +2172,11 @@ function drawSettings(){
   ctx.textAlign='center'; ctx.textBaseline='top';
   if(settingsPage===SETTINGS_CONTROLS){
     // The keys in the room the rows would take (v207).
-    const top=my+30+tabH+gap, room=bh*rowsH+gap*(rowsH-1);
+    const top=my+30+tabH+gap;
     drawControlsTab(mx, my, mw, top, top+room+gap);
   }
   if(settingsPage===SETTINGS_TARGETING){
-    const top=my+30+tabH+gap, room=bh*rowsH+gap*(rowsH-1);
+    const top=my+30+tabH+gap;
     drawControlsTab(mx, my, mw, top, top+room+gap, true);
   }
   const list=settingsRows();

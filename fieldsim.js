@@ -3798,6 +3798,9 @@ scenario('v185: wreckage is not pushed at the end, scenery catches no shots, mid
   r.andOffAgain = subMarksOn === false;
   setSettings(true); settingsPage = SETTINGS_CONTROLS; draw();
   r.controlsTabDrawn = settingsRows().length === 0 && CONTROLS.length >= 13;
+  // F241: every key row ends above the line for messages
+  { const rs = window._setRects, rst = rs.find(q => q.act === 'keyreset'), ks = rs.filter(q => q.act.indexOf('key:') === 0);
+    r.keyRowsClear = !!rst && ks.length > 20 && ks.every(q => q.y + q.h <= rst.y); }
   setSettings(false);
   return r;`);
 
