@@ -2858,22 +2858,15 @@ const F3D_WP_GLOW = new Float32Array(36);
 function warpLean(px, py, fx, fy, pz, mcx, mcy, Dz){
   const c0 = WARP_OVAL, nl = Math.hypot(fx, fy) || 1;
   const wx = fx/nl, wy = -fy/nl;                    // way through, in the world plane
-  let al = Math.acos(c0);
+  const a0 = Math.acos(c0);
+  let al = a0;
   const rx = px - mcx, ry = -py + mcy, rz = (pz || 0) - Dz, rl = Math.hypot(rx, ry, rz) || 1;
-  const A = (wx*rx + wy*ry)/rl, B = rz/rl, Rr = Math.hypot(A, B), dl = Math.atan2(B, A), a0 = al;
-  if(Rr > c0){
-    let best = null, bd = 9;
-    for(const sg of [1, -1]){
-      const q = Math.asin(sg*c0/Rr);
-      for(const cand of [q - dl, Math.PI - q - dl]){
-        let t = cand; while(t > Math.PI) t -= 2*Math.PI; while(t < -Math.PI) t += 2*Math.PI;
-        if(Math.cos(t) < 0.05) continue;
-        const d = Math.abs(t - a0);
-        if(d < bd){ bd = d; best = t; }
-      }
-    }
-    if(best !== null) al = best;
-  }
+  const A = (wx*rx + wy*ry)/rl, B = rz/rl, Rr = Math.hypot(A, B);
+  // F245: one fixed root of A sin t + B cos t = -c0, the one that is the lean
+  // al at the middle of the screen - so the lean moves smoothly as the ship
+  // flies past. Picking the root nearest to al flipped the disc by 40 to 140
+  // degrees where two roots were equally near (Silvio, 24.12.2026).
+  if(Rr > c0) al = Math.PI - Math.atan2(A, -B) - Math.acos(-c0/Rr);
   return al;
 }
 // px, py: where the vortex stands; fx, fy: the way through it; WS: its

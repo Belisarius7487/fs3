@@ -19,5 +19,18 @@ for(let px = -3800; px <= 3800; px += 200) for(const py of [-1500, 0, 1500]) for
   worst = Math.min(worst, w); n++;
   if(w < parseFloat(WARP_OVAL) - 0.02) bad++;
 }
+// F245: the lean must also move smoothly as a ship flies past (it flipped by up
+// to 140 degrees at the edge of the screen). Step 5 world units, same sweep.
+let jump = 0;
+for(const py of [-1500, 0, 1500]) for(const [fx, fy] of [[1, 0], [-1, 0], [1, 0.4], [-1, 0.4], [0, 1], [0, -1], [0.7, -0.7]]){
+  let prev = null;
+  for(let px = -4500; px <= 4500; px += 5){
+    const al = warpLean(px, py, fx, fy, 0, 0, 0, D);
+    if(prev !== null) jump = Math.max(jump, Math.abs(al - prev));
+    prev = al;
+  }
+}
+if(jump > 0.05){ console.log('warpneigung: FEHLER - Neigung springt um ' + jump.toFixed(3) + ' rad'); process.exit(1); }
+console.log('warpneigung: groesster Sprung ' + jump.toFixed(4) + ' rad ok');
 console.log('warpneigung: ' + n + ' Lagen, schmalste Breite ' + worst.toFixed(3) + ' (Soll ' + WARP_OVAL + ')', bad ? 'FEHLER: ' + bad + ' zu schmal' : 'ok');
 process.exit(bad ? 1 : 0);
