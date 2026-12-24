@@ -231,6 +231,67 @@ scenario('F242: bombs only at big ships, F240 in every mission', 'm=1', `
   r.tankFullAgain = AB.fuel === AB.tank && AB.tank > 0 && AB.cm === AB.cmMax;
   return r;`);
 
+// F244 (Silvio, 24.12.2026: the Omega transports "ihre Nase nicht in
+// Flugrichtung ausrichten"): a ship that comes up alongside (dockBeside) flies
+// nose first like any other and turns level only at her place.
+scenario('F244 m=28: nose first alongside the Rosetta', 'm=28', `
+  const r = {};
+  draw();
+  const bb = window._briefBtnRect;
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  const last = {}, off = {}, seen = {}, lying = {}, back = {};
+  for(let i=0; i<60*TICK_HZ; i++){
+    player.hp = 1e6; update();
+    for(const e of allies){
+      if(e.img !== 'trelysium' || !e.dockTo && !lying[e.uid] || e.warp > 0 || e.warpOut > 0){ if(e.uid) delete last[e.uid]; continue; }
+      e.hp = Math.max(e.hp, 1e6);
+      if(!e.dockTo){ if(lying[e.uid] === true) lying[e.uid] = Math.abs(Math.sin((e.ang||0) - (byId('RO')[0]||e).ang||0)) < 0.02 ? 'level' : 'tilted'; continue; }
+      const q = last[e.uid]; last[e.uid] = [e.x, e.y]; if(!q) continue;
+      const dx = e.x - q[0], dy = e.y - q[1]; if(Math.hypot(dx, dy) < 0.02) continue;
+      if(dx < -0.02) back[e.uid] = true;
+      seen[e.uid] = (seen[e.uid]||0) + 1; lying[e.uid] = true;
+      const nose = (e.ang||0) + ((spriteFacing(e.img) === 'right') !== !!e.flip ? 0 : Math.PI);
+      const d = Math.abs(dkAngDiff(nose, Math.atan2(dy, dx)));
+      off[e.uid] = Math.max(off[e.uid]||0, d);
+    }
+  }
+  for(const u of ['O1','O2']){
+    r[u + ' flew in'] = seen[u] > 100;
+    r[u + ' never away from it'] = !back[u];
+    r[u + ' nose in her course'] = off[u] < 0.1;
+    r[u + ' level alongside'] = lying[u] === 'level';
+  }
+  return r;`);
+
+scenario('F244 m=36: nose first alongside the Rosetta', 'm=36', `
+  const r = {};
+  draw();
+  const bb = window._briefBtnRect;
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  const last = {}, off = {}, seen = {}, lying = {}, back = {};
+  for(let i=0; i<100*TICK_HZ; i++){
+    player.hp = 1e6; update();
+    for(const e of allies){
+      if(e.img !== 'frchronos' || !e.dockTo && !lying[e.uid] || e.warp > 0 || e.warpOut > 0){ if(e.uid) delete last[e.uid]; continue; }
+      e.hp = Math.max(e.hp, 1e6);
+      if(!e.dockTo){ if(lying[e.uid] === true) lying[e.uid] = Math.abs(Math.sin((e.ang||0) - (byId('RO')[0]||e).ang||0)) < 0.02 ? 'level' : 'tilted'; continue; }
+      const q = last[e.uid]; last[e.uid] = [e.x, e.y]; if(!q) continue;
+      const dx = e.x - q[0], dy = e.y - q[1]; if(Math.hypot(dx, dy) < 0.02) continue;
+      if(dx < -0.02) back[e.uid] = true;
+      seen[e.uid] = (seen[e.uid]||0) + 1; lying[e.uid] = true;
+      const nose = (e.ang||0) + ((spriteFacing(e.img) === 'right') !== !!e.flip ? 0 : Math.PI);
+      const d = Math.abs(dkAngDiff(nose, Math.atan2(dy, dx)));
+      off[e.uid] = Math.max(off[e.uid]||0, d);
+    }
+  }
+  for(const u of ['I1','I2']){
+    r[u + ' flew in'] = seen[u] > 100;
+    r[u + ' never away from it'] = !back[u];
+    r[u + ' nose in her course'] = off[u] < 0.1;
+    r[u + ' level alongside'] = lying[u] === 'level';
+  }
+  return r;`);
+
 // F202 part 5 (GRUNDREGELN 4): the player's bolts carry the sheet's damage
 // per bolt and its speed; his bank refires at the sheet's beat.
 scenario('Spielerwaffen m=97: bolts and refire from the sheet', 'm=97', `

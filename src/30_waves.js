@@ -1364,7 +1364,7 @@ function tickDocking(){
         // FreeSpace flies backwards. A runner was turned to her escape before
         // she had loaded, and came at her container tail first. On her first
         // step she is simply set that way; after that she turns (v243).
-        if(Math.abs(dx) > 2 && !(typeof frFlies === 'function' && frFlies(e) && e.dockBeside == null)){
+        if(Math.abs(dx) > 2 && !(typeof frFlies === 'function' && frFlies(e))){
           // F96 (v279): set without a turn only for a ship there from the
           // start (no jump); one that was seen arriving turns.
           if(!e._dockFaced && !(e.warpMax > 1)){ e.flip = needsFlip(e.img, dx < 0); e._dockFaced = true; }
@@ -1377,7 +1377,13 @@ function tickDocking(){
         // Azrael has no model dock data, so she docks on this old path,
         // which only mirrors left/right and slides. One that flies like a
         // fighter steers here too: nose first, at her own turn rate.
-        if(typeof frFlies === 'function' && frFlies(e) && e.dockBeside == null){
+        // F244 (M28, Silvio, 24.12.2026): coming up alongside (dockBeside) too.
+        if(typeof frFlies === 'function' && frFlies(e)){
+          // One there from the start (no jump) already looks at her place.
+          if(e.dockBeside != null && !e._dockFaced && !(e.warpMax > 1)){
+            e.head = Math.atan2(dy, dx); e.flip = needsFlip(e.img, dx < 0); frPose(e); e.frRollP = 0; rollSync(e);
+          }
+          e._dockFaced = true;
           frSteer(e, p.x - o.x, p.y - o.y, _ds*1.6);
           continue;
         }
@@ -1386,6 +1392,9 @@ function tickDocking(){
         e.y += Math.max(-sy, Math.min(sy, dy));
         continue;
       }
+      // F244: alongside she turns level with the ship she waits at, then holds
+      if(e.dockBeside != null && typeof frFlies === 'function' && frFlies(e) &&
+         !dkFly(e, (t.ang || 0) + (e.x < t.x ? 0 : Math.PI))) continue;
     }
     // Boarding: she stays on the spot for dockHold steps before the
     // dock counts. Lost in that time, nothing was taken.
