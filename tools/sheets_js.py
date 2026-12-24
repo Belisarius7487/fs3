@@ -37,6 +37,9 @@ def strand(name):
             'dr': t.get('drehdaempfung'), 'e': o.get('waffenenergie'), 'er': o.get('energieleistung'),
             'p': s.get('standard_primaer') or [], 'q': s.get('standard_sekundaer') or [],
             'qv': s.get('sekundaer_vorrat') or [], 't': s.get('standard_tuerme') or {},
+            'ab': ([r(o['nachbrenner_m_s']*d['faktoren']['tempo_spiel_m_s_je_original_m_s'], 2)] + o['nachbrenner_tank'])
+                  if o.get('nachbrenner_m_s') and o.get('nachbrenner_tank') and None not in o['nachbrenner_tank'] else None,
+            'cm': o.get('gegenmassnahmen') or 0,
             'sub': {SUB.get(k, k): v for k, v in (s.get('unterbereiche_prozent') or {}).items()},
         }
     for w in d['waffen']:
@@ -45,7 +48,7 @@ def strand(name):
             'k': w['art'], 'z': TGT.get(w.get('ziele_vorschlag'), 'A'), 'dmg': g.get('schaden'),
             'v': g.get('tempo_m_s'), 'rng': g.get('reichweite_m'), 'rof': o.get('feuerpause_s'),
             'snd': [o.get('start_klang'), o.get('treffer_klang'), o.get('strahl_klang')],
-            'bd': o.get('strahl_dauer_s'),
+            'bd': o.get('strahl_dauer_s'), 'tt': o.get('drehzeit_s'),
         }
     return {'f': d['faktoren'], 's': ships, 'w': weps}
 
@@ -58,11 +61,12 @@ def main():
           '// game m/s, w turn rate in rad/s, a/b/d/dr inertia (acceleration, brake,\n'
           '// damping, turn damping; FS table factors, bigger = more sluggish),\n'
           '// e/er weapon energy and its regeneration, p/q/qv default primaries,\n'
-          '// secondaries and their stock, t default turrets, sub subsystem shares.\n'
+          '// secondaries and their stock, t default turrets, sub subsystem shares,\n'
+          '// ab afterburner (m/s, tank, burn and recovery a second), cm decoys aboard.\n'
           '// Weapon records: k kind, z allowed targets (A all, G capital ships and\n'
           '// stations, C cruisers and up, K small craft, R own ships - repair),\n'
           '// dmg (a beam: per 170 ms as in FreeSpace), v speed, rng range in m, rof\n'
-          '// refire in s, snd sounds, bd beam duration in s.\n'
+          '// refire in s, snd sounds, bd beam duration in s, tt turn time in s (table).\n'
           'const SHEETS = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     open(os.path.join(R, 'src', '06_sheets.js'), 'w', encoding='utf-8').write(js)
     print('src/06_sheets.js: %d bytes, %s' % (len(js), ', '.join(

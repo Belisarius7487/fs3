@@ -1810,7 +1810,9 @@ function flySmall(e){
   // Speed: slower in a hard turn, and it never jumps.
   want*=1-0.3*Math.min(1, Math.abs(df)/1.2);
   if(e.cs==null) e.cs=e.spd*want;
-  const ws=e.spd*want, ca=e.spd*FLY_ACC;
+  const abk=abAi(e, d, df);            // F240: 1, or her burner's speed
+  if(abk>1) want=1;
+  const ws=e.spd*want*abk, ca=e.spd*FLY_ACC*(e._abOn!=null ? 3 : 1);
   e.cs+=Math.max(-ca,Math.min(ca,ws-e.cs));
   // v212 (Silvio, as the demo): the path follows the nose with a lag of
   // about a third of a second, so she slides through her turns instead of
@@ -3441,11 +3443,12 @@ const INERTIA_BRAKE  = 1.25;                         // stopping time against sp
 function playerInertia(){
   const tr = Math.max(0, Math.min(1, ((player.turn||0.14) - 0.10) / 0.08));
   const ta = INERTIA_T_SLOW + (INERTIA_T_FAST - INERTIA_T_SLOW)*tr;
-  const spd = player.spd || 3;
-  return {acc: spd/(ta*TICK_HZ), brake: spd/(ta*INERTIA_BRAKE*TICK_HZ)};
+  const spd = playerTop();             // F240: the same time to full speed on the burner
+  return {acc: spd/(ta*TICK_HZ), brake: (player.spd || 3)/(ta*INERTIA_BRAKE*TICK_HZ)};
 }
 // How hard the drive burns: with the speed along the nose, for the flame.
 function playerThrust(){
+  if(AB.on) return 2.2;                // F240
   const a = player.head||0, spd = player.spd||3;
   const f = ((player.mvx||0)*Math.cos(a) + (player.mvy||0)*Math.sin(a)) / spd;
   return Math.max(0.45, Math.min(1.35, 0.85 + 0.5*f));

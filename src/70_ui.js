@@ -228,6 +228,7 @@ function draw(){
   }
   ctx.globalAlpha=1;
   drawShots(false);
+  try{ cmDraw(); }catch(ec){ ctx.restore(); }   // F240
 
   try{
     drawHoldRing();
@@ -309,6 +310,7 @@ function draw(){
   // back before the strip is drawn.
   ctx.setTransform(RES_X, 0, 0, RES_Y, 0, 0);
   drawHUD();
+  abNote();                    // F240
   drawPtsMsgs();                          // F234: in the bar
   // Blackout is drawn over the strip rather than skipping it, so the
   // instruments visibly fail instead of quietly disappearing.
@@ -1811,6 +1813,8 @@ const BINDS = [
   {id:'fly',      ctx:'flight', label:'steer and aim',                 mouse:'MOUSE',    fixed:'ARROW KEYS'},
   {id:'firePri',  ctx:'flight', label:'fire primary weapons',          mouse:'L-BUTTON', key:['ControlLeft','']},
   {id:'fireSec',  ctx:'flight', label:'fire secondary weapon',         mouse:'R-BUTTON', key:['Space','']},
+  {id:'burner',   ctx:'flight', label:'afterburner (hold)',            mouse:'',         key:['Tab','']},
+  {id:'decoy',    ctx:'flight', label:'launch countermeasure',         mouse:'',         key:['KeyX','']},
   {id:'priNext',  ctx:'flight', label:'next primary bank',mouse:'WHEEL UP', key:['Period','']},
   {id:'priPrev',  ctx:'flight', label:'previous primary bank',         mouse:'',         key:['Comma','']},
   {id:'secNext',  ctx:'flight', label:'next secondary bank',           mouse:'WHEEL DN', key:['Slash','']},
@@ -1845,7 +1849,7 @@ const BINDS = [
 const BIND_SLOTS = 2;
 // Keys a page must leave to the browser (Silvio: ESC always leaves full
 // screen) and keys the menus use while they are open.
-const BIND_BANNED = ['Escape','F1','F3','F5','F6','F7','F10','F11','F12','Tab','MetaLeft','MetaRight',
+const BIND_BANNED = ['Escape','F1','F3','F5','F6','F7','F10','F11','F12','MetaLeft','MetaRight',
   'AltLeft','AltRight','ContextMenu','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 const BIND_AREA = {flight:['flight','game','target'], game:['flight','game','target'], target:['flight','game','target']};   // v210: target
 // Keys the windows read while they are open (fixed): an 'anywhere' key or a
@@ -2563,6 +2567,7 @@ function drawHUDHLP(){
 
   // 3  free: the lives stood here until F234. The place is kept for the
   // afterburner and the countermeasures (Silvio, 23.12.2026).
+  abBar(x, HB, lab);                             // F240: bench only for now
   x+=40; thDivider(x, 4, HB-4); x+=6;
 
   // 4  PRIMARY: one row per bank, the firing ones lit, linked ones joined
@@ -4560,7 +4565,7 @@ CVS.addEventListener('mousedown',function(ev){
     if(window._settingsBtnRect){var rs=window._settingsBtnRect;if(p.x>=rs.x&&p.x<=rs.x+rs.w&&p.y>=rs.y&&p.y<=rs.y+rs.h){setSettings(true);return;}}
     if(window._pauseBtnRect){var r=window._pauseBtnRect;if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h){userPaused=!userPaused;syncPause();return;}}
     if(window._secBtnRect){var r2=window._secBtnRect;if(p.x>=r2.x&&p.x<=r2.x+r2.w&&p.y>=r2.y&&p.y<=r2.y+r2.h){SEC_HOLD.btn=true;fireSecondary();return;}}
-    if(p.y<HUD_H) return; // HUD area, no movement input
+    if(p.y<HUD_H){ abBarPress(p); return; } // HUD area, no movement input
   }
   if(ev.button!==0&&ev.button!==2) return;
   var p=toGC(ev.clientX,ev.clientY);
@@ -4607,12 +4612,12 @@ CVS.addEventListener('wheel',function(ev){
 // Linux pastes on a middle click; nothing to paste into here.
 CVS.addEventListener('auxclick',function(ev){ if(ev.button===1) ev.preventDefault(); });
 CVS.addEventListener('mouseup',function(ev){
-  if(ev.button===0){isFiring=false;MOUSE.down=false;SEC_HOLD.btn=false;}
+  if(ev.button===0){isFiring=false;MOUSE.down=false;SEC_HOLD.btn=false;AB.btn=false;}
   if(ev.button===2) SEC_HOLD.rmb=false;
 });
 // A button let go outside the canvas never reports back here.
 window.addEventListener('mouseup',function(ev){
-  if(ev.button===0) SEC_HOLD.btn=false;
+  if(ev.button===0){ SEC_HOLD.btn=false; AB.btn=false; }
   if(ev.button===2) SEC_HOLD.rmb=false;
 });
 window.addEventListener('blur',function(){ SEC_HOLD.rmb=false; SEC_HOLD.btn=false; });
@@ -4651,6 +4656,7 @@ CVS.addEventListener('touchstart',function(ev){
     if(window._settingsBtnRect){var rs=window._settingsBtnRect;if(p.x>=rs.x&&p.x<=rs.x+rs.w&&p.y>=rs.y&&p.y<=rs.y+rs.h){setSettings(true);return;}}
     if(window._pauseBtnRect){var r=window._pauseBtnRect;if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h){userPaused=!userPaused;syncPause();return;}}
     if(window._secBtnRect){var r2=window._secBtnRect;if(p.x>=r2.x&&p.x<=r2.x+r2.w&&p.y>=r2.y&&p.y<=r2.y+r2.h){SEC_HOLD.btn=true;fireSecondary();return;}}
+    abBarPress(p);                               // F240
     return; // sonstiger HUD-Touch → ignorieren
   }
   mouseAt(p);
@@ -4685,6 +4691,7 @@ CVS.addEventListener('touchmove',function(ev){
 CVS.addEventListener('touchend',function(ev){
   ev.preventDefault();
   isFiring=false; MOUSE.down=false;
+  if(!ev.touches.length) AB.btn=false;           // F240
   // The SEC button stays held only while a finger is still on it.
   SEC_HOLD.btn=false;
   var r2=window._secBtnRect;
@@ -4751,6 +4758,9 @@ function inputPress(ev){
   if(bindIs('subsys', ev)){ toggleSubMarks(); return true; }
   // v208: the overview, three times further out; a switch, not held
   if(bindIs('overview', ev)){ CAM.over = !CAM.over; return true; }
+  if(bindIs('burner', ev)) return true;           // held: read in abTick
+  if(bindIs('decoy', ev)){ cmPlayer(); return true; }
+  if(ev.code==='KeyN' && abcmOn()){ abToggleSpeed(); return true; }   // F240: bench switch
   if(bindIs('fireSec', ev)){ SEC_HOLD.key = true; fireSecondary(); return true; }
   if(typeof tgtKey === 'function' && tgtKey(ev)) return true;   // v210: targeting
   if(bindIs('firePri', ev)) return true;          // held: read in the update (bindHeld)

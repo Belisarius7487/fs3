@@ -217,6 +217,10 @@ def build_ship(key, rec, src, size):
             'daempfung': num(f.get('$Damp')), 'drehdaempfung': num(f.get('$Rotdamp')),
             'waffenenergie': num(f.get('$Max Weapon Eng')), 'energieleistung': num(f.get('$Power Output')),
             'nachbrenner_m_s': (triple(f.get('+Aburn Max Vel', '')) or [0, 0, None])[2] if f.get('$Afterburner', '').upper().startswith('Y') else None,
+            # afterburner tank: capacity, burn and recovery per second; decoys aboard
+            'nachbrenner_tank': [num(f.get('+Aburn Fuel')), num(f.get('+Aburn Burn Rate')), num(f.get('+Aburn Rec Rate'))]
+                if f.get('$Afterburner', '').upper().startswith('Y') else None,
+            'gegenmassnahmen': num(f.get('$Countermeasures')),
             'flags': re.findall(r'"([^"]+)"', f.get('$Flags', '')),
             'punkte': num(f.get('$Score')),
         },
@@ -275,7 +279,7 @@ def conv_weapon(rec, src, mvrange):
             'energie_je_schuss': num(f.get('$Energy Consumed')),
             'faktor_huelle': num(f.get('$Armor Factor')), 'faktor_schild': num(f.get('$Shield Factor')),
             'faktor_unterbereich': num(f.get('$Subsystem Factor')),
-            'lenkung': f.get('$Homing'), 'strahl_typ': bt, 'strahl_dauer_s': num(f.get('+Life')) if beam else None,
+            'lenkung': f.get('$Homing'), 'drehzeit_s': num(f.get('+Turn Time')), 'strahl_typ': bt, 'strahl_dauer_s': num(f.get('+Life')) if beam else None,
             'reichweite_tabelle_m': mvrange, 'flags': flags,
             'start_klang': f.get('$LaunchSnd'), 'treffer_klang': f.get('$ImpactSnd'),
             'strahl_klang': f.get('+BeamSound'),

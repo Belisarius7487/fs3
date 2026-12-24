@@ -33,6 +33,12 @@
     "waffenenergie": 100.0,
     "energieleistung": 3.5,
     "nachbrenner_m_s": 80.0,
+    "nachbrenner_tank": [
+     300.0,
+     70.0,
+     25.0
+    ],
+    "gegenmassnahmen": 40.0,
     "flags": [
      "player_ship",
      "bomber",
@@ -102,6 +108,12 @@
     "waffenenergie": 100.0,
     "energieleistung": 3.0,
     "nachbrenner_m_s": 120.0,
+    "nachbrenner_tank": [
+     400.0,
+     50.0,
+     25.0
+    ],
+    "gegenmassnahmen": 30.0,
     "flags": [
      "player_ship",
      "default_player_ship",
@@ -167,6 +179,12 @@
     "waffenenergie": 100.0,
     "energieleistung": 4.0,
     "nachbrenner_m_s": 100.0,
+    "nachbrenner_tank": [
+     300.0,
+     50.0,
+     25.0
+    ],
+    "gegenmassnahmen": 35.0,
     "flags": [
      "player_ship",
      "default_player_ship",
@@ -235,6 +253,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 4.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "bomber",
      "in tech database multi"
@@ -304,6 +324,12 @@
     "waffenenergie": 100.0,
     "energieleistung": 3.0,
     "nachbrenner_m_s": 100.0,
+    "nachbrenner_tank": [
+     300.0,
+     50.0,
+     25.0
+    ],
+    "gegenmassnahmen": 35.0,
     "flags": [
      "player_ship",
      "bomber",
@@ -372,6 +398,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 3.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "bomber",
      "in tech database multi"
@@ -434,6 +462,12 @@
     "waffenenergie": 150.0,
     "energieleistung": 4.5,
     "nachbrenner_m_s": 90.0,
+    "nachbrenner_tank": [
+     300.0,
+     80.0,
+     25.0
+    ],
+    "gegenmassnahmen": 40.0,
     "flags": [
      "player_ship",
      "default_player_ship",
@@ -503,6 +537,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 90.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "cruiser",
      "in tech database"
@@ -560,6 +596,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 90.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "cruiser",
      "in tech database multi"
@@ -619,6 +657,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 90.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "cruiser",
      "in tech database"
@@ -677,6 +717,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 90.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "cruiser",
      "in tech database"
@@ -735,6 +777,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 90.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "cruiser",
      "in tech database multi"
@@ -794,6 +838,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 100.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "capital",
      "big damage",
@@ -854,6 +900,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 100.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "capital",
      "big damage",
@@ -914,6 +962,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 100.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "capital",
      "big damage",
@@ -974,6 +1024,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 100.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "capital",
      "big damage",
@@ -1034,6 +1086,8 @@
     "waffenenergie": 50.0,
     "energieleistung": 2.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "escapepod",
      "in tech database"
@@ -1084,6 +1138,8 @@
     "waffenenergie": 50.0,
     "energieleistung": 2.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "escapepod",
      "in tech database"
@@ -1134,6 +1190,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "cargo",
      "in tech database multi"
@@ -1184,6 +1242,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "cargo",
      "in tech database multi"
@@ -1234,6 +1294,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "cargo",
      "in tech database"
@@ -1284,6 +1346,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "cargo",
      "in tech database"
@@ -1334,6 +1398,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "cargo",
      "in tech database"
@@ -1384,6 +1450,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "cargo",
      "in tech database"
@@ -1434,6 +1502,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "cargo",
      "in tech database"
@@ -1484,6 +1554,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "cargo",
      "in tech database"
@@ -1534,6 +1606,12 @@
     "waffenenergie": 100.0,
     "energieleistung": 2.0,
     "nachbrenner_m_s": 105.0,
+    "nachbrenner_tank": [
+     400.0,
+     40.0,
+     25.0
+    ],
+    "gegenmassnahmen": 20.0,
     "flags": [
      "player_ship",
      "fighter",
@@ -1596,6 +1674,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 2.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 20.0,
     "flags": [
      "player_ship",
      "fighter",
@@ -1658,6 +1738,12 @@
     "waffenenergie": 100.0,
     "energieleistung": 2.0,
     "nachbrenner_m_s": 140.0,
+    "nachbrenner_tank": [
+     300.0,
+     50.0,
+     25.0
+    ],
+    "gegenmassnahmen": 25.0,
     "flags": [
      "player_ship",
      "default_player_ship",
@@ -1723,6 +1809,12 @@
     "waffenenergie": 150.0,
     "energieleistung": 2.25,
     "nachbrenner_m_s": 110.0,
+    "nachbrenner_tank": [
+     300.0,
+     50.0,
+     25.0
+    ],
+    "gegenmassnahmen": 20.0,
     "flags": [
      "fighter",
      "in tech database multi"
@@ -1786,6 +1878,12 @@
     "waffenenergie": 100.0,
     "energieleistung": 2.0,
     "nachbrenner_m_s": 150.0,
+    "nachbrenner_tank": [
+     200.0,
+     60.0,
+     25.0
+    ],
+    "gegenmassnahmen": 20.0,
     "flags": [
      "fighter",
      "in tech database multi"
@@ -1848,6 +1946,12 @@
     "waffenenergie": 150.0,
     "energieleistung": 3.0,
     "nachbrenner_m_s": 120.0,
+    "nachbrenner_tank": [
+     300.0,
+     60.0,
+     25.0
+    ],
+    "gegenmassnahmen": 25.0,
     "flags": [
      "player_ship",
      "default_player_ship",
@@ -1913,6 +2017,12 @@
     "waffenenergie": 100.0,
     "energieleistung": 2.0,
     "nachbrenner_m_s": 170.0,
+    "nachbrenner_tank": [
+     300.0,
+     50.0,
+     25.0
+    ],
+    "gegenmassnahmen": 25.0,
     "flags": [
      "player_ship",
      "fighter",
@@ -1977,6 +2087,12 @@
     "waffenenergie": 100.0,
     "energieleistung": 1.5,
     "nachbrenner_m_s": 155.0,
+    "nachbrenner_tank": [
+     300.0,
+     70.0,
+     25.0
+    ],
+    "gegenmassnahmen": 20.0,
     "flags": [
      "fighter",
      "in tech database multi"
@@ -2039,6 +2155,12 @@
     "waffenenergie": 100.0,
     "energieleistung": 2.0,
     "nachbrenner_m_s": 140.0,
+    "nachbrenner_tank": [
+     300.0,
+     50.0,
+     25.0
+    ],
+    "gegenmassnahmen": 20.0,
     "flags": [
      "fighter",
      "in tech database multi"
@@ -2101,6 +2223,12 @@
     "waffenenergie": 100.0,
     "energieleistung": 3.0,
     "nachbrenner_m_s": 130.0,
+    "nachbrenner_tank": [
+     300.0,
+     50.0,
+     25.0
+    ],
+    "gegenmassnahmen": 40.0,
     "flags": [
      "player_ship",
      "fighter",
@@ -2165,6 +2293,12 @@
     "waffenenergie": 150.0,
     "energieleistung": 2.5,
     "nachbrenner_m_s": 130.0,
+    "nachbrenner_tank": [
+     300.0,
+     50.0,
+     25.0
+    ],
+    "gegenmassnahmen": 20.0,
     "flags": [
      "player_ship",
      "fighter",
@@ -2226,6 +2360,12 @@
     "waffenenergie": 80.0,
     "energieleistung": 2.0,
     "nachbrenner_m_s": 150.0,
+    "nachbrenner_tank": [
+     300.0,
+     50.0,
+     25.0
+    ],
+    "gegenmassnahmen": 25.0,
     "flags": [
      "player_ship",
      "default_player_ship",
@@ -2291,6 +2431,12 @@
     "waffenenergie": 100.0,
     "energieleistung": 2.0,
     "nachbrenner_m_s": 165.0,
+    "nachbrenner_tank": [
+     400.0,
+     40.0,
+     25.0
+    ],
+    "gegenmassnahmen": 20.0,
     "flags": [
      "player_ship",
      "default_player_ship",
@@ -2355,6 +2501,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 1.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "freighter",
      "in tech database multi"
@@ -2413,6 +2561,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 1.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "freighter",
      "in tech database"
@@ -2468,6 +2618,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 1.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "freighter",
      "in tech database"
@@ -2525,6 +2677,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 1.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "freighter",
      "in tech database"
@@ -2583,6 +2737,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 1.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "freighter",
      "in tech database multi"
@@ -2640,6 +2796,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 30.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "freighter",
      "in tech database"
@@ -2697,6 +2855,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 1.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "freighter",
      "in tech database"
@@ -2754,6 +2914,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 1.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "capital",
      "big damage",
@@ -2812,6 +2974,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 1.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "capital",
      "big damage",
@@ -2869,6 +3033,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "no_collide",
      "navbuoy",
@@ -2920,6 +3086,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "drydock",
      "capital",
@@ -2971,6 +3139,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "drydock",
      "capital",
@@ -3022,6 +3192,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 20.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "cruiser",
      "in tech database"
@@ -3080,6 +3252,8 @@
     "waffenenergie": 100.0,
     "energieleistung": 100.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "capital",
      "big damage",
@@ -3141,6 +3315,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "sentrygun",
      "in tech database"
@@ -3193,6 +3369,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "sentrygun",
      "in tech database"
@@ -3245,6 +3423,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "sentrygun",
      "in tech database multi"
@@ -3297,6 +3477,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 0.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "sentrygun",
      "in tech database"
@@ -3349,6 +3531,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 1.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "repair_rearm",
      "in tech database"
@@ -3403,6 +3587,8 @@
     "waffenenergie": 50.0,
     "energieleistung": 2.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "freighter",
      "in tech database"
@@ -3455,6 +3641,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 1.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "repair_rearm",
      "in tech database"
@@ -3509,6 +3697,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 8.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "transport",
      "in tech database multi"
@@ -3565,6 +3755,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 8.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "transport",
      "in tech database"
@@ -3622,6 +3814,8 @@
     "waffenenergie": 0.0,
     "energieleistung": 2.0,
     "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
     "flags": [
      "transport",
      "in tech database"
@@ -3670,6 +3864,7 @@
     "faktor_schild": 0.5,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 750.0,
@@ -3702,6 +3897,7 @@
     "faktor_schild": 0.85,
     "faktor_unterbereich": 0.35,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -3733,6 +3929,7 @@
     "faktor_schild": 1.2,
     "faktor_unterbereich": 0.35,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -3764,6 +3961,7 @@
     "faktor_schild": 0.1,
     "faktor_unterbereich": 1.0,
     "lenkung": "YES",
+    "drehzeit_s": 0.8,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -3797,6 +3995,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.5,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 1050.0,
@@ -3828,6 +4027,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 1400.0,
@@ -3859,6 +4059,7 @@
     "faktor_schild": 0.75,
     "faktor_unterbereich": 1.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -3891,6 +4092,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 75.0,
@@ -3922,6 +4124,7 @@
     "faktor_schild": 0.75,
     "faktor_unterbereich": 1.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -3953,6 +4156,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -3985,6 +4189,7 @@
     "faktor_schild": 0.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4020,6 +4225,7 @@
     "faktor_schild": 0.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4054,6 +4260,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4083,6 +4290,7 @@
     "faktor_schild": 0.1,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4116,6 +4324,7 @@
     "faktor_schild": 0.8,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4148,6 +4357,7 @@
     "faktor_schild": 0.8,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4179,6 +4389,7 @@
     "faktor_schild": 0.4,
     "faktor_unterbereich": 1.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4208,6 +4419,7 @@
     "faktor_schild": 0.4,
     "faktor_unterbereich": 1.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4237,6 +4449,7 @@
     "faktor_schild": 0.5,
     "faktor_unterbereich": 0.6,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4268,6 +4481,7 @@
     "faktor_schild": 0.8,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 950.0,
@@ -4299,6 +4513,7 @@
     "faktor_schild": 0.8,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4330,6 +4545,7 @@
     "faktor_schild": 4.0,
     "faktor_unterbereich": 0.2,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4361,6 +4577,7 @@
     "faktor_schild": 0.5,
     "faktor_unterbereich": 0.6,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4393,6 +4610,7 @@
     "faktor_schild": 0.5,
     "faktor_unterbereich": 0.6,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4422,6 +4640,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 2000.0,
@@ -4454,6 +4673,7 @@
     "faktor_schild": 0.01,
     "faktor_unterbereich": 16.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.5,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4488,6 +4708,7 @@
     "faktor_schild": 0.01,
     "faktor_unterbereich": 20.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.5,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4521,6 +4742,7 @@
     "faktor_schild": 0.01,
     "faktor_unterbereich": 16.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.5,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4554,6 +4776,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 0.5,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4587,6 +4810,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 0.3,
     "lenkung": "YES",
+    "drehzeit_s": 1.15,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 1330.0,
@@ -4618,6 +4842,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 0.3,
     "lenkung": "YES",
+    "drehzeit_s": 1.15,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4647,6 +4872,7 @@
     "faktor_schild": 0.2,
     "faktor_unterbereich": 0.3,
     "lenkung": "YES",
+    "drehzeit_s": 1.6,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 1140.0,
@@ -4678,6 +4904,7 @@
     "faktor_schild": 0.2,
     "faktor_unterbereich": 0.3,
     "lenkung": "YES",
+    "drehzeit_s": 1.6,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4707,6 +4934,7 @@
     "faktor_schild": 0.8,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4738,6 +4966,7 @@
     "faktor_schild": 0.8,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4767,6 +4996,7 @@
     "faktor_schild": 0.8,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4798,6 +5028,7 @@
     "faktor_schild": 0.8,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4827,6 +5058,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 0.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4860,6 +5092,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": 0.0,
     "strahl_dauer_s": 3.0,
     "reichweite_tabelle_m": null,
@@ -4893,6 +5126,7 @@
     "faktor_schild": 0.1,
     "faktor_unterbereich": 0.3,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4925,6 +5159,7 @@
     "faktor_schild": 0.4,
     "faktor_unterbereich": 1.0,
     "lenkung": "YES",
+    "drehzeit_s": 0.7,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4957,6 +5192,7 @@
     "faktor_schild": 0.4,
     "faktor_unterbereich": 1.0,
     "lenkung": "YES",
+    "drehzeit_s": 0.7,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -4986,6 +5222,7 @@
     "faktor_schild": 0.5,
     "faktor_unterbereich": 0.8,
     "lenkung": "YES",
+    "drehzeit_s": 3.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5018,6 +5255,7 @@
     "faktor_schild": 0.5,
     "faktor_unterbereich": 0.8,
     "lenkung": "YES",
+    "drehzeit_s": 3.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5049,6 +5287,7 @@
     "faktor_schild": 0.7,
     "faktor_unterbereich": 0.35,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5080,6 +5319,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 0.35,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5111,6 +5351,7 @@
     "faktor_schild": 0.8,
     "faktor_unterbereich": 0.35,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 900.0,
@@ -5142,6 +5383,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5173,6 +5415,7 @@
     "faktor_schild": 0.0,
     "faktor_unterbereich": 0.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": 3.0,
     "strahl_dauer_s": 5.0,
     "reichweite_tabelle_m": null,
@@ -5204,6 +5447,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 0.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5235,6 +5479,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.5,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5266,6 +5511,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5297,6 +5543,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5328,6 +5575,7 @@
     "faktor_schild": 0.02,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5362,6 +5610,7 @@
     "faktor_schild": 0.02,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5396,6 +5645,7 @@
     "faktor_schild": 0.75,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 450.0,
@@ -5430,6 +5680,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 950.0,
@@ -5459,6 +5710,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 900.0,
@@ -5488,6 +5740,7 @@
     "faktor_schild": 0.6,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 600.0,
@@ -5517,6 +5770,7 @@
     "faktor_schild": 0.25,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 1400.0,
@@ -5548,6 +5802,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 30000.0,
@@ -5580,6 +5835,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 1250.0,
@@ -5611,6 +5867,7 @@
     "faktor_schild": 0.7,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5640,6 +5897,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 1750.0,
@@ -5671,6 +5929,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 0.2,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5702,6 +5961,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": 0.0,
     "strahl_dauer_s": 3.0,
     "reichweite_tabelle_m": null,
@@ -5735,6 +5995,7 @@
     "faktor_schild": 1.0,
     "faktor_unterbereich": 0.2,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 1050.0,
@@ -5768,6 +6029,7 @@
     "faktor_schild": 0.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5802,6 +6064,7 @@
     "faktor_schild": 0.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5835,6 +6098,7 @@
     "faktor_schild": 0.8,
     "faktor_unterbereich": 0.5,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 1250.0,
@@ -5866,6 +6130,7 @@
     "faktor_schild": 0.75,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5899,6 +6164,7 @@
     "faktor_schild": 0.75,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -5931,6 +6197,7 @@
     "faktor_schild": 0.5,
     "faktor_unterbereich": 0.75,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 2100.0,
@@ -5962,6 +6229,7 @@
     "faktor_schild": 0.85,
     "faktor_unterbereich": 0.75,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 1375.0,
@@ -5993,6 +6261,7 @@
     "faktor_schild": 0.15,
     "faktor_unterbereich": 0.15,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 1375.0,
@@ -6024,6 +6293,7 @@
     "faktor_schild": 0.2,
     "faktor_unterbereich": 0.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 800.0,
@@ -6053,6 +6323,7 @@
     "faktor_schild": 0.02,
     "faktor_unterbereich": 2.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -6087,6 +6358,7 @@
     "faktor_schild": 0.02,
     "faktor_unterbereich": 2.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -6120,6 +6392,7 @@
     "faktor_schild": null,
     "faktor_unterbereich": null,
     "lenkung": null,
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -6149,6 +6422,7 @@
     "faktor_schild": 0.8,
     "faktor_unterbereich": 0.3,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -6181,6 +6455,7 @@
     "faktor_schild": 0.0,
     "faktor_unterbereich": 2.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.0,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 1500.0,
@@ -6214,6 +6489,7 @@
     "faktor_schild": 0.0,
     "faktor_unterbereich": 1.0,
     "lenkung": "YES",
+    "drehzeit_s": 1.5,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 1500.0,
@@ -6247,6 +6523,7 @@
     "faktor_schild": 0.1,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 1200.0,
@@ -6279,6 +6556,7 @@
     "faktor_schild": 0.5,
     "faktor_unterbereich": 0.75,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -6310,6 +6588,7 @@
     "faktor_schild": 0.2,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": 900.0,
@@ -6339,6 +6618,7 @@
     "faktor_schild": 0.85,
     "faktor_unterbereich": 0.75,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -6370,6 +6650,7 @@
     "faktor_schild": 0.15,
     "faktor_unterbereich": 0.15,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,
@@ -6401,6 +6682,7 @@
     "faktor_schild": 0.1,
     "faktor_unterbereich": 1.0,
     "lenkung": "NO",
+    "drehzeit_s": null,
     "strahl_typ": null,
     "strahl_dauer_s": null,
     "reichweite_tabelle_m": null,

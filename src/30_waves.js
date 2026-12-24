@@ -3407,6 +3407,42 @@ const SCRIPT_WAVES = {
   // Test bench for the giants (F202 step 4), &m=89: the Colossus runs
   // straight along the bottom and never turns, the Sathanas has no order
   // and stands and fights above her. A few fighters on each side.
+  // Test bench for the afterburner, the countermeasures and the missile speed
+  // (F240, Silvio, 24.12.2026), &m=87 only. Seths with the MX-50 (heat), then
+  // Thoths with the Interceptor (aspect), then Basilisks with the Hornet
+  // (swarm of four), and the same again in threes. Key N switches the missile
+  // speed (68_burner.js). arms: the missile each wing carries here. Dying
+  // costs nothing.
+  87:{name:'Test: Afterburner', era:'fs1', orig:22, ship:'fiapollo', noAnswer:true, abcm:true, fac:'shivan', o:'clear', live:30,
+      arms:{M1:'mx50', M2:'mx50', I1:'interceptor', I2:'interceptor', H1:'hornet1', H2:'hornet1'},
+      ziel:'Try the afterburner', u:[
+       {id:'W1', c:'fi', n:1, size:2, spr:'fiapollo', side:'ally', y:300, label:'Alpha'},
+       {id:'M1', c:'fi', n:1, size:1, spr:'fiseth', fac:'hol', wait:true, x:640, y:200, bef:{t:'chase', z:'player'}},
+       {id:'M1', c:'fi', n:1, size:1, spr:'fiseth', fac:'hol', wait:true, x:660, y:300, bef:{t:'chase', z:'player'}},
+       {id:'I1', c:'fi', n:1, size:1, spr:'fitoth', fac:'hol', wait:true, x:640, y:200, bef:{t:'chase', z:'player'}},
+       {id:'I1', c:'fi', n:1, size:1, spr:'fitoth', fac:'hol', wait:true, x:660, y:300, bef:{t:'chase', z:'player'}},
+       {id:'H1', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:640, y:200, bef:{t:'chase', z:'player'}},
+       {id:'H1', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:660, y:300, bef:{t:'chase', z:'player'}},
+       {id:'M2', c:'fi', n:1, size:1, spr:'fiseth', fac:'hol', wait:true, x:640, y:180, bef:{t:'chase', z:'player'}},
+       {id:'M2', c:'fi', n:1, size:1, spr:'fiseth', fac:'hol', wait:true, x:660, y:250, bef:{t:'chase', z:'player'}},
+       {id:'M2', c:'fi', n:1, size:1, spr:'fiseth', fac:'hol', wait:true, x:680, y:320, bef:{t:'chase', z:'player'}},
+       {id:'I2', c:'fi', n:1, size:1, spr:'fitoth', fac:'hol', wait:true, x:640, y:180, bef:{t:'chase', z:'player'}},
+       {id:'I2', c:'fi', n:1, size:1, spr:'fitoth', fac:'hol', wait:true, x:660, y:250, bef:{t:'chase', z:'player'}},
+       {id:'I2', c:'fi', n:1, size:1, spr:'fitoth', fac:'hol', wait:true, x:680, y:320, bef:{t:'chase', z:'player'}},
+       {id:'H2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:640, y:180, bef:{t:'chase', z:'player'}},
+       {id:'H2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:660, y:250, bef:{t:'chase', z:'player'}},
+       {id:'H2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:680, y:320, bef:{t:'chase', z:'player'}}
+      ], ev:[
+       {t:'sek', a:3, w:'einwarpen', a2:'M1'},
+       {t:'alleZerstoert', a:'M1', d:2, w:'einwarpen', a2:'I1'},
+       {t:'alleZerstoert', a:'I1', d:2, w:'einwarpen', a2:'H1'},
+       {t:'alleZerstoert', a:'H1', d:2, w:'einwarpen', a2:'M2'},
+       {t:'alleZerstoert', a:'M2', d:2, w:'einwarpen', a2:'I2'},
+       {t:'alleZerstoert', a:'I2', d:2, w:'einwarpen', a2:'H2'},
+       {t:'vernichtet', a:'H2', w:'zielerfuellt', a2:'All down'},
+       {t:'vernichtet', a:'H2', w:'abzug', a2:''}
+      ]},
+
   // Test bench for the hull/shield balance trial (Silvio, 16.12.2026),
   // reached with &m=88 (Silvio chose 20 s for the Fenris under an
   // Apollo with two ML-16, Anubis always 3 s). Wave after wave: Anubis,

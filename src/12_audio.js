@@ -38,6 +38,11 @@ const SND_FILES = {
   beam_vas_large_loop: "@@FS3_SOUND:sounds/beam_vas_large_loop.wav@@",
   burst_dante: "@@FS3_SOUND:sounds/burst_dante.mp3@@",
   lock_on: "@@FS3_SOUND:sounds/lock_on.wav@@",                 // F84: FS1 lock.wav
+  aburn_on: "@@FS3_SOUND:sounds/aburn_on.wav@@",               // F240: FS aburn_1
+  aburn_loop: "@@FS3_SOUND:sounds/aburn_loop.wav@@",           // FS aburn_2
+  aburn_fail: "@@FS3_SOUND:sounds/aburn_fail.wav@@",           // FS aburn_1f
+  cm_launch: "@@FS3_SOUND:sounds/cm_launch.wav@@",             // FS counter_1
+  msl_warn: "@@FS3_SOUND:sounds/msl_warn.wav@@",               // FS alert_3, launch warning
   lock_seek: "@@FS3_SOUND:sounds/lock_seek.wav@@",             // F84: FS1 trk-loop.wav
   burst_infyrno: "@@FS3_SOUND:sounds/burst_infyrno.mp3@@",
   expl_asteroid_1: "@@FS3_SOUND:sounds/expl_asteroid_1.mp3@@",
@@ -141,6 +146,7 @@ const SND_MIX = {
   expl_secondary:0.22, expl_asteroid:0.30, expl_player:0.75,
   hit_shield:0.26, hit_player:0.34, sub_destroyed:0.40,
   scan_start:0.80, scan_done:0.90, scan_loop:0.70,
+  aburn_on:0.40, aburn_loop:0.30, cm_launch:0.35, msl_warn:0.45,   // F240
   lock_seek:0.40, lock_on:0.40,      // F84: FS1 sounds.tbl gives both 0.40
   warp_open:0.18, warp_in_big:0.36, warp_out_big:0.36,
   beam_charge:0.30, beam_loop:0.24, beam_down:0.26,

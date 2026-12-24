@@ -418,6 +418,7 @@ function updateSecBullets(){
         if(!bigOnly) break;
       }
       }
+      if(b.dec) nearest=b.dec; else if(b.lost) nearest=null;   // F240: fooled by a decoy
       // v210: never back over its own tail - a target more than a quarter
       // turn off its flight is not followed (Silvio: missiles flew away
       // backwards); the aspect seeker keeps it and follows when it is ahead
@@ -426,6 +427,7 @@ function updateSecBullets(){
         while(hoff>Math.PI) hoff-=Math.PI*2; while(hoff<-Math.PI) hoff+=Math.PI*2;
         if(Math.abs(hoff)>Math.PI/2) nearest=null;
       }
+      if(nearest!==b.dec) b.tn=nearest;   // F240: whom she comes at
       if(nearest){
         // On the Lucifer in subspace only a reactor counts: aim at one (v171).
         // v210: where her hull is drawn (tgtDrawn), at the chosen subsystem
@@ -1004,7 +1006,8 @@ function playerDie(){STATS.livesLost++; player.mvx=0; player.mvy=0;
   // Im Uebungsmodus kostet der Tod nichts. Die Explosion, der Rueckwurf
   // an den Rand und der Schild laufen unveraendert, damit sich der Fehler
   // trotzdem wie einer anfuehlt.
-  if(!practiceMode){
+  if(typeof abcmOn==='function' && abcmOn()) abRefill();   // F240: a full tank and all decoys
+  if(!practiceMode && !abcmOn()){
     if(!canPayDeath()){GS='gameover';gameOverAt=performance.now();return;}
     plogLoss('death'); score = Math.max(0, score - DEATH_COST);
     ptsShow(-DEATH_COST, 'bad');
@@ -1273,6 +1276,7 @@ function update(){
   }
   if(GS!=='playing')return;
   sheetTick(); sheetPlayer();   // GRUNDREGELN 3: values from the data sheet
+  abTick();                     // F240: afterburner, decoys, missile speed (bench &m=87)
   if(!callMenu) runTime++;
   if(typeof tgtTick==='function') tgtTick();   // v210: the player's target and lock
   // Locked: the ship is committed to the jump. Everything else on the
@@ -1323,10 +1327,13 @@ function update(){
     const push=want*Math.max(0, off);
     dvx=Math.cos(hd)*push; dvy=Math.sin(hd)*push;
   }
+  // F240: burning she goes full ahead along her nose, wherever the pointer is
+  const top=playerTop();
+  if(AB.on){ const hd=player.head||0; dvx=Math.cos(hd)*top; dvy=Math.sin(hd)*top; }
   // The arrow keys still fly the ship. WASD no longer does: S opens the
   // settings, and A, D, W were half a control scheme (Silvio).
   const kx=(K['ArrowRight']?1:0)-(K['ArrowLeft']?1:0), ky=(K['ArrowDown']?1:0)-(K['ArrowUp']?1:0);
-  if(kx||ky){ const kl=Math.hypot(kx,ky); dvx=kx/kl*player.spd; dvy=ky/kl*player.spd; }
+  if(kx||ky){ const kl=Math.hypot(kx,ky); dvx=kx/kl*top; dvy=ky/kl*top; }
   if(inJump()){ dvx=0; dvy=0; player.mvx=0; player.mvy=0; }
   player.mvx=player.mvx||0; player.mvy=player.mvy||0;
   {
@@ -1653,23 +1660,25 @@ function update(){
       // escort cannot simply be flown past. A Pegasus is not on the list:
       // with nothing to lock the round keeps its launch heading and
       // becomes an unguided shot.
-      let tx=0, ty=0, bd=Infinity;
+      let tx=0, ty=0, bd=Infinity, to=null;
       // Ordnance launched at one ship stays on it (bombs at capital ships).
       const ht=b.tgt;
-      if(ht && !ht.dead && ht!==player && allies.indexOf(ht)>=0 && !(ht.warpOut>0)){ tx=ht.x; ty=ht.y; bd=0; }
-      else if(b.subs){ const nt=aiCapTarget({side:'enemy'}, b.x, b.y); if(nt){ b.tgt=nt; tx=nt.x; ty=nt.y; bd=0; } }
+      if(ht && !ht.dead && ht!==player && allies.indexOf(ht)>=0 && !(ht.warpOut>0)){ tx=ht.x; ty=ht.y; bd=0; to=ht; }
+      else if(b.subs){ const nt=aiCapTarget({side:'enemy'}, b.x, b.y); if(nt){ b.tgt=nt; tx=nt.x; ty=nt.y; bd=0; to=nt; } }
       if(bd>0 && canLockOn(player)){
-        tx=player.x; ty=player.y;
+        tx=player.x; ty=player.y; to=player;
         bd=(player.x-b.x)**2+(player.y-b.y)**2;
       }
       if(bd>0) for(const a of allies){
         if(a.dead || a.warp>0 || a.warpOut>0) continue;
         if(!canLockOn(a)) continue;
         const d=(a.x-b.x)**2+(a.y-b.y)**2;
-        if(d<bd){ bd=d; tx=a.x; ty=a.y; }
+        if(d<bd){ bd=d; tx=a.x; ty=a.y; to=a; }
       }
       // With nothing to lock the round keeps its launch heading and
       // becomes an unguided shot. Only the steering is skipped here.
+      // F240: a decoy she fell for, or a target she has passed
+      { const g=mslGuide(b, to); if(g===null) bd=Infinity; else if(g){ tx=g.x; ty=g.y; bd=0; } }
       // Skipping the rest of the loop as well used to make it a phantom:
       // it passed through every hull, which is what a Pegasus pilot saw.
       if(bd<Infinity){

@@ -2744,9 +2744,11 @@ function f3dDrawsThr(key){
 }
 // How hard her engines run, 0..1 and a little over for the player's burn.
 function f3dThMag(e){
+  if(e.player && AB.on) return 2.2;    // F240
   if(e.player) return (typeof playerThrust === 'function') ? Math.min(1.2, playerThrust()) : 0.8;
   let m;
-  if(e.small || e.type === 'fighter' || e.type === 'bomber') m = 0.35 + 0.65*Math.min(1, Math.abs(e.cs || 0)/(e.spd || 2));
+  if(abBurns(e)) m = 2.0;              // F240
+  else if(e.small || e.type === 'fighter' || e.type === 'bomber') m = 0.35 + 0.65*Math.min(1, Math.abs(e.cs || 0)/(e.spd || 2));
   else m = 0.45 + Math.min(0.55, Math.hypot(e._fvx || 0, e._fvy || 0)*1.5);
   if(e.warp > 0) m *= 0.6;
   // engines shot out: a sputter (v180's damaged flames)
@@ -2787,7 +2789,7 @@ function f3dThDraw(it, M0, cam){
     // own axis to face the camera (a beam, as FS draws it)
     const ax = Math.hypot(n[0], n[1]);
     if(ax > 0.08){
-      const len = r*(F3D_TH_LEN[0] + (F3D_TH_LEN[1] - F3D_TH_LEN[0])*Math.min(1.2, mag))*ax;
+      const len = r*(F3D_TH_LEN[0] + (F3D_TH_LEN[1] - F3D_TH_LEN[0])*Math.min(abBurns(e) ? 2.2 : 1.2, mag))*ax;
       const d = [n[0]/ax, n[1]/ax, 0], w = [-d[1]*r*F3D_TH_WID, d[0]*r*F3D_TH_WID, 0];
       const hl = len/2, cc = [c[0] + d[0]*hl, c[1] + d[1]*hl, c[2]];
       // the texture's hot end is its left edge: u runs out from the nozzle

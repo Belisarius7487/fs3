@@ -1,0 +1,244 @@
+// ── AFTERBURNER AND COUNTERMEASURES (F240, trial) ─────────────
+// Silvio, 24.12.2026: try it in a test mission first. Everything here works
+// only in a mission that says abcm:true (&m=87); every other mission runs as
+// before. Values: ships.tbl through the data sheet (ab: top speed in m/s,
+// tank, burn and recovery a second; cm: decoys aboard).
+// Missile speed: AB.sheet true = speed, turn and reach of the data sheet,
+// false = the old speeds. Key N switches it while the mission runs, for the
+// rounds fired from then on.
+const AB_MIN_FUEL = 10;          // FSO: least fuel to light it
+const DEC_WAIT = 0.5;             // s between two decoys ($Fire Wait)
+const DEC_LIFE = [1, 2];          // s ($Lifetime Min / Max)
+const DEC_BACK = 30;              // m/s, thrown backward ($Velocity)
+const DEC_RAD = 300;              // m, FSO MAX_CMEASURE_TRACK_DIST
+const DEC_CHANCE = {heat:1/3, aspect:1/2};   // FSO: 1 / default seeker strength
+const DEC_AI_P = 0.5;             // a computer pilot answers every second missile
+const AB_AI_FAR = 500;           // m: further off she lights it to close up
+const AB_AI_START = 0.35;        // share of the tank she waits for
+let AB = {on:false, btn:false, fuel:0, tank:0, cm:0, cmMax:0, cmT:0, key:'', sheet:true, warnT:0, fail:false};
+let DECOYS = [];
+
+function abcmOn(){
+  return GS === 'playing' && typeof SCRIPT_WAVES !== 'undefined' && !!(SCRIPT_WAVES[wave] && SCRIPT_WAVES[wave].abcm);
+}
+function abRec(o){ const r = sheetOf(o === player ? player.ship : o.img); return r && r.ab ? r.ab : null; }
+function abStep(v){ return v*SHEET_UPM/TICK_HZ; }                 // sheet m/s -> units a step
+function abScale(){ return SHEETS[sheetStrand()].f.tempo_spiel_m_s_je_original_m_s; }
+function abRefill(){
+  const r = sheetOf(player.ship), a = r && r.ab;
+  AB.on = false; AB.tank = AB.fuel = a ? a[1] : 0;
+  AB.cm = AB.cmMax = (r && r.cm) || 0; AB.cmT = 0;
+}
+function abToggleSpeed(){ AB.sheet = !AB.sheet; }
+
+// ── the player ──
+function abTick(){
+  if(!abcmOn()){ if(AB.key){ AB.on = false; AB.key = ''; DECOYS = []; abSound(); } return; }
+  const key = wave + '|' + player.ship;
+  if(AB.key !== key){ AB.key = key; DECOYS = []; abRefill(); }
+  const def = SCRIPT_WAVES[wave];
+  // the bench names the missile a wing carries, so all three kinds are seen
+  if(def.arms) for(const e of enemies) if(e.uid && def.arms[e.uid] && e._armT !== def.arms[e.uid]){
+    const lo = aiLoadout(e); if(lo){ e._lo = Object.assign({}, lo, {s:def.arms[e.uid]}); e._armT = def.arms[e.uid]; } }
+  const a = abRec(player), held = (bindHeld('burner') || AB.btn) && !inJump();
+  if(!held) AB.fail = false;
+  const was = AB.on;
+  if(!a || !held || AB.fuel <= 0) AB.on = false;
+  else if(!AB.on && !AB.fail && AB.fuel >= AB_MIN_FUEL) AB.on = true;
+  if(held && !AB.on && !AB.fail){ AB.fail = true; sndStart('aburn_fail', player.x, 1, false, 'aburn_on', player.y); }
+  if(AB.on && !was) sndStart('aburn_on', player.x, 1, false, 'aburn_on', player.y);
+  if(a){
+    if(AB.on) AB.fuel = Math.max(0, AB.fuel - a[2]/TICK_HZ);
+    else AB.fuel = Math.min(a[1], AB.fuel + a[3]/TICK_HZ);
+  }
+  if(AB.cmT > 0) AB.cmT--;
+  if(AB.warnT > 0) AB.warnT--;
+  abSound();
+  mslTick();
+}
+// Her top speed now, units a step.
+function playerTop(){ const a = AB.on ? abRec(player) : null; return a ? abStep(a[0]) : (player.spd || 3); }
+let abLoop = null;
+function abSound(){
+  if(AB.on && !abLoop) abLoop = sndStart('aburn_loop', player.x, 1, true, 'aburn_loop', player.y);
+  else if(!AB.on && abLoop){ sndStop(abLoop); abLoop = null; }
+}
+// Does she burn? (flame, 50_combat.js and 59_field3d.js)
+function abBurns(e){ return !!e && ((e === player || e.player) ? AB.on : !!e._abOn); }
+
+// ── decoys ──
+function cmPlayer(){
+  if(!abcmOn() || inJump() || AB.cmT > 0) return;
+  AB.cmT = Math.round(DEC_WAIT*TICK_HZ);
+  if(AB.cm <= 0){ sndPlay('sec_empty', player.x); return; }
+  AB.cm--; cmDrop(player, 'us');
+}
+function cmDrop(o, side){
+  const h = o.head || 0, a = h + Math.PI + (Math.random() - 0.5)*0.8, v = abStep(DEC_BACK*abScale());
+  const img = IMGS[o === player ? player.ship : o.img], r = img ? img.width*(o === player ? playerSc() : o.sc)*0.5 : 20;
+  const mx = o === player ? (o.mvx || 0) : (o.vx || 0), my = o === player ? (o.mvy || 0) : (o.vy || 0);
+  DECOYS.push({x:o.x - Math.cos(h)*r, y:o.y - Math.sin(h)*r, vx:mx + Math.cos(a)*v, vy:my + Math.sin(a)*v,
+    side:side, kind:'bomb', life:Math.round((DEC_LIFE[0] + Math.random()*(DEC_LIFE[1] - DEC_LIFE[0]))*TICK_HZ), dead:false});
+  sndStart('cm_launch', o.x, 1, false, 'cm_launch', o.y);
+}
+// kind 'bomb' above: tgtDrawn() then takes its plain place, it has no hull.
+
+function mslHoming(b){ return b.hom || b.homing; }
+function mslKind(b){ const w = secDef(b.wpn); return w && w.homing === 'heat' ? 'heat' : 'aspect'; }
+function mslIsBomb(b){ return b.kind === 'bomb' || b.type === 'bomb'; }
+// Speed, turn and reach from the sheet, once per round. A round without a
+// sheet record (a capital ship's plain launcher) stays as it is.
+function mslFit(b, foe){
+  if(b._fit) return;
+  b._fit = true;
+  if(!AB.sheet || !b.wpn) return;
+  const w = secDef(b.wpn), s = w && gunSheet(w.name);
+  if(!s || !s.v) return;
+  const v = abStep(s.v), k = v/(Math.hypot(b.vx, b.vy) || 1);
+  b.vx *= k; b.vy *= k;
+  if(s.rng) b.life = Math.max(1, Math.round(s.rng*SHEET_UPM/v));
+  b._sh = true;
+  const rate = s.tt ? 2*Math.PI/s.tt*SHEETS[sheetStrand()].f.wendigkeit/TICK_HZ : null;    // rad a step
+  if(foe){ b.spd = v; if(rate) b.turn = rate; }
+  else { b.maxSpd = v/TEMPO_K; if(rate) b.turn = v*rate/TEMPO_K; }
+}
+function mslAngle(b, o){
+  let d = Math.atan2(o.y - b.y, o.x - b.x) - Math.atan2(b.vy, b.vx);
+  while(d > Math.PI) d -= Math.PI*2; while(d < -Math.PI) d += Math.PI*2;
+  return Math.abs(d);
+}
+function mslTick(){
+  for(let i = DECOYS.length - 1; i >= 0; i--){
+    const c = DECOYS[i];
+    c.x += c.vx; c.y += c.vy; c.vx *= 0.985; c.vy *= 0.985;
+    if(--c.life <= 0 || c.dead){ c.dead = true; DECOYS.splice(i, 1); }
+  }
+  const R = DEC_RAD*abScale()*SHEET_UPM;
+  for(let pass = 0; pass < 2; pass++){
+    const foe = pass === 0, list = foe ? eBullets : pBullets, against = foe ? 'us' : 'them';
+    for(const b of list){
+      if(foe ? !b.kind : !b.sec) continue;
+      if(mslIsBomb(b)) continue;
+      mslFit(b, foe);
+      if(!mslHoming(b)) continue;
+      if(b.dec && b.dec.dead){ b.dec = null; b.lost = mslKind(b) === 'aspect'; }
+      if(b.dec){
+        if(Math.hypot(b.dec.x - b.x, b.dec.y - b.y) < Math.max(30, Math.hypot(b.vx, b.vy)*1.5)){
+          b.dec.dead = true; b.life = 1; if(!foe) spawnFireball(b.x, b.y, 12, 16);
+        }
+        continue;
+      }
+      if(b.lost) continue;
+      // one throw for every decoy that comes near her
+      for(const c of DECOYS){
+        if(c.dead || c.side !== against || (b.cmSeen && b.cmSeen.indexOf(c) >= 0)) continue;
+        if(Math.hypot(c.x - b.x, c.y - b.y) > R || mslAngle(b, c) > Math.PI/2) continue;
+        (b.cmSeen = b.cmSeen || []).push(c);
+        if(Math.random() < DEC_CHANCE[mslKind(b)]){ b.dec = c; b.tn = null; break; }
+      }
+      if(b.dec || !b.tn || b.tn.dead) continue;
+      // she comes at somebody: warn the player, let a computer pilot answer
+      const d = Math.hypot(b.tn.x - b.x, b.tn.y - b.y), t = d/(Math.hypot(b.vx, b.vy) || 1);
+      if(b.tn === player){
+        if(!b.warned && mslAngle(b, player) < Math.PI/2){
+          b.warned = true;
+          if(AB.warnT <= 0){ AB.warnT = Math.round(0.4*TICK_HZ); sndStart('msl_warn', player.x, 1, false, 'msl_warn', player.y); }
+        }
+      } else if(t < 2*TICK_HZ && ordSmall(b.tn)){
+        b.tn._mslT = fc;
+        if(!b.cmAsk){ b.cmAsk = true; if(Math.random() < DEC_AI_P) b.tn._cmWant = true; }
+      }
+    }
+  }
+  for(const l of [enemies, allies]) for(const o of l){
+    if(!o._cmWant) continue;
+    if(o.dead || o.warp > 0 || o.warpOut > 0){ o._cmWant = false; continue; }
+    if(o._cm == null){ const r = sheetOf(o.img); o._cm = (r && r.cm) || 0; }
+    if(o._cmT != null && fc - o._cmT < DEC_WAIT*TICK_HZ) continue;
+    o._cmWant = false;
+    if(o._cm > 0){ o._cm--; o._cmT = fc; cmDrop(o, l === enemies ? 'them' : 'us'); }
+  }
+}
+// The aim of a hostile round. to: whom the old rule picked, null for none.
+// undefined: the old rule stands. null: she flies straight on.
+function mslGuide(b, to){
+  if(!abcmOn() || mslIsBomb(b)) return undefined;
+  if(b.dec && !b.dec.dead) return b.dec;
+  if(b.lost) return null;
+  b.tn = to || null;
+  // The player's rounds never turn back over their tail (v210); at the sheet
+  // speed the same goes for the enemy's.
+  if(to && b._sh && mslAngle(b, to) > Math.PI/2){ b.tn = null; return null; }
+  return undefined;
+}
+
+// ── computer pilots ──
+// Factor on the speed of a small craft in flySmall. She lights it only to
+// get away from a missile or, a fighter on the attack, to close up on a far
+// target; never near the edge of the field.
+function abAi(e, d, off){
+  if(!abcmOn()) return 1;
+  const a = abRec(e);
+  if(!a || !e._sheet || !(e._sheet.v > 0)) return 1;
+  if(e._ab == null) e._ab = a[1];
+  const v = abStep(a[0]), h = e.head || 0, run = v*TICK_HZ*1.2;
+  const px = e.x + Math.cos(h)*run, py = e.y + Math.sin(h)*run;
+  const edge = px < WX0 || px > WX1 || py < WY0 || py > WY1;
+  const chased = e._mslT != null && fc - e._mslT < 20;
+  const far = e.type === 'fighter' && e.role === 'attack' && d > AB_AI_FAR*SHEET_UPM && Math.abs(off) < 0.5;
+  const want = !edge && (chased || far) && (typeof subOK !== 'function' || !e.subs || subOK(e, 'engines'));
+  if(!want || e._ab <= 0) e._abOn = false;
+  else if(!e._abOn && e._ab >= a[1]*AB_AI_START) e._abOn = true;
+  if(e._abOn) e._ab = Math.max(0, e._ab - a[2]/TICK_HZ);
+  else e._ab = Math.min(a[1], e._ab + a[3]/TICK_HZ);
+  return e._abOn ? a[0]/e._sheet.v : 1;
+}
+
+// ── picture ──
+function cmDraw(){
+  if(!DECOYS.length) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for(const c of DECOYS){
+    if(!camSees(c.x, c.y, 60)) continue;
+    const f = 0.65 + 0.35*Math.sin(fc*0.9 + c.x), r = 20*f*Math.min(1, c.life/25);
+    const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, Math.max(1, r));
+    g.addColorStop(0, 'rgba(255,255,235,1)'); g.addColorStop(0.3, 'rgba(255,214,120,0.8)'); g.addColorStop(1, 'rgba(255,120,30,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, c.y, Math.max(1, r), 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+// The free place in the bar (F234): the tank above, the decoys below. Both
+// can be pressed (touch): the tank is held, the decoys are a tap.
+function abBar(x, h, lab){
+  window._abRect = window._cmRect = null;
+  if(!abcmOn()) return;
+  const a = abRec(player), w = 35, half = (h/2)|0;
+  lab('BURNER', x, 7);
+  ctx.fillStyle = TH('edgeDark'); ctx.fillRect(x, 12, w, 5);
+  const k = a ? AB.fuel/a[1] : 0;
+  ctx.fillStyle = !a ? TH('textDim') : (AB.on ? '#ffe9a0' : (AB.fuel < AB_MIN_FUEL ? '#ff5a44' : '#ff9a3a'));
+  ctx.fillRect(x, 12, (w*k)|0, 5);
+  thBevel(x, 12, w, 5);
+  lab('DECOY', x, half + 9);
+  ctx.fillStyle = AB.cm > 0 ? TH('textBright') : '#ff5a44'; ctx.font = thValue(9, true); ctx.textAlign = 'right';
+  ctx.fillText(String(AB.cm), x + w + 2, half + 9); ctx.textAlign = 'left';
+  window._abRect = {x:x - 3, y:0, w:w + 6, h:half};
+  window._cmRect = {x:x - 3, y:half, w:w + 6, h:h - half};
+}
+function abBarPress(p){
+  const hit = function(r){ return r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h; };
+  if(hit(window._abRect)){ AB.btn = true; return true; }
+  if(hit(window._cmRect)){ cmPlayer(); return true; }
+  return false;
+}
+// Which missile speed is on: a line at the foot of the picture, bench only.
+function abNote(){
+  if(!abcmOn()) return;
+  ctx.save();
+  ctx.font = thValue(11, true); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const t = 'MISSILE SPEED: ' + (AB.sheet ? 'DATA SHEET' : 'AS BEFORE') + '   (N TO SWITCH)';
+  ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(W/2 - 150, H - 30, 300, 18);
+  ctx.fillStyle = AB.sheet ? '#ffd257' : '#9fd0ff'; ctx.fillText(t, W/2, H - 21);
+  ctx.restore();
+}

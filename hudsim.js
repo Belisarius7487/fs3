@@ -57,7 +57,7 @@ const wpnState = 'let rearmMenu = false; let resumeHold = false;'
   + '   contains:function(c){return NOCUR.has(c);}}}}; function toTitleOrLaunch(){}; const WPN_SEEN = {}; const UI_WEAPONS = false; let arriveT = 0; let waveOver = false; let waveCd = 0; const TRANS_OUT = 30;';
 
 const names = [
-  'syncCursor','hovering',
+  'syncCursor','hovering','abBar','abcmOn',
   'panelOpen','holdResume','clearResumeHold','drawResumeHint',
   'applyLoadout','rearmFull','curPri','curSec','priDef','secDef','hullSecCls',
   'weaponName','weaponOpen','waveReached','secRounds','homeShipOnField',
