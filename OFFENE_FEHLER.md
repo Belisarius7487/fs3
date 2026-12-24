@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F239 | **Abschlussbildschirm nach M32 (Sieg und Niederlage) und Startmenü mit vier Karten** (Silvio, 24.12.2026), Vorschauen von ihm abgenommen | v627 |
 | F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -74,7 +75,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht |
 |---|---|
-| F239 | **Abschluss des FS1-Arks nach M32 und Auswahl im Hauptbildschirm** (Silvio, 24.12.2026, Idee, kein Bau-Go; vorher waren Nachbrenner und Countermeasures geplant): „Meine Idee war, dass wir im Hauptbildschirm später eine Auswahl haben, wo der Spieler auswählen kann ob er den FS1, den STR oder den FS2-Strang oder direkt das Endlosspiel beginnen will. Für das Ende der FS1-Finalmission würde ich mir wünschen, dass das FS1-Logo mit einem kleinen Glückwunschtext, den Statistiken aus diesem Strang für den einzelnen Spieler und die Auswahl kommt, womit er weitermachen möchte.“ |
 | M25 | Silvio beobachtet, ob die Flügelmänner in v594 zu schnell fallen („Im Testdurchlauf jetzt hatten meine Flügelmänner allerdings kaum eine Chance. Beobachte ich weiter.“). Nichts tun, bis er sich meldet |
 | F236 | **Rest aus F235 (abgenommen, im Archiv):** Rollen für rufbare FS2-Schiffe (Aeolus, Deimos, Aten, Mentu, Sobek) fehlen, sie bleiben bis dahin stehen; im freien Spiel neu überdenken, ob gerufene Zerstörer Jäger/Bomber mitbringen (Silvio, 23.12.2026) |
 | F212 | **Restmeldungen des Abgleich-Werkzeugs ohne Silvios Entscheidung** (aus F211, 17.12.2026): M2 Befehl an W4 (sek 54) und an AC (nahe AC) lösen nie aus; M3 „Destroy the second wave“ erscheint nie (nur wenn ein Frachter entkommt); übrige statische Abweichungen M1–M5 nicht als gewollt markiert. Nicht als gewollt werten, bevor Silvio entscheidet |
@@ -1373,3 +1373,14 @@ Noch nichts behoben. Vor dem Bau die Originaldateien (`fs2/`) zu Ankunftsorten, 
 ## F207 Balance Hülle/Schild (v544)
 
 Silvio 16.12.2026: „wir müssen die Hüllen anpassen, aber das darf nicht je nach Mission geschehen, sondern muss global festgelegt sein“, „es muss weiterhin von Schiff zu Schiff abhängen, nicht je Klasse“, „du kannst nicht nur die Hülle runter rechnen, denn wir haben auch noch die Schilde“, „Anubis könnte 3 Sekunden vertragen, aber 7 Sekunden für die Fenris ist deutlich zu wenig“. Auf Vorschlag gebaut (Silvio „in Ordnung“): `balFactor()` in `src/08_sheet_apply.js`, Zeit T = 3 s · (t/t_Anubis)^p, p so, dass die Fenris N s hält; t = (Hülle+Schild)/17. Beispiel N=30: Apollo 4,3 s, Osiris 7,3, Bast 10,7, Elysium 16, Isis 21, Fenris 30. v549: Silvio wählte nach zwei Läufen (30 „zu zäh“) per Karte **20** – fest eingebaut, Schalter entfernt (Anubis 3 s, Apollo 4,1, Bast 8,6, Elysium 12, Isis 15, Fenris 20, Leviathan 49). v550: Silvio (Karte) „Ja, unsere Seite zäher“ – Spieler und eigene Jäger/Bomber behalten den Tabellenwert (`balFactorFor`), in GRUNDREGELN 3 eingetragen. Prüfmission 88 (Wellen Anubis, Seth/Horus, Osiris, Bast/Elysium/Isis stehend, Fenris). Spielerschiff bleibt beim Tabellenwert. Urteil offen.
+
+## F239 — Abschlussbildschirm nach M32 und Startmenü mit Auswahl, v627, 24.12.2026, Urteil offen
+
+- Silvio: „Missionsende von M32 …, wo das Freespace 1 Logo eingeblendet und dezent aber schön animiert werden soll mit dem Glückwunschtext zum Abschluss des Arks, den Statistiken zum Ark (abgeschossene Schiffe (jede Schiffsklasse aufgezählt), gestorbene Tode, erfüllte Ziele, verfehlte Ziele) und der Auswahl ob man den Ark nochmal spielen möchte, in den STR-Ark oder den FS2-Ark oder das Endlosspiel übergehen möchte. … Ebenso hätte ich im Startmenü gerne die Auswahl“. Vorschauen in `/mnt/project-files/abschluss/`.
+- Alles in `src/69_ark.js`. STR, FS2 und Endlosspiel sind gesperrt („COMING SOON“): `ARK_OPEN`. Beim Öffnen braucht `arkStart()` die erste Mission des Arks. Per `&m=NN` bleiben alle Missionen erreichbar.
+- Sieg: FREESPACE 1 COMPLETE, Knopf REPLAY FREESPACE 1 (ab M1). Niederlage (Lucifer erreicht Sol): THE LUCIFER HAS REACHED SOL, zerbrochenes Logo mit flackernder Glut, zusätzlich RETRY GOOD LUCK (nur M32, Punkte, Abschüsse und Ziele vom Missionsbeginn, Tode bleiben). Beide Knöpfe und die Texte von Silvio festgelegt; im Spieltext „FREESPACE 1“ immer ausgeschrieben.
+- Annahmen, noch zu beurteilen: ein Abschuss zählt für den Spieler bei letztem Treffer oder ab 30 % des Schadens; Container, Geschütztürme und Rettungskapseln zählen nicht als Schiffe; Teilerfolge stehen in einer eigenen Zeile, wenn es welche gab.
+- Der erste Klick auf dem Bildschirm holt nur den Rest der Einblendung nach vorn, damit ein Schuss aus dem Gefecht nichts auslöst.
+- Ansehen ohne M32: `&arkend=win` und `&arkend=lost` (Beispielzahlen).
+- Offen: Emblem für das Endlosspiel (Silvio überlegt, bis dahin ein Unendlich-Zeichen); Spielstände werden im Browser noch nicht gespeichert, die Zahlen gelten für einen Durchlauf ohne Neuladen.
+- Prüfungen: `fieldsim` „F239 …“ (vier Szenarien).

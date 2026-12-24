@@ -13,3 +13,8 @@ filled through a canvas `Path2D`.
 
 The engine icon (a bell nozzle lying on its side) is drawn by hand and is
 not part of Material Symbols.
+
+## Ark emblems
+
+The GTA, GTI and GTVA emblems in `src/69_ark.js` come from the Hard Light
+Productions wiki (GTALogoGold.png, GTILogoFull.png, GTVALogo.png).

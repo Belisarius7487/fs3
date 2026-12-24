@@ -503,6 +503,7 @@ function damageEnemy(e, dmg, hx, hy, fromPlayer, kind, src){
   if(fromPlayer && e.holdFire && !e.silent) e.holdFire = false;   // provoked: she fires back from now on
   if(e.uid && typeof EV_HIT !== 'undefined') EV_HIT[e.uid] = true;
   if(fromPlayer) e.pDmg = (e.pDmg||0) + dmg;
+  if(!e.rolled && e.rollT == null && e.hp > 0) e.pLast = !!fromPlayer;   // F239: whose hit was the last
   // A hit on one of theirs gives the Mara away (M78, v177).
   if(fromPlayer && !e.scenery && !e.invuln) blowCover();
   if(e.type==='fighter' || e.type==='bomber') e.jinkReq = true;   // it jinks (flySmall)
@@ -2486,7 +2487,7 @@ function reapEnemies(){
     if(e.rollT!=null) continue;
     if(e.hp<=0 && !e.dead && !e.rolled && startDeathRoll(e)) continue;
     if(e.hp<=0 && !e.dead){
-      e.dead = true; payShieldPts(e); statKill(e.type); plogKill(e);
+      e.dead = true; payShieldPts(e); statKill(e.type); arkKill(e); plogKill(e);
       triggerExpl(e.x, e.y, e.type, e.faction||'ntf', e);
       if(e.type==='boss'){ bossAlive=false; bossSlain=true; }
       enemies.splice(i,1);

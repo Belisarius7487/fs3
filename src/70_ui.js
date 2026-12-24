@@ -47,8 +47,10 @@ function draw(){
     if(typeof f3dPreloadBar==='function') try{ f3dPreloadBar(); }catch(ep){}
     return;
   }
+  if(GS==='title' && ARK_DEMO){ arkDemo(); return; }
   if(GS==='title'){drawTitle(); if(typeof f3dPreloadBar==='function') try{ f3dPreloadBar(); }catch(ep){} return;}
   if(GS==='gameover'){drawGO();return;}
+  if(GS==='arkend'){drawArkEnd();return;}
 
   const loaded=imgsLoaded+nebsLoaded;
   if(loaded<TOTAL){
@@ -4481,19 +4483,13 @@ function drawTitle(){
     ctx.textAlign='center';
     ctx.fillStyle = TH('textDim'); ctx.font = thValue(10, false);
     ctx.fillText('change them in the game: '+bindKey('settings')+' - SETTINGS - CONTROLS', W/2, by+bh-9);
+    window._titleCards = [];
   } else {
+    drawTitleCards();                      // F239: FreeSpace 1, Silent Threat, FreeSpace 2, endless
     ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillStyle = TH('textDim'); ctx.font = thValue(11, false);
-    ctx.fillText('C - CONTROLS', W/2, H-70);
+    ctx.fillText('C - CONTROLS', W/2, H-40);
   }
-
-  // The one thing to do. It pulses rather than blinks: a blink says hurry.
-  const k = 0.55 + 0.45*Math.sin(fc*0.05);
-  ctx.save();
-  ctx.globalAlpha = k;
-  ctx.fillStyle = TH('textBright'); ctx.font = thLabel(13);
-  ctx.fillText('PRESS SPACE OR ENTER', W/2, H-44);
-  ctx.restore();
 
   drawTitleFullscreen();
   ctx.textAlign='left'; ctx.textBaseline='top';
@@ -4580,7 +4576,9 @@ CVS.addEventListener('mousedown',function(ev){
   if(ev.button===0){
     isFiring=true; MOUSE.down=true;
     if(GS==='title' && typeof introOn==='function' && introOn()){ introSkip(); return; }
-  if(GS==='title'||GS==='gameover'){ if(GS==='title'||performance.now()-gameOverAt>1500) toTitleOrLaunch(); }
+  if(GS==='title'){ titleClick(p); return; }           // F239: the cards
+  if(GS==='arkend'){ arkClick(p); return; }
+  if(GS==='gameover'){ if(performance.now()-gameOverAt>1500) toTitleOrLaunch(); }
   }
   if(ev.button===2&&GS==='playing'){ SEC_HOLD.rmb=true; fireSecondary(); }
 });
@@ -4669,7 +4667,9 @@ CVS.addEventListener('touchstart',function(ev){
   mouseAt(p);
   isFiring=true; MOUSE.down=true;
   if(GS==='title' && typeof introOn==='function' && introOn()){ introSkip(); return; }
-  if(GS==='title'||GS==='gameover'){ if(GS==='title'||performance.now()-gameOverAt>1500) toTitleOrLaunch(); }
+  if(GS==='title'){ titleClick(p); return; }           // F239: the cards
+  if(GS==='arkend'){ arkClick(p); return; }
+  if(GS==='gameover'){ if(performance.now()-gameOverAt>1500) toTitleOrLaunch(); }
   // Pause-Button Tap
   if(GS==='playing'){
     // The settings panel eats the tap before anything else can react to it,
@@ -4735,7 +4735,8 @@ function closeWindow(w){
 function inputPress(ev){
   if(ctlKey(ev)) return true;
   if(bindIs('sound', ev)){ sndToggleMute(); return true; }
-  if(bindIs('full', ev) && (GS==='playing'||GS==='title'||GS==='gameover')){ toggleFullscreen(); return true; }
+  if(bindIs('full', ev) && (GS==='playing'||GS==='title'||GS==='gameover'||GS==='arkend')){ toggleFullscreen(); return true; }
+  if(GS==='arkend'){ if(ev.code==='Space'||ev.code==='Enter'){ arkKey(); return true; } return false; }
   if(GS==='title'||GS==='gameover'){
     if(GS==='title' && typeof introOn==='function' && introOn()){ introSkip(); return true; }
     // v354 (Silvio): the key list is a plate of its own now, shown on C

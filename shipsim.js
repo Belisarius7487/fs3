@@ -332,7 +332,10 @@ W.run("launchGame=function(){launched++}");
 // so that is what has to be in place for the restart guard to be tested.
 W.run("toTitleOrLaunch=function(){ if(GS==='gameover'){ GS='title'; return; } launchGame(); }");
 const down = ()=>W.run("onDown({button:0, clientX:400, clientY:300})");
-W.run("GS='title'; launched=0"); down(); ok('tap on title starts at once', W.get('launched')===1);
+// F239 (Silvio, 24.12.2026): the start screen has cards now, so the tap goes to
+// titleClick() - which card starts what is checked in fieldsim.
+W.run("titleTaps=0; titleClick=function(p){ if(p && p.x!=null) titleTaps++; }; arkClick=function(){}");
+W.run("GS='title'; launched=0"); down(); ok('tap on title goes to the cards, not straight into a run', W.get('titleTaps')===1 && W.get('launched')===0);
 W.run("GS='gameover'; gameOverAt=performance.now(); launched=0"); down(); ok('tap right after dying does not restart', W.get('launched')===0);
 W.run("gameOverAt=performance.now()-2000"); down();
 ok('tap after 2 s goes back to the title, not into the next run',

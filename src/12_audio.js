@@ -601,6 +601,7 @@ function musicStart(kind){
 function musicWant(){
   if(GS === 'title') return 'title';
   if(GS === 'gameover') return 'game_over';
+  if(GS === 'arkend') return (ARK_END && !ARK_END.won) ? 'game_over' : 'title';   // F239
   // An invulnerable boss is scenery (the Lucifer in M69, M71, M72, M74):
   // no boss music for her, the fight piece plays on (v189, Silvio).
   for(const e of enemies){

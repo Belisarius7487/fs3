@@ -392,7 +392,7 @@ function killEnemy(e, idx, award, drop){
   e.dead = true;
   if(e.pickup) cargoLost(e);
   payShieldPts(e);              // v202: her shield, shot down by the player
-  statKill(e.type);
+  statKill(e.type); arkKill(e);
   plogKill(e);
   triggerExpl(e.x, e.y, e.type, e.faction||'ntf', e);
   // v253: a blast wave that hurts (Pandora's Box): close by about a tenth

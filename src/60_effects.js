@@ -1001,7 +1001,7 @@ function pBox(){
 
 // F234: can he pay for another ship?
 function canPayDeath(){ return score >= DEATH_COST; }
-function playerDie(){STATS.livesLost++; player.mvx=0; player.mvy=0;
+function playerDie(){STATS.livesLost++; ARK.deaths++; player.mvx=0; player.mvy=0;
   plogDeath();
   triggerExpl(player.x,player.y,'cruiser','terran',{img:player.ship,sc:playerSc(),player:true});
   // Im Uebungsmodus kostet der Tod nichts. Die Explosion, der Rueckwurf
@@ -1077,8 +1077,8 @@ function launchGame(){
   if(btn) btn.style.display='none';
   document.body.classList.add('nocursor');
   shipUnlocked=UI_SHIPS; shipSwapWave=-1; shipMenu=false;
-  score=0;scoreTop=0;wave=(FS1_MODE?fs1First()-1:(SCRIPT_ONE?SCRIPT_ONE-1:0));fc=0;currentFaction='ntf';icenEscapes=0;runTime=0;SCENES={};PLOG=[];PL=null;plogSel=-1;plogTop=0;
-  statsReset();
+  score=0;scoreTop=0;wave=(FS1_MODE?fs1First()-1:(ARK_REPLAY?(+ARK_REPLAY)-1:(SCRIPT_ONE?SCRIPT_ONE-1:0)));fc=0;currentFaction='ntf';icenEscapes=0;runTime=0;SCENES={};PLOG=[];PL=null;plogSel=-1;plogTop=0;
+  statsReset(); arkReset();
   // Tickets are cleared here and nowhere else: they survive losing a life
   // and are lost on game over.
   tickets={cruiser:TICKET_START.cruiser, corvette:TICKET_START.corvette,
@@ -1120,6 +1120,7 @@ function restartMission(){
   const m = MISSION_START;
   if(!m){ launchGame(); return; }
   plogEnd();                   // the failed try keeps its line in the log
+  arkBack(m.ark);              // F239
   score = m.score; SCORE_FRAC = m.frac; icenEscapes = m.iceni; CAMP = Object.assign({}, m.camp);
   wave = m.wave - 1;
   pBullets=[]; PARTS=[]; if(typeof FX_ANIMS!=='undefined') FX_ANIMS=[];
@@ -1134,7 +1135,7 @@ function restartMission(){
 function nextWave(){
   plogEnd();              // the wave that just finished goes into the log
   wave++;waveOver=false;waveCd=0;bossAlive=false;bossSlain=false;
-  MISSION_START = {wave:wave, score:score, frac:SCORE_FRAC, iceni:icenEscapes, camp:Object.assign({}, CAMP)};   // F234
+  MISSION_START = {wave:wave, score:score, frac:SCORE_FRAC, iceni:icenEscapes, camp:Object.assign({}, CAMP), ark:arkSnap()};   // F234
   // A hull lent for the last mission goes back first.
   releaseShip();
   // Crossing into the next cycle hands over the fleet.
@@ -1230,6 +1231,7 @@ function update(){
   // The title screen is not a still picture: the stars and the bodies keep
   // moving there, so that much of the update runs before anything else.
   if(GS==='title'){ fc++; tickStars(); tickNebula(); return; }
+  if(GS==='arkend'){ fc++; tickStars(); tickNebula(); return; }   // F239
   sndTick();                          // freezes the sound while paused
   if(paused) return;                  // covers the settings panel too
   fc++;tickStars();dmgEmitAll();tickParts();if(typeof tickFxAnims==='function')tickFxAnims();if(typeof tickDust==='function')tickDust();if(typeof chargeTick==='function')chargeTick();if(typeof perfTick==='function')perfTick();tickHulks();if(typeof f3dTickHulks==='function')f3dTickHulks();tickNebula();tickFinale();tickDanger();tickBlastFuses();
@@ -1640,7 +1642,7 @@ function update(){
       // Spieler noch flog. Gestartet wird jetzt aus der Dunkelheit.
       }
   }else{
-    if(--waveCd<=0){ mlogPayObjectives(true); nextWave(); }
+    if(--waveCd<=0){ mlogPayObjectives(true); arkTally(); if(arkFinale()) arkEnd(); else nextWave(); }
   }
 
   if(eBullets.length>120)eBullets.splice(0,eBullets.length-120);

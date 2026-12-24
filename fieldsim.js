@@ -1706,7 +1706,7 @@ scenario('Title: fullscreen button', '', `
   const r = {};
   let calls = 0;
   toggleFullscreen = function(){ calls++; };
-  draw();
+  introSkip(); draw();
   const b = window._titleFsRect;
   r.shown = !!b && b.x >= 0 && b.x + b.w <= W && b.y >= 0 && b.y + b.h <= H;
   r.clearOfTheTitle = !!b && b.y + b.h < 128 - 54;
@@ -1724,8 +1724,8 @@ scenario('Title: fullscreen button', '', `
   document.dispatchEvent(new KeyboardEvent('keydown', {code:'F8'}));
   document.dispatchEvent(new KeyboardEvent('keyup', {code:'F8'}));
   r.fullKeyOnTheTitle = calls===2 && GS==='title';
-  click(W/2, H/2);
-  r.elsewhereStartsTheRun = GS==='playing' && calls===2;
+  { const c = window._titleCards[0]; click(c.x + c.w/2, c.y + c.h/2); }   // F239: the FreeSpace 1 card
+  r.cardStartsTheRun = GS==='playing' && calls===2;
   return r;`, true);
 
 // F173: 'M37 Die Unsichtbaren' retired - mission 37 is Ghosts now (STR).
@@ -9932,6 +9932,66 @@ fs2run('M59 A Lion at the Door: the player out of it', 59, {idle:true, maxSec:60
 fs2run('M60 Mystery of the Trinity: a realistic player', 60, {kps:2, maxSec:600, track:['TR','DI','W1','W2','W3','W4','W5','W6','W7','W8','W9','WA','WB','WC','WD','WE','WF','WG','WH','WI','WJ','WK','WL','WM','WN','WO','WP','ZE','KA','IO'], extra:`if(k===600){const t=byId('TR')[0]; if(t){player.x=t.x-60*FIELD_K; player.y=t.y;}}`});
 fs2run('M56 The Place of Chariots: a realistic player', 56, {kps:2, maxSec:400, track:['BO','IC','F1','F2','F3','CA','AQ','AR','PI','VI','DM'], extra:`if(k%1500===0) tl.push('bo '+sec0()+' '+JSON.stringify(Object.keys((byId('BO')[0]||{})._chunkT||{}))+' ic:'+JSON.stringify((byId('IC')[0]||{}).hidden)); if(k%1500===0) tl.push('flags '+sec0()+' '+Object.keys(EV_FLAG).join(',')+' T:'+['T1','T2','T3'].map(i=>byId(i).length+'/'+(byId(i)[0]&&byId(i)[0].scanned)).join(' '));if(k%100===0){ const ids=['S1','S2','S3','S4','S5','S6','S7','S8','T1','T2','T3']; ids.forEach((id,n)=>{ const u=byId(id)[0]; if(u && !u.scanned && sec0()>20+n*4) u.scanned=true; }); if(EV_FLAG.trans) for(const u of byId('BO')) u.hp=Math.max(0,u.hp-u.maxHp*0.02); }`+dpsCode({F1:6,F2:6,F3:6})});
 // ── F234 (v606): no items, no lives - points for objectives, a death costs some
+// F239 (Silvio, 24.12.2026): the end of the FreeSpace 1 ark, won and lost,
+// its figures, the way back into it, and the cards of the start screen.
+const ARK_TOOLS = `
+  const at = r=>({clientX: CVS.getBoundingClientRect().left + (r.x+r.w/2)*CVS.getBoundingClientRect().width/W,
+                  clientY: CVS.getBoundingClientRect().top + (r.y+r.h/2)*CVS.getBoundingClientRect().height/H});
+  const press = r=>{ CVS.dispatchEvent(new MouseEvent('mousedown', Object.assign({button:0, bubbles:true}, at(r))));
+                     CVS.dispatchEvent(new MouseEvent('mouseup', Object.assign({button:0, bubbles:true}, at(r)))); };
+  const said = f=>{ const o = ctx.fillText, l = []; ctx.fillText = function(t, ...a){ l.push(String(t)); return o.call(ctx, t, ...a); };
+                    try{ f(); } finally { delete ctx.fillText; } return l.join('|') + '|' + l.filter(t=>t.length===1).join(''); };
+  const btn = id=>window._arkRects.find(b=>b.id===id);
+  const ready = ()=>{ ARK_END.t0 = performance.now() - 20000; };
+`;
+scenario('F239 M32 won: the emblem, the words, the figures and the choice', 'm=32', ARK_TOOLS + `
+  const r = {}; FS.step(6*TICK_HZ); playerDie();
+  const lu = byId('LU')[0];
+  for(const q of lu.reactors){ const p = reactorPos(lu, q); damageEnemy(lu, 1e6, p.x, p.y, true, 'bolt'); }
+  r.comes = FS.until(()=>GS==='arkend', 6000, true) >= 0;
+  r.won = !!ARK_END && ARK_END.won === true;
+  r.lucifer = !!ARK.kills['SD LUCIFER'] && ARK.kills['SD LUCIFER'].n === 1;
+  r.death = ARK.deaths === 1; r.objective = ARK.done >= 1 && ARK.fail === 0;
+  draw(); press(btn('fs1')); r.earlyPressStartsNothing = GS === 'arkend';
+  ready(); const l = said(draw);
+  r.words = l.includes('FREESPACE 1 COMPLETE') && l.includes('The Great War is won.') && l.includes('SD LUCIFER');
+  r.noRetry = !btn('retry'); r.locked = !btn('str').open && !btn('fs2').open && !btn('endless').open;
+  press(btn('str')); press(btn('endless')); r.lockedDoNothing = GS === 'arkend';
+  press(btn('fs1')); r.replay = GS === 'playing' && wave === 1 && ARK.deaths === 0 && !Object.keys(ARK.kills).length && score === START_PTS;
+  FS.step(200); draw(); r.runs = MLOG.t > 0;
+  return r;`);
+scenario('F239 M32 lost: Sol is reached, the mission can be flown again', 'm=32', ARK_TOOLS + `
+  const r = {}; MISSION_START.score = 4321; ARK.done = MISSION_START.ark.done = 7;
+  FS.step(6*TICK_HZ); playerDie(); score = 9999;
+  // nobody left to hurt her
+  r.comes = FS.until(()=>{ for(const a of allies) if(/^D\\d$/.test(a.uid||'')) a.hp = 0; return GS==='arkend'; }, 30000, false) >= 0;
+  r.lost = !!ARK_END && ARK_END.won === false; r.failed = ARK.fail >= 1;
+  const deaths0 = ARK.deaths; ready(); const l = said(draw);
+  r.words = l.includes('THE LUCIFER HAS REACHED SOL') && l.includes('Earth is lost and so is The Great War.') && !l.includes('SD LUCIFER');
+  r.both = btn('retry').open && btn('fs1').open;
+  press(btn('retry'));
+  r.again = GS === 'playing' && wave === 32 && score === 4321;
+  r.countedOnce = ARK.done === 7 && ARK.fail === 0 && ARK.deaths === deaths0 && deaths0 >= 1;
+  FS.step(300); r.runs = byId('LU').length === 1;
+  return r;`);
+scenario('F239 kills: his last hit or his share, by class; a wingman\'s kill is not his', 'm=1', `
+  const r = {}; FS.step(300);
+  const mk = ()=>{ const e = mkEnemy('fi_ntf', 'fianubis', 2000); e.warp = 0; e.sh = e.maxSh = 0; e.uid = ''; enemies.push(e); return e; };
+  const n = ()=>(ARK.kills['PVF ANUBIS']||{n:0}).n;
+  const go = (own, by)=>{ const a = n(), e = mk(); if(own) damageEnemy(e, e.maxHp*own, e.x, e.y, true);
+    if(!e.dead && e.hp > 0) damageEnemy(e, 1e6, e.x, e.y, by); e.hp = Math.min(e.hp, 0); reapEnemies(); return n() - a; };
+  r.last = go(0, true) === 1; r.wingman = go(0, false) === 0; r.touched = go(0.1, false) === 0; r.share = go(0.5, false) === 1;
+  r.noShips = !arkGroup('fcsc5') && !arkGroup('sgtrident') && !arkGroup('ephermes') && arkGroup('trazrael') === 'fr' && arkGroup('sdlucifer') === 'big';
+  return r;`);
+scenario('F239 start screen: four cards, only FreeSpace 1 starts', '', ARK_TOOLS + `
+  const r = {}; introSkip(); draw();
+  const c = window._titleCards; r.four = c.length === 4 && c.every(q=>q.x >= 0 && q.x+q.w <= W && q.y+q.h <= H);
+  press({x:W/2-5, y:H-20, w:10, h:10}); r.emptySky = GS === 'title';
+  for(const q of c.slice(1)) press(q); r.locked = GS === 'title';
+  titleCtls = true; draw(); press({x:c[0].x, y:c[0].y, w:9, h:9}); r.keysClose = GS === 'title' && !titleCtls;
+  draw(); press(window._titleCards[0]); r.starts = GS === 'playing' && wave === 1;
+  return r;`, true);
+
 scenario('F234 a death costs 1000 points, and says so', 'm=1', `
   const r = {}; FS.step(200);
   score = 2500; PL._score = 2500; PTS_MSGS = []; playerDie();
