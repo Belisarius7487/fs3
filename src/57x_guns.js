@@ -115,7 +115,10 @@ function priSheet(w){
 // and subsystem factor) do not exist in the FS1 tables: there every round
 // counts in full (F207, Silvio 16.12.2026: the ML-16 could not get through
 // a fighter's shield). null = no factors.
-function wpnF(w){ return (w && sheetStrand() !== 'fs1') ? (w.f || null) : null; }
+// F238 (Silvio, 24.12.2026): the one exception is a warhead with factors of
+// its own for the FS1 strand (fs1f) - the Harbinger, whose subsystem factor of
+// 16 stands in the FS1 table too: one bomb takes one Lucifer reactor.
+function wpnF(w){ return !w ? null : (sheetStrand() !== 'fs1') ? (w.f || null) : (w.fs1f || null); }
 // Missiles and bombs: damage per round from the weapon's sheet record, the
 // same for both sides; without a record the weapon's own value.
 function secDmg(w, fallback){

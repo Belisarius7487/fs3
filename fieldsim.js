@@ -8421,15 +8421,20 @@ scenario('F161 M32: with the player sitting out - who kills what, measured', 'm=
 // holds is checked on the rebuilt M31 and M32 here.
 // Silvio, 24.12.2026: "Wichtig waere, dass die Mission nicht zu frueh enden
 // kann bspw. dadurch, dass der Spieler in den Sprungknoten fliegt."
-// Against v612 the reactor and shield checks fail and so does barredBehindThree.
-scenario('F238 M31: the node stays shut until the last barrier has fallen, then only the node ends it', 'm=31', `
+// Rebuilt for v615 (Silvio, 24.12.2026, 03:16): no barriers any more, but three
+// tasks one after the other - the Bastion, the four Ursas, the node - and each
+// button only while its task is on. Against v614 every buttons check fails.
+scenario('F238 M31: Bastion, Ursas, node - three buttons in turn, then only the node ends it', 'm=31', `
   const r = {};
   const bb = (draw(), window._briefBtnRect);
   if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
   const node = MISSION_NODES[0], nx = node.x*FIELD_K, ny = node.y*FIELD_K;
   // He sits in the node from the start, and every small enemy falls at once.
   const seen = {};
-  let openAt = null, early = false;
+  let openAt = null, early = false, ursasEarly = false, ursaBtn = null, nodeEarly = false;
+  const bar = () => objBarList().map(o => o.kurz).join('+');
+  r.firstButton = bar();
+  r.bastionFirst = r.firstButton === 'Bastion';
   for(let k=0; k<200*TICK_HZ; k+=5){
     player.x = nx; player.y = ny; player.invT = 999;
     if(k % 50 === 0){
@@ -8437,14 +8442,23 @@ scenario('F238 M31: the node stays shut until the last barrier has fallen, then 
       FS.killSmall();
     }
     if(waveOver){ early = true; break; }
-    FS.step(5);
+    for(let i=0;i<5 && !playerJumpNode;i++) FS.step(1);   // open and through may be two steps
+    const at = MLOG.objs.filter(o => o.kurz === 'Ursas')[0];
+    if(at && !ursaBtn) ursaBtn = objBarLabel(at) + ' ' + at.st;
+    if(byId('D1').length && enemies.some(e => ['KA','DV','AJ','KR','RA','BH','VG','AS','IN'].includes(e.uid) && !e.dead)) ursasEarly = true;
+    if(!playerJumpNode && MLOG.objs.some(o => o.knoten)) nodeEarly = MLOG.objs.every(o => !o.knoten || ['D1','D2','D3','D4'].some(id => byId(id).length));
     if(playerJumpNode){ openAt = Math.round(k/TICK_HZ); break; }
   }
   player.x = 60*FIELD_K; player.y = 90*FIELD_K;
   r.sittingInItEarlyDoesNothing = !early;
   r.nodeOpens = openAt !== null;
   r.opensAtSec = openAt;
-  r.barredBehindThree = ['KR','RA','AS','IN','AR','KL','KL2','KL3'].every(id => seen[id] || evSeen(id));
+  r.bastionHeldFirst = !ursasEarly && ['KA','DV','AJ','KR','RA','BH','VG','AS','IN'].every(id => seen[id] || evSeen(id));
+  r.ursaButton = ursaBtn;
+  r.ursasCountedFull = ursaBtn === 'URSAS (4/4) open' || ursaBtn === 'Ursas (4/4) open';
+  r.ursasThroughBeforeHim = ['D1','D2','D3','D4'].every(id => EV_LEFT[id]);
+  r.ursasGreen = MLOG.objs.some(o => o.kurz === 'Ursas' && o.st === 'done');
+  r.noNodeButtonBefore = !nodeEarly;
   // Open now. Away from it nothing ends, and our small craft make for it.
   let inNode = 0, outside = 0;
   const marked = new Set();
@@ -8459,6 +8473,7 @@ scenario('F238 M31: the node stays shut until the last barrier has fallen, then 
   r.awayFromItNothingEnds = !waveOver;
   r.smallCraftLeftInside = inNode;
   r.noneLeftOutside = inNode > 0 && outside === 0;
+  r.oneNodeButton = objBarList().filter(o=>o.knoten).length === 1;
   const b1 = objBarList().filter(o=>o.knoten)[0];
   const far = b1 ? objBarLabel(b1) : '';
   player.x = nx - 120*FIELD_K; player.y = ny;
@@ -8472,7 +8487,8 @@ scenario('F238 M31: the node stays shut until the last barrier has fallen, then 
     if(waveOver){ endAt = k; break; }
   }
   r.jumpsOutByItself = endAt !== null;
-  r.orderDone = MLOG.objs.length === 1 && MLOG.objs[0].st === 'done';
+  r.orders = MLOG.objs.map(o => o.kurz + ':' + o.st).join();
+  r.orderDone = MLOG.objs.length === 3 && MLOG.objs.every(o => o.st === 'done');
   return r;`);
 
 // F238 M32. Silvio, 2.12.2026: "Ihr kompletter Rumpf ist die gesamte Mission
@@ -8497,23 +8513,47 @@ scenario('F238 M32: whole hull in the picture, she jumps at the end of her way, 
   r.warhead = cfg.sec.aDmg; r.reactorHp = Math.round(q.maxHp);
   r.warheadIsTheSheets = cfg.sec.aDmg === secDmg(w, w.fs.d) && cfg.sec.aDmg < w.fs.d;
   const p = reactorPos(lu0, q);
-  for(let i=0;i<2;i++) damageEnemy(lu0, cfg.sec.aDmg, p.x, p.y, false, 'sec', 'bomb');
-  r.twoBombsAreNotEnough = !q.dead;
+  // v615 (Silvio, 24.12.2026, 03:03): one Harbinger, one reactor, by the subsystem
+  // factor of the FS1 table - and the factor has to be on the round that flies.
+  const n0 = pBullets.length;
+  aSecondary(lu0.x-900, lu0.y, 'terran', cfg.sec, null, lu0);
+  const shot = pBullets[n0];
+  r.factorOnTheRound = !!(shot && shot.f && shot.f.u === 16);
+  DMG_F = shot && shot.f || null;
   damageEnemy(lu0, cfg.sec.aDmg, p.x, p.y, false, 'sec', 'bomb');
-  r.threeTakeAReactor = !!q.dead;
+  DMG_F = null;
+  pBullets.length = n0;
+  r.oneBombTakesAReactor = !!q.dead;
+  // four Ursas, watched by Alpha and Beta; no bomb leaves before their attack order
+  r.fourUrsas = allies.filter(a => /^D\\d$/.test(a.uid)).length === 4;
+  const bombs = {};
+  for(const a of allies) if(/^D\\d$/.test(a.uid)) bombs[a.uid] = a.secAmmo;
   q.dead = false; q.hp = q.maxHp;
-  let lo = 1e9, hi = -1e9, gone = null;
+  let lo = 1e9, hi = -1e9, gone = null, clockAtJump = null, droppedEarly = false;
   const x0 = lu0.x;
   let x1 = x0;
   for(let k=0; k<200*TICK_HZ; k++){
     player.invT = 999;
     const lu = byId('LU')[0];
     if(!lu){ gone = Math.round(k/TICK_HZ); break; }
+    if(!(lu.warpOut>0)) clockAtJump = missionTimerLeft()/TICK_HZ;
+    if(k < 45*TICK_HZ) for(const id in bombs) for(const d of byId(id)) if(d.secAmmo < bombs[id]) droppedEarly = true;
+    if(k === 5*TICK_HZ){
+      const wing = allies.filter(a => a.uid==='W' || a.uid==='WB');
+      r.wingsGuardThem = wing.length > 0 && wing.every(a => a.bef && a.bef.t==='guard' && /D1/.test(a.bef.z));
+      const clock = objBarList().filter(o => o.side === 'uhr')[0];
+      r.clockLabel = clock ? objBarLabel(clock) : 'none';
+      r.clockButtonStands = !!clock;
+      r.clockIsRed = !!clock && objBarColour(clock) === MARK_COL.DESTROY;
+    }
     // held up here and only here: this measures her way
     for(const z of lu.reactors){ z.hp = z.maxHp; z.dead = false; }
     if(!(lu.warpOut>0)){ lo = Math.min(lo, lu.x-half); hi = Math.max(hi, lu.x+half); x1 = lu.x; }
     FS.step(1);
   }
+  r.noBombBeforeTheOrder = !droppedEarly;
+  r.clockLeftAtJump = clockAtJump;
+  r.clockIsTrue = clockAtJump !== null && clockAtJump >= 0 && clockAtJump <= 4;
   r.wholeHullStayedInPicture = lo >= -1 && hi <= MW+1;
   r.movedToTheRight = x1 > x0 + 500;
   r.jumpedAtSec = gone;
@@ -8521,7 +8561,7 @@ scenario('F238 M32: whole hull in the picture, she jumps at the end of her way, 
   // read step by step: the next mission starts of itself soon after the end
   let ended = false, st = '';
   for(let k=0; k<10*TICK_HZ && !ended; k++){
-    ended = !!waveOver; st = MLOG.objs.map(o=>o.st).join();
+    ended = !!waveOver; st = MLOG.objs.filter(o=>o.side!=='uhr').map(o=>o.st).join();
     FS.step(1);
   }
   r.missionEnds = ended;

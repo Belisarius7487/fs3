@@ -726,7 +726,8 @@ const HELPERS = (() => { const fsrc = fs.readFileSync(path.join(ROOT, 'fieldsim.
     // normal player ever sees ('The Ramses is lost'): it can never turn green, so
     // it is only judged here if one of the normal players has that button as well
     const normal = new Set([].concat(...runs.filter(r => r.art !== 'verlust').map(r => r.objs.map(o => o.side + ': ' + o.txt))));
-    for(const r of runs) for(const o of r.objs) if(r.art !== 'verlust' || normal.has(o.side + ': ' + o.txt)){ const k = o.side + ': ' + o.txt; (st[k] = st[k] || {}); st[k][r.mode] = o.st; }
+    // the clock button (uhrKnopf) is a display and never turns: it is not judged
+    for(const r of runs) for(const o of r.objs) if(o.side !== 'uhr') if(r.art !== 'verlust' || normal.has(o.side + ': ' + o.txt)){ const k = o.side + ': ' + o.txt; (st[k] = st[k] || {}); st[k][r.mode] = o.st; }
     const stS = v => { const c = {}; for(const x of Object.values(v)) c[x] = (c[x] || 0) + 1; return Object.entries(c).map(([a, b]) => b + 'x ' + a).join(' '); };
     for(const [k, v] of Object.entries(st)) if(!Object.values(v).includes('done')) pp('knopf:' + k.replace(/^\w+: /, ''), 'Knopf nie gruen: ' + k + ' (' + stS(v) + ' in ' + runs.length + ' Laeufen)');
     (def.ev || []).forEach((e, i) => { if(['nebenziel', 'bonus', 'ziel'].includes(e.w) && !runs.some(r => r.fired[i])) pp('knopf:' + String(e.a2 || '').toUpperCase(), 'Knopf erscheint in keinem Lauf: ' + e.w + ' "' + e.a2 + '" (Ausloeser ' + e.t + ' ' + e.a + ')'); });

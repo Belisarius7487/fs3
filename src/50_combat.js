@@ -2977,6 +2977,9 @@ function fireSecondaries(e, cfg){
   if(!cfg || !cfg.sec || !e.secT) return;
   if(e.secAmmo!=null && e.secAmmo<=0) return;   // out of ordnance, guns only
   if(e.empT>0) return;                          // EMP: launchers dark too
+  // F238 (M31, M32): a bomber that carries the mission's own bombs keeps them
+  // for her attack order - standing by or on her way she fires guns only.
+  if(e.secCfg && e.bef && (e.bef.t==='stay' || e.bef.t==='wp' || e.bef.t==='depart')) return;
   const pts = entMounts(e,'secondary');
   if(!pts || !pts.length) return;
   // An escort launches only when there is something to launch at.
@@ -3054,7 +3057,7 @@ function aSecondary(x, y, fac, s, from, at){
     // (aDmg, from the weapon's line in 56_banks.js - a Harbinger is 3200,
     // this generic round 80). Without aDmg nothing changes for any wing
     // that has no loadout named by its mission.
-    ally:true, fac:fac, dmg:(s.aDmg != null) ? s.aDmg : (isBomb?80:35)
+    ally:true, fac:fac, f:s.f || null, dmg:(s.aDmg != null) ? s.aDmg : (isBomb?80:35)
   });
 }
 

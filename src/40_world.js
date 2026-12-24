@@ -512,6 +512,8 @@ function damageEnemy(e, dmg, hx, hy, fromPlayer, kind, src){
   if(e.reactorOnly){
     const r = reactorAt(e, hx, hy, kind==='sec' ? LUCI_REACTOR_R_SEC : 0);
     if(!r){ if(hx!=null && Math.random()<0.3) spawnFireball(hx, hy, 4, 6); return; }
+    // F238: a reactor is a subsystem - a warhead's subsystem factor counts here
+    if(kind==='sec' && DMG_F && DMG_F.u > 0) dmg *= DMG_F.u;
     if(fromPlayer && r.hp > 0) awardPts(Math.min(dmg, r.hp), e);
     r.hp -= dmg;
     if(hx!=null) addShieldFlare(e, hx, hy, 1.4);

@@ -1259,7 +1259,8 @@ function objEndState(o){
 function objAutoState(o){
   // 'uebrig' counts the ships still alive: full at the start, so a full count
   // is not a result - those buttons are judged by their ships like the rest.
-  const c = (o.zaehl === 'uebrig') ? null : objTally(o);
+  // F238 (M31): 'heil' (alive or through) is full from the start just the same.
+  const c = (o.zaehl === 'uebrig' || o.zaehl === 'heil') ? null : objTally(o);
   if(c && c.n >= c.soll) return 'done';
   const ids = String(o.zu||'').split('+').filter(Boolean);
   if(!ids.length) return null;

@@ -198,7 +198,7 @@ const ARSENAL_S = [
   {key:'tsunami', name:'Tsunami', cls:'bomb', era:'fs1', fs1:{p:13, c:13}, str:{p:7, c:5}, snd:'m_tsunami', homing:'aspect', bigFirst:true,
    fs:{d:1500, v:60, w:20.0, l:25.0, a:1, s:0.02, u:2, cargo:15, turn:1, lock:5.0, blast:{i:50, o:150}},
    note:'the heavy bomb'},
-  {key:'harbinger', name:'Harbinger', cls:'bomb', era:'fs1', fs1:{p:26, c:26}, str:{p:10, c:6}, snd:'m_harbinger', hitSnd:'clusterboom', homing:'aspect', bigFirst:true,
+  {key:'harbinger', name:'Harbinger', cls:'bomb', era:'fs1', fs1f:{a:1, s:1, u:16}, fs1:{p:26, c:26}, str:{p:10, c:6}, snd:'m_harbinger', hitSnd:'clusterboom', homing:'aspect', bigFirst:true,
    fs:{d:3200, v:50, w:30.0, l:30.0, a:1, s:0.01, u:16, cargo:40, turn:1, lock:5.0, blast:{i:100, o:250}},
    note:'the heaviest bomb there is'},
   // F169 (v408): the two warheads the STR strand adds, from the weaponry
@@ -351,7 +351,7 @@ function allyBombCfg(key, cd){
   const base = WPN.bomber.sec;
   const r = cd ? [cd*TICK_HZ, cd*TICK_HZ] : base.rate;
   const d = secDmg(w, w.fs.d);   // F238: the sheet's damage, not the raw table value (3200)
-  return {sec:{type:'bomb', rate:r, dmg:d, aDmg:d,
+  return {sec:{type:'bomb', rate:r, dmg:d, aDmg:d, f:(typeof wpnF === 'function') ? wpnF(w) : null,
                spd:base.spd, turn:base.turn}};
 }
 // Is this FS1 weapon out yet, for the player (who 'p') or the computer
