@@ -1,7 +1,6 @@
-// ── AFTERBURNER AND COUNTERMEASURES (F240, trial) ─────────────
-// Silvio, 24.12.2026: try it in a test mission first. Everything here works
-// only in a mission that says abcm:true (&m=87); every other mission runs as
-// before. Values: ships.tbl through the data sheet (ab: top speed in m/s,
+// ── AFTERBURNER AND COUNTERMEASURES (F240) ────────────────────
+// Tried on the bench &m=87 first, in every mission since v624 (Silvio,
+// 24.12.2026: "so kann es erstmal eingebaut werden"). Values: ships.tbl through the data sheet (ab: top speed in m/s,
 // tank, burn and recovery a second; cm: decoys aboard).
 // Missile speed: stays as it was. v618 had the data sheet's speed on a switch;
 // Silvio, 24.12.2026: with it there is no time to react, "Egal ob fuer
@@ -20,7 +19,7 @@ let AB = {on:false, btn:false, fuel:0, tank:0, cm:0, cmMax:0, cmT:0, key:'', war
 let DECOYS = [];
 
 function abcmOn(){
-  return GS === 'playing' && typeof SCRIPT_WAVES !== 'undefined' && !!(SCRIPT_WAVES[wave] && SCRIPT_WAVES[wave].abcm);
+  return GS === 'playing';
 }
 function abRec(o){ const r = sheetOf(o === player ? player.ship : o.img); return r && r.ab ? r.ab : null; }
 function abStep(v){ return v*SHEET_UPM/TICK_HZ; }                 // sheet m/s -> units a step
@@ -38,7 +37,7 @@ function abTick(){
   if(AB.key !== key){ AB.key = key; DECOYS = []; abRefill(); }
   const def = SCRIPT_WAVES[wave];
   // the bench names the missile a wing carries, so all three kinds are seen
-  if(def.arms) for(const e of enemies) if(e.uid && def.arms[e.uid] && e._armT !== def.arms[e.uid]){
+  if(def && def.arms) for(const e of enemies) if(e.uid && def.arms[e.uid] && e._armT !== def.arms[e.uid]){
     const lo = aiLoadout(e); if(lo){ e._lo = Object.assign({}, lo, {s:def.arms[e.uid]}); e._armT = def.arms[e.uid]; } }
   const a = abRec(player), held = (bindHeld('burner') || AB.btn) && !inJump();
   if(!held) AB.fail = false;
@@ -169,12 +168,18 @@ function abThreat(e){
   if(ramsOnContact(e)) return null;
   return e._mslB;
 }
+// The ship of ours she has orders to guard, and whether she is too far off.
+function abWard(e){ const g = e._guard; return e.bef && e.bef.t === 'guard' && g && g !== player && !g.dead ? g : null; }
+function abStray(e, g){ return Math.hypot(e.x - g.x, e.y - g.y) > GUARD_STAY_R*fireRange(); }
 // Which way: away from it, on the side her nose is on already. Measured before
 // this, a third of these burns went straight into the missile.
 function abFlee(e, b){
   const dx = e.x - b.x, dy = e.y - b.y, d = Math.hypot(dx, dy) || 1, h = e.head || 0;
-  const s = (Math.cos(h)*-dy + Math.sin(h)*dx) >= 0 ? 1 : -1;
-  let x = dx/d*0.8 - dy/d*s*0.6, y = dy/d*0.8 + dx/d*s*0.6;
+  let s = (Math.cos(h)*-dy + Math.sin(h)*dx) >= 0 ? 1 : -1, k = 0.8, q = 0.6;
+  // too far from the ship she guards: aside, on that ship's side (M24)
+  const g = abWard(e);
+  if(g && abStray(e, g)){ s = ((g.x - e.x)*-dy + (g.y - e.y)*dx) >= 0 ? 1 : -1; k = 0.3; q = 0.95; }
+  let x = dx/d*k - dy/d*s*q, y = dy/d*k + dx/d*s*q;
   // with the edge ahead she runs along it and back in, not into it
   const a = abRec(e), run = (a ? abStep(a[0]) : e.spd)*TICK_HZ*1.6;
   if(e.x + x*run < WX0 && x < 0.5) x = 0.5; else if(e.x + x*run > WX1 && x > -0.5) x = -0.5;
@@ -202,7 +207,10 @@ function abAi(e, d, off, t){
      (e.y < WY0 + m && cy < 0.4) || (e.y > WY1 - m && cy > -0.4)) edge = true;
   e._abEdge = edge;                    // she sheds the extra speed at once there
   const ms = abThreat(e), chased = !!ms && mslAngleFrom(e, ms) > Math.PI/3;   // never into it
-  const far = !!t && t !== e && !t.dead && !t.pseudo && d > fireRange() && Math.abs(off) < 0.5 && mslAngleFrom(e, t) < AB_AI_CONE;
+  // On guard she burns back to her ship, never farther away from it (M24).
+  const g = abWard(e), back = !!g && abStray(e, g);
+  const homeward = !back || Math.cos(h)*(g.x - e.x) + Math.sin(h)*(g.y - e.y) > 0;
+  const far = !!t && t !== e && !t.dead && (!t.pseudo || back) && homeward && d > fireRange() && Math.abs(off) < 0.5 && mslAngleFrom(e, t) < AB_AI_CONE;
   const want = !edge && (chased || (far && !ms)) && (typeof subOK !== 'function' || !e.subs || subOK(e, 'engines'));
   if(!want || e._ab <= 0) e._abOn = false;
   else if(!e._abOn && e._ab >= a[1]*AB_AI_START) e._abOn = true;

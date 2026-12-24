@@ -3414,7 +3414,7 @@ const SCRIPT_WAVES = {
   // bombers that go for an allied Fenris. See 68_burner.js.
   // arms: the missile each wing carries here. Dying
   // costs nothing.
-  87:{name:'Test: Afterburner', era:'fs1', orig:22, ship:'fiapollo', noAnswer:true, abcm:true, fac:'shivan', o:'clear', live:30,
+  87:{name:'Test: Afterburner', era:'fs1', orig:22, ship:'fiapollo', noAnswer:true, freeDeath:true, fac:'shivan', o:'clear', live:30,
       arms:{M1:'mx50', M2:'mx50', I1:'interceptor', I2:'interceptor', H1:'hornet1', H2:'hornet1'},
       ziel:'Try the afterburner', u:[
        {id:'W1', c:'fi', n:1, size:2, spr:'fiapollo', side:'ally', y:300, label:'Alpha'},

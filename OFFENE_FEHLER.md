@@ -32,8 +32,10 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F243 | **Jede Sekundärbank hat ihre eigene Nachladezeit** (Silvio, 24.12.2026: Tsunami abgefeuert, Bank gewechselt, „dann muss ich trotzdem die Cooldownzeit der Tsunami abwarten“) | v624 |
+| F242 | **Computerbomber werfen Bomben nur auf Schiffe größer als Jäger und Bomber** (Silvio, 24.12.2026); der Spieler darf weiter auf alles werfen | v624 |
 | F241 | **Tastenliste in den Einstellungen: Zeilen lagen auf dem Hinweistext** (Silvio, 24.12.2026: „hier überlagert sich Text“), Folge der zwei neuen Tasten aus F240; Fenster wächst jetzt mit der Liste | v620 |
-| F240 | **Testmission Nachbrenner und Täuschkörper (`&m=87`)**; Raketentempo entschieden: bleibt wie bisher; v619 echte Nachbrennerflammen, Urteil dazu offen (Silvio, 24.12.2026: erst in einer Testmission ausprobieren „anstatt global jetzt schon zu beantworten“). Wirkt nur dort (`abcm:true`), M1 bis M32 unverändert | v623 |
+| F240 | **Nachbrenner (Tab) und Täuschkörper (X) in allen Missionen** (Silvio, 24.12.2026: „so kann es erstmal eingebaut werden“); Raketentempo bleibt wie bisher; Testbank `&m=87` bleibt (Tod kostet nur dort nichts) | v624 |
 | F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -112,6 +114,32 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 - **Gebaut v599:** Auslöser `gescannt` kennt `ohneRest` (zu wenige Schiffe übrig, um n je zu erreichen) und `vorhandene`; neuer Auslöser `keineFracht` (keine der Kennungen hat ein lebendes Schiff); `soll:'auto'` am Scan-Knopf zählt die gesehenen Kennungen. M7: Falle (umbenennen, kette, AJ1) löst mit `ohneRest` auch ohne n Scans aus, bei `keineFracht` nach 5 s wird der Scan-Auftrag rot (`merken lost`), die Wächter bleiben. **Neue Prüfung:** Spieler `zerstoerer` in `tools/abgleich.js` (nur Missionen mit Scan-Auftrag, ein Lauf): zerstört jedes Scanziel jede Sekunde, scannt nie. Gegen v597 rot (Mission endet nicht), gegen v599 grün (Ende bei 68 s). Auch alle anderen Scan-Missionen laufen jetzt damit.
 - **v600:** `zerstoerer` zerstört nur noch, was der Spieler wirklich treffen kann (eigene Schiffe nimmt sein Feuer nie mit, Unverwundbares scannt er), weiter rot gegen v598. **Zweiter Spieler `verlust`:** je ein Lauf je eigenem Schlüsselschiff, das 2 s nach seiner Ankunft verloren geht; gegen eine absichtlich kaputte M26 rot. Fund: M13 endete nie, wenn die Pinnacle früh fällt (Transporter warteten ewig). Jetzt: Auftrag rot, Transporter springen ab, Mission endet.
 
+## F243 — Eigene Nachladezeit je Sekundärbank (24.12.2026), v624, Urteil offen
+
+Silvio, 24.12.2026: „Wenn ich eine Tsunami-Bombe abfeuere und die Sekundärbank
+auf eine andere Sekundärwaffe wechsele, dann muss ich trotzdem die Cooldownzeit
+der Tsunami abwarten. In Freespace hat jede Sekundärbank ihre eigene
+Cooldownzeit und wenn die anderen Bänke noch nicht abgefeuert wurden, dann
+haben die auch keinen Cooldown.“
+
+Die Zeit lag am Spieler (`secTimer`), jetzt an der Bank (`t`, `cd`, laufen in
+`bankTick` alle nebeneinander). Die Leiste zeigt den Ladebalken an jeder Bank.
+Prüfung: `wpnsim`, „F243“, rot an v623.
+
+## F242 — Bomben nur auf große Schiffe (24.12.2026), v624, Urteil offen
+
+Silvio, 24.12.2026: „Bomber haben die blöde Eigenschaft ihre Bomben auf Jäger
+und andere Bomber abzufeuern. … Daher wäre es schön, wenn Bomber ihre Bomben
+wirklich nur auf Großschiffe, also alles größer als Jäger und Bomber
+abfeuern.“ Für den Spieler bleibt es möglich („kann das lustig sein“).
+
+`bombWorthy` und `aiBombTarget` (55_arms.js) gelten für jede Bombe des
+Computers auf beiden Seiten: Frachter, Transporter, Container, Kreuzer und
+größer, Stationen; nicht: Jäger, Bomber, Spieler, Wachgeschütze,
+Rettungskapseln. Ohne so ein Ziel behält sie die Bombe und feuert ihre
+Geschütze. Eine Bombe im Flug, deren Ziel weg ist, nimmt das nächste große
+Schiff, sonst fliegt sie geradeaus. Prüfung: fieldsim „F242“, rot an v623.
+
 ## F241 — Tastenliste überlagert den Hinweistext (24.12.2026), v620, Urteil offen
 
 Silvio, 24.12.2026, mit Bild der Seite CONTROLS: „hier überlagert sich
@@ -123,7 +151,33 @@ sich seine Höhe auf CONTROLS und TARGETING nach der längsten Spalte
 `portalPassesShots` schon an v617 rot (alte Mission 53), nicht von hier und
 nicht untersucht.
 
-## F240 — Testmission Nachbrenner und Täuschkörper (24.12.2026), v623, Urteil zu den Flammen offen
+## F240 — Nachbrenner und Täuschkörper (24.12.2026), v624 in allen Missionen, Urteil offen
+
+**v624, Einbau in alle Missionen.** Silvio, 24.12.2026: „Ich würde sagen so
+kann es erstmal eingebaut werden.“ `abcmOn()` gilt überall; Tank und
+Täuschkörper sind beim Missionsstart und nach dem Tod voll, Täuschkörper auch
+nach dem Nachladen am Trägerschiff. Der Tod kostet wie immer, nur die Testbank
+`&m=87` (`freeDeath`) ist frei. Beim Nachspielen von M1 bis M32 gefunden und
+für alle Missionen behoben:
+- M4: der Begleitschutz der Intelligence 2 zog auf den nächsten Gegner irgendwo
+  los (bis 1673 m weg), wenn ihr Angreifer ein zu schonendes Schiff war; der
+  Nachbrenner machte den alten Fehler sichtbar. Jetzt bleibt sie bei ihrem
+  Schiff (`protPick`, `smallTarget`).
+- M10: unsere Jäger schossen weiter auf die Taranis, die entkommen soll, obwohl
+  ihr Triebwerk schon aus war. Jetzt lassen sie von ihr ab (`escortSpares`).
+- M24, M26: der Begleitschutz zündete auch vom Schutzschiff weg. Jetzt nur zu
+  ihm hin, sobald er mehr als anderthalb Schussweiten entfernt ist, und vor
+  Raketen weicht er dann zu ihm hin aus (`abWard`, `abStray`).
+
+Gemessen, v623 gegen v624, Nachbau M1 bis M32 mit denselben Spielern (Zeile
+„Knoepfe“ in `tools/nachbau.js`, seit v624): alle enden, keine offenen
+Meldungen. Schutzaufträge erfüllt: M9 0 auf 5 von 15, M11 3 auf 5 von 7, M14
+Ravage 4 auf 5 von 8, M26 7 auf 9 von 11, M28 2 auf 4 von 7. Etwas schwerer nur
+M29: einmal beide Omegas verloren (von 6 Läufen). M32 mit je vier Läufen:
+untätiger Spieler 2 von 4 wie vorher, schwacher 3 statt 1 von 4.
+
+Bis v623 nur in der Testmission:
+
 
 **Silvios Test von v618 (24.12.2026):** „An den Antriebsflammen hat sich
 nichts geändert, wenn ich Tab drücke. Dafür gibts auch Grafiken in den
@@ -181,8 +235,7 @@ ausprobieren anstatt global jetzt schon zu beantworten“.
   Tod kostet dort nichts.
 - **Tab halten** = Nachbrenner (volles Tempo in Nasenrichtung, Tank aus
   ships.tbl), **X** = Täuschkörper. Tank und Täuschkörper lassen sich in der Leiste auch drücken.
-- Alles steht in `src/68_burner.js` und läuft nur in Missionen mit
-  `abcm:true`. Geprüft: M1 bis M32 laufen mit gleichem Zufall je 45 Sekunden
+- Alles steht in `src/68_burner.js`. Geprüft an v618 (damals nur `&m=87`): M1 bis M32 laufen mit gleichem Zufall je 45 Sekunden
   Schritt für Schritt wie in v617.
 - Täuschkörper nach dem FSO-Quellcode: je Rakete und Täuschkörper ein Wurf,
   Hitzesucher 1/3, Aspect 1/2, Umkreis 300 m (mal Tempofaktor). Bomben lassen

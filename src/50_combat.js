@@ -1354,6 +1354,8 @@ function unseenTarget(e){
 function smallTarget(e){
   const t = smallTarget0(e);
   if(e.side === 'ally' && t && t !== e && t !== player && t.side !== 'ally' && enemies.includes(t) && escortSpares(t)){
+    // F240 (M4): on guard she falls back on her ship, not on the nearest foe anywhere
+    if(e.bef && e.bef.t==='guard'){ const g = guardStay(e); if(g) return g; }
     return nearestOf(enemies, e, 'small') || nearestOf(enemies, e, 'any') || e;
   }
   return t;
@@ -2945,15 +2947,18 @@ function eSecondary(x, y, fac, s, from){
   // missiles at that list too. They went for the player and homed on
   // whatever was near - the Lucifer picked off the sentries of the Aquilae
   // Communications while she was meant to shoot at the installation only.
+  // F242: a bomb needs a big ship, else she keeps it (false: not launched).
+  const isBomb = (s.type === 'bomb');
   let foc = null;
   if(from && from.fireOnly){
     for(const id of String(from.beamFocus||'').split('>')) if(!foc) foc = byId(id).find(function(o){ return !o.dead && !(o.warp>0) && !(o.warpOut>0); }) || null;
     if(!foc) return;
+    if(isBomb && !bombWorthy(foc)) return false;
   }
+  else if(isBomb){ foc = aiBombTarget(from || {side:'enemy'}, x, y); if(!foc) return false; }
   else if(!playerSeen()) return;          // nothing to aim at: a Ptah out of sight (v170)
   const _at = foc || player;
   const ang = Math.atan2(_at.y-y, _at.x-x);
-  const isBomb = (s.type === 'bomb');
   sndAiSec(x, isBomb, y);
   const vs = pSpd(s.spd)*TEMPO_K;     // v212: pSpd
   eBullets.push({
@@ -3025,8 +3030,9 @@ function fireSecondaries(e, cfg){
         if(!aiSecondary(e, pts[i].x, pts[i].y, lo, _cs)){ e.secT[i] = 60; if(e.secAmmo!=null) e.secAmmo++; continue; }
         e.secT[i] = (e.secT[i]*(AI_SEC_RATE[lo.s]||1))|0;
       }
-      else if(e.side==='ally') aSecondary(pts[i].x, pts[i].y, e.faction, _cs, e);
-      else                eSecondary(pts[i].x, pts[i].y, e.faction, _cs, e);
+      else if((e.side==='ally' ? aSecondary : eSecondary)(pts[i].x, pts[i].y, e.faction, _cs, e) === false){
+        e.secT[i] = 60; if(e.secAmmo!=null) e.secAmmo++;      // F242: nothing worth a bomb
+      }
     }
   }
 }
@@ -3044,8 +3050,11 @@ const ALLY_MSL_LIFE = 220;     // steps an escort's missile flies
 // at: the target a big ship's launcher has picked (F235); her round does the
 // same damage as a hostile launcher's (aDmg).
 function aSecondary(x, y, fac, s, from, at){
-  const foc = at || ((from && from.focusOn && !from.focusOn.dead &&
+  const isBomb = (s.type === 'bomb');
+  let foc = at || ((from && from.focusOn && !from.focusOn.dead &&
                enemies.indexOf(from.focusOn) >= 0) ? from.focusOn : null);
+  // F242: a bomb needs a big ship, else she keeps it (false: not launched).
+  if(isBomb && !bombWorthy(foc)){ foc = aiBombTarget(from || {side:'ally'}, x, y); if(!foc) return false; }
   // F164 (v399): and the reactor its bomber is working, so the bomb does not
   // pick a different one on the way in.
   const far = (foc && from && from.aimReactor && !from.aimReactor.dead &&
@@ -3053,7 +3062,6 @@ function aSecondary(x, y, fac, s, from, at){
             ? from.aimReactor : null;
   const tg = foc || nearestEnemy(x, y);
   const ang = tg ? Math.atan2(tg.y-y, tg.x-x) : 0;
-  const isBomb = (s.type === 'bomb');
   sndAiSec(x, isBomb, y);
   pBullets.push({
     x:x, y:y,

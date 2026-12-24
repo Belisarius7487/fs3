@@ -1829,7 +1829,7 @@ let gameOverAt=0;       // guards against restarting with the tap that died
 let player={x:80,y:250,ang:0,head:0,aimAng:0,flip:false,vx:0,vy:0,
     hp:100,maxHp:100,sh:100,maxSh:100,
     shRecharge:0.22,shDelay:0,shHit:0,fT:0,fR:28,spd:3.2*TEMPO_K,
-    ship:'fiherc',secAmmo:0,secMax:0,secTimer:0,secType:'missile',
+    ship:'fiherc',secAmmo:0,secMax:0,secType:'missile',
     pri:'prometheus',sec:'mx64'};
 let pBullets=[],eBullets=[],enemies=[];
 let spawnQ=[],spawnT=0,waveOver=false,waveCd=0;

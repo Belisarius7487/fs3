@@ -79,7 +79,7 @@ var fc = 0, score = 0, FS1_MODE = false, UI_WEAPONS = false;
 const UI_TICKETS = false;
 const STATS = {shots:0, hits:0, subsKilled:0};
 var player = {x:100, y:250, head:0, ang:0, flip:false, ship:'fitoth',
-              fR:28, secAmmo:20, secMax:20, secTimer:0, secType:'missile',
+              fR:28, secAmmo:20, secMax:20, secType:'missile',
               pri:'promr', sec:'harpoon'};
 function notice(){}
 // Mounts are the hull's business, not the weapon's. Two barrels, fixed, so a
@@ -224,7 +224,7 @@ console.log('\nSwarms (v210): one press, four seekers, all on the locked target'
 {
   const mk = (x,y)=>({x:x, y:y, hp:100, dead:false});
   fitShip('fiherc', ['subach','promr'], ['harpoon','tornado']);
-  run("player.sSel=1; syncLegacyWeapons(); player.secTimer=0");
+  run("player.sSel=1; syncLegacyWeapons(); for(const s of player.sb) s.t=0");
   set('enemies', [mk(300,200), mk(300,300), mk(400,250), mk(500,250)]);
   ctxObj.enemies = run('enemies'); clear();
   const before = get('player').sb[1].ammo;
@@ -235,7 +235,7 @@ console.log('\nSwarms (v210): one press, four seekers, all on the locked target'
   ok('and they cost one round, not four', get('player').sb[1].ammo===before-1);
   ok('all four go for the locked target', b.every(x=>x.target===run('enemies')[2]));
   ok('each carries its FS2 factors (hull 2.0 of a Harpoon)', b.every(x=>x.f && x.f.a===2));
-  clear(); lockOff(); run('player.secTimer=0; fireSecondary()');
+  clear(); lockOff(); run('for(const s of player.sb) s.t=0; fireSecondary()');
   ok('without a lock they fly straight (no target)', bullets().filter(x=>x.sec).every(x=>x.target===null));
   lockOff();
 }
@@ -244,18 +244,18 @@ console.log('\nAspect seekers fly to their lock, heat seekers take what is in th
 {
   const near = {x:200, y:250, hp:100, dead:false}, ahead = {x:600, y:250, hp:100, dead:false}, behind = {x:20, y:250, hp:100, dead:false};
   run('enemies.length=0'); run('enemies').push(behind, ahead);
-  fitShip('fitoth', ['promr'], ['harpoon']); lockOn(ahead); run('player.secTimer=0; fireSecondary()');
+  fitShip('fitoth', ['promr'], ['harpoon']); lockOn(ahead); run('for(const s of player.sb) s.t=0; fireSecondary()');
   const h = bullets().find(x=>x.sec);
   ok('a Harpoon flies to the ship it holds a lock on', h.target===ahead && h.aspect===true);
   run('enemies').push(near);
   run('updateSecBullets()');
   ok('a nearer ship turning up does not take the lock', h.target===ahead);
-  clear(); lockOff(); run('player.secTimer=0; fireSecondary()');
+  clear(); lockOff(); run('for(const s of player.sb) s.t=0; fireSecondary()');
   const h0 = bullets().find(x=>x.sec), vy0 = h0.vy;
   run('updateSecBullets()');
   ok('without a lock a Harpoon flies straight', h0.target===null && h0.vy===vy0);
   clear(); run('enemies.length=0'); run('enemies').push(behind);
-  fitShip('fitoth', ['promr'], ['rockeye']); run('player.secTimer=0; fireSecondary()');
+  fitShip('fitoth', ['promr'], ['rockeye']); run('for(const s of player.sb) s.t=0; fireSecondary()');
   const r = bullets().find(x=>x.sec), rvx = r.vx;
   run('updateSecBullets()');
   ok('a Rockeye does not turn back for a ship behind it', !r.aspect && r.heat && r.target===null && r.vx===rvx);
@@ -275,18 +275,18 @@ fitShip('fitoth', ['dante'], ['harpoon']); shoot();
 
 console.log('\nInfyrno: the button belongs to the round in the air (v187: 14 seekers)');
 {
-  fitShip('fiherc', ['subach'], ['infyrno']); run('player.secTimer=0');
+  fitShip('fiherc', ['subach'], ['infyrno']); run('for(const s of player.sb) s.t=0');
   const n0 = get('player').sb[0].ammo;
   run('fireSecondary()');
   ok('one round leaves', bullets().length===1 && bullets()[0].burst===true && bullets()[0].homing===false);
-  run('player.secTimer=0; fireSecondary()');
+  run('for(const s of player.sb) s.t=0; fireSecondary()');
   const kids = bullets(), w = run("secDefP('infyrno')");
   ok('the second press lets go 14 small heat seekers', kids.length===14 && kids.every(k=>k.sec && k.homing && !k.aspect));
   ok('and costs no second round', get('player').sb[0].ammo===n0-1);
   ok('each with the table damage: 100 of a Harpoon\'s 100 = 35', Math.abs(kids[0].dmg-35)<1e-9 && w.childDmg===kids[0].dmg);
   ok('table speed 250 m/s = 5 per step, life 0.3 s = 18 steps', kids[0].maxSpd===5 && kids[0].life===18);
   run('enemies.length=0'); clear();
-  run('player.secTimer=0; fireSecondary()');
+  run('for(const s of player.sb) s.t=0; fireSecondary()');
   const r = bullets()[0]; r.life = 1;
   run('updateSecBullets()');
   ok('left alone it goes off at the end of its flight', bullets().length===14);
@@ -305,7 +305,7 @@ console.log('\nv187b: a seeker comes round in its FS2 turn time, whatever its sp
   const e = {x:600, y:390, hp:1e6, maxHp:1e6, dead:false, type:'fighter', img:'fidragon', w:30, h:12};
   run('enemies.length=0'); run('enemies').push(e);
   fitShip('fitoth', ['promr'], ['harpoon']); lockOn(e);
-  run('player.x=300; player.y=250; player.head=Math.PI/2; player.secTimer=0; fireSecondary()');
+  run('player.x=300; player.y=250; player.head=Math.PI/2; for(const s of player.sb) s.t=0; fireSecondary()');
   const m = bullets().find(x=>x.sec);
   let best = 1e9;
   for(let i=0;i<150 && bullets().indexOf(m)>=0;i++){ run('updateSecBullets()'); best = Math.min(best, Math.hypot(m.x-e.x, m.y-e.y)); }
@@ -317,16 +317,16 @@ console.log('\nv189/v210: the Trebuchet on the locked cruiser, the Stiletto II l
 {
   const fi = {x:220, y:250, hp:1e6, dead:false, type:'fighter'}, cr = {x:600, y:250, hp:1e6, dead:false, type:'cruiser'};
   run('enemies.length=0'); run('enemies').push(fi, cr);
-  fitShip('fitoth', ['promr'], ['trebuchet']); lockOn(cr); run('player.x=100; player.y=250; player.head=0; player.secTimer=0; fireSecondary()');
+  fitShip('fitoth', ['promr'], ['trebuchet']); lockOn(cr); run('player.x=100; player.y=250; player.head=0; for(const s of player.sb) s.t=0; fireSecondary()');
   ok('a Trebuchet locked on the cruiser flies to it, not to the nearer fighter', bullets().find(x=>x.sec).target === cr);
-  clear(); fitShip('fitoth', ['promr'], ['harpoon']); lockOn(fi); run('player.secTimer=0; fireSecondary()');
+  clear(); fitShip('fitoth', ['promr'], ['harpoon']); lockOn(fi); run('for(const s of player.sb) s.t=0; fireSecondary()');
   ok('a Harpoon locked on the fighter takes the fighter', bullets().find(x=>x.sec).target === fi);
-  clear(); lockOff(); fitShip('boosiris', ['mekhu'], ['stiletto2']); run('player.secTimer=0; fireSecondary()');
+  clear(); lockOff(); fitShip('boosiris', ['mekhu'], ['stiletto2']); run('for(const s of player.sb) s.t=0; fireSecondary()');
   const st = bullets().find(x=>x.sec), vy0 = st.vy;
   cr.y = 150; run('updateSecBullets()');
   ok('a Stiletto II steers for the cruiser (up), not the fighter ahead', st.vy < vy0);
   run('enemies.length=0'); run('enemies').push(fi);
-  clear(); fitShip('fitoth', ['promr'], ['stiletto2']); run('player.secTimer=0; fireSecondary()');
+  clear(); fitShip('fitoth', ['promr'], ['stiletto2']); run('for(const s of player.sb) s.t=0; fireSecondary()');
   run('updateSecBullets()');
   ok('with no capital ship about, the Stiletto II takes the fighter in its cone', bullets().find(x=>x.sec).target === fi);
   run('enemies.length=0'); clear();
@@ -517,7 +517,7 @@ console.log('\nF171/F172: four of a swarm fly four courses, and curve rather tha
   // fades out by design (SWARM_CALM), so it is not measured there.
   function salvo(){
     fitShip('fiherc', ['subach','promr'], ['harpoon','tornado']);
-    run("player.sSel=1; syncLegacyWeapons(); player.secTimer=0");
+    run("player.sSel=1; syncLegacyWeapons(); for(const s of player.sb) s.t=0");
     set('enemies', [mk(760,250)]);
     ctxObj.enemies = run('enemies'); clear();
     lockOn(run('enemies')[0]);
@@ -583,6 +583,24 @@ console.log('\nF171/F172: four of a swarm fly four courses, and curve rather tha
   ok("the computer's missiles weave after their steering, with their aim point",
      /b\.vx=Math\.cos\(cur\)\*b\.spd; b\.vy=Math\.sin\(cur\)\*b\.spd;[\s\S]{0,220}?swarmWeave\(b, \(bd<Infinity/.test(src));
   lockOff(); clear();
+}
+
+console.log('\nF243: every secondary bank reloads on its own clock');
+{
+  fitShip('fiherc', ['subach','promr'], ['harpoon','tornado']); lockOff();
+  const n = ()=>bullets().filter(x=>x.sec).length;
+  run('player.sSel=0; syncLegacyWeapons(); fireSecondary()');
+  ok('bank 1 fires', n()===1);
+  run('fireSecondary()');
+  ok('and has to reload', n()===1);
+  run('cycleSecondary(); fireSecondary()');
+  ok('bank 2 was not fired yet: it fires at once', n()===5);
+  run('for(let i=0;i<10;i++) bankTick()');
+  const sb = get('player').sb;
+  ok('both run down side by side', sb.every(x=>x.t===x.cd-10));
+  run('player.sb[0].t=0; cycleSecondary(); fireSecondary()');
+  ok('bank 1 is ready again while bank 2 still reloads', n()===6 && sb[1].t>0);
+  clear();
 }
 
 console.log('\nF169: what the Leech Cannon does instead of draining power');

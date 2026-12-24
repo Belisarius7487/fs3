@@ -584,6 +584,7 @@ function protPick(w, p){
   let best = null, bs = -1;
   for(const e of protAttackers(p)){
     if(gunIsBig(e)) continue;              // a wingman does not dogfight a cruiser
+    if(escortSpares(e)) continue;          // F240 (M4): nor a ship that is to be left alone - it sent her off after the nearest foe anywhere
     const d = Math.hypot(e.x - w.x, e.y - w.y);
     const s = protWeight(e)*1e6 - d;
     if(s > bs){ bs = s; best = e; }

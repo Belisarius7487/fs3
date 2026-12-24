@@ -54,7 +54,7 @@ const wpnState = 'let rearmMenu = false; let resumeHold = false;'
   + ' const NOCUR = new Set();'
   + ' const document = {body:{classList:{'
   + '   add:function(c){NOCUR.add(c);}, remove:function(c){NOCUR.delete(c);},'
-  + '   contains:function(c){return NOCUR.has(c);}}}}; function toTitleOrLaunch(){}; const WPN_SEEN = {}; const UI_WEAPONS = false; let arriveT = 0; let waveOver = false; let waveCd = 0; const TRANS_OUT = 30;';
+  + '   contains:function(c){return NOCUR.has(c);}}}}; const AB_MIN_FUEL=10; let AB={on:false,btn:false,fuel:200,tank:200,cm:20,cmMax:20,cmT:0}; function abRec(){ return [150,200,40,10]; } function toTitleOrLaunch(){}; const WPN_SEEN = {}; const UI_WEAPONS = false; let arriveT = 0; let waveOver = false; let waveCd = 0; const TRANS_OUT = 30;';
 
 const names = [
   'syncCursor','hovering','abBar','abcmOn',
@@ -116,7 +116,7 @@ const world = `
   let callMenu=false, shipMenu=false, settingsOpen=false, paused=false;
   let FS1_MODE=false, allies=[], ticketFlash=0, ticketFlashKind='';
   let player={hp:64, maxHp:100, sh:100, maxSh:100, shDelay:0,
-              secType:'missile', secTimer:0, secAmmo:20, ship:'fimyrmidon',
+              secType:'missile', secAmmo:20, ship:'fimyrmidon',
               // v186: banks and the weapon store
               pb:[{key:'promr',t:0},{key:'subach',t:0}], pMode:2,
               sb:[{key:'rockeye',ammo:5,max:5,t:0},{key:'tornado',ammo:0,max:16,t:0},{key:'tempest',ammo:160,max:160,t:0}],

@@ -212,6 +212,30 @@ function aiCapTarget(e, x, y){
   return best;
 }
 // The nearest target of the other side for a missile.
+// F242 (Silvio, 24.12.2026): "Bomber ihre Bomben wirklich nur auf Großschiffe,
+// also alles größer als Jäger und Bomber abfeuern". The computer's bombs go at
+// nothing else, whoever launches them; the player may still bomb a fighter.
+const BOMB_NOT_CLS = {fi:1, bo:1, ep:1, sg:1};   // small hulls, whatever type they play
+function bombWorthy(o){
+  return !!o && o !== player && !o.dead && !(o.warp>0) && !(o.warpOut>0) && !o.small && !o.invuln && !o.scenery &&
+         !isSmallShip(o) && !BOMB_NOT_CLS[hullClass(o.img)] && o.img !== 'suphidias';
+}
+function aiBombTarget(e, x, y){
+  const _of = aiOrderFoe(e);
+  if(bombWorthy(_of)) return _of;
+  const f = e.focusOn;
+  if(bombWorthy(f) && (e.side === 'ally' ? enemies : allies).indexOf(f) >= 0) return f;
+  const c = aiCapTarget(e, x, y);
+  if(bombWorthy(c)) return c;
+  // no ship: a container of ours is bigger than any fighter too
+  let best = null, bd = Infinity;
+  if(e.side !== 'ally') for(const o of allies){
+    if(!bombWorthy(o)) continue;
+    const d = (o.x-x)**2 + (o.y-y)**2;
+    if(d < bd){ bd = d; best = o; }
+  }
+  return best;
+}
 function aiSmallTarget(e, x, y){
   if(e.side === 'ally') return nearestEnemy(x, y);
   const _of = aiOrderFoe(e);
@@ -232,8 +256,8 @@ function aiSmallTarget(e, x, y){
 function aiSecondary(e, x, y, lo, sec){
   const key = lo.s, w = secDef(key), ally = (e.side === 'ally');
   let tgt;
-  if(key==='stiletto' || key==='stiletto1') tgt = aiCapTarget(e, x, y);
-  else if(key==='cyclops' || w.cls==='bomb') tgt = aiCapTarget(e, x, y) || aiSmallTarget(e, x, y);
+  if(key==='stiletto' || key==='stiletto1'){ tgt = aiCapTarget(e, x, y); if(!bombWorthy(tgt)) tgt = null; }
+  else if(key==='cyclops' || w.cls==='bomb') tgt = aiBombTarget(e, x, y);   // F242
   else tgt = aiSmallTarget(e, x, y);
   if(!tgt) return false;
   const bomb = (w.cls === 'bomb');

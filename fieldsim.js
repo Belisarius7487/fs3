@@ -196,6 +196,41 @@ scenario('Waffenziele m=97: guns and beams by allowed targets', 'm=97', `
   r.outOfReachNothing = gunTarget(li, 'K', pt, 10) === null;
   return r;`);
 
+// F242: the computer's bombs go only at ships bigger than fighters and
+// bombers, with every launcher and in flight. F240: burner and decoys work in
+// an ordinary mission, and dying there costs.
+scenario('F242: bombs only at big ships, F240 in every mission', 'm=1', `
+  const r = {};
+  draw();
+  const bb = window._briefBtnRect;
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(TICK_HZ);
+  r.burnerInM1 = abcmOn() && AB.fuel > 0 && AB.cm > 0;
+  const mk = (t, img, side, x, y) => { const e = mkEnemy(t, img, y); e.x = x; e.y = y; e.warp = 0; e.side = side; e.dead = false; return e; };
+  const bo = mk('bo_shivan', 'boshaitan', 'enemy', player.x + 900, player.y);
+  const wing = mk('fi_shivan', 'fiapollo', 'ally', player.x + 300, player.y + 200); wing.small = true;
+  const big = mk('cr_ntf', 'crfenris', 'ally', player.x + 300, player.y + 600);
+  const gen = WPN.bomber.sec, lo = {s:'tsunami'};
+  const launch = (own) => { eBullets.length = 0; pBullets.length = 0;
+    const a = aiSecondary(bo, bo.x, bo.y, lo, gen); eSecondary(bo.x, bo.y, bo.faction, gen, bo);
+    return eBullets.filter(b => b.kind === 'bomb'); };
+  enemies.length = 0; enemies.push(bo); allies.length = 0; allies.push(wing);
+  r.noneAtFighters = launch().length === 0;
+  allies.push(big);
+  const l = launch();
+  r.bothAtTheCruiser = l.length >= 2 && l.every(b => b.tgt === big);
+  // the cruiser goes down while they fly: none of them turns on the player
+  const b = l[0]; big.dead = true; allies.length = 1;
+  b.x = player.x + 600; b.y = player.y - 400; b.vx = 0; b.vy = -b.spd; eBullets.length = 0; eBullets.push(b);
+  const h0 = Math.atan2(b.vy, b.vx);
+  player.hp = 1e6;
+  for(let i=0;i<60;i++) update();
+  r.noTurnOnThePlayer = eBullets.indexOf(b) >= 0 && Math.abs(Math.atan2(b.vy, b.vx) - h0) < 1e-6;
+  score = 1e6; AB.fuel = 0; AB.cm = 0; playerDie();
+  r.deathCosts = score < 1e6;
+  r.tankFullAgain = AB.fuel === AB.tank && AB.tank > 0 && AB.cm === AB.cmMax;
+  return r;`);
+
 // F202 part 5 (GRUNDREGELN 4): the player's bolts carry the sheet's damage
 // per bolt and its speed; his bank refires at the sheet's beat.
 scenario('Spielerwaffen m=97: bolts and refire from the sheet', 'm=97', `
@@ -2423,18 +2458,18 @@ scenario('v159: fire delay, held secondary, turrets, bursts, Perseus', 'm=29', `
   FS.step(28);
   r.cooldownOnRelease = player.pb[0].t === 0;
   // A held secondary keeps firing as the launcher comes ready.
-  const bk = selSecBank(); bk.ammo = Math.min(bk.max, 6); player.secTimer = 0;
+  const bk = selSecBank(); bk.ammo = Math.min(bk.max, 6); for(const s of player.sb) s.t = 0;
   const a0 = bk.ammo;
   SEC_HOLD.rmb = true;
   FS.step(curSec().cd * 3 + 5);
   r.heldSecondaryRefires = a0 - bk.ammo >= 3;
   SEC_HOLD.rmb = false;
-  const a1 = bk.ammo; player.secTimer = 0;
+  const a1 = bk.ammo; for(const s of player.sb) s.t = 0;
   FS.step(curSec().cd * 2);
   r.releasedStops = bk.ammo === a1;
   // ...but a live Infyrno is not set off by a held button.
   const fake = {x:400, y:250, vx:0, vy:0, sec:true, burst:true, wpn:'infyrno', life:999, w:4, h:4};
-  pBullets.push(fake); player.secTimer = 0; bk.ammo = 5;
+  pBullets.push(fake); for(const s of player.sb) s.t = 0; bk.ammo = 5;
   SEC_HOLD.btn = true; secHoldTick(); SEC_HOLD.btn = false;
   r.heldLeavesInfyrno = pBullets.indexOf(fake) >= 0 && bk.ammo === 5;
   pBullets.splice(pBullets.indexOf(fake), 1);

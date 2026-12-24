@@ -321,15 +321,15 @@ function fireSecondary(){
   // The selected bank (v186): each has its own rack.
   const bank=selSecBank();
   // Empty rack: the click of a launcher with nothing in it.
-  if(!bank || bank.ammo<=0){ if(player.secTimer<=0) sndPlay('sec_empty', player.x); return; }
-  if(player.secTimer>0) return;
+  if(!bank || bank.ammo<=0){ if(!bank || !(bank.t>0)) sndPlay('sec_empty', player.x); return; }
+  if(bank.t>0) return;             // F243: each bank its own clock (bankTick), as in FreeSpace
   bank.ammo--;
   player.lastShot = fc;            // a Ptah that fires is seen (v170)
   plogSec();
   // One rail for both kinds: what differs is in the table, not here.
   const wp=secDefP(bank.key), bomb=(wp.cls==='bomb');
   const sp=secMount(), sa=player.head||0;
-  player.secTimer=wp.cd; player.secCdMax=wp.cd;
+  bank.t=bank.cd=wp.cd;
   syncLegacyWeapons();
   sndPlay(wp.snd || ('sec_'+wp.key), player.x);
   // v210: an aspect seeker takes the target it holds a lock on (TGT,
@@ -371,11 +371,11 @@ function fireSecondary(){
 const SEC_HOLD = {rmb:false, btn:false, key:false};   // v207: key = the secondary fire key held
 function secHoldTick(){
   if(!(SEC_HOLD.rmb || SEC_HOLD.btn || SEC_HOLD.key) || GS!=='playing') return;
-  if(player.secTimer>0 || player.secAmmo<=0 || liveBurstRound()) return;
+  const bank=selSecBank();
+  if(!bank || bank.t>0 || bank.ammo<=0 || liveBurstRound()) return;
   fireSecondary();
 }
 function updateSecBullets(){
-  if(player.secTimer>0) player.secTimer--;
   secHoldTick();
   for(var i=pBullets.length-1;i>=0;i--){
     var b=pBullets[i];
@@ -409,6 +409,7 @@ function updateSecBullets(){
         for(var j=0;j<enemies.length;j++){
           if(!canLockOn(enemies[j])) continue;   // stealth hulls cannot be held
           if(b.ally && playerOnly(enemies[j])) continue;
+          if(b.ally && b.type==='bomb' && !bombWorthy(enemies[j])) continue;   // F242
           // v249: and through a ship that is to be taken (FS1 M4)
           if(b.ally && ((enemies[j].captureLock && !disableOpen(enemies[j])) || enemies[j].captured)) continue;   // F210: not while there is a disable order to work
           if(pass===0 && bigOnly && !isLargeShip(enemies[j])) continue;
@@ -1006,8 +1007,8 @@ function playerDie(){STATS.livesLost++; player.mvx=0; player.mvy=0;
   // Im Uebungsmodus kostet der Tod nichts. Die Explosion, der Rueckwurf
   // an den Rand und der Schild laufen unveraendert, damit sich der Fehler
   // trotzdem wie einer anfuehlt.
-  if(typeof abcmOn==='function' && abcmOn()) abRefill();   // F240: a full tank and all decoys
-  if(!practiceMode && !abcmOn()){
+  abRefill();                      // F240: a full tank and all decoys
+  if(!practiceMode && !(SCRIPT_WAVES[wave] && SCRIPT_WAVES[wave].freeDeath)){   // the bench costs nothing
     if(!canPayDeath()){GS='gameover';gameOverAt=performance.now();return;}
     plogLoss('death'); score = Math.max(0, score - DEATH_COST);
     ptsShow(-DEATH_COST, 'bad');
@@ -1097,7 +1098,7 @@ function launchGame(){
           hullMult:1,
           ship:PLAYER_SHIPS[0].key,
           secAmmo:0,secMax:0,
-          secTimer:0,secType:'missile'};
+          secType:'missile'};
   // The cycle of the first wave decides the fleet. FS1 has its own.
   if(FS1_MODE || TEST_MODE) applyShip(PLAYER_SHIPS[0].key);
   else enterCycle(cycleAt(wave+1));
@@ -1206,9 +1207,9 @@ function nextWave(){
   player.secAmmo=player.secMax;
   // Refill what is fitted - a mission may have handed out its own rack
   // (M57 Stiletto, M67 TAG-C), so the fit itself is left alone.
-  for(const sb of (player.sb||[])) sb.ammo=sb.max;
+  for(const sb of (player.sb||[])){ sb.ammo=sb.max; sb.t=0; }
   if(player.enMax>0) player.en=player.enMax;
-  player.secTimer=0;
+  abRefill();                      // F240: a full tank and all decoys
   // Before the prototypes come through, nobody in the fleet has a shield.
   // maxSh is left standing so the HUD bar keeps its geometry and simply
   // reads empty, which is the correct picture rather than a missing one.
@@ -1276,7 +1277,7 @@ function update(){
   }
   if(GS!=='playing')return;
   sheetTick(); sheetPlayer();   // GRUNDREGELN 3: values from the data sheet
-  abTick();                     // F240: afterburner, decoys, missile speed (bench &m=87)
+  abTick();                     // F240: afterburner, decoys, missile warnings
   if(!callMenu) runTime++;
   if(typeof tgtTick==='function') tgtTick();   // v210: the player's target and lock
   // Locked: the ship is committed to the jump. Everything else on the
@@ -1665,11 +1666,13 @@ function update(){
       const ht=b.tgt;
       if(ht && !ht.dead && ht!==player && allies.indexOf(ht)>=0 && !(ht.warpOut>0)){ tx=ht.x; ty=ht.y; bd=0; to=ht; }
       else if(b.subs){ const nt=aiCapTarget({side:'enemy'}, b.x, b.y); if(nt){ b.tgt=nt; tx=nt.x; ty=nt.y; bd=0; to=nt; } }
-      if(bd>0 && canLockOn(player)){
+      // F242: a bomb whose ship is gone takes the next big one, never a fighter
+      else if(b.kind==='bomb'){ const nt=aiBombTarget({side:'enemy'}, b.x, b.y); if(nt){ b.tgt=nt; tx=nt.x; ty=nt.y; bd=0; to=nt; } }
+      if(bd>0 && b.kind!=='bomb' && canLockOn(player)){
         tx=player.x; ty=player.y; to=player;
         bd=(player.x-b.x)**2+(player.y-b.y)**2;
       }
-      if(bd>0) for(const a of allies){
+      if(bd>0 && b.kind!=='bomb') for(const a of allies){
         if(a.dead || a.warp>0 || a.warpOut>0) continue;
         if(!canLockOn(a)) continue;
         const d=(a.x-b.x)**2+(a.y-b.y)**2;

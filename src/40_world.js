@@ -2113,6 +2113,9 @@ function escortSpares(o){
   return !!(o.noTarget || (o.captureLock && !disableOpen(o)) || o.captured || (o.disableTgt && !o.disableMet) ||
             (o.spare && !o.wasHit) ||
             (o.scanLock && !o.scanned) ||
+            // F240 (M10): a hostile that is meant to get away (noKill) and has
+            // lost her engines is done with, there is nothing more to win on her
+            (o.keepAlive && o.side !== 'ally' && typeof hasSubsystems === 'function' && hasSubsystems(o) && !subOK(o, 'engines')) ||
             // F210: a freighter or transport with dead engines that is to be
             // taken is left alone by every ship of ours
             ((o.type==='freighter' || o.type==='transport') && typeof hasSubsystems === 'function' &&

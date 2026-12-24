@@ -2573,7 +2573,7 @@ function drawHUDHLP(){
 
   // 3  free: the lives stood here until F234. The place is kept for the
   // afterburner and the countermeasures (Silvio, 23.12.2026).
-  abBar(x, HB, lab);                             // F240: bench only for now
+  abBar(x, HB, lab);                             // F240
   x+=40; thDivider(x, 4, HB-4); x+=6;
 
   // 4  PRIMARY: one row per bank, the firing ones lit, linked ones joined
@@ -2617,12 +2617,13 @@ function drawHUDHLP(){
     if(son){
       // The theme's own glow, not a fixed orange (it read red on Void).
       ctx.fillStyle='rgba('+TH('glow')+',0.30)'; ctx.fillRect(rr.x, rr.y, rr.w, rr.h);
-      if(player.secTimer>0 && player.secCdMax){
-        ctx.fillStyle=TH('accent');
-        ctx.fillRect(rr.x, rr.y+rr.h-2, (rr.w*(1-player.secTimer/player.secCdMax))|0, 2);
-      }
       window._secBtnRect=rr;
     } else if(hovering(rr.x, rr.y, rr.w, rr.h)){ ctx.fillStyle='rgba(255,255,255,0.05)'; ctx.fillRect(rr.x, rr.y, rr.w, rr.h); }
+    // F243: every bank reloads on its own clock, the ones not chosen too
+    if(sb[si].t>0 && sb[si].cd){
+      ctx.fillStyle=son?TH('accent'):TH('textDim');
+      ctx.fillRect(rr.x, rr.y+rr.h-2, (rr.w*(1-sb[si].t/sb[si].cd))|0, 2);
+    }
     ctx.fillStyle=son?TH('accent'):TH('textDim'); ctx.font=thLabel(7); ctx.fillText(String(si+1), x, sy);
     ctx.fillStyle=son?TH('textBright'):(sb[si].ammo?TH('text'):TH('textDim')); ctx.font=thValue(8, son);
     ctx.fillText(thFit(weaponName(sw).toUpperCase(), 57), x+9, sy);
@@ -3240,7 +3241,7 @@ function applyLoadout(keepSec){
 // middle of a fight was a free recharge.
 function rearmFull(){
   applyLoadout();
-  player.secTimer = 0;
+  AB.cm = AB.cmMax;               // F240: the decoys come aboard with the rounds
 }
 // Rounds of every rack of a hull's default fit, for the hangar.
 function secRounds(key){
@@ -4716,7 +4717,7 @@ function updateSecBtn(){
   if(btn) btn.style.display='none'; // now on canvas
   if(GS!=='playing') return;
   btn.style.alignItems='center'; btn.style.justifyContent='center';
-  var rdy=player.secTimer===0&&player.secAmmo>0;
+  var bk=selSecBank(), rdy=!!bk&&!(bk.t>0)&&bk.ammo>0;
   btn.style.opacity=rdy?'1':'0.4';
   btn.style.background=rdy?(player.secType==='missile'?'rgba(180,60,0,0.9)':'rgba(120,0,0,0.9)'):'rgba(50,50,50,0.7)';
 }

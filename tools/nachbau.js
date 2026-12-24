@@ -62,6 +62,8 @@ for(const m of list){
   const n = pr ? Number(pr[1]) : (/^PRUEFUNG: nichts gefunden/m.test(out) ? 0 : 1);
   findings += n;
   console.log('  M' + m + ': ' + (n ? 'FAIL ' + n + ' Fund(e)' : 'ok') + '  ' + ende.replace(/^NACHBAU \(\d+ Laeufe\): /, ''));
+  // how the objectives came out over the runs: compare two versions with it
+  console.log('    ' + (out.match(/^\s*Knoepfe: .*$/m) || [''])[0].trim());
   if(n){
     const body = out.split(/^PRUEFUNG: /m)[1] || out.slice(-600);
     for(const l of body.split('\n').slice(1).filter(x => /^\s+\[/.test(x))) console.log('    ' + l.trim().slice(0, 400));
