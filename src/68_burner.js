@@ -14,6 +14,7 @@ const DEC_RAD = 300;              // m, FSO MAX_CMEASURE_TRACK_DIST
 const DEC_CHANCE = {heat:1/3, aspect:1/2};   // FSO: 1 / default seeker strength
 const DEC_AI_P = 0.5;             // a computer pilot answers every second missile
 const AB_AI_FAR = 500;           // m: further off she lights it to close up
+const AB_EDGE = 80;              // m: no burn along or into the edge of the field
 const AB_AI_START = 0.35;        // share of the tank she waits for
 let AB = {on:false, btn:false, fuel:0, tank:0, cm:0, cmMax:0, cmT:0, key:'', warnT:0, fail:false};
 let DECOYS = [];
@@ -90,6 +91,12 @@ function mslAngle(b, o){
   while(d > Math.PI) d -= Math.PI*2; while(d < -Math.PI) d += Math.PI*2;
   return Math.abs(d);
 }
+// How far off her nose a missile lies, 0..PI.
+function mslAngleFrom(e, b){
+  let q = Math.atan2(b.y - e.y, b.x - e.x) - (e.head || 0);
+  while(q > Math.PI) q -= Math.PI*2; while(q < -Math.PI) q += Math.PI*2;
+  return Math.abs(q);
+}
 function mslTick(){
   for(let i = DECOYS.length - 1; i >= 0; i--){
     const c = DECOYS[i];
@@ -127,6 +134,8 @@ function mslTick(){
           if(AB.warnT <= 0){ AB.warnT = Math.round(0.4*TICK_HZ); sndStart('msl_warn', player.x, 1, false, 'msl_warn', player.y); }
         }
       } else if(t < 2*TICK_HZ && ordSmall(b.tn)){
+        // the nearest one counts: a new step starts the comparison afresh
+        if(b.tn._mslT !== fc || t < b.tn._mslN){ b.tn._mslB = b; b.tn._mslN = t; }
         b.tn._mslT = fc;
         if(!b.cmAsk){ b.cmAsk = true; if(Math.random() < DEC_AI_P) b.tn._cmWant = true; }
       }
@@ -152,6 +161,25 @@ function mslGuide(b, to){
 }
 
 // ── computer pilots ──
+// The missile she runs from (F240, v622): the one that reaches her first, while
+// it is within two seconds. Not for a bomber on her run: she keeps to it.
+function abThreat(e){
+  if(!abcmOn() || e._mslT == null || fc - e._mslT >= 20 || !e._mslB) return null;
+  if(e.type === 'bomber' && e.role === 'attack') return null;
+  return e._mslB;
+}
+// Which way: away from it, on the side her nose is on already. Measured before
+// this, a third of these burns went straight into the missile.
+function abFlee(e, b){
+  const dx = e.x - b.x, dy = e.y - b.y, d = Math.hypot(dx, dy) || 1, h = e.head || 0;
+  const s = (Math.cos(h)*-dy + Math.sin(h)*dx) >= 0 ? 1 : -1;
+  let x = dx/d*0.8 - dy/d*s*0.6, y = dy/d*0.8 + dx/d*s*0.6;
+  // with the edge ahead she runs along it and back in, not into it
+  const a = abRec(e), run = (a ? abStep(a[0]) : e.spd)*TICK_HZ*1.6;
+  if(e.x + x*run < WX0 && x < 0.5) x = 0.5; else if(e.x + x*run > WX1 && x > -0.5) x = -0.5;
+  if(e.y + y*run < WY0 && y < 0.5) y = 0.5; else if(e.y + y*run > WY1 && y > -0.5) y = -0.5;
+  return {x:x, y:y};
+}
 // Factor on the speed of a small craft in flySmall. She lights it only to
 // get away from a missile or, a fighter on the attack, to close up on a far
 // target; never near the edge of the field.
@@ -162,10 +190,15 @@ function abAi(e, d, off){
   if(e._ab == null) e._ab = a[1];
   const v = abStep(a[0]), h = e.head || 0, run = v*TICK_HZ*1.2;
   const px = e.x + Math.cos(h)*run, py = e.y + Math.sin(h)*run;
-  const edge = px < WX0 || px > WX1 || py < WY0 || py > WY1;
-  const chased = e._mslT != null && fc - e._mslT < 20;
+  let edge = px < WX0 || px > WX1 || py < WY0 || py > WY1;
+  // hard by the edge only with the nose well inward
+  const m = AB_EDGE*SHEET_UPM, cx = Math.cos(h), cy = Math.sin(h);
+  if((e.x < WX0 + m && cx < 0.4) || (e.x > WX1 - m && cx > -0.4) ||
+     (e.y < WY0 + m && cy < 0.4) || (e.y > WY1 - m && cy > -0.4)) edge = true;
+  e._abEdge = edge;                    // she sheds the extra speed at once there
+  const ms = abThreat(e), chased = !!ms && mslAngleFrom(e, ms) > Math.PI/3;   // never into it
   const far = e.type === 'fighter' && e.role === 'attack' && d > AB_AI_FAR*SHEET_UPM && Math.abs(off) < 0.5;
-  const want = !edge && (chased || far) && (typeof subOK !== 'function' || !e.subs || subOK(e, 'engines'));
+  const want = !edge && (chased || (far && !ms)) && (typeof subOK !== 'function' || !e.subs || subOK(e, 'engines'));
   if(!want || e._ab <= 0) e._abOn = false;
   else if(!e._abOn && e._ab >= a[1]*AB_AI_START) e._abOn = true;
   if(e._abOn) e._ab = Math.max(0, e._ab - a[2]/TICK_HZ);

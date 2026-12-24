@@ -1680,11 +1680,14 @@ function flySmall(e){
   }
   if(e.jinkCd>0) e.jinkCd--;
   const lead = (e.role!=='attack') ? wingLeader(e) : null;
+  const _ms = ramsOnContact(e) ? null : abThreat(e);   // F240: a missile is about to reach her
   // Out of a blast zone before anything else (v170).
   const _dz = (DANGER.length && !ramsOnContact(e)) ? dangerNear(e) : null;
   if(_dz){
     wx = (e.x - _dz.x) || 1; wy = (e.y - _dz.y) || 0;
     want = FLY_PASS * 1.1;
+  } else if(_ms){
+    const q = abFlee(e, _ms); wx = q.x; wy = q.y; want = 1;
   } else if(lead && lead.role!=='attack' && !(e.jinkT>0)){
     // In formation: a slot behind and beside the leader, alternating sides.
     const k = wingSlot(e), row = 1 + ((k-1)>>1), side = (k%2) ? 1 : -1;
@@ -1812,7 +1815,7 @@ function flySmall(e){
   if(e.cs==null) e.cs=e.spd*want;
   const abk=abAi(e, d, df);            // F240: 1, or her burner's speed
   if(abk>1) want=1;
-  const ws=e.spd*want*abk, ca=e.spd*FLY_ACC*(e._abOn!=null ? 3 : 1);
+  const ws=e.spd*want*abk, ca=e.spd*FLY_ACC*(e._abOn!=null ? (e._abEdge && e.cs>e.spd ? 10 : 3) : 1);
   e.cs+=Math.max(-ca,Math.min(ca,ws-e.cs));
   // v212 (Silvio, as the demo): the path follows the nose with a lag of
   // about a third of a second, so she slides through her turns instead of
