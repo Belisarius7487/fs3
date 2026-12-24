@@ -7651,7 +7651,7 @@ const SCRIPT_WAVES = {
       sec:'phoenix',
       fac:'hol', o:'clear', live:30, mod:'subspace',
       start:[184.4,253.1],
-      abgleich:{datei:'fs1/sm3-09a.fs2', namen:{LU:'Lucifer', W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', E:'Epsilon', D1:'Delta 1', D2:'Delta 2', D3:'Delta 3', D4:'Delta 4', AJ:'Arjuna', AJ2:'Arjuna#2', AJ3:'Arjuna#3', DV:'Deva'}, gewollt:{'befehl:W:*':'Silvio 24.12.2026: nur die shivanischen Jaeger', 'befehl:WB:*':'Silvio 24.12.2026: nur die shivanischen Jaeger', 'befehl:LU:+wp':'Silvio 23.12.2026: Absprung an ihrem Zielpunkt'}},
+      abgleich:{datei:'fs1/sm3-09a.fs2', namen:{LU:'Lucifer', W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', E:'Epsilon', D1:'Delta 1', D2:'Delta 2', D3:'Delta 3', D4:'Delta 4', D5:'-', D6:'-', AJ:'Arjuna', AJ2:'Arjuna#2', AJ3:'Arjuna#3', DV:'Deva'}, gewollt:{'befehl:W:*':'Silvio 24.12.2026: nur die shivanischen Jaeger', 'befehl:WB:*':'Silvio 24.12.2026: nur die shivanischen Jaeger', 'befehl:LU:+wp':'Silvio 23.12.2026: Absprung an ihrem Zielpunkt'}},
       ziel:'Destroy the Lucifer',
       zielKurz:'Lucifer', zielZu:'LU', zielSoll:5, zielZaehl:'reaktoren', zielCol:'destroy',
       brief:{text:'The Lucifer is in the subspace corridor to Sol. Her shields do not '+
@@ -7676,6 +7676,10 @@ const SCRIPT_WAVES = {
        {id:'D2', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:239.9, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 2', bef:{t:'stay'}},
        {id:'D3', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:266.3, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 3', bef:{t:'stay'}},
        {id:'D4', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:292.6, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 4', bef:{t:'stay'}},
+       // F238 (Silvio, 24.12.2026): "unschaffbar" - her guns took Delta down before the
+       // bombs were enough. Two more Ursas from the start; nothing can follow into subspace.
+       {id:'D5', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:187.2, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 5', bef:{t:'stay'}},
+       {id:'D6', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:319.0, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 6', bef:{t:'stay'}},
        {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', x:478.6, y:212.7, noShield:true, bef:{t:'none'}},
        {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', x:487.4, y:204.8, noShield:true, bef:{t:'none'}},
        {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', x:496.2, y:196.9, noShield:true, bef:{t:'none'}},
@@ -7687,7 +7691,7 @@ const SCRIPT_WAVES = {
        {id:'AJ3', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-64, atBack:40, noShield:true, bef:{t:'none'}},
        {id:'DV', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', x:483.0, y:296.1, at:'LU', atSide:52, atBack:40, replace:1, noShield:true, bef:{t:'guard', z:'LU'}}
      ], ev:[
-       {t:'sek', a:2, w:'befehl', wa:'D1+D2+D3+D4', bef:{t:'chase', z:'LU'}},
+       {t:'sek', a:2, w:'befehl', wa:'D1+D2+D3+D4+D5+D6', bef:{t:'chase', z:'LU'}},
        {t:'alleZerstoert', a:'AJ', d:3, w:'einwarpen', a2:'AJ2'},
        {t:'alleZerstoert', a:'AJ2', d:3, w:'einwarpen', a2:'AJ3'},
        {t:'vernichtet', a:'LU', w:'zielerfuellt', a2:'The Lucifer is destroyed'},
