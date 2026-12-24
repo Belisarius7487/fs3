@@ -33,7 +33,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
 | F241 | **Tastenliste in den Einstellungen: Zeilen lagen auf dem Hinweistext** (Silvio, 24.12.2026: „hier überlagert sich Text“), Folge der zwei neuen Tasten aus F240; Fenster wächst jetzt mit der Liste | v620 |
-| F240 | **Testmission Nachbrenner und Täuschkörper (`&m=87`)**; Raketentempo entschieden: bleibt wie bisher; v619 echte Nachbrennerflammen, Urteil dazu offen (Silvio, 24.12.2026: erst in einer Testmission ausprobieren „anstatt global jetzt schon zu beantworten“). Wirkt nur dort (`abcm:true`), M1 bis M32 unverändert | v622 |
+| F240 | **Testmission Nachbrenner und Täuschkörper (`&m=87`)**; Raketentempo entschieden: bleibt wie bisher; v619 echte Nachbrennerflammen, Urteil dazu offen (Silvio, 24.12.2026: erst in einer Testmission ausprobieren „anstatt global jetzt schon zu beantworten“). Wirkt nur dort (`abcm:true`), M1 bis M32 unverändert | v623 |
 | F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -123,7 +123,7 @@ sich seine Höhe auf CONTROLS und TARGETING nach der längsten Spalte
 `portalPassesShots` schon an v617 rot (alte Mission 53), nicht von hier und
 nicht untersucht.
 
-## F240 — Testmission Nachbrenner und Täuschkörper (24.12.2026), v622, Urteil zu den Flammen offen
+## F240 — Testmission Nachbrenner und Täuschkörper (24.12.2026), v623, Urteil zu den Flammen offen
 
 **Silvios Test von v618 (24.12.2026):** „An den Antriebsflammen hat sich
 nichts geändert, wenn ich Tab drücke. Dafür gibts auch Grafiken in den
@@ -160,6 +160,15 @@ Decoys.“
   alle unterschiedliche Nachbrennerstrahlen“) waren seit v619 drin; das
   Vergleichsbild zu v621 zeigte alle Schiffe als Spielerschiff und damit
   shivanische mit terranischen Flammen.
+- **v623, Regel wie in FreeSpace:** Silvio, 24.12.2026: „In FreeSpace nutzen
+  Jäger und Bomber den Nachbrenner um schneller an ihr Ziel zu kommen, bspw. um
+  in Waffenreichweite zu kommen. Aber auch um Raketen auszuweichen.“ Ersetzt
+  Punkt (2) von v622 und die Ausnahme für Bomber: Jäger **und** Bomber zünden,
+  solange das Ziel voraus liegt und außerhalb ihrer Schussweite ist
+  (`fireRange()`, 282 m, die Weite, auf die sie im Spiel wirklich feuern; die
+  Reichweite aus dem Datenblatt ist so groß wie das Feld). Vor Raketen
+  weichen auch Bomber aus, nur ein Rammkurs nicht. Testmission: zwei
+  Bomberpaare gegen einen eigenen Fenris dazu.
 
 Was v618 brachte:
 

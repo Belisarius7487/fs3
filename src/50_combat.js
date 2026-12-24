@@ -1813,7 +1813,7 @@ function flySmall(e){
   // Speed: slower in a hard turn, and it never jumps.
   want*=1-0.3*Math.min(1, Math.abs(df)/1.2);
   if(e.cs==null) e.cs=e.spd*want;
-  const abk=abAi(e, d, df);            // F240: 1, or her burner's speed
+  const abk=abAi(e, d, df, t);          // F240: 1, or her burner's speed
   if(abk>1) want=1;
   const ws=e.spd*want*abk, ca=e.spd*FLY_ACC*(e._abOn!=null ? (e._abEdge && e.cs>e.spd ? 10 : 3) : 1);
   e.cs+=Math.max(-ca,Math.min(ca,ws-e.cs));

@@ -13,7 +13,7 @@ const DEC_BACK = 30;              // m/s, thrown backward ($Velocity)
 const DEC_RAD = 300;              // m, FSO MAX_CMEASURE_TRACK_DIST
 const DEC_CHANCE = {heat:1/3, aspect:1/2};   // FSO: 1 / default seeker strength
 const DEC_AI_P = 0.5;             // a computer pilot answers every second missile
-const AB_AI_FAR = 500;           // m: further off she lights it to close up
+const AB_AI_CONE = 0.72;         // rad: the target ahead (FSO: dot over 0.75)
 const AB_EDGE = 80;              // m: no burn along or into the edge of the field
 const AB_AI_START = 0.35;        // share of the tank she waits for
 let AB = {on:false, btn:false, fuel:0, tank:0, cm:0, cmMax:0, cmT:0, key:'', warnT:0, fail:false};
@@ -162,10 +162,11 @@ function mslGuide(b, to){
 
 // ── computer pilots ──
 // The missile she runs from (F240, v622): the one that reaches her first, while
-// it is within two seconds. Not for a bomber on her run: she keeps to it.
+// it is within two seconds. Bombers too (Silvio, 24.12.2026); only a ship on a
+// ramming course keeps to it.
 function abThreat(e){
   if(!abcmOn() || e._mslT == null || fc - e._mslT >= 20 || !e._mslB) return null;
-  if(e.type === 'bomber' && e.role === 'attack') return null;
+  if(ramsOnContact(e)) return null;
   return e._mslB;
 }
 // Which way: away from it, on the side her nose is on already. Measured before
@@ -181,9 +182,13 @@ function abFlee(e, b){
   return {x:x, y:y};
 }
 // Factor on the speed of a small craft in flySmall. She lights it only to
-// get away from a missile or, a fighter on the attack, to close up on a far
-// target; never near the edge of the field.
-function abAi(e, d, off){
+// get away from a missile or to get her target into the reach of her guns
+// (Silvio, 24.12.2026, as in FreeSpace: "um schneller an ihr Ziel zu kommen,
+// bspw. um in Waffenreichweite zu kommen"; ai_chase and ai_big_chase burn while
+// the target is ahead and out of weapon range). Fighters and bombers alike.
+// The reach is fireRange(), the one they really open fire at. Never near the
+// edge of the field.
+function abAi(e, d, off, t){
   if(!abcmOn()) return 1;
   const a = abRec(e);
   if(!a || !e._sheet || !(e._sheet.v > 0)) return 1;
@@ -197,7 +202,7 @@ function abAi(e, d, off){
      (e.y < WY0 + m && cy < 0.4) || (e.y > WY1 - m && cy > -0.4)) edge = true;
   e._abEdge = edge;                    // she sheds the extra speed at once there
   const ms = abThreat(e), chased = !!ms && mslAngleFrom(e, ms) > Math.PI/3;   // never into it
-  const far = e.type === 'fighter' && e.role === 'attack' && d > AB_AI_FAR*SHEET_UPM && Math.abs(off) < 0.5;
+  const far = !!t && t !== e && !t.dead && !t.pseudo && d > fireRange() && Math.abs(off) < 0.5 && mslAngleFrom(e, t) < AB_AI_CONE;
   const want = !edge && (chased || (far && !ms)) && (typeof subOK !== 'function' || !e.subs || subOK(e, 'engines'));
   if(!want || e._ab <= 0) e._abOn = false;
   else if(!e._abOn && e._ab >= a[1]*AB_AI_START) e._abOn = true;

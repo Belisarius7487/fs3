@@ -3410,7 +3410,8 @@ const SCRIPT_WAVES = {
   // Test bench for the afterburner and the countermeasures
   // (F240, Silvio, 24.12.2026), &m=87 only. Seths with the MX-50 (heat), then
   // Thoths with the Interceptor (aspect), then Basilisks with the Hornet
-  // (swarm of four), and the same again in threes. See 68_burner.js.
+  // (swarm of four), and the same again in threes; between them two pairs of
+  // bombers that go for an allied Fenris. See 68_burner.js.
   // arms: the missile each wing carries here. Dying
   // costs nothing.
   87:{name:'Test: Afterburner', era:'fs1', orig:22, ship:'fiapollo', noAnswer:true, abcm:true, fac:'shivan', o:'clear', live:30,
@@ -3419,6 +3420,11 @@ const SCRIPT_WAVES = {
        {id:'W1', c:'fi', n:1, size:2, spr:'fiapollo', side:'ally', y:300, label:'Alpha'},
        {id:'M1', c:'fi', n:1, size:1, spr:'fiseth', fac:'hol', wait:true, x:640, y:200, bef:{t:'chase', z:'player'}},
        {id:'M1', c:'fi', n:1, size:1, spr:'fiseth', fac:'hol', wait:true, x:660, y:300, bef:{t:'chase', z:'player'}},
+       {id:'FE', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, x:200, y:380, label:'GTC Fenris', bef:{t:'stay'}},
+       {id:'B1', c:'bo', n:1, size:1, spr:'boosiris', fac:'hol', wait:true, x:680, y:200, bef:{t:'chase', z:'FE'}},
+       {id:'B1', c:'bo', n:1, size:1, spr:'boosiris', fac:'hol', wait:true, x:700, y:300, bef:{t:'chase', z:'FE'}},
+       {id:'B2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:680, y:200, bef:{t:'chase', z:'FE'}},
+       {id:'B2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, x:700, y:300, bef:{t:'chase', z:'FE'}},
        {id:'I1', c:'fi', n:1, size:1, spr:'fitoth', fac:'hol', wait:true, x:640, y:200, bef:{t:'chase', z:'player'}},
        {id:'I1', c:'fi', n:1, size:1, spr:'fitoth', fac:'hol', wait:true, x:660, y:300, bef:{t:'chase', z:'player'}},
        {id:'H1', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:640, y:200, bef:{t:'chase', z:'player'}},
@@ -3434,9 +3440,12 @@ const SCRIPT_WAVES = {
        {id:'H2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:680, y:320, bef:{t:'chase', z:'player'}}
       ], ev:[
        {t:'sek', a:3, w:'einwarpen', a2:'M1'},
-       {t:'alleZerstoert', a:'M1', d:2, w:'einwarpen', a2:'I1'},
+       {t:'alleZerstoert', a:'M1', d:1, w:'einwarpen', a2:'FE'},
+       {t:'alleZerstoert', a:'M1', d:2, w:'einwarpen', a2:'B1'},
+       {t:'alleZerstoert', a:'B1', d:2, w:'einwarpen', a2:'I1'},
        {t:'alleZerstoert', a:'I1', d:2, w:'einwarpen', a2:'H1'},
-       {t:'alleZerstoert', a:'H1', d:2, w:'einwarpen', a2:'M2'},
+       {t:'alleZerstoert', a:'H1', d:2, w:'einwarpen', a2:'B2'},
+       {t:'alleZerstoert', a:'B2', d:2, w:'einwarpen', a2:'M2'},
        {t:'alleZerstoert', a:'M2', d:2, w:'einwarpen', a2:'I2'},
        {t:'alleZerstoert', a:'I2', d:2, w:'einwarpen', a2:'H2'},
        {t:'vernichtet', a:'H2', w:'zielerfuellt', a2:'All down'},
