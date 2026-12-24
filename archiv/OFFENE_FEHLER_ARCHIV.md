@@ -8613,3 +8613,13 @@ Silvio, 23.12.2026: „M14: Wenn die Omega mit der Asimov gedockt hat, bekommt d
 Ursache: Der eigene Transporter stand nach seinem Absprung nicht mehr in der Liste der Verbündeten, `bracketProgress` (`src/72_target.js`) hielt ihn deshalb für einen feindlichen Enterer (F174) und färbte alle vier Ecken rot. Jetzt zeigt ein eigenes Schiff das Entern nur, solange das andere Schiff noch im Feld ist. Gilt für alle Missionen. Prüfung: fieldsim „F237 M14“ (schlägt in v611 fehl).
 
 Silvio, 23.12.2026: „Hab ich gesehen, nehme ich ab“.
+
+## F244 — Nase in Flugrichtung beim Längsseitsgehen (24.12.2026), v625, abgenommen 24.12.2026 („Jetzt fliegen die Transporter richtig“)
+
+Silvio, 24.12.2026: „Was mir direkt auffällt ist, dass die Omega Transporter in M28 ihre Nase nicht in Flugrichtung ausrichten.“
+
+- **Ursache:** Wer nicht andockt, sondern neben einem Schiff hält (`dockBeside`), war in `tickDocking` (`src/30_waves.js`) vom Nase-voran-Flug (F177) ausgenommen. M28 an v624 gemessen: Kurs 32° schräg nach oben, am Ende 90° senkrecht, Nase immer waagerecht.
+- **Behoben für alle Missionen:** Transporter und Frachter steuern auch dabei mit `frSteer` und richten sich erst am Halteplatz waagerecht aus. Wer von Beginn an im Feld steht, schaut gleich zum Ziel. Betrifft auch die Iota-Frachter in M36.
+- **Geprüft:** M1 bis M32 je bis 120 s, Nase gegen Kurs an v624 und v625. Übrig bleibt nur das kurze Einschweben auf den Andockplatz (F99, rund 1 s, gewollt) und die Reparaturdrohnen in M25. Nachbau M28 ohne Fund.
+
+Prüfung: `fieldsim`, „F244“ (M28 und M36), rot an v624.

@@ -32,7 +32,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F244 | **Transporter und Frachter fliegen längsseits mit der Nase voran** (Silvio, 24.12.2026: „dass die Omega Transporter in M28 ihre Nase nicht in Flugrichtung ausrichten“) | v625 |
 | F243 | **Jede Sekundärbank hat ihre eigene Nachladezeit** (Silvio, 24.12.2026: Tsunami abgefeuert, Bank gewechselt, „dann muss ich trotzdem die Cooldownzeit der Tsunami abwarten“) | v624 |
 | F242 | **Computerbomber werfen Bomben nur auf Schiffe größer als Jäger und Bomber** (Silvio, 24.12.2026); der Spieler darf weiter auf alles werfen | v624 |
 | F241 | **Tastenliste in den Einstellungen: Zeilen lagen auf dem Hinweistext** (Silvio, 24.12.2026: „hier überlagert sich Text“), Folge der zwei neuen Tasten aus F240; Fenster wächst jetzt mit der Liste | v620 |
@@ -114,16 +113,6 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 
 - **Gebaut v599:** Auslöser `gescannt` kennt `ohneRest` (zu wenige Schiffe übrig, um n je zu erreichen) und `vorhandene`; neuer Auslöser `keineFracht` (keine der Kennungen hat ein lebendes Schiff); `soll:'auto'` am Scan-Knopf zählt die gesehenen Kennungen. M7: Falle (umbenennen, kette, AJ1) löst mit `ohneRest` auch ohne n Scans aus, bei `keineFracht` nach 5 s wird der Scan-Auftrag rot (`merken lost`), die Wächter bleiben. **Neue Prüfung:** Spieler `zerstoerer` in `tools/abgleich.js` (nur Missionen mit Scan-Auftrag, ein Lauf): zerstört jedes Scanziel jede Sekunde, scannt nie. Gegen v597 rot (Mission endet nicht), gegen v599 grün (Ende bei 68 s). Auch alle anderen Scan-Missionen laufen jetzt damit.
 - **v600:** `zerstoerer` zerstört nur noch, was der Spieler wirklich treffen kann (eigene Schiffe nimmt sein Feuer nie mit, Unverwundbares scannt er), weiter rot gegen v598. **Zweiter Spieler `verlust`:** je ein Lauf je eigenem Schlüsselschiff, das 2 s nach seiner Ankunft verloren geht; gegen eine absichtlich kaputte M26 rot. Fund: M13 endete nie, wenn die Pinnacle früh fällt (Transporter warteten ewig). Jetzt: Auftrag rot, Transporter springen ab, Mission endet.
-
-## F244 — Nase in Flugrichtung beim Längsseitsgehen (24.12.2026), v625, Urteil offen
-
-Silvio, 24.12.2026: „Was mir direkt auffällt ist, dass die Omega Transporter in M28 ihre Nase nicht in Flugrichtung ausrichten.“
-
-- **Ursache:** Wer nicht andockt, sondern neben einem Schiff hält (`dockBeside`), war in `tickDocking` (`src/30_waves.js`) vom Nase-voran-Flug (F177) ausgenommen. M28 an v624 gemessen: Kurs 32° schräg nach oben, am Ende 90° senkrecht, Nase immer waagerecht.
-- **Behoben für alle Missionen:** Transporter und Frachter steuern auch dabei mit `frSteer` und richten sich erst am Halteplatz waagerecht aus. Wer von Beginn an im Feld steht, schaut gleich zum Ziel. Betrifft auch die Iota-Frachter in M36.
-- **Geprüft:** M1 bis M32 je bis 120 s, Nase gegen Kurs an v624 und v625. Übrig bleibt nur das kurze Einschweben auf den Andockplatz (F99, rund 1 s, gewollt) und die Reparaturdrohnen in M25. Nachbau M28 ohne Fund.
-
-Prüfung: `fieldsim`, „F244“ (M28 und M36), rot an v624.
 
 ## F243 — Eigene Nachladezeit je Sekundärbank (24.12.2026), v624, Urteil offen
 
