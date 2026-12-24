@@ -228,6 +228,21 @@ function ordRamHit(o, t){
 // Moves her by her order. Returns the target a small craft fires at, or
 // null. Small craft on 'chase' or without an order fight as fighters do
 // (flySmall); everything else goes through ordDrive.
+// F238 (Silvio, 24.12.2026: the Ursas "drehen Kreise und wehren sich immer noch
+// nicht"): a bomber waiting on a loop for her attack order turns on any
+// hostile small craft that comes near and fights it, no further off her loop
+// than the leash. Patrols (fighters on a loop) keep to their round as before.
+const LOOP_FOE_M = 400, LOOP_LEASH_M = 200, LOOP_PASS_M = 30;
+function ordLoopFoe(o){
+  if(!ordSmall(o) || !bombsHeld(o) || o.scenery || o.noFire || o.empT > 0) return null;
+  const f = nearestOf(o.side === 'ally' ? enemies : allies, o, 'small');
+  if(!f || f === o || Math.hypot(f.x - o.x, f.y - o.y) > LOOP_FOE_M*SHEET_UPM) return null;
+  let dx = 1e9;                                   // to the nearest point of the loop
+  for(const q of o.bef.p) dx = Math.min(dx, Math.hypot(q[0]*FIELD_K - o.x, q[1]*FIELD_K - o.y));
+  if(dx > LOOP_LEASH_M*SHEET_UPM) return null;
+  return f;
+}
+
 function ordMove(o){
   ordInit(o);
   const b = o.bef, sp = o.spd || 0;
@@ -243,6 +258,12 @@ function ordMove(o){
       if(d < reach){ o.wpI++; }
       hd = Math.atan2(ty - o.y, tx - o.x);
       vd = sp; o._dist = d;
+      const f = b.loop ? ordLoopFoe(o) : null;
+      if(f){
+        // nose on him, so the guns bear; past him she flies straight on
+        const fd = Math.hypot(f.x - o.x, f.y - o.y);
+        hd = fd > LOOP_PASS_M*SHEET_UPM ? leadAngle(o.x, o.y, f, EBULLET_SPD) : o.head;
+      }
       if(last && b.dep == null){
         // brake to stand on the last point
         const rec = o._sheet || {};

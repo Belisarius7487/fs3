@@ -8491,6 +8491,33 @@ scenario('F238 M31: Bastion, Ursas, node - three buttons in turn, then only the 
   r.orderDone = MLOG.objs.length === 3 && MLOG.objs.every(o => o.st === 'done');
   return r;`);
 
+// Silvio, 24.12.2026, 15:14, on v616: "Jetzt drehen sie Kreise und wehren sich
+// immer noch nicht." A Dragon held below Delta 4, where neither the nose on the
+// loop nor the turret on her back bears: she has to turn on him.
+scenario('F238 M32: an Ursa on her loop turns on a fighter beside her', 'm=32', `
+  const r = {};
+  const bb = (draw(), window._briefBtnRect);
+  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
+  FS.step(30);
+  const d = byId('D4')[0], f = byId('AJ')[0];
+  if(!d || !f) return {bothInField:false};
+  for(const e of enemies) if(e !== f && /^AJ/.test(e.uid)) e.dead = true;
+  let shots = 0;
+  const old = ordAlly;
+  ordAlly = function(a){ const n = pBullets.length; old(a); if(a === d) shots += Math.max(0, pBullets.length - n); };
+  const y0 = d.y;
+  for(let k=0; k<5*TICK_HZ; k++){
+    player.invT = 999; d.hp = d.maxHp; f.hp = f.maxHp = 1e9; f.warp = 0;
+    f.x = d.x; f.y = y0 + 120*SHEET_UPM; f.vx = f.vy = 0;
+    FS.step(1);
+  }
+  ordAlly = old;
+  r.shots = shots;
+  r.sheShootsBack = shots >= 6;
+  r.bombsStillAboard = d.secAmmo === 4;
+  return r;
+`);
+
 // F238 M32. Silvio, 2.12.2026: "Ihr kompletter Rumpf ist die gesamte Mission
 // ueber sichtbar"; 23.12.2026: she jumps where her way ends; 24.12.2026: "Denk
 // aber dran, dass Good Luck im Subraum spielt, also keine Planeten oder Sonnen
@@ -8529,7 +8556,7 @@ scenario('F238 M32: whole hull in the picture, she jumps at the end of her way, 
   const bombs = {};
   for(const a of allies) if(/^D\\d$/.test(a.uid)) bombs[a.uid] = a.secAmmo;
   q.dead = false; q.hp = q.maxHp;
-  let lo = 1e9, hi = -1e9, gone = null, clockAtJump = null, droppedEarly = false, stood = 0, far = 0;
+  let lo = 1e9, hi = -1e9, gone = null, clockAtJump = null, droppedEarly = false, stood = 0, far = 0, idle = 0, idleMax = 0;
   const x0 = lu0.x;
   let x1 = x0;
   for(let k=0; k<200*TICK_HZ; k++){
@@ -8552,6 +8579,12 @@ scenario('F238 M32: whole hull in the picture, she jumps at the end of her way, 
       r.clockButtonStands = !!clock;
       r.clockIsRed = !!clock && objBarColour(clock) === MARK_COL.DESTROY;
     }
+    // v617 (Silvio, 24.12.2026, 15:14): "die Abstaende zwischen den ersten
+    // Gegnerwellen zu gross bevor die Ursas losfliegen"
+    if(k < 50*TICK_HZ){
+      idle = enemies.some(e => /^AJ/.test(e.uid) && !e.dead) ? 0 : idle + 1;
+      idleMax = Math.max(idleMax, idle);
+    }
     // held up here and only here: this measures her way
     for(const z of lu.reactors){ z.hp = z.maxHp; z.dead = false; }
     if(!(lu.warpOut>0)){ lo = Math.min(lo, lu.x-half); hi = Math.max(hi, lu.x+half); x1 = lu.x; }
@@ -8560,7 +8593,12 @@ scenario('F238 M32: whole hull in the picture, she jumps at the end of her way, 
   r.noBombBeforeTheOrder = !droppedEarly;
   r.secondsStandingStill = stood;
   r.neverStandStill = stood <= 4;
-  r.waitOnTheLeft = far > 0 && far < 200;
+  // the loop ends at x 180; since v617 she leaves it to fight, by 200 m (88) at
+  // most. Chasing the Dragons freely she got to 326, under the Lucifer's guns.
+  r.farthestRight = Math.round(far);
+  r.waitOnTheLeft = far > 0 && far < 270;
+  r.longestIdleSec = Math.round(idleMax/TICK_HZ*10)/10;
+  r.noLongGapBeforeTheAttack = idleMax <= 5*TICK_HZ;
   r.clockLeftAtJump = clockAtJump;
   r.clockIsTrue = clockAtJump !== null && clockAtJump >= 0 && clockAtJump <= 4;
   r.wholeHullStayedInPicture = lo >= -1 && hi <= MW+1;
