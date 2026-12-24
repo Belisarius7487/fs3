@@ -8529,7 +8529,7 @@ scenario('F238 M32: whole hull in the picture, she jumps at the end of her way, 
   const bombs = {};
   for(const a of allies) if(/^D\\d$/.test(a.uid)) bombs[a.uid] = a.secAmmo;
   q.dead = false; q.hp = q.maxHp;
-  let lo = 1e9, hi = -1e9, gone = null, clockAtJump = null, droppedEarly = false;
+  let lo = 1e9, hi = -1e9, gone = null, clockAtJump = null, droppedEarly = false, stood = 0, far = 0;
   const x0 = lu0.x;
   let x1 = x0;
   for(let k=0; k<200*TICK_HZ; k++){
@@ -8537,6 +8537,12 @@ scenario('F238 M32: whole hull in the picture, she jumps at the end of her way, 
     const lu = byId('LU')[0];
     if(!lu){ gone = Math.round(k/TICK_HZ); break; }
     if(!(lu.warpOut>0)) clockAtJump = missionTimerLeft()/TICK_HZ;
+    // v616 (Silvio, 24.12.2026): "starr am linken Rand stehen bleiben und gar nichts
+    // machen" - they keep moving and turn their guns on a fighter, not on her
+    if(k > 5*TICK_HZ && k < 45*TICK_HZ && k % TICK_HZ === 0) for(const d of allies) if(/^D\\d$/.test(d.uid)){
+      if(d._tx !== undefined && Math.hypot(d.x-d._tx, d.y-d._ty) < 10*SHEET_UPM) stood++;
+      d._tx = d.x; d._ty = d.y; far = Math.max(far, d.x/FIELD_K);
+    }
     if(k < 45*TICK_HZ) for(const id in bombs) for(const d of byId(id)) if(d.secAmmo < bombs[id]) droppedEarly = true;
     if(k === 5*TICK_HZ){
       const wing = allies.filter(a => a.uid==='W' || a.uid==='WB');
@@ -8552,6 +8558,9 @@ scenario('F238 M32: whole hull in the picture, she jumps at the end of her way, 
     FS.step(1);
   }
   r.noBombBeforeTheOrder = !droppedEarly;
+  r.secondsStandingStill = stood;
+  r.neverStandStill = stood <= 4;
+  r.waitOnTheLeft = far > 0 && far < 200;
   r.clockLeftAtJump = clockAtJump;
   r.clockIsTrue = clockAtJump !== null && clockAtJump >= 0 && clockAtJump <= 4;
   r.wholeHullStayedInPicture = lo >= -1 && hi <= MW+1;

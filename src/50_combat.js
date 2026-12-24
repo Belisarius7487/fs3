@@ -2972,6 +2972,9 @@ function initSecAmmo(e){
   else e.secAmmo = null;
 }
 
+// F238: a bomber with the mission's own bombs, not (yet) on her attack order.
+function bombsHeld(e){ return !!(e.secCfg && e.bef && (e.bef.t==='stay' || e.bef.t==='wp' || e.bef.t==='depart')); }
+
 // Fire secondaries, each launcher on its own clock.
 function fireSecondaries(e, cfg){
   if(!cfg || !cfg.sec || !e.secT) return;
@@ -2979,7 +2982,7 @@ function fireSecondaries(e, cfg){
   if(e.empT>0) return;                          // EMP: launchers dark too
   // F238 (M31, M32): a bomber that carries the mission's own bombs keeps them
   // for her attack order - standing by or on her way she fires guns only.
-  if(e.secCfg && e.bef && (e.bef.t==='stay' || e.bef.t==='wp' || e.bef.t==='depart')) return;
+  if(bombsHeld(e)) return;
   const pts = entMounts(e,'secondary');
   if(!pts || !pts.length) return;
   // An escort launches only when there is something to launch at.

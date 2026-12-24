@@ -7631,7 +7631,7 @@ const SCRIPT_WAVES = {
       sec:'phoenix',
       fac:'hol', o:'clear', live:30, mod:'subspace',
       start:[184.4,253.1],
-      abgleich:{datei:'fs1/sm3-09a.fs2', namen:{LU:'Lucifer', W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', E:'Epsilon', D1:'Delta 1', D2:'Delta 2', D3:'Delta 3', D4:'Delta 4', AJ:'Arjuna', AJ2:'Arjuna#2', AJ3:'Arjuna#3', DV:'Deva'}, gewollt:{'befehl:W:*':'Silvio 24.12.2026 03:03: Alpha und Beta beschuetzen die Ursas', 'befehl:WB:*':'Silvio 24.12.2026 03:03: Alpha und Beta beschuetzen die Ursas', 'befehl:LU:+wp':'Silvio 23.12.2026: Absprung an ihrem Zielpunkt'}},
+      abgleich:{datei:'fs1/sm3-09a.fs2', namen:{LU:'Lucifer', W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', E:'Epsilon', D1:'Delta 1', D2:'Delta 2', D3:'Delta 3', D4:'Delta 4', AJ:'Arjuna', AJ2:'Arjuna#2', AJ3:'Arjuna#3', DV:'Deva'}, gewollt:{'befehl:W:*':'Silvio 24.12.2026 03:03: Alpha und Beta beschuetzen die Ursas', 'befehl:WB:*':'Silvio 24.12.2026 03:03: Alpha und Beta beschuetzen die Ursas', 'befehl:D1:stay':'Silvio 24.12.2026 14:47: Kreisen und sich wehren statt stillstehen', 'befehl:D1:+wp':'Silvio 24.12.2026 14:47: Kreisen und sich wehren statt stillstehen', 'befehl:D2:stay':'Silvio 24.12.2026 14:47: Kreisen und sich wehren statt stillstehen', 'befehl:D2:+wp':'Silvio 24.12.2026 14:47: Kreisen und sich wehren statt stillstehen', 'befehl:D3:stay':'Silvio 24.12.2026 14:47: Kreisen und sich wehren statt stillstehen', 'befehl:D3:+wp':'Silvio 24.12.2026 14:47: Kreisen und sich wehren statt stillstehen', 'befehl:D4:stay':'Silvio 24.12.2026 14:47: Kreisen und sich wehren statt stillstehen', 'befehl:D4:+wp':'Silvio 24.12.2026 14:47: Kreisen und sich wehren statt stillstehen', 'befehl:LU:+wp':'Silvio 23.12.2026: Absprung an ihrem Zielpunkt'}},
       ziel:'Destroy the Lucifer',
       zielKurz:'Lucifer', zielZu:'LU', zielSoll:5, zielZaehl:'reaktoren', zielCol:'destroy',
       brief:{text:'The Lucifer is in the subspace corridor to Sol. Her shields do not '+
@@ -7652,21 +7652,22 @@ const SCRIPT_WAVES = {
        {id:'E', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', x:122.9, y:239.0, noShield:true, bef:{t:'guard', z:'player'}},
        {id:'E', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', x:127.3, y:269.8, noShield:true, bef:{t:'guard', z:'player'}},
        {id:'E', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', x:122.9, y:283.0, noShield:true, bef:{t:'guard', z:'player'}},
-       {id:'D1', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:213.6, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 1', bef:{t:'stay'}},
-       {id:'D2', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:239.9, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 2', bef:{t:'stay'}},
-       {id:'D3', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:266.3, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 3', bef:{t:'stay'}},
-       {id:'D4', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:292.6, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 4', bef:{t:'stay'}},
+       // F238 (Silvio, 24.12.2026): they fly loops on the left and defend themselves until the attack
+       {id:'D1', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:213.6, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 1', bef:{t:'wp', loop:true, vk:0.6, p:[[165,205.6],[180,213.6],[165,221.6],[70,221.6],[55,213.6],[70,205.6]]}},
+       {id:'D2', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:239.9, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 2', bef:{t:'wp', loop:true, vk:0.6, p:[[165,231.9],[180,239.9],[165,247.9],[70,247.9],[55,239.9],[70,231.9]]}},
+       {id:'D3', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:266.3, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 3', bef:{t:'wp', loop:true, vk:0.6, p:[[165,258.3],[180,266.3],[165,274.3],[70,274.3],[55,266.3],[70,258.3]]}},
+       {id:'D4', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:292.6, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 4', bef:{t:'wp', loop:true, vk:0.6, p:[[165,284.6],[180,292.6],[165,300.6],[70,300.6],[55,292.6],[70,284.6]]}},
        // F238: the size and the seconds of the three Dragon waves are measured. They come by the
        // clock and not on the last one shot down - else every kill brings the next wave onto Delta sooner
        {id:'AJ', c:'fi', n:1, size:3, spr:'fidragon', fac:'shivan', x:478.6, y:212.7, noShield:true, bef:{t:'none'}},
        {id:'AJ', c:'fi', n:1, size:3, spr:'fidragon', fac:'shivan', x:487.4, y:204.8, noShield:true, bef:{t:'none'}},
-       {id:'AJ', c:'fi', n:1, size:3, spr:'fidragon', fac:'shivan', x:496.2, y:196.9, noShield:true, bef:{t:'none'}},
+       {id:'AJ', c:'fi', n:1, size:2, spr:'fidragon', fac:'shivan', x:496.2, y:196.9, noShield:true, bef:{t:'none'}},
        {id:'AJ2', c:'fi', n:1, size:3, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-40, atBack:40, noShield:true, bef:{t:'none'}},
        {id:'AJ2', c:'fi', n:1, size:3, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-52, atBack:40, noShield:true, bef:{t:'none'}},
-       {id:'AJ2', c:'fi', n:1, size:3, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-64, atBack:40, noShield:true, bef:{t:'none'}},
+       {id:'AJ2', c:'fi', n:1, size:2, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-64, atBack:40, noShield:true, bef:{t:'none'}},
        {id:'AJ3', c:'fi', n:1, size:3, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-40, atBack:40, noShield:true, bef:{t:'none'}},
        {id:'AJ3', c:'fi', n:1, size:3, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-52, atBack:40, noShield:true, bef:{t:'none'}},
-       {id:'AJ3', c:'fi', n:1, size:3, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-64, atBack:40, noShield:true, bef:{t:'none'}},
+       {id:'AJ3', c:'fi', n:1, size:2, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-64, atBack:40, noShield:true, bef:{t:'none'}},
        {id:'DV', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', x:483.0, y:296.1, at:'LU', atSide:52, atBack:40, replace:1, repGap:15, noShield:true, bef:{t:'guard', z:'LU'}}
      ], ev:[
        // F238: her drive to Sol as the red clock of v404 - it only shows it, she jumps on her own

@@ -336,7 +336,10 @@ function ordAlly(a){
   if(ordSmall(a)){
     if(a.disguised && coverHolds()) return;
     if(a.scenery || a.noFire) return;   // F220: out of the fight
-    if(--a.fT <= 0) smallFire(a, tg || smallTarget(a));
+    // F238 (Silvio, 24.12.2026: the waiting Ursas "machen gar nichts"): until her
+    // attack order she turns her guns on whoever comes at her, not on the big ship
+    const held = !tg && bombsHeld(a) ? nearestOf(enemies, a, 'small') : null;
+    if(--a.fT <= 0) smallFire(a, tg || (held && held !== a ? held : null) || smallTarget(a));
     turretTick(a, false);
     fireSecondaries(a, a.secCfg || WPN[a.type]);
     return;
