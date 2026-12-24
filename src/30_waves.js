@@ -2362,7 +2362,10 @@ function applySpawnOpts(e, sp){
   // else to shoot at on her.
   if(sp.reactorOnly && e.reactors){
     e.bShield = 0; e.reactorOnly = true; e.noTarget = false;
-    for(const r of e.reactors){ r.hp = r.maxHp = LUCI_REACTOR_HP_SUB; }
+    // F238 (GRUNDREGELN 3): the strength of a reactor is its share of the hull in the sheet
+    const _rs = (typeof sheetOf === 'function') ? sheetOf(e.img) : null;
+    const _rh = (_rs && _rs.h) ? _rs.h*LUCI_REACTOR_SHARE : LUCI_REACTOR_HP_SUB;
+    for(const r of e.reactors){ r.hp = r.maxHp = _rh; }
     // F164 (v402, Silvio 2.12.2026): "Phoenix V Raketen nuetzen mir nichts,
     // da ich die Reaktoren nicht aufschalten kann, denn sie sind keine
     // Subsysteme. Wenn du das noch mit einbauen kannst, dass ich sie auch
@@ -6767,231 +6770,178 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'BA', d:14, w:'abzug', a2:'', hold:true}
      ]},
 
-  // The Great Hunt (fs1/sm3-08a), the second last FS1 mission. Delta
-  // Serpentis: the Lucifer is powering up for the jump to Sol, the Bastion
-  // cannot close the distance, so four Ursas with Harbinger bombs are
-  // launched and the player flies cover for them to the Sol node.
-  // From the original: the PVD Prophecy (Hammer of Light, no shields), who
-  // jumps in the moment Alpha 1 comes within 4500 m of the node, and the
-  // chain of Shivan wings - eleven of them, each one on the death of the
-  // one before, about 44 fighters, three Dragons in three waves at the end.
-  // Silvio, 1.12.2026, on the first draft: "Ebenso bin ich mir unsicher ob
-  // die paar Gegnerwellen wirklich ausreichend sind fuer die vorletzte
-  // Mission" - four wings became nine with 31 fighters.
-  // And: "Bitte nicht alle Shivanischen Staffeln auf die Bomber jagen. Die
-  // Jaeger sollten ruhig versuchen alle Kleinschiffe anzugreifen, aber nicht
-  // exklusiv die Bomber." So this mission carries no hunt and no jagd.
-  31:{name:'The Great Hunt', era:'fs1', orig:29, ship:'fiherc',
-      // Silvio, 1.12.2026: "Mit einer Avenger und einer D-Advanced komm ich
-      // nicht weit. Entweder 2 Avenger oder Prometheus und Banshee." The
-      // second, as M25 to M27 carry it.
+  // FS1 rebuild round 7 (F238): The Great Hunt (fs1/sm3-08a), factor 0.057.
+  // The Bastion cannot close the distance to the Lucifer, so she launches four
+  // Ursas with Harbinger bombs and the player flies cover for them to the Sol node.
+  // Silvio, 24.12.2026: the distance to the node and the dangers on the way made
+  // the original; "Bei uns koennen wir die Entfernung nicht zum Massstab machen.
+  // Ich will aber, dass die Mission packend bleibt." So three barriers stand in
+  // for the distance, built from the original's wings: the Ursas only move on
+  // when a barrier is broken and fight along while they are held up. Agreed the
+  // same day, a departure from their original order (guard Alpha 1).
+  // The node is locked for the player until the third barrier is broken and the
+  // Ursas are through (Silvio: "dass die Mission nicht zu frueh enden kann").
+  // The Lucifer is scenery and fires nothing (Silvio, 28.11.2026); she stands
+  // where her bow reaches the node, her hull being longer than the original gap.
+  // No button for the Ursas, as in the original (Silvio, 23.12.2026).
+  31:{name:'The Great Hunt', era:'fs1', orig:29, mass:0.057, ship:'fiherc',
+      // Silvio, 1.12.2026: "Entweder 2 Avenger oder Prometheus und Banshee."
       pri:['prom1','banshee'],
-      fac:'hol', o:'clear', live:8,
-      // Silvio, 1.12.2026: "Bitte nicht alle Shivanischen Staffeln auf die
-      // Bomber jagen. Die Jaeger sollten ruhig versuchen alle Kleinschiffe
-      // anzugreifen, aber nicht exklusiv die Bomber." A share of each wing
-      // takes the order ('jagd' below sets it once the bombers are away),
-      // the rest fly at whatever is nearest. Measured in v394 with no order
-      // at all and the player sitting out: all four bombers came through
-      // untouched, which is no mission.
-      huntShare:0.5,
-      ziel:'Escort the Harbinger bombers to the jump node',
-      // F149: 'durch' counts the ids that left the field in one piece,
-      // which is what a jump out through the node is (F136). Four ids, so
-      // the button reads 0/4 - one id with four ships could only ever show
-      // 0/1. 'uebrig' would fall on every success instead of rising.
-      zielKurz:'Harbinger bombers', zielZu:'D1+D2+D3+D4',
-      zielSoll:4, zielZaehl:'durch',
-      // Named rather than read off the ship: they are not in the field for
-      // the first stretch, so there is no protect mark for the button to
-      // read yet and it would come out the wrong colour (M30, v388).
-      zielCol:'protect',
-      // Silvio's own words, 1.12.2026, word for word.
+      fac:'hol', o:'clear', live:30, feud:true,
+      start:[206.4,229.8],
+      nodes:[{id:'SO', x:720.1, y:229.8, label:'Sol Jump Node'}],
+      abgleich:{datei:'fs1/sm3-08a.fs2', namen:{BA:'GTD Bastion', LU:'SD Lucifer', PR:'Prophecy', W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', W2:'-', WB2:'-', E2:'-', D1:'Delta 1', D2:'Delta 2', D3:'Delta 3', D4:'Delta 4', E:'Epsilon', KA:'Karna', DV:'Deva', AJ:'Arjuna', KR:'Krishna', RA:'Rama', BH:'Bheema', VG:'Virgo', AS:'Asura', IN:'Indra', AR:'Aries', DU:'Durga', GE:'Genma', KL:'Kali', KL2:'Kali#2', KL3:'Kali#3'}, gewollt:{'ankunft:AS:*':'Silvio 24.12.2026: drei Sperren statt der Entfernung', 'ankunft:KL:*':'Silvio 24.12.2026: drei Sperren statt der Entfernung', 'ankunft:PR:*':'Silvio 24.12.2026: drei Sperren statt der Entfernung', 'befehl:D*':'Silvio 24.12.2026: drei Sperren statt der Entfernung'}},
       brief:{text:'The Lucifer is in Delta Serpentis and powering up for the jump to Sol. '+
-                  'The Bastion cannot close the distance in time and is too damaged from '+
-                  'her previous engagement.\n'+
+                  'The Bastion cannot close the distance in time.\n'+
                   'Therefore we send a Wing of Ursa bombers and you will fly cover, so they '+
                   'can make it through in time.\n'+
                   'The Shivans throw everything at us they have in order to stop us from '+
                   'going after the Lucifer.',
-             ziele:['Escort the Harbinger bombers to the jump node']},
-      nodes:[{id:'SO', x:700, y:430, label:'Sol Jump Node'}], u:[
-       // Silvio, 1.12.2026: "Verbuendete Grosskampfschiffe sollten oben
-       // links positioniert werden." She stands: the original's point is
-       // that she cannot keep up, so she never runs for the node herself.
-       // stay, because one of ours jumps out by herself the moment the
-       // field looks clear and an invulnerable Lucifer does not count (M24)
-       // - she is the mission's home ship and has to be there for a rearm.
-       // hurt because the briefing says so: "too damaged from her previous
-       // engagement", which is where M32 leaves her. She stays in the field
-       // at the end, as the Hope does in M28 (Silvio, 25.11.2026).
-       {id:'BA', c:'de', n:1, spr:'deorionright', side:'ally', guard:true,
-        home:true, still:true, stay:true, hurt:0.5, x:190, y:130,
-        label:'GTD Bastion'},
-       {id:'A2', c:'fi', n:1, size:2, spr:'fiherc', side:'ally', label:'Alpha 2'},
-       // The four Ursas of the original's Delta wing, out of the Bastion's
-       // fighter bay one after the other (from:, F130/M24) and then across
-       // the field to the node. Why they launch late and not at the first
-       // second: a run for the node takes about half a minute whatever
-       // cross says (measured for M30), so bombers sent off at once would
-       // be through before the second wing is in the field and the whole
-       // chain would never be seen. The original launches them mid mission
-       // too: "We're launching four Ursas armed with Harbinger bombs."
-       {id:'D1', mark:'protect', c:'tr', n:1, spr:'boursa', side:'ally',
-        t:35, from:'BA', cross:0.25, toNode:'SO', label:'GTB Delta 1'},
-       {id:'D2', mark:'protect', c:'tr', n:1, spr:'boursa', side:'ally',
-        t:42, from:'BA', cross:0.25, toNode:'SO', label:'GTB Delta 2'},
-       {id:'D3', mark:'protect', c:'tr', n:1, spr:'boursa', side:'ally',
-        t:49, from:'BA', cross:0.25, toNode:'SO', label:'GTB Delta 3'},
-       {id:'D4', mark:'protect', c:'tr', n:1, spr:'boursa', side:'ally',
-        t:56, from:'BA', cross:0.25, toNode:'SO', label:'GTB Delta 4'},
-       // "We are readying four Thoths to help provide cover." They come
-       // when the bombers are under way, not before.
-       {id:'VI', c:'fi', n:1, size:3, spr:'fitoth', side:'ally', wait:true,
-        label:'Virgo'},
-       // Scenery, and the reason the mission exists. noFire so not one of
-       // her guns goes off (Silvio, 28.11.2026, M30), no shieldShow so
-       // nothing of ours shoots at her and she counts for nothing at the
-       // end. faceRight (F162): a hostile hull is turned to the left when
-       // it is set down, and the departure vortex opens ahead of the bow
-       // (F160) - the node is to her right, so she has to look at it.
-       // fac (v257): in an FS1 mission that runs under 'hol' the boss type
-       // would come out as boss_hol and nothing at all would be set down -
-       // measured in v394, she was simply missing from the field.
-       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', invuln:true,
-        noFire:true, still:true, noWarp:true, faceRight:true, x:512, y:430,
-        label:'SD Lucifer'},
-       // Silvio, 1.12.2026: "Oben rechts sollte die Prophecy ins Feld
-       // springen und das Feuer auf die Grosskampfschiffe der Terraner und
-       // den Jaegern eroeffnen. Die Ursa-Bomber sollten nicht
-       // hauptsaechlich unter Feuer genommen werden, weil die sind
-       // essentiell fuer die Folgemission."
-       // Read in the code, not assumed: in FS1 nothing carries a beam but
-       // the Lucifer (initBeams), so she fights with her gun mounts - and
-       // those take the nearest ally that is NOT small, which a protected
-       // bomber is not either (spawnProtected sets small false). Measured
-       // in v394 without fireOnly she had the Ursas in her sights the
-       // moment they came down the lane. So her list is fireOnly: her main
-       // guns hold on the Bastion (the only large ship on it) and her
-       // anti-fighter turrets keep to the Thoths and the wingmen (F142,
-       // the same list both read). The bombers are on no list of hers.
-       {id:'PR', c:'de', n:1, spr:'detyphon', still:true, wait:true,
-        x:640, y:120, beamFocus:'BA>VI>A2', fireOnly:true,
-        label:'PVD Prophecy'},
-       // The Shivan chain, with the original's wing names. Karna and Deva
-       // stand in the field from the start, in close so their attack begins
-       // at once instead of being flown in (M24, Silvio, 19.11.2026:
-       // distance does more than numbers). The later wings come down in the
-       // right half and low, on the bombers' lane and out of the Bastion's
-       // reach: measured in v394 with the player sitting out, wings set down
-       // in the middle were taken apart by her guns in about twelve seconds
-       // each and not one bomber was ever touched.
-       {id:'KA', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan',
-        x:430, y:200, label:'Karna'},
-       {id:'DV', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan',
-        wait:true, x:400, y:320, label:'Deva'},
-       {id:'AJ', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan',
-        wait:true, x:520, y:250, label:'Arjuna'},
-       {id:'KR', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan',
-        wait:true, x:560, y:380, label:'Krishna'},
-       {id:'RA', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan',
-        wait:true, x:480, y:420, label:'Rama'},
-       {id:'BH', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan',
-        wait:true, x:600, y:300, label:'Bheema'},
-       {id:'AS', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan',
-        wait:true, x:620, y:400, label:'Asura'},
-       // Indra, Durga, Kali and Genma stand on the bombers' lane at the
-       // second their own bomber is on it - the lane was measured in v394
-       // (a bomber is at 268,139 after five seconds of her run and at
-       // 446,198 after eleven), and these are places on it far enough from
-       // the Bastion that her guns do not simply clear them away.
-       {id:'IN', c:'fi', n:1, size:4, spr:'fiscorpion', fac:'shivan',
-        wait:true, x:450, y:210, label:'Indra'},
-       {id:'KL', c:'fi', n:1, size:3, spr:'fidragon', fac:'shivan',
-        wait:true, x:580, y:290, label:'Kali'},
-       {id:'DU', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan',
-        wait:true, x:520, y:250, label:'Durga'},
-       {id:'GE', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan',
-        wait:true, x:650, y:340, label:'Genma'}
+             ziele:['Reach the Sol jump node']}, u:[
+       {id:'BA', c:'de', n:1, spr:'deorionright', side:'ally', x:93.1, y:229.8, home:true, stay:true, noShield:true, label:'GTD Bastion', bef:{t:'depart', node:'SO'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:193.2, y:206.1, bef:{t:'guard', z:'BA'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:186.6, y:252.2, bef:{t:'guard', z:'BA'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:175.6, y:269.8, bef:{t:'guard', z:'BA'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, at:'BA', atSide:26, atBack:-60, bef:{t:'guard', z:'player'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, at:'BA', atSide:34, atBack:-70, bef:{t:'guard', z:'player'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, at:'BA', atSide:42, atBack:-80, bef:{t:'guard', z:'player'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, at:'BA', atSide:50, atBack:-90, bef:{t:'guard', z:'player'}},
+       {id:'W2', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, at:'BA', atSide:26, atBack:-60, bef:{t:'guard', z:'D1+D2+D3+D4'}},
+       {id:'W2', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, at:'BA', atSide:34, atBack:-70, bef:{t:'guard', z:'D1+D2+D3+D4'}},
+       {id:'W2', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, at:'BA', atSide:42, atBack:-80, bef:{t:'guard', z:'D1+D2+D3+D4'}},
+       {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, at:'BA', atSide:-26, atBack:-60, bef:{t:'guard', z:'D1+D2+D3+D4'}},
+       {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, at:'BA', atSide:-34, atBack:-70, bef:{t:'guard', z:'D1+D2+D3+D4'}},
+       {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, at:'BA', atSide:-42, atBack:-80, bef:{t:'guard', z:'D1+D2+D3+D4'}},
+       {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, at:'BA', atSide:-50, atBack:-90, bef:{t:'guard', z:'D1+D2+D3+D4'}},
+       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', invuln:true, noFire:true, noWarp:true, faceRight:true, x:491.8, y:229.8, label:'SD Lucifer', bef:{t:'depart', node:'SO'}},
+       {id:'KA', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', x:281.0, y:188.1, bef:{t:'none'}},
+       {id:'KA', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', x:287.2, y:199.5, bef:{t:'none'}},
+       {id:'KA', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', x:281.0, y:210.9, bef:{t:'none'}},
+       {id:'DV', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', x:307.4, y:248.3, bef:{t:'none'}},
+       {id:'DV', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', x:313.5, y:259.7, bef:{t:'none'}},
+       {id:'DV', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', x:307.4, y:271.1, bef:{t:'none'}},
+       {id:'DV', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', x:313.5, y:282.5, bef:{t:'none'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:324.9, y:212.7, bef:{t:'none'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:331.1, y:224.1, bef:{t:'none'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:324.9, y:235.5, bef:{t:'none'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:331.1, y:246.9, bef:{t:'none'}},
+       {id:'D1', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, at:'BA', atSide:26, atBack:-60, bomb:'harbinger', bombs:2, bombCd:10, label:'GTB Delta 1', bef:{t:'wp', p:[[272.2,206.1]]}},
+       {id:'D2', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, at:'BA', atSide:26, atBack:-60, bomb:'harbinger', bombs:2, bombCd:10, label:'GTB Delta 2', bef:{t:'wp', p:[[272.2,221.9]]}},
+       {id:'D3', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, at:'BA', atSide:26, atBack:-60, bomb:'harbinger', bombs:2, bombCd:10, label:'GTB Delta 3', bef:{t:'wp', p:[[272.2,237.7]]}},
+       {id:'D4', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, at:'BA', atSide:26, atBack:-60, bomb:'harbinger', bombs:2, bombCd:10, label:'GTB Delta 4', bef:{t:'wp', p:[[272.2,253.5]]}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:421.5, y:188.1, bef:{t:'chase', z:'WB'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:427.7, y:199.5, bef:{t:'chase', z:'WB'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:421.5, y:210.9, bef:{t:'chase', z:'WB'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:430.3, y:254.0, bef:{t:'none'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:436.5, y:265.4, bef:{t:'none'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:430.3, y:276.8, bef:{t:'none'}},
+       {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:421.5, y:212.7, bef:{t:'none'}},
+       {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:427.7, y:224.1, bef:{t:'none'}},
+       {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:421.5, y:235.5, bef:{t:'none'}},
+       {id:'BH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:427.7, y:246.9, bef:{t:'none'}},
+       {id:'VG', c:'fi', n:1, size:1, spr:'fitoth', fac:'hol', wait:true, x:307.4, y:126.6, bef:{t:'chase', z:'player+W'}},
+       {id:'VG', c:'fi', n:1, size:1, spr:'fitoth', fac:'hol', wait:true, x:313.5, y:138.0, bef:{t:'chase', z:'player+W'}},
+       {id:'VG', c:'fi', n:1, size:1, spr:'fitoth', fac:'hol', wait:true, x:307.4, y:149.5, bef:{t:'chase', z:'player+W'}},
+       {id:'AS', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:584.0, y:201.3, bef:{t:'none'}},
+       {id:'AS', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:590.2, y:212.7, bef:{t:'none'}},
+       {id:'AS', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:584.0, y:224.1, bef:{t:'none'}},
+       {id:'IN', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:461.1, y:322.9, bef:{t:'none'}},
+       {id:'IN', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:467.2, y:334.3, bef:{t:'none'}},
+       {id:'IN', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:461.1, y:345.7, bef:{t:'none'}},
+       {id:'IN', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:467.2, y:357.2, bef:{t:'none'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fitoth', fac:'hol', wait:true, x:645.5, y:218.4, bef:{t:'chase', z:'player+W'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fitoth', fac:'hol', wait:true, x:651.6, y:229.8, bef:{t:'chase', z:'player+W'}},
+       {id:'AR', c:'fi', n:1, size:1, spr:'fitoth', fac:'hol', wait:true, x:645.5, y:241.2, bef:{t:'chase', z:'player+W'}},
+       {id:'DU', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:619.1, y:183.7, bef:{t:'chase', z:'AR'}},
+       {id:'DU', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:625.3, y:195.1, bef:{t:'chase', z:'AR'}},
+       {id:'DU', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:619.1, y:206.5, bef:{t:'chase', z:'AR'}},
+       {id:'GE', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:627.9, y:249.6, bef:{t:'chase', z:'AR'}},
+       {id:'GE', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:634.1, y:261.0, bef:{t:'chase', z:'AR'}},
+       {id:'GE', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:627.9, y:272.4, bef:{t:'chase', z:'AR'}},
+       {id:'KL', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:702.6, y:205.7, bef:{t:'none'}},
+       {id:'KL', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:708.7, y:217.1, bef:{t:'none'}},
+       {id:'KL', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:702.6, y:228.5, bef:{t:'none'}},
+       {id:'KL2', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:702.6, y:205.7, bef:{t:'none'}},
+       {id:'KL2', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:708.7, y:217.1, bef:{t:'none'}},
+       {id:'KL2', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:702.6, y:228.5, bef:{t:'none'}},
+       {id:'KL3', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:702.6, y:205.7, bef:{t:'none'}},
+       {id:'KL3', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:708.7, y:217.1, bef:{t:'none'}},
+       {id:'KL3', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:702.6, y:228.5, bef:{t:'none'}},
+       {id:'E', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, at:'BA', atSide:26, atBack:-60, bef:{t:'guard', z:'player'}},
+       {id:'E', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, at:'BA', atSide:34, atBack:-70, bef:{t:'guard', z:'player'}},
+       {id:'E', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, at:'BA', atSide:42, atBack:-80, bef:{t:'guard', z:'player'}},
+       {id:'E', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', wait:true, at:'BA', atSide:50, atBack:-90, bef:{t:'guard', z:'player'}},
+       // replaced for as long as a barrier stands: the way is cleared in the end, also for a player who does little
+       {id:'E2', c:'fi', n:4, size:4, spr:'fitoth', side:'ally', wait:true, at:'BA', atSide:26, atBack:-60, replace:1, bef:{t:'none'}},
+       {id:'PR', c:'de', n:1, spr:'detyphon', fac:'hol', wait:true, warpIn:true, x:637.1, y:304.9, noShield:true, label:'PVD Prophecy', bef:{t:'none'}}
      ], ev:[
-       // She is leaving the system, which is the whole premise. Silvio,
-       // 1.12.2026: "die Lucifer dort dann nach den bereits festgelegten 25
-       // Sekunden dort reinspringen."
-       {t:'sek', a:25, w:'raus', a2:'LU'},
-       // Each wing on the death of the one before, with a time as the
-       // fallback so a single survivor cannot stall the chain (M30's
-       // idiom). live:8 holds how many of them fly at once.
-       {t:'sek', a:12, w:'einwarpen', a2:'DV'},
-       {t:'alleZerstoert', a:'KA', w:'einwarpen', a2:'AJ'},
-       {t:'da', a:'DV', d:34, w:'einwarpen', a2:'AJ'},
-       {t:'alleZerstoert', a:'DV', w:'einwarpen', a2:'KR'},
-       {t:'da', a:'AJ', d:34, w:'einwarpen', a2:'KR'},
-       {t:'alleZerstoert', a:'AJ', w:'einwarpen', a2:'RA'},
-       {t:'da', a:'KR', d:34, w:'einwarpen', a2:'RA'},
-       {t:'alleZerstoert', a:'KR', w:'einwarpen', a2:'BH'},
-       {t:'da', a:'RA', d:34, w:'einwarpen', a2:'BH'},
-       {t:'alleZerstoert', a:'RA', w:'einwarpen', a2:'AS'},
-       {t:'da', a:'BH', d:34, w:'einwarpen', a2:'AS'},
-
-       // The last four wings hang on the bombers and not on the kill chain:
-       // measured in v394, our own side wiped all nine wings by second 50
-       // and the run from 35 to 78 was flown through an empty field - with
-       // the player sitting out all four came through untouched, which is
-       // the benchmark F161 set (an idle player gets a partial success at
-       // most). Each of them comes down on the lane at the second its
-       // bomber is on it.
-       {t:'da', a:'D1', d:5,  w:'einwarpen', a2:'IN'},
-       {t:'da', a:'D2', d:4,  w:'einwarpen', a2:'DU'},
-       {t:'da', a:'D3', d:4,  w:'einwarpen', a2:'KL'},
-       {t:'da', a:'D4', d:3,  w:'einwarpen', a2:'GE'},
-       // The order moves along the wing: byId takes no '+', so one bomber at
-       // a time (M30). Once hers is gone the hunters fall back to whatever
-       // is nearest, which is why it is handed on.
-       // Set at the first second, not when the bombers launch: the order
-       // is rolled per ship as it is set down (hunter), so a wing already in
-       // the field when it comes keeps none. Measured in v394 that way:
-       // three of nine wings had hunters and all four bombers came through
-       // with the player sitting out.
-       {t:'sek', a:1, w:'jagd', a2:'D1'},
-       {t:'verlaesst', a:'D1', w:'jagd', a2:'D2'},
-       {t:'vernichtet', a:'D1', w:'jagd', a2:'D2'},
-       {t:'verlaesst', a:'D2', w:'jagd', a2:'D3'},
-       {t:'vernichtet', a:'D2', w:'jagd', a2:'D3'},
-       {t:'verlaesst', a:'D3', w:'jagd', a2:'D4'},
-       {t:'vernichtet', a:'D3', w:'jagd', a2:'D4'},
-       // The Thoths once the first bombers are away.
-       {t:'da', a:'D1', d:6, w:'einwarpen', a2:'VI'},
-       // In the original she arrives when Alpha 1 is near the node, which
-       // here is the last stretch of the bombers' run.
-       {t:'da', a:'D1', d:8, w:'einwarpen', a2:'PR'},
-       // Her order. A Hercules does not kill a destroyer, a weapons
-       // subsystem it can - and that is what takes her off the Bastion.
-       // col: her own mark is the red of an enemy, this order is a disable
-       // (F151), so it names its colour itself.
-       {t:'da', a:'PR', d:2, w:'nebenziel', a2:'Take out the Prophecy\'s weapons',
-        kurz:'Prophecy weapons', zu:'PR', col:'disable'},
-       {t:'subsystem', a:'PR', b:'weapons', w:'nebenOk',
-        a2:'The Prophecy is disarmed', fuer:'Prophecy weapons'},
-       // The end: every bomber is off the field, through the node or dead -
-       // anzahlUnter reads either case, so no path leaves the mission
-       // hanging. It only fires once all four have been in the field and
-       // nothing of theirs is still queued.
-       {t:'anzahlUnter', a:'D1+D2+D3+D4', b:1, w:'zielEnde',
-        a2:'The Harbinger bombers are accounted for'},
-       {t:'anzahlUnter', a:'D1+D2+D3+D4', b:1, w:'nachschub', a2:'aus'},
-       // F163 (Silvio, 1.12.2026): "Der Spieler sollte erst nachdem die Ursas
-       // alle durch den Knoten gesprungen sind, am Knoten abspringen koennen
-       // [...] daher sollte der Button erst auftauchen, wenn die Ursas raus
-       // sind." So the mission does not withdraw here: the field stays as it
-       // is, the Prophecy stays with it, and he has to fly the last stretch
-       // himself. The jump ends it when he reaches the node.
-       {t:'anzahlUnter', a:'D1+D2+D3+D4', b:1, d:2, w:'absprung', a2:'SO',
-        kurz:'Sol node', knoten:'SO'},
-       // The net, far beyond what the run needs - a time net that fires
-       // early takes the real trigger's place and the mission looks broken
-       // (Silvio, 19.11.2026). It is the only way out of a run in which the
-       // player never flies to his node.
-       {t:'sek', a:420, w:'abzug', a2:''}
+       {t:'sek', a:3, w:'einwarpen', a2:'WB'},
+       {t:'alleZerstoert', a:'KA+DV', d:2, w:'einwarpen', a2:'AJ'},
+       {t:'alleZerstoert', a:'AJ', d:1, w:'ziel', a2:'Reach the Sol jump node', kurz:'Sol node', knoten:'SO', col:'none'},
+       {t:'alleZerstoert', a:'AJ', d:3, w:'einwarpen', a2:'D1'},
+       {t:'alleZerstoert', a:'AJ', d:4, w:'einwarpen', a2:'D2'},
+       {t:'alleZerstoert', a:'AJ', d:5, w:'einwarpen', a2:'D3'},
+       {t:'alleZerstoert', a:'AJ', d:6, w:'einwarpen', a2:'D4'},
+       {t:'da', a:'D1+D2+D3+D4', d:60, w:'einwarpen', a2:'E'},
+       // the wingmen turn from the Bastion to the Ursas, as the original's events have it
+       {t:'alleZerstoert', a:'E', d:3, solange:{t:'gemerkt', a:'barrier 3 broken'}, w:'einwarpen', a2:'E2'},
+       {t:'da', a:'D1', w:'befehl', wa:'W+WB', bef:{t:'guard', z:'D1+D2+D3+D4'}},
+       {t:'da', a:'KR', w:'befehl', wa:'W', bef:{t:'chase', z:'KR'}},
+       {t:'da', a:'RA', w:'befehl', wa:'WB', bef:{t:'chase', z:'RA'}},
+       {t:'alleZerstoert', a:'KR', w:'befehl', wa:'W', bef:{t:'guard', z:'D1+D2+D3+D4'}},
+       {t:'alleZerstoert', a:'RA', w:'befehl', wa:'WB', bef:{t:'guard', z:'D1+D2+D3+D4'}},
+       {t:'alleZerstoert', a:'WB', w:'befehl', wa:'KR', bef:{t:'chase', z:'player+W'}},
+       {t:'alleZerstoert', a:'W', w:'befehl', wa:'VG', bef:{t:'chase', z:'WB'}},
+       {t:'alleZerstoert', a:'AR', w:'befehl', wa:'DU+GE', bef:{t:'none'}},
+       // a wing of ours that is lost is replaced once (as in M29): he must not end up alone
+       {t:'alleZerstoert', a:'W', d:3, solange:{t:'gemerkt', a:'barrier 3 broken'}, w:'einwarpen', a2:'W2'},
+       {t:'alleZerstoert', a:'WB', d:3, solange:{t:'gemerkt', a:'barrier 3 broken'}, w:'einwarpen', a2:'WB2'},
+       // first barrier
+       {t:'alleZerstoert', a:'AJ', d:5, w:'einwarpen', a2:'KR'},
+       {t:'alleZerstoert', a:'AJ', d:5, w:'einwarpen', a2:'RA'},
+       {t:'alleZerstoert', a:'KR+RA', d:4, w:'einwarpen', a2:'BH'},
+       {t:'da', a:'BH', d:7, w:'einwarpen', a2:'VG'},
+       {t:'alleZerstoert', a:'KR+RA+BH+VG', w:'merken', a2:'barrier 1 broken'},
+       {t:'wegEnde', a:'D1', solange:{t:'gemerkt', a:'barrier 1 broken'}, w:'befehl', wa:'D1', bef:{t:'chase', z:'KR+RA+BH+VG'}},
+       {t:'wegEnde', a:'D2', solange:{t:'gemerkt', a:'barrier 1 broken'}, w:'befehl', wa:'D2', bef:{t:'chase', z:'KR+RA+BH+VG'}},
+       {t:'wegEnde', a:'D3', solange:{t:'gemerkt', a:'barrier 1 broken'}, w:'befehl', wa:'D3', bef:{t:'chase', z:'KR+RA+BH+VG'}},
+       {t:'wegEnde', a:'D4', solange:{t:'gemerkt', a:'barrier 1 broken'}, w:'befehl', wa:'D4', bef:{t:'chase', z:'KR+RA+BH+VG'}},
+       // second barrier, in the middle of the field
+       {t:'gemerkt', a:'barrier 1 broken', w:'befehl', wa:'D1', bef:{t:'wp', p:[[421.5,206.1]]}},
+       {t:'gemerkt', a:'barrier 1 broken', w:'befehl', wa:'D2', bef:{t:'wp', p:[[421.5,221.9]]}},
+       {t:'gemerkt', a:'barrier 1 broken', w:'befehl', wa:'D3', bef:{t:'wp', p:[[421.5,237.7]]}},
+       {t:'gemerkt', a:'barrier 1 broken', w:'befehl', wa:'D4', bef:{t:'wp', p:[[421.5,253.5]]}},
+       {t:'alleZerstoert', a:'BH+VG', d:5, w:'einwarpen', a2:'AS'},
+       {t:'alleZerstoert', a:'AS', d:5, w:'einwarpen', a2:'IN'},
+       {t:'alleZerstoert', a:'IN', d:5, w:'einwarpen', a2:'AR'},
+       {t:'da', a:'AR', d:6, w:'einwarpen', a2:'DU'},
+       {t:'da', a:'AR', d:7, w:'einwarpen', a2:'GE'},
+       {t:'alleZerstoert', a:'AS+IN+AR+DU+GE', w:'merken', a2:'barrier 2 broken'},
+       {t:'wegEnde', a:'D1', wenn:{t:'gemerkt', a:'barrier 1 broken'}, w:'befehl', wa:'D1', bef:{t:'chase', z:'AS+IN+AR+DU+GE'}},
+       {t:'wegEnde', a:'D2', wenn:{t:'gemerkt', a:'barrier 1 broken'}, w:'befehl', wa:'D2', bef:{t:'chase', z:'AS+IN+AR+DU+GE'}},
+       {t:'wegEnde', a:'D3', wenn:{t:'gemerkt', a:'barrier 1 broken'}, w:'befehl', wa:'D3', bef:{t:'chase', z:'AS+IN+AR+DU+GE'}},
+       {t:'wegEnde', a:'D4', wenn:{t:'gemerkt', a:'barrier 1 broken'}, w:'befehl', wa:'D4', bef:{t:'chase', z:'AS+IN+AR+DU+GE'}},
+       // third barrier, before the node: the Prophecy comes as the Ursas reach it
+       {t:'gemerkt', a:'barrier 2 broken', w:'befehl', wa:'D1', bef:{t:'wp', p:[[509.4,206.1]]}},
+       {t:'gemerkt', a:'barrier 2 broken', w:'befehl', wa:'D2', bef:{t:'wp', p:[[509.4,221.9]]}},
+       {t:'gemerkt', a:'barrier 2 broken', w:'befehl', wa:'D3', bef:{t:'wp', p:[[509.4,237.7]]}},
+       {t:'gemerkt', a:'barrier 2 broken', w:'befehl', wa:'D4', bef:{t:'wp', p:[[509.4,253.5]]}},
+       {t:'alleZerstoert', a:'GE', d:5, w:'einwarpen', a2:'KL'},
+       {t:'anzahlUnter', a:'KL', b:3, d:5, w:'einwarpen', a2:'KL2'},
+       {t:'anzahlUnter', a:'KL2', b:3, d:5, w:'einwarpen', a2:'KL3'},
+       {t:'wegEnde', a:'D1+D2+D3+D4', wenn:{t:'gemerkt', a:'barrier 2 broken'}, w:'einwarpen', a2:'PR'},
+       {t:'alleZerstoert', a:'D1+D2+D3+D4', wenn:{t:'gemerkt', a:'barrier 2 broken'}, w:'einwarpen', a2:'PR'},
+       {t:'da', a:'KL2', w:'einwarpen', a2:'PR'},
+       {t:'alleZerstoert', a:'KL+KL2+KL3', w:'merken', a2:'barrier 3 broken'},
+       {t:'da', a:'KL', d:4, w:'befehl', wa:'D1+D2+D3+D4', bef:{t:'chase', z:'KL+KL2+KL3'}},
+       // the way is open: first the Ursas, then the player
+       {t:'gemerkt', a:'barrier 3 broken', w:'befehl', wa:'D1+D2+D3+D4', bef:{t:'depart', node:'SO'}},
+       {t:'alleZerstoert', a:'D1+D2+D3+D4', d:1, wenn:{t:'gemerkt', a:'barrier 3 broken'}, w:'absprung', a2:'SO', kurz:'Sol node', knoten:'SO'},
+       {t:'alleZerstoert', a:'D1+D2+D3+D4', d:1, wenn:{t:'gemerkt', a:'barrier 3 broken'}, w:'merken', a2:'node open'},
+       {t:'gemerkt', a:'node open', w:'befehl', wa:'W+WB+W2+WB2+E+E2', bef:{t:'depart', node:'SO'}},
+       // the net for a player who never flies to the open node
+       {t:'gemerkt', a:'node open', d:60, w:'zielverfehlt', a2:'The Lucifer was not followed'},
+       {t:'gemerkt', a:'node open', d:61, w:'abzug', a2:''}
      ]},
 
   // FS1 rebuild round 4 (F219): Tenderizer (fs1/sm2-05a), factor 0.27.
@@ -7683,149 +7633,69 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'GA', d:20, w:'abzug', a2:'', hold:true}
      ]},
 
-  // Good Luck (fs1/sm3-09a), the LAST FS1 mission. The alliance has followed
-  // the Lucifer into the subspace corridor to Sol. Her shields do not work
-  // there and her five reactors lie open - the only chance there will be.
-  // Delta wing carries the Harbinger bombs; the player flies cover.
-  // From the original: Alpha (Hercules), Beta (Ulysses), Delta (four Ursa),
-  // Epsilon (Vasudan Thoth), the Dragons of Arjuna and the endless Manticore
-  // wings of Deva out of her fighter bay, and a clock of about ten minutes.
-  // Silvio, 2.12.2026: "Der Spieler fliegt die Hercules und muss die Ursas
-  // schuetzen waehrend Shivanische Jaeger bestaendig alles angreifen."
-  32:{name:'Good Luck', era:'fs1', orig:30, ship:'fiherc',
+  // FS1 rebuild round 7 (F238): Good Luck (fs1/sm3-09a), factor 0.058, the last
+  // FS1 mission. In the subspace corridor to Sol: the tunnel replaces the sky, no
+  // sun and no planet (Silvio, 2.12. and 24.12.2026), nobody has shields and no
+  // support can be called. Only the Lucifer's five reactors can be hurt; each
+  // Ursa takes one of the first four, then all of them the fifth.
+  // Alpha and Beta hunt the Shivan fighters only (Silvio, 24.12.2026; the
+  // original sends them at her weapons). No clock: she runs for her point on the
+  // right and jumps out there (Silvio, 23.12.2026). The way is laid so that it
+  // takes between two and three minutes at her own speed.
+  // Her guns are the standard ones of the sheet (GRUNDREGELN 4), not the weak
+  // ones the original fits for this mission.
+  32:{name:'Good Luck', era:'fs1', orig:30, mass:0.058, ship:'fiherc',
       pri:['prom1','banshee'],
-      // The moving tunnel, built for the old mission 75: two noise layers
-      // across the picture, dark towards the walls. It replaces the sky
-      // outright, so no star, no planet and no sun is drawn (Silvio,
-      // 2.12.2026: "Es duerfen keine Sonnen und keine Planeten im
-      // Hintergrund auftauchen"). Nobody carries a shield in here and no
-      // reinforcement can be called - both hang on this one word.
-      // The cycle faction, as every wave in this stretch carries (swtest
-      // checks it); the Shivan hulls each name 'shivan' for themselves, the
-      // way M33 does, and the endless supply names it too.
-      fac:'hol', o:'clear', mod:'subspace',
-      // Silvio, 2.12.2026: "Die Anzahl gegnerischer Jaeger ist uebrigens ein
-      // Witz. Wir sind hier im Finale." - so it went to 14, the hard cap for
-      // small ships (LIVE_SMALL_MAX). Measured in the game it was too much
-      // the other way: "Delta killt die ersten 4 Reaktoren, bevor sie von der
-      // Lucifer und den Shivanischen Jaegern ausgeschaltet werden, daher
-      // wuerde ich vorschlagen, dass wir die Gegnerzahl doch lieber
-      // halbieren, denn ich habe keine Chance durchzukommen, wenn Delta
-      // einmal weg ist." Halved, and the four wings and the running supply
-      // stay as they are - only how many stand in the field at once changes.
-      live:7,
-      // They go for everything, not only the bombers (Silvio, as above).
-      // A share is still held on Delta: measured for M33 with no order at
-      // all, all four bombers came through untouched, which is no mission.
-      huntShare:0.4,
-      // Silvio, 2.12.2026, after playing v401 with Fury and Interceptor (30
-      // and 150 damage against a reactor of 4000): the heaviest FS1 fighter
-      // missile, so his own fire is worth something once he can lock one.
+      // Silvio, 2.12.2026: the heaviest FS1 fighter missile, so his own fire
+      // is worth something against a reactor.
       sec:'phoenix',
-      // Silvio, 2.12.2026, after dying in the campaign: he came back at the
-      // left edge while she was already three quarters of the way to the
-      // right, and was shot down on the way over without ever reaching her
-      // reactors again. So he comes back beside her instead.
-      respawn:'LU',
-      ziel:'Destroy the Lucifer\'s reactors',
-      // F164: counted by reactor. 'vernichtet' would sit on 0/5 until the
-      // last one took her with it, because she is one single id.
-      zielKurz:'Reactors', zielZu:'LU', zielSoll:5, zielZaehl:'reaktoren',
-      zielCol:'destroy',
+      fac:'hol', o:'clear', live:30, mod:'subspace',
+      start:[184.4,253.1],
+      abgleich:{datei:'fs1/sm3-09a.fs2', namen:{LU:'Lucifer', W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', E:'Epsilon', D1:'Delta 1', D2:'Delta 2', D3:'Delta 3', D4:'Delta 4', AJ:'Arjuna', AJ2:'Arjuna#2', AJ3:'Arjuna#3', DV:'Deva'}, gewollt:{'befehl:W:*':'Silvio 24.12.2026: nur die shivanischen Jaeger', 'befehl:WB:*':'Silvio 24.12.2026: nur die shivanischen Jaeger', 'befehl:LU:+wp':'Silvio 23.12.2026: Absprung an ihrem Zielpunkt'}},
+      ziel:'Destroy the Lucifer',
+      zielKurz:'Lucifer', zielZu:'LU', zielSoll:5, zielZaehl:'reaktoren', zielCol:'destroy',
       brief:{text:'The Lucifer is in the subspace corridor to Sol. Her shields do not '+
                   'work here and her reactors are open.\n'+
                   'Delta wing carries the bombs that can finish her. Keep them alive '+
                   'long enough to deliver.\n'+
                   'If she reaches Sol, Earth is lost.',
-             ziele:['Destroy the Lucifer\'s reactors',
-                    'Keep Delta wing alive']}, u:[
-       // The Lucifer on her timed crossing to the right (F164). She is
-       // already in the field when we come through - noWarp - standing in
-       // the left half, her bow to the right, at half the field's height
-       // with the same room above and below. crossSecs puts her place on
-       // the mission's clock: flank on the left edge at the first second,
-       // bow on the right edge as the time runs out, the whole hull in the
-       // picture the whole way. reactorOnly: no shield, nothing to shoot at
-       // on her but the five reactors, and the last one takes her with it.
-       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan',
-        reactorOnly:true, crossSecs:120, noWarp:true, faceRight:true,
-        y:277, label:'SD Lucifer'},
-       // Delta wing, the four Ursa of the original, "armed with Harbinger
-       // bombs" as the original's own briefing puts it (F164): four each but
-       // Four each, one every ten seconds - Silvio's own numbers (2.12.2026:
-       // "Es muss also sowohl an der Nachladezeit der Harbinger Bomben
-       // geschraubt werden (max. 10 Sekunden mein Rat)"), because at 35
-       // seconds they were shot down long before their third bomb and the
-       // fifth reactor never fell. Measured consequence, reported to him: all
-       // sixteen bombs are away inside half a minute and Delta can finish her
-       // on its own - he kept four per bomber all the same ("Nein, nimmst du
-       // nicht", to cutting it to two). Two reactors' worth per bomber, and
-       // size:1 because n counts WINGS and not ships - without it each of the
-       // four was a wing of three or four Ursa, so Delta came to twelve to
-       // sixteen bombers with two Harbingers each and she died in five
-       // seconds (measured in v400).
-       // one Harbinger takes a reactor with it. Five reactors and eight
-       // bombs, so losing a bomber costs margin and not the mission - which
-       // is what the player is in the field for. Each one its own id so
-       // the button can read 4/4 and fall as they go (F151: a counter counts
-       // ids, so one id with four ships could only ever show 0/1).
-       {id:'D1', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:4, bombCd:10, y:180, label:'GTB Delta 1'},
-       {id:'D2', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:4, bombCd:10, y:250, label:'GTB Delta 2'},
-       {id:'D3', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:4, bombCd:10, y:320, label:'GTB Delta 3'},
-       {id:'D4', mark:'protect', c:'bo', n:1, size:1, spr:'boursa', side:'ally',
-        bomb:'harbinger', bombs:4, bombCd:10, y:390, label:'GTB Delta 4'},
-       // The rest of the escort, at the original's own strength: Alpha, Beta
-       // and Epsilon fly four apiece there, and with half of each every
-       // allied ship was dead in every run (measured in v402: ten of ten,
-       // every time) while Silvio went down ten times - which only the
-       // practice mode forgives, the campaign ends at four. Fifteen friendly
-       // craft against seven at a time spread the fire the way the original
-       // does, and the escort lasting longer is what keeps Delta alive long
-       // enough for its third bomb.
-       {id:'A2', c:'fi', n:1, size:3, spr:'fiherc',    side:'ally', label:'Alpha 2'},
-       {id:'B1', c:'fi', n:1, size:4, spr:'fiulysses', side:'ally', label:'Beta 1'},
-       {id:'E1', c:'fi', n:1, size:4, spr:'fitoth',    side:'ally', label:'Epsilon 1'},
-       // Four Shivan wings of four out of her fighter bay instead of two of
-       // three, each one replaced when it falls, and endless supply on top -
-       // the original sends Deva in 99 waves.
-       {id:'R1', c:'fi', n:1, size:4, spr:'fidragon',    fac:'shivan',
-        replace:1, label:'Arjuna 1'},
-       {id:'R2', c:'fi', n:1, size:4, spr:'fidragon',    fac:'shivan',
-        t:30, replace:1, label:'Arjuna 2'},
-       {id:'V1', c:'fi', n:1, size:4, spr:'fimanticore', fac:'shivan',
-        t:12, replace:1, label:'Deva 1'},
-       {id:'V2', c:'fi', n:1, size:4, spr:'fimanticore', fac:'shivan',
-        t:45, replace:1, label:'Deva 2'}
+             ziele:['Destroy the Lucifer']}, u:[
+       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', noShield:true, reactorOnly:true, noWarp:true, faceRight:true, x:522.5, y:253.1, label:'SD Lucifer', bef:{t:'wp', p:[[645.5,253.1]], dep:0}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:175.6, y:212.7, noShield:true, bef:{t:'chase', z:'AJ+AJ2+AJ3+DV'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:169.1, y:291.7, noShield:true, bef:{t:'chase', z:'AJ+AJ2+AJ3+DV'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:162.5, y:309.3, noShield:true, bef:{t:'chase', z:'AJ+AJ2+AJ3+DV'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:149.3, y:195.1, noShield:true, bef:{t:'chase', z:'AJ+AJ2+AJ3+DV'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:144.9, y:182.0, noShield:true, bef:{t:'chase', z:'AJ+AJ2+AJ3+DV'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:149.3, y:322.5, noShield:true, bef:{t:'chase', z:'AJ+AJ2+AJ3+DV'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:144.9, y:335.6, noShield:true, bef:{t:'chase', z:'AJ+AJ2+AJ3+DV'}},
+       {id:'E', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', x:127.3, y:225.9, noShield:true, bef:{t:'guard', z:'player'}},
+       {id:'E', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', x:122.9, y:239.0, noShield:true, bef:{t:'guard', z:'player'}},
+       {id:'E', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', x:127.3, y:269.8, noShield:true, bef:{t:'guard', z:'player'}},
+       {id:'E', c:'fi', n:1, size:1, spr:'fitoth', side:'ally', x:122.9, y:283.0, noShield:true, bef:{t:'guard', z:'player'}},
+       {id:'D1', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:213.6, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 1', bef:{t:'stay'}},
+       {id:'D2', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:239.9, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 2', bef:{t:'stay'}},
+       {id:'D3', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:266.3, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 3', bef:{t:'stay'}},
+       {id:'D4', c:'bo', n:1, size:1, spr:'boursa', side:'ally', x:65.9, y:292.6, noShield:true, bomb:'harbinger', bombs:4, bombCd:10, label:'GTB Delta 4', bef:{t:'stay'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', x:478.6, y:212.7, noShield:true, bef:{t:'none'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', x:487.4, y:204.8, noShield:true, bef:{t:'none'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', x:496.2, y:196.9, noShield:true, bef:{t:'none'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-40, atBack:40, noShield:true, bef:{t:'none'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-52, atBack:40, noShield:true, bef:{t:'none'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-64, atBack:40, noShield:true, bef:{t:'none'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-40, atBack:40, noShield:true, bef:{t:'none'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-52, atBack:40, noShield:true, bef:{t:'none'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, at:'LU', atSide:-64, atBack:40, noShield:true, bef:{t:'none'}},
+       {id:'DV', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', x:483.0, y:296.1, at:'LU', atSide:52, atBack:40, replace:1, noShield:true, bef:{t:'guard', z:'LU'}}
      ], ev:[
-       // The clock, and the same clock as a button of its own (F164).
-       {t:'sek', a:1, w:'timer', a2:'120|LUCIFER REACHES SOL'},
-       {t:'sek', a:1, w:'uhrKnopf', a2:'Lucifer reaches Sol', col:'destroy'},
-       {t:'sek', a:1, w:'nebenziel', a2:'Keep Delta wing alive',
-        kurz:'Delta', zu:'D1+D2+D3+D4', soll:4, zaehl:'uebrig', col:'protect'},
-       {t:'sek', a:3, w:'nachschub', a2:'shivan'},
-       // Her reactors are gone, and with the last one she is. The main
-       // objective counts itself out: all five green, some of them yellow,
-       // none of them red.
-       {t:'vernichtet', a:'LU', w:'timerStopp', a2:''},
-       {t:'vernichtet', a:'LU', w:'zielEnde', a2:'The Lucifer is destroyed'},
-       {t:'vernichtet', a:'LU', w:'nebenEnde', a2:''},
+       {t:'sek', a:2, w:'befehl', wa:'D1+D2+D3+D4', bef:{t:'chase', z:'LU'}},
+       {t:'alleZerstoert', a:'AJ', d:3, w:'einwarpen', a2:'AJ2'},
+       {t:'alleZerstoert', a:'AJ2', d:3, w:'einwarpen', a2:'AJ3'},
+       {t:'vernichtet', a:'LU', w:'zielerfuellt', a2:'The Lucifer is destroyed'},
+       {t:'vernichtet', a:'LU', w:'nachschub', a2:'aus'},
        {t:'vernichtet', a:'LU', d:2, w:'abzug', a2:''},
-       // She is through: her vortex opens at the right edge as the time runs
-       // out. Both ways out of the mission are written, because either can
-       // come first by a second.
-       {t:'verlaesst', a:'LU', w:'timerStopp', a2:''},
-       {t:'verlaesst', a:'LU', w:'zielEnde', a2:'The Lucifer has reached Sol'},
-       {t:'verlaesst', a:'LU', w:'nebenEnde', a2:''},
-       {t:'verlaesst', a:'LU', d:2, w:'abzug', a2:''},
-       {t:'zeit', a:0, w:'zielEnde', a2:'The Lucifer has reached Sol'},
-       {t:'zeit', a:0, w:'nebenEnde', a2:''},
-       {t:'zeit', a:0, d:2, w:'abzug', a2:''},
-       // The net, far beyond anything the mission needs - a time net that
-       // fires early takes the real trigger's place (Silvio, 19.11.2026).
-       {t:'sek', a:400, w:'abzug', a2:''}
+       {t:'verlaesst', a:'LU', w:'zielverfehlt', a2:'The Lucifer has reached Sol'},
+       {t:'verlaesst', a:'LU', w:'nachschub', a2:'aus'},
+       {t:'verlaesst', a:'LU', d:1, w:'abzug', a2:''}
      ]},
 
   // ── SILENT THREAT: REBORN, ROUND 1 (F173) ─────────────────
@@ -12162,6 +12032,23 @@ function evMeta(ev){
           soll:(ev.soll==='auto' ? evIds(ev.zu).filter(evSeen).length : (ev.soll||0)), zaehl:ev.zaehl||'', col:ev.col||'',
           knoten:ev.knoten||'', teil:ev.teil||0, subs:ev.subs||''};
 }
+// Wer am Ort eines anderen Schiffs starten soll, uebernimmt dessen
+// letzte Position - leicht gestreut, damit sie nicht stapeln.
+function evPlace(list){
+  const src = (list[0] && list[0].at) ? EV_POS[list[0].at] : null;
+  if(!src) return;
+  for(const q of list){
+    // v208: a place on the field already (world units)
+    q.x = src[0] + (Math.random()*2-1)*26;
+    q.y = src[1] + (Math.random()*2-1)*22; q._k = 1;
+    // F211 (Silvio, M5: the second Shivan wave behind the Plato, not in front
+    // of her escape pod): atBack grid points behind the ship, against her nose
+    if(q.atBack && src[2] != null){ q.x -= Math.cos(src[2])*q.atBack*FIELD_K; q.y -= Math.sin(src[2])*q.atBack*FIELD_K; }
+    // FS1 round 2 ('near ship X at distance d' of the original): atSide grid
+    // points across her nose, + to her right (below a ship heading right)
+    if(q.atSide && src[2] != null){ q.x -= Math.sin(src[2])*q.atSide*FIELD_K; q.y += Math.cos(src[2])*q.atSide*FIELD_K; }
+  }
+}
 function evFire(ev){
   // Ausloeser und Wirkung koennen verschiedene Ziele haben. wa ist das
   // Ziel der Wirkung, a das des Ausloesers.
@@ -12169,21 +12056,9 @@ function evFire(ev){
   switch(ev.w){
     case 'einwarpen': {
       const held = EV_HELD[arg];
-      // Wer am Ort eines anderen Schiffs starten soll, uebernimmt dessen
-      // letzte Position - leicht gestreut, damit sie nicht stapeln.
-      const src = (held && held[0] && held[0].at) ? EV_POS[held[0].at] : null;
-      if(held){ for(const q of held){
+      if(held){ evPlace(held);
+                for(const q of held){
                   q.time = spawnT + (q.delay||0);
-                  // v208: a place on the field already (world units)
-                  if(src){ q.x = src[0] + (Math.random()*2-1)*26;
-                           q.y = src[1] + (Math.random()*2-1)*22; q._k = 1;
-                           // F211 (Silvio, M5: the second Shivan wave behind the
-                           // Plato, not in front of her escape pod): atBack grid
-                           // points behind the ship, against her nose
-                           if(q.atBack && src[2] != null){ q.x -= Math.cos(src[2])*q.atBack*FIELD_K; q.y -= Math.sin(src[2])*q.atBack*FIELD_K; }
-                           // FS1 round 2 ('near ship X at distance d' of the original): atSide grid
-                           // points across her nose, + to her right (below a ship heading right)
-                           if(q.atSide && src[2] != null){ q.x -= Math.sin(src[2])*q.atSide*FIELD_K; q.y += Math.cos(src[2])*q.atSide*FIELD_K; } }
                   spawnQ.push(q); }
                 delete EV_HELD[arg];
                 spawnQ.sort(function(a,b){ return a.time-b.time; }); }
@@ -12639,6 +12514,7 @@ function evFire(ev){
       evReinf = false;
       EV_HELD = {};
       EV_REPL = {};
+      playerJumpNode = '';     // F238 (M31): an open node held the wave for ever after the withdrawal
       // F153: every order still open gets its result first. Marking the
       // events done below would otherwise take away the one chance it had
       // to turn green or red (F150, the Nelson).
@@ -12677,6 +12553,9 @@ function evFire(ev){
       // (objBarLabel). 'tipp' keeps it out of the pause screen and out of
       // the order colours - it is no order (F149/F151).
       playerJumpNode = String(arg||'');
+      // F238 (M31): the main objective already counts down to this node
+      const _mo = (typeof mlogOpen === 'function') ? mlogOpen() : null;
+      if(_mo && _mo.knoten === playerJumpNode) break;
       const _jn = (typeof jnById === 'function') ? jnById(playerJumpNode) : null;
       objMeta(Object.assign(evMeta(ev), {knoten: playerJumpNode}));
       mlogSide('tipp', (_jn && _jn.label) ? _jn.label : 'jump node');
@@ -12840,6 +12719,7 @@ function tickReplace(){
     r.hp *= r.mul;
     const q = [];
     scriptUnit(Object.assign({}, r.u, {wait:false, t:0, hp:r.hp}), currentFaction, q);
+    evPlace(q);   // F238 (M32): the next Deva comes out of the Lucifer where she is now
     for(const e of q){ e.time = spawnT + 1; spawnQ.push(e); }
     spawnQ.sort(function(a,b){ return a.time-b.time; });
   }

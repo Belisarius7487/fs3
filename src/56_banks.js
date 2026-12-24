@@ -350,7 +350,8 @@ function allyBombCfg(key, cd){
   if(!w || !w.fs || typeof WPN === 'undefined' || !WPN.bomber) return null;
   const base = WPN.bomber.sec;
   const r = cd ? [cd*TICK_HZ, cd*TICK_HZ] : base.rate;
-  return {sec:{type:'bomb', rate:r, dmg:w.fs.d, aDmg:w.fs.d,
+  const d = secDmg(w, w.fs.d);   // F238: the sheet's damage, not the raw table value (3200)
+  return {sec:{type:'bomb', rate:r, dmg:d, aDmg:d,
                spd:base.spd, turn:base.turn}};
 }
 // Is this FS1 weapon out yet, for the player (who 'p') or the computer

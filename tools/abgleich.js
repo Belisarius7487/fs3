@@ -497,6 +497,13 @@ function runInPage({MAXS, mode, weg, D, STOER}){
       player.x = 60; player.y = HUD_H + 60; player.hp = player.maxHp; player.sh = player.maxSh;
       // the order-player visits the targets of open buttons (fly-overs count)
       if((mode === 'auftrag' || mode === 'schwach') && R._visit){ const v = R._visit.find(q => !q.dead); if(v){ player.x = v.x + 30; player.y = v.y; } }
+      // F238 (M31): a node opened for the player ('absprung') is flown to by everyone
+      // but the idle one, eight seconds after it opens
+      if(mode !== 'untaetig' && typeof playerJumpNode !== 'undefined' && playerJumpNode){
+        if(R._node == null) R._node = spawnT;
+        const n = jnById(playerJumpNode);
+        if(n && spawnT - R._node > 8*TICK_HZ){ player.x = n.x*FIELD_K; player.y = n.y*FIELD_K; }
+      }
       try { update(); } catch(e){ R.errs.push(String(e.message)); break; }
       // the game registers a new main objective (event 'ziel') only while it draws the bar
       // (drawFieldBanner); without it a mid-mission objective never got its button here,
@@ -619,6 +626,14 @@ function runInPage({MAXS, mode, weg, D, STOER}){
         else { o.scanned = true; if(o.subs) for(const x of o.subs) x.scanned = true; }
       }
       for(const o of allies) if((o.scan || o.scanSubs) && !o.dead && !(o.warp > 0)) o.scanned = true;
+    }
+    // F238 (M32): the Lucifer in subspace can only be hurt at a reactor. From second
+    // ten on the player keeps his guns on one: a Hercules with two Prometheus and a
+    // Banshee puts out 68 a second (data sheet), the strong player lands 45 of them,
+    // the weak one 20.
+    if(mode !== 'untaetig' && s >= 10) for(const o of enemies) if(o.reactorOnly && !o.dead && o.reactors){
+      const q = o.reactors.find(r => !r.dead);
+      if(q){ const p = reactorPos(o, q); damageEnemy(o, mode === 'schwach' ? 20 : 45, p.x, p.y, true, 'laser', null); }
     }
     if((mode === 'auftrag' || mode === 'schwach' || mode === 'kaempfer' || mode === 'zerstoerer' || mode === 'verlust') && s % 3 === 2){
       // the open buttons: scan, fly over, destroy, disable

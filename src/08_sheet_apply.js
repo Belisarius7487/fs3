@@ -103,6 +103,7 @@ function applySheet(o){
   o.maxHp = rec.h*bk;
   o.hp = o.maxHp*hf;
   const sf = (o.maxSh > 0 && o.sh != null) ? Math.max(0, Math.min(1, o.sh/o.maxSh)) : 1;
+  if(typeof waveMod !== 'undefined' && waveMod === 'subspace') o.noShield = true;   // F238 (M32): no shield works in there
   o.maxSh = o.noShield ? 0 : (rec.s || 0)*bk;   // the original file marks her no-shields
   o.sh = o.maxSh*sf;
   if(bk !== 1 && o.maxSh > 0) o.shRe = (o.shRe || SMALL_SH_RE)*bk;
@@ -164,7 +165,7 @@ function sheetPlayer(){
   player.baseHp = rec.h*bk;
   player.maxHp = rec.h*bk;
   player.hp = Math.max(1, player.maxHp*hf);
-  player.maxSh = (rec.s || 0)*bk;
+  player.maxSh = (typeof waveMod !== 'undefined' && waveMod === 'subspace') ? 0 : (rec.s || 0)*bk;   // F238 (M32)
   player.sh = player.maxSh*sf;
   if(player._shReBase == null && player.shRecharge != null) player._shReBase = player.shRecharge;
   if(player._shReBase != null) player.shRecharge = player._shReBase*bk;

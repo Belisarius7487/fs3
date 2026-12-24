@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F238 | **FS1 Runde 7 (M31 The Great Hunt, M32 Good Luck) neu gebaut**, damit ist der FS1-Strang im Neubau komplett (Silvio, 24.12.2026: „Ok, dann Bau. Denk aber dran, dass Good Luck im Subraum spielt, also keine Planeten oder Sonnen zu sehen sein dürfen.“). Messwerte und Abweichungen vom Entwurf im Abschnitt F238 | v613 |
 | F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -108,6 +109,21 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 
 - **Gebaut v599:** Auslöser `gescannt` kennt `ohneRest` (zu wenige Schiffe übrig, um n je zu erreichen) und `vorhandene`; neuer Auslöser `keineFracht` (keine der Kennungen hat ein lebendes Schiff); `soll:'auto'` am Scan-Knopf zählt die gesehenen Kennungen. M7: Falle (umbenennen, kette, AJ1) löst mit `ohneRest` auch ohne n Scans aus, bei `keineFracht` nach 5 s wird der Scan-Auftrag rot (`merken lost`), die Wächter bleiben. **Neue Prüfung:** Spieler `zerstoerer` in `tools/abgleich.js` (nur Missionen mit Scan-Auftrag, ein Lauf): zerstört jedes Scanziel jede Sekunde, scannt nie. Gegen v597 rot (Mission endet nicht), gegen v599 grün (Ende bei 68 s). Auch alle anderen Scan-Missionen laufen jetzt damit.
 - **v600:** `zerstoerer` zerstört nur noch, was der Spieler wirklich treffen kann (eigene Schiffe nimmt sein Feuer nie mit, Unverwundbares scannt er), weiter rot gegen v598. **Zweiter Spieler `verlust`:** je ein Lauf je eigenem Schlüsselschiff, das 2 s nach seiner Ankunft verloren geht; gegen eine absichtlich kaputte M26 rot. Fund: M13 endete nie, wenn die Pinnacle früh fällt (Transporter warteten ewig). Jetzt: Auftrag rot, Transporter springen ab, Mission endet.
+
+## F238 — FS1 Runde 7: M31 The Great Hunt, M32 Good Luck (24.12.2026), v613, Urteil offen
+
+Entwurf mit allen Entscheidungen: `/mnt/project-files/umbau/neubau/Runde7-Entwurf.md`. Originale: `fs1/sm3-08a.fs2`, `fs1/sm3-09a.fs2`.
+
+**Silvios Worte:** M31: „Wichtig wäre, dass die Mission nicht zu früh enden kann bspw. dadurch, dass der Spieler in den Sprungknoten fliegt.“ „Im Original war die Entfernung zum Sprungknoten und die Gefahren die sich bis dahin dem Spieler in den Weg stellten, das, was die Mission ausgemacht hat. [...] Ich will aber, dass die Mission packend bleibt.“ Zu den drei Sperren: „Müssen wir austesten. So rein vom Lesen her, würde ich sagen das passt. Wie es sich spielerisch dann verhält, sehen wir nach dem bau.“ M32: Alpha und Beta jagen nur die shivanischen Jäger; die Lucifer springt an ihrem Zielpunkt ab; keine Planeten oder Sonnen.
+
+- **M31:** Drei Sperren aus den Originalstaffeln, die Ursas rücken Stück für Stück nach, der Knoten öffnet erst nach der letzten. Gemessen: starker Spieler 116 bis 122 s, schwacher 123 bis 131 s, untätiger 196 bis 204 s (Auftrag verfehlt).
+- **M32:** Die Lucifer springt nach 155 s ab (Auftrag verfehlt), wenn nicht alle fünf Reaktoren zerstört sind; ein treffender Spieler schafft es nach 112 bis 142 s, der schwache Prüfspieler (20 Schaden je s) schafft es nicht. Subraum: Tunnel, keine Sonne, kein Planet, keine Schilde (niemand).
+- **Abweichungen vom Entwurf, durch Messung:** M31 shivanische Staffeln um je ein bis zwei Jäger kleiner und verlorene eigene Staffeln einmal ersetzt (die Flügelmänner waren sonst nach rund 35 s alle tot, wie M29); Epsilon wird ersetzt, solange eine Sperre steht (sonst endete die Mission bei einem untätigen Spieler nicht immer); Knoten 100 m weiter links, damit er ganz im Feld liegt; Prophecy tiefer, damit der Weg frei bleibt.
+- **M32 Geschütze der Lucifer:** Der Entwurf nannte die schwachen Lasertürme der Originalmission. Das widerspricht GRUNDREGELN („kämpft immer mit seiner Standardbewaffnung“), gebaut ist die Standardbewaffnung. Für den Spieler bleibt gemessen etwa gleich viel Reaktorschaden übrig.
+- **Global geändert:** Reaktor = 1,085 % der Hülle laut Tabelle statt fest 4000; Bomben eigener Bomber rechnen mit dem Datenblatt-Schaden; keine Schilde im Subraum; `abzug` schließt einen offenen Knoten; Ersatzstaffeln kommen beim Trägerschiff heraus.
+- **Prüfungen:** neue Szenarien „F238 M31/M32“ in `fieldsim.js` ersetzen die von F162 bis F164, die Uhr, Staffeln und Rückkehrpunkt der alten Missionen maßen. Prüfspieler in `tools/abgleich.js` beschießt jetzt Reaktoren und fliegt in einen offenen Knoten.
+- **`warpsim` 31-32 meldet Tempofunde** derselben Art wie bei M28 und M30 in v612: Manticore beim Einsprung, Typhon nach dem Einsprung, kleine Schiffe beim Absprung im Knoten. Nachgemessen: beim Absprung steht ein kleines Schiff genau einen Schritt (0,01 s) still, dann läuft es weiter in den Wirbel. Gemeinsamer Ablauf, nicht geändert.
+- **Nicht gesehen:** die echten Modelle (Entwicklungsserver aus der Cloud nicht erreichbar).
 
 ## F234 — Items abschaffen, Punktverlust beim Tod, Supportschiffe in Spielernähe (23.12.2026), v610, M10 abgenommen, Testlauf ab M13 und Rufpreise offen
 

@@ -8415,383 +8415,118 @@ scenario('F161 M32: with the player sitting out - who kills what, measured', 'm=
   r.throughAt = EV_LEFT.BA ? 'yes' : 'no';
   return r;`);
 
-// F162 (v394) M33 "The Great Hunt". Measured, not judged by eye: the
-// Lucifer's departure vortex has to sit in the Sol node (F160/F161), the
-// four Ursas have to come out of the Bastion's bay and reach it, and the
-// Prophecy must hold her guns on the Bastion and never on a bomber
-// (Silvio, 1.12.2026).
-// Against v393 every one of these fails: mission 33 was The Relay Station
-// there, with no node, no bombers and no Prophecy. And without faceRight
-// the Lucifer looks away from the node: measured that way, her vortex
-// opened 682 world units short of it and vortexInNode was false.
-scenario('F162 M33 v394: the Lucifer jumps into the Sol node, the bombers run for it', 'm=31', `
+// F238 (v613): the scenarios of F162, F163 and F164 that measured the old M33
+// and M34 (their clock, their wings, the raw warhead, the respawn beside her)
+// are retired with those missions. What Silvio asked for there and what still
+// holds is checked on the rebuilt M31 and M32 here.
+// Silvio, 24.12.2026: "Wichtig waere, dass die Mission nicht zu frueh enden
+// kann bspw. dadurch, dass der Spieler in den Sprungknoten fliegt."
+// Against v612 the reactor and shield checks fail and so does barredBehindThree.
+scenario('F238 M31: the node stays shut until the last barrier has fallen, then only the node ends it', 'm=31', `
   const r = {};
   const bb = (draw(), window._briefBtnRect);
   if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
-  FS.step(30);
-  const lu = byId('LU')[0];
-  r.luciferInField = !!lu;
-  r.luciferFacesRight = !!lu && !lu.flip === (spriteFacing(lu.img)==='right');
-  r.luciferHoldsHerFire = !!lu && lu.noFire === true;
-  r.vortexSitsInTheNode = !!lu && !!jnAt(lu.x + fsOutLead(lu), lu.y, 'SO', JN_IN);
-  r.vortexOffNodeMiddle = lu ? Math.round(lu.x + fsOutLead(lu) - MISSION_NODES[0].x*FIELD_K) : null;
-  r.nodeArrivalRadius = Math.round(jnSize()*0.5*JN_IN);
-  // Read now, not at the end: the order leaves the line once it is closed.
-  r.theOrder = missionObj;
-  // The line is drawn in capitals, so compare it that way.
-  r.theOrderStands = String(missionObj||'').toUpperCase() ===
-                     'ESCORT THE HARBINGER BOMBERS TO THE JUMP NODE';
-  const launched = {}, through = {};
-  let luciGone = null, prophecyAt = null, gunTarget = null, aimedAtBomber = false;
-  for(let k=30; k<24000; k++){
-    player.invT = 999;
-    if(luciGone===null && byId('LU').length===0) luciGone = Math.round(k/TICK_HZ);
-    for(const id of ['D1','D2','D3','D4']){
-      if(!launched[id] && byId(id).length) launched[id] = Math.round(k/TICK_HZ);
-      if(!through[id] && EV_LEFT[id]) through[id] = Math.round(k/TICK_HZ);
+  const node = MISSION_NODES[0], nx = node.x*FIELD_K, ny = node.y*FIELD_K;
+  // He sits in the node from the start, and every small enemy falls at once.
+  const seen = {};
+  let openAt = null, early = false;
+  for(let k=0; k<200*TICK_HZ; k+=5){
+    player.x = nx; player.y = ny; player.invT = 999;
+    if(k % 50 === 0){
+      for(const e of enemies) if(e.uid) seen[e.uid] = true;
+      FS.killSmall();
     }
-    const pr = byId('PR')[0];
-    if(pr){
-      if(prophecyAt===null) prophecyAt = Math.round(k/TICK_HZ);
-      const g = capGunTarget(pr);
-      if(g){
-        if(gunTarget===null) gunTarget = g.uid || g.img || 'player';
-        if(['D1','D2','D3','D4'].indexOf(g.uid) >= 0) aimedAtBomber = true;
-      }
-    }
-    // F163: the mission waits for the player's own jump now, so once his
-    // button is up this scenario flies him into the node.
-    if(objBarList().some(o=>o.knoten)){
-      player.x = MISSION_NODES[0].x*FIELD_K; player.y = MISSION_NODES[0].y*FIELD_K;
-    }
-    if(waveOver){ r.missionEndsAt = Math.round(k/TICK_HZ); break; }
-    FS.step(1);
+    if(waveOver){ early = true; break; }
+    FS.step(5);
+    if(playerJumpNode){ openAt = Math.round(k/TICK_HZ); break; }
   }
-  r.luciferGoneAt = luciGone;
-  r.luciferLeavesInTime = luciGone !== null && luciGone < 35;
-  r.allFourBombersLaunch = Object.keys(launched).length === 4;
-  r.bombersLaunchedAt = JSON.stringify(launched);
-  r.bombersThroughAt = JSON.stringify(through);
-  // F162: EV_LEFT is set on BOTH ways off the field - inside the node and
-  // over the edge - so it says nothing about which one it was. The line in
-  // the log is written on the node's way only (Silvio, 1.12.2026: "Delta
-  // springt nicht heraus, sondern verlaesst das Spielfeld einfach indem es
-  // rechts unten aus dem Bildrand fliegt").
-  const _pl = (typeof PL !== 'undefined' && PL ? PL.events : []).map(e=>String(e.txt||''));
-  r.throughTheNodeCount = _pl.filter(t=>/through the Sol Jump Node/.test(t)).length;
-  r.everyBomberLeavesInsideTheNode = r.throughTheNodeCount === Object.keys(through).length
-                                     && r.throughTheNodeCount > 0;
-  r.plog = _pl.join(' | ').slice(0, 300);
-  r.prophecyArrivesAt = prophecyAt;
-  r.prophecyArrives = prophecyAt !== null;
-  r.prophecyGunTarget = gunTarget;
-  r.prophecyHoldsOnTheBastion = gunTarget === 'BA';
-  r.prophecyNeverAimedAtABomber = aimedAtBomber === false;
-  r.missionEnds = r.missionEndsAt !== undefined;
-  r.log = MLOG.log.map(l=>String(l.txt||'')).join(' | ').slice(0, 300);
-  return r;`);
-
-// What M33 does on its own, with the player out of the action - the floor
-// of the mission (F161, Silvio, 1.12.2026). Measurements, not pass marks:
-// the numbers move from run to run. The benchmark is that an idle player
-// gets a partial success at most, and three of the four bombers through is
-// what the last runs measured.
-scenario('F162 M33: with the player sitting out - what the bombers cost, measured', 'm=31', `
-  const r = {};
-  const bb = (draw(), window._briefBtnRect);
-  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
-  const low = {}, closest = {}, seen = {}, through = {};
-  for(let k=0; k<24000; k++){
-    player.invT = 999;
-    for(const id of ['KA','DV','AJ','KR','RA','BH','AS','IN','DU','KL','GE','VI','PR'])
-      if(!seen[id] && byId(id).length) seen[id] = Math.round(k/TICK_HZ);
-    for(const id of ['D1','D2','D3','D4']){
-      if(EV_LEFT[id] && !through[id]) through[id] = Math.round(k/TICK_HZ);
-      const d = byId(id)[0];
-      if(!d) continue;
-      const pct = Math.round(100*d.hp/d.maxHp);
-      if(low[id]===undefined || pct < low[id]) low[id] = pct;
-      for(const e of enemies){
-        if(e.type!=='fighter' && e.type!=='bomber') continue;
-        const dd = Math.round(Math.hypot(e.x-d.x, e.y-d.y));
-        if(closest[id]===undefined || dd < closest[id]) closest[id] = dd;
-      }
-    }
-    // F163: the end waits for the player's jump, and he is sitting out
-    // here - so this stops where the bombers are settled, which is what it
-    // measures.
-    if(['D1','D2','D3','D4'].every(id=>!!EV_LEFT[id] || byId(id).length===0)
-       && Object.keys(seen).length >= 11){ r.endAt = Math.round(k/TICK_HZ); break; }
-    if(waveOver){ r.endAt = Math.round(k/TICK_HZ); break; }
-    FS.step(1);
-  }
-  r.wingsAt = JSON.stringify(seen);
-  r.bombersThrough = Object.keys(through).length + ' of 4';
-  r.bombersThroughAt = JSON.stringify(through);
-  r.bomberLowestHullPct = JSON.stringify(low);
-  r.closestEnemyToEachBomber = JSON.stringify(closest);
-  const ba = byId('BA')[0];
-  r.bastionHullPct = ba ? Math.round(100*ba.hp/ba.maxHp) : 'gone';
-  r.log = MLOG.log.map(l=>String(l.txt||'')).join(' | ').slice(0, 300);
-  return r;`);
-
-// F163 (v396) Silvio, 1.12.2026: "Der Spieler sollte erst nachdem die Ursas
-// alle durch den Knoten gesprungen sind, am Knoten abspringen koennen.
-// Bestenfalls sollte im Button oben eine Entfernungsanzeige stehen [...] und
-// erst wenn der Spieler im Knoten angekommen ist, sollte der automatische
-// Absprung passieren."
-// Against v395 every one of these fails: there was no such button and the
-// player could not leave through a node at all.
-scenario('F163 M33 v396: the node button comes with the bombers, and the player jumps in the node', 'm=31', `
-  const r = {};
-  const bb = (draw(), window._briefBtnRect);
-  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
-  const nodeBtn = () => objBarList().filter(o=>o.knoten)[0] || null;
-  const node = MISSION_NODES[0];
-  FS.step(10*TICK_HZ);
-  r.noButtonWhileTheBombersRun = !nodeBtn();
-  // Sitting in the node early must not end anything: the bombers come first.
-  player.x = node.x*FIELD_K; player.y = node.y*FIELD_K;
-  FS.step(3*TICK_HZ);
-  r.sittingInTheNodeEarlyDoesNothing = !waveOver;
-  player.x = 200*FIELD_K; player.y = 150*FIELD_K;
-  let btnAt = null, label = null;
-  for(let k=0; k<24000; k++){
-    player.invT = 999;
-    if(!btnAt && nodeBtn()){ btnAt = Math.round(k/TICK_HZ); label = objBarLabel(nodeBtn()); }
-    if(btnAt !== null) break;
-    if(waveOver) break;
-    FS.step(1);
-  }
-  r.buttonAppears = btnAt !== null;
-  r.buttonAppearsAt = btnAt;
-  r.buttonLabel = label;
-  r.labelCarriesADistance = /\\s\\d+M$/.test(String(label||''));
-  r.bombersAllAccountedFor = ['D1','D2','D3','D4'].every(id=>!!EV_LEFT[id] || byId(id).length===0);
-  r.missionStillRunning = !waveOver;
-  // The distance has to follow him, not stand still.
-  const far = objBarLabel(nodeBtn());
-  player.x = (node.x - 120)*FIELD_K; player.y = node.y*FIELD_K;
-  const near = objBarLabel(nodeBtn());
-  r.distanceFollowsThePlayer = far !== near;
-  r.labelNearTheNode = near;
-  // And now into it: no key, no click.
-  player.x = node.x*FIELD_K; player.y = node.y*FIELD_K;
-  let endAt = null;
-  for(let k=0; k<1200; k++){
-    player.invT = 999;
-    player.x = node.x*FIELD_K; player.y = node.y*FIELD_K;
-    FS.step(1);
-    if(waveOver){ endAt = k; break; }
-  }
-  r.jumpsOutByItself = endAt !== null;
-  r.endStepsAfterArrival = endAt;
-  r.plog = (typeof PL !== 'undefined' && PL ? PL.events : []).map(e=>String(e.txt||'')).join(' | ').slice(-200);
-  return r;`);
-
-// F163, second part (v397). Silvio, 1.12.2026: "Ich war noch etliche hundert
-// Meter vom Knoten entfernt und wurde automatisch rausgewarpt. Ich will, dass
-// der automatische Warpout nur im Sol-Knoten passiert, damit der Spieler
-// gezwungen wird, zum Knoten zu fliegen. Alle kleinen Schiffe sollten nachdem
-// alle Gegner zerstoert wurden zum Sol-Knoten fliegen."
-// Against v396 the first of these fails: the wave ended the moment the field
-// went clear, wherever the player happened to be.
-scenario('F163 M33 v397: a clear field does not end it, and our small craft make for the node', 'm=31', `
-  const r = {};
-  const bb = (draw(), window._briefBtnRect);
-  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
-  const node = MISSION_NODES[0];
-  const nx = node.x*FIELD_K, ny = node.y*FIELD_K;
-  const park = () => { player.x = 60*FIELD_K; player.y = 90*FIELD_K; player.invT = 999; };
-  // Out to the bombers being accounted for, the player parked in his corner.
-  let btnAt = null;
-  for(let k=0; k<24000; k++){
-    park();
-    if(objBarList().some(o=>o.knoten)){ btnAt = Math.round(k/TICK_HZ); break; }
-    if(waveOver) break;
-    FS.step(1);
-  }
-  r.buttonAppears = btnAt !== null;
-  // Now clear the field of every enemy there is, the Prophecy included.
-  for(let k=0; k<6000 && liveThreatCount(); k++){
-    park();
-    FS.killSmall();
-    for(const id of ['PR','IN','DU','KL','GE','KA','DV','AJ','KR','RA','BH','AS']) FS.killId(id);
-    FS.step(1);
-  }
-  r.fieldIsClear = liveThreatCount() === 0;
-  // Far from the node, so the only way out is to fly there.
-  const farBefore = Math.round(Math.hypot(nx - player.x, ny - player.y));
-  let smallsSeen = 0, leftInNode = 0, leftOutside = 0;
+  player.x = 60*FIELD_K; player.y = 90*FIELD_K;
+  r.sittingInItEarlyDoesNothing = !early;
+  r.nodeOpens = openAt !== null;
+  r.opensAtSec = openAt;
+  r.barredBehindThree = ['KR','RA','AS','IN','AR','KL','KL2','KL3'].every(id => seen[id] || evSeen(id));
+  // Open now. Away from it nothing ends, and our small craft make for it.
+  let inNode = 0, outside = 0;
   const marked = new Set();
-  for(let k=0; k<9000; k++){
-    park();
-    for(const a of allies){
-      if(!a.small || a.drone) continue;
-      smallsSeen = Math.max(smallsSeen, 1);
-      if(a.warpOut > 0 && !marked.has(a)){
-        marked.add(a);
-        if(jnAt(a.x, a.y, 'SO', JN_IN)) leftInNode++; else leftOutside++;
-      }
+  for(let k=0; k<20*TICK_HZ && !waveOver; k++){
+    player.x = 60*FIELD_K; player.y = 90*FIELD_K; player.invT = 999;
+    for(const a of allies) if(a.small && !a.drone && a.warpOut > 0 && !marked.has(a)){
+      marked.add(a);
+      if(jnAt(a.x, a.y, 'SO', JN_IN)) inNode++; else outside++;
     }
-    if(waveOver) break;
     FS.step(1);
   }
-  r.missionDoesNotEndWithThePlayerAway = !waveOver;
-  r.ourSmallCraftWereInTheField = smallsSeen === 1;
-  r.smallCraftLeftInsideTheNode = leftInNode;
-  r.smallCraftLeftOutsideTheNode = leftOutside;
-  r.everySmallCraftLeftInTheNode = leftInNode > 0 && leftOutside === 0;
-  r.playerStillFarFromTheNode = farBefore > 1000;
-  r.playerDistance = farBefore;
-  // And only now, in the node, is he gone.
+  r.awayFromItNothingEnds = !waveOver;
+  r.smallCraftLeftInside = inNode;
+  r.noneLeftOutside = inNode > 0 && outside === 0;
+  const b1 = objBarList().filter(o=>o.knoten)[0];
+  const far = b1 ? objBarLabel(b1) : '';
+  player.x = nx - 120*FIELD_K; player.y = ny;
+  const near = b1 ? objBarLabel(b1) : '';
+  r.labels = far + ' / ' + near;
+  r.distanceFollowsHim = /\\s\\d+M$/.test(far) && far !== near;
   let endAt = null;
   for(let k=0; k<1200; k++){
     player.x = nx; player.y = ny; player.invT = 999;
     FS.step(1);
     if(waveOver){ endAt = k; break; }
   }
-  r.endsOnlyInTheNode = endAt !== null;
-  r.endStepsAfterArrival = endAt;
+  r.jumpsOutByItself = endAt !== null;
+  r.orderDone = MLOG.objs.length === 1 && MLOG.objs[0].st === 'done';
   return r;`);
 
-// F164 (v398) M34 "Good Luck", the last FS1 mission. Silvio, 2.12.2026:
-// "Sie soll nirgendswo aus dem Bild herausragen. Ihr kompletter Rumpf ist die
-// gesamte Mission ueber sichtbar", and "Timerdauer und ihre Geschwindigkeit
-// sollten passen, damit sie weder ueber den rechten Bildrand hinaus schiesst,
-// noch mitten in der Spielfeldmitte herauswarpt."
-// Against v397 all of these fail: there was no mission 34 of this kind, and a
-// hostile capital ship could only drive to the LEFT and without a clock.
-scenario('F164 M34 v398: the Lucifer crosses to the right, whole hull in the picture', 'm=32', `
+// F238 M32. Silvio, 2.12.2026: "Ihr kompletter Rumpf ist die gesamte Mission
+// ueber sichtbar"; 23.12.2026: she jumps where her way ends; 24.12.2026: "Denk
+// aber dran, dass Good Luck im Subraum spielt, also keine Planeten oder Sonnen
+// zu sehen sein duerfen."
+scenario('F238 M32: whole hull in the picture, she jumps at the end of her way, subspace is bare', 'm=32', `
   const r = {};
   const bb = (draw(), window._briefBtnRect);
   if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
   FS.step(30);
   const lu0 = byId('LU')[0];
   if(!lu0) return {luciferInField:false};
-  r.luciferInField = true;
-  const img = IMGS[lu0.img];
-  const half = img ? img.width*lu0.sc*0.5 : 0;
-  r.hullLen = Math.round(half*2);
-  r.fieldWidth = Math.round(MW);
-  r.startsInLeftHalf = lu0.x < MW*0.5;
-  r.startXpct = Math.round(1000*lu0.x/MW)/10;
+  const half = IMGS[lu0.img] ? IMGS[lu0.img].width*lu0.sc*0.5 : 0;
   r.facesRight = !lu0.flip === (spriteFacing(lu0.img)==='right');
   r.reactorsOpen = lu0.reactorOnly === true && !!lu0.reactors && lu0.reactors.length === 5;
-  r.midHeight = Math.abs(lu0.y - (WY0+WY1)/2) < 30*FIELD_K;
-  let lo = 1e9, hi = -1e9, outAt = -1, lastX = lu0.x, movedRight = false;
-  for(let k=0; k<14000; k++){
+  r.subspace = subspaceOn() === true;
+  r.noPlanetNoSun = bodies.length === 0;
+  r.nobodyHasShields = !(player.maxSh > 0) && enemies.concat(allies).every(e => !(e.shield > 0) && !(e.maxSh > 0));
+  // The bomb and the reactor speak the same scale: the data sheet's.
+  const cfg = allyBombCfg('harbinger'), q = lu0.reactors[0], w = fs1Def('harbinger');
+  r.warhead = cfg.sec.aDmg; r.reactorHp = Math.round(q.maxHp);
+  r.warheadIsTheSheets = cfg.sec.aDmg === secDmg(w, w.fs.d) && cfg.sec.aDmg < w.fs.d;
+  const p = reactorPos(lu0, q);
+  for(let i=0;i<2;i++) damageEnemy(lu0, cfg.sec.aDmg, p.x, p.y, false, 'sec', 'bomb');
+  r.twoBombsAreNotEnough = !q.dead;
+  damageEnemy(lu0, cfg.sec.aDmg, p.x, p.y, false, 'sec', 'bomb');
+  r.threeTakeAReactor = !!q.dead;
+  q.dead = false; q.hp = q.maxHp;
+  let lo = 1e9, hi = -1e9, gone = null;
+  const x0 = lu0.x;
+  let x1 = x0;
+  for(let k=0; k<200*TICK_HZ; k++){
     player.invT = 999;
     const lu = byId('LU')[0];
-    // Her reactors are held up here, and only here: this measures her
-    // crossing, and since v404 Delta can take her out inside half a minute,
-    // which would leave no crossing to measure.
-    if(lu && lu.reactors) for(const q of lu.reactors){ q.hp = q.maxHp; q.dead = false; }
-    if(lu && !(lu.warpOut>0)){
-      lo = Math.min(lo, lu.x-half); hi = Math.max(hi, lu.x+half);
-      if(lu.x > lastX) movedRight = true;
-      lastX = lu.x;
-    }
-    if(lu && lu.warpOut>0 && outAt<0) outAt = Math.round(k/TICK_HZ);
-    if(!lu){ if(outAt<0) outAt = Math.round(k/TICK_HZ); break; }
+    if(!lu){ gone = Math.round(k/TICK_HZ); break; }
+    // held up here and only here: this measures her way
+    for(const z of lu.reactors){ z.hp = z.maxHp; z.dead = false; }
+    if(!(lu.warpOut>0)){ lo = Math.min(lo, lu.x-half); hi = Math.max(hi, lu.x+half); x1 = lu.x; }
     FS.step(1);
   }
-  r.movedToTheRight = movedRight;
-  r.leftmostHullEdge = Math.round(lo);
-  r.rightmostHullEdge = Math.round(hi);
-  r.wholeHullStayedInPicture = (lo >= -1 && hi <= MW+1);
-  r.endXpct = Math.round(1000*lastX/MW)/10;
-  r.endsNearTheRightEdge = lastX > MW*0.70;
-  r.vortexOpenedAtSec = outAt;
-  r.vortexMatchesTheClock = outAt >= 112 && outAt <= 126;
-  return r;`);
-
-// F164: the mission has to END on every path, and an idle player must not
-// get a full success out of it. NOTE for a later session: reactorsDown comes
-// out at 0 here and that is the headless test, not the game - FS.fakeImages()
-// gives every hull a grey placeholder, so bulletOnHull() reports nearly every
-// round that overlaps her 2 km hull as landing on empty space (measured in
-// v398: 700 of 711 overlapping frames). Whether Delta's rounds take her
-// reactors out can only be judged in the real game. What CAN be judged here
-// is the warhead, the loadout and where Delta aims - the two scenarios
-// below - and those were the three things actually wrong.
-scenario('F164 M34: with the player sitting out - the mission still ends', 'm=32', `
-  const r = {};
-  const bb = (draw(), window._briefBtnRect);
-  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
-  FS.step(30);
-  const lost = {};
-  let maxEnemies = 0, down = 0, endAt = -1;
-  for(let k=0; k<14000; k++){
-    player.invT = 999;
-    const n = enemies.filter(e=>e.type==='fighter'||e.type==='bomber').length;
-    if(n > maxEnemies) maxEnemies = n;
-    const lu = byId('LU')[0];
-    const d = lu && lu.reactors ? lu.reactors.filter(q=>q.dead).length : down;
-    if(d > down) down = d;
-    for(const id of ['D1','D2','D3','D4']) if(!byId(id)[0] && !lost[id]) lost[id] = Math.round(k/TICK_HZ);
-    if(waveOver){ endAt = Math.round(k/TICK_HZ); break; }
+  r.wholeHullStayedInPicture = lo >= -1 && hi <= MW+1;
+  r.movedToTheRight = x1 > x0 + 500;
+  r.jumpedAtSec = gone;
+  r.twoToThreeMinutes = gone !== null && gone >= 120 && gone <= 180;
+  // read step by step: the next mission starts of itself soon after the end
+  let ended = false, st = '';
+  for(let k=0; k<10*TICK_HZ && !ended; k++){
+    ended = !!waveOver; st = MLOG.objs.map(o=>o.st).join();
     FS.step(1);
   }
-  r.alliesLeft = allies.length;
-  r.mostEnemiesAtOnce = maxEnemies;
-  // Silvio halved it from 14 after playing v400: "ich habe keine Chance
-  // durchzukommen, wenn Delta einmal weg ist."
-  r.sevenEnemiesAtOnce = maxEnemies >= 7;
-  r.reactorsDown = down + ' of 5 (headless, see note above)';
-  r.deltaLostAtSec = JSON.stringify(lost);
-  r.missionEndedAtSec = endAt;
-  r.missionEnded = endAt >= 0;
-  // Until v403 this asked for at most a partial success with the player out
-  // of it. Silvio's own numbers for v404 - four Harbingers each on a ten
-  // second cycle - crossed that deliberately: all sixteen bombs are away
-  // inside half a minute, so Delta can finish her alone. He was told the
-  // measured consequence and kept the numbers ("Nein, nimmst du nicht", to
-  // cutting the load to two). So what is checked now is what the mission is
-  // meant to do, and the number an idle player reaches is reported, not
-  // judged.
-  r.idlePlayerReactors = down + ' of 5';
-  r.deltaCanFinishHerAlone = down >= 5;
-  r.log = MLOG.log.map(l=>String(l.txt||'')).join(' | ').slice(0, 200);
-  return r;`);
-
-// F164: every link of the chain that kills a reactor, checked on its own,
-// because the full run cannot be judged headless (note above). Against v397
-// the warhead, the loadout and the bomb's target all fail: an escort's bomb
-// carried a flat 80 damage and no target at all, so it went after the nearest
-// fighter instead of the hull its bomber was flying its run on.
-scenario('F164 v398: Delta carries a Harbinger warhead, and her bomb holds her target', 'm=32', `
-  const r = {};
-  const bb = (draw(), window._briefBtnRect);
-  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
-  FS.step(200);
-  const cfg = allyBombCfg('harbinger');
-  r.harbingerWarhead = cfg ? cfg.sec.aDmg : 'none';
-  r.warheadIsTheWeaponsOwn = !!cfg && cfg.sec.aDmg === fs1Def('harbinger').fs.d;
-  const d = byId('D1')[0], lu = byId('LU')[0];
-  r.deltaHasTheLoadout = !!d && !!d.secCfg && d.secCfg.sec.aDmg === 3200;
-  // Four since v404, one every ten seconds (Silvio's own numbers).
-  r.deltaCarriesFour = !!d && d.secAmmo === 4;
-  r.oneEveryTenSeconds = !!d && d.secCfg.sec.rate[0] === 10*TICK_HZ;
-  r.deltaFliesAtHer = !!d && smallTarget(d) === lu;
-  if(d && lu){
-    d.focusOn = lu;
-    const n0 = pBullets.length;
-    aSecondary(d.x, d.y, d.faction, d.secCfg.sec, d);
-    const b = pBullets[pBullets.length-1];
-    r.aBombWasLaunched = pBullets.length === n0 + 1;
-    r.itCarriesTheWarhead = !!b && b.dmg === 3200;
-    r.itHoldsTheLucifer = !!b && b.target === lu;
-    // A reactor holds 4000 in subspace, a Harbinger carries 3200: one bomb
-    // does not finish it, two do. That is what makes Delta's eight bombs
-    // worth four reactors and leaves the fifth to the player.
-    const q = lu.reactors.filter(x=>!x.dead)[0];
-    const p = reactorPos(lu, q);
-    damageEnemy(lu, 3200, p.x, p.y, false, 'sec', 'bomb');
-    r.oneHarbingerIsNotEnough = !q.dead && q.hp > 0;
-    damageEnemy(lu, 3200, p.x, p.y, false, 'sec', 'bomb');
-    r.twoTakeAReactor = q.dead || q.hp <= 0;
-  }
+  r.missionEnds = ended;
+  r.order = st;
+  r.orderFailed = st === 'fail';
   return r;`);
 
 // F164 (v399) Silvio, 2.12.2026, from the real game: "Delta schiesst zwar auf
@@ -8937,43 +8672,6 @@ scenario('F164 M34: with the hull mask stubbed, Delta takes her reactors out', '
   r.deltaLostAtSec = JSON.stringify(lost);
   r.deltaTakesReactorsOut = down >= 1;
   r.log = MLOG.log.map(l=>String(l.txt||'')).join(' | ').slice(0, 220);
-  return r;`);
-
-// F164 (v404) Silvio, 2.12.2026, after dying in the campaign: "Das Problem ist
-// auch, dass ich, wenn ich sterbe, zu weit weg spawne und dann schon auf dem
-// Weg zur Lucifer abgeschossen werde ohne je wieder in die Naehe ihrer
-// Reaktoren zu kommen." Against v403 this fails: he always came back at the
-// left edge while she was already three quarters of the way to the right.
-scenario('F164 M34 v404: the player comes back beside the Lucifer', 'm=32', `
-  const r = {};
-  const bb = (draw(), window._briefBtnRect);
-  if(bb) pointerConsumed({x:bb.x + bb.w/2, y:bb.y + bb.h/2});
-  r.missionNamesAShip = waveRespawn === 'LU';
-  const far = [];
-  let at = 0;
-  // Sampled while she is still crossing: the point has to follow her.
-  // Sampled early: with four Harbingers on a ten second cycle Delta can have
-  // her down inside half a minute (v404), so there is no later sample to take.
-  for(const step of [1, 9, 8]){
-    FS.step(step*TICK_HZ); at += step;
-    const lu = byId('LU')[0];
-    if(!lu) continue;
-    const p = respawnPoint();
-    const half = IMGS[lu.img] ? IMGS[lu.img].width*lu.sc*0.5 : 0;
-    far.push({sec:at,
-              herXpct: Math.round(1000*lu.x/MW)/10,
-              backXpct: Math.round(1000*p.x/MW)/10,
-              gapToHull: Math.round(Math.abs(p.x - lu.x) - half),
-              onField: p.x > 0 && p.x < MW && p.y > WY0 && p.y < WY1});
-  }
-  r.overTheMission = JSON.stringify(far);
-  r.alwaysOnTheField = far.length > 0 && far.every(q=>q.onField);
-  // The whole point: he never has to cross the field again.
-  r.neverMoreThanOneRunAway = far.length > 0 && far.every(q=>q.gapToHull < 2200);
-  // The point that matters: he is never dumped at the far edge again, however
-  // far across she has come.
-  r.neverDumpedAtTheEdge = far.length > 1 && far.every(q=>q.gapToHull >= 1000);
-  r.sampledTwice = far.length > 1;
   return r;`);
 
 // Silvio, 3.12.2026: "Kritischer Gameblocker. Die Einstein nimmt nie

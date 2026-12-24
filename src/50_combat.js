@@ -1397,7 +1397,10 @@ function guardStay(e){
 }
 function smallTarget0(e){
   // F202: a 'chase' order names her target (GRUNDREGELN 6).
-  if(e.bef && e.bef.t==='chase' && typeof ordTarget==='function'){ const _ot = ordTarget(e); if(_ot) return _ot; }
+  if(e.bef && e.bef.t==='chase' && typeof ordTarget==='function'){ const _ot = ordTarget(e);
+    // F238 (M32): her bombs go where her run goes - into the reactor she works at
+    if(_ot && _ot.reactorOnly && e.side==='ally' && e.type==='bomber') e.focusOn = _ot;
+    if(_ot) return _ot; }
   // F202 (GRUNDREGELN 6): our small craft protect the blue-marked ships.
   if(e.side==='ally' && typeof protTarget==='function' && !(e.bef && e.bef.t==='chase')){ const _pt = protTarget(e); if(_pt && guardNear(e, _pt)) return _pt; }
   // F210 (Silvio 16.12.2026, M5: "Da waere es besser, wenn sie in ihrer Naehe
@@ -2478,7 +2481,8 @@ const LUCI_REACTOR_HP = 500;
 // mission in four seconds (measured). At 4000 a reactor takes two Harbingers:
 // Delta's eight bombs are worth four reactors, the fifth is the player's own
 // job - which is what an idle player reaching at most a partial success means.
-const LUCI_REACTOR_HP_SUB = 4000;
+const LUCI_REACTOR_HP_SUB = 4000;   // only where the sheet does not know her
+const LUCI_REACTOR_SHARE = 0.01085;  // F238: share of her hull (ships.tbl, $Subsystem: reactor)
 const LUCI_REACTOR_CUT = 0.20;      // share of the pool each one takes with it
 const LUCI_REACTOR_R = 22;          // hit radius around a reactor, in screen px
 // Which mount positions carry a reactor. Spread across the hull so they

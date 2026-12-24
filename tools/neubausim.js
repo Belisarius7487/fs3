@@ -100,6 +100,12 @@ const HELPERS = fsrc.slice(fsrc.indexOf('const HELPERS = `') + 17, fsrc.indexOf(
       for(let i = 0; i < 100; i++){
         if(GLUE && byId(GLUE).some(u => !u.dead && !(u.warp > 0))){ const u = byId(GLUE).find(q => !q.dead && !(q.warp > 0)); player.x = u.x + 60; player.y = u.y; player.hp = player.maxHp; } else if(PAT){ if(i === 0 && s === 0){ player.x = PAT[0]*FIELD_K; player.y = PAT[1]*FIELD_K; } } else { player.x = 60; player.y = HUD_H + 60; player.hp = player.maxHp; player.sh = player.maxSh; }
         if(typeof briefOpen !== 'undefined' && briefOpen) briefClose();
+        // F238 (M31): a node opened for the player is flown to eight seconds later, as abgleich does
+        if(!idle && typeof playerJumpNode !== 'undefined' && playerJumpNode){
+          if(window._ndT == null) window._ndT = spawnT;
+          const nd = jnById(playerJumpNode);
+          if(nd && spawnT - window._ndT > 8*TICK_HZ){ player.x = nd.x*FIELD_K; player.y = nd.y*FIELD_K; }
+        }
         update(); watch(s + i/100);
         // as abgleich does: a mid-mission main objective only registers while the bar is drawn
         if(i % 25 === 0 && typeof drawFieldBanner === "function"){ try { drawFieldBanner(); } catch(e){} }
