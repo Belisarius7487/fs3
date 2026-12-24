@@ -32,7 +32,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F245 | **Subraumwirbel kippt beim Vorbeiflug** (Silvio, 24.12.2026), Folge von F225: die Neigung sprang auf halbem Weg zum Bildrand um; jetzt gleitend, Prüfstufe `warpneigung` erweitert | v626 |
 | F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -228,13 +227,6 @@ Silvios Worte (23.12.2026):
 
 - „Noch ein Punkt für die To-Do-Liste. Asteroiden haben denselben Druckwellen-Effekt wie Schiffe. Dafür brauchen wir aber einen anderen, denn es explodieren ja keine Komponenten in einem Stein. Vielmehr sollte es wie eine Staubexplosion aussehen.“
 - Look (Silvio, Karte 22.12.2026): „Staub mit kurzem Blitz“. Gebaut in `dustBlast()` (`src/63_fxanim.js`), aufgerufen aus `triggerExpl` für `asteroid`: kurzer Blitz mit Funken, Wolke aus den FS-Rauchbildern in zwei Brauntönen, Staubstreifen, kantige Brocken mit Staubspur, keine Druckwelle, kein Feuerball. Die erste Fassung (v596, glatte Gradienten) war Silvio „ein grau-brauner matschiger Fleck“; er will Effekte künftig als Bild sehen, bevor gebaut wird. `&dustfx=0` bringt die alte Schiffsexplosion zurück. Bild geprüft (Platzhalter-Hintergrund, kein echtes Spiel).
-
-## F245 — Subraumwirbel kippt beim Vorbeiflug (24.12.2026), v626, Urteil offen
-
-- „Jetzt habe ich gerade gesehen, dass sie scheinbar plötzlich kippen, wenn ich vorbeifliege“
-- Ursache (gerechnet): `warpLean()` aus F225 hat an jeder Stelle mehrere passende Neigungen und nahm die nächste zur Bildmitte. Etwa auf halbem Weg zum Bildrand wechselte sie auf eine andere, die Scheibe sprang um bis zu 139 Grad.
-- Gebaut v626: immer dieselbe Lösung, die der Bildmitte. Die Breite bleibt überall 0,35 (F225 bleibt erhalten). `warpneigung` misst jetzt auch den größten Sprung zwischen zwei Nachbarstellen; v625 ist dort rot (2,426 rad).
-- Im echten Spiel noch nicht angesehen.
 
 ## F225 — Warptunnel vereinzelt nicht zu sehen (22.12.2026), v596, Urteil offen
 

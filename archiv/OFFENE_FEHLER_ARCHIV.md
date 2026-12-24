@@ -8758,3 +8758,12 @@ ausprobieren anstatt global jetzt schon zu beantworten“.
   `v618-klaenge.zip`, in `fs3-build` entpacken; ohne sie bleibt es still.
 - Danach einzeln zu entscheiden: Verhalten der Computerpiloten, Warnton,
   Tasten. Global in M1 bis M32 erst auf sein Go.
+
+| F245 | **Subraumwirbel kippt beim Vorbeiflug** (Silvio, 24.12.2026), Folge von F225: die Neigung sprang auf halbem Weg zum Bildrand um; jetzt gleitend, Prüfstufe `warpneigung` erweitert | v626 |
+
+## F245 — Subraumwirbel kippt beim Vorbeiflug (24.12.2026), v626, abgenommen 24.12.2026
+
+- „Jetzt habe ich gerade gesehen, dass sie scheinbar plötzlich kippen, wenn ich vorbeifliege“
+- Ursache (gerechnet): `warpLean()` aus F225 hat an jeder Stelle mehrere passende Neigungen und nahm die nächste zur Bildmitte. Etwa auf halbem Weg zum Bildrand wechselte sie auf eine andere, die Scheibe sprang um bis zu 139 Grad.
+- Gebaut v626: immer dieselbe Lösung, die der Bildmitte. Die Breite bleibt überall 0,35 (F225 bleibt erhalten). `warpneigung` misst jetzt auch den größten Sprung zwischen zwei Nachbarstellen; v625 ist dort rot (2,426 rad).
+- Silvio im Spiel, 24.12.2026: „Sieht gut aus, nehme ich ab“
