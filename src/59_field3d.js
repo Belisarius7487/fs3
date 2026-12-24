@@ -2733,7 +2733,12 @@ const F3D_TH_LEN = [4.0, 10.0], F3D_TH_WID = 1.0;  // flame: length idle..full, 
 // thrusters.webp. Sizes against the normal flame at full speed; the first
 // build only made the blue one half as long again, and at the zoom the game
 // is played at nobody saw it.
-const F3D_TH_AB = {glow: 2.6, flare: 2.4, len: 4.5, wid: 4.0};
+// These figures are right for the Apollo's small nozzles (r 0.4 m on a hull
+// of 21 m). Silvio, 24.12.2026: on the other ships the flames were too large
+// - a Thoth's nozzle is four times as wide. So the flame grows no longer
+// than cap (in half hull lengths, the Apollo's own share), and glow, flare
+// and width shrink with it, never below min times the normal flame.
+const F3D_TH_AB = {glow: 2.6, flare: 2.4, len: 4.5, wid: 4.0, cap: 1.9, min: 1.25};
 let F3D_TH_ARR = new Float32Array(6*6*3*16);
 function f3dThLoad(){
   if(F3D_TH.state) return F3D_TH.state === 'ready';
@@ -2789,14 +2794,17 @@ function f3dThDraw(it, M0, cam){
     // the glow and the flare face the camera; seen from her stern they
     // are brighter, from the side as FS shows them, a little less
     const face = 0.75 + 0.25*Math.abs(n[2]);
-    const hg = r*F3D_TH_GLOW*(0.85 + 0.25*mag)*(bst ? bst.glow : 1), hf = r*F3D_TH_FLARE*(0.7 + 0.4*mag)*(bst ? bst.flare : 1);
+    const ln = r*(F3D_TH_LEN[0] + (F3D_TH_LEN[1] - F3D_TH_LEN[0])*Math.min(1.2, mag));
+    const q = bst ? Math.min(1, bst.cap*s/(ln*bst.len)) : 1;   // s: half her length in world units
+    const up = function(v){ return bst ? Math.max(bst.min, v*q) : 1; };
+    const hg = r*F3D_TH_GLOW*(0.85 + 0.25*mag)*up(F3D_TH_AB.glow), hf = r*F3D_TH_FLARE*(0.7 + 0.4*mag)*up(F3D_TH_AB.flare);
     k = f3dQuad(A, k, c, [hg, 0, 0], [0, hg, 0], [cu, 0, 1/3, 256/576], al*face*Math.min(1, 0.55 + 0.5*mag));
     k = f3dQuad(A, k, [c[0] + n[0]*r*0.3, c[1] + n[1]*r*0.3, c[2] + n[2]*r*0.3], [hf, 0, 0], [0, hf, 0], [cu, 256/576, 1/3, 256/576], al*face*0.8);
     // the flame, from the nozzle out along her direction, turned about its
     // own axis to face the camera (a beam, as FS draws it)
     const ax = Math.hypot(n[0], n[1]);
     if(ax > 0.08){
-      const len = r*(F3D_TH_LEN[0] + (F3D_TH_LEN[1] - F3D_TH_LEN[0])*Math.min(1.2, mag))*ax*(bst ? bst.len : 1), wd = r*F3D_TH_WID*(bst ? bst.wid : 1);
+      const len = ln*ax*up(F3D_TH_AB.len), wd = r*F3D_TH_WID*up(F3D_TH_AB.wid);
       const d = [n[0]/ax, n[1]/ax, 0], w = [-d[1]*wd, d[0]*wd, 0];
       const hl = len/2, cc = [c[0] + d[0]*hl, c[1] + d[1]*hl, c[2]];
       // the texture's hot end is its left edge: u runs out from the nozzle
