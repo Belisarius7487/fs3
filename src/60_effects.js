@@ -1407,6 +1407,7 @@ function update(){
   updateSecBullets();
   tickExplQueue();
   MLOG.t++;             // F89: the mission clock in the pause screen
+  ARK.time++;           // F239: flown in the whole ark, failed tries included
   if(MLOG.t % 10 === 0 && typeof mlogAutoSettle === 'function') mlogAutoSettle();   // F192
   if(!waveOver){
     spawnT++;

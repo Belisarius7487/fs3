@@ -62,7 +62,7 @@ const IMGS = { frbast:{width:60,height:26}, fcvc3:{width:30,height:22}, frasmode
   trisis:{width:60,height:24}, dehatshepsut:{width:391,height:150} };
 function statKill(){} function maybeDropTicket(){} function payShieldPts(){}
 // The practice log is not what is tested here.
-function plogKill(){} function arkKill(){} function plogRearm(){} function plogSec(){} function plogHit(){} function plogPick(){} function plogSrc(){} function plogLoss(){} function plogEvent(){} function plogName(){ return ''; } function plogAllyLost(){} function plogDeath(){} function plogSync(){}
+function plogKill(){} function arkKill(){} function arkCall(){} function plogRearm(){} function plogSec(){} function plogHit(){} function plogPick(){} function plogSrc(){} function plogLoss(){} function plogEvent(){} function plogName(){ return ''; } function plogAllyLost(){} function plogDeath(){} function plogSync(){}
 function triggerExpl(){ expl++; }
 // The long death of a capital ship (v183) is not what is tested here: they go at once.
 function startDeathRoll(){ return false; }

@@ -10000,6 +10000,36 @@ scenario('F239 M32 kills: the Lucifer is his only with the last reactor or his s
   r.ursas = go(0.01, false, false) === 0; r.grazed = go(0.01, true, false) === 0;
   r.share = go(0.4, false, false) === 1; r.last = go(0, false, true) === 1;
   return r;`);
+scenario('F239 score, time and support called on the end screen', 'm=7', ARK_TOOLS + `
+  const r = {}; score = 90000; const id = Object.keys(ALLY_DEFS).find(k=>{ allyCd = 0; return callAlly(k); });
+  allies = []; allyCd = 0; score = 90000; r.second = callAlly(id);
+  const n = Object.keys(ARK.calls); r.byClass = n.length === 1 && ARK.calls[n[0]] === 2;
+  const t0 = ARK.time; FS.step(300); r.time = ARK.time - t0 === 300;
+  const t1 = ARK.time; restartMission();
+  r.retry = ARK.time === t1 && !Object.keys(ARK.calls).length;   // paid back with the points, the time was flown
+  ARK.calls[n[0]] = 2; ARK.time = 3725*TICK_HZ; score = 52006; arkShow(true); ready(); const l = said(draw);
+  r.shown = l.includes('SCORE|52,006') && l.includes('TIME|1:02:05') && l.includes('SUPPORT CALLED|2') && l.includes('2|'+n[0]);
+  return r;`);
+scenario('F239 objectives by mission behind the buttons on the left', '', ARK_TOOLS + `
+  const r = {}; ARK_DEMO = 'win'; arkDemo(); ready(); draw();
+  const mid = q=>({x:q.x+q.w/2, y:q.y+q.h/2, w:0, h:0}), hot = f=>ARK_END.hot.find(f);
+  const n = {}; for(const o of ARK.objs) n[o.st] = (n[o.st]||0) + 1;
+  r.sameSum = n.done === ARK.done && n.part === ARK.part && n.fail === ARK.fail && n.done > 20 && n.part > 0 && n.fail > 0;
+  r.shipsFirst = said(draw).includes('SHIPS DESTROYED|') && !!hot(q=>q.view==='done') && !!hot(q=>q.view==='part') && !!hot(q=>q.view==='fail');
+  press(mid(hot(q=>q.view==='done')));
+  const seen = []; let pages = 0;
+  for(let i = 0; i < 20; i++){ seen.push(said(draw)); pages++; const p = ARK_END.page, nx = hot(q=>q.page===p+1); if(!nx) break; press(mid(nx)); }
+  const all = seen.join('|');
+  r.everyMission = ARK.objs.filter(o=>o.st==='done').every(o=>all.includes('|'+o.w+'  '+o.name.toUpperCase()+'|'));
+  r.uncut = !all.includes('\\u2026') && ARK.objs.filter(o=>o.st==='done').every(o=>all.split('|').join(' ').includes(o.txt)); r.pages = pages === ARK_END.pages && pages > 1;
+  r.stays = GS === 'arkend';
+  press(mid(hot(q=>q.view==='fail'))); const f = said(draw); r.failed = f.includes(ARK.objs.find(o=>o.st==='fail').txt) && ARK_END.page === 0;
+  press(mid(hot(q=>q.view==='fail'))); r.back = ARK_END.view === null;
+  // the real tally keeps the mission with the objective, and a second try drops it
+  arkReset(); wave = 3; const s = arkSnap(); MLOG.objs = [{txt:'A', st:'done'}, {txt:'B', st:'fail'}, {txt:'C', st:'open'}]; arkTally();
+  r.tally = ARK.objs.length === 2 && ARK.objs[1].w === 3 && ARK.objs[1].name === SCRIPT_WAVES[3].name && ARK.objs[1].st === 'fail';
+  arkBack(s); r.retry = ARK.objs.length === 0 && ARK.done === 0;
+  return r;`);
 scenario('F239 start screen: four cards, only FreeSpace 1 starts', '', ARK_TOOLS + `
   const r = {}; introSkip(); draw();
   const c = window._titleCards; r.four = c.length === 4 && c.every(q=>q.x >= 0 && q.x+q.w <= W && q.y+q.h <= H);

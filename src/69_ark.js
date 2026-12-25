@@ -16,11 +16,11 @@ const ARK_ORDER = ['fs1', 'str', 'fs2', 'endless'];
 // of the work on her hull and shield.
 const ARK_KILL_SHARE = 0.30;
 let ARK = null;
-function arkReset(){ ARK = {kills:{}, done:0, part:0, fail:0, deaths:0}; }
+function arkReset(){ ARK = {kills:{}, calls:{}, done:0, part:0, fail:0, deaths:0, time:0, objs:[]}; }
 arkReset();
 // What a mission starts with, so a second try does not count twice. Deaths
-// are kept on purpose: he did die.
-function arkSnap(){ return {kills:JSON.parse(JSON.stringify(ARK.kills)), done:ARK.done, part:ARK.part, fail:ARK.fail}; }
+// and time are kept on purpose: he did die and he did fly.
+function arkSnap(){ return {kills:JSON.parse(JSON.stringify(ARK.kills)), calls:JSON.parse(JSON.stringify(ARK.calls)), done:ARK.done, part:ARK.part, fail:ARK.fail, objs:ARK.objs.slice()}; }
 function arkBack(s){ if(s) Object.assign(ARK, JSON.parse(JSON.stringify(s))); }
 // Which list a hull stands in. Rocks, containers, pods and sentry guns are no ships.
 function arkGroup(key){
@@ -44,11 +44,19 @@ function arkKill(e){
   const k = ARK.kills[n] || (ARK.kills[n] = {g:g, n:0});
   k.n++;
 }
+// A ship he called in, by class.
+function arkCall(a){ const n = shipName(a.img, a.type); ARK.calls[n] = (ARK.calls[n]||0) + 1; }
+function arkClock(steps){
+  const s = Math.floor(steps/TICK_HZ), h = Math.floor(s/3600), p = function(v){ return String(v).padStart(2, '0'); };
+  return h ? h+':'+p(Math.floor(s/60)%60)+':'+p(s%60) : Math.floor(s/60)+':'+p(s%60);
+}
 // The results of the mission that just ended.
 function arkTally(){
+  const def = SCRIPT_WAVES[wave], name = def ? def.name : (waveTitle || '');
   for(const o of MLOG.objs){
     if(o.line || o.side === 'ruf' || o.side === 'tipp' || o.side === 'uhr') continue;
-    if(o.st === 'done') ARK.done++; else if(o.st === 'part') ARK.part++; else if(o.st === 'fail') ARK.fail++;
+    if(o.st === 'done') ARK.done++; else if(o.st === 'part') ARK.part++; else if(o.st === 'fail') ARK.fail++; else continue;
+    ARK.objs.push({w:wave, name:name, txt:o.txt, st:o.st});
   }
 }
 
@@ -68,10 +76,12 @@ function arkShow(won){
   isFiring = false; MOUSE.down = false;
   nebCur = NEB_NAMES[(Math.random()*NEB_NAMES.length)|0]; rollBodies();
   if(typeof nebLoad === 'function') nebLoad(nebCur);
-  ARK_END = {won:!!won, t0:performance.now(), cols:arkCols()};
+  ARK_END = {won:!!won, t0:performance.now(), cols:arkCols(), score:Math.floor(score), calls:arkSort(ARK.calls), view:null, page:0};
   GS = 'arkend';
   document.body.classList.remove('nocursor');
 }
+// [name, number], the most first
+function arkSort(o){ return Object.keys(o).map(function(n){ return [n, o[n]]; }).sort(function(a, b){ return b[1]-a[1] || (a[0] < b[0] ? -1 : 1); }); }
 function arkCols(){
   const G = {fi:[], bo:[], fr:[], big:[], in:[]};
   for(const n in ARK.kills) G[ARK.kills[n].g].push([n, ARK.kills[n].n]);
@@ -89,7 +99,15 @@ function arkDemo(){
     fr:{'SFR ASMODEUS':4, "PVFR MA'AT":3, 'PVFR SATIS':3, 'ST AZRAEL':3, 'PVT ISIS':2, 'SFR MEPHISTO':2, 'PVFR BAST':1},
     big:{'SC CAIN':5, 'PVC ATEN':3, 'SC LILITH':2, 'SD DEMON':2, 'PVD TYPHON':1}};
   if(won) S.big['SD LUCIFER'] = 1;
-  arkReset(); ARK.done = won ? 71 : 70; ARK.part = 4; ARK.fail = won ? 6 : 7; ARK.deaths = 13;
+  arkReset(); ARK.deaths = 13;
+  for(let w = 1; w <= ARK_LAST; w++){
+    const d = SCRIPT_WAVES[w]; if(!d || !d.brief) continue;
+    (d.brief.ziele || []).forEach(function(z, i){
+      const st = (w === ARK_LAST && !won) || (w%9 === 5 && i === 1) ? 'fail' : ((w%8 === 7 && i === 0) ? 'part' : 'done');
+      ARK[st]++; ARK.objs.push({w:w, name:d.name, txt:String(z).toUpperCase(), st:st});
+    });
+  }
+  ARK.time = 3192*TICK_HZ; score = 52006; ARK.calls = {'GTC LEVIATHAN':6, 'GTC FENRIS':3, 'GTD ORION':1};
   for(const g in S) for(const n in S[g]) ARK.kills[n] = {g:g, n:S[g][n]};
   arkShow(won);
 }
@@ -125,7 +143,37 @@ function arkSkip(){
 function arkInRect(p, r){ return p.x>=r.x && p.x<=r.x+r.w && p.y>=r.y && p.y<=r.y+r.h; }
 function arkClick(p){
   if(arkSkip()) return;
+  for(const r of (ARK_END.hot||[])) if(arkInRect(p, r)){
+    if(r.page != null) ARK_END.page = r.page; else arkView(r.view);
+    return;
+  }
   for(const r of (window._arkRects||[])) if(r.open && arkInRect(p, r)){ arkDo(r.id); return; }
+}
+// The panel shows the ships, or the objectives of one result by mission.
+// A second click on the same button brings the ships back.
+function arkView(v){ ARK_END.view = (v && ARK_END.view !== v) ? v : null; ARK_END.page = 0; }
+function arkWheel(d){ if(ARK_END && ARK_END.view && d) ARK_END.page = Math.max(0, Math.min((ARK_END.pages||1)-1, ARK_END.page + (d > 0 ? 1 : -1))); }
+// The missions with their objectives, cut into columns of n rows. A mission
+// is not torn apart, unless it is longer than a whole column. A long order
+// goes on in a second row rather than being cut.
+function arkList(st, n, wd){
+  ctx.font = thValue(9.5, false);
+  const groups = [];
+  for(const o of ARK.objs) if(o.st === st){
+    let g = groups[groups.length-1];
+    if(!g || g.w !== o.w) groups.push(g = {w:o.w, rows:[{head:true, txt:o.w+'  '+String(o.name).toUpperCase()}]});
+    let s = '', more = false;
+    for(const q of String(o.txt).split(' ')){
+      if(s && ctx.measureText(s+' '+q).width > wd){ g.rows.push({txt:s, more:more}); s = q; more = true; } else s = s ? s+' '+q : q;
+    }
+    g.rows.push({txt:s, more:more});
+  }
+  const cols = [[]];
+  for(const g of groups){
+    if(cols[cols.length-1].length && cols[cols.length-1].length + g.rows.length > n) cols.push([]);
+    for(const q of g.rows){ if(cols[cols.length-1].length >= n) cols.push([]); cols[cols.length-1].push(q); }
+  }
+  return cols;
 }
 function arkKey(){ if(!arkSkip()) arkDo(ARK_END && !ARK_END.won ? 'retry' : 'fs1'); }
 // The start screen: only a card that is open starts something.
@@ -219,23 +267,36 @@ function drawArkEnd(){
   ctx.save(); ctx.globalAlpha = pa;
   thPlate(px, py, pw, ph, thRGBA('panelBack', 0.82), 12); thGlowPath(px, py, pw, ph, 12, 0.6);
   ctx.textBaseline = 'middle';
-  const F = [['OBJECTIVES COMPLETED', ARK.done]];
-  if(ARK.part) F.push(['PARTIALLY COMPLETED', ARK.part]);
-  F.push(['OBJECTIVES FAILED', ARK.fail], ['DEATHS', ARK.deaths]);
+  const hot = ARK_END.hot = [];
+  const F = [['SCORE', ARK_END.score.toLocaleString('en-US')], ['TIME', arkClock(ARK.time)], ['OBJECTIVES COMPLETED', ARK.done, 'done']];
+  if(ARK.part) F.push(['PARTIALLY COMPLETED', ARK.part, 'part']);
+  F.push(['OBJECTIVES FAILED', ARK.fail, 'fail'], ['DEATHS', ARK.deaths]);
+  const fp = Math.min(52, (ph-20)/F.length);
   F.forEach(function(f, i){
-    const y = py+38+i*52;
-    ctx.textAlign = 'left'; ctx.fillStyle = TH('textDim'); ctx.font = thLabel(8.5); ctx.fillText(f[0], px+16, y-14);
-    ctx.fillStyle = TH('textBright'); ctx.font = thValue(23, false); ctx.fillText(String(f[1]), px+16, y+7);
-    if(i < F.length-1) arkRule(px+16, y+24.5, px+136, y+24.5, TH('edgeLight'), 1);
+    const y = py+32+i*fp;
+    if(f[2] && f[1] > 0){                     // a button: its objectives, mission by mission
+      const bx = px+9, by = y-20.5, bw = 134, bh = fp-3, hv = t >= ARK_READY && hovering(bx, by, bw, bh);
+      thButton(bx, by, bw, bh, ARK_END.view === f[2] ? 'on' : (hv ? 'ready' : null));
+      if(hv) thGlowPath(bx, by, bw, bh, 4, 1);
+      ctx.textAlign = 'right'; ctx.fillStyle = TH('accentWarm'); ctx.font = thLabel(13); ctx.fillText('\u203A', bx+bw-8, y+4);
+      hot.push({view:f[2], x:bx, y:by, w:bw, h:bh});
+    }
+    ctx.textAlign = 'left'; ctx.fillStyle = TH('textDim'); ctx.font = thLabel(8.5); ctx.fillText(f[0], px+16, y-12);
+    ctx.fillStyle = TH('textBright'); ctx.font = thValue(19, false); ctx.fillText(String(f[1]), px+16, y+5);
+    if(i < F.length-1 && !f[2] && !F[i+1][2]) arkRule(px+16, y+fp-22, px+136, y+fp-22, TH('edgeLight'), 1);
   });
   arkRule(px+152.5, py+14, px+152.5, py+ph-14, TH('edgeLight'), 1);
-  const cols = ARK_END.cols, kx = px+168, kw = pw-184, cw = (kw-36)/3;
+  const cols = ARK_END.cols, calls = ARK_END.calls, kx = px+168, kw = pw-184, cw = (kw-36)/3;
   let total = 0, tall = 0;
-  for(const c of cols){
+  cols.forEach(function(c, ci){
     let rows = 0; for(const s of c){ rows += s[1].length; for(const e of s[1]) total += e[1]; }
     // row height that lets the longest column fit under its headings
-    if(rows) tall = Math.max(tall, rows/(ph-46-10-c.length*14.5-(c.length-1)*8));
-  }
+    // the third column shares its height with the support called in
+    const sup = ci === 2; if(sup) rows += calls.length;
+    if(rows) tall = Math.max(tall, rows/(ph-46-10-c.length*14.5-Math.max(0, c.length-1)*8-(sup ? 46 : 0)));
+  });
+  if(ARK_END.view) drawArkObjs(kx, py, kw, ph, pa, F, hot);
+  else {
   const rh = tall ? Math.min(13.6, 1/tall) : 13.6, fs = Math.min(10.5, rh*0.78);
   ctx.textAlign = 'left'; ctx.fillStyle = TH('textBright'); ctx.font = thLabel(11); ctx.fillText('SHIPS DESTROYED', kx, py+18);
   ctx.textAlign = 'right'; ctx.fillStyle = TH('accentWarm'); ctx.font = thValue(15, true); ctx.fillText(String(total), kx+kw, py+18);
@@ -254,6 +315,19 @@ function drawArkEnd(){
       y += 8;
     }
   });
+  // the support he called in, by class, at the foot of the third column
+  const sx = kx+2*(cw+18), sy = py+ph-16-calls.length*rh-22;
+  ctx.globalAlpha = pa; ctx.textAlign = 'left'; ctx.fillStyle = TH('textBright'); ctx.font = thLabel(11); ctx.fillText('SUPPORT CALLED', sx, sy);
+  ctx.textAlign = 'right'; ctx.fillStyle = TH('accentWarm'); ctx.font = thValue(15, true);
+  ctx.fillText(String(calls.reduce(function(s, e){ return s+e[1]; }, 0)), sx+cw, sy);
+  arkRule(sx, sy+13, sx+cw, sy+13, TH('accentWarm'), 1.5);
+  calls.forEach(function(e, i){
+    const y = sy+28+i*rh, o = E((t-6.6-0.05*i)/0.5);
+    ctx.globalAlpha = pa*o;
+    ctx.textAlign = 'right'; ctx.fillStyle = TH('textBright'); ctx.font = thValue(fs, true); ctx.fillText(String(Math.round(e[1]*o)), sx+cw, y);
+    ctx.textAlign = 'left'; ctx.fillStyle = TH('text'); ctx.font = thValue(fs, false); ctx.fillText(thFit(e[0], cw-30), sx, y);
+  });
+  }
   ctx.restore();
   // the choice
   const B = arkButtons(), bw = (pw-12*(B.length-1))/B.length, by = 444, bh = 38;
@@ -271,6 +345,37 @@ function drawArkEnd(){
   });
   ctx.restore();
   ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+}
+// The objectives of one result, two columns of missions to a page.
+function drawArkObjs(x, py, w, ph, pa, F, hot){
+  const f = F.find(function(q){ return q[2] === ARK_END.view; }), n = 13, rh = 14.2, cw = (w-24)/2;
+  const cols = arkList(ARK_END.view, n, cw-12), pages = ARK_END.pages = Math.max(1, Math.ceil(cols.length/2));
+  const pg = ARK_END.page = Math.min(ARK_END.page, pages-1);
+  ctx.globalAlpha = pa; ctx.textAlign = 'left'; ctx.fillStyle = TH('textBright'); ctx.font = thLabel(11); ctx.fillText(f[0], x, py+18);
+  ctx.textAlign = 'right'; ctx.fillStyle = TH('accentWarm'); ctx.font = thValue(15, true); ctx.fillText(String(f[1]), x+w, py+18);
+  arkRule(x, py+31, x+w*0.34, py+31, TH('accentWarm'), 1.5);
+  cols.slice(pg*2, pg*2+2).forEach(function(c, ci){
+    const cx = x+ci*(cw+24);
+    c.forEach(function(q, i){
+      const y = py+46+i*rh;
+      ctx.textAlign = 'left';
+      if(q.head){ ctx.fillStyle = TH('accentWarm'); ctx.font = thLabel(8.5); ctx.fillText(thFit(q.txt, cw), cx, y+1); return; }
+      if(!q.more){ ctx.fillStyle = MLOG_COL[ARK_END.view]; ctx.fillRect(cx, y-3, 6, 6); }
+      ctx.fillStyle = TH('text'); ctx.font = thValue(9.5, false); ctx.fillText(thFit(q.txt, cw-12), cx+12, y);
+    });
+  });
+  const by = py+ph-29, bh = 20, key = function(txt, bx, bw, to, live){
+    const hv = live && hovering(bx, by, bw, bh);
+    thButton(bx, by, bw, bh, !live ? 'off' : (hv ? 'ready' : null)); if(hv) thGlowPath(bx, by, bw, bh, 4, 1);
+    ctx.textAlign = 'center'; ctx.fillStyle = !live ? TH('textDim') : TH('text'); ctx.font = thLabel(9); ctx.fillText(txt, bx+bw/2, by+bh/2+0.5);
+    if(live) hot.push(Object.assign({x:bx, y:by, w:bw, h:bh}, to));
+  };
+  key('SHIPS DESTROYED', x, 124, {view:null}, true);
+  if(pages > 1){
+    key('\u25C0', x+w-112, 30, {page:pg-1}, pg > 0);
+    key('\u25B6', x+w-30, 30, {page:pg+1}, pg < pages-1);
+    ctx.textAlign = 'center'; ctx.fillStyle = TH('text'); ctx.font = thValue(10, false); ctx.fillText((pg+1)+' / '+pages, x+w-56, by+bh/2+0.5);
+  }
 }
 // The four cards of the start screen.
 function drawTitleCards(){

@@ -2032,7 +2032,7 @@ function callAlly(id){
   // F149: the support hint in the objective bar has done its job.
   if(typeof rufHintDone === 'function') rufHintDone();
   STATS.escortsCalled++;
-  plogCall(a, cost);
+  plogCall(a, cost); arkCall(a);
   if(!a.colossus) callStation(a);     // beside the player (F235); the Colossus has one station, the top
   allies.push(a);
   setCallMenu(false);

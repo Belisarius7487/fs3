@@ -4587,6 +4587,7 @@ CVS.addEventListener('mousedown',function(ev){
 // one change per 160 ms.
 let wheelT = 0;
 CVS.addEventListener('wheel',function(ev){
+  if(GS==='arkend'){ ev.preventDefault(); arkWheel(ev.deltaY); return; }   // F239: pages of its objectives
   // F181: in the pause screen the wheel scrolls the objectives.
   if(typeof paused !== 'undefined' && paused && !settingsOpen && !briefOpen){
     ev.preventDefault();

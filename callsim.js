@@ -126,7 +126,7 @@ const world = `
   const HULL={cruiser:1200, corvette:1800, destroyer:2600};
   const STATS={escortsCalled:0};
   // The practice log is not what is tested here.
-  function plogCall(){} function plogRefine(){}
+  function plogCall(){} function arkCall(){} function plogRefine(){}
   function capHull(v){ return Math.round(v); }
   function allyHull(d){ return capHull(HULL[d.cls]); }
   function allyReady(){ return true; }
