@@ -1130,6 +1130,7 @@ function f3dBox(items, beams){
   return {x: sx0, y: sy0, w: sx1 - sx0, h: sy1 - sy0};
 }
 function f3dRender(items, warm, beams){
+  if(MESS === 'no3d') return;                          // measuring run (62_perf.js)
   const gl = F3D.gl, can = F3D.can, loc = F3D.loc;
   const pw = (typeof CVS !== 'undefined' && CVS.width) || Math.round(W), ph = (typeof CVS !== 'undefined' && CVS.height) || Math.round(H);
   if(can.width !== pw || can.height !== ph){ can.width = pw; can.height = ph; }
@@ -1261,7 +1262,8 @@ function f3dRender(items, warm, beams){
   if(!warm){
     ctx.save();
     if(typeof camScreen === 'function') camScreen();
-    if(bx) ctx.drawImage(can, px0, py0, pxw, pxh, px0*W/pw, py0*H/ph, pxw*W/pw, pxh*H/ph);
+    if(MESS === 'nocopy'){}                            // measuring run
+    else if(bx) ctx.drawImage(can, px0, py0, pxw, pxh, px0*W/pw, py0*H/ph, pxw*W/pw, pxh*H/ph);
     else ctx.drawImage(can, 0, 0, W, H);
     ctx.restore();
   }

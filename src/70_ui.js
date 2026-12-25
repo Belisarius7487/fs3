@@ -67,7 +67,7 @@ function draw(){
   // F136 (M26): the jump nodes lie behind everything on the field, so a
   // ship warping out inside one is drawn in front of its cage.
   try{ if(typeof drawJumpNodes==='function') drawJumpNodes(); }catch(ej){}
-  try{ if(typeof drawBombard==='function') drawBombard(); }catch(eb){}
+  try{ if(typeof drawBombard==='function' && MESS !== 'nobeam') drawBombard(); }catch(eb){}
   // v201 (Silvio's layer order): the shots go over the ships now - capital
   // ships, then small craft, then shots. What a turret on the far flank
   // fires is drawn here, under the hulls, until it is clear of its ship.
@@ -229,7 +229,7 @@ function draw(){
     try{ drawBeamRays(e, false, true); }catch(eb){ ctx.restore(); }
   }
   ctx.globalAlpha=1;
-  drawShots(false);
+  if(MESS !== 'nofx') drawShots(false);
   try{ cmDraw(); }catch(ec){ ctx.restore(); }   // F240
 
   try{
@@ -256,8 +256,8 @@ function draw(){
   }catch(ep2){ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
   // F63/F70 (v258): hull-bound effects drawn at her depth (hullFxView)
   if(typeof hullFxView==='function') hullFxView(true);
-  try{drawParts();}catch(ep){}
-  try{ if(typeof drawFxAnims==='function') drawFxAnims(); }catch(ef){ ctx.restore(); }
+  try{ if(MESS !== 'nofx') drawParts(); }catch(ep){}
+  try{ if(typeof drawFxAnims==='function' && MESS !== 'nofx') drawFxAnims(); }catch(ef){ ctx.restore(); }
   try{ if(typeof drawDust==='function') drawDust(); }catch(ed){ ctx.restore(); }   // F226   // v216: FS explosions
   if(typeof hullFxView==='function') hullFxView(false);
   // v275 (F89): the Phidias drones' repair beams, over the hull they work on

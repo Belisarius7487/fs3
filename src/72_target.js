@@ -528,6 +528,7 @@ function drawBarRadar(x, y, w, h){
 // own (f3dRender with warm: no flames, no shield hits, no copy to the field)
 function barTargetModel(e, x, y, w, h){
   if(typeof f3dReadyLevel !== 'function') return false;
+  if(MESS === 'nocopy' || MESS === 'no3d') return true;  // measuring run (62_perf.js)
   const k = f3dKey(e), L = k ? f3dReadyLevel(k) : null; if(!L) return false;
   const img = IMGS[e.img]; if(!img) return false;
   const a = e.ang || 0, lw = img.width*e.sc, lh = img.height*e.sc;

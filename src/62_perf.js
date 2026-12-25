@@ -36,6 +36,7 @@ function perfFrame(dt, updMs, drawMs, steps){
     const k = Math.floor(PL.t/(TICK_HZ*PERF_RATE_S)), q = PL.rate = PL.rate || [];
     const v = q[k] = q[k] || [0, 0, 0]; v[0]++; v[1] += dt; if(dt > PERF_SLOW_MS) v[2]++;
   }
+  messTick(dt);
   if(!(dt > PERF_LAG_MS)) return;
   const now = perfNow();
   const recent = PERF_EV.filter(function(e){ return now - e.ms <= PERF_LOOK_MS + dt; })
@@ -63,10 +64,39 @@ function perfTick(){
   if(typeof enemies !== 'undefined') scan(enemies);
   if(typeof allies !== 'undefined') scan(allies);
 }
+// ── MEASURING RUN (v643, &mess=1) ───────────────────────────────
+// Nightblue Knightmare (Firefox, GTX 970): 27 to 40 frames a second while the
+// fight lasts, the time spent outside the game's code. What takes it only shows
+// on his machine: the mission leaves out one part after the other, a few
+// seconds each and in turn, and the log lists the frame rate of every part.
+// Ships or effects vanish for those moments, that is what it is for.
+//   all: as always. nocopy: the 3D ships are drawn but not put into the
+//   picture. no3d: not drawn at all. lowres: a third of the sharpness.
+//   nobeam: no planet beam. nofx: no particles, shots, explosions.
+const MESS_ON = (typeof urlNum === 'function') ? urlNum('mess', 0, 0, 1) : 0;
+const MESS_MODES = ['all', 'nocopy', 'no3d', 'lowres', 'nobeam', 'nofx'];
+const MESS_S = 3;                 // seconds each
+const MESS_SKIP = 0.6;            // the first moment of a part does not count
+let MESS = 'all', MESS_RES = 0;
+function messTick(dt){
+  if(!MESS_ON || typeof PL === 'undefined' || !PL || !(PL.t >= 0)) return;
+  const s = PL.t/TICK_HZ, m = MESS_MODES[Math.floor(s/MESS_S) % MESS_MODES.length];
+  if(m !== MESS){
+    if(m === 'lowres'){ MESS_RES = MAX_RES; MAX_RES = 1; applyResolution(); }
+    else if(MESS === 'lowres'){ MAX_RES = MESS_RES; applyResolution(); }
+    MESS = m; return;
+  }
+  if(s % MESS_S < MESS_SKIP || !(dt > 0)) return;
+  const q = PL.mess = PL.mess || {}, v = q[m] = q[m] || [], k = Math.floor(s/MESS_S/MESS_MODES.length);
+  const w = v[k] = v[k] || [0, 0]; w[0]++; w[1] += dt;
+}
 // The lines for one wave of the practice log.
 function perfLines(r){
   const L = [];
   const lags = r.lags || [];
+  if(typeof CVS !== 'undefined' && CVS.width) L.push('  picture ' + CVS.width + 'x' + CVS.height + ', ' + ((typeof navigator !== 'undefined' && /(Firefox|Chrome|Safari)\/\d+/.exec(navigator.userAgent)) || ['?'])[0]);
+  if(r.mess) for(const m of MESS_MODES) if(r.mess[m]) L.push('  measured ' + m + ': ' +
+    Array.from(r.mess[m], function(v){ return v && v[1] > 0 ? Math.round(v[0]*1000/v[1]) : '-'; }).join(' ') + ' frames per second');
   if(r.rate && r.rate.length) L.push('  frames per second, every ' + PERF_RATE_S + ' s: ' +
     Array.from(r.rate, function(v){ return v && v[1] > 0 ? Math.round(v[0]*1000/v[1]) : '-'; }).join(' '));
   if(r.rate && r.rate.length) L.push('  frames over ' + PERF_SLOW_MS + ' ms in the same spans: ' +
