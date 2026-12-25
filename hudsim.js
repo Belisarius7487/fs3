@@ -99,7 +99,7 @@ const world = `
   // The bar's attention pulses are the field simulation's business.
   let BAR_PULSE={}; function barPulseLevel(){ return 0; } function barPulse(){}
 
-  const W=800, H=500, HUD_H=54;
+  const W=800, H=500, HUD_H=54, FILM=false;
   const OBJ_BAR_H=13, OBJ_BAR_MAX=4, OBJ_BAR_BLINK=220;   // F148
   // F148: two open orders in the bar, one of them a counted group
   const MLOG_COL = {open:null, done:'#4dff88', fail:'#ff5533', part:'#ffcc44'};

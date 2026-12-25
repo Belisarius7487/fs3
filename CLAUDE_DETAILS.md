@@ -501,6 +501,7 @@ An die URL anhängen. Geprüft gegen den Code in v216:
 | `&warp=oval\|rund\|alt` | Form des Sprungtors |
 | `&warm=0` | ohne das Vorwärmen beim Missionsbeginn (F104, v307), zum Vergleichen |
 | `&m=92` | Vergleichsbank (F177, v426): alle Frachter, Transporter und Kisten in wahrer Größe nebeneinander, angedockte Paare und eine Runde mit Kisten im Flug — keine Mission, keine Gegner |
+| `&m=23&film=1` | Aufnahme-Modus (F247, v644): nur die Lucifer und ihr Schuss auf den Planeten, ohne Spieler, Gegner, Leiste und Mauszeiger; Pfeiltasten bewegen die Kamera |
 | `&m=95` / `&m=96` | Testbänke Treffer-/Explosionsoptik (F190, F194): m=95 Beschuss und Explosionsvorführung, m=96 zehn Großkampfschiffe in zwei Reihen, ignorieren den Spieler, 1–2 Schüsse bis zur Explosion |
 
 Übliche Testadresse:

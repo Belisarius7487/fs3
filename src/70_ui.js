@@ -232,7 +232,7 @@ function draw(){
   if(MESS !== 'nofx') drawShots(false);
   try{ cmDraw(); }catch(ec){ ctx.restore(); }   // F240
 
-  try{
+  if(!FILM) try{                            // v644: no player to be seen
     drawHoldRing();
     {
       const _pf=player.flip||false;
@@ -262,6 +262,14 @@ function draw(){
   if(typeof hullFxView==='function') hullFxView(false);
   // v275 (F89): the Phidias drones' repair beams, over the hull they work on
   try{ if(typeof drawRepairBeams==='function') drawRepairBeams(); }catch(er){ ctx.restore(); }
+  if(FILM){                                 // v644: nothing over the field
+    drawBombPortals(); drawShocks();
+    camScreen(); drawNebulaFog();
+    ctx.setTransform(RES_X, 0, 0, RES_Y, 0, 0);
+    tickFps();
+    if(paused) drawPaused();
+    return;
+  }
   // Fadenkreuz an Mausposition (v208: on the screen, where the pointer is)
   camScreen();
   const mx=(MOUSE.scr?MOUSE.sx:w2sX(MOUSE.x))|0,my=(MOUSE.scr?MOUSE.sy:w2sY(MOUSE.y))|0;
@@ -622,6 +630,7 @@ function drawShotsAt(under){
   }
 }
 function drawShipTop(e){
+  if(FILM) return;                          // v644
   // Dying (v183): no bar, no name, no marks - she is done with, and the
   // player can see at once that it is time for the next target (Silvio).
   const _dying = e.rollT!=null;
@@ -2751,7 +2760,7 @@ function hovering(x, y, w, h){
 // is the pointer. It also stays visible whenever the game is not running:
 // a panel, a held pause, a manual one, the title, the end of a run.
 function syncCursor(){
-  const hide = GS==='playing' && !paused && !panelOpen() && HOVER.y>=HUD_H;
+  const hide = GS==='playing' && !paused && !panelOpen() && (HOVER.y>=HUD_H || FILM);
   if(hide) document.body.classList.add('nocursor');
   else     document.body.classList.remove('nocursor');
 }
@@ -4554,6 +4563,7 @@ function toGC(clientX, clientY) {
 
 // Maus
 CVS.addEventListener('mousedown',function(ev){
+  if(FILM && GS==='playing'){ ev.preventDefault(); return; }   // v644: the bar is gone, so are its buttons
   // Middle button: subsystem marks on / off. preventDefault keeps the
   // browser from starting its scroll mode on the same press.
   if(ev.button===1){ ev.preventDefault(); toggleSubMarks(); return; }
@@ -4735,6 +4745,7 @@ function closeWindow(w){
 // One press of a key or an extra mouse button. True when it did something.
 function inputPress(ev){
   if(ctlKey(ev)) return true;
+  if(FILM && filmKeyOff(ev)) return false;                             // v644
   if(bindIs('sound', ev)){ sndToggleMute(); return true; }
   if(bindIs('full', ev) && (GS==='playing'||GS==='title'||GS==='gameover'||GS==='arkend')){ toggleFullscreen(); return true; }
   if(GS==='arkend'){ if(ev.code==='Space'||ev.code==='Enter'){ arkKey(); return true; } return false; }

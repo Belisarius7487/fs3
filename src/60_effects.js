@@ -1001,6 +1001,7 @@ function eBox(e){
   b[0]=e.x-w*.5; b[1]=e.y-h*.5; b[2]=w; b[3]=h; return b;   // full extent, the mask handles the detail
 }
 function pBox(){
+  if(FILM) return[-1e6,-1e6,1,1];          // v644: nobody there to be hit
   const img=IMGS[player.ship];
   if(!img) return[player.x-20,player.y-14,40,28];
   const sc=playerSc();
@@ -1296,6 +1297,7 @@ function update(){
     player.fT = Math.max(player.fT, 4);
     mouseHold();
   }
+  if(FILM){ mouseHold(); isFiring = false; MOUSE.down = false; player.hp = player.maxHp; }   // v644
   // The pointer is destination and aiming reference at once: the ship
   // flies towards it and the nose points at it. The whole field is open,
   // because enemy fighters do not stay on their half either.
@@ -1361,6 +1363,8 @@ function update(){
   // v208: the camera follows once she leaves the middle of the picture,
   // and the pointer is a place in the world again for the aim below
   camFollow(player.x, player.y);
+  // v644: filming, the camera has no rest zone and no way beyond its edge
+  if(FILM){ CAM.x = player.x; CAM.y = player.y; camClamp(); player.x = CAM.x; player.y = CAM.y; }
   mouseTick();
   // Movement record, used by enemy gunners to lead their shots.
   player.vx=player.x-pPrevX; player.vy=player.y-pPrevY;
@@ -1621,7 +1625,7 @@ function update(){
     // everything else when the field is clear. Scenery does not count as
     // clearing work: a standing asteroid field never leaves on its own and
     // would hold the wave open forever.
-    if(transitSecs>0 ? guardGone
+    if(FILM ? false : transitSecs>0 ? guardGone
        : (disableTarget ? disableDone()
           : (!queueHolds() && !liveThreatCount() && !crossPending() && !evPending() && !escPending()
              // F163: a node opened for the player holds the wave until he

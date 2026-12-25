@@ -10351,6 +10351,37 @@ scenario('F247 M23: sparks and a firestorm of their own under the bombardment', 
   r.soundsFitTheShot = r.m === 'charge@-300 beam_shot@0 loop@0 down@1700';
   return r;`);
 
+// v644 (Silvio, 25.12.2026): &film=1 leaves the Lucifer and her shot alone in
+// the picture, for a recording. No player, no enemies, no bar, and it runs on.
+scenario('F247 v644 &film=1 leaves only the Lucifer and her shot at the planet', 'm=23&film=1', `
+  const r = {};
+  FS.fakeImages(); if(GS === 'title') launchGame();
+  r.noBriefing = !briefOpen;
+  FS.step(2*TICK_HZ);
+  // nothing that belongs to the player or the bar is drawn
+  const seen = {}, count = function(n, f){ return function(){ seen[n] = (seen[n]||0)+1; return f.apply(this, arguments); }; };
+  drawHUD = count('bar', drawHUD); f3dPlayer = count('player', f3dPlayer); drawPlayerShield = count('shield', drawPlayerShield);
+  drawTargetMarks = count('marks', drawTargetMarks); drawOffscreen = count('arrows', drawOffscreen); drawHostileMark = count('brackets', drawHostileMark);
+  drawBombard = count('shot', drawBombard); { const t0 = drawThrusters; drawThrusters = function(im){ if(im === player.ship) seen.engines = (seen.engines||0)+1; return t0.apply(this, arguments); }; }   // hers may burn, his not
+  let shots = 0, others = 0, stages = {};
+  const key = function(c){ document.dispatchEvent(new KeyboardEvent('keydown', {code:c, key:c})); document.dispatchEvent(new KeyboardEvent('keyup', {code:c, key:c})); };
+  for(let s=0;s<200;s++){
+    FS.step(TICK_HZ);
+    if(s % 10 === 0){ draw(); key('KeyC'); key('Space'); CVS.dispatchEvent(new MouseEvent('mousedown', {button:0, clientX:200, clientY:20, bubbles:true})); }
+    shots += eBullets.length + pBullets.length + allies.length; others += enemies.filter(function(e){ return !e.bombard; }).length;
+    stages[bmStage(spawnT)] = 1;
+  }
+  r.shotDrawn = seen.shot > 0; delete seen.shot;
+  r.diff = JSON.stringify(seen);
+  r.nothingElseDrawn = Object.keys(seen).length === 0;
+  r.nobodyElse = shots === 0 && others === 0 && enemies.length === 1;
+  r.runsOn = GS === 'playing' && !waveOver && spawnT > 200*TICK_HZ && !paused && !windowOpen();
+  r.salvosGoOn = !!(stages.charge && stages.fire);
+  // the arrow keys move the camera, at once
+  const x0 = CAM.x; K.ArrowRight = true; FS.step(60); K.ArrowRight = false; r.camMoves = CAM.x > x0 + 20;
+  return r;
+`, true);
+
 // v642: the last hitches of M23. A spark off a gun hit threw (its colour was
 // read as hex), which switched the collected effects off for the session.
 scenario('F247 v642 nothing of a mission is made or handed over for the first time in the fight', 'm=23', `

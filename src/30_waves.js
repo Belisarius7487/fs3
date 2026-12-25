@@ -172,6 +172,23 @@ const FS1_FIRST_RAW = FS1_MATCH ? (parseInt(FS1_MATCH[1],10)||1) : 1;
 // FS1_PLAN steht weiter unten. Beim Laden darauf zuzugreifen wuerde das
 // Skript stumm abbrechen - genau die Falle aus v79, siehe Handoff
 // Abschnitt 11. Deshalb erst im Aufruf klemmen.
+// v644 (Silvio, 25.12.2026: "Ich wuerde den Effekt gerne mal aufzeichnen mit
+// OBS"): &film=1 beside &m=23 clears a mission whose ship bombards a planet
+// down to that ship. No enemies, no refugees, no bar, no pointer and no
+// player to be seen: the arrow keys move the camera. FILM is switched on
+// below, where the missions are read; nothing changes without the address.
+const FILM_ASK = /[?&]film=1/.test(location.search);
+let FILM = false;
+// What the keyboard still does while filming.
+const FILM_KEYS = ['sound', 'full', 'pause', 'overview'];
+function filmKeyOff(ev){ return FILM && GS === 'playing' && !FILM_KEYS.some(function(k){ return bindIs(k, ev); }); }
+function filmStrip(d){
+  const u = d ? (d.u||[]).filter(function(o){ return o.bombard; }) : [];
+  if(!u.length) return false;
+  for(const o of u) o.noFire = true;       // only the shot at the planet
+  d.u = u; d.ev = []; d.brief = null; d.ziel = ''; d.zielKurz = ''; d.zielZu = '';
+  return true;
+}
 function fs1First(){
   return Math.max(1, Math.min(FS1_PLAN.length, FS1_FIRST_RAW));
 }
@@ -11761,6 +11778,7 @@ const SCRIPT_WAVES = {
 // Die Ereignisliste benutzt a fuer das Ziel des Ausloesers und a2 fuer das
 // Ziel der Wirkung. buildScripted() erwartet w/a - hier umbenennen, damit
 // die Missionen lesbar bleiben.
+if(FILM_ASK) FILM = filmStrip(SCRIPT_WAVES[SCRIPT_ONE]);
 for(const k in SCRIPT_WAVES){
   const d = SCRIPT_WAVES[k];
   if(!d.ev) continue;
