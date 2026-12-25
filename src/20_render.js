@@ -1535,44 +1535,55 @@ function bombardStrike(tx, ty, bx, by, R){
   const tint = fxReady() ? dustTints() : null;      // the sheets load a moment after the start
   if(tint){
     for(let k=0;k<2;k++){
-      const q = t/(330 + k*140) + k*0.43, li = Math.floor(q), u = (q - li)*(1.15 + 0.9*H(li*3 + k));
+      const q = t/(990 + k*420) + k*0.43, li = Math.floor(q), u = (q - li)*(1.15 + 0.9*H(li*3 + k));
       if(u >= 1) continue;
       ctx.save();
-      ctx.globalAlpha = 0.8*Math.min(1, u*5)*Math.pow(1-u, 0.8);
+      const wa = 0.8*Math.min(1, u*5)*Math.pow(1-u, 0.8), wf = u*(FX_SHEET_META.shock.n - 1), wi = Math.floor(wf);
       ctx.translate(tx, ty); ctx.rotate(th); ctx.scale(flat, 1); ctx.rotate(H(li + k)*6);
-      fxFrame('shock', u*(FX_SHEET_META.shock.n - 1), 0, 0, R*(0.45 + 0.35*H(li + k*20))*1.5, 0);
+      // two frames laid over each other, or so slow a wave would step
+      for(let e=0;e<2;e++){
+        ctx.globalAlpha = wa*(e ? wf - wi : 1 - wf + wi);
+        fxFrame('shock', wi + e, 0, 0, R*(0.45 + 0.35*H(li + k*20))*1.5, 0);
+      }
       ctx.restore();
     }
     const M = FX_SHEET_META.smoke, C = M.cell;
     for(let i=0;i<26;i++){
-      const q = t/(420 + 260*H(i+500)) + H(i+510), li = Math.floor(q), u = q - li, s0 = i*17 + li*5.1;
+      const q = t/(840 + 520*H(i+500)) + H(i+510), li = Math.floor(q), u = q - li, s0 = i*17 + li*5.1;
       const a = H(s0)*6.283, d = 0.05 + (0.10 + 0.20*H(s0+1))*Math.pow(u, 0.7), h = 0.20*Math.pow(u, 0.8)*(0.4 + H(s0+2));
       const p = P(Math.cos(a)*d - 0.02*u, Math.sin(a)*d + 0.16*u, h), r = R*(0.05 + 0.15*Math.sqrt(u));
-      const f = Math.min(M.n-1, Math.floor((0.15 + 0.8*u)*M.n));
+      const f = (0.15 + 0.8*u)*(M.n - 1), f0 = Math.floor(f), sa = 0.62*Math.min(1, u*7)*Math.pow(1-u, 1.1);
       ctx.save();
       ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 0.62*Math.min(1, u*7)*Math.pow(1-u, 1.1);
       ctx.translate(p[0], p[1]); ctx.rotate(H(s0+3)*6.283 + u*(H(s0+4) - 0.5)*1.6);
-      ctx.drawImage(tint[u < 0.5 ? 0 : (i&1)], (f % M.cols)*C, ((f/M.cols)|0)*C, C, C, -r*1.2, -r*1.2, r*2.4, r*2.4);
+      for(let e=0;e<2;e++){
+        const g = Math.min(M.n-1, f0 + e);
+        ctx.globalAlpha = sa*(e ? f - f0 : 1 - f + f0);
+        ctx.drawImage(tint[i&1], (g % M.cols)*C, ((g/M.cols)|0)*C, C, C, -r*1.2, -r*1.2, r*2.4, r*2.4);
+      }
       ctx.restore();
       if(u < 0.45) glowAt(p[0], p[1], r*0.9, r*0.9, '#ff6a20', 0.30*fl*(1 - u/0.45), 0.2);
     }
     for(let i=0;i<9;i++){
-      const q = t/(75 + 90*H(i+600)) + H(i+610), li = Math.floor(q), u = q - li, s0 = i*23 + li*3.3;
+      const q = t/(130 + 150*H(i+600)) + H(i+610), li = Math.floor(q), u = q - li, s0 = i*23 + li*3.3;
       if(H(s0+9) < 0.25) continue;
       const a = H(s0)*6.283, d = 0.15*Math.sqrt(H(s0+1)), p = P(Math.cos(a)*d, Math.sin(a)*d, 0.05*u);
-      ctx.globalAlpha = 0.6*Math.min(1, (1-u)*3);
-      fxFrame('exp05', 6 + u*40, p[0], p[1], R*(0.10 + 0.15*H(s0+2)), H(s0+3)*6.283);
+      const f = 6 + u*39, f0 = Math.floor(f);
+      for(let e=0;e<2;e++){
+        ctx.globalAlpha = 0.6*Math.min(1, (1-u)*3)*(e ? f - f0 : 1 - f + f0);
+        fxFrame('exp05', f0 + e, p[0], p[1], R*(0.10 + 0.15*H(s0+2)), H(s0+3)*6.283);
+      }
     }
     ctx.globalAlpha = 1;
   }
+  // slow, like the wave: at this size nothing falls fast (Silvio, 25.12.2026)
   for(let i=0;i<55;i++){
-    const T = 80 + 110*H(i+700), q = t/T + H(i+710), li = Math.floor(q), u = q - li, s0 = i*13.7 + li*2.9;
+    const T = 160 + 220*H(i+700), q = t/T + H(i+710), li = Math.floor(q), u = q - li, s0 = i*13.7 + li*2.9;
     // some moments throw out a lot, others hardly any
-    if(bmNoise((li - H(i+710))*T*0.022, 5) < 0.62*H(s0+8)) continue;
+    if(bmNoise((li - H(i+710))*T*0.011, 5) < 0.62*H(s0+8)) continue;
     const a = H(s0)*6.283, v = 0.07 + 0.36*Math.pow(H(s0+1), 2), hh = (0.10 + 0.55*H(s0+2))*(0.4 + v*1.8);
     const at = function(z){ return P(Math.cos(a)*v*z, Math.sin(a)*v*z, hh*3.2*z*(1-z)); };
-    const p = at(u), o = at(Math.max(0, u - 0.05));
+    const p = at(u), o = at(Math.max(0, u - 0.035));
     bmSpark(p[0], p[1], (p[0]-o[0])*1.5, (p[1]-o[1])*1.5, R*(0.004 + 0.007*H(s0+3)), 1 - 0.85*u, Math.min(1, u*20)*Math.pow(1-u, 0.6));
   }
   // the spot itself, white hot
