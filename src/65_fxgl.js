@@ -21,7 +21,7 @@ const FXB_MAXQ = 4096;            // rectangles in one call
 const FXB_AT = 1024;              // the atlas, pixels square
 const FXB_CELL = 128;             // its cells; a picture of 64 or less takes a quarter
 const FXB_FL = 8;                 // floats per corner: x, y, u, v, r, g, b, a
-const FXB_SWITCH = (typeof urlNum === 'function') ? urlNum('fxgl', 1, 0, 1) : 1;
+const FXB_SWITCH = (typeof urlNum === 'function') ? urlNum('fxgl', 1, 0, 2) : 1;
 let FXB_V = null;
 function fxbInit(){
   if(FXB.ok !== null) return FXB.ok;
@@ -105,7 +105,11 @@ function fxbInit(){
   return FXB.ok;
 }
 const FXB_DISC_R = 28;            // the dot's radius in its 64 pixel picture
-function fxbOn(){ return !FXB.off && FXB_SWITCH !== 0 && fxbInit(); }
+// v642: not in Firefox. There every picture handed over is read back from the
+// graphics card first: 50 to 120 ms a frame measured, against 3 to 5 with the
+// 2D path. &fxgl=2 forces it on, to compare.
+const FXB_FOX = typeof navigator !== 'undefined' && /Firefox\//.test(navigator.userAgent || '');
+function fxbOn(){ return !FXB.off && FXB_SWITCH !== 0 && (!FXB_FOX || FXB_SWITCH === 2) && fxbInit(); }
 // A picture's place in the atlas; it is put there the first time it is used.
 // null: the atlas is full.
 function fxbTile(c){

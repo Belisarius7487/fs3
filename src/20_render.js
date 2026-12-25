@@ -1940,6 +1940,16 @@ function bombardPart(part, tx, ty, bx, by, R, img, meta, t){
   ctx.restore();
 }
 
+// v642: everything a salvo is drawn from (dust and fire in her colours, the
+// light on the land, the column) used to be made in the first picture of the
+// first salvo. It is made once in the mission's first picture instead, on a
+// scrap canvas nobody sees, with the clock set to the middle of a salvo.
+let BM_WARMED = null;
+function bombardWarm(){
+  const t0 = spawnT, main = ctx, c = document.createElement('canvas'); c.width = c.height = 256;
+  try{ ctx = c.getContext('2d'); spawnT = BM_T0 + 900; drawBombard(); }
+  catch(e){} finally { ctx = main; spawnT = t0; }
+}
 function drawBombard(){
   if(GS !== 'playing' || typeof enemies === 'undefined') return;
   for(const e of enemies){
@@ -1947,6 +1957,7 @@ function drawBombard(){
     if(!b || e.dead) continue;
     const t = bombardTarget(b);
     if(!t) continue;
+    if(BM_WARMED !== e && (typeof fxReady !== 'function' || fxReady())){ BM_WARMED = e; bombardWarm(); }
     const img = IMGS[e.img];
     if(!img) continue;
     // F222: the hull is drawn from her model below the play plane, so the
@@ -2162,7 +2173,7 @@ function drawParts(){
   // F104 (v304): collected and drawn by the graphics card in one call
   // (65_fxgl.js); this 2D path stays for a browser without WebGL
   if(typeof fxbOn === 'function' && fxbOn()){
-    try{ drawPartsGL(); return; }catch(eg){ FXB.ok = false; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+    try{ drawPartsGL(); return; }catch(eg){ FXB.ok = false; if(typeof perfNote === 'function') perfNote('collected effects off: ' + eg); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   }
   ctx.save();
   // v209: sparks, debris and trails at their v207 size on the screen

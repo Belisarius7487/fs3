@@ -10351,6 +10351,46 @@ scenario('F247 M23: sparks and a firestorm of their own under the bombardment', 
   r.soundsFitTheShot = r.m === 'charge@-300 beam_shot@0 loop@0 down@1700';
   return r;`);
 
+// v642: the last hitches of M23. A spark off a gun hit threw (its colour was
+// read as hex), which switched the collected effects off for the session.
+scenario('F247 v642 nothing of a mission is made or handed over for the first time in the fight', 'm=23', `
+  const r = {};
+  FS.fakeImages(); if(GS === 'title') launchGame(); if(typeof briefClose === 'function') briefClose();
+  // sparks in every colour a gun can have, at every age
+  r.colour = spkRGB('rgb(255,200,30)').join() === '255,200,30' && spkRGB('#ff8010').join() === '255,128,16';
+  let err = 0;
+  for(const c of ['#ff4040', '#40ff40', '#80d0ff']) for(let a = 0.02; a <= 1; a += 0.02){
+    ctx.save();
+    try{ dmgDrawPart({type:'hspk', free:true, x:100, y:100, vx:9, vy:4, sz:1.5, ramp:spkGunRamp(c), k:0.8, ml:20, life:20*a}, a); }catch(e){ err++; }
+    ctx.restore();
+  }
+  r.sparksDraw = err === 0;
+  // the warm-up holds the big sheets
+  FX_OK = true;
+  for(const k of ['exp05', 'exp20', 'smoke', 'shock', 'trail']) if(!FX_IMG[k] || !FX_IMG[k].width){ const c = document.createElement('canvas'); c.width = c.height = 512; FX_IMG[k] = c; }
+  const got = new Set(), d0 = ctx.drawImage;
+  ctx.drawImage = function(im){ got.add(im); return d0.apply(ctx, arguments); };
+  try{ missionWarm(); } finally { delete ctx.drawImage; }
+  r.sheetsWarm = ['exp05', 'exp20', 'shock'].every(k => got.has(FX_IMG[k]));
+  // the first salvo finds everything made
+  { const c = document.createElement('canvas'); c.width = c.height = 64;
+    Object.defineProperty(c, 'complete', {value:true}); Object.defineProperty(c, 'naturalWidth', {value:64});
+    const def = SCRIPT_WAVES[23].planet; PLANET_DATA[def.key] = {r:0.49, cx:0.5, cy:0.5}; BODY_IMG[def.key] = c; placePlanet(def); }
+  paused = false; FS.step(10); draw();
+  const real = document.createElement.bind(document); let made = 0;
+  document.createElement = function(n){ if(n === 'canvas') made++; return real(n); };
+  try{ spawnT = BM_T0 + 60; drawBombard(); } finally { delete document.createElement; }
+  r.salvoReady = made === 0 && !!BM_FIRE && !!BM_GROUND && BM_PART.length === 3;
+  r.seen = [!!BM_FIRE, !!BM_GROUND, BM_PART.length, enemies.filter(e => e.bombard).length].join();
+  // the log counts the frames that came late
+  PL.rate = null; const g0 = GS, t0 = PL.t; GS = 'playing'; PL.t = 0;
+  perfFrame(16, 1, 1, 1); perfFrame(33, 1, 1, 1); perfFrame(40, 1, 1, 1);
+  r.lateInTheLog = perfLines(PL).some(l => /over 25 ms in the same spans: 2$/.test(l));
+  PL.rate = null; PL.t = t0; GS = g0;
+  r.diff = err + ' sparks failed, ' + made + ' canvases made in the first salvo, ' + r.seen;
+  r.ok = r.colour && r.sparksDraw && r.sheetsWarm && r.salvoReady && r.lateInTheLog;
+  return r;
+`);
 scenario('F247 a canvas Firefox has taken off the card is replaced', 'm=23', `
   const r = {}, had = typeof surfaceTick === 'function'; r.there = had; if(!had) return r;
   const slow = function(n, ms, t){ let hit = false; for(let i=0;i<n;i++) hit = surfaceTick(ms, t) || hit; return hit; };

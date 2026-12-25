@@ -65,11 +65,14 @@ function missionWarm(){
     if(imgReady(im)) srcs.push(imgBmp(im) || im);
   }
 
-  // 3. missile trail and smoke
+  // 3. missile trail, smoke, explosions, shock wave
   try{
     if(fxReady()){
       if(FX_IMG.trail) srcs.push(FX_IMG.trail);
       if(FX_IMG.smoke) srcs.push(FX_IMG.smoke);
+      // v642: the explosions and the shock wave too (2048 x 1792 pixels). In
+      // Firefox the first shock wave of a mission stood still for 110 to 150 ms.
+      for(const k of ['exp05', 'exp20', 'shock']) if(FX_IMG[k]) srcs.push(FX_IMG[k]);
     }
   }catch(err){}
 

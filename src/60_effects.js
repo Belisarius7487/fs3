@@ -23,7 +23,15 @@ const HITFX_NEW = (typeof urlNum === 'function') ? urlNum('hitfx', 1, 0, 1) === 
 const SPK_HOT  = ['#fffaf0','#ffe9a0','#ffc24a','#ff8a1e','#e04a12','#7a1c08'];
 const SPK_COLD = ['#f4fbff','#c4ecff','#7fd0ff','#3c96ff','#1f52c8','#0c2366'];
 const SPK_RGB = {};
-function spkRGB(h){ return SPK_RGB[h] || (SPK_RGB[h] = [parseInt(h.substr(1,2),16), parseInt(h.substr(3,2),16), parseInt(h.substr(5,2),16)]); }
+// v642: hotOf() answers 'rgb(r,g,b)', not '#rrggbb'. Read as hex that was no
+// colour at all, the gradient of the spark threw - and one such error switched
+// the collected effects off for the whole session (drawParts()).
+function spkRGB(h){
+  if(SPK_RGB[h]) return SPK_RGB[h];
+  const m = /^rgba?\(([^)]*)\)/.exec(h);
+  return (SPK_RGB[h] = m ? m[1].split(',').slice(0, 3).map(Number)
+                         : [parseInt(h.substr(1,2),16), parseInt(h.substr(3,2),16), parseInt(h.substr(5,2),16)]);
+}
 // A ramp from a gun's colour: white, its hot centre, the colour, darker.
 const SPK_GUN = {};
 function spkGunRamp(col){

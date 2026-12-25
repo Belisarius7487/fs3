@@ -6,6 +6,7 @@
 // before it. Shown in the practice log text (plogText) under "lags".
 const PERF_LAG_MS = 50;           // a frame longer than this counts as a lag
 const PERF_LOOK_MS = 1000;        // what happened this long before it is listed with it
+const PERF_SLOW_MS = 25;          // a frame longer than this is counted with the rate (v642)
 const PERF_RATE_S = 5;            // the frame rate is noted for so many seconds each
 const PERF_EV_MAX = 300;          // recent events kept
 let PERF_EV = [];
@@ -33,7 +34,7 @@ function perfFrame(dt, updMs, drawMs, steps){
   // ends after 40 frames and says nothing about 30 frames a second
   if(dt > 0 && typeof PL !== 'undefined' && PL && PL.t >= 0){
     const k = Math.floor(PL.t/(TICK_HZ*PERF_RATE_S)), q = PL.rate = PL.rate || [];
-    const v = q[k] = q[k] || [0, 0]; v[0]++; v[1] += dt;
+    const v = q[k] = q[k] || [0, 0, 0]; v[0]++; v[1] += dt; if(dt > PERF_SLOW_MS) v[2]++;
   }
   if(!(dt > PERF_LAG_MS)) return;
   const now = perfNow();
@@ -68,6 +69,8 @@ function perfLines(r){
   const lags = r.lags || [];
   if(r.rate && r.rate.length) L.push('  frames per second, every ' + PERF_RATE_S + ' s: ' +
     Array.from(r.rate, function(v){ return v && v[1] > 0 ? Math.round(v[0]*1000/v[1]) : '-'; }).join(' '));
+  if(r.rate && r.rate.length) L.push('  frames over ' + PERF_SLOW_MS + ' ms in the same spans: ' +
+    Array.from(r.rate, function(v){ return v ? v[2] : '-'; }).join(' '));
   if(r.fresh) L.push('  new canvas: ' + r.fresh.join(', '));
   L.push('  lags (frames over ' + PERF_LAG_MS + ' ms): ' + lags.length +
          (lags.length ? ', longest ' + Math.max.apply(null, lags.map(function(x){ return x.ms; })) + ' ms' : ''));
