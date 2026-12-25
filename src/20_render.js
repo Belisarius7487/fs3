@@ -238,9 +238,54 @@ function applyResolution(){
   RES_X = res; RES_Y = res;
   CVS.width  = Math.round(W*RES_X);
   CVS.height = Math.round(H*RES_Y);
+  if(SURF !== CVS){
+    for(const k of ['width', 'height', 'left', 'top']) SURF.style[k] = CVS.style[k];
+    SURF.width = CVS.width; SURF.height = CVS.height;
+  }
   ctx.setTransform(RES_X, 0, 0, RES_Y, 0, 0);
   ctx.imageSmoothingEnabled = true;
   if('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+}
+
+// v638 (Nightblue Knightmare, 25.12.2026, Firefox: from full speed to 4
+// frames a second within one frame, and slow ever after, in the next mission
+// too). Firefox takes a canvas off the graphics card for good once ten or so
+// frames in a row brought it too much it had not seen before. A canvas once
+// dropped never comes back, a new one starts on the card again. In that state
+// all the drawing falls into draw() itself, which is how it is told here.
+// Only for Firefox, at most every 5 s, and no more once it stops helping.
+const SURF_SLOW_MS = 45, SURF_FRAMES = 24;
+let SURF_N = 0, SURF_SUM = 0, SURF_WAS = 0, SURF_AT = -1e9, SURF_NEW = false, SURF_OFF = false;
+function freshSurface(){
+  const c = document.createElement('canvas');
+  c.style.pointerEvents = 'none';
+  c.addEventListener('contextlost', function(ev){ ev.preventDefault(); cacheLost(); }, false);
+  c.addEventListener('contextrestored', function(){ cacheLost(); applyResolution(); }, false);
+  const q = c.getContext('2d');
+  if(!q) return false;
+  const old = SURF;
+  CVS.parentNode.insertBefore(c, CVS.nextSibling);
+  if(old !== CVS){ old.width = old.height = 1; old.remove(); }
+  SURF = c; ctx = q;
+  applyResolution();
+  return true;
+}
+// once a frame, before drawing: ms the frame before took to draw
+function surfaceTick(ms, now){
+  if(SURF_OFF || !/Firefox\//.test(navigator.userAgent)) return false;
+  SURF_N++; SURF_SUM += ms;
+  if(SURF_N < SURF_FRAMES) return false;
+  const avg = SURF_SUM/SURF_N;
+  SURF_N = 0; SURF_SUM = 0;
+  if(SURF_NEW){ SURF_NEW = false; return false; }    // everything is handed to the card anew: does not count
+  if(SURF_WAS){                                      // did the new canvas help?
+    if(avg > SURF_WAS*0.6){ SURF_OFF = true; return false; }
+    SURF_WAS = 0;
+  }
+  if(avg < SURF_SLOW_MS || now - SURF_AT < 5000) return false;
+  SURF_WAS = avg; SURF_AT = now; SURF_NEW = true;
+  if(typeof perfNote === 'function') perfNote('new canvas, drawing took ' + Math.round(avg) + ' ms');
+  return freshSurface();
 }
 
 // CVS.width = ... setzt die Transformation zurueck; applyResolution setzt

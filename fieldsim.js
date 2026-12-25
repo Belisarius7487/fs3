@@ -10340,6 +10340,23 @@ scenario('F247 M23: sparks and a firestorm of their own under the bombardment', 
   r.soundsFitTheShot = r.m === 'charge@-300 beam_shot@0 loop@0 down@1700';
   return r;`);
 
+scenario('F247 a canvas Firefox has taken off the card is replaced', 'm=23', `
+  const r = {}, had = typeof surfaceTick === 'function'; r.there = had; if(!had) return r;
+  const slow = function(n, ms, t){ let hit = false; for(let i=0;i<n;i++) hit = surfaceTick(ms, t) || hit; return hit; };
+  r.otherBrowsersKeepTheirs = !slow(60, 200, 1000) && SURF === CVS;
+  Object.defineProperty(navigator, 'userAgent', {configurable:true, value:'Mozilla/5.0 Gecko/20100101 Firefox/162.0'});
+  briefClose(); FS.step(20);
+  r.fastKeepsIt = !slow(SURF_FRAMES*2, 12, 2000);
+  r.replaced = slow(SURF_FRAMES*2, 200, 9000) && SURF !== CVS && ctx.canvas === SURF;
+  draw();
+  r.samePlace = SURF.width === CVS.width && SURF.height === CVS.height && SURF.style.left === CVS.style.left && SURF.style.width === CVS.style.width;
+  r.mouseStillLands = document.elementFromPoint(innerWidth/2, innerHeight/2) === CVS;
+  r.drawnOn = ctx.getImageData(Math.round(SURF.width/2), 8, 1, 1).data[3] > 0;
+  const s1 = SURF; slow(SURF_FRAMES*2, 5, 9500);     // it helped
+  r.againLater = slow(SURF_FRAMES*2, 200, 20000) && SURF !== s1 && !s1.parentNode;
+  const s2 = SURF; slow(SURF_FRAMES*3, 200, 40000);  // it did not help: leave it
+  r.givesUp = SURF_OFF && SURF === s2;
+  return r;`);
 scenario('F247 M13 the transports land one after another, the Pi stay with her', 'm=13', F247 + `
   const r = {}, ids = ['I1','I2','I3','S1','S2','S3','O1','O2'], gone = {}, seen = {}; let near = 1e9, turn = 0, px = null, drift = 0, t = 0;
   tick(160, function(){

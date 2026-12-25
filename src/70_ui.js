@@ -4868,6 +4868,7 @@ function stepUpdate(){
   catch(e){if(e.message!==lastErr){console.error('Update error:',e);lastErr=e.message;}}
 }
 
+let _drawMs = 0;                     // v638: what the last picture took (surfaceTick)
 (function loop(now){
   requestAnimationFrame(loop);
   try{ musicTick(); }catch(ex){}
@@ -4892,7 +4893,10 @@ function stepUpdate(){
     _st = steps;
   }
   const _t1 = (typeof perfNow === 'function') ? perfNow() : 0;
+  try{ surfaceTick(_drawMs, now); }catch(e){}
+  const _t2 = (typeof perfNow === 'function') ? perfNow() : 0;
   try{draw();}catch(e){if(e.message!==lastErr){console.error('Draw error:',e);lastErr=e.message;}}
+  if(typeof perfNow === 'function') _drawMs = perfNow() - _t2;
   try{ if(typeof perfFrame === 'function') perfFrame(_rawDt, _t1 - _t0, perfNow() - _t1, _st); }catch(e){}
   try{drawCallMenu();}catch(e){}
   try{drawShipMenu();}catch(e){}

@@ -505,7 +505,7 @@ function drawEmpHudGlitch(){
     const off = ((Math.sin(fc*0.33+y*0.62)*4.5) + (Math.random()-0.5)*5)|0;
     if(!off) continue;
     try{
-      ctx.drawImage(CVS,
+      ctx.drawImage(SURF,
         Math.round(x0*RES_X), Math.round(y*RES_Y),
         Math.round(gw*RES_X), Math.round(3*RES_Y),
         x0+off, y, gw, 3);

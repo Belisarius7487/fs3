@@ -45,6 +45,9 @@ const CVS=document.getElementById('c');
 // let, not const: uiMemo() (20_render.js) points it at a small canvas for a
 // moment to bake a piece of the interface once (F104, v303)
 let ctx=CVS.getContext('2d');
+// The canvas the picture is drawn on. CVS stays the one that takes the mouse
+// and gives the size; freshSurface() (20_render.js) may lay a new one over it.
+let SURF=CVS;
 const W=800,H=500,HUD_H=54;
 
 // ── WORLD AND CAMERA (v208) ──────────────────────────────────
