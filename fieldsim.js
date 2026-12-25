@@ -10315,6 +10315,13 @@ scenario('F247 M23: sparks and a firestorm of their own under the bombardment', 
   r.moves = a.l !== d.l;
   r.beamGoesOut = a.beam > 0 && off.beam === 0 && again.beam > 0;
   r.dustSettles = off.strikes === 1 && off.n < a.n*0.4;
+  // v637: only plain painting and adding - a mode that reads the picture
+  // below back stalls some machines (4 frames a second at Knightmare's)
+  const modes = {}, gco = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'globalCompositeOperation');
+  Object.defineProperty(ctx, 'globalCompositeOperation', {configurable:true, get(){ return gco.get.call(ctx); }, set(v){ modes[v] = 1; gco.set.call(ctx, v); }});
+  for(let ph=0;ph<2600;ph+=50) at(ph);
+  delete ctx.globalCompositeOperation;
+  r.readsNothingBack = !!modes.lighter && Object.keys(modes).every(k => k === 'lighter' || k === 'source-over');
   // v636: the gathering stands out round her hull, and every stage is heard
   const lu = enemies.find(e => e.bombard), g0 = glowAt; let wide = 0;
   glowAt = function(x, y, rx){ wide = Math.max(wide, rx); return g0.apply(null, arguments); };

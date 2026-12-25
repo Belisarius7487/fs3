@@ -1566,7 +1566,7 @@ function bmFire(){
 }
 // The two layers of bombardStrike: BM_HALF planet radii to every side.
 const BM_HALF = 0.62, BM_LN = 192;
-let BM_SCORCH = null, BM_LCTX = null;
+let BM_SCORCH = null, BM_LAND = null;
 const BM_LIGHTS = {};
 function bmScorch(flat){
   if(BM_SCORCH && BM_SCORCH.flat === flat) return BM_SCORCH;
@@ -1576,17 +1576,55 @@ function bmScorch(flat){
     const a = H(i+300)*6.283, d = 0.16*Math.sqrt(H(i+310)), r = (0.06 + 0.08*H(i+320))*K;
     q.save(); q.translate((Math.cos(a)*d*flat + BM_HALF)*K, (Math.sin(a)*d + BM_HALF)*K); q.scale(flat*0.82, 1);
     const g = q.createRadialGradient(0, 0, 0, 0, 0, r);
-    g.addColorStop(0, 'rgba(38,22,16,0.42)'); g.addColorStop(1, 'rgba(38,22,16,0)');
+    g.addColorStop(0, 'rgba(14,3,0,0.394)'); g.addColorStop(1, 'rgba(14,3,0,0)');
     q.fillStyle = g; q.beginPath(); q.arc(0, 0, r, 0, Math.PI*2); q.fill(); q.restore();
   }
   c.flat = flat; BM_SCORCH = c; return c;
 }
-function bmLightCtx(){
-  if(!BM_LCTX){ const c = document.createElement('canvas'); c.width = c.height = BM_LN; BM_LCTX = c.getContext('2d'); }
-  BM_LCTX.globalCompositeOperation = 'source-over'; BM_LCTX.globalAlpha = 1;
-  BM_LCTX.clearRect(0, 0, BM_LN, BM_LN);
-  BM_LCTX.globalCompositeOperation = 'lighter';
-  return BM_LCTX;
+// The light of the fire on the land around it: what a colour dodge would add
+// to the planet's picture there, worked out once and then simply added.
+// v637 (Nightblue Knightmare, 25.12.2026: 4 frames a second in M23): v635
+// dodged the picture itself, twice a frame. Such a blend mode has to read
+// back what is already drawn, and some machines stall on that.
+// [0]: the fire's heat, [1]: what the burning beam adds to it.
+const BM_LA = 0.42, BM_LB = 0.493;
+function bmLand(flat, img, meta, bx, by, th){
+  if(BM_LAND && BM_LAND.img === img && BM_LAND.flat === flat) return BM_LAND;
+  const N = BM_LN, o = {img: img, flat: flat, cv: null};
+  try{
+    const mk = function(){ const c = document.createElement('canvas'); c.width = c.height = N; return c.getContext('2d', {willReadFrequently: true}); };
+    const K = N/(2*BM_HALF), d = mk(), l = mk();
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const mr = (meta && meta.r > 0) ? meta.r : 0.5, cx = (meta && meta.cx != null) ? meta.cx : 0.5, cy = (meta && meta.cy != null) ? meta.cy : 0.5;
+    d.translate(N/2, N/2); d.rotate(-th); d.translate(-bx*K, -by*K); d.scale(K/(mr*iw), K/(mr*iw));
+    d.drawImage(img, -cx*iw, -cy*ih, iw, ih);
+    d.setTransform(1, 0, 0, 1, 0, 0); d.drawImage(bmScorch(flat), 0, 0);
+    const D = d.getImageData(0, 0, N, N).data;
+    const lit = function(beam){
+      l.globalCompositeOperation = 'source-over'; l.globalAlpha = 1; l.fillStyle = '#000'; l.fillRect(0, 0, N, N);
+      l.globalCompositeOperation = 'lighter';
+      const put = function(col, r, al){ const w = r*flat*0.82*K, h = r*K; l.globalAlpha = al; l.drawImage(bmLight(col), N/2 - w, N/2 - h, w*2, h*2); };
+      if(beam) put('255,140,84', 0.46, BM_LB);
+      put('255,104,52', 0.24, BM_LA);
+      return l.getImageData(0, 0, N, N).data;
+    };
+    const A = lit(false), B = lit(true);
+    o.cv = [0, 1].map(function(k){
+      const g = mk(), im = g.createImageData(N, N), q = im.data;
+      for(let i=0;i<q.length;i+=4){
+        for(let c=0;c<3;c++){
+          const v = D[i+c], a = Math.min(255 - v, v*A[i+c]/(256 - A[i+c])), b = Math.min(255 - v, v*B[i+c]/(256 - B[i+c]));
+          q[i+c] = k ? b - a : a;
+        }
+        q[i+3] = 255;
+      }
+      g.putImageData(im, 0, 0);
+      const out = document.createElement('canvas'); out.width = out.height = N;
+      out.getContext('2d').drawImage(g.canvas, 0, 0);
+      return out;
+    });
+  }catch(e){}                                       // a picture that may not be read: no light on the land
+  BM_LAND = o; return o;
 }
 function bmLight(col){
   if(BM_LIGHTS[col]) return BM_LIGHTS[col];
@@ -1640,26 +1678,22 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
   // what lies on the ground ends where the planet ends
   ctx.save();
   ctx.beginPath(); ctx.arc(tx - bx*R, ty - by*R, R*0.99, 0, Math.PI*2); ctx.clip();
-  // Scorched ground and firelight are each gathered on a small canvas of
-  // their own and laid on the planet in one stroke: a blend mode that has to
-  // read the picture below is dear, so it is used three times a frame, not
-  // thirty. Both cover BM_HALF planet radii to every side of the strike.
-  const layer = function(cv, mode){
-    ctx.globalCompositeOperation = mode; ctx.globalAlpha = 1;
+  // Scorched ground and firelight cover BM_HALF planet radii to every side of
+  // the strike, painted once and laid over the planet in one stroke each.
+  // Only plain painting and adding here: no mode that reads the picture below.
+  const layer = function(cv, mode, al){
+    if(!(al > 0.01)) return;
+    ctx.globalCompositeOperation = mode; ctx.globalAlpha = Math.min(1, al);
     ctx.save(); ctx.translate(tx, ty); ctx.rotate(th); ctx.drawImage(cv, -BM_HALF*R, -BM_HALF*R, 2*BM_HALF*R, 2*BM_HALF*R); ctx.restore();
+    ctx.globalAlpha = 1;                             // the glows below take it as their measure
   };
-  layer(bmScorch(flat), 'multiply');
-  let lg = bmLightCtx();
-  // light of the fire on the land around it: dodged, so the land shows in it
-  const land = function(a, q, r, al, spr){
-    if(al < 0.02) return;
-    const K = BM_LN/(2*BM_HALF), w = r*flat*0.82*K, h = r*K;
-    lg.globalAlpha = Math.min(1, al);
-    lg.drawImage(bmLight(spr), (a*flat + BM_HALF)*K - w, (q + BM_HALF)*K - h, w*2, h*2);
-  };
-  land(0, 0, 0.46, 0.44*pw*fl, '255,140,84');
-  land(0, 0, 0.24, 0.42*heat*(0.7 + 0.3*fl), '255,104,52');
-  if(heat > 0.02) layer(lg.canvas, 'color-dodge');
+  layer(bmScorch(flat), 'source-over', 1);
+  const L = bmLand(flat, img, meta, bx, by, th).cv;
+  if(L){                                             // the embers' red reaches past the lit land
+    glowAt(tx, ty, R*0.30*flat, R*0.30, '#c02808', 0.30*heat, 0, th);
+    layer(L[0], 'lighter', heat*(0.7 + 0.3*fl));
+    layer(L[1], 'lighter', 0.44/BM_LB*pw*fl);
+  }
   ctx.globalCompositeOperation = 'lighter';
   for(let i=0;i<44;i++){
     const a = H(i+40)*6.283, d = 0.19*Math.pow(H(i+50), 0.8), p = P(Math.cos(a)*d, Math.sin(a)*d, 0);
@@ -1720,15 +1754,17 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
     // Blasts: gas that wells up out of the ground. It lies flat, swells into a
     // low dome towards us and lights the land around it.
     const fire = bmFire(), E = FX_SHEET_META.exp05, blast = [];
-    lg = bmLightCtx();
+    ctx.globalCompositeOperation = 'lighter';
     for(let i=0;i<13;i++){
       const T = 230 + 260*H(i+600), q = t/T + H(i+610), li = Math.floor(q), u = q - li, s0 = i*23 + li*3.3;
       if(!bmFired((li - H(i+610))*T) || H(s0+9) < 0.2) continue;
       const a = H(s0)*6.283, d = 0.025 + 0.15*Math.sqrt(H(s0+1)), z = R*(0.045 + 0.10*Math.pow(H(s0+2), 2))*(1.15 - 2*d);
       blast.push({u:u, a:a, d:d, z:z, rot:H(s0+3)*6.283});
-      land(Math.cos(a)*d, Math.sin(a)*d, z/R*2.4, 0.40*Math.min(1, u*12)*Math.pow(1-u, 1.8), '255,130,55');
+      // its light on the land: as bright as the land there
+      const pl = P(Math.cos(a)*d, Math.sin(a)*d, 0), lw = z*2.4;
+      ctx.globalAlpha = Math.min(1, 0.58*Math.min(1, u*12)*Math.pow(1-u, 1.8)*(0.55 + BM_LUMS[lumAt(pl)]/300));
+      lie(pl, 0, function(){ ctx.drawImage(bmLight('200,66,10'), -lw, -lw, lw*2, lw*2); });
     }
-    if(blast.length) layer(lg.canvas, 'color-dodge');
     for(const o of blast){
       const u = o.u, a = o.a, d = o.d, z = o.z, rot = o.rot;
       const f = 4 + u*(E.n - 6), f0 = Math.floor(f), al = Math.min(1, u*9)*Math.min(1, (1-u)*2.2);
