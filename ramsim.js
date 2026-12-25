@@ -36,7 +36,7 @@ function decl(re){
   return m[0];
 }
 
-const names = ['ramsOnContact', 'tickRamming', 'tickCapRam', 'ramBlast', 'impactBase',
+const names = ['ramsOnContact', 'kamiDmg', 'tickRamming', 'tickCapRam', 'ramBlast', 'impactBase',
                'applySpawnOpts', 'dkPlaceCargo', 'dkHas', 'dkList', 'halfW', 'halfH',
                'spriteBox', 'hullBox', 'hullsTouch', 'hullDepth', 'hullsBite',
                'hasSubsystems', 'subOK'];
@@ -56,6 +56,7 @@ const consts = [
 // functions reach for that has nothing to do with ramming is a stub that
 // records rather than draws.
 const WORLD = `
+const SHEETS = {fs1:{f:{huelle_schild_schaden:0.3448}}}; function sheetStrand(){ return 'fs1'; }
 const W = 800, H = 500, HUD_H = 54;
 const MW=W, MH=H, FIELD_K=1, TEMPO_K=1, CAM_BASE_Z=1, WX0=0, WX1=W, WY0=54, WY1=H, SIZE_UPM=3.75, FIELD_CX=W/2, FIELD_CY=(54+H)/2; const CAM={x:W/2, y:(54+H)/2, z:1, zt:1, over:false}; function camSees(){ return true; } function camHalfW(){ return W/2; } function camHalfH(){ return (H-54)/2; } function w2sX(x){ return x; } function w2sY(y){ return y; } function s2wX(x){ return x; } function s2wY(y){ return y; } function camFollow(){} function camSnap(){} function mouseTick(){} function worldSet(){} function worldForWave(){} function mouseAt(p){ if(typeof MOUSE!=="undefined"){ MOUSE.x=p.x; MOUSE.y=p.y; } } function mouseHold(){ if(typeof MOUSE!=='undefined' && typeof player!=='undefined'){ MOUSE.x=player.x; MOUSE.y=player.y; } }  // v208: the world is the old field in the sims; v209: tempo and zoom 1
 // var, not let: a let binding inside the context cannot be replaced from
@@ -207,6 +208,17 @@ console.log('\nContact is the visible hull, not the image rectangle');
   ok('the visible hull is narrower than the image', b.hw < 210 && b.hw > 100);
   ok('and shorter than it', b.hh < 75 && b.hh > 30);
   ok('the box is measured once and then kept', run("SPR_BOX['dehatshepsut'] !== undefined")===true);
+}
+
+console.log('\nF246: a kamikaze of the original brings its own damage');
+{
+  ok('a fighter carrying kami rams', run("ramsOnContact({type:'fighter',faction:'vasudan',kami:4000})")===true);
+  const t = destroyer(); t.hp = t.maxHp = 34483;
+  const k = bomber('vasudan', 400, 250); k.type = 'fighter'; k.kami = 4000;
+  set('RAM_TARGET', t); set('allies', [t]); set('enemies', [k]);
+  run('tickRamming()');
+  ok('4000 table points cost an Orion 4 per cent, not a scratch', Math.abs((34483-t.hp)/34483 - 0.04) < 0.001);
+  ok('and the kamikaze is gone', get('enemies').length===0);
 }
 
 console.log('\nA ram course keeps the whole height of the field');

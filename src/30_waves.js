@@ -1509,7 +1509,7 @@ function tickCapRam(){
       // F154: she got there. Noted before she is taken off the field, so a
       // mission can tell this apart from a kill made in time.
       if(e.uid != null && typeof EV_RAM !== 'undefined') EV_RAM[e.uid] = true;
-      t.hp -= Math.max(1, Math.round((t.maxHp||100)*RAM_PCT_CAPITAL));
+      t.hp -= kamiDmg(e) || Math.max(1, Math.round((t.maxHp||100)*RAM_PCT_CAPITAL));
       hullHit(e.x, e.y);
       triggerExpl(e.x, e.y, 'destroyer', e.faction, e);
       spawnShock(e.x, e.y, 170, 3.0, 0.024);
@@ -2238,6 +2238,7 @@ function applySpawnOpts(e, sp){
   // A disable job wants the ship to stay put. checkDisarmFlee() starts a
   // twelve second clock the moment the weapons are gone, so in the test
   // the cruiser began its jump out halfway through the task.
+  if(sp.kami) e.kami = sp.kami;          // F246: what her ram costs the target
   if(sp.scenery) e.scenery = true;
   if(sp.capRam){
     e.capRam = sp.capRam; e.noFlee = true;
@@ -7032,22 +7033,22 @@ const SCRIPT_WAVES = {
        {id:'VI', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:425.9, y:331.3, bef:{t:'chase', z:'GA'}},
        {id:'VI2', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:425.9, y:313.7, bef:{t:'chase', z:'GA'}},
        {id:'VI2', c:'bo', n:1, size:1, spr:'boosiris', wait:true, x:425.9, y:331.3, bef:{t:'chase', z:'GA'}},
-       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:503.2, y:269.8, bef:{t:'none'}},
-       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:503.2, y:287.3, bef:{t:'none'}},
-       {id:'CN2', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:503.2, y:269.8, bef:{t:'none'}},
-       {id:'CN2', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:503.2, y:287.3, bef:{t:'none'}},
-       {id:'CN3', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:503.2, y:269.8, bef:{t:'none'}},
-       {id:'CN3', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:503.2, y:287.3, bef:{t:'none'}},
-       {id:'TA', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:261.0, bef:{t:'none'}},
-       {id:'TA', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:279.0, bef:{t:'none'}},
-       {id:'TA', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:296.1, bef:{t:'none'}},
-       {id:'TA2', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:261.0, bef:{t:'none'}},
-       {id:'TA2', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:279.0, bef:{t:'none'}},
-       {id:'TA2', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:296.1, bef:{t:'none'}},
-       {id:'TA3', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:261.0, bef:{t:'none'}},
-       {id:'TA3', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:279.0, bef:{t:'none'}},
-       {id:'TA3', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:296.1, bef:{t:'none'}},
-       {id:'MA', c:'cr', n:1, spr:'craten', noShield:true, wait:true, warpIn:true, x:558.5, y:59.0, mark:'destroy', label:'PVC Mauler', bef:{t:'ram', z:'GA'}}
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:503.2, y:269.8, kami:4000, bef:{t:'chase', z:'GA'}},
+       {id:'CN', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:503.2, y:287.3, kami:4000, bef:{t:'chase', z:'GA'}},
+       {id:'CN2', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:503.2, y:269.8, kami:4000, bef:{t:'chase', z:'GA'}},
+       {id:'CN2', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:503.2, y:287.3, kami:4000, bef:{t:'chase', z:'GA'}},
+       {id:'CN3', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:503.2, y:269.8, kami:4000, bef:{t:'chase', z:'GA'}},
+       {id:'CN3', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:503.2, y:287.3, kami:4000, bef:{t:'chase', z:'GA'}},
+       {id:'TA', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:261.0, kami:6000, bef:{t:'chase', z:'GA'}},
+       {id:'TA', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:279.0, kami:6000, bef:{t:'chase', z:'GA'}},
+       {id:'TA', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:296.1, kami:6000, bef:{t:'chase', z:'GA'}},
+       {id:'TA2', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:261.0, kami:6000, bef:{t:'chase', z:'GA'}},
+       {id:'TA2', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:279.0, kami:6000, bef:{t:'chase', z:'GA'}},
+       {id:'TA2', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:296.1, kami:6000, bef:{t:'chase', z:'GA'}},
+       {id:'TA3', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:261.0, kami:6000, bef:{t:'chase', z:'GA'}},
+       {id:'TA3', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:279.0, kami:6000, bef:{t:'chase', z:'GA'}},
+       {id:'TA3', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:523.0, y:296.1, kami:6000, bef:{t:'chase', z:'GA'}},
+       {id:'MA', c:'cr', n:1, spr:'craten', noShield:true, wait:true, warpIn:true, x:558.5, y:59.0, mark:'destroy', label:'PVC Mauler', kami:40000, bef:{t:'ram', z:'GA'}}
      ], ev:[
        // the first sentry gun scanned: all six were reprogrammed and turn on us
        {t:'gescannt', a:'S1', w:'merken', a2:'hack'}, {t:'gescannt', a:'S2', w:'merken', a2:'hack'},
@@ -12734,7 +12735,7 @@ function tickRamming(){
       else { player.hp-=dm; hullHit(e.x,e.y); }
       if(player.hp<=0) playerDie();
     } else {
-      const dm = Math.max(1, Math.round(impactBase(t)*pct));
+      const dm = kamiDmg(e) || Math.max(1, Math.round(impactBase(t)*pct));
       t.hp -= dm; hullHit(e.x, e.y);
     }
     ramBlast(e);
@@ -12935,7 +12936,7 @@ function scriptUnit(u, fac, q){
         for(let k=0;k<sz;k++)
           put({time:t0 + w*110 + k*WING_STAGGER,
                type: ally ? (u.c==='bo' ? 'allybo' : 'allyfi') : ty, spr:hull, wing:ally?0:wid,
-               y: yy + (k-(sz-1)/2)*WING_SPACING*0.5, x:u.x, rammer:u.ram,
+               y: yy + (k-(sz-1)/2)*WING_SPACING*0.5, x:u.x, rammer:u.ram, kami:u.kami,
                disguised:u.disguised, scan:u.scan?1:0, scanFirst:u.scanFirst, hurt:u.hurt, noWarp:u.noWarp, noShield:u.noShield, holdFire:u.holdFire, silent:u.silent,
                // v323: a fighter can be a capture target too (M21, the
                // Dragon). capture was carried for capital ships and for
@@ -12986,7 +12987,7 @@ function scriptUnit(u, fac, q){
              // on her own; a science cruiser of ours may hold her fire.
              noFire:u.noFire}
           : {time:t0+i*140, type:ty, spr:u.spr||'', y:(u.c==='in'?(u.y!=null?u.y:H*0.5):yy),
-             x:u.x, escape:u.escape, invuln:u.invuln, edge:u.edge, capRam:u.capRam,
+             x:u.x, escape:u.escape, invuln:u.invuln, edge:u.edge, capRam:u.capRam, kami:u.kami,
              escWarp:u.escWarp, capture:u.capture, flee:u.flee, scanSubs:u.scanSubs, bayScan:u.bayScan,
              fleeFree:u.fleeFree, hurt:u.hurt, armed:u.armed, noFlee:u.noFlee,
              noKill:u.noKill, navProof:u.navProof, noWarp:u.noWarp, viaPortal:u.viaPortal, pinY:u.pinY, escLeft:u.escLeft,

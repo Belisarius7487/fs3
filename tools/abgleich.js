@@ -252,7 +252,13 @@ function abgleich(def, O){
   const addO = (nm, g, when, src) => {
     const v = VERB[g.verb] || g.verb; const z = new Set();
     if(['chase', 'guard', 'dock', 'disable', 'disarm', 'evade', 'ignore'].includes(v) && g.args[0]) idsOfName(g.args[0]).forEach(x => z.add(x));
-    for(const id of idsOfName(nm)) if(id !== 'player' && !id.startsWith('?')) (oOrders[id] = oOrders[id] || []).push({verb: v, z, when, src});
+    for(const id of idsOfName(nm)) if(id !== 'player' && !id.startsWith('?')){
+      const L = oOrders[id] = oOrders[id] || [];
+      // F246: every ship of a wing names the same order; counted once, or the
+      // copies stay without a partner and bury the order that is really missing
+      if(!when && L.some(o => !o.when && o.verb === v && o.z.size === z.size && [...z].every(x => o.z.has(x)))) continue;
+      L.push({verb: v, z, when, src});
+    }
   };
   for(const w of Object.values(wings)) for(const g of w.goals) addO(w.name, g, null, 'Staffel');
   for(const s of Object.values(ships)) for(const g of s.goals) addO(s.name, g, null, 'Schiff');
@@ -273,6 +279,7 @@ function abgleich(def, O){
   for(const e of EVS) if(e.w === 'befehl' && e.wa) for(const id of String(e.wa).split('+')) addF(id, e.bef, e);
   const compat = (ov, fv, f) => {
     if(ov === fv) return true;
+    if(ov === 'chase' && fv === 'ram') return true;         // a kamikaze capital ship (Mauler, M17)
     if(ov === 'chase*') return fv === 'chase' || fv === 'none' || fv === 'guard';
     if(ov === 'playdead') return fv === 'stay';
     if(ov === 'depart') return fv === 'depart';
@@ -398,6 +405,9 @@ function abgleich(def, O){
     if(noSh && u.some(x => !x.noShield) && def.era === 'fs1') melde('eigenschaft:' + id + ':noShield', id + ': im Original ohne Schild (no-shields), bei uns noShield fehlt');
     if(!noSh && u.some(x => x.noShield) && os_.every(s => !s.flags.includes('no-shields'))) melde('eigenschaft:' + id + ':noShield+', id + ': bei uns noShield, im Original mit Schild');
     if(os_.some(s => s.flags.includes('invulnerable')) && !u.some(x => x.invuln)) melde('eigenschaft:' + id + ':invuln', id + ': im Original unverwundbar, bei uns nicht');
+    // F246: the kamikaze flag and its damage (M17 lost it in the rebuild)
+    const kami = Math.max(...os_.map(s => s.flags.includes('kamikaze') ? s.kami : 0));
+    if(u.some(x => (x.kami || 0) !== kami)) melde('eigenschaft:' + id + ':kami', id + ': im Original Kamikaze-Schaden ' + kami + ', bei uns ' + u.map(x => x.kami || 0).join('/'));
     const hull = Math.min(...os_.map(s => s.hull));
     if(hull < 100 && !u.some(x => x.hurt)) melde('eigenschaft:' + id + ':huelle', id + ': im Original Anfangshuelle ' + hull + ' %, bei uns voll');
   }

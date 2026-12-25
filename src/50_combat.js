@@ -1664,6 +1664,8 @@ function flySmall(e){
   // captured Dragon kept dogfighting and the Charon chased her about.
   if(e.scenery){ e.cs = 0; e.vx = 0; e.vy = 0; return t; }
   const big = bigTarget(t) && !ramsOnContact(e);
+  // F246: a kamikaze never waits for an attack slot
+  if(e.kami && e.role!=='attack' && bigTarget(t)){ e.role='attack'; e.passT=0; }
   if(big && e.role!=='attack'){ e.role='attack'; e.passT=0; e.runU=null; }
   if(big && e.runU==null) e.runU = (Math.random()*2-1)*BIG_RUN_U;
   const rp = big ? runPoint(e, t) : t;
@@ -3488,7 +3490,15 @@ function ramsOnContact(e){
   // v240: the Vasudans of the FS1 strand are no Hammer of Light; their
   // bombers carry the faction tag 'hol' only for their hulls and colours.
   const holDoctrine = !(typeof missionOrig !== 'undefined' && missionOrig && (currentEra === 'fs1' || currentEra === 'str'));
-  return !!e.rammer || (e.type==='bomber' && e.faction==='hol' && holDoctrine);
+  return !!e.rammer || !!e.kami || (e.type==='bomber' && e.faction==='hol' && holDoctrine);
+}
+// F246 (Silvio, 25.12.2026: "Ja, wie im Original"): a ship flagged kamikaze in
+// the mission file carries its '+Kamikaze Damage' (kami, in table points). The
+// blow is worth that, on the same scale as every hull and weapon of the sheets.
+// 0 for a ship without the flag: the shares below stand.
+function kamiDmg(e){
+  if(!e || !e.kami) return 0;
+  return Math.max(1, Math.round(e.kami * SHEETS[sheetStrand()].f.huelle_schild_schaden));
 }
 const RAM_PCT_CAPITAL = 0.34;
 const RAM_PCT_BOMBER  = 0.04;

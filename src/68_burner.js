@@ -186,6 +186,11 @@ function abFlee(e, b){
   if(e.y + y*run < WY0 && y < 0.5) y = 0.5; else if(e.y + y*run > WY1 && y > -0.5) y = -0.5;
   return {x:x, y:y};
 }
+const KAMI_BURN_M = 400;               // metres of the original, on the scale of the mission's map
+function kamiSprint(e, t){
+  if(!t || t === e || t.dead || t.pseudo) return false;
+  return Math.hypot(t.x - e.x, t.y - e.y) - ordHalfLen(t) < KAMI_BURN_M*MAP_K*SHEET_UPM;
+}
 // Factor on the speed of a small craft in flySmall. She lights it only to
 // get away from a missile or to get her target into the reach of her guns
 // (Silvio, 24.12.2026, as in FreeSpace: "um schneller an ihr Ziel zu kommen,
@@ -210,7 +215,10 @@ function abAi(e, d, off, t){
   // On guard she burns back to her ship, never farther away from it (M24).
   const g = abWard(e), back = !!g && abStray(e, g);
   const homeward = !back || Math.cos(h)*(g.x - e.x) + Math.sin(h)*(g.y - e.y) > 0;
-  const far = !!t && t !== e && !t.dead && (!t.pseudo || back) && homeward && d > fireRange() && Math.abs(off) < 0.5 && mslAngleFrom(e, t) < AB_AI_CONE;
+  // F246: a kamikaze saves it for the last stretch, as in the original (aibig.cpp:
+  // full speed, burner under 400 m) - lit at 700 m they struck two seconds after
+  // their arrival and nobody could stop them (F117).
+  const far = e.kami ? kamiSprint(e, t) : !!t && t !== e && !t.dead && (!t.pseudo || back) && homeward && d > fireRange() && Math.abs(off) < 0.5 && mslAngleFrom(e, t) < AB_AI_CONE;
   const want = !edge && (chased || (far && !ms)) && (typeof subOK !== 'function' || !e.subs || subOK(e, 'engines'));
   if(!want || e._ab <= 0) e._abOn = false;
   else if(!e._abOn && e._ab >= a[1]*AB_AI_START) e._abOn = true;

@@ -567,7 +567,8 @@ in `70_ui.js`. Eine neue Waffe ist eine Zeile.
    sonst bleibt es als Geist stehen: nicht abschießbar, aber weiter fliegend
    und feuernd.
 5. **Kamikaze ist die Doktrin des Hammer of Light**, geregelt an einer Stelle:
-   `ramsOnContact()`. Aufprallprüfung und gelber Doppelwinkel lesen sie beide,
+   `ramsOnContact()`. Seit v628 (F246) rammt außerdem jede Einheit mit
+   `kami:N` (`+Kamikaze Damage` der .fs2), mit genau diesem Schaden. Aufprallprüfung und gelber Doppelwinkel lesen sie beide,
    damit Warnung und Verhalten nicht auseinanderlaufen.
 
 ---

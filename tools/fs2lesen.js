@@ -63,7 +63,8 @@ function read(path){
       arrival: formula(b, '$Arrival Cue:'), delay: Number(field(b, '+Arrival delay:') || 0),
       arrLoc: field(b, '$Arrival Location:'), anchor: field(b, '$Arrival Anchor:'),
       departure: formula(b, '$Departure Cue:'), depLoc: field(b, '$Departure Location:'),
-      goals: goals(b), flags: flags(b), hull: Number(field(b, '+Initial Hull:') || 100), wing: null};
+      goals: goals(b), flags: flags(b), hull: Number(field(b, '+Initial Hull:') || 100),
+      kami: Number(field(b, '+Kamikaze Damage:') || 0), wing: null};
     order.push(name);
   }
   for(const b of blocks(section(text, 'Wings'))){

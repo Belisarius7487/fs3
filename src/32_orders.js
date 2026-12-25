@@ -217,7 +217,7 @@ function ordJumpOut(o){
 function ordRamHit(o, t){
   if(!hullsBite(o, t, CAP_RAM_BITE)) return false;
   if(o.uid != null && typeof EV_RAM !== 'undefined') EV_RAM[o.uid] = true;
-  t.hp -= Math.max(1, Math.round((t.maxHp || 100)*RAM_PCT_CAPITAL));
+  t.hp -= kamiDmg(o) || Math.max(1, Math.round((t.maxHp || 100)*RAM_PCT_CAPITAL));
   hullHit(o.x, o.y);
   triggerExpl(o.x, o.y, 'destroyer', o.faction, o);
   spawnShock(o.x, o.y, 170, 3.0, 0.024);

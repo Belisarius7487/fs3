@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F239 | **Abschlussbildschirm nach M32 (Sieg und Niederlage) und Startmenü mit vier Karten** (Silvio, 24.12.2026), Design abgenommen 25.12.2026 („Rein vom Design sieht es wunderbar aus“), offen nur das Logo für das Endlosspiel | v627 |
 | F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
@@ -1373,6 +1374,21 @@ Noch nichts behoben. Vor dem Bau die Originaldateien (`fs2/`) zu Ankunftsorten, 
 ## F207 Balance Hülle/Schild (v544)
 
 Silvio 16.12.2026: „wir müssen die Hüllen anpassen, aber das darf nicht je nach Mission geschehen, sondern muss global festgelegt sein“, „es muss weiterhin von Schiff zu Schiff abhängen, nicht je Klasse“, „du kannst nicht nur die Hülle runter rechnen, denn wir haben auch noch die Schilde“, „Anubis könnte 3 Sekunden vertragen, aber 7 Sekunden für die Fenris ist deutlich zu wenig“. Auf Vorschlag gebaut (Silvio „in Ordnung“): `balFactor()` in `src/08_sheet_apply.js`, Zeit T = 3 s · (t/t_Anubis)^p, p so, dass die Fenris N s hält; t = (Hülle+Schild)/17. Beispiel N=30: Apollo 4,3 s, Osiris 7,3, Bast 10,7, Elysium 16, Isis 21, Fenris 30. v549: Silvio wählte nach zwei Läufen (30 „zu zäh“) per Karte **20** – fest eingebaut, Schalter entfernt (Anubis 3 s, Apollo 4,1, Bast 8,6, Elysium 12, Isis 15, Fenris 20, Leviathan 49). v550: Silvio (Karte) „Ja, unsere Seite zäher“ – Spieler und eigene Jäger/Bomber behalten den Tabellenwert (`balFactorFor`), in GRUNDREGELN 3 eingetragen. Prüfmission 88 (Wellen Anubis, Seth/Horus, Osiris, Bast/Elysium/Isis stehend, Fenris). Spielerschiff bleibt beim Tabellenwert. Urteil offen.
+
+## F246 — M17: Kamikaze-Jäger ohne Rammstoß und ohne gelben Rahmen, v628, 25.12.2026, Urteil offen
+
+**Silvio, 25.12.2026:** „Kannst du mal bitte bei M17 schauen ob die Kamikaze-Bomber überhaupt Schaden an der Galatea machen und warum sie beim Anflug keine gelben Rahmen mehr bekommen?“ Karte dazu: „Ja, wie im Original“.
+
+**Ursache (nachgemessen).** Im Neubau v591 (F219) ging bei Cancer (Anubis) und Taurus (Seth) die Kennzeichnung als Rammer verloren, ihr Befehl stand auf `none`: kein Rammstoß, kein gelber Rahmen, sie jagten nur Spieler und Flügelmänner. Auch mit Rammen kostete ein Treffer nur 10 Hülle von 34483, weil der alte Anteil bei 500 Hülle gedeckelt ist (`impactBase`). `tools/abgleich.js` hatte den fehlenden Befehl gemeldet, zwischen Doppelmeldungen aber unbemerkt.
+
+**Gebaut (global):**
+- Einheitenfeld `kami:N` = `+Kamikaze Damage` der .fs2. Wer es trägt, rammt (`ramsOnContact`), wartet auf keinen Angriffsplatz und richtet N im Maßstab der Datenblätter an (`kamiDmg`). Orion: Anubis 4000 = 4 %, Seth 6000 = 6 %, Mauler 40000 = 40 % (vorher 34 %).
+- Kamikaze zünden den Nachbrenner erst auf den letzten 400 m des Originals, im Kartenmaßstab (`kamiSprint`, wie `aibig.cpp`). Mit Nachbrenner ab Einsprung schlugen sie nach 2 s ein und waren nicht aufzuhalten (vgl. F117), jetzt nach etwa 4 s.
+- `tools/abgleich.js` vergleicht Kamikaze-Schaden mit dem Original und zählt den gleichen Befehl mehrerer Schiffe einer Staffel nur einmal.
+
+**Nachbau M17:** Abschuss alle 1,5 s: kein Einschlag; alle 3 s: ein Einschlag, Galatea bei rund 92 %; alle 5 s: sechs Einschläge, rund 63 %.
+
+STR und FS2 tragen `kami` noch nicht (dort im Original: str08, str17, SM1-10); kommt mit deren Neubau.
 
 ## F239 — Abschlussbildschirm nach M32 und Startmenü mit Auswahl, v627, 24.12.2026, Design abgenommen, Logo für das Endlosspiel offen
 
