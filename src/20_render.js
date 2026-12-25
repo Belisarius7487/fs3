@@ -1746,17 +1746,8 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
   const c = Math.cos(th), s = Math.sin(th), t = spawnT, H = bmHash, heat = bmHeat(t), pw = bmPower(t)*(bmPhase(t) > BM_RUN ? 1 : 0);
   // a point a/q along the ground and h above it
   const P = function(a, q, h){ return [tx + R*(c*a*flat - s*q + bx*h), ty + R*(s*a*flat + c*q + by*h)]; };
-  // draws lying on the ground at a/q (h above it): fn sees 0/0 as that spot
-  const lie = function(p, rot, fn){ ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(th); ctx.scale(flat*0.82, 1); if(rot) ctx.rotate(rot); fn(); ctx.restore(); };
   const fl = 0.62 + 0.28*bmNoise(t*0.11, 1) + 0.22*bmNoise(t*0.031, 2);
-  const G = bmGround(img, meta), ok = fxReady() && FX_IMG.smoke && FX_IMG.smoke.width;
-  const lumAt = function(p){ const l = G.at((p[0]-tx)/R + bx, (p[1]-ty)/R + by)*1.22 + 5; let k = 0; while(k < 5 && BM_LUMS[k+1] < l) k++; return k; };
   ctx.save();
-  // What lies on the ground ends where the planet ends: dust thins out towards
-  // the edge (rim: the share of a cloud r wide at p that is left), and only a
-  // wave that reaches over it is cut (v639: such a cut is a new shape for the
-  // card with every move of the camera).
-  const rim = function(p, r){ return Math.max(0, Math.min(1, (R*0.99 - Math.hypot(p[0] - tx + bx*R, p[1] - ty + by*R))/r)); };
   // Scorched ground and firelight cover BM_HALF planet radii to every side of
   // the strike, painted once and laid over the planet in one stroke each.
   // Only plain painting and adding here: no mode that reads the picture below.
@@ -1773,14 +1764,89 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
     layer(L[0], 'lighter', heat*(0.7 + 0.3*fl));
     layer(L[1], 'lighter', 0.44/BM_LB*pw*fl);
   }
+  bombardLayers(tx, ty, bx, by, R, img, meta);
   ctx.globalCompositeOperation = 'lighter';
-  for(let i=0;i<44;i++){
+  // slow, like the wave: at this size nothing falls fast (Silvio, 25.12.2026)
+  for(let i=0;i<55;i++){
+    const T = 290 + 400*H(i+700), q = t/T + H(i+710), li = Math.floor(q), u = q - li, s0 = i*13.7 + li*2.9, born = (li - H(i+710))*T;
+    // some moments throw out a lot, others hardly any
+    if(!bmFired(born) || bmNoise(born*0.006, 5) < 0.62*H(s0+8)) continue;
+    const a = H(s0)*6.283, v = 0.07 + 0.36*Math.pow(H(s0+1), 2), hh = (0.10 + 0.55*H(s0+2))*(0.4 + v*1.8);
+    const at = function(z){ return P(Math.cos(a)*v*z, Math.sin(a)*v*z, hh*3.2*z*(1-z)); };
+    const p = at(u), o = at(Math.max(0, u - 0.035));
+    bmSpark(p[0], p[1], (p[0]-o[0])*1.5, (p[1]-o[1])*1.5, R*(0.003 + 0.006*H(s0+3)), 1 - 0.85*u, Math.min(1, u*20)*Math.pow(1-u, 0.6));
+  }
+  // the spot itself, white hot under the beam, then an ember
+  const j = tx + R*0.006*(bmNoise(t*0.2, 7) - 0.5), k = R*0.070*(0.8 + 0.4*fl);
+  glowAt(tx, ty, R*0.22*flat, R*0.22, '#ff5a1a', 0.36*fl*heat, 0.2, th);
+  if(pw > 0){
+    glowAt(j, ty, k*flat, k, '#ffa040', 0.72*fl*pw, 0.6, th);
+    glowAt(j, ty, R*0.034, R*0.034, '#fff0d0', 0.95*pw, 0.9);
+  }
+  ctx.restore();
+}
+
+// v640 (Silvio, 25.12.2026: "selbst ich hab Lags" - 48 to 53 frames a second
+// in Firefox while she fires): the strike was some 400 pictures a frame. It
+// moves slowly, so it is painted on three small canvases of its own, and the
+// frame lays those three down. A frame paints one of them afresh at most, the
+// one that waited longest and at least BM_STEP steps - so a machine that is
+// slow already is not asked for more. Only what is missing or far off (a new
+// mission, another size) is painted at once.
+// part 0: embers and waves, 1: dust, 2: the light on it and the blasts.
+// The canvases cover BM_REACH planet radii to every side of the strike.
+const BM_REACH = 0.72, BM_STEP = 8;
+const BM_PART = [];
+function bombardLayers(tx, ty, bx, by, R, img, meta){
+  const px = 2*BM_REACH*R*((typeof CAM !== 'undefined' && CAM.z) ? CAM.z : 1)*RES_X;
+  const n = Math.max(128, Math.min(640, Math.ceil(px/64)*64)), key = n + '|' + bx + '|' + by + '|' + CACHE_GEN + '|' + fxReady();
+  const paint = function(k){
+    let c = BM_PART[k];
+    if(!c || c.width !== n){ c = BM_PART[k] = cacheCanvas(n, n); c.q = c.getContext('2d'); c.q.imageSmoothingQuality = 'high'; }
+    const main = ctx; ctx = c.q;
+    try{
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, n, n);
+      ctx.setTransform(n/(2*BM_REACH), 0, 0, n/(2*BM_REACH), n/2, n/2);
+      bombardPart(k, 0, 0, bx, by, 1, img, meta, spawnT);
+    } finally { ctx = main; }
+    c.key = key; c.img = img; c.t = spawnT;
+  };
+  let old = -1;
+  for(let k=0;k<3;k++){
+    const c = BM_PART[k], age = c ? spawnT - c.t : 0;
+    if(!c || c.key !== key || c.img !== img || age < 0 || age > 60) paint(k);
+    else if(age >= BM_STEP && (old < 0 || c.t < BM_PART[old].t)) old = k;
+  }
+  if(old >= 0) paint(old);
+  ctx.globalAlpha = 1;
+  for(let k=0;k<3;k++){
+    ctx.globalCompositeOperation = k === 1 ? 'source-over' : 'lighter';
+    ctx.drawImage(BM_PART[k], tx - BM_REACH*R, ty - BM_REACH*R, 2*BM_REACH*R, 2*BM_REACH*R);
+  }
+}
+function bombardPart(part, tx, ty, bx, by, R, img, meta, t){
+  const rr = Math.min(0.97, Math.hypot(bx, by)), flat = Math.sqrt(1 - rr*rr), th = Math.atan2(by, bx);
+  const c = Math.cos(th), s = Math.sin(th), H = bmHash, heat = bmHeat(t);
+  // a point a/q along the ground and h above it
+  const P = function(a, q, h){ return [tx + R*(c*a*flat - s*q + bx*h), ty + R*(s*a*flat + c*q + by*h)]; };
+  // draws lying on the ground at a/q (h above it): fn sees 0/0 as that spot
+  const lie = function(p, rot, fn){ ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(th); ctx.scale(flat*0.82, 1); if(rot) ctx.rotate(rot); fn(); ctx.restore(); };
+  const G = bmGround(img, meta), ok = fxReady() && FX_IMG.smoke && FX_IMG.smoke.width;
+  const lumAt = function(p){ const l = G.at((p[0]-tx)/R + bx, (p[1]-ty)/R + by)*1.22 + 5; let k = 0; while(k < 5 && BM_LUMS[k+1] < l) k++; return k; };
+  ctx.save();
+  // What lies on the ground ends where the planet ends: dust thins out towards
+  // the edge (rim: the share of a cloud r wide at p that is left), and only a
+  // wave that reaches over it is cut (v639: such a cut is a new shape for the
+  // card with every move of the camera).
+  const rim = function(p, r){ return Math.max(0, Math.min(1, (R*0.99 - Math.hypot(p[0] - tx + bx*R, p[1] - ty + by*R))/r)); };
+  ctx.globalCompositeOperation = 'lighter';
+  if(part === 0) for(let i=0;i<44;i++){
     const a = H(i+40)*6.283, d = 0.19*Math.pow(H(i+50), 0.8), p = P(Math.cos(a)*d, Math.sin(a)*d, 0);
     // the rim cools first
     const hot = Math.pow(heat, 0.6 + 5*d), v = Math.pow(bmNoise(t*(0.006 + 0.014*H(i+60)) + i*9, i), 1.4)*hot, r = R*(0.014 + 0.036*H(i+70));
     if(v > 0.03) glowAt(p[0], p[1], r*flat*0.82, r, d < 0.08 && hot > 0.6 ? '#ffa040' : '#ff4a12', v, 0.35, th);
   }
-  if(ok){
+  if(ok && part < 2){
     // Two waves to a salvo, the second a few seconds behind the first
     // (Nightblue Knightmare). At this pace a frame of the sheet stands for
     // half a second, so the ring is not left to step: each frame is stretched
@@ -1791,15 +1857,18 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
       if(cy < 0 || u <= 0 || u >= 1) continue;
       const wa = 0.72*Math.min(1, u*14)*Math.pow(1-u, 0.9)*(age > BM_ON - BM_RUN - k*420 ? Math.sqrt(heat) : 1), wf = u*46, wi = Math.min(45, Math.floor(wf)), e1 = wf - wi;   // after frame 46 the ring no longer grows
       const rad = S.rr[wi]*(1 - e1) + S.rr[wi+1]*e1, D = R*(k ? 0.98 : 1.14)*(0.92 + 0.16*H(cy + k*20));
-      ctx.save();
-      if(rr + D*rad*0.5/R > 0.97){ ctx.beginPath(); ctx.arc(tx - bx*R, ty - by*R, R*0.99, 0, Math.PI*2); ctx.clip(); }
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.translate(tx, ty); ctx.rotate(th); ctx.scale(flat, 1); ctx.rotate(H(cy*2 + k)*6);
-      for(let e=0;e<2;e++){
-        ctx.globalAlpha = wa*(e ? e1 : 1 - e1);
-        fxFrame('shock', wi + e, 0, 0, D*rad/S.rr[wi+e], 0);
+      if(part === 0){
+        ctx.save();
+        if(rr + D*rad*0.5/R > 0.97){ ctx.beginPath(); ctx.arc(tx - bx*R, ty - by*R, R*0.99, 0, Math.PI*2); ctx.clip(); }
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.translate(tx, ty); ctx.rotate(th); ctx.scale(flat, 1); ctx.rotate(H(cy*2 + k)*6);
+        for(let e=0;e<2;e++){
+          ctx.globalAlpha = wa*(e ? e1 : 1 - e1);
+          fxFrame('shock', wi + e, 0, 0, D*rad/S.rr[wi+e], 0);
+        }
+        ctx.restore();
+        continue;
       }
-      ctx.restore();
       // the dust it drives before it
       for(let i=0;i<30;i++){
         const a = (i + H(i + cy*7 + k*3))/30*6.283, d = D/R*0.5*rad*(0.9 + 0.16*H(i+90)), p = P(Math.cos(a)*d, Math.sin(a)*d, 0), r = R*(0.035 + 0.06*u)*(0.7 + 0.6*H(i+95));
@@ -1811,6 +1880,8 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
       }
     }
     ctx.globalAlpha = 1;
+  }
+  if(ok && part > 0){
     // Dust rolls outwards along the ground, slows, thins and settles. First
     // its shadow, then the cloud in the light that falls on that ground.
     const M = FX_SHEET_META.smoke, lit = [];
@@ -1821,17 +1892,20 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
       const g = P(Math.cos(a)*d, Math.sin(a)*d, 0), p = P(Math.cos(a)*d, Math.sin(a)*d, h), r = R*(0.035 + 0.115*Math.sqrt(u))*(0.7 + 0.6*H(s0+5));
       const al = Math.min(1, u*6)*Math.pow(1-u, 1.4)*rim(p, r*1.2), rot = H(s0+3)*6.283 + u*(H(s0+4) - 0.5)*0.9, f = (0.2 + 0.7*u)*(M.n - 1), f0 = Math.floor(f);
       const born = P(Math.cos(a)*(0.08 + 0.12*H(s0+1)), Math.sin(a)*(0.08 + 0.12*H(s0+1)), 0), lv = lumAt(born), sh = bmDust(G, Math.min(5, lv + (H(s0+6) < 0.5 ? 1 : 0))), dk = bmDust(G, 0);
-      ctx.globalCompositeOperation = 'source-over';
       if(al < 0.02) continue;
+      if(part === 2){                                  // lit from within near the fire
+        const near = Math.max(0, 1 - d/0.17);
+        if(near > 0 && heat > 0.05) lit.push([p[0], p[1], r*0.8, 0.34*near*heat*al]);
+        continue;
+      }
+      ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 0.30*al; lie([g[0] + R*0.018, g[1] + R*0.022], rot, function(){ bmCell(dk, 'smoke', f0, r*2.5); });
       lie(p, rot, function(){
         for(let e=0;e<2;e++){ const v = 0.72*al*(e ? f - f0 : 1 - f + f0); if(v < 0.02) continue; ctx.globalAlpha = v; bmCell(sh, 'smoke', f0 + e, r*2.4); }
       });
       ctx.globalAlpha = 1;
-      // lit from within near the fire
-      const near = Math.max(0, 1 - d/0.17);
-      if(near > 0 && heat > 0.05) lit.push([p[0], p[1], r*0.8, 0.34*near*heat*al]);
     }
+    if(part === 1){ ctx.restore(); return; }
     ctx.globalCompositeOperation = 'lighter';        // all at once: every change of the blend mode costs the card
     for(const l of lit) glowAt(l[0], l[1], l[2]*flat, l[2], '#ff5a18', l[3], 0.15, th);
     // Blasts: gas that wells up out of the ground. It lies flat, swells into a
@@ -1860,24 +1934,6 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
       }
       ctx.globalAlpha = 1;
     }
-  }
-  ctx.globalCompositeOperation = 'lighter';
-  // slow, like the wave: at this size nothing falls fast (Silvio, 25.12.2026)
-  for(let i=0;i<55;i++){
-    const T = 290 + 400*H(i+700), q = t/T + H(i+710), li = Math.floor(q), u = q - li, s0 = i*13.7 + li*2.9, born = (li - H(i+710))*T;
-    // some moments throw out a lot, others hardly any
-    if(!bmFired(born) || bmNoise(born*0.006, 5) < 0.62*H(s0+8)) continue;
-    const a = H(s0)*6.283, v = 0.07 + 0.36*Math.pow(H(s0+1), 2), hh = (0.10 + 0.55*H(s0+2))*(0.4 + v*1.8);
-    const at = function(z){ return P(Math.cos(a)*v*z, Math.sin(a)*v*z, hh*3.2*z*(1-z)); };
-    const p = at(u), o = at(Math.max(0, u - 0.035));
-    bmSpark(p[0], p[1], (p[0]-o[0])*1.5, (p[1]-o[1])*1.5, R*(0.003 + 0.006*H(s0+3)), 1 - 0.85*u, Math.min(1, u*20)*Math.pow(1-u, 0.6));
-  }
-  // the spot itself, white hot under the beam, then an ember
-  const j = tx + R*0.006*(bmNoise(t*0.2, 7) - 0.5), k = R*0.070*(0.8 + 0.4*fl);
-  glowAt(tx, ty, R*0.22*flat, R*0.22, '#ff5a1a', 0.36*fl*heat, 0.2, th);
-  if(pw > 0){
-    glowAt(j, ty, k*flat, k, '#ffa040', 0.72*fl*pw, 0.6, th);
-    glowAt(j, ty, R*0.034, R*0.034, '#fff0d0', 0.95*pw, 0.9);
   }
   ctx.restore();
 }

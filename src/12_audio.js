@@ -429,6 +429,7 @@ function sndBombard(){
   for(const o of enemies) if(o.bombard && !o.dead && !(o.warpOut > 0)){ e = o; break; }
   const at = e ? bmStage(spawnT) : '';
   if(at !== s.at){
+    if(typeof perfNote === 'function') perfNote('planet beam ' + (at || 'silent'));   // v640: for the lag log
     if(at === 'charge') s.charge = sndStart('beam_lucifer_charge', e.x, 1, false, 'bomb_charge', e.y);
     else if(at === 'fire' && s.at === 'charge') sndStart('beam_shot', e.x, 1, false, 'bomb_shot', e.y);
     else if(at === 'out') sndStart('beam_lucifer_down', e.x, 1, false, 'bomb_down', e.y);

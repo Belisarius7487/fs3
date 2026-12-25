@@ -10326,12 +10326,13 @@ scenario('F247 M23: sparks and a firestorm of their own under the bombardment', 
   // v639: a shape or a gradient drawn afresh is handed to the graphics card
   // anew every frame (20 frames a second in Firefox) - pictures and bars only,
   // but for the edge of the planet under a wave that reaches over it
-  let shapes = 0, cuts = 0; const own = ['fill','stroke','createLinearGradient','createRadialGradient'];
-  at(900); for(const k of own) ctx[k] = function(){ shapes++; return CanvasRenderingContext2D.prototype[k].apply(ctx, arguments); };
-  ctx.clip = function(){ cuts++; return CanvasRenderingContext2D.prototype.clip.apply(ctx, arguments); };
+  // v640: counted on every canvas - the strike is painted on small ones of its own
+  let shapes = 0, cuts = 0, draws = 0; const own = ['fill','stroke','createLinearGradient','createRadialGradient','clip','drawImage','fillRect'], CP = CanvasRenderingContext2D.prototype, was = {};
+  at(900); for(const k of own){ was[k] = CP[k]; CP[k] = function(){ if(k === 'clip') cuts++; else if(k === 'drawImage' || k === 'fillRect') draws++; else shapes++; return was[k].apply(this, arguments); }; }
   let most = 0; for(let ph=0;ph<2600;ph+=50){ cuts = 0; at(ph); most = Math.max(most, cuts); }
-  for(const k of own) delete ctx[k]; delete ctx.clip;
-  r.noNewShapes = shapes === 0 && most <= 2;
+  draws = 0; for(let i=0;i<60;i++) at(1400 + i*2); r.nDraws = Math.round(draws/60);
+  for(const k of own) CP[k] = was[k];
+  r.noNewShapes = shapes === 0 && most <= 2; r.fewDraws = r.nDraws < 600;
   // v636: the gathering stands out round her hull, and every stage is heard
   const lu = enemies.find(e => e.bombard), g0 = glowAt; let wide = 0;
   glowAt = function(x, y, rx){ wide = Math.max(wide, rx); return g0.apply(null, arguments); };
