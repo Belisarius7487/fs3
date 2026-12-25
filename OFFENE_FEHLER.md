@@ -1429,5 +1429,5 @@ Silvios Worte:
 - **M21 (Folge davon):** Mit den stärkeren Bomben zerstörten die Flügelmänner die Eva ohne den Spieler. Je Welle deshalb drei statt sechs Medusa; ohne Spieler bleibt sie wieder bei gut 40 % Hülle stehen.
 - **M31:** Delta startet aus der Fighterbay der Bastion (`from:` gilt jetzt auch für Jäger und Bomber). Epsilon in M26 trug diese Angabe schon und startet jetzt aus der Hope.
 - `warpsim` M13 meldet drei Tempowechsel bei Jägern (Manticore, Anubis), genauso schon in v630, nicht angefasst.
-- `fieldsim` „v190 …“ verlangte bisher ausdrücklich, dass das getroffene Schiff die Welle nicht spürt; mit F247 umgedreht. `onlyBombs` dort und „F238 M31“ (Seitenfehler) sind schon in v630 rot.
+- `fieldsim` „v190 …“ verlangte bisher ausdrücklich, dass das getroffene Schiff die Welle nicht spürt; mit F247 umgedreht. `onlyBombs` dort und „F238 M31“ (`orderDone`: der Knopf „Sol node“ ist beim Absprung noch offen) sind in v630 genauso rot, nicht durch F247. „F238 M31“ läuft mit Zeichnen in der Cloud über 9 Minuten; mit stillgelegtem `draw` nach dem Schließen der Besprechung wenige Sekunden.
 - Prüfungen: `fieldsim`-Szenarien „F247 …“, jede gegen v630 rot.
