@@ -1492,11 +1492,19 @@ function bmSpark(x, y, vx, vy, sz, heat, al){
 // immer einige Sekunden ausgeht ... und der Staub sich fuer einen Moment legt
 // bis der Laser wieder feuert"). All in steps of spawnT: 17 s of fire, 9 s of
 // silence. Whatever the fire throws up is born while it burns and lives out
-// its own life after.
-const BM_CYC = 2600, BM_ON = 1700, BM_T0 = 230, BM_RUN = 40, BM_OUT = 90, BM_CHARGE = 220;
+// its own life after. Gathering and dying down take 3 s each, as the beam of
+// the Deneb III mod does it (+Warmup, +Warmdown), so the sounds fit.
+const BM_CYC = 2600, BM_ON = 1700, BM_T0 = 330, BM_RUN = 40, BM_OUT = 300, BM_CHARGE = 300;
 function bmPhase(t){ return (((t - BM_T0) % BM_CYC) + BM_CYC) % BM_CYC; }
 function bmFired(t){ if(t < BM_T0) return false; const p = bmPhase(t); return p > BM_RUN && p < BM_ON; }
 function bmPower(t){ if(t < BM_T0) return 0; const p = bmPhase(t); return p < BM_ON ? 1 : Math.max(0, 1 - (p - BM_ON)/BM_OUT); }
+// what the gun is doing, for its sounds: 'charge', 'fire', 'out' or ''
+function bmStage(t){
+  const p = bmPhase(t);
+  if(t >= BM_T0 - BM_CHARGE && p >= BM_CYC - BM_CHARGE) return 'charge';
+  if(t < BM_T0) return '';
+  return p < BM_ON ? 'fire' : p < BM_ON + BM_OUT ? 'out' : '';
+}
 // how hot the ground is: up in a moment, cooling for seconds
 function bmHeat(t){
   if(t < BM_T0) return 0;
@@ -1793,14 +1801,23 @@ function drawBombard(){
     bombardStrike(gx, gy, b.px||0, b.py||0, t.r/((typeof CAM !== 'undefined' && CAM.z) ? CAM.z : 1), t.img, t.meta);
     // pu stays out of the sparks: they have their own unrest
     bombardSparks(m, gx-m.x, gy-m.y, nx, ny, wf, wf*0.13, per);
-    // before a salvo the muzzle gathers: a swelling glow, sparks drawn in
-    const ch = (ph - (BM_CYC - BM_CHARGE))/BM_CHARGE;
+    // Before a salvo the muzzle gathers. The gun sits behind her hull, so the
+    // glow grows until it stands out round her (Silvio, 25.12.2026: "ob man
+    // den ueberhaupt hinter der Lucifer sieht"), and sparks are drawn in from
+    // all around. It is gone the moment the shot breaks loose.
+    const ch = bmStage(spawnT) === 'charge' ? (ph - (BM_CYC - BM_CHARGE))/BM_CHARGE : 0;
+    const gl = ch > 0 ? ch : (pw > 0 && ph < 30) ? 1 - ph/30 : 0;
+    if(gl > 0){
+      const gr = wf*(12 + 22*gl)*(0.9 + 0.1*Math.sin(spawnT*0.31));
+      glowAt(m.x, m.y, gr, gr, '#ff5a18', 0.95*gl, 0.75);
+      glowAt(m.x, m.y, gr*0.62, gr*0.62, '#ff9a48', gl*gl, 0.85);
+      glowAt(m.x, m.y, gr*0.42, gr*0.42, '#fff0d0', gl*gl, 0.9);
+    }
     if(ch > 0){
-      glowAt(m.x, m.y, wf*(1.5 + 5*ch), wf*(1.5 + 5*ch), '#ff6a20', 0.75*ch, 0.5);
-      for(let i=0;i<26;i++){
-        const q = spawnT/(46 + 30*bmHash(i+800)) + bmHash(i+810), li = Math.floor(q), v = 1 - (q - li), a = bmHash(i*7 + li*3.1)*6.283, d = wf*(2 + 9*bmHash(i*5 + li))*v;
+      for(let i=0;i<150;i++){
+        const q = spawnT/(60 + 50*bmHash(i+800)) + bmHash(i+810), li = Math.floor(q), v = 1 - (q - li), a = bmHash(i*7 + li*3.1)*6.283, d = wf*(6 + 30*bmHash(i*5 + li))*v;
         const cx = Math.cos(a), cy = Math.sin(a);
-        bmSpark(m.x + cx*d, m.y + cy*d, -cx*wf*0.9, -cy*wf*0.9, wf*0.22, 0.9, ch*Math.min(1, (1-v)*4)*0.9);
+        bmSpark(m.x + cx*d, m.y + cy*d, -cx*wf*1.3, -cy*wf*1.3, wf*0.32, 0.9, ch*Math.min(1, (1-v)*4));
       }
     }
     if(!(pw > 0)){ ctx.restore(); continue; }

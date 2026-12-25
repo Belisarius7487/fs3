@@ -10315,6 +10315,22 @@ scenario('F247 M23: sparks and a firestorm of their own under the bombardment', 
   r.moves = a.l !== d.l;
   r.beamGoesOut = a.beam > 0 && off.beam === 0 && again.beam > 0;
   r.dustSettles = off.strikes === 1 && off.n < a.n*0.4;
+  // v636: the gathering stands out round her hull, and every stage is heard
+  const lu = enemies.find(e => e.bombard), g0 = glowAt; let wide = 0;
+  glowAt = function(x, y, rx){ wide = Math.max(wide, rx); return g0.apply(null, arguments); };
+  at(2590); glowAt = g0;
+  r.chargeOutgrowsHer = wide > lu.bombard.w*IMGS[lu.img].height*lu.sc*28;
+  const heard = [], s0 = sndStart, c0 = sndCtx;
+  if(typeof sndBombard === 'function'){
+    sndCtx = {state:'running', currentTime:0, suspend(){}, resume(){}};
+    sndStart = function(n){ const k = n.replace('beam_lucifer_', ''); if(/^(charge|loop|down|beam_shot)$/.test(k)) heard.push(k + '@' + (spawnT - BM_T0 - BM_CYC)); return {_g:{gain:{value:0}}, _base:1}; };
+    const st0 = sndStop; sndStop = function(){};
+    sndBmb = {at:'', charge:null, loop:null};
+    for(spawnT = BM_T0 + BM_CYC - 400; spawnT < BM_T0 + BM_CYC*2 - 400; spawnT++) sndBombard();
+    sndStart = s0; sndStop = st0; sndCtx = c0;
+  }
+  r.m = heard.join(' ');
+  r.soundsFitTheShot = r.m === 'charge@-300 beam_shot@0 loop@0 down@1700';
   return r;`);
 
 scenario('F247 M13 the transports land one after another, the Pi stay with her', 'm=13', F247 + `

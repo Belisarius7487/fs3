@@ -20,6 +20,7 @@ const SND_FILES = {
   repair_loop: "@@FS3_SOUND:sounds/repair_loop.wav@@",
   repair_down: "@@FS3_SOUND:sounds/repair_down.mp3@@",
   beam_lucifer_down: "@@FS3_SOUND:sounds/beam_lucifer_down.mp3@@",
+  beam_shot: "@@FS3_SOUND:sounds/beam_shot2.mp3@@",            // F247: FS2 sound 125, a heavy beam breaking loose
   beam_lucifer_loop: "@@FS3_SOUND:sounds/beam_lucifer_loop.wav@@",
   beam_shivan_large_charge: "@@FS3_SOUND:sounds/beam_shivan_large_charge.mp3@@",
   beam_shivan_large_down: "@@FS3_SOUND:sounds/beam_shivan_large_down.mp3@@",
@@ -150,6 +151,7 @@ const SND_MIX = {
   lock_seek:0.40, lock_on:0.40,      // F84: FS1 sounds.tbl gives both 0.40
   warp_open:0.18, warp_in_big:0.36, warp_out_big:0.36,
   beam_charge:0.30, beam_loop:0.24, beam_down:0.26,
+  bomb_charge:0.42, bomb_shot:0.46, bomb_loop:0.34, bomb_down:0.40,   // F247: the shot at the planet
   repair_up:0.30, repair_loop:0.22, repair_down:0.26,   // v275
   ai_fire:0.05, ai_sec:0.14,
   cap_fire:0.13, cap_heavy:0.22,     // F42 (v252): capital turrets, their own mix
@@ -210,7 +212,9 @@ const SND_LOOP_MAX = 3;   // beam loops heard at once; more fire silently
 const SND_NEAR = 140/CAM_BASE_Z, SND_FALL = 300/CAM_BASE_Z, SND_ATT_MIN = 0.22;
 // v205 (Silvio): a capital ship's jump fills the whole field - it barely
 // fades with distance, down to this floor at the most.
-const SND_ATT_FLOOR = {warp_in_big:0.75, warp_out_big:0.75};
+// F247: so does the shot at the planet, half as loud from the far side.
+const SND_ATT_FLOOR = {warp_in_big:0.75, warp_out_big:0.75,
+                       bomb_charge:0.5, bomb_shot:0.5, bomb_loop:0.5, bomb_down:0.5};
 function sndAtt(x, y, ch){
   if(x == null || typeof player === 'undefined' || !player) return 1;
   const d = Math.hypot(x - player.x, (y == null ? player.y : y) - player.y);
@@ -415,6 +419,28 @@ function sndBeam(e, b, phase){
   }
 }
 
+// F247 (Silvio, 25.12.2026): the shot at the planet, with the sounds its beam
+// has in the Deneb III mod: gathering, breaking loose, burning, dying down.
+// The salvos run on spawnT (bmStage), so the sounds follow the picture.
+let sndBmb = {at:'', charge:null, loop:null};
+function sndBombard(){
+  const s = sndBmb;
+  let e = null;
+  for(const o of enemies) if(o.bombard && !o.dead && !(o.warpOut > 0)){ e = o; break; }
+  const at = e ? bmStage(spawnT) : '';
+  if(at !== s.at){
+    if(at === 'charge') s.charge = sndStart('beam_lucifer_charge', e.x, 1, false, 'bomb_charge', e.y);
+    else if(at === 'fire' && s.at === 'charge') sndStart('beam_shot', e.x, 1, false, 'bomb_shot', e.y);
+    else if(at === 'out') sndStart('beam_lucifer_down', e.x, 1, false, 'bomb_down', e.y);
+    s.at = at;
+  }
+  if(!e && s.charge){ sndStop(s.charge); s.charge = null; }
+  if(at === 'fire'){
+    if(!s.loop) s.loop = sndStart('beam_lucifer_loop', e.x, 1, true, 'bomb_loop', e.y);
+    else if(fc % 10 === 0) s.loop._g.gain.value = s.loop._base * sndAtt(e.x, e.y, 'bomb_loop');
+  } else if(s.loop){ sndStop(s.loop); s.loop = null; }
+}
+
 // Scans: the short beep repeats for as long as a scan runs and stops when
 // it is done or broken off; the long sound follows when it is done.
 // o is the ship or the subsystem. Called every step while scanning
@@ -495,6 +521,7 @@ function sndTick(){
     sndStart('beam_'+s.c+'_down', e.x, 1, false, 'beam_down', e.y);
     SND_BEAMS.splice(i, 1);
   }
+  sndBombard();
   // A scan loop whose scan was not continued this step (target gone,
   // wave over) stops by itself.
   if(sndLockSrc && fc - sndLockT > 2){ sndStop(sndLockSrc); sndLockSrc = null; }
@@ -507,6 +534,7 @@ function sndTick(){
 function sndAllOff(){
   for(const s of SND_BEAMS) sndStop(s.src);
   SND_BEAMS = [];
+  sndStop(sndBmb.charge); sndStop(sndBmb.loop); sndBmb = {at:'', charge:null, loop:null};
   for(const s of SND_SCANS){ sndStop(s.src); s.o._sndScan = false; }
   if(sndLockSrc){ sndStop(sndLockSrc); sndLockSrc = null; }
   SND_SCANS = [];
