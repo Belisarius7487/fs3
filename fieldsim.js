@@ -10357,8 +10357,9 @@ scenario('F247 a canvas Firefox has taken off the card is replaced', 'm=23', `
   r.otherBrowsersKeepTheirs = !slow(60, 200, 1000) && SURF === CVS;
   Object.defineProperty(navigator, 'userAgent', {configurable:true, value:'Mozilla/5.0 Gecko/20100101 Firefox/162.0'});
   briefClose(); FS.step(20);
-  // v639: a slow frame counts even when draw() itself is quick
-  { const src = [].map.call(document.scripts, x => x.textContent).join(''), k = src.indexOf('surfaceTick(_'); r.wholeFrameCounts = k > 0 && src.slice(k, k + 90).includes('_rawDt'); }
+  // v641: only draw() tells a dropped canvas from a slow moment (v639 went by
+  // the whole frame and used up its help while the mission was loading)
+  { const src = [].map.call(document.scripts, x => x.textContent).join(''), k = src.indexOf('surfaceTick(_'); r.goesByDraw = k > 0 && !src.slice(k, k + 90).includes('_rawDt'); }
   // v639: the log tells the frame rate of the whole mission
   { const t0 = PL.t, g0 = GS; GS = 'playing'; PL.rate = null; for(let i=0;i<50;i++){ PL.t = i*TICK_HZ/5; perfFrame(i < 25 ? 20 : 40, 1, 1, 1); } PL.t = t0; GS = g0;
     r.rateInTheLog = perfLines(PL).some(l => /every 5 s: 50 25$/.test(l)); PL.rate = null; }
@@ -10368,10 +10369,12 @@ scenario('F247 a canvas Firefox has taken off the card is replaced', 'm=23', `
   r.samePlace = SURF.width === CVS.width && SURF.height === CVS.height && SURF.style.left === CVS.style.left && SURF.style.width === CVS.style.width;
   r.mouseStillLands = document.elementFromPoint(innerWidth/2, innerHeight/2) === CVS;
   r.drawnOn = ctx.getImageData(Math.round(SURF.width/2), 8, 1, 1).data[3] > 0;
-  const s1 = SURF; slow(SURF_FRAMES*2, 5, 9500);     // it helped
+  // v641: a slow moment while loading or a new canvas that is dropped as well
+  // must not leave the game without help - it tries again, ever more rarely
+  const s1 = SURF; r.waitsAMoment = !slow(SURF_FRAMES*4, 200, 9400) && SURF === s1;
   r.againLater = slow(SURF_FRAMES*2, 200, 20000) && SURF !== s1 && !s1.parentNode;
-  const s2 = SURF; slow(SURF_FRAMES*3, 200, 40000);  // it did not help: leave it
-  r.givesUp = SURF_OFF && SURF === s2;
+  let n = 0; for(let t=21000;t<400000;t+=100) if(slow(SURF_FRAMES, 200, t)) n++;
+  r.neverGivesUp = n >= 6; r.butRarely = n <= 25; r.n = n;
   return r;`);
 scenario('F247 M13 the transports land one after another, the Pi stay with her', 'm=13', F247 + `
   const r = {}, ids = ['I1','I2','I3','S1','S2','S3','O1','O2'], gone = {}, seen = {}; let near = 1e9, turn = 0, px = null, drift = 0, t = 0;

@@ -4893,7 +4893,7 @@ let _drawMs = 0;                     // v638: what the last picture took (surfac
     _st = steps;
   }
   const _t1 = (typeof perfNow === 'function') ? perfNow() : 0;
-  try{ surfaceTick(_rawDt > 250 ? _drawMs : Math.max(_drawMs, _rawDt), now); }catch(e){}
+  try{ surfaceTick(_drawMs, now); }catch(e){}
   const _t2 = (typeof perfNow === 'function') ? perfNow() : 0;
   try{draw();}catch(e){if(e.message!==lastErr){console.error('Draw error:',e);lastErr=e.message;}}
   if(typeof perfNow === 'function') _drawMs = perfNow() - _t2;
