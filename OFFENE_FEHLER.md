@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F247 | **Silvios Test v630 (25.12.2026), elf Punkte in M7, M11, M13, M22, M23, M24, M26, M27, M29, M31** – Wortlaut und Stand im Abschnitt F247 | noch nicht gebaut |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F239 | **Abschlussbildschirm nach M32 (Sieg und Niederlage) und Startmenü mit vier Karten** (Silvio, 24.12.2026), Design abgenommen 25.12.2026 („Rein vom Design sieht es wunderbar aus“), offen nur das Logo für das Endlosspiel; v629: Lucifer zählte auch bei einem Streifschuss als eigener Abschuss, Urteil offen; v630: Punkte, Zeit, Unterstützung und Ziele je Mission, Bilder abgenommen, im Spiel noch nicht gesehen | v627, v629, v630 |
 | F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
@@ -1402,3 +1403,17 @@ STR und FS2 tragen `kami` noch nicht (dort im Original: str08, str17, SM1-10); k
 - **Silvio, 25.12.2026 (v627, M32 mit 64 Schüssen, 0 Raketen):** „Ich bin mir ziemlich sicher, dass ich keine Lucifer abgeschossen habe“. Stimmt: sein Anteil waren 14 Punkte, die Ursas haben die Reaktoren zerstört. Ursache: für die Lucifer galt eine Ausnahme, nach der jeder Treffer des Spielers als Abschuss zählte. v629: sie zählt wie jedes Schiff, also nur wenn er den letzten Reaktor zerstört oder mindestens 30 % des Schadens an den Reaktoren macht; Treffer auf den Rumpf zählen nicht.
 - **Silvio, 25.12.2026 (v630, Bilder abgenommen: „sieht gut aus“):** „Im Endscreen fehlen übrigens Punkte, benötigte Zeit und gerufene Unterstützung aufgezählt nach Art“ und „Du kannst auch die erreichten, teilweise erreichten und verfehlten Objectives mit anzeigen, je nach Mission. Vielleicht indem du links Buttons machst“. Links stehen SCORE und TIME; die drei Zielzeilen sind Knöpfe und zeigen rechts die Missionen mit ihren Zielen (Seiten per Knopf oder Mausrad, zweiter Klick oder SHIPS DESTROYED zurück). Unten rechts SUPPORT CALLED nach Schiffsklasse. Zeit und Tode zählen auch gescheiterte Versuche mit, gerufene Schiffe wie Punkte und Abschüsse nicht (Annahme).
 - Prüfungen: `fieldsim` „F239 …“ (sieben Szenarien).
+
+## F247 – Silvios Test v630, elf Punkte (25.12.2026)
+
+Silvios Worte:
+1. „M7: Die Taranis scheint extrem langsam aus dem Subraumwirbel heraus zu fliegen, weshalb der Wirbel sehr lange offen zu bleiben scheint.“
+2. „M11: Gleiches Problem mit der Taranis“
+3. „M13: Die Transporter könnten etwas schneller, aber geordneter in den Hangar der Pinnacle fliegen. Ich will nicht, dass die gesamte Dockingprozedur schneller geht, damit die Mission schneller vorbei ist, sondern, dass es besser aussieht, denn manche Schiffe fliegen seltsame Pfade wie bspw der letzte Isis Transporter (PVT Omega 2). Und warum die 3 Pi-Frachter beständig nach rechts fliegen, macht irgendwie keinen Sinn.“
+4. „M22: Die Escape Pods fliegen nach rechts aus dem Hangar der Galatea und snappen kurz vorm Warpout plötzlich nach links.“
+5. „M23: Der Planetenbombardement-Strahl der Lucifer sieht zu zweidimensional aus.“
+6. „M24: Wieso hab ich da eine D-Advanced als Primärwaffe? Und wo kommen die PVT Mu her? Warum fliegen die dahin, wo die Flüchtlingskonvois alle her kommen? Gleiche Frage für die Theta Frachter.“
+7. „M26: Je nachdem welche Fighterbay die Escape Pods anfliegen, verschiebt sich der blaue Rahmen um sie herum, sodass er sehr weit von der Kapsel entfernt angezeigt wird.“
+8. „M27: Das Warp-Phänomen der Taranis ist auch hier bei der Benedict zu sehen. Das scheint einige Schiffe zu betreffen.“
+9. „M29: Wie wenig Schaden machen Harbinger und Tsunami-Bomben bitte an der Anvil?“
+10. „M31: Früher kamen die Delta-Bomber aus dem Hangar der Bastion statt einfach nur ins Feld zu warpen.“
