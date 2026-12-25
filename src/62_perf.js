@@ -6,6 +6,7 @@
 // before it. Shown in the practice log text (plogText) under "lags".
 const PERF_LAG_MS = 50;           // a frame longer than this counts as a lag
 const PERF_LOOK_MS = 1000;        // what happened this long before it is listed with it
+const PERF_RATE_S = 5;            // the frame rate is noted for so many seconds each
 const PERF_EV_MAX = 300;          // recent events kept
 let PERF_EV = [];
 let PERF_PREV = null;             // update and draw times of the frame before
@@ -26,9 +27,15 @@ function perfFrame(dt, updMs, drawMs, steps){
   // with this frame's times a costly frame of the game read as "elsewhere".
   const pv = PERF_PREV; PERF_PREV = {upd: updMs, draw: drawMs};
   if(pv){ updMs = pv.upd; drawMs = pv.draw; }
-  if(!(dt > PERF_LAG_MS)) return;
   if(typeof GS !== 'undefined' && GS !== 'playing') return;
   if(typeof paused !== 'undefined' && paused) return;
+  // v639: the frame rate of the whole mission, 5 s to a value - the list below
+  // ends after 40 frames and says nothing about 30 frames a second
+  if(dt > 0 && typeof PL !== 'undefined' && PL && PL.t >= 0){
+    const k = Math.floor(PL.t/(TICK_HZ*PERF_RATE_S)), q = PL.rate = PL.rate || [];
+    const v = q[k] = q[k] || [0, 0]; v[0]++; v[1] += dt;
+  }
+  if(!(dt > PERF_LAG_MS)) return;
   const now = perfNow();
   const recent = PERF_EV.filter(function(e){ return now - e.ms <= PERF_LOOK_MS + dt; })
                         .map(function(e){ return e.txt; });
@@ -59,6 +66,9 @@ function perfTick(){
 function perfLines(r){
   const L = [];
   const lags = r.lags || [];
+  if(r.rate && r.rate.length) L.push('  frames per second, every ' + PERF_RATE_S + ' s: ' +
+    Array.from(r.rate, function(v){ return v && v[1] > 0 ? Math.round(v[0]*1000/v[1]) : '-'; }).join(' '));
+  if(r.fresh) L.push('  new canvas: ' + r.fresh.join(', '));
   L.push('  lags (frames over ' + PERF_LAG_MS + ' ms): ' + lags.length +
          (lags.length ? ', longest ' + Math.max.apply(null, lags.map(function(x){ return x.ms; })) + ' ms' : ''));
   for(const g of lags.slice(0, 40)){

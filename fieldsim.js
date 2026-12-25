@@ -10188,7 +10188,8 @@ scenario('F222 M22: the Lucifer arrives right of the Galatea and burns her witho
   for(let k=0;k<1500;k++){ FS.step(1); t = Math.max(t, Math.abs(L.ang||0)); } r.noTurn = t < 0.05; r.burns = G.hp < G.maxHp*0.9;
   return r;`);
 scenario('F222 M23: the planet beam keeps its root on the drawn hull', 'm=23', `
-  const r = {}; FS.step(300); const L = byId('LU')[0]; const z0 = f3dMidZ, b0 = bombardBand, t0 = bombardTarget; let at = null;
+  const r = {}; FS.step(300); const L = byId('LU')[0]; if(typeof BM_T0 !== 'undefined') spawnT = BM_T0 + 600;   // v635: she fires in salvos, look while she does
+  const z0 = f3dMidZ, b0 = bombardBand, t0 = bombardTarget; let at = null;
   f3dMidZ = function(e){ return e === L ? -200 : 0; };
   bombardTarget = function(){ return {x:100, y:100, r:100, h:100}; };
   bombardBand = function(x, y){ if(!at) at = {x:x, y:y}; };
@@ -10322,6 +10323,15 @@ scenario('F247 M23: sparks and a firestorm of their own under the bombardment', 
   for(let ph=0;ph<2600;ph+=50) at(ph);
   delete ctx.globalCompositeOperation;
   r.readsNothingBack = !!modes.lighter && Object.keys(modes).every(k => k === 'lighter' || k === 'source-over');
+  // v639: a shape or a gradient drawn afresh is handed to the graphics card
+  // anew every frame (20 frames a second in Firefox) - pictures and bars only,
+  // but for the edge of the planet under a wave that reaches over it
+  let shapes = 0, cuts = 0; const own = ['fill','stroke','createLinearGradient','createRadialGradient'];
+  at(900); for(const k of own) ctx[k] = function(){ shapes++; return CanvasRenderingContext2D.prototype[k].apply(ctx, arguments); };
+  ctx.clip = function(){ cuts++; return CanvasRenderingContext2D.prototype.clip.apply(ctx, arguments); };
+  let most = 0; for(let ph=0;ph<2600;ph+=50){ cuts = 0; at(ph); most = Math.max(most, cuts); }
+  for(const k of own) delete ctx[k]; delete ctx.clip;
+  r.noNewShapes = shapes === 0 && most <= 2;
   // v636: the gathering stands out round her hull, and every stage is heard
   const lu = enemies.find(e => e.bombard), g0 = glowAt; let wide = 0;
   glowAt = function(x, y, rx){ wide = Math.max(wide, rx); return g0.apply(null, arguments); };
@@ -10346,6 +10356,11 @@ scenario('F247 a canvas Firefox has taken off the card is replaced', 'm=23', `
   r.otherBrowsersKeepTheirs = !slow(60, 200, 1000) && SURF === CVS;
   Object.defineProperty(navigator, 'userAgent', {configurable:true, value:'Mozilla/5.0 Gecko/20100101 Firefox/162.0'});
   briefClose(); FS.step(20);
+  // v639: a slow frame counts even when draw() itself is quick
+  { const src = [].map.call(document.scripts, x => x.textContent).join(''), k = src.indexOf('surfaceTick(_'); r.wholeFrameCounts = k > 0 && src.slice(k, k + 90).includes('_rawDt'); }
+  // v639: the log tells the frame rate of the whole mission
+  { const t0 = PL.t, g0 = GS; GS = 'playing'; PL.rate = null; for(let i=0;i<50;i++){ PL.t = i*TICK_HZ/5; perfFrame(i < 25 ? 20 : 40, 1, 1, 1); } PL.t = t0; GS = g0;
+    r.rateInTheLog = perfLines(PL).some(l => /every 5 s: 50 25$/.test(l)); PL.rate = null; }
   r.fastKeepsIt = !slow(SURF_FRAMES*2, 12, 2000);
   r.replaced = slow(SURF_FRAMES*2, 200, 9000) && SURF !== CVS && ctx.canvas === SURF;
   draw();

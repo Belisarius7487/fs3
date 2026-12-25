@@ -251,10 +251,12 @@ function applyResolution(){
 // frames a second within one frame, and slow ever after, in the next mission
 // too). Firefox takes a canvas off the graphics card for good once ten or so
 // frames in a row brought it too much it had not seen before. A canvas once
-// dropped never comes back, a new one starts on the card again. In that state
-// all the drawing falls into draw() itself, which is how it is told here.
+// dropped never comes back, a new one starts on the card again. The drawing
+// then falls into draw() itself or, on some machines, runs behind it (v639:
+// his log of v637 shows 11 ms in draw() and 50 ms from frame to frame), so
+// the longer of the two is what counts.
 // Only for Firefox, at most every 5 s, and no more once it stops helping.
-const SURF_SLOW_MS = 45, SURF_FRAMES = 24;
+const SURF_SLOW_MS = 40, SURF_FRAMES = 24;
 let SURF_N = 0, SURF_SUM = 0, SURF_WAS = 0, SURF_AT = -1e9, SURF_NEW = false, SURF_OFF = false;
 function freshSurface(){
   const c = document.createElement('canvas');
@@ -270,7 +272,7 @@ function freshSurface(){
   applyResolution();
   return true;
 }
-// once a frame, before drawing: ms the frame before took to draw
+// once a frame, before drawing: ms the frame before took
 function surfaceTick(ms, now){
   if(SURF_OFF || !/Firefox\//.test(navigator.userAgent)) return false;
   SURF_N++; SURF_SUM += ms;
@@ -284,7 +286,8 @@ function surfaceTick(ms, now){
   }
   if(avg < SURF_SLOW_MS || now - SURF_AT < 5000) return false;
   SURF_WAS = avg; SURF_AT = now; SURF_NEW = true;
-  if(typeof perfNote === 'function') perfNote('new canvas, drawing took ' + Math.round(avg) + ' ms');
+  if(typeof perfNote === 'function') perfNote('new canvas, a frame took ' + Math.round(avg) + ' ms');
+  if(typeof PL !== 'undefined' && PL) (PL.fresh = PL.fresh || []).push(plogTime(PL.t) + ' (a frame took ' + Math.round(avg) + ' ms)');
   return freshSurface();
 }
 
@@ -1387,22 +1390,51 @@ function bombardTarget(b){
   const r = (pl.meta && pl.meta.r > 0) ? pl.meta.r*pl.w : pl.w*0.5;
   return {x: pl.x - bp.x + (b.px||0)*r, y: pl.y - bp.y + (b.py||0)*r, r: r, h: h, img: img, meta: pl.meta};
 }
-// One tapered band: wide at the ship, narrow at the planet.
-function bombardBand(x0, y0, x1, y1, w0, w1, col, a0, a1){
-  const dx = x1-x0, dy = y1-y0, len = Math.hypot(dx, dy) || 1;
-  const nx = -dy/len, ny = dx/len;
-  const g = ctx.createLinearGradient(x0, y0, x1, y1);
-  g.addColorStop(0, col.replace('A', a0.toFixed(3)));
-  g.addColorStop(0.55, col.replace('A', (a0*0.55 + a1*0.45).toFixed(3)));
-  g.addColorStop(1, col.replace('A', a1.toFixed(3)));
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.moveTo(x0 + nx*w0, y0 + ny*w0);
-  ctx.lineTo(x1 + nx*w1, y1 + ny*w1);
-  ctx.lineTo(x1 - nx*w1, y1 - ny*w1);
-  ctx.lineTo(x0 - nx*w0, y0 - ny*w0);
-  ctx.closePath();
-  ctx.fill();
+// F247 (Silvio, 25.12.2026: "Der Planetenbombardement-Strahl der Lucifer
+// sieht zu zweidimensional aus"). The shot is a round column seen from beside
+// its near end: many thin shells laid over each other are brightest through
+// its middle and run out softly at the edge.
+// v639 (Nightblue Knightmare, Firefox: 20 frames a second while it fires):
+// the shells are painted once, on a picture whose length is the shot and whose
+// half height is BEAM_HALF of its near half width. A browser hands every shape
+// it has not seen before to the graphics card anew, and 18 shells as long as
+// the screen were 18 such pictures a frame. A picture it knows costs nothing.
+const BEAM_HALF = 3.32, BEAM_THIN = 0.13;    // BEAM_THIN: far end to near end
+let BEAM_COLUMN = null;
+function beamColumn(){
+  if(BEAM_COLUMN) return BEAM_COLUMN;
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const q = c.getContext('2d'), L = c.width, M = c.height/2, SH = 18;
+  q.globalCompositeOperation = 'lighter';
+  for(let i=0;i<SH;i++){
+    const o = 1 - i/SH;                                  // 1 outside .. 0 inside
+    const w = (0.22 + 3.1*Math.pow(o, 1.35))/BEAM_HALF*M;
+    const col = 'rgba(255,' + Math.round(30 + 200*Math.pow(1-o, 1.25)) + ',' + Math.round(4 + 190*Math.pow(1-o, 2.6)) + ',';
+    const a0 = 0.052 + 0.125*(1-o), a1 = 0.03 + 0.08*(1-o), g = q.createLinearGradient(0, 0, L, 0);
+    g.addColorStop(0, col + a0.toFixed(3) + ')'); g.addColorStop(0.55, col + (a0*0.55 + a1*0.45).toFixed(3) + ')'); g.addColorStop(1, col + a1.toFixed(3) + ')');
+    q.fillStyle = g; q.beginPath();
+    q.moveTo(0, M - w); q.lineTo(L, M - w*BEAM_THIN); q.lineTo(L, M + w*BEAM_THIN); q.lineTo(0, M + w); q.closePath(); q.fill();
+  }
+  BEAM_COLUMN = c; return c;
+}
+// The column from the muzzle to the planet, w0 its near half width; run: how
+// much of the way its head has gone.
+function bombardBand(x0, y0, x1, y1, w0, run){
+  const c = beamColumn(), len = Math.hypot(x1-x0, y1-y0), h = w0*BEAM_HALF;
+  if(!(run > 0) || !(len > 0)) return;
+  ctx.save(); ctx.translate(x0, y0); ctx.rotate(Math.atan2(y1-y0, x1-x0));
+  ctx.drawImage(c, 0, 0, c.width*run, c.height, 0, -h, len*run, h*2);
+  ctx.restore();
+}
+// a knot of brighter plasma in it
+let BEAM_KNOT = null;
+function beamKnot(){
+  if(BEAM_KNOT) return BEAM_KNOT;
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const q = c.getContext('2d'), g = q.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,232,190,1)'); g.addColorStop(1, 'rgba(255,150,60,0)');
+  q.fillStyle = g; q.fillRect(0, 0, 128, 128);
+  BEAM_KNOT = c; return c;
 }
 // --- Jump node (F136, v345) -------------------------------------------
 // The lattice is the real FS1 one, read out of the FreeSpace Port model
@@ -1525,7 +1557,7 @@ function bmStreak(heat){
 // vx/vy: the way of the tail behind the head
 function bmSpark(x, y, vx, vy, sz, heat, al){
   if(al < 0.03) return;
-  glowAt(x, y, sz*2.9, sz*2.9, '#ff7a22', al*0.30, 0.4);
+  if(al > 0.4) glowAt(x, y, sz*2.9, sz*2.9, '#ff7a22', al*0.30, 0.4);
   const l = Math.hypot(vx, vy) + sz;
   ctx.save();
   ctx.globalAlpha = Math.min(1, al);
@@ -1720,9 +1752,11 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
   const G = bmGround(img, meta), ok = fxReady() && FX_IMG.smoke && FX_IMG.smoke.width;
   const lumAt = function(p){ const l = G.at((p[0]-tx)/R + bx, (p[1]-ty)/R + by)*1.22 + 5; let k = 0; while(k < 5 && BM_LUMS[k+1] < l) k++; return k; };
   ctx.save();
-  // what lies on the ground ends where the planet ends
-  ctx.save();
-  ctx.beginPath(); ctx.arc(tx - bx*R, ty - by*R, R*0.99, 0, Math.PI*2); ctx.clip();
+  // What lies on the ground ends where the planet ends: dust thins out towards
+  // the edge (rim: the share of a cloud r wide at p that is left), and only a
+  // wave that reaches over it is cut (v639: such a cut is a new shape for the
+  // card with every move of the camera).
+  const rim = function(p, r){ return Math.max(0, Math.min(1, (R*0.99 - Math.hypot(p[0] - tx + bx*R, p[1] - ty + by*R))/r)); };
   // Scorched ground and firelight cover BM_HALF planet radii to every side of
   // the strike, painted once and laid over the planet in one stroke each.
   // Only plain painting and adding here: no mode that reads the picture below.
@@ -1744,7 +1778,7 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
     const a = H(i+40)*6.283, d = 0.19*Math.pow(H(i+50), 0.8), p = P(Math.cos(a)*d, Math.sin(a)*d, 0);
     // the rim cools first
     const hot = Math.pow(heat, 0.6 + 5*d), v = Math.pow(bmNoise(t*(0.006 + 0.014*H(i+60)) + i*9, i), 1.4)*hot, r = R*(0.014 + 0.036*H(i+70));
-    glowAt(p[0], p[1], r*flat*0.82, r, d < 0.08 && hot > 0.6 ? '#ffa040' : '#ff4a12', v, 0.35, th);
+    if(v > 0.03) glowAt(p[0], p[1], r*flat*0.82, r, d < 0.08 && hot > 0.6 ? '#ffa040' : '#ff4a12', v, 0.35, th);
   }
   if(ok){
     // Two waves to a salvo, the second a few seconds behind the first
@@ -1758,6 +1792,7 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
       const wa = 0.72*Math.min(1, u*14)*Math.pow(1-u, 0.9)*(age > BM_ON - BM_RUN - k*420 ? Math.sqrt(heat) : 1), wf = u*46, wi = Math.min(45, Math.floor(wf)), e1 = wf - wi;   // after frame 46 the ring no longer grows
       const rad = S.rr[wi]*(1 - e1) + S.rr[wi+1]*e1, D = R*(k ? 0.98 : 1.14)*(0.92 + 0.16*H(cy + k*20));
       ctx.save();
+      if(rr + D*rad*0.5/R > 0.97){ ctx.beginPath(); ctx.arc(tx - bx*R, ty - by*R, R*0.99, 0, Math.PI*2); ctx.clip(); }
       ctx.globalCompositeOperation = 'lighter';
       ctx.translate(tx, ty); ctx.rotate(th); ctx.scale(flat, 1); ctx.rotate(H(cy*2 + k)*6);
       for(let e=0;e<2;e++){
@@ -1768,8 +1803,10 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
       // the dust it drives before it
       for(let i=0;i<30;i++){
         const a = (i + H(i + cy*7 + k*3))/30*6.283, d = D/R*0.5*rad*(0.9 + 0.16*H(i+90)), p = P(Math.cos(a)*d, Math.sin(a)*d, 0), r = R*(0.035 + 0.06*u)*(0.7 + 0.6*H(i+95));
+        const al = 0.34*Math.min(1, u*9)*Math.pow(1-u, 1.3)*rim(p, r*1.3);
+        if(al < 0.004) continue;
         const sh = bmDust(G, Math.min(5, lumAt(p) + 1));
-        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.34*Math.min(1, u*9)*Math.pow(1-u, 1.3);
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al;
         lie(p, H(i+97)*6.283 + u, function(){ bmCell(sh, 'smoke', 5 + 6*H(i+99), r*2.6); });
       }
     }
@@ -1782,12 +1819,13 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
       if(!bmFired((li - H(i+510))*T)) continue;
       const a = H(s0)*6.283, d = 0.03 + (0.10 + 0.21*H(s0+1))*(1 - Math.exp(-2.6*u))/0.926, h = 0.055*Math.sin(Math.min(1, u*1.3)*Math.PI)*H(s0+2);
       const g = P(Math.cos(a)*d, Math.sin(a)*d, 0), p = P(Math.cos(a)*d, Math.sin(a)*d, h), r = R*(0.035 + 0.115*Math.sqrt(u))*(0.7 + 0.6*H(s0+5));
-      const al = Math.min(1, u*6)*Math.pow(1-u, 1.4), rot = H(s0+3)*6.283 + u*(H(s0+4) - 0.5)*0.9, f = (0.2 + 0.7*u)*(M.n - 1), f0 = Math.floor(f);
+      const al = Math.min(1, u*6)*Math.pow(1-u, 1.4)*rim(p, r*1.2), rot = H(s0+3)*6.283 + u*(H(s0+4) - 0.5)*0.9, f = (0.2 + 0.7*u)*(M.n - 1), f0 = Math.floor(f);
       const born = P(Math.cos(a)*(0.08 + 0.12*H(s0+1)), Math.sin(a)*(0.08 + 0.12*H(s0+1)), 0), lv = lumAt(born), sh = bmDust(G, Math.min(5, lv + (H(s0+6) < 0.5 ? 1 : 0))), dk = bmDust(G, 0);
       ctx.globalCompositeOperation = 'source-over';
+      if(al < 0.02) continue;
       ctx.globalAlpha = 0.30*al; lie([g[0] + R*0.018, g[1] + R*0.022], rot, function(){ bmCell(dk, 'smoke', f0, r*2.5); });
       lie(p, rot, function(){
-        for(let e=0;e<2;e++){ ctx.globalAlpha = 0.72*al*(e ? f - f0 : 1 - f + f0); bmCell(sh, 'smoke', f0 + e, r*2.4); }
+        for(let e=0;e<2;e++){ const v = 0.72*al*(e ? f - f0 : 1 - f + f0); if(v < 0.02) continue; ctx.globalAlpha = v; bmCell(sh, 'smoke', f0 + e, r*2.4); }
       });
       ctx.globalAlpha = 1;
       // lit from within near the fire
@@ -1817,13 +1855,12 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
       for(let y=0;y<3;y++){                          // three slices make the dome, the upper ones smaller
         const p = P(Math.cos(a)*d, Math.sin(a)*d, y*0.20*z/R*Math.sqrt(u)*1.6);
         lie(p, rot + y*0.5, function(){
-          for(let e=0;e<2;e++){ ctx.globalAlpha = (y ? 0.30 : 0.55)*al*(e ? f - f0 : 1 - f + f0); bmCell(fire, 'exp05', f0 + e, z*2.2*(1 - 0.24*y)*(0.7 + 0.4*Math.sqrt(u))); }
+          for(let e=0;e<2;e++){ const v = (y ? 0.30 : 0.55)*al*(e ? f - f0 : 1 - f + f0); if(v < 0.03) continue; ctx.globalAlpha = v; bmCell(fire, 'exp05', f0 + e, z*2.2*(1 - 0.24*y)*(0.7 + 0.4*Math.sqrt(u))); }
         });
       }
       ctx.globalAlpha = 1;
     }
   }
-  ctx.restore();                                     // the edge of the planet no longer holds
   ctx.globalCompositeOperation = 'lighter';
   // slow, like the wave: at this size nothing falls fast (Silvio, 25.12.2026)
   for(let i=0;i<55;i++){
@@ -1902,48 +1939,40 @@ function drawBombard(){
       }
     }
     if(!(pw > 0)){ ctx.restore(); continue; }
-    if(run < 1){                                     // cut at the head, and a ball of light rides on the cut
+    if(run < 1){                                     // a ball of light rides on its head
       const hx = m.x + dx*run, hy = m.y + dy*run, hw = (w0 + (w1-w0)*run)*5;
       glowAt(hx, hy, hw, hw, '#ff8a30', 0.95, 0.7);
-      const q = w0*12;
-      ctx.beginPath();
-      ctx.moveTo(m.x + nx*q, m.y + ny*q); ctx.lineTo(hx + nx*q, hy + ny*q);
-      ctx.lineTo(hx - nx*q, hy - ny*q); ctx.lineTo(m.x - nx*q, m.y - ny*q);
-      ctx.closePath(); ctx.clip();
     }
-    // F247 (Silvio, 25.12.2026: "Der Planetenbombardement-Strahl der Lucifer
-    // sieht zu zweidimensional aus"). Three flat bands with hard edges read
-    // as a strip of paper. The shot is a round column now, seen from beside
-    // its near end: many thin shells laid over each other are brightest
-    // through its middle and run out softly at the edge.
-    const SH = 18;
-    for(let i=0;i<SH;i++){
-      const q = 1 - i/SH;                                  // 1 outside .. 0 inside
-      const w = 0.22 + 3.1*Math.pow(q, 1.35);
-      const g = Math.round(30 + 200*Math.pow(1-q, 1.25)), bl = Math.round(4 + 190*Math.pow(1-q, 2.6));
-      bombardBand(m.x, m.y, tx, ty, w0*w, w1*w, 'rgba(255,'+g+','+bl+',A)', 0.052 + 0.125*(1-q), 0.03 + 0.08*(1-q));
-    }
+    bombardBand(m.x, m.y, tx, ty, w0, run);
     // Plasma winds round the column. Its near side passes in front, bright;
     // its far side goes round behind and is dim. The windings draw closer
     // together and thinner with the distance.
-    const wind = spawnT*0.0035, N = 220;
-    ctx.lineCap = 'butt';
+    const wind = spawnT*0.0035, N = 130;
+    // Short turned bars, not strokes: a bar is a shape every card draws itself.
+    ctx.save();
+    const T0 = ctx.getTransform();
     for(let h=0;h<3;h++){
       let px = null, py = 0;
       for(let i=0;i<=N;i++){
         const u = Math.pow(i/N, 1.6), s = per(u), a = (u*5.5 - wind*4)*Math.PI*2 + h*Math.PI*2/3;
+        if(s > run) break;
         const wr = (w0 + (w1-w0)*s)*(2.05 + 0.30*Math.sin(u*31 + h*2 - wind*9)), off = Math.sin(a)*wr;
         const x = m.x + dx*s + nx*off, y = m.y + dy*s + ny*off;
         if(px != null){
           const near = 0.5 + 0.5*Math.cos(a);              // 1 towards the viewer
           const al = (0.06 + 0.62*near*near)*(1 - 0.7*s);
-          ctx.strokeStyle = 'rgba(255,'+Math.round(110+110*near)+','+Math.round(40+110*near)+','+al.toFixed(3)+')';
-          ctx.lineWidth = Math.max(0.6, (w0 + (w1-w0)*s)*(0.14 + 0.36*near));
-          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+          if(al < 0.075){ px = x; py = y; continue; }      // behind the column: not to be made out
+          const l = Math.hypot(x-px, y-py) || 1, c = (x-px)/l, n = (y-py)/l;
+          const lw = Math.max(0.6, (w0 + (w1-w0)*s)*(0.14 + 0.36*near));
+          ctx.globalAlpha = al;
+          ctx.fillStyle = 'rgb(255,'+Math.round(110+110*near)+','+Math.round(40+110*near)+')';
+          ctx.setTransform(T0.a*c + T0.c*n, T0.b*c + T0.d*n, T0.c*c - T0.a*n, T0.d*c - T0.b*n, T0.a*px + T0.c*py + T0.e, T0.b*px + T0.d*py + T0.f);
+          ctx.fillRect(0, -lw/2, l, lw);
         }
         px = x; py = y;
       }
     }
+    ctx.restore();
     // Silvio, 21.11.2026: "Es fehlt etwas, das optisch darauf hinweist,
     // dass er ein Strahl ist. Dezente Unregelmaessigkeiten im Strahl, die
     // vom Ursprung zum Planeten hin gehen und immer undeutlicher werden."
@@ -1957,15 +1986,12 @@ function drawBombard(){
       const u0 = per(Math.max(0, u - ln*0.5)), u1 = per(Math.min(1, u + ln*0.5));
       if(u1 <= u0) continue;
       const fade = Math.pow(1-u, 1.2)*0.42;
-      if(fade < 0.01) continue;
+      if(fade < 0.01 || (u0+u1)/2 > run) continue;
       // an egg of light inside the column, not a block across it
       const kx = m.x + dx*(u0+u1)/2, ky = m.y + dy*(u0+u1)/2, kl = len*(u1-u0)*0.75, kw = (w0 + (w1-w0)*(u0+u1)/2)*0.95;
       ctx.save();
-      ctx.translate(kx, ky); ctx.rotate(Math.atan2(dy, dx)); ctx.scale(kl, kw);
-      const kg = ctx.createRadialGradient(0,0,0,0,0,1);
-      kg.addColorStop(0, 'rgba(255,232,190,'+fade.toFixed(3)+')');
-      kg.addColorStop(1, 'rgba(255,150,60,0)');
-      ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(0,0,1,0,Math.PI*2); ctx.fill();
+      ctx.translate(kx, ky); ctx.rotate(Math.atan2(dy, dx)); ctx.globalAlpha = fade;
+      ctx.drawImage(beamKnot(), -kl, -kw, kl*2, kw*2);
       ctx.restore();
     }
     ctx.restore();
