@@ -1455,6 +1455,134 @@ function jnAt(x, y, id, f){
   return null;
 }
 
+// F247 (Silvio, 25.12.2026, M23): sparks along the bombardment beam and a
+// firestorm where it strikes. Everything here is a pure function of spawnT:
+// nothing is stored, so a pause holds it and a new mission starts clean.
+function bmHash(n){ const s = Math.sin(n*127.1 + 11.7)*43758.5453; return s - Math.floor(s); }
+function bmNoise(x, k){
+  const i = Math.floor(x), f = x - i, u = f*f*(3 - 2*f);
+  return bmHash(i + k*57.3)*(1-u) + bmHash(i + 1 + k*57.3)*u;
+}
+// A streak of light in six heats, painted once: hot head at the right end,
+// the tail runs out to the left.
+const BM_STREAK = [];
+function bmStreak(heat){
+  const k = Math.max(0, Math.min(5, Math.round(heat*5)));
+  if(BM_STREAK[k]) return BM_STREAK[k];
+  const h = k/5, g = Math.round(90 + 160*h), b = Math.round(20 + 190*Math.pow(h, 2.2));
+  const c = document.createElement('canvas'); c.width = 64; c.height = 16;
+  const q = c.getContext('2d'), gr = q.createLinearGradient(0, 0, 60, 0);
+  gr.addColorStop(0, 'rgba(255,'+Math.round(g*0.5)+',10,0)'); gr.addColorStop(1, 'rgba(255,'+g+','+b+',1)');
+  q.fillStyle = gr;
+  q.beginPath(); q.moveTo(0, 8); q.lineTo(56, 2); q.arc(56, 8, 6, -Math.PI/2, Math.PI/2); q.lineTo(0, 8); q.fill();
+  BM_STREAK[k] = c; return c;
+}
+// vx/vy: the way of the tail behind the head
+function bmSpark(x, y, vx, vy, sz, heat, al){
+  if(al < 0.03) return;
+  glowAt(x, y, sz*2.9, sz*2.9, '#ff7a22', al*0.30, 0.4);
+  const l = Math.hypot(vx, vy) + sz;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, al);
+  ctx.translate(x, y); ctx.rotate(Math.atan2(vy, vx));
+  ctx.drawImage(bmStreak(heat), -l, -sz*0.65, l + sz*0.5, sz*1.3);
+  ctx.restore();
+}
+// Sparks ride down the beam; half of them stray off it and cool.
+function bombardSparks(m, dx, dy, nx, ny, w0, w1, per){
+  for(let i=0;i<130;i++){
+    const T = 210 + 190*bmHash(i), q = spawnT/T + bmHash(i+900), li = Math.floor(q), u = q - li, s0 = i*31 + li*7.7;
+    const stray = bmHash(s0) < 0.5, side = bmHash(s0+5) < 0.5 ? -1 : 1;
+    const at = function(uu){
+      const ss = per(uu), a = bmHash(s0+1)*6.283 + uu*(3 + 5*bmHash(s0+2));
+      let r = (w0 + (w1-w0)*ss)*(1.5 + 1.5*bmHash(s0+3));
+      if(stray) r += w0*7*Math.pow(uu, 1.5)*(0.35 + bmHash(s0+4))*(1 - 0.55*ss);
+      const o = (stray ? side*(0.75 + 0.25*Math.sin(a)) : Math.sin(a))*r;
+      return [m.x + dx*ss + nx*o, m.y + dy*ss + ny*o, Math.cos(a)];
+    };
+    const p = at(u), o = at(Math.max(0, u - 0.012));
+    const near = stray ? 1 : 0.35 + 0.65*(0.5 + 0.5*p[2]);
+    const al = Math.min(1, u*14)*(stray ? Math.pow(1-u, 1.4) : Math.min(1, (1-u)*5))*near*(0.7 + 0.3*bmHash(Math.floor(spawnT/3) + i));
+    bmSpark(p[0], p[1], (p[0]-o[0])*2.4, (p[1]-o[1])*2.4, w0*(0.16 + 0.21*bmHash(s0+6))*(1 - 0.72*per(u)), stray ? 1 - 0.75*u : 0.95, al);
+  }
+}
+// The strike: scorched ground, patches of molten rock, blasts, waves over
+// the ground, smoke and sparks - each on a clock of its own, never on the
+// beam's (Silvio: "der pulsiert gleichmaessig mit dem Strahl was seltsam
+// aussieht"). R: the planet's radius in world units; bx/by: the spot in
+// shares of it. Lengths below are shares of R, so the fire keeps its size on
+// the planet at every zoom.
+function bombardStrike(tx, ty, bx, by, R){
+  const rr = Math.min(0.97, Math.hypot(bx, by)), flat = Math.sqrt(1 - rr*rr), th = Math.atan2(by, bx);
+  const c = Math.cos(th), s = Math.sin(th), t = spawnT, H = bmHash;
+  // a point a/q along the ground and h above it
+  const P = function(a, q, h){ return [tx + R*(c*a*flat - s*q + bx*h), ty + R*(s*a*flat + c*q + by*h)]; };
+  const fl = 0.62 + 0.28*bmNoise(t*0.11, 1) + 0.22*bmNoise(t*0.031, 2);
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-over';
+  for(let i=0;i<16;i++){
+    const a = H(i+300)*6.283, d = 0.17*Math.sqrt(H(i+310)), r = R*(0.09 + 0.08*H(i+320)), p = P(Math.cos(a)*d, Math.sin(a)*d, 0);
+    const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+    g.addColorStop(0, 'rgba(20,8,4,0.34)'); g.addColorStop(1, 'rgba(20,8,4,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  for(let i=0;i<30;i++){
+    const a = H(i+40)*6.283, d = 0.20*Math.pow(H(i+50), 0.8), p = P(Math.cos(a)*d, Math.sin(a)*d, 0);
+    const v = Math.pow(bmNoise(t*(0.012 + 0.03*H(i+60)) + i*9, i), 1.6), r = R*(0.035 + 0.05*H(i+70))*(0.7 + 0.5*v);
+    glowAt(p[0], p[1], r, r, d < 0.09 ? '#ffb050' : '#ff5a18', v*0.85, 0.35);
+  }
+  const tint = fxReady() ? dustTints() : null;      // the sheets load a moment after the start
+  if(tint){
+    for(let k=0;k<2;k++){
+      const q = t/(330 + k*140) + k*0.43, li = Math.floor(q), u = (q - li)*(1.15 + 0.9*H(li*3 + k));
+      if(u >= 1) continue;
+      ctx.save();
+      ctx.globalAlpha = 0.8*Math.min(1, u*5)*Math.pow(1-u, 0.8);
+      ctx.translate(tx, ty); ctx.rotate(th); ctx.scale(flat, 1); ctx.rotate(H(li + k)*6);
+      fxFrame('shock', u*(FX_SHEET_META.shock.n - 1), 0, 0, R*(0.45 + 0.35*H(li + k*20))*1.5, 0);
+      ctx.restore();
+    }
+    const M = FX_SHEET_META.smoke, C = M.cell;
+    for(let i=0;i<26;i++){
+      const q = t/(420 + 260*H(i+500)) + H(i+510), li = Math.floor(q), u = q - li, s0 = i*17 + li*5.1;
+      const a = H(s0)*6.283, d = 0.05 + (0.10 + 0.20*H(s0+1))*Math.pow(u, 0.7), h = 0.20*Math.pow(u, 0.8)*(0.4 + H(s0+2));
+      const p = P(Math.cos(a)*d - 0.02*u, Math.sin(a)*d + 0.16*u, h), r = R*(0.05 + 0.15*Math.sqrt(u));
+      const f = Math.min(M.n-1, Math.floor((0.15 + 0.8*u)*M.n));
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 0.62*Math.min(1, u*7)*Math.pow(1-u, 1.1);
+      ctx.translate(p[0], p[1]); ctx.rotate(H(s0+3)*6.283 + u*(H(s0+4) - 0.5)*1.6);
+      ctx.drawImage(tint[u < 0.5 ? 0 : (i&1)], (f % M.cols)*C, ((f/M.cols)|0)*C, C, C, -r*1.2, -r*1.2, r*2.4, r*2.4);
+      ctx.restore();
+      if(u < 0.45) glowAt(p[0], p[1], r*0.9, r*0.9, '#ff6a20', 0.30*fl*(1 - u/0.45), 0.2);
+    }
+    for(let i=0;i<9;i++){
+      const q = t/(75 + 90*H(i+600)) + H(i+610), li = Math.floor(q), u = q - li, s0 = i*23 + li*3.3;
+      if(H(s0+9) < 0.25) continue;
+      const a = H(s0)*6.283, d = 0.15*Math.sqrt(H(s0+1)), p = P(Math.cos(a)*d, Math.sin(a)*d, 0.05*u);
+      ctx.globalAlpha = 0.6*Math.min(1, (1-u)*3);
+      fxFrame('exp05', 6 + u*40, p[0], p[1], R*(0.10 + 0.15*H(s0+2)), H(s0+3)*6.283);
+    }
+    ctx.globalAlpha = 1;
+  }
+  for(let i=0;i<55;i++){
+    const T = 80 + 110*H(i+700), q = t/T + H(i+710), li = Math.floor(q), u = q - li, s0 = i*13.7 + li*2.9;
+    // some moments throw out a lot, others hardly any
+    if(bmNoise((li - H(i+710))*T*0.022, 5) < 0.62*H(s0+8)) continue;
+    const a = H(s0)*6.283, v = 0.07 + 0.36*Math.pow(H(s0+1), 2), hh = (0.10 + 0.55*H(s0+2))*(0.4 + v*1.8);
+    const at = function(z){ return P(Math.cos(a)*v*z, Math.sin(a)*v*z, hh*3.2*z*(1-z)); };
+    const p = at(u), o = at(Math.max(0, u - 0.05));
+    bmSpark(p[0], p[1], (p[0]-o[0])*1.5, (p[1]-o[1])*1.5, R*(0.004 + 0.007*H(s0+3)), 1 - 0.85*u, Math.min(1, u*20)*Math.pow(1-u, 0.6));
+  }
+  // the spot itself, white hot
+  const j = tx + R*0.006*(bmNoise(t*0.2, 7) - 0.5), k = R*0.085*(0.8 + 0.4*fl);
+  glowAt(tx, ty, R*0.255*flat, R*0.255, '#ff5a1a', 0.42*fl, 0.2, th);
+  glowAt(j, ty, k, k, '#ffa040', 0.9*fl, 0.7);
+  glowAt(j, ty, R*0.045, R*0.045, '#fff0d0', 0.95, 0.9);
+  ctx.restore();
+}
+
 function drawBombard(){
   if(GS !== 'playing' || typeof enemies === 'undefined') return;
   for(const e of enemies){
@@ -1542,28 +1670,9 @@ function drawBombard(){
       ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(0,0,1,0,Math.PI*2); ctx.fill();
       ctx.restore();
     }
-    // Where it bites into the planet: the fire lies on the curved ground,
-    // so it is drawn as the ellipse a circle there makes, with waves of
-    // heat running outwards over the surface. It stays put, because the
-    // planet does (fix in placePlanet).
-    const bx = b.px||0, by = b.py||0, rr = Math.min(0.97, Math.hypot(bx, by));
-    const flat = Math.sqrt(1 - rr*rr), gR = w0*2.9;
-    ctx.save();
-    ctx.translate(tx, ty); ctx.rotate(Math.atan2(by, bx)); ctx.scale(flat*0.8, 1);
-    const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, gR);
-    gr.addColorStop(0,    'rgba(255,244,222,'+(0.80*pu).toFixed(3)+')');
-    gr.addColorStop(0.14, 'rgba(255,190,96,'+(0.55*pu).toFixed(3)+')');
-    gr.addColorStop(0.42, 'rgba(255,104,30,'+(0.22*pu).toFixed(3)+')');
-    gr.addColorStop(1,    'rgba(255,60,12,0)');
-    ctx.fillStyle = gr;
-    ctx.beginPath(); ctx.arc(0, 0, gR, 0, Math.PI*2); ctx.fill();
-    for(let i=0;i<3;i++){
-      const v = (spawnT*0.0028 + i/3) % 1;
-      ctx.strokeStyle = 'rgba(255,150,70,'+(0.34*(1-v)*Math.min(1, v*6)).toFixed(3)+')';
-      ctx.lineWidth = gR*0.07*(1 - 0.6*v);
-      ctx.beginPath(); ctx.arc(0, 0, gR*(0.18 + 1.05*v), 0, Math.PI*2); ctx.stroke();
-    }
-    ctx.restore();
+    // pu stays out of both: sparks and fire have their own unrest
+    bombardSparks(m, dx, dy, nx, ny, w0/pu, w1/pu, per);
+    bombardStrike(tx, ty, b.px||0, b.py||0, t.r/((typeof CAM !== 'undefined' && CAM.z) ? CAM.z : 1));
     ctx.restore();
   }
 }

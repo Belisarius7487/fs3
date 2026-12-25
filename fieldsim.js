@@ -10288,6 +10288,29 @@ const F247 = `
   const tick = function(s, each){ for(let i=0;i<s*TICK_HZ;i++){ player.hp = player.maxHp; update(); if(each && each() === false) break; } };
   briefClose(); paused = false; const noDraw = draw; draw = function(){};
 `;
+scenario('F247 M23: sparks and a firestorm of their own under the bombardment', 'm=23', `
+  // drawBombard runs inside a try in draw(), so a fault there would be silent
+  const r = {}; FS.fakeImages(); briefClose(); paused = false;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  Object.defineProperty(c, 'complete', {value:true}); Object.defineProperty(c, 'naturalWidth', {value:64});
+  const def = SCRIPT_WAVES[23].planet;
+  PLANET_DATA[def.key] = {r:0.49, cx:0.5, cy:0.5}; BODY_IMG[def.key] = c; placePlanet(def);
+  FS.step(200);
+  let strikes = 0, args = null, err = '';
+  const has = typeof bombardStrike === 'function';
+  if(has){ const f = bombardStrike; bombardStrike = function(){ strikes++; args = [].slice.call(arguments); return f.apply(null, arguments); }; }
+  const radii = [], shot = function(){
+    const l = [], d0 = ctx.drawImage; ctx.drawImage = function(){ l.push([].slice.call(arguments, 1).map(v=>Math.round(v*100)).join()); return d0.apply(ctx, arguments); };
+    try{ drawBombard(); }catch(e){ err = String(e); } delete ctx.drawImage; return l.join('|'); };
+  for(let i=0;i<30;i++){ spawnT += 7; shot(); if(args) radii.push(Math.round(args[4]*100)); }
+  const a = shot(), b = shot(); spawnT += 5; const d = shot();
+  r.drawsWithoutFault = err === '';
+  r.strikeDrawn = strikes > 30;
+  r.sizeNotFromTheBeam = radii.length > 0 && radii.every(v => v === radii[0]);
+  r.holdsInAPause = a.length > 0 && a === b;
+  r.moves = a !== d;
+  return r;`);
+
 scenario('F247 M13 the transports land one after another, the Pi stay with her', 'm=13', F247 + `
   const r = {}, ids = ['I1','I2','I3','S1','S2','S3','O1','O2'], gone = {}, seen = {}; let near = 1e9, turn = 0, px = null, drift = 0, t = 0;
   tick(160, function(){
