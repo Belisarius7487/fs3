@@ -1589,6 +1589,11 @@ function update(){
         // that edge, so their units carry no x.
         if(_a && _sp.x!=null){ _a.x=_sp.x; _a.warpX=_sp.x;
           if(_sp.x > MW/2 && !_sp.at){ _a.head=Math.PI; const _p=poseFor(_a.head,_a.flip); _a.ang=_p.ang; _a.flip=_p.flip; } }
+        // F247 (Silvio, 25.12.2026, M31: "Frueher kamen die Delta-Bomber aus dem
+        // Hangar der Bastion statt einfach nur ins Feld zu warpen"): out of the
+        // bay, without a vortex - if her ship is there and out of her own.
+        if(_a && _sp.from){ const _h = byId(_sp.from)[0];
+          if(_h && !_h.dead && !(_h.warp > 0)){ _a.warp = 0; podLaunchSet(_a, _sp); } }
         if(_a){ _a.uid=_sp.uid;if(_sp.lbl){_a.label=_sp.lbl;_a._lbl=true;} if(_sp.uid) EV_SEEN[_sp.uid]=true;
                 // Wer eine Korvette durchbringt, bekommt kein Kreuzerticket.
                 guardReward = (_a.type==='destroyer') ? 'destroyer'
@@ -1934,7 +1939,7 @@ function update(){
       if(e.warpOut>0){ e.warpOut--; if(e.warpOut<=0) enemies.splice(i,1); continue; }
       if(e.warp>0){
         e.warp--;
-        e.x-=0.4;
+        warpGlide(e, 0.4);
         const wb=shipBound(e);
         e.y=Math.max(WY0+wb,Math.min(WY1-wb,e.y));
         const wp=poseFor(e.head, e.flip);
@@ -1961,9 +1966,7 @@ function update(){
       // always to the left, so a freighter facing right came out backwards.
       if(e.warp>0){
         e.warp--;
-        const _nl = !!e.flip !== (spriteFacing(e.img) === 'left');
-        const _na = (e.ang || 0) + (_nl ? Math.PI : 0);
-        e.x += Math.cos(_na)*0.3; e.y += Math.sin(_na)*0.3;
+        warpGlide(e, 0.3);
         continue;
       }
       // Leaving after a dock: through the vortex, then gone.
@@ -2035,7 +2038,7 @@ function update(){
       }
     }
     else if(e.type==='corvette'||e.type==='destroyer'){
-      if(e.warp>0){e.warp--;e.x-=0.2;continue;}
+      if(e.warp>0){e.warp--;warpGlide(e, 0.2);continue;}
       if(runFlee(e,i)) continue;
       // Wie beim Kreuzer: ein Rammkurs faehrt seinen eigenen Kurs.
       if(!e.capRam){
@@ -2053,7 +2056,7 @@ function update(){
     else if(e.type==='cruiser'){
       if(e.warp>0){
         e.warp--;
-        e.x-=0.3;
+        warpGlide(e, 0.3);
         continue;
       }
       if(runFlee(e,i)) continue;
@@ -2096,7 +2099,7 @@ function update(){
     else if(e.type==='boss'){
       if(e.warp>0){
         e.warp--;
-        e.x -= (e.warpDrift!=null) ? e.warpDrift : 0.3;
+        warpGlide(e, (e.warpDrift!=null) ? e.warpDrift : 0.3);
         if(warpFiring(e)) updateBeams(e);
         continue;
       }

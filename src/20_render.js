@@ -486,6 +486,12 @@ function fsNose(e){
   const s = (e.flip ? -1 : 1) * (spriteFacing(e.img)==='left' ? -1 : 1), a = e.ang||0;
   return {x: Math.cos(a)*s, y: Math.sin(a)*s};
 }
+// F247: the slow glide of a hostile ship while she comes out of her vortex,
+// along her nose. It used to run to the left for every class but the
+// freighter (F176): a cruiser facing right slid back into the vortex, her
+// stern never cleared it, and it stood open until she had crept out at her
+// own speed (Taranis in M7 and M11, Benedict in M27).
+function warpGlide(e, v){ const f = fsNose(e); e.x += f.x*v; e.y += f.y*v; }
 function fsSmall(e){ return e.small || e.type==='fighter' || e.type==='bomber'; }
 // Where a ship ends up after the jump. Fighters and bombers are held
 // inside the field once they fly (shipBound); one that jumps in on the
@@ -1470,42 +1476,94 @@ function drawBombard(){
     // A slow swell, so the shot is alive without flickering.
     const pu = 0.88 + 0.12*Math.sin(spawnT*0.055);
     const w0 = (b.w || 0.028)*img.height*e.sc*pu;
-    const w1 = w0*0.16;
+    const w1 = w0*0.13;
+    const dx = tx-m.x, dy = ty-m.y, len = Math.hypot(dx, dy) || 1;
+    const nx = -dy/len, ny = dx/len;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    bombardBand(m.x, m.y, tx, ty, w0*2.6, w1*2.8, 'rgba(255,42,6,A)',    0.52, 0.20);
-    bombardBand(m.x, m.y, tx, ty, w0*1.3, w1*1.6, 'rgba(255,104,16,A)',  0.70, 0.28);
-    bombardBand(m.x, m.y, tx, ty, w0*0.26, w1*0.42, 'rgba(255,236,206,A)', 0.80, 0.30);
-    // Where it bites into the planet: a glow that stays put, because the
-    // planet does (fix in placePlanet).
+    // F247 (Silvio, 25.12.2026: "Der Planetenbombardement-Strahl der Lucifer
+    // sieht zu zweidimensional aus"). Three flat bands with hard edges read
+    // as a strip of paper. The shot is a round column now, seen from beside
+    // its near end: many thin shells laid over each other are brightest
+    // through its middle and run out softly at the edge.
+    const SH = 18;
+    for(let i=0;i<SH;i++){
+      const q = 1 - i/SH;                                  // 1 outside .. 0 inside
+      const w = 0.22 + 3.1*Math.pow(q, 1.35);
+      const g = Math.round(30 + 200*Math.pow(1-q, 1.25)), bl = Math.round(4 + 190*Math.pow(1-q, 2.6));
+      bombardBand(m.x, m.y, tx, ty, w0*w, w1*w, 'rgba(255,'+g+','+bl+',A)', 0.052 + 0.125*(1-q), 0.03 + 0.08*(1-q));
+    }
+    // Even steps along the shot crowd together on the picture towards the
+    // planet: the far end lies BOMB_FAR times as deep as the near one.
+    const BOMB_FAR = 6;
+    const per = function(u){ return u*(1+BOMB_FAR)/(1 + BOMB_FAR*u); };
+    // Plasma winds round the column. Its near side passes in front, bright;
+    // its far side goes round behind and is dim. The windings draw closer
+    // together and thinner with the distance.
+    const run = spawnT*0.0035, N = 220;
+    ctx.lineCap = 'butt';
+    for(let h=0;h<3;h++){
+      let px = null, py = 0;
+      for(let i=0;i<=N;i++){
+        const u = Math.pow(i/N, 1.6), s = per(u), a = (u*5.5 - run*4)*Math.PI*2 + h*Math.PI*2/3;
+        const wr = (w0 + (w1-w0)*s)*(2.05 + 0.30*Math.sin(u*31 + h*2 - run*9)), off = Math.sin(a)*wr;
+        const x = m.x + dx*s + nx*off, y = m.y + dy*s + ny*off;
+        if(px != null){
+          const near = 0.5 + 0.5*Math.cos(a);              // 1 towards the viewer
+          const al = (0.06 + 0.62*near*near)*(1 - 0.7*s);
+          ctx.strokeStyle = 'rgba(255,'+Math.round(110+110*near)+','+Math.round(40+110*near)+','+al.toFixed(3)+')';
+          ctx.lineWidth = Math.max(0.6, (w0 + (w1-w0)*s)*(0.14 + 0.36*near));
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+        }
+        px = x; py = y;
+      }
+    }
     // Silvio, 21.11.2026: "Es fehlt etwas, das optisch darauf hinweist,
     // dass er ein Strahl ist. Dezente Unregelmaessigkeiten im Strahl, die
     // vom Ursprung zum Planeten hin gehen und immer undeutlicher werden."
     // Knots of brighter plasma run from the muzzle towards the planet and
-    // fade as they go, so the shot has a direction instead of only
-    // breathing. Their spacing and length differ, so the run never reads
-    // as a rhythm.
+    // fade as they go. Their spacing and length differ, so the run never
+    // reads as a rhythm.
     const KN = 7;
     for(let i=0;i<KN;i++){
-      const u = ((spawnT*0.0042 + i/KN + (i%3)*0.031) % 1);
+      const u = ((spawnT*0.0030 + i/KN + (i%3)*0.031) % 1);
       const ln = 0.055 + 0.035*((i*5)%3);
-      const u0 = Math.max(0, u - ln*0.5), u1 = Math.min(1, u + ln*0.5);
+      const u0 = per(Math.max(0, u - ln*0.5)), u1 = per(Math.min(1, u + ln*0.5));
       if(u1 <= u0) continue;
-      // Further out the shot is thinner and the knot fainter.
-      const wa = (w0 + (w1-w0)*u0)*0.5, wb = (w0 + (w1-w0)*u1)*0.5;
-      const fade = Math.pow(1-u, 1.7)*0.55;
+      const fade = Math.pow(1-u, 1.2)*0.42;
       if(fade < 0.01) continue;
-      bombardBand(m.x + (tx-m.x)*u0, m.y + (ty-m.y)*u0,
-                  m.x + (tx-m.x)*u1, m.y + (ty-m.y)*u1,
-                  wa, wb, 'rgba(255,214,150,A)', fade*0.35, fade);
+      // an egg of light inside the column, not a block across it
+      const kx = m.x + dx*(u0+u1)/2, ky = m.y + dy*(u0+u1)/2, kl = len*(u1-u0)*0.75, kw = (w0 + (w1-w0)*(u0+u1)/2)*0.95;
+      ctx.save();
+      ctx.translate(kx, ky); ctx.rotate(Math.atan2(dy, dx)); ctx.scale(kl, kw);
+      const kg = ctx.createRadialGradient(0,0,0,0,0,1);
+      kg.addColorStop(0, 'rgba(255,232,190,'+fade.toFixed(3)+')');
+      kg.addColorStop(1, 'rgba(255,150,60,0)');
+      ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(0,0,1,0,Math.PI*2); ctx.fill();
+      ctx.restore();
     }
-    const gR = w0*2.6;
-    const gr = ctx.createRadialGradient(tx, ty, 0, tx, ty, gR);
-    gr.addColorStop(0,    'rgba(255,240,215,'+(0.55*pu).toFixed(3)+')');
-    gr.addColorStop(0.3,  'rgba(255,140,44,'+(0.34*pu).toFixed(3)+')');
-    gr.addColorStop(1,    'rgba(255,70,16,0)');
+    // Where it bites into the planet: the fire lies on the curved ground,
+    // so it is drawn as the ellipse a circle there makes, with waves of
+    // heat running outwards over the surface. It stays put, because the
+    // planet does (fix in placePlanet).
+    const bx = b.px||0, by = b.py||0, rr = Math.min(0.97, Math.hypot(bx, by));
+    const flat = Math.sqrt(1 - rr*rr), gR = w0*2.9;
+    ctx.save();
+    ctx.translate(tx, ty); ctx.rotate(Math.atan2(by, bx)); ctx.scale(flat*0.8, 1);
+    const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, gR);
+    gr.addColorStop(0,    'rgba(255,244,222,'+(0.80*pu).toFixed(3)+')');
+    gr.addColorStop(0.14, 'rgba(255,190,96,'+(0.55*pu).toFixed(3)+')');
+    gr.addColorStop(0.42, 'rgba(255,104,30,'+(0.22*pu).toFixed(3)+')');
+    gr.addColorStop(1,    'rgba(255,60,12,0)');
     ctx.fillStyle = gr;
-    ctx.beginPath(); ctx.arc(tx, ty, gR, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, gR, 0, Math.PI*2); ctx.fill();
+    for(let i=0;i<3;i++){
+      const v = (spawnT*0.0028 + i/3) % 1;
+      ctx.strokeStyle = 'rgba(255,150,70,'+(0.34*(1-v)*Math.min(1, v*6)).toFixed(3)+')';
+      ctx.lineWidth = gR*0.07*(1 - 0.6*v);
+      ctx.beginPath(); ctx.arc(0, 0, gR*(0.18 + 1.05*v), 0, Math.PI*2); ctx.stroke();
+    }
+    ctx.restore();
     ctx.restore();
   }
 }

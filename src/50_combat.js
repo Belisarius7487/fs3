@@ -2055,14 +2055,13 @@ function drawTagMark(e){
   const img = IMGS[e.img]; if(!img) return;
   // v209: on the screen - the box round her outline, the margin and the
   // strokes in screen pixels
-  const hw = img.width*e.sc*0.5*CAM.z + 6, hh = img.height*e.sc*0.5*CAM.z + 6;
+  const _b = markBox(e, 6, 12);                  // F247: round her as drawn
+  const x0 = _b[0], y0 = _b[1], x1 = _b[2], y1 = _b[3];
   const L = 10, k = 0.6 + 0.4*Math.sin(fc*0.2);
   ctx.save();
   camScreen();
   ctx.globalAlpha = (e.tagT < 200 && fc%20 < 8) ? 0.25 : k;
   ctx.strokeStyle = '#ffb030'; ctx.lineWidth = 2;
-  const cx = w2sX(e.x), cy = w2sY(e.y);
-  const x0 = cx-hw, x1 = cx+hw, y0 = cy-hh, y1 = cy+hh;
   ctx.beginPath();
   ctx.moveTo(x0, y0+L); ctx.lineTo(x0, y0); ctx.lineTo(x0+L, y0);
   ctx.moveTo(x1-L, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0+L);

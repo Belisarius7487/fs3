@@ -302,6 +302,18 @@ const FS1_STANDIN = {
   interceptor:'mx50', phoenix:'mx50', hornet1:'mx50', mx50:'fury',
   harbinger:'tsunami', tsunami:'stiletto1', synaptic:'stiletto1', dmissile:'stiletto1'
 };
+// The guns Alpha 1 starts an original mission with, by its number, read from
+// the .fs2 files in fs1/ (F247, Silvio 25.12.2026, M24: "Wieso hab ich da
+// eine D-Advanced als Primaerwaffe?"). The hull's own default fit is what a
+// ship carries when nobody chose for her; the Hercules' has the Disruptor,
+// for which the D-Advanced stands in, and no mission after Enter the Dragon
+// gives it to the player. The Flail is the Avenger here (F21).
+const FS1_START_GUNS = {
+  13:['avenger','avenger'], 14:['avenger','avenger'], 15:['avenger','avenger'], 16:['avenger','avenger'],
+  19:['prom1'], 20:['prom1'], 22:['prom1','banshee'],
+  23:['prom1','avenger'], 24:['prom1','avenger'], 25:['prom1','avenger'],
+  26:['prom1','avenger'], 27:['prom1','avenger'], 28:['prom1','avenger']
+};
 // Only the written missions of the FS1 and STR strands fly it. The practice
 // mode (?fs1=) and the tests keep the arsenal they always had.
 // F169 (v408): STR runs on the same rail. It plays after the Great War, so
@@ -683,8 +695,8 @@ function leechHit(e){
 
 // ── BLAST (v190) ─────────────────────────────────────────────
 // A bomb goes off over an area, as in FS2: full damage out to the inner
-// radius, falling off to nothing at the outer one. Besides the ship it
-// struck it hits every enemy in reach - and the player who flew in too
+// radius, falling off to nothing at the outer one. It hits the ship it
+// struck once more (F247) and every enemy in reach - and the player who flew in too
 // close (Silvio: that is what keeps a bomber off its target). Missiles
 // only ever hit what they hit.
 function boxDist(x, y, r){
@@ -695,7 +707,23 @@ function blastFall(d, bl){ return d <= bl.i ? 1 : (d >= bl.o ? 0 : 1-(d-bl.i)/(b
 function warheadBlast(b, bl, struck){
   for(let j=enemies.length-1;j>=0;j--){
     const e = enemies[j];
-    if(e===struck || e.dead || e.warp>0) continue;
+    if(e.dead || e.warp>0) continue;
+    // F247 (Silvio, 25.12.2026, M29: "Wie wenig Schaden machen Harbinger und
+    // Tsunami-Bomben bitte an der Anvil?"): in the original the ship a bomb
+    // strikes takes it twice, once from the impact and once from the shock
+    // wave, whose damage is the bomb's own (weapon_hit and shockwave_move in
+    // the FreeSpace source). We left her out of the wave, so every bomb was
+    // worth half. The wave works on the hull alone; the Lucifer's reactors
+    // take only what strikes them (F238).
+    if(e===struck){
+      if(e.reactorOnly || !(e.hp > 0) || (b.ally && (e.captureLock || e.captured))) continue;
+      const f = b.f || {a:1, s:1};
+      DMG_F = {a:f.a, s:f.s, u:0};
+      damageEnemy(e, b.dmg, b.x, b.y, !b.ally, 'sec', 'bomb');
+      DMG_F = null;
+      if(e.hp<=0 && !e.dead) killEnemy(e, j, true, false);
+      continue;
+    }
     if(b.ally && playerOnly(e)) continue;
     // v249: and through a ship that is to be taken (FS1 M4)
     if(b.ally && (e.captureLock || e.captured)) continue;

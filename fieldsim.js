@@ -3989,7 +3989,9 @@ scenario('v190: a bomb goes off over an area, a missile does not', 'm=29', `
   const b = {x:500, y:250, dmg:cyc.dmg, f:cyc.f};
   player.x = 100; player.y = 250; const p0 = player.hp + player.sh;
   warheadBlast(b, bl, cr);
-  r.struckNotTwice = cr.hp === crHp;
+  // F247 (v631, M29): as in the original, the ship she struck takes the shock
+  // wave on top of the impact. Until v630 this line asked for the opposite.
+  r.struckTakesTheWave = crHp - cr.hp > 0 && crHp - cr.hp <= cyc.dmg*1.01;
   r.nearFull = near.maxHp - near.hp >= cyc.dmg*0.99;
   r.midLess = mid.hp > near.hp && mid.hp < mid.maxHp;
   r.farUntouched = far.hp === far.maxHp;
@@ -10281,3 +10283,68 @@ fs2run('M65 Into the Maelstrom: the player out of it', 65, {idle:true, maxSec:60
 const R2_66 = ['RM','MA','RE','CP','SC','GM','RP','AI','LB','ZE','IO','EP','CO'];
 fs2run('M66 Feint! Parry! Riposte!: a realistic player', 66, {kps:2, maxSec:600, track:R2_66, extra:dpsCode({RP:1.0})});
 fs2run('M66 Feint! Parry! Riposte!: the player out of it', 66, {idle:true, maxSec:600, track:R2_66});
+// F247 (Silvio, 25.12.2026): the ten points of his test of v630
+const F247 = `
+  const tick = function(s, each){ for(let i=0;i<s*TICK_HZ;i++){ player.hp = player.maxHp; update(); if(each && each() === false) break; } };
+  briefClose(); paused = false; const noDraw = draw; draw = function(){};
+`;
+scenario('F247 M13 the transports land one after another, the Pi stay with her', 'm=13', F247 + `
+  const r = {}, ids = ['I1','I2','I3','S1','S2','S3','O1','O2'], gone = {}, seen = {}; let near = 1e9, turn = 0, px = null, drift = 0, t = 0;
+  tick(160, function(){
+    t++; for(const e of enemies) if(e.type==='fighter' || e.type==='bomber') e.hp = 0;
+    const L = [];
+    for(const id of ids){ const u = byId(id)[0];
+      if(!u){ if(seen[id] && gone[id] == null) gone[id] = t; continue; }
+      u.hp = u.maxHp; seen[id] = 1;
+      if(u.landOn && u.landT == null){ L.push(u);
+        if(u._h0 != null){ let d = Math.abs(u.head - u._h0) % (Math.PI*2); if(d > Math.PI) d = Math.PI*2 - d; turn = Math.max(turn, d); } u._h0 = u.head; } }
+    for(let i=0;i<L.length;i++) for(let j=0;j<i;j++) near = Math.min(near, Math.hypot(L[i].x-L[j].x, L[i].y-L[j].y));
+    const f = byId('F1')[0]; if(f && !(f.warp>0) && !(f.warpOut>0)){ if(px == null) px = f.x; drift = Math.max(drift, Math.abs(f.x - px)); }
+    return Object.keys(gone).length < 8;
+  });
+  const g = Object.values(gone).sort(function(a, b){ return a - b; });
+  let gap = 1e9; for(let i=1;i<g.length;i++) gap = Math.min(gap, g[i]-g[i-1]);
+  r.allAboard = g.length === 8; r.notHurried = g[7] > 110*TICK_HZ;
+  r.inOrder = gap > 4*TICK_HZ; r.clearOfEachOther = near > 45; r.noKinks = turn < 0.03; r.piStay = drift < 60;
+  r.m = [g[7]/TICK_HZ, gap/TICK_HZ, Math.round(near), turn.toFixed(3), Math.round(drift)].join(' ');
+  draw = noDraw; return r;`);
+scenario('F247 M7 a ship out of her vortex is clear of it, along her nose', 'm=7', F247 + `
+  const r = {}; let x0 = null, x1 = null, s = 0; tick(1); evFire({w:'einwarpen', wa:'TA', t:'x'});
+  tick(200, function(){ for(const e of enemies) if(e.type==='fighter' || e.type==='bomber') e.hp = 0;
+    const u = byId('TA')[0]; if(!u) return; s = needsFlip(u.img, false) === !!u.flip ? 1 : -1;
+    if(u.warp > 0){ if(x0 == null) x0 = u.x; x1 = u.x; } else if(x0 != null) return false; });
+  r.came = x0 != null; r.forwards = x0 != null && (x1 - x0)*s > 0; r.m = [Math.round(x1-x0), s].join(' ');
+  draw = noDraw; return r;`);
+scenario('F247 M22 the pods leave without turning over', 'm=22', F247 + `
+  const r = {}; let worst = 0, out = 0;
+  tick(130, function(){ for(let i=1;i<=6;i++){ const u = byId('H'+i)[0]; if(!u) continue; u.hp = u.maxHp;
+      const v = u.ang + (u.flip ? Math.PI : 0);
+      if(u._v0 != null){ let d = Math.abs(v-u._v0)%(Math.PI*2); if(d > Math.PI) d = Math.PI*2-d; worst = Math.max(worst, d); } u._v0 = v;
+      if(u.warpOut > 0 && !u._o){ u._o = 1; out++; } } return out < 6; });
+  r.six = out === 6; r.noSnap = worst < 0.2; r.m = worst.toFixed(2); draw = noDraw; return r;`);
+scenario('F247 M26 the order mark sits on a pod in the hangar approach', 'm=26', F247 + `
+  const r = {}; let p = null;
+  tick(60, function(){ p = ['H1','H2','H3','H4'].map(function(k){ return byId(k)[0]; }).find(function(q){ return q && q.podHost && q.podD < 0.8; }); return !p; });
+  r.pod = !!p; if(!p){ draw = noDraw; return r; }
+  CAM.x = p.x - 900; CAM.y = p.y - 500;         // seen from the side the depth shows
+  f3dMidZ = function(){ return -600; };          // no models here: her depth by hand
+  let x0 = 1e9, x1 = -1e9; const m = ctx.moveTo, l = ctx.lineTo;
+  ctx.moveTo = function(x, y){ x0 = Math.min(x0, x); x1 = Math.max(x1, x); }; ctx.lineTo = ctx.moveTo;
+  drawMissionMark(p); delete ctx.moveTo; delete ctx.lineTo;
+  const b = markBox(p, 0, 0); r.m = [(x0+x1)/2, (b[0]+b[2])/2, p.podD].map(Math.round).join(' ');
+  r.onHer = Math.abs((x0+x1)/2 - (b[0]+b[2])/2) < 2; draw = noDraw; return r;`);
+scenario('F247 M24 starts with the guns of the original', 'm=24', `
+  const p = player.pb.map(function(b){ return b.key; }).join(' '); return {guns: p === 'prom1 banshee', m:p};`);
+scenario('F247 M29 a bomb strikes her twice, impact and shock wave', 'm=29', F247 + `
+  const r = {}; tick(8); const an = byId('AN')[0], w = secDef('harbinger'); allies.length = 0; pBullets.length = 0; an.hp = an.maxHp;
+  pBullets.push({x:an.x-900, y:an.y, vx:2, vy:0, w:16, h:16, sec:true, type:'bomb', homing:true, life:3000, target:an, dmg:secDmg(w, w.dmg), wpn:'harbinger'});
+  tick(6, function(){ allies.length = 0; for(const e of enemies) if(e !== an) e.hp = 0; });
+  const k = (an.maxHp - an.hp)/secDmg(w, w.dmg); r.twice = k > 1.9 && k < 2.2; r.m = k.toFixed(2); draw = noDraw; return r;`);
+scenario('F247 M31 the Ursas come out of the Bastion', 'm=31', F247 + `
+  const r = {}, at = {}; let k = 0;
+  tick(60, function(){ if(++k % 150 === 0) for(const e of enemies) if(e.type==='fighter' || e.type==='bomber') e.hp = 0;
+    const b = byId('BA')[0]; if(!b) return false; const q = eBox(b);
+    for(const id of ['D1','D2','D3','D4']){ const u = byId(id)[0]; if(u && !at[id]) at[id] = {in: u.x > q[0] && u.x < q[0]+q[2] && u.y > q[1] && u.y < q[1]+q[3], warp: u.warp > 0}; }
+    return Object.keys(at).length < 4; });
+  const v = Object.values(at); r.four = v.length === 4; r.fromInside = v.every(function(a){ return a.in; }); r.noVortex = v.every(function(a){ return !a.warp; });
+  draw = noDraw; return r;`);

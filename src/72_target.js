@@ -355,10 +355,12 @@ function drawMissionMark(e){
   const img = IMGS[e.img]; if(!img) return;
   const col = MARK_COL[word] || OFF_COL.enemy;
   // On the screen, a little outside the TAG box so both can be seen.
-  const hw = img.width*e.sc*0.5*CAM.z + 12, hh = img.height*e.sc*0.5*CAM.z + 12;
+  // F247 (M26): round the hull as it is drawn. A pod in a hangar's approach
+  // stands at the ship's depth, away from her flat place on the field.
+  const _b = markBox(e, 12, 24);
+  const x0 = _b[0], y0 = _b[1], x1 = _b[2], y1 = _b[3];
+  const hw = (x1-x0)/2, hh = (y1-y0)/2, cx = (x0+x1)/2, cy = (y0+y1)/2;
   const L = 12, k = 0.45 + 0.55*(0.5 + 0.5*Math.sin(fc*0.15));
-  const cx = w2sX(e.x), cy = w2sY(e.y);
-  const x0 = cx-hw, x1 = cx+hw, y0 = cy-hh, y1 = cy+hh;
   ctx.save();
   camScreen();
   ctx.globalAlpha = k;

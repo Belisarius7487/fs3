@@ -1805,8 +1805,104 @@ function podLandAim(a, t){
   a.crossing = 0;
   // F216: a transport sent in by 'landen' keeps her own speed and turn
   if(!a.landOwn || !(a.spd > 0)){ a.spd = POD_SPEED; a.turn = POD_TURN; a.cs = 0; }
-  else { a.cs = 0; a.turn = Math.max(a.turn || 0, POD_TURN*0.5); }
+  else { a.cs = a.v || 0; a.turn = Math.max(a.turn || 0, POD_TURN*0.5); }
   a.head = a.landOwn ? (a.head != null ? a.head : 0) : Math.atan2(t.y - a.y, t.x - a.x) + (Math.random()*2-1)*0.5;
+}
+// ── TRANSPORTS INTO A HANGAR, ONE AFTER ANOTHER (F247, M13) ─────────
+// Silvio, 25.12.2026: the transports should fly into the Pinnacle a little
+// faster but in better order - each took the next bay, half of them on her
+// far side, straight through each other and with corners in their way. Now
+// the ships sent by 'landen' form one line, nearest first: they close up on a
+// point beside the hull, and from there one at a time flies the bay path that
+// leads in the way she is heading, in wide curves, sinking into the opening.
+const LAND_K = 2.4;        // share of her cruising speed in this manoeuvre
+const LAND_R = 130;        // radius of her curves, world units
+const LAND_LINE = 1.35;    // gap in the line, in ship lengths
+const LAND_GATE = 380;     // she leaves the line once the one before is this far ahead
+function landRoute(a, t, P){
+  if(a._lbay == null){
+    // the near side only, and the path that runs in along her own course
+    const dir = (podBayPt(t, P[0][P[0].length-1]).x >= a.x) ? 1 : -1;
+    let best = 0, bs = -1e9;
+    for(let i=0;i<P.length;i++){
+      const q = P[i], n = q.length-1;
+      const s = (q[0][2] > 0 ? 1000 : 0) + dir*(podBayPt(t, q[n]).x - podBayPt(t, q[0]).x)*0.01;
+      if(s > bs){ bs = s; best = i; }
+    }
+    a._lbay = best; a._lside = (a.y >= t.y) ? 1 : -1; a._ldir = dir;
+  }
+  const pts = P[a._lbay].map(function(q){ const w = podBayPt(t, q); return {x:w.x, y:w.y, z:Math.min(1, q[2])}; });
+  const L = (IMGS[a.img] ? IMGS[a.img].width*a.sc : 60);
+  const hh = (IMGS[t.img] ? IMGS[t.img].height*t.sc*0.5 : 100);
+  pts.unshift({x: pts[0].x - a._ldir*60, y: t.y + a._lside*(hh + L), z: 1});   // the head of the line
+  return pts;
+}
+function landFly(a, t, P){
+  const pts = landRoute(a, t, P), last = pts.length - 1;
+  if(a._lstep == null){ a._lstep = 0; a._lrank = null; }
+  const dTo = function(i){ return Math.hypot(pts[i].x - a.x, pts[i].y - a.y); };
+  while(a._lstep < last && dTo(a._lstep) < (a._lstep < 2 ? LAND_R*0.55 : POD_CATCH)) a._lstep++;
+  let rem = dTo(a._lstep);
+  for(let i=a._lstep;i<last;i++) rem += Math.hypot(pts[i+1].x - pts[i].x, pts[i+1].y - pts[i].y);
+  a._lrem = rem;
+  // her place in the line: the nearest first, fixed once all have their order
+  if(a._lrank == null){
+    const all = allies.filter(function(o){ return o.landOwn && o.landOn === a.landOn && !o.dead; });
+    if(all.every(function(o){ return o._lrem != null || o === a; })){
+      all.sort(function(p, q){ return p._lrem - q._lrem; });
+      let n = 0; for(const o of all) if(o._lrank != null) n = Math.max(n, o._lrank + 1);
+      for(const o of all) if(o._lrank == null) o._lrank = n++;
+    }
+  }
+  const L = (IMGS[a.img] ? IMGS[a.img].width*a.sc : 60);
+  let want = 1, pre = null;
+  // keep clear of any ship before her in the line whose curve crosses hers
+  if(a._lrank != null && a._lstep === 0) for(const o of allies)
+    if(o !== a && !o.dead && o.landOwn && o.landOn === a.landOn && o.landT == null && o._lrank != null && o._lrank < a._lrank)
+      want = Math.min(want, Math.max(0, (Math.hypot(o.x-a.x, o.y-a.y) - L*1.1)/(L*0.8)));
+  if(a._lrank != null) for(const o of allies)
+    if(o !== a && !o.dead && o.landOwn && o.landOn === a.landOn && o._lrank != null && o._lrank < a._lrank &&
+       (!pre || o._lrank > pre._lrank)) pre = o;
+  if(pre){
+    const gap = rem - (pre.landT != null ? 0 : pre._lrem);
+    const line = LAND_LINE*Math.max(L, IMGS[pre.img] ? IMGS[pre.img].width*pre.sc : 60);
+    want = Math.max(0, Math.min(1, (gap - line)/line));                 // closing up on the one ahead
+    const toHead = a._lstep === 0 ? dTo(0) - LAND_R*0.55 : -1;         // still in the line?
+    if(toHead >= 0 && gap < LAND_GATE) want = Math.min(want, Math.max(0, toHead)/150);
+  }
+  if(a._lstep >= 3) want = Math.min(want, 0.7);                        // into the opening
+  // the depth follows the way she has covered along the path
+  if(a._lstep >= 2){
+    if(!a.podHost){ a.podHost = t; a.podD = 1; }
+    const p0 = pts[a._lstep-1], p1 = pts[a._lstep], seg = Math.hypot(p1.x-p0.x, p1.y-p0.y) || 1;
+    const f = Math.max(0, Math.min(1, 1 - dTo(a._lstep)/seg));
+    a.podD += Math.max(-0.02, Math.min(0.02, p0.z + (p1.z - p0.z)*f - a.podD));
+  }
+  if(a._lstep >= last && dTo(last) < POD_CATCH*0.5){
+    a.landT = a.landN = Math.round(Math.max(POD_IN_T, Math.min(300, L/Math.max(0.1, a.cs)))); a.sc0 = a.sc; a.invuln = true;
+    return false;
+  }
+  const g = pts[a._lstep];
+  let df = Math.atan2(g.y - a.y, g.x - a.x) - a.head;
+  while(df >  Math.PI) df -= Math.PI*2;
+  while(df < -Math.PI) df += Math.PI*2;
+  // The place in the line lies behind her: she turns away from the hull, not
+  // over it, and so comes up to it in the direction she goes on in.
+  if(a._lstep === 0 && Math.abs(df) > 1.2 && dTo(0) < LAND_R*2.5){
+    const out = a._lside*(Math.cos(a.head) >= 0 ? 1 : -1);
+    if(df*out < 0 && Math.abs(Math.sin(a.head)) < 0.99 && a._lout == null) a._lout = out;
+  }
+  if(a._lout != null){ if(Math.abs(df) < 0.6) a._lout = null; else df = a._lout*Math.abs(df); }
+  const sp = a.spd*LAND_K;
+  a.cs += Math.max(-sp*0.02, Math.min(sp*0.01, sp*want*(1 - 0.4*Math.min(1, Math.abs(df)/1.2)) - a.cs));
+  // along her nose in a curve: no turn without way on her
+  const tr = Math.max(0.0002, a.cs)/(a._lstep >= 2 ? LAND_R*0.4 : a._lout != null ? LAND_R*0.65 : LAND_R);
+  const tw = Math.max(-tr, Math.min(tr, df*0.05));
+  a.tv = (a.tv || 0) + Math.max(-tr*0.03, Math.min(tr*0.03, tw - (a.tv || 0)));
+  a.head += a.tv;
+  a.x += Math.cos(a.head)*a.cs; a.y += Math.sin(a.head)*a.cs;
+  const ps = poseFor(a.head, a.flip); a.ang = ps.ang; a.flip = ps.flip;
+  return false;
 }
 // Returns true when the pod is inside and has to leave the list.
 function podFly(a){
@@ -1815,8 +1911,9 @@ function podFly(a){
     if(a.podHost){
       // v270: on through the opening along the path's last stretch, slowing,
       // and deeper into her - not shrunk on the spot
-      a.cs *= 0.96; a.x += Math.cos(a.head)*a.cs; a.y += Math.sin(a.head)*a.cs;
-      a.podD -= POD_IN_DEPTH/POD_IN_T;
+      if(!a.landN) a.cs *= 0.96;     // F247: a transport goes in her whole length
+      a.x += Math.cos(a.head)*a.cs; a.y += Math.sin(a.head)*a.cs;
+      a.podD -= POD_IN_DEPTH/(a.landN || POD_IN_T);
     } else {
       // no bay paths: drawn into the belly, smaller each step
       const p = t ? a._inPt() : {x:a.x, y:a.y};
@@ -1838,6 +1935,7 @@ function podFly(a){
   } else {
     const P = podPaths(t);
     let g;
+    if(P && a.landOwn) return landFly(a, t, P);
     if(P){
       if(a.bayIx == null){ t._bayNext = (t._bayNext || 0); a.bayIx = t._bayNext % P.length; t._bayNext++; a.bayStep = 0; }
       const path = P[a.bayIx], last = path.length - 1;
@@ -1904,7 +2002,9 @@ function podLaunchSet(a, sp){
   // crossing counts in world units a step; a mission's cross is scaled by
   // FIELD_K and far too fast for a pod, so take only its direction.
   a.crossOut   = (sp.cross < 0 ? -1 : 1)*POD_SPEED;
-  a.spd = POD_SPEED; a.turn = POD_TURN; a.cs = POD_SPEED*0.15;
+  // a wing keeps the speed and turn of her own hull (F247)
+  if(a.type !== 'fighter' && a.type !== 'bomber'){ a.spd = POD_SPEED; a.turn = POD_TURN; }
+  a.cs = POD_SPEED*0.15;
   a.outT = POD_OUT_T;
   a.invuln = true;                      // untouchable until she is out
   a.sc0 = a.sc; a.sc = a.sc0*0.05;
@@ -1932,6 +2032,35 @@ function podFree(a){
   // F184 (M45): already aimed at her landing (the Soyakaze is there), she
   // must not cross as well - the crossing pushed her one way and her
   // approach the other, and she hung in front of the hangar for good.
+  const run = !(a.landOn && a.landAimed) && a.type !== 'fighter' && a.type !== 'bomber' && !a.bef && !a.toNode;
+  if(run){
+    // F247 (Silvio, 25.12.2026, M22: "Die Escape Pods fliegen nach rechts aus
+    // dem Hangar der Galatea und snappen kurz vorm Warpout ploetzlich nach
+    // links"). The bay may point the other way than she has to go: she
+    // comes about in a curve, along her nose, before the crossing takes her.
+    const want = a.crossOut < 0 ? Math.PI : 0;
+    let df = want - a.head;
+    while(df >  Math.PI) df -= Math.PI*2;
+    while(df < -Math.PI) df += Math.PI*2;
+    if(Math.abs(df) > 0.02){
+      a.launchFrom = '~free';          // still flown by podLaunch
+      a.tv = (a.tv || 0) + Math.max(-0.0012, Math.min(0.0012, Math.max(-0.03, Math.min(0.03, df*0.06)) - (a.tv || 0)));
+      a.head += a.tv;
+      const sp = Math.abs(a.crossOut);
+      a.cs += (sp - a.cs)*0.05;
+      a.x += Math.cos(a.head)*a.cs; a.y += Math.sin(a.head)*a.cs;
+      const ps = poseFor(a.head, a.flip); a.ang = ps.ang; a.flip = ps.flip;
+      return false;
+    }
+    a.head = want;
+  }
+  a.launchFrom = null;
+  if(a.type === 'fighter' || a.type === 'bomber'){
+    // F247: a wing out of a fighter bay flies its order from here, at the way
+    // she has on her
+    if(typeof ordInit === 'function'){ ordInit(a); a.v = Math.max(a.cs, a.spd*0.5); }
+    return false;
+  }
   a.crossing = (a.landOn && a.landAimed) ? 0 : a.crossOut;
   a.flip = needsFlip(a.img, a.crossOut < 0);
   const ps = poseFor(a.head, a.flip); a.ang = ps.ang;
@@ -5213,9 +5342,9 @@ const SCRIPT_WAVES = {
        {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, y:215.0, bef:{t:'guard', z:'P1'}},
        {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, y:221.0, bef:{t:'guard', z:'P1'}},
        {id:'KA', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, y:227.0, bef:{t:'guard', z:'P1'}},
-       {id:'F1', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:382.0, y:128.0, noShield:true, label:'PVFr Pi 1', bef:{t:'wp', p:[[676.0,128.0]], h:0}},
-       {id:'F2', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:352.0, y:128.0, noShield:true, label:'PVFr Pi 2', bef:{t:'wp', p:[[646.0,128.0]], h:0}},
-       {id:'F3', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:322.0, y:128.0, noShield:true, label:'PVFr Pi 3', bef:{t:'wp', p:[[616.0,128.0]], h:0}},
+       {id:'F1', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:382.0, y:128.0, noShield:true, label:'PVFr Pi 1', bef:{t:'none'}},
+       {id:'F2', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:352.0, y:128.0, noShield:true, label:'PVFr Pi 2', bef:{t:'none'}},
+       {id:'F3', c:'fr', n:1, spr:'frsatis', side:'ally', wait:true, warpIn:true, x:322.0, y:128.0, noShield:true, label:'PVFr Pi 3', bef:{t:'none'}},
        {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, y:118.0, bef:{t:'guard', z:'F1+F2+F3'}},
        {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, y:122.0, bef:{t:'guard', z:'F1+F2+F3'}},
        {id:'KH', c:'fi', n:1, size:1, spr:'fianubis', side:'ally', wait:true, warpIn:true, y:134.0, bef:{t:'guard', z:'F1+F2+F3'}},
@@ -5277,10 +5406,7 @@ const SCRIPT_WAVES = {
        // F216 (Silvio 18.12.2026: "viel besser, wenn die nach und nach an der Pinnacle andocken
        // und man sie solange beschuetzen muss"): 3 s after the Pinnacle the transports fly into
        // her hangar one after another, the nearest first, while the last fighters come
-       {t:'da', a:'P1', d:2, w:'landen', a2:'S2+O2>P1'},
-       {t:'da', a:'P1', d:3, w:'landen', a2:'I1+O1>P1'},
-       {t:'da', a:'P1', d:4, w:'landen', a2:'S1+I2>P1'},
-       {t:'da', a:'P1', d:5, w:'landen', a2:'S3+I3>P1'},
+       {t:'da', a:'P1', d:3, w:'landen', a2:'I1+I2+I3+S1+S2+S3+O1+O2>P1'},
        {t:'alleZerstoert', a:'I1+I2+I3+S1+S2+S3+O1+O2', wenn:{t:'da', a:'P1'}, d:1, w:'befehl', wa:'F1+F2+F3+N1', bef:{t:'depart'}},
        {t:'alleZerstoert', a:'O1+O2', wenn:{t:'da', a:'P1'}, w:'befehl', wa:'WE', bef:{t:'depart'}},
        // the result: Iota through, or lost
@@ -5695,7 +5821,9 @@ const SCRIPT_WAVES = {
                   'job to keep them safe.\n'+
                   'We\'re sending you to Alpha Centauri where refugee convoys will arrive from '+
                   'Vasuda and either head off to Aldebaran or to Sirius. Protect these few '+
-                  'survivors at all costs.',
+                  'survivors at all costs.\n'+
+                  'Theta wing and Mu wing are headed the other way to support the Vasudan '+
+                  'counterattack.',
              ziele:['Protect the convoy']}, u:[
        {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:94.0, y:333.4, bef:{t:'none'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:84.3, y:355.4, bef:{t:'none'}},
@@ -6881,10 +7009,10 @@ const SCRIPT_WAVES = {
        {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:331.1, y:224.1, bef:{t:'none'}},
        {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:324.9, y:235.5, bef:{t:'none'}},
        {id:'AJ', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:331.1, y:246.9, bef:{t:'none'}},
-       {id:'D1', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, at:'BA', atSide:26, atBack:-60, bomb:'harbinger', bombs:2, bombCd:10, mark:'protect', label:'GTB Delta 1', bef:{t:'depart', node:'SO'}},
-       {id:'D2', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, at:'BA', atSide:26, atBack:-60, bomb:'harbinger', bombs:2, bombCd:10, mark:'protect', label:'GTB Delta 2', bef:{t:'depart', node:'SO'}},
-       {id:'D3', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, at:'BA', atSide:26, atBack:-60, bomb:'harbinger', bombs:2, bombCd:10, mark:'protect', label:'GTB Delta 3', bef:{t:'depart', node:'SO'}},
-       {id:'D4', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, at:'BA', atSide:26, atBack:-60, bomb:'harbinger', bombs:2, bombCd:10, mark:'protect', label:'GTB Delta 4', bef:{t:'depart', node:'SO'}},
+       {id:'D1', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, from:'BA', bomb:'harbinger', bombs:2, bombCd:10, mark:'protect', label:'GTB Delta 1', bef:{t:'depart', node:'SO'}},
+       {id:'D2', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, from:'BA', bomb:'harbinger', bombs:2, bombCd:10, mark:'protect', label:'GTB Delta 2', bef:{t:'depart', node:'SO'}},
+       {id:'D3', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, from:'BA', bomb:'harbinger', bombs:2, bombCd:10, mark:'protect', label:'GTB Delta 3', bef:{t:'depart', node:'SO'}},
+       {id:'D4', c:'bo', n:1, size:1, spr:'boursa', side:'ally', wait:true, from:'BA', bomb:'harbinger', bombs:2, bombCd:10, mark:'protect', label:'GTB Delta 4', bef:{t:'depart', node:'SO'}},
        {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:421.5, y:188.1, bef:{t:'chase', z:'WB'}},
        {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:427.7, y:199.5, bef:{t:'chase', z:'WB'}},
        {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:421.5, y:210.9, bef:{t:'chase', z:'WB'}},
@@ -7395,12 +7523,11 @@ const SCRIPT_WAVES = {
        // Six Medusas, four Ulysses and two Hercules in six waves (Silvio, 22.12.2026):
        // with the two, two and two of the original every wingman was gone in 20 s and
        // she stood at 80 % after three minutes. A wave follows as the last one is gone.
-       {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:42.2, y:357.6, bef:{t:'chase', z:'EV'}},
+       // F247: three Medusas a wave instead of six - since a bomb strikes twice (warheadBlast)
+       // six did the job without the player (Silvio 22.12.2026: he has to act here)
        {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:42.2, y:379.6, bef:{t:'chase', z:'EV'}},
-       {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:42.2, y:401.5, bef:{t:'chase', z:'EV'}},
        {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:42.2, y:424.3, bef:{t:'chase', z:'EV'}},
        {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:42.2, y:446.3, bef:{t:'chase', z:'EV'}},
-       {id:'W', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', x:42.2, y:468.3, bef:{t:'chase', z:'EV'}},
        {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:88.3, y:370.8, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:88.3, y:397.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:88.3, y:428.7, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
@@ -7408,60 +7535,45 @@ const SCRIPT_WAVES = {
        // Gamma goes for her guns; with them out the order is spent (ordTarget) and she takes anybody
        {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:72.5, y:383.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
        {id:'WG', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:72.5, y:441.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
-       {id:'W2', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:357.6, bef:{t:'chase', z:'EV'}},
        {id:'W2', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:379.6, bef:{t:'chase', z:'EV'}},
-       {id:'W2', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:401.5, bef:{t:'chase', z:'EV'}},
        {id:'W2', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:424.3, bef:{t:'chase', z:'EV'}},
        {id:'W2', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:446.3, bef:{t:'chase', z:'EV'}},
-       {id:'W2', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:468.3, bef:{t:'chase', z:'EV'}},
        {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:370.8, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:397.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:428.7, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB2', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:455.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WG2', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:383.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
        {id:'WG2', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:441.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
-       {id:'W3', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:357.6, bef:{t:'chase', z:'EV'}},
        {id:'W3', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:379.6, bef:{t:'chase', z:'EV'}},
-       {id:'W3', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:401.5, bef:{t:'chase', z:'EV'}},
        {id:'W3', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:424.3, bef:{t:'chase', z:'EV'}},
        {id:'W3', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:446.3, bef:{t:'chase', z:'EV'}},
-       {id:'W3', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:468.3, bef:{t:'chase', z:'EV'}},
        {id:'WB3', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:370.8, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB3', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:397.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB3', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:428.7, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB3', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:455.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WG3', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:383.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
        {id:'WG3', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:441.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
-       {id:'W4', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:357.6, bef:{t:'chase', z:'EV'}},
        {id:'W4', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:379.6, bef:{t:'chase', z:'EV'}},
-       {id:'W4', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:401.5, bef:{t:'chase', z:'EV'}},
        {id:'W4', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:424.3, bef:{t:'chase', z:'EV'}},
        {id:'W4', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:446.3, bef:{t:'chase', z:'EV'}},
-       {id:'W4', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:468.3, bef:{t:'chase', z:'EV'}},
        {id:'WB4', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:370.8, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB4', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:397.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB4', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:428.7, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB4', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:455.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WG4', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:383.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
        {id:'WG4', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:441.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
-       {id:'W5', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:357.6, bef:{t:'chase', z:'EV'}},
        {id:'W5', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:379.6, bef:{t:'chase', z:'EV'}},
-       {id:'W5', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:401.5, bef:{t:'chase', z:'EV'}},
        {id:'W5', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:424.3, bef:{t:'chase', z:'EV'}},
        {id:'W5', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:446.3, bef:{t:'chase', z:'EV'}},
-       {id:'W5', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:468.3, bef:{t:'chase', z:'EV'}},
        {id:'WB5', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:370.8, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB5', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:397.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB5', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:428.7, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB5', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:455.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WG5', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:383.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
        {id:'WG5', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', wait:true, warpIn:true, x:72.5, y:441.9, bef:{t:'chase', z:'EV', sub:'weapons'}},
-       {id:'W6', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:357.6, bef:{t:'chase', z:'EV'}},
        {id:'W6', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:379.6, bef:{t:'chase', z:'EV'}},
-       {id:'W6', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:401.5, bef:{t:'chase', z:'EV'}},
        {id:'W6', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:424.3, bef:{t:'chase', z:'EV'}},
        {id:'W6', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:446.3, bef:{t:'chase', z:'EV'}},
-       {id:'W6', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, warpIn:true, x:42.2, y:468.3, bef:{t:'chase', z:'EV'}},
        {id:'WB6', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:370.8, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB6', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:397.1, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
        {id:'WB6', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, warpIn:true, x:88.3, y:428.7, bef:{t:'guard', z:'player+W+W2+W3+W4+W5+W6'}},
@@ -7597,12 +7709,12 @@ const SCRIPT_WAVES = {
        {id:'AS4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-62, atBack:20, bef:{t:'chase', z:'GA'}},
        {id:'AS4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-71, atBack:-2, bef:{t:'chase', z:'GA'}},
        {id:'AS4', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'GA', atSide:-71, atBack:42, bef:{t:'chase', z:'GA'}},
-       {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 1'},
-       {id:'H2', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 2'},
-       {id:'H3', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 3'},
-       {id:'H4', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 4'},
-       {id:'H5', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 5'},
-       {id:'H6', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:-2.9, mark:'protect', label:'Escape 6'},
+       {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:2.9, mark:'protect', label:'Escape 1'},
+       {id:'H2', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:2.9, mark:'protect', label:'Escape 2'},
+       {id:'H3', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:2.9, mark:'protect', label:'Escape 3'},
+       {id:'H4', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:2.9, mark:'protect', label:'Escape 4'},
+       {id:'H5', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:2.9, mark:'protect', label:'Escape 5'},
+       {id:'H6', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'GA', cross:2.9, mark:'protect', label:'Escape 6'},
        {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:78.6, y:217.1, bef:{t:'chase', z:'H1+H2+H3+H4+H5+H6'}},
        {id:'KR', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:35.1, y:232.9, bef:{t:'chase', z:'H1+H2+H3+H4+H5+H6'}},
        // F222: right of her, nose to her already, so she burns her without a turn
@@ -12946,6 +13058,7 @@ function scriptUnit(u, fac, q){
                // carries. The field copy takes every key one by one, so one
                // left out never reaches the ship and nothing says so (F154).
                bomb:u.bomb, bombs:u.bombs, bombCd:u.bombCd,
+               from:ally ? u.from : undefined,   // F247: out of a ship's fighter bay (M26, M31)
                capture:u.capture, noFlee:u.noFlee,
                // F211 (M5): 'at' never reached a fighter or bomber, they came
                // in at the field edge. Only units that also name atBack get
@@ -13216,7 +13329,9 @@ function buildScripted(def){
                                teil:def.zielTeil||0} : null;
   briefSet(def);                      // F148: the briefing, if she has one
   if(def.ship) forceShip(def.ship, def.sec);
-  if(def.pri) missionPri(def.pri);
+  // F247: without a gun of its own a mission starts with the original's
+  const _guns = def.pri || (def.era === 'fs1' && def.ship ? FS1_START_GUNS[def.orig] : null);
+  if(_guns) missionPri(_guns);
   missionObjUsed = !!def.ziel || (def.ev||[]).some(function(e){ return /^ziel/.test(e.w); });
   if(nebulaOn()) nebTint = NEB_TINTS[(Math.random()*NEB_TINTS.length)|0];
   empOut=0; empWarn=0; empNext = waveMod==='emp' ? 1400 : 0;

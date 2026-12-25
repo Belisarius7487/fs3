@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F247 | **Silvios Test v630 (25.12.2026), elf Punkte in M7, M11, M13, M22, M23, M24, M26, M27, M29, M31** – Wortlaut und Stand im Abschnitt F247 | noch nicht gebaut |
+| F247 | **Silvios Test v630 (25.12.2026), elf Punkte in M7, M11, M13, M22, M23, M24, M26, M27, M29, M31** – Wortlaut und Stand im Abschnitt F247 | gebaut in v631, Urteil offen |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F239 | **Abschlussbildschirm nach M32 (Sieg und Niederlage) und Startmenü mit vier Karten** (Silvio, 24.12.2026), Design abgenommen 25.12.2026 („Rein vom Design sieht es wunderbar aus“), offen nur das Logo für das Endlosspiel; v629: Lucifer zählte auch bei einem Streifschuss als eigener Abschuss, Urteil offen; v630: Punkte, Zeit, Unterstützung und Ziele je Mission, Bilder abgenommen, im Spiel noch nicht gesehen | v627, v629, v630 |
 | F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
@@ -1417,3 +1417,17 @@ Silvios Worte:
 8. „M27: Das Warp-Phänomen der Taranis ist auch hier bei der Benedict zu sehen. Das scheint einige Schiffe zu betreffen.“
 9. „M29: Wie wenig Schaden machen Harbinger und Tsunami-Bomben bitte an der Anvil?“
 10. „M31: Früher kamen die Delta-Bomber aus dem Hangar der Bastion statt einfach nur ins Feld zu warpen.“
+
+**Gebaut in v631 (Urteil offen), alles global gelöst:**
+- **M7, M11, M27:** Feindliche Schiffe glitten beim Einsprung immer nach links, auch wenn sie nach rechts schauen, und schoben sich so in den eigenen Wirbel zurück. Jetzt gleiten sie in Nasenrichtung (`warpGlide`).
+- **M13:** Die Wirkung `landen` ordnet die Transporter in eine Reihe (`landFly`): nächster zuerst, alle durch dieselbe Bucht auf der sichtbaren Seite, in Bögen. Gemessen: der letzte ist nach gut 2 Minuten an Bord wie vorher. Pi bleibt bei der Pinnacle und springt mit ihr ab (im Original fahren beide zusammen; bei uns steht sie).
+- **M22:** Kapseln fliegen geradeaus weiter und springen so ab. Global: Kapseln, deren Bucht in die falsche Richtung zeigt, fliegen einen Bogen statt umzuklappen.
+- **M23:** Strahl als runde Säule mit weichem Rand, umlaufenden Plasmafäden, die zum Planeten hin enger werden, Einschlag liegt auf der Oberfläche.
+- **M24:** Ursache D-Advanced: Missionen ohne eigene Angabe nahmen die Standardwaffen des Rumpfs statt der aus der Originalmission. Tabelle `FS1_START_GUNS` (nur Primärwaffen; geändert in M21, M22, M24 bis M30). Mu und Theta fliegen auch im Original nach Vasuda (Funk: Mu hilft beim Gegenangriff, Theta bringt Nachschub). Silvio (Karte, 25.12.2026): bleiben, Satz im Briefing: „Theta wing and Mu wing are headed the other way to support the Vasudan counterattack.“
+- **M26:** Auftragsrahmen und TAG-Rahmen sitzen am gezeichneten Schiff, auch in der Tiefe eines Hangars.
+- **M29:** Eine Bombe trifft ihr Ziel im Original zweimal, Einschlag und Druckwelle mit je vollem Schaden (FreeSpace-Quelltext `weapon_hit`, `shockwave_move`). Bei uns fehlte die Welle am getroffenen Schiff. Jetzt nimmt eine Harbinger der Anvil 5,3 % Hülle statt 2,7 %, eine Tsunami 2,5 % statt 1,25 %. Gilt für Spieler und Flügelmänner in allen Missionen; die Reaktoren der Lucifer (M32) sind ausgenommen. **Offen für Silvio:** gegnerische Bomben treffen weiter nur einmal.
+- **M21 (Folge davon):** Mit den stärkeren Bomben zerstörten die Flügelmänner die Eva ohne den Spieler. Je Welle deshalb drei statt sechs Medusa; ohne Spieler bleibt sie wieder bei gut 40 % Hülle stehen.
+- **M31:** Delta startet aus der Fighterbay der Bastion (`from:` gilt jetzt auch für Jäger und Bomber). Epsilon in M26 trug diese Angabe schon und startet jetzt aus der Hope.
+- `warpsim` M13 meldet drei Tempowechsel bei Jägern (Manticore, Anubis), genauso schon in v630, nicht angefasst.
+- `fieldsim` „v190 …“ verlangte bisher ausdrücklich, dass das getroffene Schiff die Welle nicht spürt; mit F247 umgedreht. `onlyBombs` dort und „F238 M31“ (Seitenfehler) sind schon in v630 rot.
+- Prüfungen: `fieldsim`-Szenarien „F247 …“, jede gegen v630 rot.
