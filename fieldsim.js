@@ -9983,6 +9983,23 @@ scenario('F239 kills: his last hit or his share, by class; a wingman\'s kill is 
   r.last = go(0, true) === 1; r.wingman = go(0, false) === 0; r.touched = go(0.1, false) === 0; r.share = go(0.5, false) === 1;
   r.noShips = !arkGroup('fcsc5') && !arkGroup('sgtrident') && !arkGroup('ephermes') && arkGroup('trazrael') === 'fr' && arkGroup('sdlucifer') === 'big';
   return r;`);
+scenario('F239 M32 kills: the Lucifer is his only with the last reactor or his share of them', 'm=32', `
+  const r = {}; FS.step(300);
+  const lu = enemies.find(e=>e.reactorOnly), n = ()=>(ARK.kills[shipName(lu.img, lu.type)]||{n:0}).n;
+  const hit = (q, d, by)=>{ const p = reactorPos(lu, q); damageEnemy(lu, d, p.x, p.y, by); };
+  // own: his share of every reactor; graze: his round on her plain hull at the very end; last: who takes the last one
+  const go = (own, graze, last)=>{ const a = n();
+    for(const q of lu.reactors){ q.dead = false; q.hp = q.maxHp; }
+    lu.hp = lu.maxHp; lu.dead = false; lu.pDmg = 0; lu.ptsGot = 0; lu.pLast = false;
+    lu.reactors.forEach((q, i)=>{ const end = i === lu.reactors.length-1;
+      if(own) hit(q, q.maxHp*own, true);
+      if(end && graze) damageEnemy(lu, 50, lu.x + 1e5, lu.y, true);
+      hit(q, 1e6, end && last); });
+    r.down = (r.down !== false) && lu.reactors.every(q=>q.dead);
+    arkKill(lu); return n() - a; };
+  r.ursas = go(0.01, false, false) === 0; r.grazed = go(0.01, true, false) === 0;
+  r.share = go(0.4, false, false) === 1; r.last = go(0, false, true) === 1;
+  return r;`);
 scenario('F239 start screen: four cards, only FreeSpace 1 starts', '', ARK_TOOLS + `
   const r = {}; introSkip(); draw();
   const c = window._titleCards; r.four = c.length === 4 && c.every(q=>q.x >= 0 && q.x+q.w <= W && q.y+q.h <= H);

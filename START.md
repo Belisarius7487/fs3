@@ -13,7 +13,7 @@ Browserspiel FS3 für die HLP-Community. Silvio Walther ist kreativer Leiter, ke
 - **22.12.2026: Runde 5 (M21 bis M25) fertig.** Als Nächstes laut Silvio: 1. Aussehen der Asteroiden-Staubexplosion (F226, dazu F225 Warptunnel), 2. Entwurf der nächsten 5 Missionen.
 - **22.12.2026 offen für den nächsten Bau:** F227 (M7: alle Container zerstört vor dem ersten Scan, Mission geht nicht weiter; Entscheidung „läuft weiter“, dazu neue Nachbau-Prüfung für alle Missionen mit Scan-Auftrag). Kommt mit den nächsten 5 Missionen (ab M26) in einen neuen Thread.
 - **25.12.2026 v628 (F246, Urteil offen):** M17: Kamikaze-Jäger rammen die Galatea wieder mit Originalschaden (Einheitenfeld `kami`, global).
-- **24.12.2026 v627 (F239, Design abgenommen, Logo fürs Endlosspiel offen):** Abschlussbildschirm nach M32 (Sieg/Niederlage) und Startmenü mit vier Karten, `src/69_ark.js`; ansehen mit `&arkend=win` / `&arkend=lost`.
+- **24.12.2026 v627 (F239, Design abgenommen, Logo fürs Endlosspiel offen; v629 Lucifer-Zählung, Urteil offen):** Abschlussbildschirm nach M32 (Sieg/Niederlage) und Startmenü mit vier Karten, `src/69_ark.js`; ansehen mit `&arkend=win` / `&arkend=lost`.
 - **24.12.2026 v626 (F245, abgenommen):** Subraumwirbel kippt beim Vorbeiflug nicht mehr (Neigung gleitet statt zu springen, `warpLean`).
 - **24.12.2026 v625 (F244, abgenommen):** Transporter und Frachter fliegen auch beim Längsseitsgehen (M28, M36) mit der Nase voran.
 - **24.12.2026 v624 (F240 bis F243, abgenommen):** Nachbrenner (Tab) und Täuschkörper (X) in **allen** Missionen (`src/68_burner.js`), Raketentempo bleibt laut Silvio wie bisher; Computerbomben nur auf Schiffe größer als Jäger und Bomber (F242); eigene Nachladezeit je Sekundärbank (F243). Testbank `&m=87`.

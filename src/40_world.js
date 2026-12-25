@@ -503,7 +503,9 @@ function damageEnemy(e, dmg, hx, hy, fromPlayer, kind, src){
   if(fromPlayer && e.holdFire && !e.silent) e.holdFire = false;   // provoked: she fires back from now on
   if(e.uid && typeof EV_HIT !== 'undefined') EV_HIT[e.uid] = true;
   if(fromPlayer) e.pDmg = (e.pDmg||0) + dmg;
-  if(!e.rolled && e.rollT == null && e.hp > 0) e.pLast = !!fromPlayer;   // F239: whose hit was the last
+  // F239: whose hit was the last. A reactorOnly hull shrugs off everything
+  // but a reactor hit, so there it is set below, once a reactor was hit.
+  if(!e.reactorOnly && !e.rolled && e.rollT == null && e.hp > 0) e.pLast = !!fromPlayer;
   // A hit on one of theirs gives the Mara away (M78, v177).
   if(fromPlayer && !e.scenery && !e.invuln) blowCover();
   if(e.type==='fighter' || e.type==='bomber') e.jinkReq = true;   // it jinks (flySmall)
@@ -515,6 +517,7 @@ function damageEnemy(e, dmg, hx, hy, fromPlayer, kind, src){
     if(!r){ if(hx!=null && Math.random()<0.3) spawnFireball(hx, hy, 4, 6); return; }
     // F238: a reactor is a subsystem - a warhead's subsystem factor counts here
     if(kind==='sec' && DMG_F && DMG_F.u > 0) dmg *= DMG_F.u;
+    if(e.hp > 0) e.pLast = !!fromPlayer;
     if(fromPlayer && r.hp > 0) awardPts(Math.min(dmg, r.hp), e);
     r.hp -= dmg;
     if(hx!=null) addShieldFlare(e, hx, hy, 1.4);

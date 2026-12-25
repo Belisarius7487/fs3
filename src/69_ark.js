@@ -34,10 +34,12 @@ function arkGroup(key){
 function arkKill(e){
   if(!e || e.friend || !(e.pDmg > 0)) return;
   const g = arkGroup(e.img); if(!g) return;
-  const whole = (e.maxHp||0) + (e.maxSh||0);
-  // The Lucifer in subspace is only hurt through her reactors, so her hull
-  // is no measure: whoever hit one had his part in it.
-  if(!e.pLast && !e.reactorOnly && !((e.ptsGot||0) >= whole*ARK_KILL_SHARE)) return;
+  // The Lucifer in subspace is only hurt through her reactors, so they are
+  // the measure there and not her hull.
+  const whole = e.reactorOnly && e.reactors
+    ? e.reactors.reduce(function(s, r){ return s + (r.maxHp||0); }, 0)
+    : (e.maxHp||0) + (e.maxSh||0);
+  if(!e.pLast && !((e.ptsGot||0) >= whole*ARK_KILL_SHARE)) return;
   const n = shipName(e.img, e.type);
   const k = ARK.kills[n] || (ARK.kills[n] = {g:g, n:0});
   k.n++;
