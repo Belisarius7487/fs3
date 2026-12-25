@@ -10302,13 +10302,19 @@ scenario('F247 M23: sparks and a firestorm of their own under the bombardment', 
   const radii = [], shot = function(){
     const l = [], d0 = ctx.drawImage; ctx.drawImage = function(){ l.push([].slice.call(arguments, 1).map(v=>Math.round(v*100)).join()); return d0.apply(ctx, arguments); };
     try{ drawBombard(); }catch(e){ err = String(e); } delete ctx.drawImage; return l.join('|'); };
-  for(let i=0;i<30;i++){ spawnT += 7; shot(); if(args) radii.push(Math.round(args[4]*100)); }
-  const a = shot(), b = shot(); spawnT += 5; const d = shot();
+  // F247 (v635): the shot comes in salvos with a pause between them
+  let beam = 0; const bb = bombardBand; bombardBand = function(){ beam++; return bb.apply(null, arguments); };
+  const salvo = typeof bmPhase === 'function';
+  const at = function(ph){ spawnT = salvo ? BM_T0 + BM_CYC + ph : 3000 + ph; beam = 0; strikes = 0; const l = shot(); return {l:l, n:l ? l.split('|').length : 0, beam:beam, strikes:strikes}; };
+  for(let i=0;i<30;i++){ at(600 + i*7); if(args) radii.push(Math.round(args[4]*100)); }
+  const a = at(900), b = at(900), d = at(905), off = at(2250), again = at(2700);
   r.drawsWithoutFault = err === '';
-  r.strikeDrawn = strikes > 30;
+  r.strikeDrawn = a.strikes === 1 && a.n > 100;
   r.sizeNotFromTheBeam = radii.length > 0 && radii.every(v => v === radii[0]);
-  r.holdsInAPause = a.length > 0 && a === b;
-  r.moves = a !== d;
+  r.holdsInAPause = a.n > 0 && a.l === b.l;
+  r.moves = a.l !== d.l;
+  r.beamGoesOut = a.beam > 0 && off.beam === 0 && again.beam > 0;
+  r.dustSettles = off.strikes === 1 && off.n < a.n*0.4;
   return r;`);
 
 scenario('F247 M13 the transports land one after another, the Pi stay with her', 'm=13', F247 + `
