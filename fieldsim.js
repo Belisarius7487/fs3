@@ -10351,6 +10351,41 @@ scenario('F247 M23: sparks and a firestorm of their own under the bombardment', 
   r.soundsFitTheShot = r.m === 'charge@-300 beam_shot@0 loop@0 down@1700';
   return r;`);
 
+// v646: what is painted once is drawn as a bitmap in Firefox, which hands a
+// canvas to the graphics card anew every frame, and the battle draws next to
+// no gradients, clips or turning outlines any more.
+scenario('F247 v646 a battle in M23 hands Firefox no canvas twice and hardly a gradient', 'm=23', `
+  const r = {};
+  window.CARD_PICS = true; try{ CARD_PICS = true; }catch(e){}
+  FS.fakeImages(); if(GS === 'title') launchGame(); briefClose();
+  for(let i=0;i<45;i++){ player.hp = player.maxHp; FS.step(TICK_HZ); }
+  // torn pieces of a fighter, missiles of every side
+  const foe = enemies.find(function(e){ return e.small; }) || enemies[0];
+  for(let i=0;i<4;i++) spawnWreck(foe, 'fighter', player.x + i*30, player.y);
+  r.pieces = debris.some(function(d){ return d.out; });
+  ['terran','vasudan','shivan'].forEach(function(f, i){ eBullets.push({x:player.x + 40*i, y:player.y + 60, vx:1, vy:1, w:12, h:8, kind:i ? 'missile' : 'bomb', faction:f, life:99}); });
+  draw(); draw();
+  const P = CanvasRenderingContext2D.prototype, old = {}, n = {grad:0, clip:0, canv:0, bitmap:0}, big = {};
+  const hook = function(k, f){ old[k] = P[k]; P[k] = function(){ if(this === ctx) f.apply(this, arguments); return old[k].apply(this, arguments); }; };
+  hook('createLinearGradient', function(){ n.grad++; }); hook('createRadialGradient', function(){ n.grad++; });
+  hook('clip', function(){ n.clip++; });
+  const own = new Set();
+  hook('drawImage', function(a){ if(a instanceof HTMLCanvasElement){ if(!own.has(a)){ own.add(a); n.canv++; big[a.width+'x'+a.height] = 1; } } else if(a instanceof ImageBitmap) n.bitmap++; });
+  draw();
+  for(const k in old) P[k] = old[k];
+  r.fewGradients = n.grad - 2*enemies.concat(allies).filter(function(e){ const m = mountsFor(e.img); return m && m.thrusters; }).reduce(function(s, e){ return s + mountsFor(e.img).thrusters.length; }, 0) <= 3;   // the 2D flames of a hull without her model
+  r.fewClips = n.clip <= 4;
+  r.fewCanvases = n.canv <= 12;          // the strike, the 3D picture, the stand-in pictures of this test
+  r.bitmaps = n.bitmap > 100;
+  // the same pixels: a finished glow drawn from the canvas and from the bitmap
+  const s0 = glowSprite('#ff8030', 0.7), read = function(q){ const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.drawImage(q, 0, 0); return g.getImageData(0, 0, 64, 64).data; };
+  const A = read(s0), B = (typeof cardPic === 'function') ? read(cardPic(s0)) : [];
+  r.samePixels = B.length === A.length && A.every(function(v, i){ return Math.abs(v - B[i]) <= 1; });
+  r.once = typeof cardPic === 'function' && cardPic(s0) === cardPic(s0) && cardPic(s0) !== s0;
+  r.diff = JSON.stringify(n) + ' ' + Object.keys(big).join(' ');
+  return r;
+`, true);
+
 // v645: the measuring run switches Firefox's collected effects on and off in
 // the same fight, and the log says how long the game's own work took.
 scenario('F247 v645 the measuring run compares the collected effects', 'm=23&mess=1', `

@@ -233,6 +233,7 @@ const TGT_BOX_MIN = 23, TGT_BOX_PAD = 3, MARK_HALO = 'rgba(0,0,0,0.78)';
 // cc (F89): optional colours of the four corners, clockwise from the top
 // left (TL, TR, BR, BL); a corner without one keeps col.
 const FS_SEG_CORNER = [0, 3, 1, 2, 0, 1, 3, 2];
+const FS_FADE_END = 0x30/255;       // what is left of the colour at the end of a line
 function fsBrackets(x1, y1, x2, y2, col, lw, alpha, cc){
   const bw = (x2-x1)/4, bh = (y2-y1)/4;
   const seg = [[x1,y1,x1+bw,y1],[x1,y2,x1+bw,y2],[x2,y1,x2-bw,y1],[x2,y2,x2-bw,y2],
@@ -240,11 +241,15 @@ function fsBrackets(x1, y1, x2, y2, col, lw, alpha, cc){
   ctx.save(); ctx.globalAlpha *= alpha; ctx.lineCap = 'butt';
   ctx.strokeStyle = MARK_HALO; ctx.lineWidth = lw + 2;
   ctx.beginPath(); for(const q of seg){ ctx.moveTo(q[0],q[1]); ctx.lineTo(q[2],q[3]); } ctx.stroke();
-  ctx.lineWidth = lw;
+  // F247 (v646): the fading lines are prepared strips - eight gradients per
+  // ship were the largest single cost of a battle in Firefox (61_glow.js)
   for(let i = 0; i < seg.length; i++){
     const q = seg[i], c = (cc && cc[FS_SEG_CORNER[i]]) || col;
-    const g = ctx.createLinearGradient(q[0],q[1],q[2],q[3]); g.addColorStop(0, c); g.addColorStop(1, c + '30');
-    ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(q[0],q[1]); ctx.lineTo(q[2],q[3]); ctx.stroke();
+    const up = q[0] === q[2], a = up ? q[1] : q[0], b = up ? q[3] : q[2], n = Math.abs(b - a);
+    if(!(n > 0)) continue;
+    const s = fadeStrip(c, FS_FADE_END, (up ? 2 : 0) + (b < a ? 1 : 0), true); if(!s) continue;
+    if(up) ctx.drawImage(cardPic(s), q[0] - lw, Math.min(a, b), lw*2, n);
+    else   ctx.drawImage(cardPic(s), Math.min(a, b), q[1] - lw, n, lw*2);
   }
   ctx.restore();
 }

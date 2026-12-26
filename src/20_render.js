@@ -85,7 +85,7 @@ function uiMemo(key, x, y, w, h, pad, draw){
     if(UI_MEMO.size > 300) UI_MEMO.clear();
     UI_MEMO.set(k, cv);
   }
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(cv, ix, iy); ctx.restore();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(cardPic(cv), ix, iy); ctx.restore();
   return true;
 }
 function thPlate(x, y, w, h, fill, c){
@@ -1343,14 +1343,10 @@ function drawBodies(){
     if(b.kind==='sun'){
       dim = Math.max(dim, Math.min(BODY_DIM_MAX, (b.w/SUN_W_MAX)*BODY_DIM_MAX));
       const gr = Math.min(SUN_GLOW_MAX, (b.w/SUN_W_MAX)*SUN_GLOW_MAX + 0.06);
-      const g = ctx.createRadialGradient(bx,by,b.w*0.42, bx,by,b.w*1.25);
-      g.addColorStop(0,'rgba(255,224,160,'+gr.toFixed(3)+')');
-      g.addColorStop(0.55,'rgba(255,180,90,'+(gr*0.35).toFixed(3)+')');
-      g.addColorStop(1,'rgba(255,150,60,0)');
       ctx.save();
       ctx.globalCompositeOperation='lighter';
-      ctx.fillStyle=g;
-      ctx.fillRect(bx-b.w*1.3, by-b.w*1.3, b.w*2.6, b.w*2.6);
+      ctx.globalAlpha *= gr;
+      radSpot(radSprite('sun', 0.42/1.25, [[0,'rgba(255,224,160,1)'],[0.55,'rgba(255,180,90,0.35)'],[1,'rgba(255,150,60,0)']]), bx, by, b.w*1.25);
       ctx.restore();
     }
     ctx.save();
@@ -1425,7 +1421,7 @@ function bombardBand(x0, y0, x1, y1, w0, run){
   const c = beamColumn(), len = Math.hypot(x1-x0, y1-y0), h = w0*BEAM_HALF;
   if(!(run > 0) || !(len > 0)) return;
   ctx.save(); ctx.translate(x0, y0); ctx.rotate(Math.atan2(y1-y0, x1-x0));
-  ctx.drawImage(c, 0, 0, c.width*run, c.height, 0, -h, len*run, h*2);
+  ctx.drawImage(cardPic(c), 0, 0, c.width*run, c.height, 0, -h, len*run, h*2);
   ctx.restore();
 }
 // a knot of brighter plasma in it
@@ -1564,7 +1560,7 @@ function bmSpark(x, y, vx, vy, sz, heat, al){
   ctx.save();
   ctx.globalAlpha = Math.min(1, al);
   ctx.translate(x, y); ctx.rotate(Math.atan2(vy, vx));
-  ctx.drawImage(bmStreak(heat), -l, -sz*0.65, l + sz*0.5, sz*1.3);
+  ctx.drawImage(cardPic(bmStreak(heat)), -l, -sz*0.65, l + sz*0.5, sz*1.3);
   ctx.restore();
 }
 // The shot comes in salvos (Silvio, 25.12.2026: "dass der Laser zwischen drin
@@ -1716,7 +1712,7 @@ function bmLight(col){
 // one cell of a sheet painted by either of the two above, d wide about 0/0
 function bmCell(sheet, k, f, d){
   const m = FX_SHEET_META[k], C = sheet.width/m.cols, i = Math.max(0, Math.min(m.n - 1, f|0));
-  ctx.drawImage(sheet, (i % m.cols)*C, ((i/m.cols)|0)*C, C, C, -d/2, -d/2, d, d);
+  ctx.drawImage(cardPic(sheet), (i % m.cols)*C, ((i/m.cols)|0)*C, C, C, -d/2, -d/2, d, d);
 }
 // Sparks ride down the beam; half of them stray off it and cool.
 function bombardSparks(m, dx, dy, nx, ny, w0, w1, per){
@@ -1756,7 +1752,7 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
   const layer = function(cv, mode, al){
     if(!(al > 0.01)) return;
     ctx.globalCompositeOperation = mode; ctx.globalAlpha = Math.min(1, al);
-    ctx.save(); ctx.translate(tx, ty); ctx.rotate(th); ctx.drawImage(cv, -BM_HALF*R, -BM_HALF*R, 2*BM_HALF*R, 2*BM_HALF*R); ctx.restore();
+    ctx.save(); ctx.translate(tx, ty); ctx.rotate(th); ctx.drawImage(cardPic(cv), -BM_HALF*R, -BM_HALF*R, 2*BM_HALF*R, 2*BM_HALF*R); ctx.restore();
     ctx.globalAlpha = 1;                             // the glows below take it as their measure
   };
   layer(bmScorch(flat), 'source-over', 1);
@@ -1922,7 +1918,7 @@ function bombardPart(part, tx, ty, bx, by, R, img, meta, t){
       // its light on the land: as bright as the land there
       const pl = P(Math.cos(a)*d, Math.sin(a)*d, 0), lw = z*2.4;
       ctx.globalAlpha = Math.min(1, 0.58*Math.min(1, u*12)*Math.pow(1-u, 1.8)*(0.55 + BM_LUMS[lumAt(pl)]/300));
-      lie(pl, 0, function(){ ctx.drawImage(bmLight('200,66,10'), -lw, -lw, lw*2, lw*2); });
+      lie(pl, 0, function(){ ctx.drawImage(cardPic(bmLight('200,66,10')), -lw, -lw, lw*2, lw*2); });
     }
     for(const o of blast){
       const u = o.u, a = o.a, d = o.d, z = o.z, rot = o.rot;
@@ -2060,7 +2056,7 @@ function drawBombard(){
       const kx = m.x + dx*(u0+u1)/2, ky = m.y + dy*(u0+u1)/2, kl = len*(u1-u0)*0.75, kw = (w0 + (w1-w0)*(u0+u1)/2)*0.95;
       ctx.save();
       ctx.translate(kx, ky); ctx.rotate(Math.atan2(dy, dx)); ctx.globalAlpha = fade;
-      ctx.drawImage(beamKnot(), -kl, -kw, kl*2, kw*2);
+      ctx.drawImage(cardPic(beamKnot()), -kl, -kw, kl*2, kw*2);
       ctx.restore();
     }
     ctx.restore();
@@ -2096,7 +2092,7 @@ function drawStars(){
     let ox = -cx*CAM_BASE_Z*l.par*STAR_PAR, oy = -cy*CAM_BASE_Z*l.par*STAR_PAR;
     if(!play) ox -= ((typeof fc !== 'undefined') ? fc : 0)*0.35*l.par;
     ox = ((ox % W) + W) % W; oy = ((oy % H) + H) % H;
-    for(const dx of [ox - W, ox]) for(const dy of [oy - H, oy]) ctx.drawImage(l.c, dx, dy, W, H);
+    for(const dx of [ox - W, ox]) for(const dy of [oy - H, oy]) ctx.drawImage(cardPic(l.c), dx, dy, W, H);
   }
 }
 
@@ -2191,7 +2187,7 @@ function drawParts(){
       var r=Math.max(2, FBm*(0.4+0.6*prog), p.maxR*(0.4+0.6*prog));
       var fs=fbSprite(a);
       ctx.globalAlpha=1;
-      if(fs) ctx.drawImage(fs, p.x-r, p.y-r, r*2, r*2);
+      if(fs) ctx.drawImage(cardPic(fs), p.x-r, p.y-r, r*2, r*2);
       else { ctx.globalAlpha=a; ctx.fillStyle='rgba(255,150,0,0.8)'; ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill(); }
       p.r=r;
   }
@@ -3313,11 +3309,18 @@ function dmgDrawPart(p, a){
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     if(Math.abs(tx - p.x) + Math.abs(ty - p.y) > w*0.8){
-      const c = spkRGB(col), gr = ctx.createLinearGradient(p.x, p.y, tx, ty);
-      gr.addColorStop(0, 'rgba('+c[0]+','+c[1]+','+c[2]+','+al+')');
-      gr.addColorStop(1, 'rgba('+c[0]+','+c[1]+','+c[2]+',0)');
-      ctx.strokeStyle = gr; ctx.lineWidth = w; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(tx, ty); ctx.stroke();
+      // F247 (v646): a prepared strip instead of a gradient per spark, and
+      // the round end at the head as half a disc (61_glow.js)
+      const s = fadeStrip(col, 0, 0), ta = Math.atan2(ty - p.y, tx - p.x);
+      if(s){
+        ctx.save();
+        ctx.globalAlpha *= al;
+        ctx.translate(p.x, p.y); ctx.rotate(ta);
+        ctx.drawImage(cardPic(s), 0, -w/2, Math.hypot(tx - p.x, ty - p.y), w);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(0, 0, w/2, Math.PI/2, Math.PI*1.5); ctx.fill();
+        ctx.restore();
+      }
     }
     ctx.globalAlpha = al; ctx.fillStyle = hot;
     ctx.beginPath(); ctx.arc(p.x, p.y, w*0.75, 0, Math.PI*2); ctx.fill();

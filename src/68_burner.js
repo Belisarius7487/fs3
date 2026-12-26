@@ -235,9 +235,7 @@ function cmDraw(){
   for(const c of DECOYS){
     if(!camSees(c.x, c.y, 60)) continue;
     const f = 0.65 + 0.35*Math.sin(fc*0.9 + c.x), r = 20*f*Math.min(1, c.life/25);
-    const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, Math.max(1, r));
-    g.addColorStop(0, 'rgba(255,255,235,1)'); g.addColorStop(0.3, 'rgba(255,214,120,0.8)'); g.addColorStop(1, 'rgba(255,120,30,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, c.y, Math.max(1, r), 0, Math.PI*2); ctx.fill();
+    radSpot(radSprite('decoy', 0, [[0,'rgba(255,255,235,1)'],[0.3,'rgba(255,214,120,0.8)'],[1,'rgba(255,120,30,0)']]), c.x, c.y, Math.max(1, r));
   }
   ctx.restore();
 }

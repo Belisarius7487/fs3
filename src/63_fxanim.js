@@ -66,7 +66,7 @@ function fxLoad(){
       im.onload = (function(key, img){ return function(){
         // Should the conversion ever fail, the raw sheet stays in place: the
         // dark rectangle is back, but nothing crashes.
-        try{ FX_IMG[key] = fxAlphaFromBrightness(img); }catch(e){}
+        try{ FX_IMG[key] = fxAlphaFromBrightness(img); cardPic(FX_IMG[key]); }catch(e){}   // v646: its bitmap now, not in the first fight
         if(--left === 0) FX_OK = true;
       }; })(k, im);
       im.onerror = function(){ FX_OK = false; };
@@ -109,7 +109,7 @@ function tickFxAnims(){
 }
 // a frame of a sheet, centred at (x, y), d wide
 function fxFrame(k, f, x, y, d, rot){
-  const m = FX_SHEET_META[k], im = FX_IMG[k];
+  const m = FX_SHEET_META[k], im = cardPic(FX_IMG[k]);
   const i = Math.max(0, Math.min(m.n - 1, f|0)), c = m.cell;
   const sx = (i % m.cols)*c, sy = ((i/m.cols)|0)*c;
   if(rot){ ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(im, sx, sy, c, c, -d/2, -d/2, d, d); ctx.restore(); }
@@ -138,7 +138,7 @@ function fxKeepAlive(){
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 0.004;
-  ctx.drawImage(im, 0, 0, 128, 128, 0, 0, 8, 8);
+  ctx.drawImage(cardPic(im), 0, 0, 128, 128, 0, 0, 8, 8);
   ctx.restore();
 }
 function drawFxAnims(){
@@ -235,7 +235,7 @@ function drawTrail(b, headW){
   if(paused !== true) trailFeed(b);
   const t = b._tr;
   if(!t || t.length < 1 || !fxReady()) return;
-  const im = FX_IMG.trail;
+  const im = cardPic(FX_IMG.trail);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   // from the missile back: segments of the texture, each a little wider
@@ -351,9 +351,9 @@ function drawDust(){
         if(tint){
           const f = Math.min(m.n - 1, Math.floor((d.ph + p*(1 - d.ph))*m.n)), c = m.cell;
           ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot);
-          ctx.drawImage(tint[pass], (f % m.cols)*c, ((f/m.cols)|0)*c, c, c, -r*1.2, -r*1.2, r*2.4, r*2.4);
+          ctx.drawImage(cardPic(tint[pass]), (f % m.cols)*c, ((f/m.cols)|0)*c, c, c, -r*1.2, -r*1.2, r*2.4, r*2.4);
           ctx.restore();
-        } else ctx.drawImage(spr, d.x - r, d.y - r, r*2, r*2);
+        } else ctx.drawImage(cardPic(spr), d.x - r, d.y - r, r*2, r*2);
       } else if(d.k === 'c'){
         const q = Math.min(1, (1 - p)*2.2);
         ctx.globalAlpha = q;

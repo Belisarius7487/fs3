@@ -99,7 +99,7 @@ function missionWarm(){
     ctx.globalAlpha = 0.004;
     for(const im of srcs){
       if(!im || !im.width) continue;
-      try{ ctx.drawImage(im, 0, 0, 2, 2); R.srcs++; }catch(err){}
+      try{ ctx.drawImage(cardPic(im), 0, 0, 2, 2); R.srcs++; }catch(err){}
     }
   }catch(err){}
   ctx.restore();

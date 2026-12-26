@@ -160,9 +160,9 @@ function drawRockLight(e, r){
       const d = r/t.R*t.S;
       ctx.save();
       ctx.translate(e.x, e.y); ctx.rotate(e.rot);
-      ctx.drawImage(L.s, L.x, L.yd, AST_LPX, AST_LPX, -d/2, -d/2, d, d);
+      ctx.drawImage(cardPic(L.s), L.x, L.yd, AST_LPX, AST_LPX, -d/2, -d/2, d, d);
       ctx.globalCompositeOperation = 'lighter';
-      ctx.drawImage(L.s, L.x, L.ym, AST_LPX, AST_LPX, -d/2, -d/2, d, d);
+      ctx.drawImage(cardPic(L.s), L.x, L.ym, AST_LPX, AST_LPX, -d/2, -d/2, d, d);
       ctx.restore();
       return;
     }
@@ -467,13 +467,6 @@ function debrisEatsBolt(b){
     return true;
   }
   return false;
-}
-
-function outlinePath(d, w, h){
-  ctx.beginPath();
-  ctx.moveTo(d.out[0][0]*w, d.out[0][1]*h);
-  for(let i=1;i<d.out.length;i++) ctx.lineTo(d.out[i][0]*w, d.out[i][1]*h);
-  ctx.closePath();
 }
 
 // The nebula is drawn as a haze that thickens with distance from the
@@ -792,12 +785,10 @@ function drawShocks(){
     // Zentralblitz. Nur die ersten Schritte, dafuer hell.
     if(t<0.10 && !s.vis){
       const f=1-t/0.10;
-      const g=ctx.createRadialGradient(s.x,s.y,0, s.x,s.y,s.rMax*0.42);
-      g.addColorStop(0,'rgba(255,252,238,'+(0.85*f).toFixed(3)+')');
-      g.addColorStop(0.45,'rgba(255,205,130,'+(0.35*f).toFixed(3)+')');
-      g.addColorStop(1,'rgba(255,150,40,0)');
-      ctx.fillStyle=g;
-      ctx.fillRect(s.x-s.rMax*0.45, s.y-s.rMax*0.45, s.rMax*0.9, s.rMax*0.9);
+      const fa=ctx.globalAlpha;
+      ctx.globalAlpha=fa*f;
+      radSpot(radSprite('blast', 0, [[0,'rgba(255,252,238,0.85)'],[0.45,'rgba(255,205,130,0.35)'],[1,'rgba(255,150,40,0)']]), s.x, s.y, s.rMax*0.42);
+      ctx.globalAlpha=fa;
     }
 
     // Broad warm shimmer behind the front, then the hard thin edge. With a
@@ -856,7 +847,7 @@ function drawShocks(){
           const lit=(front ? 0.9 : 0.35)*(1-0.4*o.q*0);
           const sz=s.r*o.sz*(0.7+0.9*(1-t))*(front ? 1 : 0.8);
           ctx.globalAlpha=Math.min(1,a*1.0*lit);
-          ctx.drawImage(bl, s.x+P[0]-sz, s.y+P[1]-sz, sz*2, sz*2);
+          ctx.drawImage(cardPic(bl), s.x+P[0]-sz, s.y+P[1]-sz, sz*2, sz*2);
         }
         ctx.globalAlpha=1;
         for(const g of s.ball.rg){
@@ -1119,6 +1110,40 @@ function drawEmpFX(){
   ctx.restore();
 }
 
+// A torn piece as a picture (F247, v646): cut out along its edge with the
+// charred rim, beside it the hot line in its two colours. Cutting it out
+// and stroking its turning outline again every frame was the dearest thing
+// a battle drew in Firefox, about half a millisecond a stroke. Painted as
+// sharp as the field is drawn right now, again only when the camera has
+// come much nearer.
+const DEB_PAD = 2;
+function debBake(d, img, w, h){
+  const k = Math.max(0.5, CAM.z*RES_X);
+  if(d.bk && d.bk.k >= k*0.8) return d.bk;
+  if(typeof document === 'undefined') return null;
+  const bw = Math.ceil((w + DEB_PAD*2)*k), bh = Math.ceil((h + DEB_PAD*2)*k);
+  const c = document.createElement('canvas'); c.width = bw*3; c.height = bh;
+  const g = c.getContext('2d');
+  const path = function(i){
+    g.setTransform(k, 0, 0, k, bw*(i + 0.5), bh/2);
+    g.beginPath();
+    g.moveTo(d.out[0][0]*w, d.out[0][1]*h);
+    for(let j=1;j<d.out.length;j++) g.lineTo(d.out[j][0]*w, d.out[j][1]*h);
+    g.closePath();
+  };
+  path(0);
+  g.save(); g.clip();
+  try{ g.drawImage(img, d.sx, d.sy, d.sw, d.sh, -w/2, -h/2, w, h); }catch(err){}
+  g.restore();
+  // Charred rim, then a hot line on top of it while the piece is
+  // still cooling. The tear is where the metal burned through.
+  g.strokeStyle='rgba(18,12,8,0.85)'; g.lineWidth=2.2; g.stroke();
+  g.strokeStyle='rgba(60,44,32,0.55)'; g.lineWidth=0.9; g.stroke();
+  g.lineWidth = 1.1;
+  path(1); g.strokeStyle = '#ff9a3c'; g.stroke();
+  path(2); g.strokeStyle = '#a8431a'; g.stroke();
+  return (d.bk = {c:c, k:k, w:bw, h:bh});
+}
 function drawDebris(){
   drawHulks();                     // the large sections of broken ships (v183)
   // (their 3D debris: in the ship loop since v204, 70_ui.js)
@@ -1131,28 +1156,23 @@ function drawDebris(){
     if(d.flip) ctx.scale(-1, 1);
     if(d.can){
       // cut from a broken ship (v183): already torn, its broken edge cooling
-      ctx.drawImage(d.can, -w/2, -h/2, w, h);
+      ctx.drawImage(cardPic(d.can), -w/2, -h/2, w, h);
       if(d.glow && d.heat > 0.02){
         ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, d.heat);
-        ctx.drawImage(d.glow, -w/2, -h/2, w, h);
+        ctx.drawImage(cardPic(d.glow), -w/2, -h/2, w, h);
         ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       }
     } else if(d.out){
-      ctx.save();
-      outlinePath(d, w, h);
-      ctx.clip();
-      try{ ctx.drawImage(img, d.sx, d.sy, d.sw, d.sh, -w/2, -h/2, w, h); }catch(err){}
-      ctx.restore();
-      // Charred rim, then a hot line on top of it while the piece is
-      // still cooling. The tear is where the metal burned through.
-      outlinePath(d, w, h);
-      ctx.strokeStyle='rgba(18,12,8,0.85)'; ctx.lineWidth=2.2; ctx.stroke();
-      ctx.strokeStyle='rgba(60,44,32,0.55)'; ctx.lineWidth=0.9; ctx.stroke();
-      if(d.heat>0.05){
-        ctx.globalAlpha = Math.min(0.85, d.heat);
-        ctx.strokeStyle = d.heat>0.5 ? '#ff9a3c' : '#a8431a';
-        ctx.lineWidth = 1.1; ctx.stroke();
-        ctx.globalAlpha = 1;
+      // F247 (v646): the piece and its rims are painted once (debBake)
+      const B = debBake(d, img, w, h);
+      if(B){
+        const q = 1/B.k;
+        ctx.drawImage(cardPic(B.c), 0, 0, B.w, B.h, -B.w*q/2, -B.h*q/2, B.w*q, B.h*q);
+        if(d.heat>0.05){
+          ctx.globalAlpha = Math.min(0.85, d.heat);
+          ctx.drawImage(cardPic(B.c), d.heat>0.5 ? B.w : B.w*2, 0, B.w, B.h, -B.w*q/2, -B.h*q/2, B.w*q, B.h*q);
+          ctx.globalAlpha = 1;
+        }
       }
     } else {
       try{ ctx.drawImage(img, d.sx, d.sy, d.sw, d.sh, -w/2, -h/2, w, h); }catch(err){}

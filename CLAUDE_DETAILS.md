@@ -541,6 +541,12 @@ daraus und erfindet nichts Eigenes.
 
 ---
 
+### Zeichnen, das auch in Firefox schnell ist (F247, v646)
+
+- Eine **fertige** eigene Zeichenfläche wird über `cardPic(c)` gezeichnet (`61_glow.js`). Sonst lädt Firefox sie in jedem Bild neu auf die Grafikkarte. Wird die Fläche noch einmal bemalt, **nicht** `cardPic` nehmen: das Bitmap bliebe alt.
+- Im Gefecht keine Farbverläufe, kein `clip()` (außer gerades Rechteck) und keine drehenden Umrisse je Bild, sondern vorab malen (`fadeStrip`, `radSprite`, `debBake`).
+- Nur `source-over` und `lighter`. Das Szenario „F247 v646“ zählt mit.
+
 ## 7. Waffen
 
 Waffen sind **Daten**, keine Verzweigungen: `PRIMARIES` und die Sekundärliste

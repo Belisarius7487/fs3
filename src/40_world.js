@@ -763,7 +763,7 @@ function hullShield(key, fac, x, y, sc, flip, ang, frac, hit){
   if(flip) ctx.scale(-1, 1);
   // A touch larger right after the hit, settling onto the hull.
   const g = 1 + 0.06*t;
-  ctx.drawImage(k.cv, -k.w*f*g/2, -k.h*f*g/2, k.w*f*g, k.h*f*g);
+  ctx.drawImage(cardPic(k.cv), -k.w*f*g/2, -k.h*f*g/2, k.w*f*g, k.h*f*g);
   ctx.restore();
   return true;
 }
@@ -845,6 +845,19 @@ function hullBandPath(x, y, w){
   ctx.lineTo(x+w-HB_SLANT, y+HB_H); ctx.lineTo(x, y+HB_H);
   ctx.closePath();
 }
+// The part of the band left of x + fw (fw up to w).
+function hullFillPath(x, y, w, fw){
+  const S = HB_SLANT, H1 = HB_H, X = x + fw;
+  ctx.beginPath();
+  if(fw <= S){                         // inside the slant at the left end
+    ctx.moveTo(x, y+H1); ctx.lineTo(X, y+H1); ctx.lineTo(X, y+H1*(1 - fw/S));
+  } else {
+    ctx.moveTo(x, y+H1); ctx.lineTo(x+S, y); ctx.lineTo(X, y);
+    if(X > x+w-S) ctx.lineTo(X, y+H1*(x+w-X)/S);
+    ctx.lineTo(Math.min(X, x+w-S), y+H1);
+  }
+  ctx.closePath();
+}
 function drawHullBlocks(e, bx, by, bw, ratio, showShield){
   if(e.invuln) return;
   const cur = showShield ? e.bShield : e.hp;
@@ -864,13 +877,15 @@ function drawHullBlocks(e, bx, by, bw, ratio, showShield){
   ctx.globalAlpha = a;
   hullBandPath(x0, y, w);
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fill();
-  // The fill, clipped to the band so the slant holds at both ends.
-  ctx.save();
-  hullBandPath(x0, y, w); ctx.clip();
-  if(crit) ctx.globalAlpha = 0.55 + 0.45*Math.sin(fc*0.22);
-  ctx.fillStyle = showShield ? '#6fd8ff' : hullBandCol(ratio);
-  ctx.fillRect(x0, y, Math.max(0, Math.min(1, ratio))*w, HB_H);
-  ctx.restore();
+  // The fill, the band up to that point, so the slant holds at both ends.
+  // F247 (v646): its own outline instead of a clip (61_glow.js says why).
+  const fw = Math.max(0, Math.min(1, ratio))*w;
+  if(fw > 0){
+    if(crit) ctx.globalAlpha = 0.55 + 0.45*Math.sin(fc*0.22);
+    ctx.fillStyle = showShield ? '#6fd8ff' : hullBandCol(ratio);
+    hullFillPath(x0, y, w, fw); ctx.fill();
+    ctx.globalAlpha = a;
+  }
   // The edge says the side, as before: blue ours, red theirs.
   hullBandPath(x0-0.5, y-0.5, w+1);
   ctx.lineWidth = 1;
@@ -1011,12 +1026,10 @@ function drawHoldRing(){
   ctx.translate(w2sX(player.x)|0, w2sY(player.y)|0);
   ctx.globalCompositeOperation = 'lighter';
   // Soft halo underneath, so the ring survives a bright nebula.
-  const g = ctx.createRadialGradient(0,0,r*0.70,0,0,r*1.14);
-  g.addColorStop(0,   'rgba(120,215,255,0)');
-  g.addColorStop(0.65,'rgba(120,215,255,'+(0.10+0.06*pulse).toFixed(3)+')');
-  g.addColorStop(1,   'rgba(120,215,255,0)');
-  ctx.fillStyle = g;
-  ctx.beginPath(); ctx.arc(0,0,r*1.14,0,Math.PI*2); ctx.fill();
+  const ha = ctx.globalAlpha;
+  ctx.globalAlpha = ha*(0.10+0.06*pulse);
+  radSpot(radSprite('hold', 0.70/1.14, [[0,'rgba(120,215,255,0)'],[0.65,'rgba(120,215,255,1)'],[1,'rgba(120,215,255,0)']]), 0, 0, r*1.14);
+  ctx.globalAlpha = ha;
   // Dashed and slowly rotating, so it never reads as a shield bubble.
   ctx.lineWidth = 1.6;
   ctx.strokeStyle = 'rgba(150,225,255,'+(0.55+0.25*pulse).toFixed(3)+')';

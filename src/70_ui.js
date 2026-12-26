@@ -204,7 +204,7 @@ function draw(){
         const d=r/t.R*t.S;
         ctx.save();
         ctx.translate(e.x|0,e.y|0); ctx.rotate(e.rot);
-        ctx.drawImage(t.c, -d/2, -d/2, d, d);
+        ctx.drawImage(cardPic(t.c), -d/2, -d/2, d, d);
         ctx.restore();
         drawRockLight(e, r);
       }
@@ -459,6 +459,27 @@ function drawShots(under){
     if(typeof shotsView === 'function') shotsView(false);
   }
 }
+// The painted parts of missiles and bombs (F247, v646; why: 61_glow.js)
+const ORD_PLUME = {};
+let BOMB_BALL = null;
+function ordPlume(col){                // the exhaust: a wedge, its tip at the left
+  if(ORD_PLUME[col]) return ORD_PLUME[col];
+  if(typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = 48; c.height = 12;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(64, 0, 0, 0);
+  gr.addColorStop(0,'#ffffff'); gr.addColorStop(0.35, col); gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle = gr;
+  g.beginPath(); g.moveTo(48, 0); g.lineTo(0, 6); g.lineTo(48, 12); g.closePath(); g.fill();
+  return (ORD_PLUME[col] = c);
+}
+function bombBall(){                   // lit from the upper left
+  if(BOMB_BALL || typeof document === 'undefined') return BOMB_BALL;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(22.4, 22.4, 0, 32, 32, 32);
+  gr.addColorStop(0,'#445566'); gr.addColorStop(1,'#111122');
+  g.fillStyle = gr; g.beginPath(); g.arc(32, 32, 32, 0, Math.PI*2); g.fill();
+  return (BOMB_BALL = c);
+}
 function drawShotsAt(under){
   for(const b of pBullets){
     if(shotUnder(b) !== under) continue;
@@ -514,10 +535,7 @@ function drawShotsAt(under){
         ctx.beginPath();ctx.arc(b.x,b.y,br+(4+pulse*4)*ordG(),0,Math.PI*2);ctx.stroke();
         ctx.globalAlpha=1;
         // Bomb body
-        const grad=ctx.createRadialGradient(b.x-br*0.3,b.y-br*0.3,0,b.x,b.y,br);
-        grad.addColorStop(0,'#445566');grad.addColorStop(1,'#111122');
-        ctx.fillStyle=grad;
-        ctx.beginPath();ctx.arc(b.x,b.y,br,0,Math.PI*2);ctx.fill();
+        radSpot(bombBall(), b.x, b.y, br);
         // Warn-Indikator (blinkt)
         ctx.fillStyle='rgba(255,'+(Math.floor(pulse*80))+',0,'+(0.6+pulse*0.4)+')';
         ctx.beginPath();ctx.arc(b.x,b.y,br*0.35,0,Math.PI*2);ctx.fill();
@@ -553,12 +571,10 @@ function drawShotsAt(under){
       ctx.save();
       ctx.globalCompositeOperation='lighter';
       try{
-        const hg=ctx.createRadialGradient(bx,by,0,bx,by,halo);
-        hg.addColorStop(0, shiv?'rgba(255,190,150,0.85)':(vas?'rgba(255,225,160,0.85)':'rgba(190,220,255,0.85)'));
-        hg.addColorStop(0.30, shiv?'rgba(255,90,40,0.45)':(vas?'rgba(255,150,40,0.45)':'rgba(70,150,255,0.45)'));
-        hg.addColorStop(1,'rgba(0,0,0,0)');
-        ctx.fillStyle=hg;
-        ctx.beginPath(); ctx.arc(bx,by,halo,0,Math.PI*2); ctx.fill();
+        radSpot(radSprite('ord|'+(shiv?'s':(vas?'v':'t')), 0, [
+          [0, shiv?'rgba(255,190,150,0.85)':(vas?'rgba(255,225,160,0.85)':'rgba(190,220,255,0.85)')],
+          [0.30, shiv?'rgba(255,90,40,0.45)':(vas?'rgba(255,150,40,0.45)':'rgba(70,150,255,0.45)')],
+          [1,'rgba(0,0,0,0)']]), bx, by, halo);
       }catch(ex){}
       ctx.restore();
       }
@@ -581,15 +597,8 @@ function drawShotsAt(under){
       ctx.translate(bx,by); ctx.rotate(ang); ctx.scale(G, G);
       // Exhaust plume trailing behind
       ctx.globalAlpha=0.75;
-      const fl=ctx.createLinearGradient(0,0,-b.w*1.6,0);
-      fl.addColorStop(0,'#ffffff'); fl.addColorStop(0.35,shiv?'#ff8844':(vas?'#ffb040':'#7ab8ff'));
-      fl.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=fl;
-      ctx.beginPath();
-      ctx.moveTo(-b.w*0.4,-b.h*0.30);
-      ctx.lineTo(-b.w*1.6,0);
-      ctx.lineTo(-b.w*0.4, b.h*0.30);
-      ctx.closePath(); ctx.fill();
+      const fl=ordPlume(shiv?'#ff8844':(vas?'#ffb040':'#7ab8ff'));
+      if(fl) ctx.drawImage(cardPic(fl), -b.w*1.6, -b.h*0.30, b.w*1.2, b.h*0.60);
       // Rumpf
       ctx.globalAlpha=0.35; ctx.fillStyle=glow;
       ctx.beginPath(); ctx.ellipse(0,0,b.w*0.95,b.h*0.95,0,0,Math.PI*2); ctx.fill();

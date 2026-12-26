@@ -87,12 +87,12 @@ function glowWarm(){
     try{
       for(let n = 0; n < 4 && i < GLOW_WARM.length; n++, i++){
         const p = GLOW_WARM[i].split('|'), s = glowSprite('rgb(' + p[0] + ')', +p[1]);
-        if(s){ const a0 = ctx.globalAlpha; ctx.globalAlpha = 0.004; ctx.drawImage(s, 0, 0, 1, 1); ctx.globalAlpha = a0; }
+        if(s){ const a0 = ctx.globalAlpha; ctx.globalAlpha = 0.004; ctx.drawImage(cardPic(s), 0, 0, 1, 1); ctx.globalAlpha = a0; }
       }
     }catch(e){ i = GLOW_WARM.length; }
     if(i < GLOW_WARM.length) setTimeout(step, 40);
     else if(typeof fbSprite === 'function') try{   // v295: the fireballs too
-      for(let k = 0; k <= 10; k++){ const f = fbSprite(k/10); if(f){ const a0 = ctx.globalAlpha; ctx.globalAlpha = 0.004; ctx.drawImage(f, 0, 0, 1, 1); ctx.globalAlpha = a0; } }
+      for(let k = 0; k <= 10; k++){ const f = fbSprite(k/10); if(f){ const a0 = ctx.globalAlpha; ctx.globalAlpha = 0.004; ctx.drawImage(cardPic(f), 0, 0, 1, 1); ctx.globalAlpha = a0; } }
     }catch(e){}
     if(i >= GLOW_WARM.length && typeof fxbWarm === 'function') fxbWarm();   // F104 (v304): and the collected effects
   })();
@@ -103,8 +103,75 @@ function glowAdd(x, y, rx, ry, col, alpha, hot){
   if(!(rx > 0) || !(ry > 0) || !(alpha > 0)) return;
   const s = glowSprite(col, hot); if(!s) return;
   ctx.globalAlpha = Math.min(1, alpha);
-  ctx.drawImage(s, x - rx, y - ry, rx*2, ry*2);
+  ctx.drawImage(cardPic(s), x - rx, y - ry, rx*2, ry*2);
 }
+// ── A FINISHED PICTURE STAYS ON THE GRAPHICS CARD (F247, v646) ──
+// The cause of the 20 to 40 frames a second Nightblue Knightmare had in
+// Firefox. Whatever is painted once on a canvas of its own and drawn from
+// then on - glows, stars, smoke, explosions, strips - Firefox hands to the
+// card anew in every single frame: it cannot know that nobody paints on it
+// any more. In a battle of M23 that was some 90 pictures and 40 megabytes a
+// frame, seen in the calls of a real Firefox to the driver. A bitmap cannot
+// change, so it is handed over once and stays. The pixels are the same.
+// Only for a canvas that is finished; one that is painted again must be
+// drawn as it is. Other browsers keep such canvases on the card by themselves.
+let CARD_PICS = typeof navigator !== 'undefined' && /Firefox\//.test(navigator.userAgent || '');
+function cardPic(c){
+  if(!c || !CARD_PICS || !c.getContext) return c;    // an image or a bitmap already
+  if(c._pic) return c._pic;
+  if(!c.width || !c.height) return c;
+  try{
+    const o = new OffscreenCanvas(c.width, c.height);
+    // kept by the processor: a canvas on the card would have to be read back
+    o.getContext('2d', {willReadFrequently: true}).drawImage(c, 0, 0);
+    c._pic = o.transferToImageBitmap();
+  }catch(e){ c._pic = c; }                            // an old Firefox: as before
+  return c._pic;
+}
+
+// ── PREPARED PICTURES INSTEAD OF GRADIENTS AND CLIPS (F247, v646) ──
+// Firefox draws solid colours and pictures on the graphics card. A gradient,
+// a shape cut out with clip() and an outline that turns are painted by the
+// processor and sent to the card, every single one, every frame: measured in
+// Firefox a gradient or a clip costs about 40 times as much as a picture.
+// Anything drawn many times a frame is therefore painted once, here, and
+// drawn as a picture from then on. The look is the same.
+const FADE_SPR = {}, FADE_N = 64, FADE_NT = 12;   // the thin one short: shrunk, a browser would blur its rows
+// a strip that runs from the colour at full strength to share `end` of it.
+// dir: 0 to the right, 1 to the left, 2 down, 3 up (where it fades to)
+// thin: for an upright or level hairline. An unturned picture is cut off at
+// whole pixels, so the line would jump between one and two pixels as its ship
+// moves. Only the middle half is painted; drawn twice as thick as the line,
+// the smoothing between the rows gives the edges a stroke has.
+function fadeStrip(col, end, dir, thin){
+  const k = col + '|' + end + '|' + dir + (thin ? '|t' : '');
+  if(FADE_SPR[k]) return FADE_SPR[k];
+  if(typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'), up = dir > 1, N = thin ? FADE_NT : FADE_N;
+  c.width = up ? 4 : N; c.height = up ? N : 4;
+  const g = c.getContext('2d'), v = glowRGB(col), a = (dir & 1) ? N : 0, b = N - a;
+  const gr = up ? g.createLinearGradient(0, a, 0, b) : g.createLinearGradient(a, 0, b, 0);
+  const q = 'rgba(' + v[0] + ',' + v[1] + ',' + v[2] + ',';
+  gr.addColorStop(0, q + '1)'); gr.addColorStop(1, q + end + ')');
+  g.fillStyle = gr;
+  if(thin && up) g.fillRect(1, 0, 2, N); else if(thin) g.fillRect(0, 1, N, 2);
+  else g.fillRect(0, 0, c.width, c.height);
+  return (FADE_SPR[k] = c);
+}
+// a round gradient: stops [[t, css colour]...] from the circle r0 (share of
+// the radius) out to the rim. Drawn with radSpot(), its edge at radius r.
+const RAD_SPR = {}, RAD_N = 128;
+function radSprite(key, r0, stops){
+  if(RAD_SPR[key]) return RAD_SPR[key];
+  if(typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = c.height = RAD_N;
+  const g = c.getContext('2d'), m = RAD_N/2, gr = g.createRadialGradient(m, m, m*r0, m, m, m);
+  for(const s of stops) gr.addColorStop(s[0], s[1]);
+  g.fillStyle = gr; g.beginPath(); g.arc(m, m, m, 0, Math.PI*2); g.fill();
+  return (RAD_SPR[key] = c);
+}
+function radSpot(spr, x, y, r){ if(spr) ctx.drawImage(cardPic(spr), x - r, y - r, r*2, r*2); }
+
 // Draws one glow, centred, rx by ry (radii), turned by ang. Additive.
 function glowAt(x, y, rx, ry, col, alpha, hot, ang){
   const s = glowSprite(col, hot); if(!s || !(rx > 0) || !(ry > 0) || !(alpha > 0)) return;
@@ -113,9 +180,9 @@ function glowAt(x, y, rx, ry, col, alpha, hot, ang){
   ctx.globalAlpha = a0*Math.min(1, alpha);
   if(ang){
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-    ctx.drawImage(s, -rx, -ry, rx*2, ry*2);
+    ctx.drawImage(cardPic(s), -rx, -ry, rx*2, ry*2);
     ctx.restore();
-  } else ctx.drawImage(s, x - rx, y - ry, rx*2, ry*2);
+  } else ctx.drawImage(cardPic(s), x - rx, y - ry, rx*2, ry*2);
   ctx.globalCompositeOperation = op; ctx.globalAlpha = a0;
 }
 
@@ -173,13 +240,13 @@ function drawBeamRay(x0, y0, ang, len, w, col, alpha, t, fw, fade){
   const F = Math.max(0, Math.min(len, fade || 0)), L0 = len - F;
   const fb = (fw > 0) ? fw : w;
   // the body
-  if(L0 > 0) ctx.drawImage(tex, 0, -w*1.6, L0, w*3.2);
+  if(L0 > 0) ctx.drawImage(cardPic(tex), 0, -w*1.6, L0, w*3.2);
   // the faded end in a few pieces, from full down to nothing
   if(F > 0){
     const n = 6;
     for(let i = 0; i < n; i++){
       ctx.globalAlpha = Math.min(1, alpha)*(1 - (i + 0.5)/n);
-      ctx.drawImage(tex, L0 + F*i/n, -w*1.6, F/n + 0.5, w*3.2);
+      ctx.drawImage(cardPic(tex), L0 + F*i/n, -w*1.6, F/n + 0.5, w*3.2);
     }
   }
   // the flow, moving outward, steady spacing
@@ -187,8 +254,12 @@ function drawBeamRay(x0, y0, ang, len, w, col, alpha, t, fw, fade){
   if(fl){
     const seg = fb*14, off = -((t*fb*0.9) % seg);
     ctx.globalAlpha = Math.min(1, alpha)*0.9;
-    ctx.beginPath(); ctx.rect(0, -w*2, Math.max(0, L0 + F*0.5), w*4); ctx.clip();
-    for(let x = off; x < len; x += seg) ctx.drawImage(fl, x, -w*0.9, seg, w*1.8);
+    // v646: the bands are cut by drawing part of the strip, not with a clip
+    const end = Math.max(0, L0 + F*0.5), sk = fl.width/seg;
+    for(let x = off; x < end; x += seg){
+      const a = Math.max(0, x), b = Math.min(end, x + seg);
+      if(b - a > 0.01) ctx.drawImage(cardPic(fl), (a - x)*sk, 0, (b - a)*sk, fl.height, a, -w*0.9, b - a, w*1.8);
+    }
   }
   ctx.restore();
 }
