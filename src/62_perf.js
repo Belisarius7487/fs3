@@ -34,7 +34,8 @@ function perfFrame(dt, updMs, drawMs, steps){
   // ends after 40 frames and says nothing about 30 frames a second
   if(dt > 0 && typeof PL !== 'undefined' && PL && PL.t >= 0){
     const k = Math.floor(PL.t/(TICK_HZ*PERF_RATE_S)), q = PL.rate = PL.rate || [];
-    const v = q[k] = q[k] || [0, 0, 0]; v[0]++; v[1] += dt; if(dt > PERF_SLOW_MS) v[2]++;
+    const v = q[k] = q[k] || [0, 0, 0, 0, 0]; v[0]++; v[1] += dt; if(dt > PERF_SLOW_MS) v[2]++;
+    v[3] += updMs || 0; v[4] += drawMs || 0;
   }
   messTick(dt);
   if(!(dt > PERF_LAG_MS)) return;
@@ -73,8 +74,12 @@ function perfTick(){
 //   all: as always. nocopy: the 3D ships are drawn but not put into the
 //   picture. no3d: not drawn at all. lowres: a third of the sharpness.
 //   nobeam: no planet beam. nofx: no particles, shots, explosions.
+// v645: gl - the collected effects (65_fxgl.js), looks the same. In his v641
+// log the rate held at 57 to 60 while they were on and fell when a spark had
+// switched them off; since v642 they are off in Firefox and it began at 41.
+// It stands beside 'all', so the two are measured in the same fight.
 const MESS_ON = (typeof urlNum === 'function') ? urlNum('mess', 0, 0, 1) : 0;
-const MESS_MODES = ['all', 'nocopy', 'no3d', 'lowres', 'nobeam', 'nofx'];
+const MESS_MODES = ['all', 'gl', 'nocopy', 'no3d', 'lowres', 'nobeam', 'nofx'];
 const MESS_S = 3;                 // seconds each
 const MESS_SKIP = 0.6;            // the first moment of a part does not count
 let MESS = 'all', MESS_RES = 0;
@@ -101,6 +106,10 @@ function perfLines(r){
     Array.from(r.rate, function(v){ return v && v[1] > 0 ? Math.round(v[0]*1000/v[1]) : '-'; }).join(' '));
   if(r.rate && r.rate.length) L.push('  frames over ' + PERF_SLOW_MS + ' ms in the same spans: ' +
     Array.from(r.rate, function(v){ return v ? v[2] : '-'; }).join(' '));
+  // v645: the game's own work per frame, to tell a busy machine from a costly picture
+  if(r.rate && r.rate.length) L.push('  update/draw in ms per frame, same spans: ' +
+    Array.from(r.rate, function(v){ return v && v[0] ? (v[3]/v[0]).toFixed(1) + '/' + (v[4]/v[0]).toFixed(1) : '-'; }).join(' '));
+  if(r.mess && r.mess.gl) L.push('  collected effects ' + (typeof FXB !== 'undefined' && FXB.ok ? 'worked, ' + FXB.flushes + ' pictures' : 'did not work'));
   if(r.fresh) L.push('  new canvas: ' + r.fresh.join(', '));
   L.push('  lags (frames over ' + PERF_LAG_MS + ' ms): ' + lags.length +
          (lags.length ? ', longest ' + Math.max.apply(null, lags.map(function(x){ return x.ms; })) + ' ms' : ''));

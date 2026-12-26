@@ -109,7 +109,7 @@ const FXB_DISC_R = 28;            // the dot's radius in its 64 pixel picture
 // graphics card first: 50 to 120 ms a frame measured, against 3 to 5 with the
 // 2D path. &fxgl=2 forces it on, to compare.
 const FXB_FOX = typeof navigator !== 'undefined' && /Firefox\//.test(navigator.userAgent || '');
-function fxbOn(){ return !FXB.off && FXB_SWITCH !== 0 && (!FXB_FOX || FXB_SWITCH === 2) && fxbInit(); }
+function fxbOn(){ return !FXB.off && FXB_SWITCH !== 0 && (!FXB_FOX || FXB_SWITCH === 2 || (typeof MESS !== 'undefined' && MESS === 'gl')) && fxbInit(); }
 // A picture's place in the atlas; it is put there the first time it is used.
 // null: the atlas is full.
 function fxbTile(c){

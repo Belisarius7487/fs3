@@ -10351,6 +10351,22 @@ scenario('F247 M23: sparks and a firestorm of their own under the bombardment', 
   r.soundsFitTheShot = r.m === 'charge@-300 beam_shot@0 loop@0 down@1700';
   return r;`);
 
+// v645: the measuring run switches Firefox's collected effects on and off in
+// the same fight, and the log says how long the game's own work took.
+scenario('F247 v645 the measuring run compares the collected effects', 'm=23&mess=1', `
+  const r = {};
+  Object.defineProperty(navigator, 'userAgent', {configurable:true, value:'Mozilla/5.0 Gecko/20100101 Firefox/162.0'});
+  FS.fakeImages(); if(GS === 'title') launchGame(); briefClose(); FS.step(20);
+  const at = {}, u0 = PL.t; paused = true;
+  for(const m of MESS_MODES){ PL.t = (MESS_MODES.indexOf(m)*MESS_S + 1)*TICK_HZ; paused = false; for(let i=0;i<4;i++) perfFrame(20, 3, 7, 1); at[m] = MESS === m; paused = true; }
+  r.everyPart = MESS_MODES.length === 7 && MESS_MODES.every(function(m){ return at[m]; });
+  const L = perfLines(PL);
+  r.inTheLog = L.some(function(l){ return /measured gl: 50 /.test(l); }) && L.some(function(l){ return /measured all: 50 /.test(l); });
+  r.ownWork = L.some(function(l){ return /update\\/draw in ms per frame, same spans: .*\\d\\.\\d\\/\\d/.test(l); });
+  r.diff = L.filter(function(l){ return /measured|ms per frame/.test(l); }).join(' | ').slice(0, 300);
+  return r;
+`, true);
+
 // v644 (Silvio, 25.12.2026): &film=1 leaves the Lucifer and her shot alone in
 // the picture, for a recording. No player, no enemies, no bar, and it runs on.
 scenario('F247 v644 &film=1 leaves only the Lucifer and her shot at the planet', 'm=23&film=1', `
