@@ -28,6 +28,7 @@ function draw(){
   if(GS==='playing' && typeof fxKeepAlive==='function') fxKeepAlive();
   // F104 (v307): first-time work of a mission, in the dark picture of the fade-in
   if(GS==='playing' && typeof WARM_DUE !== 'undefined' && WARM_DUE) missionWarm();
+  if(GS==='title' && typeof titleWarm==='function') titleWarm();   // v647
   if(GS==='playing' && subspaceOn()) drawSubspace();
   else { drawNebula(); drawStars(); drawBodies(); }   // v213: the stars behind the planets
 
@@ -465,7 +466,7 @@ let BOMB_BALL = null;
 function ordPlume(col){                // the exhaust: a wedge, its tip at the left
   if(ORD_PLUME[col]) return ORD_PLUME[col];
   if(typeof document === 'undefined') return null;
-  const c = document.createElement('canvas'); c.width = 48; c.height = 12;
+  const c = stillCanvas(48, 12);
   const g = c.getContext('2d'), gr = g.createLinearGradient(64, 0, 0, 0);
   gr.addColorStop(0,'#ffffff'); gr.addColorStop(0.35, col); gr.addColorStop(1,'rgba(0,0,0,0)');
   g.fillStyle = gr;
@@ -474,7 +475,7 @@ function ordPlume(col){                // the exhaust: a wedge, its tip at the l
 }
 function bombBall(){                   // lit from the upper left
   if(BOMB_BALL || typeof document === 'undefined') return BOMB_BALL;
-  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const c = stillCanvas(64, 64);
   const g = c.getContext('2d'), gr = g.createRadialGradient(22.4, 22.4, 0, 32, 32, 32);
   gr.addColorStop(0,'#445566'); gr.addColorStop(1,'#111122');
   g.fillStyle = gr; g.beginPath(); g.arc(32, 32, 32, 0, Math.PI*2); g.fill();

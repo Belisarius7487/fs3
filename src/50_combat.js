@@ -639,7 +639,7 @@ const WAVEFX = WAVEFXV >= 1, WAVEFX3D = WAVEFXV === 2, WAVEFXS = WAVEFXV === 3;
 let WAVE_BLOB = null;
 function waveBlob(){
   if(WAVE_BLOB) return WAVE_BLOB;
-  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const c = stillCanvas(64, 64);
   const g = c.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32);
   gr.addColorStop(0,'rgba(255,245,220,1)'); gr.addColorStop(0.35,'rgba(255,190,110,0.55)'); gr.addColorStop(1,'rgba(255,120,40,0)');
   g.fillStyle = gr; g.fillRect(0,0,64,64);
@@ -1122,7 +1122,7 @@ function debBake(d, img, w, h){
   if(d.bk && d.bk.k >= k*0.8) return d.bk;
   if(typeof document === 'undefined') return null;
   const bw = Math.ceil((w + DEB_PAD*2)*k), bh = Math.ceil((h + DEB_PAD*2)*k);
-  const c = document.createElement('canvas'); c.width = bw*3; c.height = bh;
+  const c = stillCanvas(bw*3, bh);
   const g = c.getContext('2d');
   const path = function(i){
     g.setTransform(k, 0, 0, k, bw*(i + 0.5), bh/2);

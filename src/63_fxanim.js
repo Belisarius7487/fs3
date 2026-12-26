@@ -43,8 +43,7 @@ let FX_OK = null;
 // rule the additive drawing already followed, only written into the image, so
 // 'source-over' obeys it too.
 function fxAlphaFromBrightness(im){
-  const c = document.createElement('canvas');
-  c.width = im.width; c.height = im.height;
+  const c = stillCanvas(im.width, im.height);
   const g = c.getContext('2d');
   g.drawImage(im, 0, 0);
   const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
@@ -272,7 +271,7 @@ const DUST_CAP = 260;
 let DUST_SPR = null, DUST_TINT = null;
 function dustSprite(){
   if(DUST_SPR || typeof document === 'undefined') return DUST_SPR;
-  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const c = stillCanvas(64, 64);
   const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, 'rgba(158,142,122,0.95)'); gr.addColorStop(0.5, 'rgba(138,124,106,0.55)'); gr.addColorStop(1, 'rgba(120,108,92,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
@@ -284,7 +283,7 @@ function dustTints(){
   if(typeof document === 'undefined' || typeof fxReady !== 'function' || !fxReady() || !FX_IMG.smoke || !FX_IMG.smoke.width) return null;
   const im = FX_IMG.smoke, out = [];
   for(const col of ['rgb(92,66,44)', 'rgb(196,170,134)']){
-    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const c = stillCanvas(im.width, im.height);
     const g = c.getContext('2d');
     g.drawImage(im, 0, 0);
     g.globalCompositeOperation = 'source-atop';

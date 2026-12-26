@@ -10386,6 +10386,26 @@ scenario('F247 v646 a battle in M23 hands Firefox no canvas twice and hardly a g
   return r;
 `, true);
 
+// v647: the first explosions of M23 made two dozen new glows at once, and each
+// was painted on the graphics card and read back for its bitmap.
+scenario('F247 v647 the start of M23 makes no new pictures and reads none back in Firefox', 'm=23', `
+  const r = {};
+  try{ CARD_PICS = true; }catch(e){}
+  FS.fakeImages(); const g0 = GS; GS = 'title'; for(let i=0;i<120;i++) draw(); GS = g0;
+  r.sheetsOnTitle = typeof TITLE_WARM !== 'undefined' && !TITLE_WARM.sheets.length;
+  for(const k of GLOW_WARM){ const p = k.split('|'); glowSprite('rgb(' + p[0] + ')', +p[1]); }
+  if(GS === 'title') launchGame(); briefClose();
+  const old = {}; for(const k in GLOW_SPR) old[k] = 1;
+  perfFrame(20, 1, 1, 1);
+  for(let i=0;i<150;i++){ player.hp = player.maxHp; FS.step(10); draw(); perfFrame(i%2 ? 16 : 33, 1, 1, 1); }
+  const late = Object.keys(GLOW_SPR).filter(function(k){ return !old[k]; });
+  r.late = late.join(' '); r.glowsReady = late.length <= 3;
+  const byCpu = function(c){ const a = c && c.getContext('2d').getContextAttributes(); return !!(a && a.willReadFrequently); };
+  delete GLOW_SPR['128,128,128|0.3'];
+  r.notReadBack = byCpu(glowSprite('rgb(128,128,128)', 0.3)) && byCpu(beamKnot()) && byCpu(beamColumn());
+  r.startInTheLog = perfLines(PL).some(function(l){ return /first 10 s, second by second:( \\d+){10}$/.test(l); });
+  return r;`);
+
 // v645: the measuring run switches Firefox's collected effects on and off in
 // the same fight, and the log says how long the game's own work took.
 scenario('F247 v645 the measuring run compares the collected effects', 'm=23&mess=1', `

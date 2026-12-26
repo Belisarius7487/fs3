@@ -41,7 +41,7 @@ function glowSprite(col, hot){
   if(GLOW_SPR[k]) return GLOW_SPR[k];
   if(typeof document === 'undefined') return null;
   if(typeof perfNote === 'function') perfNote('new glow sprite');
-  const c = document.createElement('canvas'); c.width = c.height = GLOW_N;
+  const c = stillCanvas(GLOW_N, GLOW_N);
   const g = c.getContext('2d'), r = GLOW_N/2;
   const gr = g.createRadialGradient(r, r, 0, r, r, r);
   // a gaussian in steps: no step is visible as an edge
@@ -78,8 +78,40 @@ const GLOW_WARM = [
   '255,48,16|0', '255,48,16|0.5', '255,48,16|0.7', '255,64,48|0',
   '255,80,48|0.5', '255,80,48|0.7', '255,96,0|0.7', '32,224,32|0',
   '64,176,255|0.7', '64,64,64|0.7', '80,80,96|0.7', '96,255,96|0.5',
-  '96,255,96|0.7'
+  '96,255,96|0.7',
+  // v647: the 24 that came with the first explosions of M23, two hitches in
+  // Silvio's Firefox, and those of the following minute
+  '255,255,240|0.6', '128,32,16|0.6', '208,144,255|0', '208,160,255|0.5',
+  '208,160,255|0.6', '208,160,255|0.7', '240,224,255|0.6', '240,224,255|0.7',
+  '240,224,255|0.9', '240,224,255|1', '144,112,176|0.6', '96,64,112|0.6',
+  '255,255,255|0.6', '176,144,112|0.6', '255,208,176|0.6', '112,96,64|0.6',
+  '255,240,224|0.6', '255,240,224|0.9', '255,240,160|0.6', '255,240,160|0.9',
+  '48,32,48|0.6', '48,48,32|0.6', '255,144,32|0.6', '255,192,80|0.6',
+  '224,80,16|0.6', '16,48,16|0.6', '32,112,32|0.6', '64,176,64|0.6',
+  '96,255,96|0.6', '208,255,208|0.6', '208,255,208|0.9', '16,32,96|0.6',
+  '32,80,208|0.6', '64,144,255|0.6', '128,208,255|0.6', '192,240,255|0.6',
+  '192,240,255|0.9', '240,255,255|0.6'
 ];
+// v647: the effect sheets and the glows go onto the card while the title shows,
+// a little in every picture. The warm-up of the mission handed over all of
+// them in one picture, 20 megabytes, and the card was still busy with that
+// when the fight had begun. Called by draw() after its clear: Firefox throws
+// away what was drawn before it.
+const TITLE_WARM = {n: 0, seen: {}, sheets: ['smoke', 'exp05', 'exp20', 'trail', 'shock']};
+function titleWarm(){
+  if(!CARD_PICS || !TITLE_WARM.sheets.length) return;
+  const put = function(c){ ctx.drawImage(cardPic(c), 0, 0, 2, 2); };
+  ctx.save();
+  try{
+    ctx.globalAlpha = 0.004;                        // 1/255: less and nothing is drawn
+    let k = 0;
+    for(const g in GLOW_SPR){ if(TITLE_WARM.seen[g]) continue; TITLE_WARM.seen[g] = 1; put(GLOW_SPR[g]); if(++k >= 6) break; }
+    if(!k && ++TITLE_WARM.n % 5 === 0 && fxReady()){
+      const im = FX_IMG[TITLE_WARM.sheets.shift()]; if(im && im.width) put(im);
+    }
+  }catch(e){ TITLE_WARM.sheets.length = 0; }
+  ctx.restore();
+}
 function glowWarm(){
   if(typeof document === 'undefined' || typeof ctx === 'undefined') return;
   let i = 0;
@@ -115,6 +147,14 @@ function glowAdd(x, y, rx, ry, col, alpha, hot){
 // change, so it is handed over once and stays. The pixels are the same.
 // Only for a canvas that is finished; one that is painted again must be
 // drawn as it is. Other browsers keep such canvases on the card by themselves.
+// v647: and it is painted by the processor from the start. Painted on the card,
+// making the bitmap has to read it back, and that waits until the card has
+// done everything it was given before.
+function stillCanvas(w, h){
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  if(CARD_PICS) try{ c.getContext('2d', {willReadFrequently: true}); }catch(e){}   // getContext('2d') gives this one from now on
+  return c;
+}
 let CARD_PICS = typeof navigator !== 'undefined' && /Firefox\//.test(navigator.userAgent || '');
 function cardPic(c){
   if(!c || !CARD_PICS || !c.getContext) return c;    // an image or a bitmap already
@@ -164,7 +204,7 @@ const RAD_SPR = {}, RAD_N = 128;
 function radSprite(key, r0, stops){
   if(RAD_SPR[key]) return RAD_SPR[key];
   if(typeof document === 'undefined') return null;
-  const c = document.createElement('canvas'); c.width = c.height = RAD_N;
+  const c = stillCanvas(RAD_N, RAD_N);
   const g = c.getContext('2d'), m = RAD_N/2, gr = g.createRadialGradient(m, m, m*r0, m, m, m);
   for(const s of stops) gr.addColorStop(s[0], s[1]);
   g.fillStyle = gr; g.beginPath(); g.arc(m, m, m, 0, Math.PI*2); g.fill();
@@ -197,7 +237,7 @@ function beamTex(col){
   if(BEAM_TEX[col]) return BEAM_TEX[col];
   if(typeof document === 'undefined') return null;
   if(typeof perfNote === 'function') perfNote('new beam texture');
-  const c = document.createElement('canvas'); c.width = 4; c.height = 64;
+  const c = stillCanvas(4, 64);
   const g = c.getContext('2d'), [R, G, B] = glowRGB(col);
   const gr = g.createLinearGradient(0, 0, 0, 64);
   for(let i = 0; i <= 16; i++){
@@ -214,7 +254,7 @@ function beamTex(col){
 function beamFlow(col){
   if(BEAM_FLOW[col]) return BEAM_FLOW[col];
   if(typeof document === 'undefined') return null;
-  const c = document.createElement('canvas'); c.width = 128; c.height = 32;
+  const c = stillCanvas(128, 32);
   const g = c.getContext('2d'), [R, G, B] = glowRGB(col);
   for(let x = 0; x < 128; x++){
     const v = 0.5 + 0.30*Math.sin(x/128*Math.PI*2*3) + 0.20*Math.sin(x/128*Math.PI*2*7 + 1.3);

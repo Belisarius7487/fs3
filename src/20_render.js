@@ -1401,7 +1401,7 @@ const BEAM_HALF = 3.32, BEAM_THIN = 0.13;    // BEAM_THIN: far end to near end
 let BEAM_COLUMN = null;
 function beamColumn(){
   if(BEAM_COLUMN) return BEAM_COLUMN;
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const c = stillCanvas(1024, 512);
   const q = c.getContext('2d'), L = c.width, M = c.height/2, SH = 18;
   q.globalCompositeOperation = 'lighter';
   for(let i=0;i<SH;i++){
@@ -1428,7 +1428,7 @@ function bombardBand(x0, y0, x1, y1, w0, run){
 let BEAM_KNOT = null;
 function beamKnot(){
   if(BEAM_KNOT) return BEAM_KNOT;
-  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const c = stillCanvas(128, 128);
   const q = c.getContext('2d'), g = q.createRadialGradient(64, 64, 0, 64, 64, 64);
   g.addColorStop(0, 'rgba(255,232,190,1)'); g.addColorStop(1, 'rgba(255,150,60,0)');
   q.fillStyle = g; q.fillRect(0, 0, 128, 128);
@@ -1545,7 +1545,7 @@ function bmStreak(heat){
   const k = Math.max(0, Math.min(5, Math.round(heat*5)));
   if(BM_STREAK[k]) return BM_STREAK[k];
   const h = k/5, g = Math.round(90 + 160*h), b = Math.round(20 + 190*Math.pow(h, 2.2));
-  const c = document.createElement('canvas'); c.width = 64; c.height = 16;
+  const c = stillCanvas(64, 16);
   const q = c.getContext('2d'), gr = q.createLinearGradient(0, 0, 60, 0);
   gr.addColorStop(0, 'rgba(255,'+Math.round(g*0.5)+',10,0)'); gr.addColorStop(1, 'rgba(255,'+g+','+b+',1)');
   q.fillStyle = gr;
@@ -1619,8 +1619,7 @@ function bmGround(img, meta){
 const BM_LUMS = [14, 32, 54, 80, 112, 150];
 function bmDust(o, l){
   if(o.sheets[l]) return o.sheets[l];
-  const im = FX_IMG.smoke, c = document.createElement('canvas');
-  c.width = Math.round(im.width/3); c.height = Math.round(im.height/3);
+  const im = FX_IMG.smoke, c = stillCanvas(Math.round(im.width/3), Math.round(im.height/3));
   const q = c.getContext('2d'), h = o.hue, k = BM_LUMS[l]/(h[0]*0.3 + h[1]*0.59 + h[2]*0.11);
   q.imageSmoothingQuality = 'high';
   q.drawImage(im, 0, 0, c.width, c.height);
@@ -1633,7 +1632,7 @@ function bmDust(o, l){
 let BM_FIRE = null;
 function bmFire(){
   if(BM_FIRE) return BM_FIRE;
-  const im = FX_IMG.exp05, c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const im = FX_IMG.exp05, c = stillCanvas(im.width, im.height);
   const q = c.getContext('2d'); q.drawImage(im, 0, 0);
   q.globalCompositeOperation = 'multiply'; q.fillStyle = 'rgb(255,158,84)'; q.fillRect(0, 0, c.width, c.height);
   q.globalCompositeOperation = 'destination-in'; q.drawImage(im, 0, 0);   // multiply fills what was see-through
@@ -1645,7 +1644,7 @@ let BM_SCORCH = null, BM_LAND = null;
 const BM_LIGHTS = {};
 function bmScorch(flat){
   if(BM_SCORCH && BM_SCORCH.flat === flat) return BM_SCORCH;
-  const c = document.createElement('canvas'); c.width = c.height = BM_LN;
+  const c = stillCanvas(BM_LN, BM_LN);
   const q = c.getContext('2d'), K = BM_LN/(2*BM_HALF), H = bmHash;
   for(let i=0;i<18;i++){
     const a = H(i+300)*6.283, d = 0.16*Math.sqrt(H(i+310)), r = (0.06 + 0.08*H(i+320))*K;
@@ -1694,7 +1693,7 @@ function bmLand(flat, img, meta, bx, by, th){
         q[i+3] = 255;
       }
       g.putImageData(im, 0, 0);
-      const out = document.createElement('canvas'); out.width = out.height = N;
+      const out = stillCanvas(N, N);
       out.getContext('2d').drawImage(g.canvas, 0, 0);
       return out;
     });
@@ -1703,7 +1702,7 @@ function bmLand(flat, img, meta, bx, by, th){
 }
 function bmLight(col){
   if(BM_LIGHTS[col]) return BM_LIGHTS[col];
-  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const c = stillCanvas(64, 64);
   const q = c.getContext('2d'), g = q.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, 'rgba('+col+',1)'); g.addColorStop(0.35, 'rgba('+col+',0.42)'); g.addColorStop(1, 'rgba('+col+',0)');
   q.fillStyle = g; q.fillRect(0, 0, 64, 64);
@@ -2150,7 +2149,7 @@ function fbSprite(a){
   const k = Math.round(a*10);
   if(FB_SPR[k]) return FB_SPR[k];
   if(typeof document === 'undefined') return null;
-  const aa = k/10, c = document.createElement('canvas'); c.width = c.height = FB_N;
+  const aa = k/10, c = stillCanvas(FB_N, FB_N);
   const g = c.getContext('2d'), r = FB_N/2, gr = g.createRadialGradient(r, r, 0, r, r, r);
   gr.addColorStop(0,'rgba(255,255,255,1)');
   gr.addColorStop(0.25,'rgba(255,240,100,'+aa+')');

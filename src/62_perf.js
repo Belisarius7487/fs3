@@ -7,6 +7,7 @@
 const PERF_LAG_MS = 50;           // a frame longer than this counts as a lag
 const PERF_LOOK_MS = 1000;        // what happened this long before it is listed with it
 const PERF_SLOW_MS = 25;          // a frame longer than this is counted with the rate (v642)
+const PERF_START_S = 10;          // the first seconds one by one
 const PERF_RATE_S = 5;            // the frame rate is noted for so many seconds each
 const PERF_EV_MAX = 300;          // recent events kept
 let PERF_EV = [];
@@ -36,6 +37,9 @@ function perfFrame(dt, updMs, drawMs, steps){
     const k = Math.floor(PL.t/(TICK_HZ*PERF_RATE_S)), q = PL.rate = PL.rate || [];
     const v = q[k] = q[k] || [0, 0, 0, 0, 0]; v[0]++; v[1] += dt; if(dt > PERF_SLOW_MS) v[2]++;
     v[3] += updMs || 0; v[4] += drawMs || 0;
+    // v647: the start second by second, that is where Firefox still stuttered
+    const t1 = Math.floor(PL.t/TICK_HZ);
+    if(t1 < PERF_START_S){ const z = PL.start = PL.start || []; z[t1] = (z[t1] || 0) + (dt > PERF_SLOW_MS ? 1 : 0); }
   }
   messTick(dt);
   if(!(dt > PERF_LAG_MS)) return;
@@ -106,6 +110,7 @@ function perfLines(r){
     Array.from(r.rate, function(v){ return v && v[1] > 0 ? Math.round(v[0]*1000/v[1]) : '-'; }).join(' '));
   if(r.rate && r.rate.length) L.push('  frames over ' + PERF_SLOW_MS + ' ms in the same spans: ' +
     Array.from(r.rate, function(v){ return v ? v[2] : '-'; }).join(' '));
+  if(r.start) L.push('  of those in the first ' + PERF_START_S + ' s, second by second: ' + Array.from(r.start, function(v){ return v || 0; }).join(' '));
   // v645: the game's own work per frame, to tell a busy machine from a costly picture
   if(r.rate && r.rate.length) L.push('  update/draw in ms per frame, same spans: ' +
     Array.from(r.rate, function(v){ return v && v[0] ? (v[3]/v[0]).toFixed(1) + '/' + (v[4]/v[0]).toFixed(1) : '-'; }).join(' '));
