@@ -10406,19 +10406,31 @@ scenario('F247 v647 the start of M23 makes no new pictures and reads none back i
   r.startInTheLog = perfLines(PL).some(function(l){ return /first 10 s, second by second:( \\d+){10}$/.test(l); });
   return r;`);
 
-// v645: the measuring run switches Firefox's collected effects on and off in
-// the same fight, and the log says how long the game's own work took.
-scenario('F247 v645 the measuring run compares the collected effects', 'm=23&mess=1', `
+// v648: the measuring run compares an empty picture and the handing over of
+// before v646 with the game as it is (v645: the collected effects, which had
+// their answer), and the log names the card and the speed of the machine.
+scenario('F247 v648 the measuring run knows an empty picture and names the machine', 'm=23&mess=1', `
   const r = {};
-  Object.defineProperty(navigator, 'userAgent', {configurable:true, value:'Mozilla/5.0 Gecko/20100101 Firefox/162.0'});
+  try{ CARD_PICS = true; }catch(e){}
   FS.fakeImages(); if(GS === 'title') launchGame(); briefClose(); FS.step(20);
-  const at = {}, u0 = PL.t; paused = true;
-  for(const m of MESS_MODES){ PL.t = (MESS_MODES.indexOf(m)*MESS_S + 1)*TICK_HZ; paused = false; for(let i=0;i<4;i++) perfFrame(20, 3, 7, 1); at[m] = MESS === m; paused = true; }
-  r.everyPart = MESS_MODES.length === 7 && MESS_MODES.every(function(m){ return at[m]; });
+  const at = {}, n = {}, D = ctx.drawImage; paused = true;
+  for(const m of MESS_MODES){
+    PL.t = (MESS_MODES.indexOf(m)*MESS_S + 1)*TICK_HZ; paused = false;
+    for(let i=0;i<4;i++) perfFrame(20, 3, 7, 1);
+    at[m] = MESS === m; paused = true;
+    let k = 0, own = 0; ctx.drawImage = function(a){ k++; if(a instanceof HTMLCanvasElement) own++; return D.apply(ctx, arguments); };
+    draw(); draw(); ctx.drawImage = D; n[m] = [k, own];
+  }
+  r.everyPart = MESS_MODES.length === 6 && MESS_MODES.every(function(m){ return at[m]; });
+  r.emptyIsEmpty = !!n.empty && n.empty[0] === 0 && n.all[0] > 10;
+  r.oldWay = !!n.oldpics && n.oldpics[1] > n.all[1];
+  paused = false; PL.t = TICK_HZ; perfFrame(20, 3, 7, 1); paused = true;
+  r.backToNormal = MESS === 'all' && CARD_PICS === true;
   const L = perfLines(PL);
-  r.inTheLog = L.some(function(l){ return /measured gl: 50 /.test(l); }) && L.some(function(l){ return /measured all: 50 /.test(l); });
+  r.inTheLog = L.some(function(l){ return /measured empty: 50 /.test(l); }) && L.some(function(l){ return /measured all: 50 /.test(l); });
+  r.machine = L.some(function(l){ return /card .+, test sum [\\d.]+ ms, \\d+ cores/.test(l); });
   r.ownWork = L.some(function(l){ return /update\\/draw in ms per frame, same spans: .*\\d\\.\\d\\/\\d/.test(l); });
-  r.diff = L.filter(function(l){ return /measured|ms per frame/.test(l); }).join(' | ').slice(0, 300);
+  r.diff = JSON.stringify(n) + L.filter(function(l){ return /measured|card/.test(l); }).join(' | ').slice(0, 300);
   return r;
 `, true);
 

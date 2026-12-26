@@ -83,16 +83,42 @@ function perfTick(){
 // switched them off; since v642 they are off in Firefox and it began at 41.
 // It stands beside 'all', so the two are measured in the same fight.
 const MESS_ON = (typeof urlNum === 'function') ? urlNum('mess', 0, 0, 1) : 0;
-const MESS_MODES = ['all', 'gl', 'nocopy', 'no3d', 'lowres', 'nobeam', 'nofx'];
+// v648 (Knightmare, v647: 22 frames a second from the first second to the last,
+// in an empty scene too): gl, nocopy and nobeam have had their answer and gave
+// way to two others.
+//   empty: nothing but black, the game goes on underneath. As slow as 'all'
+//   means the browser or the machine is slow, not the picture.
+//   oldpics: pictures handed over as before v646.
+const MESS_MODES = ['all', 'empty', 'oldpics', 'no3d', 'lowres', 'nofx'];
 const MESS_S = 3;                 // seconds each
 const MESS_SKIP = 0.6;            // the first moment of a part does not count
-let MESS = 'all', MESS_RES = 0;
+let MESS = 'all', MESS_RES = 0, MESS_PICS = false;
+// What the game runs on, for the log: a graphics card's name shows when the
+// browser paints without one, the fixed sum shows a slowed down processor.
+let MACHINE = null;
+function machineLine(){
+  if(MACHINE) return MACHINE;
+  let card = '?', ms = 0;
+  try{
+    const gl = F3D.gl, x = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    if(gl) card = String((x && gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER)).slice(0, 90);
+  }catch(e){}
+  for(let n = 0; n < 3; n++){                        // the best of three: the first is not compiled yet
+    const t0 = perfNow(); let a = 1;
+    for(let i = 0; i < 2000000; i++) a = (a*16807) % 2147483647;
+    const t = perfNow() - t0; if(a > 0 && (!n || t < ms)) ms = t;
+  }
+  return (MACHINE = 'card ' + card + ', test sum ' + ms.toFixed(1) + ' ms, ' +
+    ((typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || '?') + ' cores');
+}
 function messTick(dt){
   if(!MESS_ON || typeof PL === 'undefined' || !PL || !(PL.t >= 0)) return;
   const s = PL.t/TICK_HZ, m = MESS_MODES[Math.floor(s/MESS_S) % MESS_MODES.length];
   if(m !== MESS){
     if(m === 'lowres'){ MESS_RES = MAX_RES; MAX_RES = 1; applyResolution(); }
     else if(MESS === 'lowres'){ MAX_RES = MESS_RES; applyResolution(); }
+    if(m === 'oldpics'){ MESS_PICS = CARD_PICS; CARD_PICS = false; }
+    else if(MESS === 'oldpics') CARD_PICS = MESS_PICS;
     MESS = m; return;
   }
   if(s % MESS_S < MESS_SKIP || !(dt > 0)) return;
@@ -104,6 +130,7 @@ function perfLines(r){
   const L = [];
   const lags = r.lags || [];
   if(typeof CVS !== 'undefined' && CVS.width) L.push('  picture ' + CVS.width + 'x' + CVS.height + ', ' + ((typeof navigator !== 'undefined' && /(Firefox|Chrome|Safari)\/\d+/.exec(navigator.userAgent)) || ['?'])[0]);
+  if(typeof CVS !== 'undefined' && CVS.width) L.push('  ' + machineLine());
   if(r.mess) for(const m of MESS_MODES) if(r.mess[m]) L.push('  measured ' + m + ': ' +
     Array.from(r.mess[m], function(v){ return v && v[1] > 0 ? Math.round(v[0]*1000/v[1]) : '-'; }).join(' ') + ' frames per second');
   if(r.rate && r.rate.length) L.push('  frames per second, every ' + PERF_RATE_S + ' s: ' +

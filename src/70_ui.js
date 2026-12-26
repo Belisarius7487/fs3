@@ -24,6 +24,7 @@ function draw(){
   ctx.setLineDash([]);
   if(DIAG_TRACE) diagTraceStart();
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  if(GS==='playing' && MESS==='empty') return;          // measuring run (62_perf.js)
   // F104 (v306): keeps the browser's graphics process from stalling once a second
   if(GS==='playing' && typeof fxKeepAlive==='function') fxKeepAlive();
   // F104 (v307): first-time work of a mission, in the dark picture of the fade-in
