@@ -428,6 +428,7 @@ function f3dInit(){
     if(!gl) return false;
     const deriv = !!gl.getExtension('OES_standard_derivatives');
     gl.getExtension('OES_element_index_uint');
+    F3D.vaoX = gl.getExtension('OES_vertex_array_object');   // F247 (v649), see f3dPartBind
     const vs = 'attribute vec3 aP; attribute vec3 aN; attribute vec2 aT;'
       + 'uniform mat4 uM; uniform mat4 uVP; varying vec3 vW; varying vec3 vN; varying vec2 vT; varying vec3 vP; varying vec3 vMN;'
       + 'void main(){ vec4 w = uM*vec4(aP,1.0); vW = w.xyz; vN = mat3(uM)*aN; vT = aT*3.99994-1.0; vP = aP; vMN = aN; gl_Position = uVP*w; }';
@@ -1129,12 +1130,33 @@ function f3dBox(items, beams){
   if((sx1 - sx0)*(sy1 - sy0) > 0.6*W*H) return null;   // nearly all of it anyway
   return {x: sx0, y: sy0, w: sx1 - sx0, h: sy1 - sy0};
 }
+// F247 (v649): how a part's four buffers lie is kept with the part in one
+// object of the card (a vertex array) and named with one call instead of
+// ten, and within a ship nothing is set again that is set already. Every
+// call into WebGL is checked and passed on by Firefox one at a time: a
+// battle of M23 made some 1900 a frame, and leaving the 3D ships out gave
+// Nightblue Knightmare 10 to 15 frames a second. The picture is the same.
+// Bound only while the hull is drawn; everything else that draws or uploads
+// here sets its own buffers and must find none bound.
+function f3dPartBind(p){
+  const gl = F3D.gl, loc = F3D.loc, X = MESS === 'oldgl' ? null : F3D.vaoX;
+  if(X && p.vao){ X.bindVertexArrayOES(p.vao); return; }
+  if(X){ p.vao = X.createVertexArrayOES(); X.bindVertexArrayOES(p.vao); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, p.pos); gl.enableVertexAttribArray(loc.aP);
+  gl.vertexAttribPointer(loc.aP, 3, gl.SHORT, true, 6, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, p.nrm); gl.enableVertexAttribArray(loc.aN);
+  gl.vertexAttribPointer(loc.aN, 3, gl.BYTE, true, 4, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, p.uv); gl.enableVertexAttribArray(loc.aT);
+  gl.vertexAttribPointer(loc.aT, 2, gl.UNSIGNED_SHORT, true, 4, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, p.idx);
+}
 function f3dRender(items, warm, beams){
   if(MESS === 'no3d') return;                          // measuring run (62_perf.js)
   const gl = F3D.gl, can = F3D.can, loc = F3D.loc;
   const pw = (typeof CVS !== 'undefined' && CVS.width) || Math.round(W), ph = (typeof CVS !== 'undefined' && CVS.height) || Math.round(H);
   if(can.width !== pw || can.height !== ph){ can.width = pw; can.height = ph; }
   gl.viewport(0, 0, pw, ph);
+  if(F3D.vaoX) F3D.vaoX.bindVertexArrayOES(null);      // should a hull have broken off half-way
   // F104 (v296): only the part the batch covers is cleared and copied
   let bx = null;
   if(!warm){ try{ bx = f3dBox(items, beams); }catch(eb){ bx = null; } }
@@ -1199,7 +1221,11 @@ function f3dRender(items, warm, beams){
     else gl.uniform3f(loc.uClip, 0, 0, 1);
     if(it.a < 1){ gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } else gl.disable(gl.BLEND);
     const DN = L.head && L.head.nodes;
+    // what this ship's last part has set (the damage picture above, the
+    // flames and the shield below use the texture units too: anew per ship)
+    let uK = -1, uN = -1, uG = -1, b0 = null, b1 = null, b2 = null;
     for(const p of L.parts){
+      if(MESS === 'oldgl'){ uK = uN = uG = -1; b0 = b1 = b2 = null; }   // measuring run (62_perf.js)
       // v202: debris pieces only fly when she breaks up (it.deb: that piece)
       if(it.deb != null){ if(p.node !== it.deb) continue; }
       else if(p.node && DN && DN[p.node] && DN[p.node].k === 'deb') continue;
@@ -1222,26 +1248,23 @@ function f3dRender(items, warm, beams){
       else if(!NM && curNode === -2){ curNode = -1; gl.uniformMatrix4fv(loc.uM, false, M0); }
       const tx = L.tex[p.tex] || {};
       const kind = p.kind === 'tex' && tx.c ? 0 : (p.kind === 'glass' ? 2 : 1);
-      gl.uniform1f(loc.uKind, kind);
-      gl.uniform1f(loc.uHasN, kind === 0 && tx.n ? 1 : 0);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx.c || F3D.white);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tx.n || F3D.flatN);
+      const hasN = kind === 0 && tx.n ? 1 : 0, t0 = tx.c || F3D.white, t1 = tx.n || F3D.flatN;
+      if(kind !== uK) gl.uniform1f(loc.uKind, uK = kind);
+      if(hasN !== uN) gl.uniform1f(loc.uHasN, uN = hasN);
+      if(t0 !== b0){ b0 = t0; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t0); }
+      if(t1 !== b1){ b1 = t1; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t1); }
       const ga = tx.ga && F3D_GANIM[p.tex];
       if(ga){
         const f = Math.floor(now*ga.fps) % ga.n, cell = (tx.gaw || 2048)/ga.cols;
         gl.uniform3f(loc.uGA, ga.cols, ga.rows, 0.5/cell);
-        gl.uniform3f(loc.uGF, f % ga.cols, Math.floor(f/ga.cols), 1);
-      } else gl.uniform3f(loc.uGF, 0, 0, 0);
-      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ga ? tx.ga : (tx.g || F3D.black));
-      gl.bindBuffer(gl.ARRAY_BUFFER, p.pos); gl.enableVertexAttribArray(loc.aP);
-      gl.vertexAttribPointer(loc.aP, 3, gl.SHORT, true, 6, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, p.nrm); gl.enableVertexAttribArray(loc.aN);
-      gl.vertexAttribPointer(loc.aN, 3, gl.BYTE, true, 4, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, p.uv); gl.enableVertexAttribArray(loc.aT);
-      gl.vertexAttribPointer(loc.aT, 2, gl.UNSIGNED_SHORT, true, 4, 0);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, p.idx);
+        gl.uniform3f(loc.uGF, f % ga.cols, Math.floor(f/ga.cols), 1); uG = 1;
+      } else if(uG !== 0){ uG = 0; gl.uniform3f(loc.uGF, 0, 0, 0); }
+      const t2 = ga ? tx.ga : (tx.g || F3D.black);
+      if(t2 !== b2){ b2 = t2; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t2); }
+      f3dPartBind(p);
       gl.drawElements(gl.TRIANGLES, p.n, p.big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
     }
+    if(F3D.vaoX) F3D.vaoX.bindVertexArrayOES(null);
     // v208: her engine flames (FUEL), then v205: her shield where it was
     // hit, over her hull. They do not mark the stencil: a beam beside her
     // hull is in open space, not on her.

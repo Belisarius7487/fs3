@@ -76,7 +76,7 @@ function perfTick(){
 // seconds each and in turn, and the log lists the frame rate of every part.
 // Ships or effects vanish for those moments, that is what it is for.
 //   all: as always. nocopy: the 3D ships are drawn but not put into the
-//   picture. no3d: not drawn at all. lowres: a third of the sharpness.
+//   picture. no3d: not drawn at all.
 //   nobeam: no planet beam. nofx: no particles, shots, explosions.
 // v645: gl - the collected effects (65_fxgl.js), looks the same. In his v641
 // log the rate held at 57 to 60 while they were on and fell when a spark had
@@ -89,10 +89,16 @@ const MESS_ON = (typeof urlNum === 'function') ? urlNum('mess', 0, 0, 1) : 0;
 //   empty: nothing but black, the game goes on underneath. As slow as 'all'
 //   means the browser or the machine is slow, not the picture.
 //   oldpics: pictures handed over as before v646.
-const MESS_MODES = ['all', 'empty', 'oldpics', 'no3d', 'lowres', 'nofx'];
+// v649: his answer - empty held 60, so browser and machine are fine, oldpics
+// had half the rate of 'all', the sharpness made no difference, the 3D ships
+// took 10 to 15 frames. What is asked now:
+//   oldgl: the ships' parts handed to the card as before v649 (f3dPartBind).
+//   nocopy again: with the pictures out of the way it can show.
+//   nohud: without the bar at the top.
+const MESS_MODES = ['all', 'oldgl', 'no3d', 'nocopy', 'nofx', 'nohud'];
 const MESS_S = 3;                 // seconds each
 const MESS_SKIP = 0.6;            // the first moment of a part does not count
-let MESS = 'all', MESS_RES = 0, MESS_PICS = false;
+let MESS = 'all';
 // What the game runs on, for the log: a graphics card's name shows when the
 // browser paints without one, the fixed sum shows a slowed down processor.
 let MACHINE = null;
@@ -114,13 +120,7 @@ function machineLine(){
 function messTick(dt){
   if(!MESS_ON || typeof PL === 'undefined' || !PL || !(PL.t >= 0)) return;
   const s = PL.t/TICK_HZ, m = MESS_MODES[Math.floor(s/MESS_S) % MESS_MODES.length];
-  if(m !== MESS){
-    if(m === 'lowres'){ MESS_RES = MAX_RES; MAX_RES = 1; applyResolution(); }
-    else if(MESS === 'lowres'){ MAX_RES = MESS_RES; applyResolution(); }
-    if(m === 'oldpics'){ MESS_PICS = CARD_PICS; CARD_PICS = false; }
-    else if(MESS === 'oldpics') CARD_PICS = MESS_PICS;
-    MESS = m; return;
-  }
+  if(m !== MESS){ MESS = m; return; }
   if(s % MESS_S < MESS_SKIP || !(dt > 0)) return;
   const q = PL.mess = PL.mess || {}, v = q[m] = q[m] || [], k = Math.floor(s/MESS_S/MESS_MODES.length);
   const w = v[k] = v[k] || [0, 0]; w[0]++; w[1] += dt;

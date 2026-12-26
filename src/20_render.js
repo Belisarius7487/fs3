@@ -2224,6 +2224,10 @@ function drawPartsSolid(G, gl){
     if(gl && p.type!=='ring' && p.type!=='smoke' && !p.free) continue;
     if(!partSeen(p)) continue;
     a=p.ml>0?Math.max(0,Math.min(1,p.life/p.ml)):1;
+    // F247 (v649): sparks lie next to each other in the list by the dozen and
+    // are all additive. Each one switched the way of drawing four times, and
+    // every switch ends what the card can draw in one go.
+    if(p.type!=='hspk') ctx.globalCompositeOperation='source-over';
     if(p.type==='ring'){
       var rp=Math.pow(1-(p.life/p.ml),0.5);
       var rr=p.r+(p.maxR-p.r)*rp;
@@ -2248,7 +2252,6 @@ function drawPartsSolid(G, gl){
       ctx.beginPath();ctx.arc(p.x,p.y,sq*0.55,0,Math.PI*2);ctx.fill();
     } else if(p.free){
       dmgDrawPart(p, a);
-      ctx.globalCompositeOperation='source-over';
     } else if(p.type==='smoke'){
       var tp2=1-(p.life/p.ml);
       var v=p.v||50;
@@ -2260,6 +2263,7 @@ function drawPartsSolid(G, gl){
       ctx.beginPath();ctx.arc(p.x,p.y,sr2,0,Math.PI*2);ctx.fill();
     }
   }
+  ctx.globalCompositeOperation='source-over';
 }
 // F104 (v304): the same three passes as drawParts(), but fireballs, glows
 // and debris cores are collected (fxbPut, 65_fxgl.js) and drawn in one
@@ -3289,6 +3293,9 @@ function dmgDrawPart(p, a){
     const ci = Math.min(n, Math.max(0, Math.round((1 - h)*n))), col = R[ci], hot = R[Math.max(0, ci - 1)];
     const al = Math.min(1, 0.2 + 1.1*h)*fl;
     if(al < 0.03) return;
+    // F247 (v649): stays additive for the next one (drawPartsSolid sets it back)
+    const a0 = ctx.globalAlpha;
+    ctx.globalCompositeOperation = 'lighter';
     if(p.heat){
       // F190 (v483): the glow of the plating under a beam - swells for a few
       // steps, then cools from yellow through orange
@@ -3299,14 +3306,13 @@ function dmgDrawPart(p, a){
     if(p.flash){
       const r = p.sz*G*(0.4 + 0.6*a);
       glowAt(p.x, p.y, r*3.2, r*3.2, R[1], al*0.55, 0.9);
+      ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = al; ctx.fillStyle = R[0];
       ctx.beginPath(); ctx.arc(p.x, p.y, r*0.55, 0, Math.PI*2); ctx.fill();
       ctx.globalAlpha = 1;
       return;
     }
     const w = p.sz*G, tx = p.x - p.vx*3.2, ty = p.y - p.vy*3.2;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
     if(Math.abs(tx - p.x) + Math.abs(ty - p.y) > w*0.8){
       // F247 (v646): a prepared strip instead of a gradient per spark, and
       // the round end at the head as half a disc (61_glow.js)
@@ -3323,7 +3329,7 @@ function dmgDrawPart(p, a){
     }
     ctx.globalAlpha = al; ctx.fillStyle = hot;
     ctx.beginPath(); ctx.arc(p.x, p.y, w*0.75, 0, Math.PI*2); ctx.fill();
-    ctx.restore();
+    ctx.globalAlpha = a0;
     glowAt(p.x, p.y, w*3, w*3, col, al*0.3, 0.6);
     return;
   }

@@ -24,7 +24,6 @@ function draw(){
   ctx.setLineDash([]);
   if(DIAG_TRACE) diagTraceStart();
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  if(GS==='playing' && MESS==='empty') return;          // measuring run (62_perf.js)
   // F104 (v306): keeps the browser's graphics process from stalling once a second
   if(GS==='playing' && typeof fxKeepAlive==='function') fxKeepAlive();
   // F104 (v307): first-time work of a mission, in the dark picture of the fade-in
@@ -321,7 +320,7 @@ function draw(){
   // The shake must not reach the instruments, so the transform is put
   // back before the strip is drawn.
   ctx.setTransform(RES_X, 0, 0, RES_Y, 0, 0);
-  drawHUD();
+  if(MESS !== 'nohud') drawHUD();                        // measuring run (62_perf.js)
   drawPtsMsgs();                          // F234: in the bar
   // Blackout is drawn over the strip rather than skipping it, so the
   // instruments visibly fail instead of quietly disappearing.

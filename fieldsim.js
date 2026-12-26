@@ -10406,28 +10406,65 @@ scenario('F247 v647 the start of M23 makes no new pictures and reads none back i
   r.startInTheLog = perfLines(PL).some(function(l){ return /first 10 s, second by second:( \\d+){10}$/.test(l); });
   return r;`);
 
-// v648: the measuring run compares an empty picture and the handing over of
-// before v646 with the game as it is (v645: the collected effects, which had
-// their answer), and the log names the card and the speed of the machine.
-scenario('F247 v648 the measuring run knows an empty picture and names the machine', 'm=23&mess=1', `
+// v649: Nightblue Knightmare's measuring run said the number of things handed
+// to the card is what counts, not the size of the picture: the parts of a 3D
+// ship take a handful of calls each and a row of sparks is drawn in one go.
+scenario('F247 v649 a 3D ship and a row of sparks take few calls to the card', 'm=23', `
   const r = {};
-  try{ CARD_PICS = true; }catch(e){}
+  FS.fakeImages(); if(GS === 'title') launchGame(); briefClose(); FS.step(20); paused = true;
+  // a hull of 20 parts with one texture, on a card that only counts
+  const n = {}, tot = function(){ let k = 0; for(const q in n) k += n[q]; return k; };
+  const gl = new Proxy({}, {get: function(t, k){ return typeof k === 'string' && /^[A-Z0-9_]+$/.test(k) ? k : function(){ n[k] = (n[k]||0) + 1; return {}; }; }});
+  F3D.gl = gl; F3D.can = document.createElement('canvas'); F3D.loc = {}; F3D.prog = {}; F3D.white = {}; F3D.black = {}; F3D.flatN = {};
+  F3D.vaoX = {createVertexArrayOES: function(){ n.vaoNew = (n.vaoNew||0) + 1; return {}; }, bindVertexArrayOES: function(v){ n.vaoBind = (n.vaoBind||0) + 1; bound = v; }};
+  let bound = null;
+  const L = {parts: [], tex: {hull: {c: {}, n: {}, g: {}}}};
+  for(let i=0;i<20;i++) L.parts.push({kind:'tex', tex:'hull', n:3, node:0, pos:{}, nrm:{}, uv:{}, idx:{}});
+  const go = function(){ for(const k in n) delete n[k]; f3dRender([{e: null, L: L, x: 0, y: 0, a: 1, clip: null, M: new Float32Array(16), deb: null}], true); return tot(); };
+  go(); const calls = go();
+  r.partsDrawn = n.drawElements === 20;
+  r.fewCalls = calls/20 < 5;
+  r.setOnce = !n.vertexAttribPointer && n.bindTexture <= 4;
+  r.noneLeftBound = bound === null;
+  // sparks between other particles: they are additive, the rest is not
+  PARTS.length = 0;
+  for(let i=0;i<30;i++) PARTS.push({type:'hspk', free:true, x:player.x, y:player.y, vx:3, vy:1, life:20, ml:30, sz:2, ramp:['#ffffff','#ffcc66','#aa4400'], k:1});
+  PARTS.push({type:'deb', x:player.x, y:player.y, vx:0, vy:0, life:20, ml:30, sz:2, sr:255, sg:200, sb:90, er:90, eg:40, eb:10});
+  let sw = 0, last = ctx.globalCompositeOperation, solid = '';
+  const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'globalCompositeOperation');
+  Object.defineProperty(ctx, 'globalCompositeOperation', {configurable: true, get: function(){ return d.get.call(this); },
+    set: function(v){ d.set.call(this, v); if(v !== last){ sw++; last = v; } }});
+  const F = ctx.fill; let fills = 0; ctx.fill = function(){ fills++; solid = ctx.globalCompositeOperation; return F.apply(ctx, arguments); };
+  drawPartsSolid(1, false);
+  r.sparksDrawn = fills > 30;
+  r.oneGo = sw <= 2;
+  r.debrisSolid = solid === 'source-over' && ctx.globalCompositeOperation === 'source-over';
+  delete ctx.globalCompositeOperation; delete ctx.fill;
+  r.diff = JSON.stringify([calls, n, sw, fills]);
+  return r;
+`, true);
+
+// v648/v649: the measuring run leaves one part out after the other, hands the
+// ships over as before v649 in one of them, and the log names the machine.
+scenario('F247 v649 the measuring run tells ships, their calls, copy, effects and bar apart', 'm=23&mess=1', `
+  const r = {};
   FS.fakeImages(); if(GS === 'title') launchGame(); briefClose(); FS.step(20);
-  const at = {}, n = {}, D = ctx.drawImage; paused = true;
+  const at = {}, n = {}; paused = true;
+  const H = drawHUD, P = drawParts; let hud = 0, fx = 0;
+  drawHUD = function(){ hud++; return H.apply(this, arguments); }; drawParts = function(){ fx++; return P.apply(this, arguments); };
   for(const m of MESS_MODES){
     PL.t = (MESS_MODES.indexOf(m)*MESS_S + 1)*TICK_HZ; paused = false;
     for(let i=0;i<4;i++) perfFrame(20, 3, 7, 1);
     at[m] = MESS === m; paused = true;
-    let k = 0, own = 0; ctx.drawImage = function(a){ k++; if(a instanceof HTMLCanvasElement) own++; return D.apply(ctx, arguments); };
-    draw(); draw(); ctx.drawImage = D; n[m] = [k, own];
+    hud = fx = 0; draw(); n[m] = [hud, fx];
   }
-  r.everyPart = MESS_MODES.length === 6 && MESS_MODES.every(function(m){ return at[m]; });
-  r.emptyIsEmpty = !!n.empty && n.empty[0] === 0 && n.all[0] > 10;
-  r.oldWay = !!n.oldpics && n.oldpics[1] > n.all[1];
+  r.everyPart = MESS_MODES.join() === 'all,oldgl,no3d,nocopy,nofx,nohud' && MESS_MODES.every(function(m){ return at[m]; });
+  r.barLeftOut = n.nohud[0] === 0 && n.all[0] === 1 && n.nohud[1] === 1;
+  r.effectsLeftOut = n.nofx[1] === 0 && n.all[1] === 1;
   paused = false; PL.t = TICK_HZ; perfFrame(20, 3, 7, 1); paused = true;
-  r.backToNormal = MESS === 'all' && CARD_PICS === true;
+  r.backToNormal = MESS === 'all';
   const L = perfLines(PL);
-  r.inTheLog = L.some(function(l){ return /measured empty: 50 /.test(l); }) && L.some(function(l){ return /measured all: 50 /.test(l); });
+  r.inTheLog = MESS_MODES.every(function(m){ return L.some(function(l){ return l.indexOf('measured ' + m + ': 50 ') >= 0; }); });
   r.machine = L.some(function(l){ return /card .+, test sum [\\d.]+ ms, \\d+ cores/.test(l); });
   r.ownWork = L.some(function(l){ return /update\\/draw in ms per frame, same spans: .*\\d\\.\\d\\/\\d/.test(l); });
   r.diff = JSON.stringify(n) + L.filter(function(l){ return /measured|card/.test(l); }).join(' | ').slice(0, 300);
