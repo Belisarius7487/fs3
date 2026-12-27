@@ -5298,7 +5298,7 @@ const SCRIPT_WAVES = {
   13:{name:'The Aftermath', era:'fs1', orig:11, mass:0.06, ship:'fivalyrie', pri:['avenger','avenger'], fac:'hol', o:'clear', live:30,
       start:[135.1, 258.0],
       abgleich:{namen:{W:'Alpha 2+Alpha 3', WB:'Beta', WE:'Epsilon', I1:'Iota 1', I2:'Iota 2', I3:'Iota 3', S1:'Sigma 1', S2:'Sigma 2', S3:'Sigma 3',
-                       O1:'Omega 1', O2:'Omega 2', N1:'GTFr Nelson', X1:'-', X2:'-', X3:'-', V1:'Vishnu 1', VI:'Vishnu 2+Vishnu 3', IN:'Indra', IN2:'-', KR:'Krishna', KR2:'-',
+                       O1:'Omega 1', O2:'Omega 2', N1:'GTFr Nelson', X1:'-', X2:'-', X3:'-', X4:'-', X5:'-', X6:'-', X7:'-', X8:'-', V1:'Vishnu 1', VI:'Vishnu 2+Vishnu 3', IN:'Indra', IN2:'-', KR:'Krishna', KR2:'-',
                        AJ:'Arjuna', AJ2:'-', RA:'Rama', RA2:'-', P1:'PVD Pinnacle', KA:'Kappa', F1:'Pi 1', F2:'Pi 2', F3:'Pi 3', KH:'Kho', BH:'Bheema', AS:'Asura'}},
       ziel:'Escort Iota to meet with the Pinnacle',
       zielKurz:'Iota', zielZu:'I1+I2+I3', zielSoll:3, zielZaehl:'durch',
@@ -5384,6 +5384,22 @@ const SCRIPT_WAVES = {
        {id:'X3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:470.0, y:200.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
        {id:'X3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:473.0, y:208.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
        {id:'X3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:476.0, y:216.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       // F248 (Silvio 27.12.2026): the waves go on until every transport is inside the Pinnacle
+       {id:'X4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:470.0, y:330.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       {id:'X4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:473.0, y:338.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       {id:'X4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:476.0, y:346.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       {id:'X5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:470.0, y:200.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       {id:'X5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:473.0, y:208.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       {id:'X5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:476.0, y:216.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       {id:'X6', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:470.0, y:330.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       {id:'X6', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:473.0, y:338.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       {id:'X6', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:476.0, y:346.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       {id:'X7', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:470.0, y:200.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       {id:'X7', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:473.0, y:208.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       {id:'X7', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:476.0, y:216.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       {id:'X8', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:470.0, y:330.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       {id:'X8', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:473.0, y:338.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
+       {id:'X8', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:476.0, y:346.0, bef:{t:'chase', z:'P1+O1+O2+I1+I2+I3+S1+S2+S3'}},
      ], ev:[
        // Vishnu 5 s after the start, for the Nelson; they leave 15 s after she is gone
        {t:'sek', a:5, w:'einwarpen', a2:'V1'},
@@ -5411,6 +5427,11 @@ const SCRIPT_WAVES = {
        {t:'da', a:'BH', d:18, w:'einwarpen', a2:'X1'},
        {t:'alleZerstoert', a:'AS', wenn:{t:'da', a:'AS'}, d:3, w:'einwarpen', a2:'X2'},
        {t:'alleZerstoert', a:'X2', wenn:{t:'da', a:'X2'}, d:3, w:'einwarpen', a2:'X3'},
+       {t:'alleZerstoert', a:'X3', wenn:{t:'da', a:'X3'}, solange:{t:'alleZerstoert', a:'I1+I2+I3+S1+S2+S3+O1+O2'}, d:3, w:'einwarpen', a2:'X4'},
+       {t:'alleZerstoert', a:'X4', wenn:{t:'da', a:'X4'}, solange:{t:'alleZerstoert', a:'I1+I2+I3+S1+S2+S3+O1+O2'}, d:3, w:'einwarpen', a2:'X5'},
+       {t:'alleZerstoert', a:'X5', wenn:{t:'da', a:'X5'}, solange:{t:'alleZerstoert', a:'I1+I2+I3+S1+S2+S3+O1+O2'}, d:3, w:'einwarpen', a2:'X6'},
+       {t:'alleZerstoert', a:'X6', wenn:{t:'da', a:'X6'}, solange:{t:'alleZerstoert', a:'I1+I2+I3+S1+S2+S3+O1+O2'}, d:3, w:'einwarpen', a2:'X7'},
+       {t:'alleZerstoert', a:'X7', wenn:{t:'da', a:'X7'}, solange:{t:'alleZerstoert', a:'I1+I2+I3+S1+S2+S3+O1+O2'}, d:3, w:'einwarpen', a2:'X8'},
        {t:'da', a:'BH', w:'nebenziel', a2:'Destroy all remaining fighters', kurz:'Fighters', zu:'BH+AS', soll:8, zaehl:'abschuss'},
        {t:'alleZerstoert', a:'BH+AS', wenn:{t:'da', a:'AS'}, w:'nebenEnde', a2:'The fighters are down', fuer:'Fighters'},
        {t:'da', a:'P1', d:3, w:'einwarpen', a2:'KA'},
@@ -5431,7 +5452,13 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'P1', d:3, w:'befehl', wa:'I1+I2+I3+S1+S2+S3+O1+O2', bef:{t:'depart'}},
        {t:'alleZerstoert', a:'I1+I2+I3', solange:{t:'vernichtet', a:'P1'}, w:'zielEnde', a2:'Iota is through'},
        // the end: all transports gone and the last fighters down, or the Pinnacle gone 30 s
-       {t:'alleZerstoert', a:'BH+AS+X1+X2+X3+I1+I2+I3+S1+S2+S3+O1+O2', wenn:[{t:'da', a:'AS'}, {t:'da', a:'X3'}], d:3, w:'abzug', a2:'', hold:true},
+       // one ending for each wave that can be the last
+       {t:'alleZerstoert', a:'BH+AS+X1+X2+X3+I1+I2+I3+S1+S2+S3+O1+O2', wenn:[{t:'da', a:'AS'}, {t:'da', a:'X3'}], solange:{t:'da', a:'X4'}, d:3, w:'abzug', a2:'', hold:true},
+       {t:'alleZerstoert', a:'BH+AS+X1+X2+X3+X4+I1+I2+I3+S1+S2+S3+O1+O2', wenn:[{t:'da', a:'AS'}, {t:'da', a:'X4'}], solange:{t:'da', a:'X5'}, d:3, w:'abzug', a2:'', hold:true},
+       {t:'alleZerstoert', a:'BH+AS+X1+X2+X3+X4+X5+I1+I2+I3+S1+S2+S3+O1+O2', wenn:[{t:'da', a:'AS'}, {t:'da', a:'X5'}], solange:{t:'da', a:'X6'}, d:3, w:'abzug', a2:'', hold:true},
+       {t:'alleZerstoert', a:'BH+AS+X1+X2+X3+X4+X5+X6+I1+I2+I3+S1+S2+S3+O1+O2', wenn:[{t:'da', a:'AS'}, {t:'da', a:'X6'}], solange:{t:'da', a:'X7'}, d:3, w:'abzug', a2:'', hold:true},
+       {t:'alleZerstoert', a:'BH+AS+X1+X2+X3+X4+X5+X6+X7+I1+I2+I3+S1+S2+S3+O1+O2', wenn:[{t:'da', a:'AS'}, {t:'da', a:'X7'}], solange:{t:'da', a:'X8'}, d:3, w:'abzug', a2:'', hold:true},
+       {t:'alleZerstoert', a:'BH+AS+X1+X2+X3+X4+X5+X6+X7+X8+I1+I2+I3+S1+S2+S3+O1+O2', wenn:[{t:'da', a:'AS'}, {t:'da', a:'X8'}], d:3, w:'abzug', a2:'', hold:true},
        {t:'alleZerstoert', a:'P1+I1+I2+I3+S1+S2+S3+O1+O2', wenn:{t:'da', a:'P1'}, d:30, w:'abzug', a2:'', hold:true}
      ]},
   // FS1 rebuild round 3 (F215): The Big Bang (fs1/sm2-02a), factor 0.11.
@@ -6234,7 +6261,7 @@ const SCRIPT_WAVES = {
                   'Escape Pods.\n'+
                   'The PVD Hope is on its way, but no ETA can be given.',
              ziele:['Protect the Aquilae Communications', 'Get the escape pods aboard the Hope']}, u:[
-       {id:'IN', c:'in', n:1, spr:'inarcadia', side:'ally', x:245.9, y:138.0, noShield:true, still:true, noWarp:true, stay:true, label:'GTI Aquilae Installation', bef:{t:'stay'}},
+       {id:'IN', c:'in', n:1, spr:'inarcadia', side:'ally', x:245.9, y:138.0, noShield:true, still:true, noWarp:true, stay:true, hurt:0.87, label:'GTI Aquilae Installation', bef:{t:'stay'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:36.0, y:274.2, bef:{t:'guard', z:'H1+H2+H3+H4'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:42.6, y:287.3, bef:{t:'guard', z:'H1+H2+H3+H4'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:35.1, y:300.5, bef:{t:'guard', z:'H1+H2+H3+H4'}},
@@ -6244,7 +6271,7 @@ const SCRIPT_WAVES = {
        {id:'WD', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:487.8, y:348.8, noShield:true, bef:{t:'stay'}},
        {id:'WD', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:518.6, y:379.6, noShield:true, bef:{t:'stay'}},
        {id:'WD', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:518.6, y:318.1, noShield:true, bef:{t:'stay'}},
-       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', wait:true, x:632.3, y:89.7, warpIn:true, invuln:true, shieldShow:true, beamFocus:'IN', fireOnly:true, label:'SD Lucifer', bef:{t:'chase', z:'IN'}},
+       {id:'LU', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', x:632.3, y:89.7, noWarp:true, invuln:true, shieldShow:true, beamFocus:'IN', fireOnly:true, label:'SD Lucifer', bef:{t:'chase', z:'IN'}},
        {id:'H1', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'IN', land:'HO', cross:2.9, unhurt:true, mark:'protect', label:'Escape 1'},
        {id:'H2', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'IN', land:'HO', cross:2.9, unhurt:true, mark:'protect', label:'Escape 2'},
        {id:'H3', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, from:'IN', land:'HO', cross:2.9, unhurt:true, mark:'protect', label:'Escape 3'},
@@ -6310,7 +6337,7 @@ const SCRIPT_WAVES = {
        {id:'AJ6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:740.3, y:335.6, bef:{t:'guard', z:'BH6'}}
      ], ev:[
        {t:'sek', a:1, w:'einwarpen', a2:'HO'},
-       {t:'sek', a:5, w:'einwarpen', a2:'LU'},
+       // F248 (Silvio 27.12.2026): as in the original the Lucifer is there from the start and the station already hit
        {t:'sek', a:4, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'H1'},
        {t:'sek', a:8, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'H2'},
        {t:'sek', a:12, solange:{t:'vernichtet', a:'HO'}, w:'einwarpen', a2:'H3'},

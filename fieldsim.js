@@ -10627,3 +10627,52 @@ scenario('F247 M31 the Ursas come out of the Bastion', 'm=31', F247 + `
     return Object.keys(at).length < 4; });
   const v = Object.values(at); r.four = v.length === 4; r.fromInside = v.every(function(a){ return a.in; }); r.noVortex = v.every(function(a){ return !a.warp; });
   draw = noDraw; return r;`);
+scenario('F248 M7 a Stiletto wrecks a system and leaves the hull alone', 'm=7', F247 + `
+  const r = {}; tick(1); evFire({w:'einwarpen', wa:'TA', t:'x'}); tick(12); const c = byId('TA')[0], w = secDef('stiletto1');
+  c.unhurt = false; let sum = 0; const de = damageEnemy;
+  damageEnemy = function(e, d, x, y, f, kind){ const h0 = e.hp; de.apply(null, arguments); if(e === c && kind === 'sec') sum += h0 - Math.max(0, e.hp); };
+  const hit = function(o){ sum = 0; c.hp = c.maxHp; for(const q of c.subs){ q.dead = false; q.hp = q.maxHp || 131; } pBullets.length = 0;
+    pBullets.push(Object.assign({x:c.x, y:c.y, vx:0.5, vy:0, w:18, h:6, sec:true, type:'bomb', homing:true, life:900, target:c, dmg:secDmg(w, w.dmg), wpn:'stiletto1'}, o));
+    tick(3, function(){ allies.length = 0; eBullets.length = 0; for(const e of enemies) if(e !== c) e.hp = 0; });
+    return [sum/c.maxHp, c.subs.filter(function(q){ return q.dead; }).length]; };
+  const a = hit({f:wpnF(w), wd:w}); r.hullLeftAlone = a[0] < 0.02; r.systemDown = a[1] >= 1; r.m = a.map(function(v){ return v.toFixed(3); }).join(' ');
+  let seen = null; const pu = pBullets.push; pBullets.push = function(b){ seen = b; return pu.call(pBullets, b); };
+  aiSecondary({side:'ally', x:c.x-300, y:c.y, bef:null, faction:'gta'}, c.x-300, c.y, {s:'stiletto1'}, {spd:3, dmg:1, turn:0.1}); pBullets.push = pu;
+  const box = {x:c.x, y:c.y, hp:100, maxHp:100, type:'container', img:'fctc2', side:'foe'}; let ok = true;
+  try{ subStrikeRaw(box, 10, c.x, c.y); }catch(e){ ok = false; } r.nothingToWreck = ok;
+  r.wingmenToo = !!seen && !!seen.f && seen.f.a === 0.01; draw = noDraw; return r;`);
+scenario('F248 M13 waves until the last transport is inside', 'm=13', F247 + `
+  const r = {}, ids = ['I1','I2','I3','S1','S2','S3','O1','O2'], X = {}; let k = 0, idle = 0, worst = 0, last = 0, t = 0, late = 0, done = false, end = -1;
+  const w0 = wave;
+  tick(260, function(){
+    t++; for(const u of allies) if(ids.indexOf(u.uid) >= 0 || u.uid === 'P1') u.hp = u.maxHp;
+    const foes = enemies.filter(function(e){ return !e.dead && (e.type==='fighter' || e.type==='bomber'); });
+    if(++k % 300 === 0 && foes[0]) foes[0].hp = 0;             // a strong player: one every 3 s
+    for(const e of foes) if(/^X[4-8]$/.test(e.uid||'')){ if(done && !X[e.uid]) late++; X[e.uid] = 1; }
+    const out = ids.some(function(i){ return byId(i).length > 0; });
+    if(!out && t > 60*TICK_HZ && !done){ done = true; last = t; }
+    if(byId('AS').length || idle) { if(!foes.length && !done){ idle++; worst = Math.max(worst, idle); } else idle = 1; }
+    if(GS !== 'playing' || wave !== w0 || allOver()){ end = t; return false; }
+  });
+  function allOver(){ return done && EV.some(function(e){ return e.w==='abzug' && e.done; }); }
+  r.moreWaves = Object.keys(X).length >= 1; r.neverIdleLong = worst < 8*TICK_HZ; r.noneAfterwards = late === 0; r.itEnds = end > 0 && end - last < 40*TICK_HZ;
+  r.m = [Object.keys(X).join(''), worst/TICK_HZ, last/TICK_HZ, end/TICK_HZ].join(' '); draw = noDraw; return r;`);
+scenario('F248 M26 the Lucifer is there from the start and the station already hit', 'm=26', F247 + `
+  const r = {}; tick(0.1); const lu = byId('LU')[0], st = byId('IN')[0];
+  r.lucifer = !!lu && !(lu.warp > 0); r.stationHit = !!st && st.hp/st.maxHp > 0.84 && st.hp/st.maxHp < 0.91;
+  let fall = -1, t = 0; const out = {}; let c = [];
+  tick(60, function(){ t++; for(const i of ['H1','H2','H3','H4']) if(!out[i] && byId(i).length) out[i] = t/TICK_HZ;
+    if(t % 500 === 0 && byId('IN')[0]) c.push(Math.round(100*byId('IN')[0].hp/byId('IN')[0].maxHp)); if(!byId('IN').length && fall < 0) fall = t/TICK_HZ; return fall < 0; });
+  r.allPodsFirst = Object.keys(out).length === 4 && (fall < 0 || fall > out.H4 + 2); r.m = [fall, JSON.stringify(out), c.join(',')].join(' ');
+  draw = noDraw; return r;`);
+
+scenario('F248 M27 a bomb takes the share of a cruiser it takes in the original', 'm=27', F247 + `
+  const r = {}; tick(1); evFire({w:'einwarpen', wa:'BE', t:'x'}); tick(12, function(){ const u = byId('BE')[0]; if(u) u.hp = u.maxHp; allies.length = 0; }); const c = byId('BE')[0];
+  let sum = 0; const de = damageEnemy;             // the bombs alone, not the stray bolts
+  damageEnemy = function(e, d, x, y, f, kind){ const h0 = e.hp; de.apply(null, arguments); if(e === c && kind === 'sec') sum += h0 - Math.max(0, e.hp); };
+  const hit = function(key){ sum = 0; const w = secDef(key); c.hp = c.maxHp; pBullets.length = 0; for(const q of c.subs) q.dead = true;
+    pBullets.push({x:c.x, y:c.y, vx:0.5, vy:0, w:16, h:16, sec:true, type:'bomb', homing:true, life:900, target:c, dmg:secDmg(w, w.dmg), wpn:key});
+    tick(3, function(){ allies.length = 0; eBullets.length = 0; for(const e of enemies) if(e !== c) e.hp = 0; });
+    return sum/c.maxHp; };
+  const a = hit('tsunami'), b = a < 1 ? hit('harbinger') : 1;
+  r.tsunami = a > 0.14 && a < 0.20; r.harbinger = b > 0.30 && b < 0.42; r.m = a.toFixed(3) + ' ' + b.toFixed(3); draw = noDraw; return r;`);

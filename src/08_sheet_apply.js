@@ -52,8 +52,8 @@ function balFactorFor(o, rec){
 // Silvio 16.12.2026 (card F210): the hostile side's bombs, capital guns and
 // beams hit a ship bigger than a bomber in proportion to the hull the balance
 // (BAL_F) left her, so a bomb takes the same share of her as in the original
-// (the Plato no longer goes in one pass). Our side's weapons - the player's
-// bombs too, which cannot be rearmed - keep their full value.
+// (the Plato no longer goes in one pass). Since F248 (card 27.12.2026) our
+// side's bombs and missiles do the same (damageEnemy); our guns keep their full value.
 function foeK(target, src){
   if(!target || target === player || target.small) return 1;
   // FS1 round 2 (M9, card 17.12.2026, pending): the lasers and missiles of

@@ -611,7 +611,12 @@ function damageEnemy(e, dmg, hx, hy, fromPlayer, kind, src){
   if(e.invuln) return;      // Station, die nicht fallen soll
   if(e.rollT!=null) return; // bricht schon auseinander
   // The plating: see hullMul() in 55_arms.js.
-  const _hd = dmg * hullMul(e, src || (kind==='beam' ? 'beam' : ''));
+  // F248 (Silvio's card, 27.12.2026, M27: "machen die Bomben wirklich extrem
+  // viel Schaden an ihr") and, by a second card, our missiles: they too take the share of a cruiser's hull
+  // they take in the original, as the hostile ones do of ours (foeK, F210).
+  // Destroyers and bigger keep the table hull, so nothing changes there; the
+  // damage to a subsystem was dealt above and stays full.
+  const _hd = dmg * hullMul(e, src || (kind==='beam' ? 'beam' : '')) * (kind==='sec' ? foeK(e, src) : 1);
   // the hull that really comes off, down to a lock's floor at the most
   if(fromPlayer) awardPts(Math.max(0, Math.min(_hd, e.hp - hullLockFloor(e))), e);
   e.hp -= _hd;

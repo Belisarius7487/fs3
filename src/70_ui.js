@@ -3201,6 +3201,7 @@ function subStrike(e, dmg, hx, hy){
   return subStrikeRaw(e, dmg*SUB_WARHEAD_MUL, hx, hy) / SUB_WARHEAD_MUL;
 }
 function subStrikeRaw(e, dmg, hx, hy){
+  if(!e.subs || !e.subs.length) return dmg;   // F248: a container has none
   let best = null, bd = Infinity;
   for(const s of e.subs){
     if(s.dead) continue;

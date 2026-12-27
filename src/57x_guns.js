@@ -118,6 +118,8 @@ function priSheet(w){
 // F238 (Silvio, 24.12.2026): the one exception is a warhead with factors of
 // its own for the FS1 strand (fs1f) - the Harbinger, whose subsystem factor of
 // 16 stands in the FS1 table too: one bomb takes one Lucifer reactor.
+// F248 (Silvio, 27.12.2026) added the second one, the Stiletto: nothing but
+// subsystems, hardly any hull.
 function wpnF(w){ return !w ? null : (sheetStrand() !== 'fs1') ? (w.f || null) : (w.fs1f || null); }
 // Missiles and bombs: damage per round from the weapon's sheet record, the
 // same for both sides; without a record the weapon's own value.

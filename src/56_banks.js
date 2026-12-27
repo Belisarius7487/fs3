@@ -163,6 +163,10 @@ const ARSENAL_S = [
   // radii only on bombs: missiles only hit what they hit (v190). The
   // Stiletto is scaled like its FS2 successor, the Stiletto II, on the
   // missile anchor; on the bomb anchor it would do a tenth of that.
+  // F248 (Silvio, 27.12.2026, M7: "reine Antisubsystem-Waffen"): hull and
+  // shield factor out of the FS1 table (0.01 and 0), so hardly anything goes
+  // into the hull. u is the subsystem share she always had here
+  // (SUB_WARHEAD_MUL), kept as it was.
   {key:'mx50', name:'MX-50', cls:'missile', era:'fs1', fs1:{p:1, c:2}, str:{p:1, c:1}, snd:'m_wasp', homing:'heat',
    fs:{d:25, v:150, w:0.75, l:10.0, a:1, s:0.4, u:1, cargo:4, turn:1, cone:90},
    note:'the standard heat seeker'},
@@ -192,7 +196,7 @@ const ARSENAL_S = [
   {key:'synaptic', name:'Synaptic', cls:'bomb', era:'fs1', fs1:{p:15, c:13}, str:{p:7, c:6}, snd:'m_cluster', hitSnd:'clusterboom', homing:'aspect', bigFirst:true,
    fs:{d:60, v:90, w:5.0, l:2.5, a:1, s:0.75, u:1, cargo:15, turn:1, lock:5.0, blast:{i:50, o:100}},
    note:'a cluster bomb'},
-  {key:'stiletto1', name:'Stiletto', cls:'bomb', anchor:'missile', era:'fs1', fs1:{p:10, c:10}, str:{p:5, c:6}, snd:'m_stiletto', homing:'heat', subs:true, bigFirst:true,
+  {key:'stiletto1', name:'Stiletto', cls:'bomb', anchor:'missile', era:'fs1', fs1f:{a:0.01, s:0, u:5.5}, fs1:{p:10, c:10}, str:{p:5, c:6}, snd:'m_stiletto', homing:'heat', subs:true, bigFirst:true,
    fs:{d:775, v:150, w:2.0, l:15.0, a:0.01, s:0, u:1, cargo:8, turn:1, cone:90},
    note:'into the subsystems, not the hull'},
   {key:'tsunami', name:'Tsunami', cls:'bomb', era:'fs1', fs1:{p:13, c:13}, str:{p:7, c:5}, snd:'m_tsunami', homing:'aspect', bigFirst:true,

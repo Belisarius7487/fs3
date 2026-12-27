@@ -289,6 +289,7 @@ function aiSecondary(e, x, y, lo, sec){
         w:bomb?16:(w.swarm?12:18), h:bomb?16:(w.swarm?4:6), sec:true, type:bomb?'bomb':'missile',
         homing:!!w.homing, life:w.life, target:tgt, swarm:!!w.swarm, ally:true, fac:e.faction,
         wv:(st ? st.wv : undefined), wvR:(st ? st.wvR : undefined),
+        f:w.subs && w.fs1f ? wpnF(w) || undefined : undefined,   // F248: the wingmen's Stiletto spares the hull as well
         dmg:secDmg(w, w.dmg), wpn:key, burst:!!w.burst, auto:!!w.burst, salvo:salvo});   // F202: sheet damage
     } else {
       // The enemy's own scale: its old launcher damage, weighted like the
