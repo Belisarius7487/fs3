@@ -334,7 +334,13 @@ body{background:#000;color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif;
     window.addEventListener('resize', fit);
     if(!pending) skyIn(); else setTimeout(skyIn, 2500);   // never a hostage
 
+    // v650 (Nightblue Knightmare, Firefox): the game takes the place of this
+    // page with document.open(), and a browser keeps the callbacks of
+    // requestAnimationFrame() through that. This loop went on painting the
+    // whole sky, unseen, beside the game for as long as it was played. It
+    // ends once its canvas is no longer in the document.
     function frame(){
+      if(!cv.isConnected) return;
       fc++;
       c.setTransform(RES, 0, 0, RES, 0, 0);
       c.globalAlpha = 1;

@@ -1039,7 +1039,7 @@ function sceneWarm(){
   ctx.save();
   try{
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.004; ctx.globalCompositeOperation = 'source-over';
-    for(const im of list) ctx.drawImage(im, 0, 0, 2, 2);
+    for(const im of list) ctx.drawImage(cardPic(im), 0, 0, 2, 2);
   }catch(e){}
   ctx.restore();
 }
@@ -1056,7 +1056,7 @@ function drawNebFit(img, alpha){
   const sc = Math.max(W/img.width, H/img.height);
   const dw = img.width*sc, dh = img.height*sc;
   ctx.globalAlpha = alpha;
-  ctx.drawImage(img, (W-dw)/2, (H-dh)/2, dw, dh);
+  ctx.drawImage(cardPic(img), (W-dw)/2, (H-dh)/2, dw, dh);   // v650: the loading page hands it over as a canvas
 }
 
 // ── SUBSPACE (v170) ─────────────────────────────────────────
@@ -1359,7 +1359,7 @@ function drawBodies(){
       ctx.arc(cx, cy, b.meta.r*b.w*0.995, 0, Math.PI*2);
       ctx.clip();
     }
-    ctx.drawImage(img, x0, y0, b.w, h);
+    ctx.drawImage(cardPic(img), x0, y0, b.w, h);   // v650: as in drawNebFit()
     ctx.restore();
   }
   ctx.globalAlpha = 1;
