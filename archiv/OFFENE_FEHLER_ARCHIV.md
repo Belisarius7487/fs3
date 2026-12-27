@@ -8776,3 +8776,25 @@ Silvio, mit Bild aus M26: „Haben irgendwelche unserer vergangenen Änderungen 
 - Ursache: der Turm sitzt weit vorn, die Station liegt tief, der Strahl läuft deshalb schräg vom Betrachter weg. Seine Länge endet an der Tiefengrenze der Kamera (Rest aus F189, v471), und die lag hier mitten im Bild.
 - Behoben für alle Strahlen in `f3dBeamEnds`: ab dieser Grenze läuft er in gleicher Tiefe auf derselben Bildlinie weiter bis über den Rand, ohne Knick. Prüfung `fieldsim` „F249 …“, gegen v651 rot.
 
+## F248 – Silvios Test v650 (27.12.2026), v651, abgenommen 27.12.2026 (Silvio: „Da kann ich alles bedenkenlos abnehmen“)
+
+Silvios Worte:
+- „M7 und M11 kann ich bestätigen. Ich habe jedoch nur eine Stiletto auf die Taranis geschossen und sie hat mehr als ein Viertel ihrer Hülle verloren. Soviel Schaden machen Stilettos eigentlich nicht, da sie reine Antisubsystem-Waffen sind.“
+- „M27 passt vom Warp-In der Benedict auch. Allerdings machen die Bomben wirklich extrem viel Schaden an ihr.“
+- „M21: Hier finde ich, dass der Schaden passt.“
+- „M13: Ja, alle Schiffe fliegen geordnet in den Hangar. Gegen Ende gibts etwas zu viel Zeit ohne etwas zu tun, das müssten wir vielleicht ausbessern, indem Wellen erscheinen, solange noch nicht alle Schiffe, die andocken können und noch leben, noch nicht im Hangar sind.“
+- „M22: Ja, die Kapseln warpen jetzt richtig raus.“
+- „M23: Hier habe ich noch weiteres Feedback erhalten, aber das machen wir dann in einem neuen Thread, weil wir das erst durchgehen müssen, bevor du was baust.“
+- „M24: Spielerbewaffnung passt nun. Allerdings machen Gegnerbomben so gut wie keinen Schaden an verbündeten Schiffen. Ob wir das jetzt direkt angehen sollten, weiß ich nicht, denn das eröffnet eine neue Balancing-Hölle.“
+- „M26: Blauer Rahmen bleibt um die Kapseln egal welchen Hangar sie anfliegen, perfekt. Andere Ungereimtheit: Briefing sagt, die Lucifer attackiert bereits die Aquilae Installation, tatsächlich warpt sie aber erst kurz nach dem Spieler ein. Besser wäre, wenn sie von Beginn an schon da wäre, ohne Warp-In, und die Station schon etwas Schaden (~10 - 15%) genommen hätte.“
+- „M31: Delta Bomber starten korrekt aus dem Hangar der Bastion.“
+
+Gebaut in v651:
+- **Stiletto (global, FS1):** Hülle 0,01 und Schild 0 wie in der FS1-Tabelle (`fs1f`), an Subsystemen unverändert. Taranis: 22 % der Hülle je Treffer, jetzt unter 0,1 %. Auch die der Flügelmänner. Gegnerische Stilettos nicht angefasst (in M1 bis M32 trägt sie kein Gegner als Bombe).
+- **Bomben und Raketen an Schiffen zwischen Bomber und Zerstörer (zwei Karten, 27.12.2026, beide „Ja“):** gleicher Anteil der Hülle wie im Original (`foeK` in `damageEnemy`). Unsere Kreuzer haben seit F207 nur rund 9 % ihrer Tabellenhülle, unsere Waffen aber vollen Schaden: eine Tsunami oder Harbinger zerstörte die Benedict sofort. Jetzt Tsunami 17 %, Harbinger 36 %, Phoenix knapp 2 %. Subsystemschaden voll, Zerstörer (Eva, Anvil) und Strahlenwaffen/Geschütze unverändert. Löst die Festlegung aus F210 ab, dass eigene Bomben vollen Schaden machen. Gilt in allen Strängen.
+- **M13:** nach jeder abgeschossenen Endwelle kommt 3 s später die nächste, bis alle Transporter im Hangar sind (fünf zusätzliche Dreierstaffeln). Leerlauf mit starkem Spieler: 31 s, jetzt höchstens 3 s; Missionsdauer gleich (rund 130 s).
+- **M26:** Lucifer steht von Beginn an da, Station startet mit 87 % (Original: 31 %). Alle vier Kapseln sind bis Sekunde 16 gestartet, die Station fällt um Sekunde 39.
+- Prüfungen: vier `fieldsim`-Szenarien „F248 …“, alle gegen v650 rot. M1 bis M32 mit dem Nachbau gespielt.
+
+**M24, Gegnerbomben, nur untersucht, nichts geändert:** Shaitan und Nephilim tragen bei uns in jeder Mission nur Raketen (MX-50 oder ihr Nachfolger, Synaptic) statt Bomben, weil die Grundbewaffnung aus der Schiffstabelle genommen wird. In den Originalmissionen bekommen sie oft eigene Bomben („Unknown Bomb“, „Unknown Megabomb“, Harbinger): M5 bis M7-Bereich (sm1-05a, 06a, 09a), sm2-03a, sm2-10a, sm3-01a (M24), sm3-02a (M25), sm3-05a (M28), sm3-07a (M30). Dieselbe Entscheidung ist seit F228 offen. Empfehlung: eigener Thread, je Mission die Bomben des Originals einsetzen und Mission für Mission nachmessen.
+
