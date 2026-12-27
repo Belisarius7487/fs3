@@ -8767,3 +8767,12 @@ ausprobieren anstatt global jetzt schon zu beantworten“.
 - Ursache (gerechnet): `warpLean()` aus F225 hat an jeder Stelle mehrere passende Neigungen und nahm die nächste zur Bildmitte. Etwa auf halbem Weg zum Bildrand wechselte sie auf eine andere, die Scheibe sprang um bis zu 139 Grad.
 - Gebaut v626: immer dieselbe Lösung, die der Bildmitte. Die Breite bleibt überall 0,35 (F225 bleibt erhalten). `warpneigung` misst jetzt auch den größten Sprung zwischen zwei Nachbarstellen; v625 ist dort rot (2,426 rad).
 - Silvio im Spiel, 24.12.2026: „Sieht gut aus, nehme ich ab“
+
+## F249 – Strahl bricht hinter dem Ziel ab (27.12.2026), v652, abgenommen 27.12.2026 (Silvio: „Gut, Beams passen wieder“)
+
+Silvio, mit Bild aus M26: „Haben irgendwelche unserer vergangenen Änderungen bewirkt, dass die Beamstrahlen nach Austritt aus ihrem ziel wieder plötzlich abbrechen?“
+
+- Nachgestellt mit echten Modellen: der vordere Strahl der Lucifer durch die Aquilae Installation endete bei x = 109 von 800, genau wie in seinem Bild. In v645 genauso (x = 140), also nicht durch v646 bis v651 entstanden; ältere Fassungen nicht nachgemessen.
+- Ursache: der Turm sitzt weit vorn, die Station liegt tief, der Strahl läuft deshalb schräg vom Betrachter weg. Seine Länge endet an der Tiefengrenze der Kamera (Rest aus F189, v471), und die lag hier mitten im Bild.
+- Behoben für alle Strahlen in `f3dBeamEnds`: ab dieser Grenze läuft er in gleicher Tiefe auf derselben Bildlinie weiter bis über den Rand, ohne Knick. Prüfung `fieldsim` „F249 …“, gegen v651 rot.
+
