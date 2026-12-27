@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F249 | **Strahl bricht hinter dem Ziel mitten im Bild ab** (Silvio, 27.12.2026, M26), läuft jetzt immer über den Bildrand | v652 |
 | F248 | **Silvios Test v650 (27.12.2026): Stiletto ohne Hüllenschaden, Bomben und Raketen an Kreuzern anteilig wie im Original, M13 Wellen bis alle Transporter drin sind, M26 Lucifer von Beginn an da**; Wortlaut im Abschnitt F248 | v651 |
 | F247 | **Silvios Test v630 (25.12.2026), elf Punkte in M7, M11, M13, M22, M23, M24, M26, M27, M29, M31** – Wortlaut und Stand im Abschnitt F247 | gebaut in v631; **bestätigt von Silvio am 27.12.2026: M7, M11, M13, M21, M22, M24 (Waffen), M26 (Rahmen), M27 (Einsprung), M31; ohne Wort: M29**; M23: weiteres Feedback, eigener Thread, vorher nichts bauen; M23 (v633) abgenommen, Feuerpausen und neuer Einschlag (v635), Aufladeeffekt und Strahl-Sounds (v636) Urteil offen; Leistungseinbruch in Firefox (v638 bis v647, Ursache mit v646 behoben, in Silvios Firefox im Kampf 60 Bilder/s; Knightmares Messlauf v648: Rechner und Browser in Ordnung, v646 hat seine Bildrate etwa verdoppelt, Kampf noch rund 40; v649 schickt weniger Befehle an die Grafikkarte), v649 in Firefox bei ihm trotzdem nur 19 bis 29, in Edge auf demselben PC 47 bis 60, also Firefox; **v650 = die Ladeseite malte ihren Himmel unsichtbar neben dem Spiel weiter, behoben, von Knightmare am 27.12. bestätigt: „Its good, Same as the Edge one“**; Ruckeln der ersten Sekunden in Firefox offen |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
@@ -1404,6 +1405,14 @@ STR und FS2 tragen `kami` noch nicht (dort im Original: str08, str17, SM1-10); k
 - **Silvio, 25.12.2026 (v627, M32 mit 64 Schüssen, 0 Raketen):** „Ich bin mir ziemlich sicher, dass ich keine Lucifer abgeschossen habe“. Stimmt: sein Anteil waren 14 Punkte, die Ursas haben die Reaktoren zerstört. Ursache: für die Lucifer galt eine Ausnahme, nach der jeder Treffer des Spielers als Abschuss zählte. v629: sie zählt wie jedes Schiff, also nur wenn er den letzten Reaktor zerstört oder mindestens 30 % des Schadens an den Reaktoren macht; Treffer auf den Rumpf zählen nicht.
 - **Silvio, 25.12.2026 (v630, Bilder abgenommen: „sieht gut aus“):** „Im Endscreen fehlen übrigens Punkte, benötigte Zeit und gerufene Unterstützung aufgezählt nach Art“ und „Du kannst auch die erreichten, teilweise erreichten und verfehlten Objectives mit anzeigen, je nach Mission. Vielleicht indem du links Buttons machst“. Links stehen SCORE und TIME; die drei Zielzeilen sind Knöpfe und zeigen rechts die Missionen mit ihren Zielen (Seiten per Knopf oder Mausrad, zweiter Klick oder SHIPS DESTROYED zurück). Unten rechts SUPPORT CALLED nach Schiffsklasse. Zeit und Tode zählen auch gescheiterte Versuche mit, gerufene Schiffe wie Punkte und Abschüsse nicht (Annahme).
 - Prüfungen: `fieldsim` „F239 …“ (sieben Szenarien).
+
+## F249 – Strahl bricht hinter dem Ziel ab (27.12.2026), v652, Urteil offen
+
+Silvio, mit Bild aus M26: „Haben irgendwelche unserer vergangenen Änderungen bewirkt, dass die Beamstrahlen nach Austritt aus ihrem ziel wieder plötzlich abbrechen?“
+
+- Nachgestellt mit echten Modellen: der vordere Strahl der Lucifer durch die Aquilae Installation endete bei x = 109 von 800, genau wie in seinem Bild. In v645 genauso (x = 140), also nicht durch v646 bis v651 entstanden; ältere Fassungen nicht nachgemessen.
+- Ursache: der Turm sitzt weit vorn, die Station liegt tief, der Strahl läuft deshalb schräg vom Betrachter weg. Seine Länge endet an der Tiefengrenze der Kamera (Rest aus F189, v471), und die lag hier mitten im Bild.
+- Behoben für alle Strahlen in `f3dBeamEnds`: ab dieser Grenze läuft er in gleicher Tiefe auf derselben Bildlinie weiter bis über den Rand, ohne Knick. Prüfung `fieldsim` „F249 …“, gegen v651 rot.
 
 ## F248 – Silvios Test v650 (27.12.2026), v651, Urteil offen
 

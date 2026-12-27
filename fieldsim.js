@@ -10676,3 +10676,22 @@ scenario('F248 M27 a bomb takes the share of a cruiser it takes in the original'
     return sum/c.maxHp; };
   const a = hit('tsunami'), b = a < 1 ? hit('harbinger') : 1;
   r.tsunami = a > 0.14 && a < 0.20; r.harbinger = b > 0.30 && b < 0.42; r.m = a.toFixed(3) + ' ' + b.toFixed(3); draw = noDraw; return r;`);
+// F249 (v652): a beam that also runs away from the camera broke off inside
+// the picture. The numbers are the Lucifer's shot through the station in M26.
+scenario('F249 a beam runs on past the edge of the picture behind its target', 'm=26', F247 + `
+  const r = {}; tick(0.1); const e = byId('LU')[0], o = byId('IN')[0], D = f3dEyeD();
+  const ex = s2wX(W/2), ey = s2wY(H/2), bad = []; let bent = 0;
+  mountPos = function(){ return {x: ex + S0[0], y: ey + S0[1]}; }; mountDepth = function(){ return S0[2]; }; f3dMidZ = function(){ return 0; };
+  f3dReadyLevel = function(){ return {}; }; beamAncPt = function(){ return {x: ex, y: ey}; };
+  f3dMat = function(){ return [1,0,0,0, 0,1,0,0, 0,0,1,0, ex + 200, -ey, -1009, 1]; };
+  let S0;
+  for(const s of [[1721,-40,-53], [1721,-40,-900], [900,700,-10], [-1500,300,0], [300,-1200,-20]]){
+    S0 = s; F3D_FRAME++;
+    const g = f3dBeamEnds(e, {anc:{o:o, surf:[0,0,0], exitDist:600, exitSurf:true}});
+    const at = function(P){ const q = f3dPersp(P[0], -P[1], P[2]); return [w2sX(q.x), w2sY(q.y)]; };
+    const x = at(g.X), f = at(g.F), q = at(g.G || g.F);
+    if(q[0] > 0 && q[0] < W && q[1] > 0 && q[1] < H) bad.push(s.join('/') + ' ends at ' + Math.round(q[0]) + ',' + Math.round(q[1]));
+    const l = Math.hypot(q[0]-x[0], q[1]-x[1]) || 1;
+    bent = Math.max(bent, Math.abs((f[0]-x[0])*(q[1]-x[1]) - (f[1]-x[1])*(q[0]-x[0]))/l);
+  }
+  r.leavesThePicture = !bad.length; r.straight = bent < 0.5; r.m = bad.join('; ') + ' bent ' + bent.toFixed(3); draw = noDraw; return r;`);

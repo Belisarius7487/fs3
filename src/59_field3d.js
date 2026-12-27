@@ -1451,10 +1451,24 @@ function f3dBeamEnds(e, b){
   const zMin = -1.8*f3dEyeD();
   if(d[2] < -1e-6) run = Math.max(0, Math.min(run, (X[2] - zMin)/(-d[2])));
   const F = [X[0] + d[0]*run, X[1] + d[1]*run, X[2] + d[2]*run];
+  // F249 (v652, Silvio, M26: the Lucifer's beam broke off in the middle of the
+  // picture behind the station): a shot that also runs away from the camera
+  // was cut at the depth limit above, often well inside the picture - and
+  // even without a limit it would only close in on a point there. From F it
+  // goes on at that depth, along the same line of the picture, past the edge.
+  let G = null; const D = f3dEyeD();
+  if(d[2] < -1e-6){
+    const c = f3dPersp(X[0], -X[1], X[2]), f = f3dPersp(F[0], -F[1], F[2]);
+    const dx = f.x - c.x, dy = f.y - c.y, l = Math.hypot(dx, dy), far = 3000/((typeof CAM !== 'undefined' && CAM.z) || 1);
+    if(l > 0.5 && l < far){
+      const k = (far - l)/l*Math.max(D*0.05, D - F[2])/D;
+      G = [F[0] + dx*k, F[1] - dy*k, F[2]];
+    }
+  }
   A.vis = f3dPersp(T[0], -T[1], T[2]); A.vis.z = T[2];
   A.exitVis = A.exitSurf ? f3dPersp(X[0], -X[1], X[2]) : null;
   if(A.exitVis) A.exitVis.z = X[2];
-  A._g3 = {S: S, T: T, X: X, F: F, d: d, hasExit: !!A.exitSurf}; A._g3f = F3D_FRAME;
+  A._g3 = {S: S, T: T, X: X, F: F, G: G, d: d, hasExit: !!A.exitSurf}; A._g3f = F3D_FRAME;
   return A._g3;
 }
 // F190 (v480, Silvio 11.12.2026: "Die Position des Treffers macht keinen
@@ -1679,11 +1693,12 @@ function f3dBeamPass(slices, cam){
     const grp = groups[gk] || (groups[gk] = {core: [], flow: [], col: col, sh: sh ? e : null, sm: sm ? e : null});
     // the widths of the 2D beam (drawBeamRay), as the camera shows them
     const wP = (b.large ? 7.5 : 3.6)*G, fl = 0.92 + 0.08*Math.sin(fc*0.8);
-    // in three pieces: to her hull, through it (hidden by it), beyond her;
-    // the light runs along all three as one (u0: how far along it is)
+    // in pieces: to her hull, through it (hidden by it), beyond her (F249: and
+    // on past the edge of the picture);
+    // the light runs along all of them as one (u0: how far along it is)
     const seg = wP*14, off = -((fc*wP*0.9) % seg);
     let u0 = 0;
-    for(const pc of [[g.S, g.T], [g.T, g.X], [g.X, g.F]]){
+    for(const pc of [[g.S, g.T], [g.T, g.X], [g.X, g.F], [g.F, g.G]]){
       const S = pc[0], T = pc[1];
       if(!S || !T) continue;
       const dir = [T[0]-S[0], T[1]-S[1], T[2]-S[2]];
