@@ -1571,7 +1571,12 @@ function bmSpark(x, y, vx, vy, sz, heat, al){
 // the Deneb III mod does it (+Warmup, +Warmdown), so the sounds fit.
 const BM_CYC = 2600, BM_ON = 1700, BM_T0 = 330, BM_RUN = 40, BM_OUT = 300, BM_CHARGE = 300;
 function bmPhase(t){ return (((t - BM_T0) % BM_CYC) + BM_CYC) % BM_CYC; }
-function bmFired(t){ if(t < BM_T0) return false; const p = bmPhase(t); return p > BM_RUN && p < BM_ON; }
+// F251: every salvo has a spot of its own, and what it threw up lives on there
+// while the next one already burns elsewhere. BM_ONLY: the salvo being drawn,
+// -1 for the shot itself.
+let BM_ONLY = -1;
+function bmSalvo(t){ return Math.floor((t - BM_T0)/BM_CYC); }
+function bmFired(t){ if(t < BM_T0 || (BM_ONLY >= 0 && bmSalvo(t) !== BM_ONLY)) return false; const p = bmPhase(t); return p > BM_RUN && p < BM_ON; }
 function bmPower(t){ if(t < BM_T0) return 0; const p = bmPhase(t); return p < BM_ON ? 1 : Math.max(0, 1 - (p - BM_ON)/BM_OUT); }
 // what the gun is doing, for its sounds: 'charge', 'fire', 'out' or ''
 function bmStage(t){
@@ -1582,10 +1587,20 @@ function bmStage(t){
 }
 // how hot the ground is: up in a moment, cooling for seconds
 function bmHeat(t){
-  if(t < BM_T0) return 0;
-  const p = bmPhase(t), cold = t < BM_T0 + BM_CYC ? 0 : Math.exp(-(BM_CYC - BM_ON)/330);
-  if(p < BM_RUN) return cold;
-  return p < BM_ON ? 1 - (1 - cold)*Math.exp(-(p - BM_RUN)/170) : Math.exp(-(p - BM_ON)/330);
+  const p = t - BM_T0 - Math.max(0, BM_ONLY)*BM_CYC;
+  if(p < BM_RUN) return 0;
+  return p < BM_ON ? 1 - Math.exp(-(p - BM_RUN)/170) : (1 - Math.exp(-(BM_ON - BM_RUN)/170))*Math.exp(-(p - BM_ON)/330);
+}
+// Which spot salvo n strikes: rolled (Silvio, 28.12.2026), never the same
+// twice running. Kept on the ship, so a new mission rolls anew.
+function bmSite(e, n){
+  const b = e.bombard, A = b.at || [[b.px||0, b.py||0]], q = e.bmSeq || (e.bmSeq = []);
+  while(q.length <= n){
+    let k = Math.floor(Math.random()*A.length)%A.length;
+    if(q.length && A.length > 1 && k === q[q.length-1]) k = (k + 1 + Math.floor(Math.random()*(A.length-1)))%A.length;
+    q.push(k);
+  }
+  const c = A[q[Math.max(0, n)]]; return {px: c[0], py: c[1], k: q[Math.max(0, n)]};
 }
 // The planet's own colours, read once from her picture: dust thrown up from
 // her ground has her colour and stands in her light, or it looks laid over
@@ -1638,12 +1653,90 @@ function bmFire(){
   q.globalCompositeOperation = 'destination-in'; q.drawImage(im, 0, 0);   // multiply fills what was see-through
   BM_FIRE = c; return c;
 }
+
+// F251 (Silvio, 28.12.2026): several strikes on the coast of Vasuda Prime.
+// Where the shot meets water there is no fire and no dust but steam, foam and
+// spray. Her sea is read once out of her picture: bluish and not black, the
+// clouds over it closed up. at(x, y): 0 land .. 1 sea, lit(x, y): how much
+// daylight falls there, both in shares of her radius from her middle.
+let BM_SEA = null;
+function bmSea(img, meta){
+  if(BM_SEA && BM_SEA.img === img) return BM_SEA;
+  const N = 128, o = {img: img, any: false, cv: null, at: function(){ return 0; }, lit: function(){ return 1; }};
+  try{
+    const c = document.createElement('canvas'); c.width = c.height = N;
+    const q = c.getContext('2d', {willReadFrequently: true}), iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const mr = (meta && meta.r > 0) ? meta.r : 0.5, cx = (meta && meta.cx != null) ? meta.cx : 0.5, cy = (meta && meta.cy != null) ? meta.cy : 0.5;
+    q.imageSmoothingQuality = 'high';
+    q.drawImage(img, (cx - mr)*iw, cy*ih - mr*iw, 2*mr*iw, 2*mr*iw, 0, 0, N, N);
+    const d = q.getImageData(0, 0, N, N).data;
+    let w = new Float32Array(N*N); const day = new Float32Array(N*N);
+    for(let i=0;i<N*N;i++){
+      const r = d[i*4], g = d[i*4+1], b = d[i*4+2];
+      w[i] = b > r*1.02 && r + g + b > 45 ? 1 : 0; day[i] = r*0.3 + g*0.59 + b*0.11;
+      if(w[i]) o.any = true;
+    }
+    const run = function(a, R, f, z){                // one pass across, one down
+      for(let pass=0;pass<2;pass++){
+        const e = new Float32Array(N*N);
+        for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+          let v = z, n = 0;
+          for(let k=-R;k<=R;k++){ const X = pass ? x : x + k, Y = pass ? y + k : y; if(X < 0 || Y < 0 || X >= N || Y >= N) continue; v = f(v, a[Y*N + X]); n++; }
+          e[y*N + x] = f === add ? v/n : v;
+        }
+        a = e;
+      }
+      return a;
+    };
+    const add = function(a, b){ return a + b; };
+    w = run(run(run(w, 4, Math.max, 0), 4, Math.min, 1), 1, add, 0);
+    const li = run(run(day, 5, Math.max, 0), 6, add, 0);
+    const sun = run(day, 2, add, 0);
+    const get = function(a, x, y){
+      const X = Math.max(0, Math.min(N-1.001, (x*0.5 + 0.5)*N - 0.5)), Y = Math.max(0, Math.min(N-1.001, (y*0.5 + 0.5)*N - 0.5)), i = X|0, j = Y|0, u = X - i, v = Y - j;
+      return (a[j*N+i]*(1-u) + a[j*N+i+1]*u)*(1-v) + (a[(j+1)*N+i]*(1-u) + a[(j+1)*N+i+1]*u)*v;
+    };
+    o.sun = function(x, y){ return Math.max(0, Math.min(1, (get(sun, x, y) - 5)/80)); };
+    if(o.any){
+      o.at = function(x, y){ return get(w, x, y); };
+      o.lit = function(x, y){ return Math.max(0.12, Math.min(1, get(li, x, y)/92)); };
+      const im = q.createImageData(N, N);
+      for(let i=0;i<N*N;i++){ im.data[i*4] = im.data[i*4+1] = im.data[i*4+2] = 255; im.data[i*4+3] = Math.round(w[i]*255); }
+      q.putImageData(im, 0, 0);
+      o.cv = stillCanvas(N, N); o.cv.getContext('2d').drawImage(c, 0, 0);
+    }
+  }catch(e){}                                       // a picture that may not be read: all land
+  BM_SEA = o; return o;
+}
+// The smoke sheet as steam, at one of six brightnesses of daylight.
+const BM_STEAMS = [];
+function bmSteam(v){
+  const l = Math.max(0, Math.min(5, Math.round(v*5)));
+  if(BM_STEAMS[l]) return BM_STEAMS[l];
+  const im = FX_IMG.smoke, c = stillCanvas(Math.round(im.width/2), Math.round(im.height/2)), k = (52 + 196*l/5)/255;
+  const q = c.getContext('2d');
+  q.imageSmoothingQuality = 'high';
+  q.drawImage(im, 0, 0, c.width, c.height);
+  q.globalCompositeOperation = 'source-atop'; q.globalAlpha = 0.86;
+  q.fillStyle = 'rgb('+[250, 246, 238].map(function(h){ return Math.round(h*k); }).join()+')';
+  q.fillRect(0, 0, c.width, c.height);
+  BM_STEAMS[l] = c; return c;
+}
+let BM_SPRAY = null;
+function bmSpray(){
+  if(BM_SPRAY) return BM_SPRAY;
+  const c = stillCanvas(64, 16), q = c.getContext('2d'), g = q.createLinearGradient(0, 0, 60, 0);
+  g.addColorStop(0, 'rgba(190,215,230,0)'); g.addColorStop(1, 'rgba(238,246,250,1)');
+  q.fillStyle = g; q.beginPath(); q.moveTo(0, 8); q.lineTo(56, 3); q.arc(56, 8, 5, -Math.PI/2, Math.PI/2); q.lineTo(0, 8); q.fill();
+  BM_SPRAY = c; return c;
+}
 // The two layers of bombardStrike: BM_HALF planet radii to every side.
 const BM_HALF = 0.62, BM_LN = 192;
-let BM_SCORCH = null, BM_LAND = null;
+const BM_SCORCH = {}, BM_LAND = {};
 const BM_LIGHTS = {};
-function bmScorch(flat){
-  if(BM_SCORCH && BM_SCORCH.flat === flat) return BM_SCORCH;
+function bmScorch(flat, img, meta, bx, by, th){
+  const site = bx + '|' + by, had = BM_SCORCH[site];
+  if(had && had.img === img) return had;
   const c = stillCanvas(BM_LN, BM_LN);
   const q = c.getContext('2d'), K = BM_LN/(2*BM_HALF), H = bmHash;
   for(let i=0;i<18;i++){
@@ -1653,7 +1746,12 @@ function bmScorch(flat){
     g.addColorStop(0, 'rgba(14,3,0,0.394)'); g.addColorStop(1, 'rgba(14,3,0,0)');
     q.fillStyle = g; q.beginPath(); q.arc(0, 0, r, 0, Math.PI*2); q.fill(); q.restore();
   }
-  c.flat = flat; BM_SCORCH = c; return c;
+  const sea = bmSea(img, meta);
+  if(sea.cv){                                        // water does not scorch
+    q.globalCompositeOperation = 'destination-out'; q.globalAlpha = 0.9;
+    q.translate(BM_LN/2, BM_LN/2); q.rotate(-th); q.translate(-bx*K, -by*K); q.drawImage(sea.cv, -K, -K, 2*K, 2*K);
+  }
+  c.img = img; BM_SCORCH[site] = c; return c;
 }
 // The light of the fire on the land around it: what a colour dodge would add
 // to the planet's picture there, worked out once and then simply added.
@@ -1663,7 +1761,8 @@ function bmScorch(flat){
 // [0]: the fire's heat, [1]: what the burning beam adds to it.
 const BM_LA = 0.42, BM_LB = 0.493;
 function bmLand(flat, img, meta, bx, by, th){
-  if(BM_LAND && BM_LAND.img === img && BM_LAND.flat === flat) return BM_LAND;
+  const site = bx + '|' + by;
+  if(BM_LAND[site] && BM_LAND[site].img === img) return BM_LAND[site];
   const N = BM_LN, o = {img: img, flat: flat, cv: null};
   try{
     const mk = function(){ const c = document.createElement('canvas'); c.width = c.height = N; return c.getContext('2d', {willReadFrequently: true}); };
@@ -1672,7 +1771,7 @@ function bmLand(flat, img, meta, bx, by, th){
     const mr = (meta && meta.r > 0) ? meta.r : 0.5, cx = (meta && meta.cx != null) ? meta.cx : 0.5, cy = (meta && meta.cy != null) ? meta.cy : 0.5;
     d.translate(N/2, N/2); d.rotate(-th); d.translate(-bx*K, -by*K); d.scale(K/(mr*iw), K/(mr*iw));
     d.drawImage(img, -cx*iw, -cy*ih, iw, ih);
-    d.setTransform(1, 0, 0, 1, 0, 0); d.drawImage(bmScorch(flat), 0, 0);
+    d.setTransform(1, 0, 0, 1, 0, 0); d.drawImage(bmScorch(flat, img, meta, bx, by, th), 0, 0);
     const D = d.getImageData(0, 0, N, N).data;
     const lit = function(beam){
       l.globalCompositeOperation = 'source-over'; l.globalAlpha = 1; l.fillStyle = '#000'; l.fillRect(0, 0, N, N);
@@ -1698,7 +1797,7 @@ function bmLand(flat, img, meta, bx, by, th){
       return out;
     });
   }catch(e){}                                       // a picture that may not be read: no light on the land
-  BM_LAND = o; return o;
+  BM_LAND[site] = o; return o;
 }
 function bmLight(col){
   if(BM_LIGHTS[col]) return BM_LIGHTS[col];
@@ -1715,7 +1814,7 @@ function bmCell(sheet, k, f, d){
 }
 // Sparks ride down the beam; half of them stray off it and cool.
 function bombardSparks(m, dx, dy, nx, ny, w0, w1, per){
-  for(let i=0;i<130;i++){
+  for(let i=0;i<(BM_EASE ? 65 : 130);i++){
     const T = 320 + 290*bmHash(i), q = spawnT/T + bmHash(i+900), li = Math.floor(q), u = q - li, s0 = i*31 + li*7.7;
     if(!bmFired((li - bmHash(i+900))*T)) continue;
     const stray = bmHash(s0) < 0.5, side = bmHash(s0+5) < 0.5 ? -1 : 1;
@@ -1740,7 +1839,7 @@ function bombardSparks(m, dx, dy, nx, ny, w0, w1, per){
 // the planet at every zoom.
 function bombardStrike(tx, ty, bx, by, R, img, meta){
   const rr = Math.min(0.97, Math.hypot(bx, by)), flat = Math.sqrt(1 - rr*rr), th = Math.atan2(by, bx);
-  const c = Math.cos(th), s = Math.sin(th), t = spawnT, H = bmHash, heat = bmHeat(t), pw = bmPower(t)*(bmPhase(t) > BM_RUN ? 1 : 0);
+  const c = Math.cos(th), s = Math.sin(th), t = spawnT, H = bmHash, heat = bmHeat(t), pw = bmSalvo(t) === BM_ONLY ? bmPower(t)*(bmPhase(t) > BM_RUN ? 1 : 0) : 0;
   // a point a/q along the ground and h above it
   const P = function(a, q, h){ return [tx + R*(c*a*flat - s*q + bx*h), ty + R*(s*a*flat + c*q + by*h)]; };
   const fl = 0.62 + 0.28*bmNoise(t*0.11, 1) + 0.22*bmNoise(t*0.031, 2);
@@ -1754,7 +1853,6 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
     ctx.save(); ctx.translate(tx, ty); ctx.rotate(th); ctx.drawImage(cardPic(cv), -BM_HALF*R, -BM_HALF*R, 2*BM_HALF*R, 2*BM_HALF*R); ctx.restore();
     ctx.globalAlpha = 1;                             // the glows below take it as their measure
   };
-  layer(bmScorch(flat), 'source-over', 1);
   const L = bmLand(flat, img, meta, bx, by, th).cv;
   if(L){                                             // the embers' red reaches past the lit land
     glowAt(tx, ty, R*0.30*flat, R*0.30, '#c02808', 0.30*heat, 0, th);
@@ -1763,14 +1861,21 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
   }
   bombardLayers(tx, ty, bx, by, R, img, meta);
   ctx.globalCompositeOperation = 'lighter';
+  const sea = bmSea(img, meta);
   // slow, like the wave: at this size nothing falls fast (Silvio, 25.12.2026)
   for(let i=0;i<55;i++){
-    const T = 290 + 400*H(i+700), q = t/T + H(i+710), li = Math.floor(q), u = q - li, s0 = i*13.7 + li*2.9, born = (li - H(i+710))*T;
+    const T = 435 + 600*H(i+700), q = t/T + H(i+710), li = Math.floor(q), u = q - li, s0 = i*13.7 + li*2.9, born = (li - H(i+710))*T;
     // some moments throw out a lot, others hardly any
     if(!bmFired(born) || bmNoise(born*0.006, 5) < 0.62*H(s0+8)) continue;
     const a = H(s0)*6.283, v = 0.07 + 0.36*Math.pow(H(s0+1), 2), hh = (0.10 + 0.55*H(s0+2))*(0.4 + v*1.8);
     const at = function(z){ return P(Math.cos(a)*v*z, Math.sin(a)*v*z, hh*3.2*z*(1-z)); };
     const p = at(u), o = at(Math.max(0, u - 0.035));
+    if(sea.any && sea.at(bx + (at(0.35)[0]-tx)/R, by + (at(0.35)[1]-ty)/R) > 0.5){
+      const sx = (p[0]-o[0])*1.2, sy = (p[1]-o[1])*1.2, sz = R*(0.0022 + 0.004*H(s0+3)), l = Math.hypot(sx, sy) + sz;
+      ctx.save(); ctx.globalAlpha = 0.75*Math.min(1, u*20)*Math.pow(1-u, 0.9); ctx.translate(p[0], p[1]); ctx.rotate(Math.atan2(sy, sx));
+      ctx.drawImage(cardPic(bmSpray()), -l, -sz*0.6, l + sz*0.5, sz*1.2); ctx.restore();
+      continue;
+    }
     bmSpark(p[0], p[1], (p[0]-o[0])*1.5, (p[1]-o[1])*1.5, R*(0.003 + 0.006*H(s0+3)), 1 - 0.85*u, Math.min(1, u*20)*Math.pow(1-u, 0.6));
   }
   // the spot itself, white hot under the beam, then an ember
@@ -1794,9 +1899,11 @@ function bombardStrike(tx, ty, bx, by, R, img, meta){
 // The canvases cover BM_REACH planet radii to every side of the strike.
 const BM_REACH = 0.72, BM_STEP = 8;
 const BM_PART = [];
+let BM_TURN = -1, BM_FLIP = 0;
 function bombardLayers(tx, ty, bx, by, R, img, meta){
-  const px = 2*BM_REACH*R*((typeof CAM !== 'undefined' && CAM.z) ? CAM.z : 1)*RES_X;
+  const px = (BM_EASE ? 0.5 : 0.8)*2*BM_REACH*R*((typeof CAM !== 'undefined' && CAM.z) ? CAM.z : 1)*RES_X;
   const n = Math.max(128, Math.min(640, Math.ceil(px/64)*64)), key = n + '|' + bx + '|' + by + '|' + CACHE_GEN + '|' + fxReady();
+  const set = (BM_ONLY & 1)*3;                       // this salvo's three, the last one's still fade beside them
   const paint = function(k){
     let c = BM_PART[k];
     if(!c || c.width !== n){ c = BM_PART[k] = cacheCanvas(n, n); c.q = c.getContext('2d'); c.q.imageSmoothingQuality = 'high'; }
@@ -1804,22 +1911,116 @@ function bombardLayers(tx, ty, bx, by, R, img, meta){
     try{
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, n, n);
       ctx.setTransform(n/(2*BM_REACH), 0, 0, n/(2*BM_REACH), n/2, n/2);
-      bombardPart(k, 0, 0, bx, by, 1, img, meta, spawnT);
+      bombardPart(k - set, 0, 0, bx, by, 1, img, meta, spawnT);
     } finally { ctx = main; }
     c.key = key; c.img = img; c.t = spawnT;
   };
+  // what is over is neither painted nor laid down: the fire's light and the
+  // blasts soon after the shot, the waves when they have run out
+  const past = spawnT - BM_T0 - Math.max(0, BM_ONLY)*BM_CYC, end = [BM_RUN + 420 + 2450, 1e9, BM_ON + 1000];
   let old = -1;
-  for(let k=0;k<3;k++){
+  for(let k=set;k<set+3;k++){
+    if(past > end[k - set]) continue;
     const c = BM_PART[k], age = c ? spawnT - c.t : 0;
     if(!c || c.key !== key || c.img !== img || age < 0 || age > 60) paint(k);
-    else if(age >= BM_STEP && (old < 0 || c.t < BM_PART[old].t)) old = k;
+    else if(age >= (BM_EASE ? 2*BM_STEP : BM_STEP) && (old < 0 || c.t < BM_PART[old].t)) old = k;
   }
-  if(old >= 0) paint(old);
+  if(old >= 0 && BM_TURN !== spawnT){ BM_TURN = spawnT; paint(old); }
   ctx.globalAlpha = 1;
   for(let k=0;k<3;k++){
+    if(past > end[k] || !BM_PART[set + k]) continue;
     ctx.globalCompositeOperation = k === 1 ? 'source-over' : 'lighter';
-    ctx.drawImage(BM_PART[k], tx - BM_REACH*R, ty - BM_REACH*R, 2*BM_REACH*R, 2*BM_REACH*R);
+    ctx.drawImage(BM_PART[set + k], tx - BM_REACH*R, ty - BM_REACH*R, 2*BM_REACH*R, 2*BM_REACH*R);
   }
+}
+// The sea under the strike: boiling water round the spot, and the wave runs on
+// over it as rings of broken foam instead of fire.
+function bombardFoam(tx, ty, bx, by, R, sea, t, P, wave, seaP, rim){
+  const H = bmHash, heat = bmHeat(t), foam = cardPic(bmLight('214,230,238'));
+  ctx.save();
+  // the fire's ring ends at the shore; a last shimmer of it stays on the water
+  ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 0.93;
+  ctx.drawImage(sea.cv, tx - (bx + 1)*R, ty - (by + 1)*R, 2*R, 2*R);
+  ctx.globalCompositeOperation = 'lighter';
+  const dab = function(p, rot, l, w, al){
+    if(al < 0.012) return;
+    ctx.globalAlpha = Math.min(1, al);
+    ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(rot); ctx.drawImage(foam, -l, -w, 2*l, 2*w); ctx.restore();
+  };
+  const n0 = Math.floor((t - BM_T0)/BM_CYC);
+  for(let j=0;j<4;j++){
+    const k = j & 1, cy = n0 - (j >> 1), W = wave(cy, k);
+    if(!W) continue;
+    // the crest and three lower swells behind it
+    for(let b=0;b<4;b++){
+      const d0 = W.d*(1 - 0.115*b) - 0.006*b;
+      if(d0 < 0.02) continue;
+      const N = Math.round(24 + d0*240), fade = Math.min(1, W.u*12)*Math.pow(1 - W.u, 1.1)*[1.0, 0.5, 0.32, 0.2][b];
+      for(let i=0;i<N;i++){
+        const a = (i + 0.7*H(i + b*50))/N*6.283, d = d0*(1 + 0.05*(bmNoise(a*4 + cy*9, b + k*3) - 0.5) + 0.012*(H(i*3 + b) - 0.5));
+        const p = P(Math.cos(a)*d, Math.sin(a)*d, 0), s = seaP(p);
+        if(s < 0.35) continue;
+        const e = P(Math.cos(a+0.03)*d, Math.sin(a+0.03)*d, 0), rot = Math.atan2(e[1]-p[1], e[0]-p[0]);
+        const br = Math.pow(bmNoise(a*13 + b*7 + t*0.0016, 11 + b), 1.3)*1.5;
+        dab(p, rot, R*(0.022 + 0.020*H(i + 7)), R*(0.0062 + 0.005*H(i + 9))*(b ? 0.8 : 1.25), fade*br*Math.min(1, (s - 0.35)*3)*sea.lit((p[0]-tx)/R + bx, (p[1]-ty)/R + by)*rim(p, R*0.02));
+      }
+    }
+  }
+  // boiling
+  if(heat > 0.03) for(let i=0;i<90;i++){
+    const T = 90 + 120*H(i + 1300), q = t/T + H(i + 1310), li = Math.floor(q), u = q - li, s0 = i*7.7 + li*3.9;
+    const a = H(s0)*6.283, d = 0.17*Math.pow(H(s0 + 1), 0.75), p = P(Math.cos(a)*d, Math.sin(a)*d, 0);
+    if(seaP(p) < 0.5) continue;
+    const r = R*(0.005 + 0.014*H(s0 + 2))*(0.5 + u);
+    dab(p, a, r*1.3, r, 0.42*heat*Math.sin(u*Math.PI)*(1 - d/0.20));
+  }
+  ctx.restore();
+}
+// Steam: it wells up where water boils, stands dense and white over the spot,
+// is lit from the day side, throws its shadow on the sea and is carried off
+// slowly by the wind long after the shot has died. part 1: the clouds,
+// 2: the fire's light in them (into lit).
+function bombardSteam(part, tx, ty, bx, by, R, sea, t, heat, P, seaP, rim, lit){
+  const H = bmHash, M = FX_SHEET_META.smoke, N = BM_EASE ? 60 : 100, all = [];
+  for(let i=0;i<N;i++){
+    const T = 780 + 620*H(i + 1500), q = t/T + H(i + 1510), li = Math.floor(q), u = q - li, s0 = i*19 + li*6.3;
+    if(!bmFired((li - H(i + 1510))*T)) continue;
+    // born over water: a few tries, else this one stays away
+    let g0 = null, a = 0, d = 0;
+    for(let k=0;k<3 && !g0;k++){ a = H(s0 + k*2.7)*6.283; d = 0.012 + 0.135*Math.pow(H(s0 + k*2.7 + 1), 1.25); const g = P(Math.cos(a)*d, Math.sin(a)*d, 0); if(seaP(g) > 0.5) g0 = g; }
+    if(!g0) continue;
+    const core = 1 - d/0.15, ease = 1 - Math.exp(-2.4*u);
+    // out from the spot, up towards us and off with the wind
+    const o = d*(1 + 0.55*ease) + 0.03*ease, h = (0.035 + 0.075*core)*ease, wx = 0.085*u*u + 0.02*u, wy = -0.045*u*u;
+    const g = P(Math.cos(a)*o, Math.sin(a)*o, 0), p = P(Math.cos(a)*o, Math.sin(a)*o, h);
+    p[0] += wx*R; p[1] += wy*R; g[0] += wx*R; g[1] += wy*R;
+    const r = R*(0.025 + 0.093*Math.sqrt(u))*(0.75 + 0.5*H(s0 + 5));
+    all.push({p: p, g: g, r: r, u: u, a: Math.min(1, u*9)*Math.pow(1 - u, 1.15)*rim(p, r), core: core, rot: H(s0 + 3)*6.283 + u*(H(s0 + 4) - 0.5)*0.8, f: (0.12 + 0.68*u)*(M.n - 1), h: h, s: H(s0 + 8)});
+  }
+  if(part === 2){
+    if(heat > 0.05) for(const o of all) if(o.core > 0.25 && o.u < 0.6) lit.push([o.p[0], o.p[1], o.r*0.85, 0.42*o.core*heat*o.a*(1 - o.u/0.6)]);
+    return;
+  }
+  // only the body of a cloud is blended from one picture of the sheet to the
+  // next; its shadow and its bright side are too soft to show the step
+  const put = function(sheet, x, y, o, d, al, one){
+    const f0 = Math.floor(o.f);
+    if(al < 0.015) return;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(o.rot);
+    if(one){ ctx.globalAlpha = al; bmCell(sheet, 'smoke', Math.round(o.f), d); }
+    else for(let e=0;e<2;e++){ const v = al*(e ? o.f - f0 : 1 - o.f + f0); if(v < 0.015) continue; ctx.globalAlpha = v; bmCell(sheet, 'smoke', f0 + e, d); }
+    ctx.restore();
+  };
+  ctx.globalCompositeOperation = 'source-over';
+  const dark = bmDust(bmGround(sea.img), 0);
+  if(!BM_EASE) for(const o of all) put(dark, o.g[0] + R*(0.012 + o.h*0.45), o.g[1] + R*(0.010 + o.h*0.25), o, o.r*2.5, 0.26*o.a, true);
+  all.sort(function(m, n){ return m.h - n.h; });      // the tops last
+  for(const o of all){
+    const L = sea.lit((o.p[0]-tx)/R + bx, (o.p[1]-ty)/R + by);
+    put(bmSteam(L*(0.62 + 0.18*o.s)), o.p[0], o.p[1], o, o.r*2.4, 0.66*o.a);
+    put(bmSteam(L*(0.86 + 0.14*o.s)), o.p[0] - o.r*0.24, o.p[1] - o.r*0.16, o, o.r*1.55, 0.50*o.a, true);   // the side towards the sun
+  }
+  ctx.globalAlpha = 1;
 }
 function bombardPart(part, tx, ty, bx, by, R, img, meta, t){
   const rr = Math.min(0.97, Math.hypot(bx, by)), flat = Math.sqrt(1 - rr*rr), th = Math.atan2(by, bx);
@@ -1828,6 +2029,7 @@ function bombardPart(part, tx, ty, bx, by, R, img, meta, t){
   const P = function(a, q, h){ return [tx + R*(c*a*flat - s*q + bx*h), ty + R*(s*a*flat + c*q + by*h)]; };
   // draws lying on the ground at a/q (h above it): fn sees 0/0 as that spot
   const lie = function(p, rot, fn){ ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(th); ctx.scale(flat*0.82, 1); if(rot) ctx.rotate(rot); fn(); ctx.restore(); };
+  const sea = bmSea(img, meta), seaP = function(p){ return sea.any ? sea.at((p[0]-tx)/R + bx, (p[1]-ty)/R + by) : 0; };
   const G = bmGround(img, meta), ok = fxReady() && FX_IMG.smoke && FX_IMG.smoke.width;
   const lumAt = function(p){ const l = G.at((p[0]-tx)/R + bx, (p[1]-ty)/R + by)*1.22 + 5; let k = 0; while(k < 5 && BM_LUMS[k+1] < l) k++; return k; };
   ctx.save();
@@ -1841,17 +2043,23 @@ function bombardPart(part, tx, ty, bx, by, R, img, meta, t){
     const a = H(i+40)*6.283, d = 0.19*Math.pow(H(i+50), 0.8), p = P(Math.cos(a)*d, Math.sin(a)*d, 0);
     // the rim cools first
     const hot = Math.pow(heat, 0.6 + 5*d), v = Math.pow(bmNoise(t*(0.006 + 0.014*H(i+60)) + i*9, i), 1.4)*hot, r = R*(0.014 + 0.036*H(i+70));
-    if(v > 0.03) glowAt(p[0], p[1], r*flat*0.82, r, d < 0.08 && hot > 0.6 ? '#ffa040' : '#ff4a12', v, 0.35, th);
+    if(v > 0.03 && seaP(p) < 0.5) glowAt(p[0], p[1], r*flat*0.82, r, d < 0.08 && hot > 0.6 ? '#ffa040' : '#ff4a12', v, 0.35, th);
   }
   if(ok && part < 2){
     // Two waves to a salvo, the second a few seconds behind the first
     // (Nightblue Knightmare). At this pace a frame of the sheet stands for
     // half a second, so the ring is not left to step: each frame is stretched
     // until its ring lies where the wave is now, and one fades into the next.
+    const D0 = function(cy, k){                       // how far wave k of salvo cy has come, and how strong it is
+      const age = t - BM_T0 - cy*BM_CYC - BM_RUN - k*420, u = age/2450;
+      if(cy < 0 || cy !== BM_ONLY || u <= 0 || u >= 1) return null;
+      const wf = u*46, wi = Math.min(45, Math.floor(wf)), rr2 = FX_SHEET_META.shock.rr;
+      return {d: (k ? 0.98 : 1.14)*(0.92 + 0.16*H(cy + k*20))*0.5*(rr2[wi]*(1 - wf + wi) + rr2[wi+1]*(wf - wi)), u: u};
+    };
     const S = FX_SHEET_META.shock, n0 = Math.floor((t - BM_T0)/BM_CYC);
     for(let j=0;j<4;j++){
       const k = j & 1, cy = n0 - (j >> 1), age = t - BM_T0 - cy*BM_CYC - BM_RUN - k*420, u = age/2450;
-      if(cy < 0 || u <= 0 || u >= 1) continue;
+      if(cy < 0 || cy !== BM_ONLY || u <= 0 || u >= 1) continue;
       const wa = 0.72*Math.min(1, u*14)*Math.pow(1-u, 0.9)*(age > BM_ON - BM_RUN - k*420 ? Math.sqrt(heat) : 1), wf = u*46, wi = Math.min(45, Math.floor(wf)), e1 = wf - wi;   // after frame 46 the ring no longer grows
       const rad = S.rr[wi]*(1 - e1) + S.rr[wi+1]*e1, D = R*(k ? 0.98 : 1.14)*(0.92 + 0.16*H(cy + k*20));
       if(part === 0){
@@ -1869,7 +2077,7 @@ function bombardPart(part, tx, ty, bx, by, R, img, meta, t){
       // the dust it drives before it
       for(let i=0;i<30;i++){
         const a = (i + H(i + cy*7 + k*3))/30*6.283, d = D/R*0.5*rad*(0.9 + 0.16*H(i+90)), p = P(Math.cos(a)*d, Math.sin(a)*d, 0), r = R*(0.035 + 0.06*u)*(0.7 + 0.6*H(i+95));
-        const al = 0.34*Math.min(1, u*9)*Math.pow(1-u, 1.3)*rim(p, r*1.3);
+        const al = seaP(p) > 0.5 ? 0 : 0.34*Math.min(1, u*9)*Math.pow(1-u, 1.3)*rim(p, r*1.3);
         if(al < 0.004) continue;
         const sh = bmDust(G, Math.min(5, lumAt(p) + 1));
         ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al;
@@ -1877,6 +2085,7 @@ function bombardPart(part, tx, ty, bx, by, R, img, meta, t){
       }
     }
     ctx.globalAlpha = 1;
+    if(part === 0 && sea.cv) bombardFoam(tx, ty, bx, by, R, sea, t, P, D0, seaP, rim);
   }
   if(ok && part > 0){
     // Dust rolls outwards along the ground, slows, thins and settles. First
@@ -1888,6 +2097,7 @@ function bombardPart(part, tx, ty, bx, by, R, img, meta, t){
       const a = H(s0)*6.283, d = 0.03 + (0.10 + 0.21*H(s0+1))*(1 - Math.exp(-2.6*u))/0.926, h = 0.055*Math.sin(Math.min(1, u*1.3)*Math.PI)*H(s0+2);
       const g = P(Math.cos(a)*d, Math.sin(a)*d, 0), p = P(Math.cos(a)*d, Math.sin(a)*d, h), r = R*(0.035 + 0.115*Math.sqrt(u))*(0.7 + 0.6*H(s0+5));
       const al = Math.min(1, u*6)*Math.pow(1-u, 1.4)*rim(p, r*1.2), rot = H(s0+3)*6.283 + u*(H(s0+4) - 0.5)*0.9, f = (0.2 + 0.7*u)*(M.n - 1), f0 = Math.floor(f);
+      if(sea.any && seaP(P(Math.cos(a)*(0.04 + 0.10*H(s0+1)), Math.sin(a)*(0.04 + 0.10*H(s0+1)), 0)) > 0.5) continue;   // steam there
       const born = P(Math.cos(a)*(0.08 + 0.12*H(s0+1)), Math.sin(a)*(0.08 + 0.12*H(s0+1)), 0), lv = lumAt(born), sh = bmDust(G, Math.min(5, lv + (H(s0+6) < 0.5 ? 1 : 0))), dk = bmDust(G, 0);
       if(al < 0.02) continue;
       if(part === 2){                                  // lit from within near the fire
@@ -1902,6 +2112,7 @@ function bombardPart(part, tx, ty, bx, by, R, img, meta, t){
       });
       ctx.globalAlpha = 1;
     }
+    if(sea.any) bombardSteam(part, tx, ty, bx, by, R, sea, t, heat, P, seaP, rim, lit);
     if(part === 1){ ctx.restore(); return; }
     ctx.globalCompositeOperation = 'lighter';        // all at once: every change of the blend mode costs the card
     for(const l of lit) glowAt(l[0], l[1], l[2]*flat, l[2], '#ff5a18', l[3], 0.15, th);
@@ -1916,6 +2127,7 @@ function bombardPart(part, tx, ty, bx, by, R, img, meta, t){
       blast.push({u:u, a:a, d:d, z:z, rot:H(s0+3)*6.283});
       // its light on the land: as bright as the land there
       const pl = P(Math.cos(a)*d, Math.sin(a)*d, 0), lw = z*2.4;
+      if(seaP(pl) > 0.5){ blast.pop(); continue; }
       ctx.globalAlpha = Math.min(1, 0.58*Math.min(1, u*12)*Math.pow(1-u, 1.8)*(0.55 + BM_LUMS[lumAt(pl)]/300));
       lie(pl, 0, function(){ ctx.drawImage(cardPic(bmLight('200,66,10')), -lw, -lw, lw*2, lw*2); });
     }
@@ -1940,19 +2152,172 @@ function bombardPart(part, tx, ty, bx, by, R, img, meta, t){
 // first salvo. It is made once in the mission's first picture instead, on a
 // scrap canvas nobody sees, with the clock set to the middle of a salvo.
 let BM_WARMED = null;
-function bombardWarm(){
-  const t0 = spawnT, main = ctx, c = document.createElement('canvas'); c.width = c.height = 256;
-  try{ ctx = c.getContext('2d'); spawnT = BM_T0 + 900; drawBombard(); }
-  catch(e){} finally { ctx = main; spawnT = t0; }
+function bombardWarm(e){
+  const t0 = spawnT, main = ctx, seq = e.bmSeq, c = document.createElement('canvas'); c.width = c.height = 256;
+  const n = (e.bombard.at || [0]).length;
+  // every spot once (F251): each has its own soot and its own light on the land
+  try{ ctx = c.getContext('2d'); e.bmSeq = []; for(let i=0;i<n;i++) e.bmSeq.push(i); for(let i=n-1;i>=0;i--){ spawnT = BM_T0 + i*BM_CYC + 900; drawBombard(); } }
+  catch(err){} finally { ctx = main; spawnT = t0; e.bmSeq = seq; }
+  if(BM_VEIL) BM_VEIL.t = BM_VEIL.t2 = 1e9;           // what the warm-up painted is not this mission's
+  if(BM_CITY) BM_CITY.key = '';
+}
+// Silvio, 28.12.2026: "Achte aber bitte drauf, dass es auch fuer schlechtere
+// Grafikkarten managable bleibt". A machine that falls below some 40 frames a
+// second for three seconds on end gets the strike in smaller pictures, painted
+// half as often, and fewer sparks and clouds. It stays so until the mission
+// ends, so nothing flips to and fro. Counted between two pictures; a single
+// long gap (another window, a hitch) says nothing.
+let BM_EASE = false, BM_SLOW = 0, BM_LAST = 0;
+function bmWatch(now){
+  const d = now - BM_LAST; BM_LAST = now;
+  if(!(d > 0) || d > 250) return;
+  BM_SLOW = Math.max(0, BM_SLOW + (d > 25 ? d : -2*d));
+  if(BM_SLOW > 3000) BM_EASE = true;
+}
+// What the bombardment does to the planet as a whole (F251): soot where a spot
+// has been struck, never before; smoke that stays in the air and thickens with
+// every salvo; and the cities on her night side, which go dark one after the
+// other. cx/cy: her middle, R her radius, in world units.
+const BM_LIT = 6;                                    // salvos until the last city is out
+let BM_VEIL = null, BM_CITY = null;
+function bmTown(img, meta){
+  if(BM_CITY && BM_CITY.img === img) return BM_CITY;
+  const sea = bmSea(img, meta), H = bmHash, o = {img: img, dots: [], glow: [], cv: null, key: ''};
+  if(sea.sun) for(let i=0, n=0;i<900 && n<50;i++){
+    const x = H(i*3 + 5000)*2 - 1, y = H(i*3 + 5001)*2 - 1, rr = Math.hypot(x, y);
+    if(rr > 0.95 || sea.sun(x, y) > 0.02) continue;
+    // a city, its suburbs, and a road or two leading out of it
+    n++;
+    const th = Math.atan2(y, x), fl = Math.sqrt(1 - rr*rr), big = 0.22 + 0.78*Math.pow(H(i + 5200), 3), el = 0.45 + 0.5*H(i + 5250), tu = H(i + 5260)*3.14, off = H(i + 5300)*BM_LIT, m = Math.round(5 + 48*big);
+    const put = function(a, q, sz, al){
+      const X = x + Math.cos(th)*a*fl - Math.sin(th)*q, Y = y + Math.sin(th)*a*fl + Math.cos(th)*q;
+      if(al > 0.2 && Math.hypot(X, Y) < 0.975 && sea.sun(X, Y) < 0.03) o.dots.push([X, Y, sz, al, off + 0.10*H(o.dots.length + 5400)]);
+    };
+    for(let k=0;k<m;k++){ const a = H(i*61 + k*2 + 6000)*6.283, d = (0.012 + 0.062*big)*Math.pow(H(i*61 + k*2 + 6001), 1.3), u = Math.cos(a)*d, w = Math.sin(a)*d*el; put(u*Math.cos(tu) - w*Math.sin(tu), u*Math.sin(tu) + w*Math.cos(tu), H(k*3 + i) < 0.12*big ? 0.0021 : 0.0008, 0.16 + 0.74*Math.pow(H(k*5 + i + 6500), 2.5)); }
+    o.glow.push([x, y, 0.02 + 0.055*big, 0.10 + 0.12*big, off + 0.05]);
+    for(let j=0;j<2;j++){ const a = H(i*7 + j + 7000)*6.283, l = 0.05 + 0.10*H(i*7 + j + 7100); for(let k=1;k<14;k++){ if(H(i*31 + j*17 + k + 7200) < 0.35) continue; const z = l*k/14, w = 0.012*Math.sin(k*0.7 + i); put(Math.cos(a)*z - Math.sin(a)*w, Math.sin(a)*z + Math.cos(a)*w, 0.0008, 0.34*(1 - k/18)); } }
+  }
+  // only the part of her that has cities is kept as a picture
+  o.box = [1, 1, -1, -1];
+  for(const g of o.glow){ const z = g[2] + 0.17; o.box = [Math.min(o.box[0], g[0] - z), Math.min(o.box[1], g[1] - z), Math.max(o.box[2], g[0] + z), Math.max(o.box[3], g[1] + z)]; }
+  o.box = o.box.map(function(v){ return Math.max(-1, Math.min(1, v)); });
+  BM_CITY = o; return o;
+}
+// The front of wave k (0 or 1) of salvo n: how far it has come over the ground
+// after age steps, in shares of her radius. bombardPart draws it from the same
+// numbers. It only ever grows, and stays where it ran out.
+function bmFront(n, k, age){
+  const u = Math.max(0, Math.min(1, age/2450)), wf = Math.min(46, u*46), wi = Math.min(45, Math.floor(wf)), rr = FX_SHEET_META.shock.rr;
+  return u > 0 ? (k ? 0.98 : 1.14)*(0.92 + 0.16*bmHash(n + k*20))*0.5*(rr[wi]*(1 - wf + wi) + rr[wi+1]*(wf - wi)) : 0;
+}
+// a finished picture that was painted once more: the bitmap made of it is stale
+function bmFresh(c){ if(c._pic && c._pic !== c && c._pic.close) c._pic.close(); c._pic = null; }
+function bombardSky(e, cx, cy, R, img, meta, t){
+  const now = bmSalvo(t), sea = bmSea(img, meta), hits = {};
+  // how far each salvo so far has got, 0..1, and what each spot has taken
+  let sum = 0;
+  for(let n=0;n<=now;n++){
+    const v = Math.max(0, Math.min(1, (t - BM_T0 - n*BM_CYC - BM_RUN)/(BM_ON - BM_RUN)));
+    if(!v) continue;
+    const s = bmSite(e, n), h = hits[s.k] || (hits[s.k] = {px: s.px, py: s.py, v: 0, n: 0});
+    h.v += v; sum += v;
+  }
+  ctx.save(); ctx.globalCompositeOperation = 'source-over';
+  if(sea.sun && sum > 0){
+    const N = 112; let V = BM_VEIL;
+    if(!V || V.img !== img){
+      V = BM_VEIL = {img: img, t: -1e9, t2: -1e9, cv: stillCanvas(N, N), all: stillCanvas(320, 320), sun: new Float32Array(N*N), nz: new Float32Array(N*N)};
+      for(let j=0;j<N;j++) for(let i=0;i<N;i++){
+        const x = (i + 0.5)/N*2 - 1, y = (j + 0.5)/N*2 - 1, r = Math.hypot(x, y), z = Math.sqrt(Math.max(0, 1 - r*r));
+        V.sun[j*N+i] = r < 1 ? sea.sun(x, y)*Math.min(1, (1 - r)*28) : 0;
+        // streaks of smoke, drawn out along her turning
+        const f = function(q, k){ const u = x/(0.35 + 0.65*z)*q, w = y*q*2.1 + 0.7*bmNoise(x*3 + 9, k + 40), a = Math.floor(w), b = w - a, c = b*b*(3 - 2*b); return bmNoise(u + 50, a + k)*(1 - c) + bmNoise(u + 50, a + 1 + k)*c; };
+        V.nz[j*N+i] = 0.55*f(2.6, 100) + 0.30*f(6, 200) + 0.15*f(13, 300);
+      }
+    }
+    if(t - V.t > 100 || t < V.t){                      // it thickens slowly: once a second is plenty
+      V.t = t;
+      const q = V.cv.getContext('2d'), im = q.createImageData(N, N), d = im.data, all = 0.52*(1 - Math.exp(-sum/4)), L = Object.keys(hits).map(function(k){ return hits[k]; });
+      for(let j=0;j<N;j++) for(let i=0;i<N;i++){
+        const k = j*N + i, sn = V.sun[k]; if(sn <= 0) continue;
+        const x = (i + 0.5)/N*2 - 1, y = (j + 0.5)/N*2 - 1, g = V.nz[k];
+        let near = 0;
+        for(const h of L){ const s = 0.10 + 0.20*(1 - Math.exp(-h.v)), D = (x-h.px)*(x-h.px) + (y-h.py)*(y-h.py); near += 0.26*Math.min(1, h.v)*Math.exp(-D/(2*s*s)); }
+        const a = Math.min(0.74, (all + near)*(0.35 + 1.35*g))*Math.min(1, sn*6), b = 0.35 + 0.65*sn;
+        d[k*4] = 88*b*(0.7 + 0.6*g); d[k*4+1] = 43*b*(0.7 + 0.5*g); d[k*4+2] = 27*b*(0.7 + 0.4*g); d[k*4+3] = 255*a;
+      }
+      V.cv.getContext('2d').putImageData(im, 0, 0);
+    }
+    // smoke and soot as one picture, so a frame lays down one and not six
+    if(t - V.t2 > 40 || t < V.t2){
+      V.t2 = t;
+      const q = V.all.getContext('2d'), M = V.all.width/2;
+      q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, 2*M, 2*M); q.imageSmoothingQuality = 'high'; q.drawImage(V.cv, 0, 0, 2*M, 2*M);
+      for(const k in hits){
+        const h = hits[k], rr = Math.min(0.97, Math.hypot(h.px, h.py)), th = Math.atan2(h.py, h.px);
+        q.globalAlpha = 1 - Math.exp(-2.6*h.v);        // the first salvo burns it in slowly
+        q.save(); q.translate(M + h.px*M, M + h.py*M); q.rotate(th);
+        q.drawImage(bmScorch(Math.sqrt(1 - rr*rr), img, meta, h.px, h.py, th), -BM_HALF*M, -BM_HALF*M, 2*BM_HALF*M, 2*BM_HALF*M);
+        q.restore();
+      }
+      bmFresh(V.all);
+    }
+    ctx.globalAlpha = 1; ctx.imageSmoothingQuality = 'low';   // soft as it is
+    ctx.drawImage(cardPic(V.all), cx - R, cy - R, 2*R, 2*R);
+  }
+  const C = bmTown(img, meta);
+  if(C.dots.length){
+    const n = Math.max(256, Math.min(768, Math.ceil(2*R*((typeof CAM !== 'undefined' && CAM.z) ? CAM.z : 1)*RES_X/64)*64));
+    // a wave that rolls over a city puts it out (Silvio, 28.12.2026)
+    const W = []; let front = 0;
+    for(let j=0;j<=now;j++){
+      const w = bmFront(j, 0, t - BM_T0 - j*BM_CYC - BM_RUN); if(!(w > 0)) continue;
+      const a = bmSite(e, j), q2 = Math.min(0.97, Math.hypot(a.px, a.py)), g = Math.atan2(a.py, a.px);
+      W.push([a.px, a.py, Math.cos(g), Math.sin(g), Math.sqrt(1 - q2*q2), w]); front += Math.round(w*240);
+    }
+    // how far the nearest front still has to go to a spot: below 0 it has passed
+    const ahead = function(x, y){ let m = 9; for(const w of W){ const dx = x - w[0], dy = y - w[1]; m = Math.min(m, Math.hypot((dx*w[2] + dy*w[3])/w[4], dy*w[2] - dx*w[3]) - w[5]); } return m; };
+    const step = Math.floor(sum*240), key = n + '|' + step + '|' + front;
+    // Painted anew only while something goes out, and twice a second at
+    // most: every new painting has to be handed to the graphics card.
+    if(C.key !== key && (!C.cv || C.n !== n || t - C.t >= 48 || t < C.t)){
+      const B = C.box, w = Math.ceil((B[2] - B[0])*n/2), h = Math.ceil((B[3] - B[1])*n/2);
+      C.key = key; C.t = t;
+      if(!C.cv || C.n !== n){ C.cv = stillCanvas(w, h); C.n = n; }
+      const q = C.cv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, w, h); q.fillStyle = '#ffc887';
+      q.setTransform(1, 0, 0, 1, -(B[0]*0.5 + 0.5)*n, -(B[1]*0.5 + 0.5)*n);
+      C.lit = 0;
+      for(const g of C.glow){                        // the haze of light over a city
+        const far = ahead(g[0], g[1]), left = Math.min(g[4] - sum, far*3); if(left <= 0) continue;
+        const z = g[2]*n*0.5; q.globalAlpha = g[3]*Math.min(1, left*12); C.lit++;
+        q.drawImage(bmLight('255,150,70'), (g[0]*0.5 + 0.5)*n - z, (g[1]*0.5 + 0.5)*n - z, z*2, z*2);
+      }
+      for(const d of C.dots){
+        if(d[4] <= sum) continue;
+        const left = Math.min(d[4] - sum, ahead(d[0], d[1])*4);   // until this one is out
+        if(left <= 0) continue;
+        const fl = left < 0.10 ? (bmHash(step + front + d[4]*91) < 0.5 ? 0.15 : 0.9) : 1, z = Math.max(1, d[2]*n);
+        q.globalAlpha = d[3]*fl*Math.min(1, n/768); q.fillRect((d[0]*0.5 + 0.5)*n - z/2, (d[1]*0.5 + 0.5)*n - z/2, z, z); C.lit++;
+      }
+      bmFresh(C.cv);
+    }
+    if(C.lit){
+      const B = C.box;
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; ctx.imageSmoothingQuality = 'low';
+      ctx.drawImage(cardPic(C.cv), cx + B[0]*R, cy + B[1]*R, C.cv.width*2*R/n, C.cv.height*2*R/n);
+    }
+  }
+  ctx.restore();
 }
 function drawBombard(){
   if(GS !== 'playing' || typeof enemies === 'undefined') return;
   for(const e of enemies){
     const b = e.bombard;
     if(!b || e.dead) continue;
-    const t = bombardTarget(b);
+    const sn = Math.max(0, bmSalvo(spawnT)), t = bombardTarget(bmSite(e, sn));
     if(!t) continue;
-    if(BM_WARMED !== e && (typeof fxReady !== 'function' || fxReady())){ BM_WARMED = e; bombardWarm(); }
+    if(BM_WARMED !== e && (typeof fxReady !== 'function' || fxReady())){ BM_WARMED = e; BM_EASE = false; BM_SLOW = 0; bombardWarm(e); }
+    if(typeof performance !== 'undefined') bmWatch(performance.now());
     const img = IMGS[e.img];
     if(!img) continue;
     // F222: the hull is drawn from her model below the play plane, so the
@@ -1980,7 +2345,16 @@ function drawBombard(){
     const BOMB_FAR = 6;
     const per = function(u){ return u*(1+BOMB_FAR)/(1 + BOMB_FAR*u); };
     // the ground first, so the shot stands in front of its own dust
-    bombardStrike(gx, gy, b.px||0, b.py||0, t.r/((typeof CAM !== 'undefined' && CAM.z) ? CAM.z : 1), t.img, t.meta);
+    const PR = t.r/((typeof CAM !== 'undefined' && CAM.z) ? CAM.z : 1), here = bmSite(e, sn), mx = gx - here.px*PR, my = gy - here.py*PR;
+    bombardSky(e, mx, my, PR, t.img, t.meta, spawnT);
+    BM_FLIP ^= 1;
+    for(const j of BM_FLIP ? [sn - 1, sn] : [sn, sn - 1]){
+      const age = spawnT - BM_T0 - j*BM_CYC;
+      if(j < 0 || age <= BM_RUN || age > BM_ON + 1450) continue;   // nothing of it in the air
+      const a = bmSite(e, j);
+      BM_ONLY = j;
+      try{ bombardStrike(mx + a.px*PR, my + a.py*PR, a.px, a.py, PR, t.img, t.meta); } finally { BM_ONLY = -1; }
+    }
     // pu stays out of the sparks: they have their own unrest
     bombardSparks(m, gx-m.x, gy-m.y, nx, ny, wf, wf*0.13, per);
     // Before a salvo the muzzle gathers. The gun sits behind her hull, so the
@@ -2025,7 +2399,7 @@ function drawBombard(){
         if(px != null){
           const near = 0.5 + 0.5*Math.cos(a);              // 1 towards the viewer
           const al = (0.06 + 0.62*near*near)*(1 - 0.7*s);
-          if(al < 0.075){ px = x; py = y; continue; }      // behind the column: not to be made out
+          if(al < 0.10){ px = x; py = y; continue; }      // behind the column: not to be made out
           const l = Math.hypot(x-px, y-py) || 1, c = (x-px)/l, n = (y-py)/l;
           const lw = Math.max(0.6, (w0 + (w1-w0)*s)*(0.14 + 0.36*near));
           ctx.globalAlpha = al;

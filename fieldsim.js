@@ -10502,6 +10502,41 @@ scenario('F247 v644 &film=1 leaves only the Lucifer and her shot at the planet',
   return r;
 `, true);
 
+// F251 (Silvio, 28.12.2026): five spots in turn, steam where she meets water,
+// soot only where a salvo has struck, cities that go out under the wave.
+scenario('F251 M23: rolled spots, steam at sea, soot after the first hit, the cities go dark', 'm=23', `
+  const r = {}; FS.fakeImages(); briefClose(); paused = false;
+  // a planet: land on the left, a sea in the middle, night from x 0.45 on
+  const c = document.createElement('canvas'); c.width = c.height = 256; const q = c.getContext('2d');
+  q.fillStyle = '#8c6e46'; q.fillRect(0, 0, 256, 256); q.fillStyle = '#374150'; q.fillRect(70, 0, 80, 256); q.fillStyle = '#000'; q.fillRect(185, 0, 71, 256);
+  Object.defineProperty(c, 'complete', {value:true}); Object.defineProperty(c, 'naturalWidth', {value:256}); Object.defineProperty(c, 'naturalHeight', {value:256});
+  const def = SCRIPT_WAVES[23].planet; PLANET_DATA[def.key] = {r:0.5, cx:0.5, cy:0.5}; BODY_IMG[def.key] = c; placePlanet(def);
+  FS.step(200); const L = byId('LU')[0], img = c, meta = PLANET_DATA[def.key];
+  r.fiveSpots = !!L.bombard.at && L.bombard.at.length === 5;
+  let same = 0; const seen = {}; for(let n=0;n<200;n++){ const a = bmSite(L, n); seen[a.k] = 1; if(n && bmSite(L, n-1).k === a.k) same++; }
+  r.neverTwiceRunning = same === 0 && Object.keys(seen).length === 5;
+  const S = bmSea(img, meta); r.seaFound = S.at(-0.1, 0) > 0.9 && S.at(-0.8, 0) < 0.1 && S.at(0.8, 0) < 0.1;
+  // what is painted where: calls of the three painters
+  L.bmSeq = [1, 0, 3, 1, 0, 2, 1, 0]; let err = '', struck = [];
+  const f0 = bombardStrike; bombardStrike = function(tx, ty, bx, by){ struck.push(bx + '/' + by); return f0.apply(null, arguments); };
+  let soot = []; const s0 = bmScorch; bmScorch = function(f, i, m, bx, by){ soot.push(bx + '/' + by); return s0.apply(null, arguments); };
+  const at = function(t){ struck = []; soot = []; spawnT = t; try{ drawBombard(); }catch(e){ err = String(e); } };
+  spawnT = 100; drawBombard();                       // the warm-up
+  at(BM_T0 + 20); r.cleanBeforeTheHit = soot.length === 0;
+  at(BM_T0 + 900); r.sootWhereItStruck = soot.includes('0.07/-0.07') && !soot.includes('0.14/0.5');
+  at(BM_T0 + BM_CYC + 200); r.oldSpotFades = struck.length === 2 && struck.includes('0.07/-0.07') && struck.includes('0.14/0.5');
+  at(BM_T0 + BM_CYC + 900); r.sootStays = soot.includes('0.07/-0.07') && soot.includes('0.14/0.5') && struck.length === 1;
+  // the wave puts out what it has passed, the last salvo the rest
+  const lit = function(){ return BM_CITY ? BM_CITY.lit : -1; };
+  spawnT = 200; at(200); const l0 = lit(); at(BM_T0 + BM_CYC + 1000); const l1 = lit(); at(BM_T0 + 6*BM_CYC + 1690); at(BM_T0 + 6*BM_CYC + 1699); const l2 = lit();
+  r.citiesGoOut = l0 > 200 && l1 < l0 && l2 < l1*0.2;
+  r.waveGrows = bmFront(0, 0, 500) < bmFront(0, 0, 1500) && bmFront(0, 0, 5000) === bmFront(0, 0, 2450);
+  // a slow machine gets less to paint, a single hitch changes nothing
+  BM_EASE = false; BM_SLOW = 0; let T = 1000; bmWatch(T); bmWatch(T += 200); for(let i=0;i<300;i++) bmWatch(T += 16.7); const fast = !BM_EASE;
+  for(let i=0;i<120;i++) bmWatch(T += 40); r.easesOnSlowMachines = fast && BM_EASE; BM_EASE = false; BM_SLOW = 0;
+  bombardStrike = f0; bmScorch = s0;
+  r.noFault = err === ''; r.m = [err, l0, l1, l2].join(' ');
+  return r;`);
 // v642: the last hitches of M23. A spark off a gun hit threw (its colour was
 // read as hex), which switched the collected effects off for the session.
 scenario('F247 v642 nothing of a mission is made or handed over for the first time in the fight', 'm=23', `
@@ -10531,7 +10566,7 @@ scenario('F247 v642 nothing of a mission is made or handed over for the first ti
   const real = document.createElement.bind(document); let made = 0;
   document.createElement = function(n){ if(n === 'canvas') made++; return real(n); };
   try{ spawnT = BM_T0 + 60; drawBombard(); } finally { delete document.createElement; }
-  r.salvoReady = made === 0 && !!BM_FIRE && !!BM_GROUND && BM_PART.length === 3;
+  r.salvoReady = made === 0 && !!BM_FIRE && !!BM_GROUND && BM_PART.length === 6;   // v653: three pictures each for this salvo and the last one's smoke
   r.seen = [!!BM_FIRE, !!BM_GROUND, BM_PART.length, enemies.filter(e => e.bombard).length].join();
   // the log counts the frames that came late
   PL.rate = null; const g0 = GS, t0 = PL.t; GS = 'playing'; PL.t = 0;

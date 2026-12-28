@@ -5669,7 +5669,10 @@ const SCRIPT_WAVES = {
         // dx/dy is the mount Silvio marked on her side view, dead on one
         // of her two beam points; px/py the spot on the planet, in shares
         // of its radius from the middle.
-        bombard:{dx:0.353, dy:0.087, px:0.14, py:0.50, w:0.022},
+        // at (F251): the five spots Silvio chose on the map of VasudaPrime-03B,
+        // the old one first; each salvo strikes one of them, rolled.
+        bombard:{dx:0.353, dy:0.087, px:0.14, py:0.50, w:0.022,
+                 at:[[0.14,0.50], [0.07,-0.07], [-0.35,0.50], [-0.06,-0.65], [0.38,-0.49]]},
         label:'SD Lucifer'},
        {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:40.0, y:280.0, bef:{t:'guard', z:'T1+T2+T3'}},
        {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:36.0, y:292.0, bef:{t:'guard', z:'T1+T2+T3'}},
