@@ -1004,7 +1004,7 @@ const CHEV_FADE = 240;    // ab hier gar nicht mehr - Nebelsichtweite
 function drawHostileMark(e){
   if(!e || e === player || e.type === 'asteroid' || e.scenery) return;
   if(e.veil) return;               // STR round 3 (M45): the Ymir, until revealed
-  if(e.dead || e.warp>0) return;
+  if(e.dead || e.warp>0 || (e.behind && !e._past)) return;
   // jumping out: only a ship that fled keeps her (all grey) brackets
   if(e.warpOut>0 && !(e.fleeT0>0 || e.escF!=null)) return;
   let a = 1;

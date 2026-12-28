@@ -32,9 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F256 | **M34: Konvoi blieb stehen**, fliegt jetzt bis zum Missionsende. M33, M35, M36, M37 (F253 bis F255) hat Silvio am 28.12.2026 bestätigt | v657, Urteil zu M34 offen |
-| F255 | **Silvios Test von v655: fünf Punkte zu M33 bis M37** (Tempo und Länge M33, Konvoi M34, Kapseln M35, Seraphim M36, wartende Kapsel M37), im Abschnitt F255 | gebaut v656, Urteil offen |
-| F253 | **STR Runde 1 neu gebaut (M33 Silence All Voices, M34 More Than Meets the Eye, M35 Ghosts, M36 Field of Destruction, M37 Cloak and Dagger)** nach `/mnt/project-files/umbau/neubau/STR-Runde1-Entwurf.md`, Silvios Go vom 28.12.2026. Messwerte und Abweichungen im Abschnitt F253. **v655 (F254):** in M35 tragen die Shivaner-Bomber die Bomben des Originals (Silvio, 28.12.2026: „ja mach“) | v654, v655 |
+| F257 | **M37: Rettungskapseln kommen hinter der Talus hervor** statt daneben aufzutauchen | v658 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -107,55 +105,12 @@ Gebaut (nur Werkzeuge, nichts am Spiel):
 
 Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4, M6–M13, M15 (M1, M5, M14 sauber). Darunter: M7 endet nie, wenn nicht gescannt wird; M8 endet beim starken Spieler nie (Asmodeus 1 nur Triebwerk aus, „Cover the Elysium“ erscheint nie); M10 endet beim untätigen Spieler nie. Liste: `MISSIONEN=alle node tools/nachbau.js hlp_shooter_v589_logic.html`.
 
-## F253 — STR Runde 1: M33 bis M37 neu gebaut (28.12.2026), v654, Urteil offen
+## F257 — M37: Rettungskapseln hinter der Talus (28.12.2026, 23:49), v658, Urteil offen
 
-Grundlage: der von Silvio freigegebene Entwurf (Go 28.12.2026). Gemessen im Nachbau mit mehreren Spielern je Mission; der Prüfspieler trifft schneller als ein Mensch.
-
-| Mission | Dauer im Nachbau | untätiger Spieler |
-|---|---|---|
-| M33 | 12 bis 19 s mit Prüfspieler | Fehlschlag nach 96 s |
-| M34 | rund 80 s | Teilerfolg |
-| M35 | 60 bis 76 s | Kapseln je nach Lauf |
-| M36 | 127 s | Konvoi mal ganz, mal teilweise |
-| M37 | rund 170 s | vier von acht Containern (Teilerfolg) |
-
-**Abweichungen vom Entwurf, Silvio bei der Lieferung genannt oder klein:**
-- M33: Krios steht oben links (Originalabstand), sonst schoss sie die Mission allein leer. Aries und Pisces sind wie im Original neutral, nur der Spieler greift sie an. Theta besteht wie in der Datei aus zwei Apollo und zwei Hercules.
-- M37: Piraten und Shivaner kämpfen im Original auch gegeneinander, bei uns nicht (sonst träfe es auch die Kappas, die bis zum Scan alle gleich aussehen).
-- M34: einige Shivaner-Staffeln kommen mehrmals (Durga, Rama, Indra, Arjuna, Shiva).
-- M35: zwei statt vier Basilisken in Brahma. Arjuna kommt, wenn Brahma zerstört ist, spätestens nach 12 s, so lange sind die Kapseln in Gefahr. Mit vier Basilisken ging im Nachbau in etwa jedem zweiten Lauf eine Kapsel verloren.
-- M36: der Weg des Konvois ist frei von Asteroiden (sie zerstörten sonst Frachter ohne Gegner). Die Zusatzwellen von Rama jagen den Konvoi. Ein Schiff ohne Triebwerk springt nach 140 s ab.
-- M37: Zusatzwellen von Rama jagen die Iotas, bis sie weg sind. Der Fluchtpunkt der Piraten liegt etwas weiter weg.
-
-**Prüfungen:** `fieldsim` „F253 M34“, „F253 M35“, „F253 M37“ (scheitern an v653); die Szenarien der alten Fassung (F173) sind mit ihren Missionen entfernt. `warpsim` fand einen Hänger in M34 (Brahma zerstört, bevor sie die Einstein trifft), behoben.
-
-**F254, v655 (Silvio, 28.12.2026, auf die Frage nach echten Bomben in M35: „ja mach“):** Asura, Indra (Nephilim) werfen Unknown Megabomb und Unknown Bomb, Bheema (Shaitan) und Kali (Nephilim) die Unknown Bomb, wie in `str03.fs2`. Schaden und Feuerpause aus dem Datenblatt (517 und 1103 gegen 34.483 Hülle eines Zerstörers, 1,5 und 3,2 %). Neues Einheitenfeld `bombLoad:['unkbomb','unkmega']`, für jede Mission nutzbar; die schwerste zuerst, Ziel ist das Schiff aus ihrem Befehl. Bheema und Asura jagen die Repulse, Indra und Kali die Krios (Entwurf). Zielaufschaltzeit des Originals (6 und 12 s) fehlt: mit ihr fiel keine einzige Bombe, weil ein Bomber nur 3 bis 7 s lebt. Die Synaptic der Nephilim entfällt.
-Gemessen (4 Läufe): 17 bis 21 Bomben, 8 bis 13 davon abgeschossen, Repulse am Ende 93 bis 99 %, Krios 84 bis 97 %. Vorher 100 und 90 bis 100 %. Verloren geht keiner der beiden. Mehr Gefahr hieße mehr Bomber oder später fallende Bomber, nur nach Silvios Entscheidung. Alle anderen Missionen unverändert (F250 bleibt offen). Prüfung: `fieldsim` „F254 M35“ (scheitert an v654).
-
-**Neu, für alle Missionen nutzbar:** Einheitenfelder `data` (Datenblatt eines anderen Rumpfes), `leave` (Team Neutral: unsere Staffeln und Geschütze lassen sie in Ruhe), `ignored` für Schützlinge; Wirkung `schutz` mit `ID:tabu|frei|fest`; Sprungpunkte mit `hidden:true`. Ein Frachter wartet auf einen Container, den ein Dieb gerade trägt, und holt ihn nach dessen Abschuss. `spare` mit `friend` bleibt auch nach einem Streifschuss verschont.
-
-## F256 — Silvios Test v656, STR Runde 1 (28.12.2026, 23:29), v657, Urteil zu M34 offen
-
-- M33: „passt“. M35: „Jetzt hab ich beide durchbekommen, passt also.“ M36: „Funktioniert wunderbar, konnte einen Seraphim problemlos scannen.“ M37: „Sah gut aus. Auf die Escape Pods konnte ich vor lauter Action gerade nicht achten, aber ich hab keine rumstehen sehen.“
-- M34: „Warum bleibt der Konvoi irgendwann einfach stehen? Macht der das in der Originalmission auch?“ Nein: dort liegt das Ziel 80 km entfernt, der Konvoi fliegt immer weiter. Bei uns war der Weg mit dem doppelten Tempo nach rund 95 s zu Ende. Jetzt startet er 50 Punkte weiter links, der Weg ist länger und das Tempo ein Zehntel niedriger (immer noch 1,8-mal so schnell wie v655). Szenario „F256 M34“: alle 13 nach 130 s noch in Fahrt, gegen v656 rot.
-- Frage: „Wenn die \[gegnerischen Frachter\] an die Frachtkisten angedockt haben und danach zerstört werden, lassen sie die Frachtkisten wieder fallen?“ In M37 ja, nachgemessen an beiden Cutlass: Kiste bleibt heil stehen, die Iotas holen sie danach ab (`thief`). Allgemeine Regel im Spiel ist das nicht: ohne `thief` oder `loose` geht die Kiste mit ihrem Frachter unter (`dropCargo`).
-
-## F255 — Silvios Test v655, STR Runde 1 (28.12.2026, 20:33), v656, Urteil offen
-
-- M33: „Mission ist zu schnell vorbei. Der Scarab fehlt der rote Destroy Rahmen und die beiden Isis könnten etwas schneller fliegen. So schleichen sie nur dahin.“
-- M34: „Der Konvoi fliegt extrem geordnet und sehr langsam nach rechts. Was macht er in der Originalmission?“
-- M35: „Im ersten Testlauf konnte ich nur eine Kapsel beschützen.“
-- M36: „Die Seraphims sterben zu schnell, sodass ich leider keine Chance habe sie zu scannen.“
-- M37: „Mindestens ein Escape Pod stand einfach nur ewig rum bevor es endlich abgesprungen ist.“
-
-**Gebaut v656:**
-
-- M33: roter Rahmen am Scarab; Isis anderthalbmal so schnell; jede der sechs Gegnerstaffeln kommt ein zweites Mal (18 Jäger mehr). Im Nachbau rund 45 s statt 25 s. Aries, Pisces und Scarab sind allein Sache des Spielers, verirrte Schüsse der Flügelmänner gehen durch sie hindurch (`onlyHim`); wer gar nichts tut, verliert.
-- M34: im Original fliegen 13 Schiffe in fester Formation geradeaus, auf 15 m/s gedrosselt, und springen nie ab. Gebaut ist die empfohlene Möglichkeit der Karte (versetzt statt in Reihen, doppeltes Tempo). **Silvio hat auf die Karte noch nicht geantwortet;** seine Antwort gilt.
-- M35: Ursache: Rettungskapseln mit einem Befehl flogen ihn nie, sie standen still. Außerdem visierten gegnerische Raketen sie auch an, wenn sie tabu waren, und ein einziger schwerer Treffer tötete sie. Alles global behoben (`ordFlies`, `aiSmallTarget`, `unhurt`). Nur Brahma kann sie noch treffen, mit den schwachen Waffen des Originals (`weakArms`). In zwei Durchläufen beide Kapseln gerettet, in sechs Zufallsläufen viermal beide und zweimal eine.
-- M36: ein Seraphim je Staffel (ARS, INS) ist bis zum ersten Scan, höchstens 20 s, allein Sache des Spielers. Er lebte vorher 2 bis 9 s, im Prüflauf jetzt über 8 s ohne Treffer durch uns.
-- M37: dieselbe Ursache wie M35, alle acht Kapseln standen still. Sie fliegen jetzt los und springen am Ziel ab.
-- Neue Szenarien „F255 M33/M35/M36/M37“ in `fieldsim.js`, gegen v655 rot. „F253 M35“ angepasst: eine tabu Kapsel ist jetzt auch unverletzbar.
+- „Einen kleinen Änderungswunsch hätte ich jedoch und zwar wäre es besser, wenn die Escape Pods in M37 hinter der Talus Station starten würden, weil im Moment ploppen die einfach aus dem Nichts neben der Station auf.“
+- Neues Feld `behind:'<Kennung>'` für jede Mission: die Kapsel startet verdeckt hinter dem genannten Rumpf, ohne Rahmen und unverwundbar, fliegt ihren Weg und kommt erst an dessen Umriss zum Vorschein (`behindSet`, `tickBehind`). Für Rümpfe ohne Hangar; mit Hangar weiter `from:`.
+- Mit dem echten Modell der Talus angesehen (die Kapsel mit einem Ersatzmodell). Falle: `eBox` und `onHullAt` rechnen mit der Kamera, für so eine Prüfung flach mit `onHull` messen.
+- Szenario „F257 M37“, gegen v657 rot.
 
 ## F227 — M7 Plotstopper: Container zerstört vor dem ersten Scan (22.12.2026), v600, Urteil offen
 

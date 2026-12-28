@@ -2302,6 +2302,7 @@ function updateAllies(){
     // Checked before landOn (F142, M28): a pod that launches out of one ship
     // and lands in another has both, and the launch comes first.
     if(a.launchFrom){ podLaunch(a); continue; }
+    if(a.behind) tickBehind(a);         // F257 (M37)
     // F89 (v268): an escape pod on its way into a hangar flies itself.
     // F142 (M28): her hangar may not be in the field yet - the Hope only
     // warps in once the last pod is away. Until she is there (and out of

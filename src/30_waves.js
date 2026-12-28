@@ -751,6 +751,7 @@ function spawnProtected(sp){
   // She sets her own place, heading and depth, so the plain cross spawn
   // below must leave her alone - her cross speed starts once she is clear.
   if(sp.from) podLaunchSet(a, sp);
+  if(sp.behind) behindSet(a, sp.behind);
   if(sp.cross && !sp.dockTo && !sp.from){
     a.crossing = sp.cross;         // Bildpunkte je Schritt
     // Below zero she flies out to the left and faces that way.
@@ -2054,6 +2055,33 @@ function podLaunchSet(a, sp){
     a.x = p.x; a.y = p.y; a.bayIx = null;
     a.head = (a.crossOut < 0) ? Math.PI : 0;
   }
+}
+// F257 (Silvio, 28.12.2026, M37: the pods "ploppen einfach aus dem Nichts neben der
+// Station auf"): a hull without a fighter bay. She starts on the far side of
+// that ship, hidden by her, flies her own order from there and rises into the
+// play plane once her whole outline is past the other's.
+// A little beyond her middle: covered by her whole near half, and close enough to her
+// outline's own depth that the two do not slide apart as the camera moves.
+const BEHIND_D = -0.15;
+function behindSet(a, id){
+  const t = byId(id)[0];
+  if(!t || t.dead) return;
+  a.podHost = t; a.podD = BEHIND_D; a.behind = true;
+  a.invuln = true;                      // nobody can hit what the station covers
+}
+function tickBehind(a){
+  const t = a.podHost;
+  if(t && !t.dead && !a._past){
+    // Measured flat, both hulls at nearly the same depth. eBox() and onHullAt() follow the
+    // camera, and with it far away she rose in front of the rock.
+    const im = IMGS[a.img], w = (im ? im.width : 60)*a.sc*0.5;
+    for(let i=-1; i<=1; i++) for(let j=-1; j<=1; j++)
+      if(onHull(t.img, t.x, t.y, t.sc, t.flip, a.x + w*i, a.y + w*j, t.ang||0, t)) return;
+    a._past = true;
+  }
+  a.invuln = false;
+  a.podD += (1 - a.podD)*0.05;
+  if(!t || t.dead || a.podD > 0.98){ a.podHost = null; a.podD = 1; a.behind = false; }
 }
 // She is clear: hand her over to the ordinary crossing flight.
 function podFree(a){
@@ -8675,15 +8703,15 @@ const SCRIPT_WAVES = {
        {id:'K2', c:'fr', fac:'ntf', scan:true, noFire:true, unarmed:true, spare:true, friend:true, fleeFree:true, dockTo:'C6', dockSpd:0.065, escape:0.104, escWarp:true, toNode:'JP', x:602.0, y:243.6, label:'GTFr Kappa 2', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
        {id:'K3', c:'fr', fac:'ntf', scan:true, noFire:true, unarmed:true, spare:true, friend:true, fleeFree:true, dockTo:'C7', dockSpd:0.065, escape:0.104, escWarp:true, toNode:'JP', x:584.4, y:259.0, label:'GTFr Kappa 3', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
        {id:'K4', c:'fr', fac:'ntf', scan:true, noFire:true, unarmed:true, spare:true, friend:true, fleeFree:true, dockTo:'C8', dockSpd:0.065, escape:0.104, escWarp:true, toNode:'JP', x:602.0, y:272.2, label:'GTFr Kappa 4', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
-       // The pods leave the Talus and jump once they are clear of her.
-       {id:'E1', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:616.5, y:318.7, label:'Escape Pod 01', bef:{t:'wp', p:[[611.2, 219.4]]}},
-       {id:'E2', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:620.0, y:318.7, label:'Escape Pod 02', bef:{t:'wp', p:[[624.4, 219.4]]}},
-       {id:'E3', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:624.4, y:318.7, label:'Escape Pod 03', bef:{t:'wp', p:[[598.1, 219.4]]}},
-       {id:'E4', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:629.3, y:318.7, label:'Escape Pod 04', bef:{t:'wp', p:[[611.2, 219.4]]}},
-       {id:'E5', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:620.5, y:318.7, label:'Escape Pod 05', bef:{t:'wp', p:[[624.4, 219.4]]}},
-       {id:'E6', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:631.9, y:318.7, label:'Escape Pod 06', bef:{t:'wp', p:[[598.1, 219.4]]}},
-       {id:'E7', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:633.7, y:318.7, label:'Escape Pod 07', bef:{t:'wp', p:[[611.2, 219.4]]}},
-       {id:'E8', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:638.5, y:318.7, label:'Escape Pod 08', bef:{t:'wp', p:[[624.4, 219.4]]}},
+       // The pods come out from behind the Talus (F257) and jump once they are clear of her.
+       {id:'E1', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, behind:'TA', x:562, y:345, label:'Escape Pod 01', bef:{t:'wp', p:[[611.2, 219.4]]}},
+       {id:'E2', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, behind:'TA', x:567, y:345, label:'Escape Pod 02', bef:{t:'wp', p:[[624.4, 219.4]]}},
+       {id:'E3', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, behind:'TA', x:558, y:345, label:'Escape Pod 03', bef:{t:'wp', p:[[598.1, 219.4]]}},
+       {id:'E4', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, behind:'TA', x:565, y:345, label:'Escape Pod 04', bef:{t:'wp', p:[[611.2, 219.4]]}},
+       {id:'E5', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, behind:'TA', x:570, y:345, label:'Escape Pod 05', bef:{t:'wp', p:[[624.4, 219.4]]}},
+       {id:'E6', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, behind:'TA', x:556, y:345, label:'Escape Pod 06', bef:{t:'wp', p:[[598.1, 219.4]]}},
+       {id:'E7', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, behind:'TA', x:560, y:345, label:'Escape Pod 07', bef:{t:'wp', p:[[611.2, 219.4]]}},
+       {id:'E8', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, behind:'TA', x:568, y:345, label:'Escape Pod 08', bef:{t:'wp', p:[[624.4, 219.4]]}},
        {id:'RY', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:288.3, y:276.6, bef:{t:'chase', z:'W+WB+player'}},
        {id:'RY', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:296.2, y:289.7, bef:{t:'chase', z:'W+WB+player'}},
        {id:'RY', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:312.0, y:302.9, bef:{t:'chase', z:'W+WB+player'}},
@@ -13804,6 +13832,7 @@ function scriptUnit(u, fac, q){
            stay:u.stay,                           // FS2 round 1: a transport without a jump drive stays
            pickup:u.pickup?1:0, ride:u.ride, slot:u.slot, land:u.land, bay:u.bay,
            from:u.from, toNode:u.toNode,          // F136 (M26)
+           behind:u.behind,                       // F257 (M37): comes out from behind that hull
            ignored:u.ignored,                     // STR rebuild (M33, M35): protect-ship of the original
            unhurt:u.unhurt,                       // FS1 round 6 (M26): the pods are untouchable until 'freigeben'
            dockSpd:u.dockSpd,                     // F173: a slower approach

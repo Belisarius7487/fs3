@@ -7371,6 +7371,19 @@ scenario('F256 M34: the convoy is still under way after 130 s', 'm=34', `
   r.log = '  ' + conv.map(id=>id+' '+Math.round((byId(id)[0]||{x:0}).x/FIELD_K)).join(' ');
   return r;`);
 
+scenario('F257 M37: the pods come out from behind the Talus', 'm=37', `
+  const flat = (t, x, y)=>onHull(t.img, t.x, t.y, t.sc, t.flip, x, y, t.ang||0, t);
+  const r = {started:0, hidden:0, rose:0, shown:0}, st = {};
+  for(let k=0; k<72*TICK_HZ; k+=5){ player.invT = 999; FS.step(5);
+    for(let i=1; i<=8; i++) for(const u of byId('E'+i)){ u.hp = u.maxHp; const t = byId('TA')[0], b = eBox(u), s = st[i];
+      if(!s){ st[i] = {k:k}; r.started++;
+        let all = true; for(let a=0; a<=2; a++) for(let c=0; c<=2; c++) if(!flat(t, b[0]+b[2]*a/2, b[1]+b[3]*c/2)) all = false;
+        if(all && u.podHost === t && u.podD < 0) r.hidden++; }
+      else { const on = flat(t, u.x, u.y);
+        if(on && !(u.podHost === t && u.podD < 0)) r.shown++;
+        if(!on && !u.podHost && !u.invuln && !s.up){ s.up = true; r.rose++; } } } }
+  return {allStarted:r.started === 8, allHidden:r.hidden === 8, neverInFront:r.shown === 0, allRose:r.rose === 8, log:JSON.stringify(r)};`);
+
 scenario('F254 M35: the Shivan bombers drop the bombs of the original', 'm=35', `
   ${STR_MAIN}
   const r = {}, seen = {}, tgt = {};

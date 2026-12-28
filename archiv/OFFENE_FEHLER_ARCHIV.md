@@ -8,6 +8,9 @@ Historie aus `OFFENE_FEHLER.md`, ausgelagert am 5.12.2026. Was gerade gebaut ode
 |---|---|---|
 | F239 | **ABGENOMMEN** 28.12.2026 (Silvio: „Abschlussbildschirm nach M32: Nehme ich ab.“). **Abschlussbildschirm nach M32 (Sieg und Niederlage) und Startmenü mit vier Karten** (Silvio, 24.12.2026), Design abgenommen 25.12.2026 („Rein vom Design sieht es wunderbar aus“), offen nur das Logo für das Endlosspiel; v629: Lucifer zählte auch bei einem Streifschuss als eigener Abschuss, Urteil offen; v630: Punkte, Zeit, Unterstützung und Ziele je Mission, Bilder abgenommen, im Spiel noch nicht gesehen | v627, v629, v630 |
 | F234 | **ABGENOMMEN** 28.12.2026. **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
+| F256 | **ABGENOMMEN** 28.12.2026. **M34: Konvoi blieb stehen**, fliegt jetzt bis zum Missionsende. M33, M35, M36, M37 (F253 bis F255) hat Silvio am 28.12.2026 bestätigt | v657, Urteil zu M34 offen |
+| F255 | **ABGENOMMEN** 28.12.2026. **Silvios Test von v655: fünf Punkte zu M33 bis M37** (Tempo und Länge M33, Konvoi M34, Kapseln M35, Seraphim M36, wartende Kapsel M37), im Abschnitt F255 | gebaut v656, Urteil offen |
+| F253 | **ABGENOMMEN** 28.12.2026. **STR Runde 1 neu gebaut (M33 Silence All Voices, M34 More Than Meets the Eye, M35 Ghosts, M36 Field of Destruction, M37 Cloak and Dagger)** nach `/mnt/project-files/umbau/neubau/STR-Runde1-Entwurf.md`, Silvios Go vom 28.12.2026. Messwerte und Abweichungen im Abschnitt F253. **v655 (F254):** in M35 tragen die Shivaner-Bomber die Bomben des Originals (Silvio, 28.12.2026: „ja mach“) | v654, v655 |
 | F251 | **ABGENOMMEN** 28.12.2026. **M23: Lucifer trifft fünf Punkte in zufälliger Reihenfolge, Dampf und Gischt auf dem Wasser, Stadtlichter gehen aus, Dunst wird dichter** (Silvio, 28.12.2026: „so siehts gut aus. Achte aber bitte drauf, dass es auch für schlechtere Grafikkarten managable bleibt“) | v653 |
 | F238 | **FS1 Runde 7 (M31 The Great Hunt, M32 Good Luck), v617.** M31 „passt soweit“ (24.12.2026), M32 abgenommen. M31: drei Aufgaben nacheinander mit je einem Knopf (Bastion, Ursas (4/4), Sol node), keine Sperren mehr. M32: vier Ursas, Alpha und Beta begleiten sie, Angriff nach 50 s, eine Harbinger je Reaktor (global), rote Uhr. Messwerte und Entscheidungen in F238. |
 | F235 | **Gerufene Supportschiffe: Einsprung neben dem Spieler, Rollen (Fenris und Zerstörer greifen an, Leviathan beschützt), ohne Aufgabe zum Spieler aufschließen; Raketenwerfer eigener Großkampfschiffe feuern jetzt.** FS2-Schiffe ohne Rolle | v611, abgenommen 23.12.2026 („So wie es ist macht es Spaß“) |
@@ -8814,6 +8817,56 @@ ausprobieren anstatt global jetzt schon zu beantworten“.
 - Ursache (gerechnet): `warpLean()` aus F225 hat an jeder Stelle mehrere passende Neigungen und nahm die nächste zur Bildmitte. Etwa auf halbem Weg zum Bildrand wechselte sie auf eine andere, die Scheibe sprang um bis zu 139 Grad.
 - Gebaut v626: immer dieselbe Lösung, die der Bildmitte. Die Breite bleibt überall 0,35 (F225 bleibt erhalten). `warpneigung` misst jetzt auch den größten Sprung zwischen zwei Nachbarstellen; v625 ist dort rot (2,426 rad).
 - Silvio im Spiel, 24.12.2026: „Sieht gut aus, nehme ich ab“
+
+## F253 — STR Runde 1: M33 bis M37 neu gebaut (28.12.2026), v654, abgenommen 28.12.2026 (Silvio: „Passt alles wunderbar.“)
+
+Grundlage: der von Silvio freigegebene Entwurf (Go 28.12.2026). Gemessen im Nachbau mit mehreren Spielern je Mission; der Prüfspieler trifft schneller als ein Mensch.
+
+| Mission | Dauer im Nachbau | untätiger Spieler |
+|---|---|---|
+| M33 | 12 bis 19 s mit Prüfspieler | Fehlschlag nach 96 s |
+| M34 | rund 80 s | Teilerfolg |
+| M35 | 60 bis 76 s | Kapseln je nach Lauf |
+| M36 | 127 s | Konvoi mal ganz, mal teilweise |
+| M37 | rund 170 s | vier von acht Containern (Teilerfolg) |
+
+**Abweichungen vom Entwurf, Silvio bei der Lieferung genannt oder klein:**
+- M33: Krios steht oben links (Originalabstand), sonst schoss sie die Mission allein leer. Aries und Pisces sind wie im Original neutral, nur der Spieler greift sie an. Theta besteht wie in der Datei aus zwei Apollo und zwei Hercules.
+- M37: Piraten und Shivaner kämpfen im Original auch gegeneinander, bei uns nicht (sonst träfe es auch die Kappas, die bis zum Scan alle gleich aussehen).
+- M34: einige Shivaner-Staffeln kommen mehrmals (Durga, Rama, Indra, Arjuna, Shiva).
+- M35: zwei statt vier Basilisken in Brahma. Arjuna kommt, wenn Brahma zerstört ist, spätestens nach 12 s, so lange sind die Kapseln in Gefahr. Mit vier Basilisken ging im Nachbau in etwa jedem zweiten Lauf eine Kapsel verloren.
+- M36: der Weg des Konvois ist frei von Asteroiden (sie zerstörten sonst Frachter ohne Gegner). Die Zusatzwellen von Rama jagen den Konvoi. Ein Schiff ohne Triebwerk springt nach 140 s ab.
+- M37: Zusatzwellen von Rama jagen die Iotas, bis sie weg sind. Der Fluchtpunkt der Piraten liegt etwas weiter weg.
+
+**Prüfungen:** `fieldsim` „F253 M34“, „F253 M35“, „F253 M37“ (scheitern an v653); die Szenarien der alten Fassung (F173) sind mit ihren Missionen entfernt. `warpsim` fand einen Hänger in M34 (Brahma zerstört, bevor sie die Einstein trifft), behoben.
+
+**F254, v655 (Silvio, 28.12.2026, auf die Frage nach echten Bomben in M35: „ja mach“):** Asura, Indra (Nephilim) werfen Unknown Megabomb und Unknown Bomb, Bheema (Shaitan) und Kali (Nephilim) die Unknown Bomb, wie in `str03.fs2`. Schaden und Feuerpause aus dem Datenblatt (517 und 1103 gegen 34.483 Hülle eines Zerstörers, 1,5 und 3,2 %). Neues Einheitenfeld `bombLoad:['unkbomb','unkmega']`, für jede Mission nutzbar; die schwerste zuerst, Ziel ist das Schiff aus ihrem Befehl. Bheema und Asura jagen die Repulse, Indra und Kali die Krios (Entwurf). Zielaufschaltzeit des Originals (6 und 12 s) fehlt: mit ihr fiel keine einzige Bombe, weil ein Bomber nur 3 bis 7 s lebt. Die Synaptic der Nephilim entfällt.
+Gemessen (4 Läufe): 17 bis 21 Bomben, 8 bis 13 davon abgeschossen, Repulse am Ende 93 bis 99 %, Krios 84 bis 97 %. Vorher 100 und 90 bis 100 %. Verloren geht keiner der beiden. Mehr Gefahr hieße mehr Bomber oder später fallende Bomber, nur nach Silvios Entscheidung. Alle anderen Missionen unverändert (F250 bleibt offen). Prüfung: `fieldsim` „F254 M35“ (scheitert an v654).
+
+**Neu, für alle Missionen nutzbar:** Einheitenfelder `data` (Datenblatt eines anderen Rumpfes), `leave` (Team Neutral: unsere Staffeln und Geschütze lassen sie in Ruhe), `ignored` für Schützlinge; Wirkung `schutz` mit `ID:tabu|frei|fest`; Sprungpunkte mit `hidden:true`. Ein Frachter wartet auf einen Container, den ein Dieb gerade trägt, und holt ihn nach dessen Abschuss. `spare` mit `friend` bleibt auch nach einem Streifschuss verschont.
+
+## F256 — Silvios Test v656, STR Runde 1 (28.12.2026, 23:29), v657, abgenommen 28.12.2026 (Silvio: „Passt alles wunderbar.“)
+
+- M33: „passt“. M35: „Jetzt hab ich beide durchbekommen, passt also.“ M36: „Funktioniert wunderbar, konnte einen Seraphim problemlos scannen.“ M37: „Sah gut aus. Auf die Escape Pods konnte ich vor lauter Action gerade nicht achten, aber ich hab keine rumstehen sehen.“
+- M34: „Warum bleibt der Konvoi irgendwann einfach stehen? Macht der das in der Originalmission auch?“ Nein: dort liegt das Ziel 80 km entfernt, der Konvoi fliegt immer weiter. Bei uns war der Weg mit dem doppelten Tempo nach rund 95 s zu Ende. Jetzt startet er 50 Punkte weiter links, der Weg ist länger und das Tempo ein Zehntel niedriger (immer noch 1,8-mal so schnell wie v655). Szenario „F256 M34“: alle 13 nach 130 s noch in Fahrt, gegen v656 rot.
+- Frage: „Wenn die \[gegnerischen Frachter\] an die Frachtkisten angedockt haben und danach zerstört werden, lassen sie die Frachtkisten wieder fallen?“ In M37 ja, nachgemessen an beiden Cutlass: Kiste bleibt heil stehen, die Iotas holen sie danach ab (`thief`). Allgemeine Regel im Spiel ist das nicht: ohne `thief` oder `loose` geht die Kiste mit ihrem Frachter unter (`dropCargo`).
+
+## F255 — Silvios Test v655, STR Runde 1 (28.12.2026, 20:33), v656, abgenommen 28.12.2026 (Silvio: „Passt alles wunderbar.“)
+
+- M33: „Mission ist zu schnell vorbei. Der Scarab fehlt der rote Destroy Rahmen und die beiden Isis könnten etwas schneller fliegen. So schleichen sie nur dahin.“
+- M34: „Der Konvoi fliegt extrem geordnet und sehr langsam nach rechts. Was macht er in der Originalmission?“
+- M35: „Im ersten Testlauf konnte ich nur eine Kapsel beschützen.“
+- M36: „Die Seraphims sterben zu schnell, sodass ich leider keine Chance habe sie zu scannen.“
+- M37: „Mindestens ein Escape Pod stand einfach nur ewig rum bevor es endlich abgesprungen ist.“
+
+**Gebaut v656:**
+
+- M33: roter Rahmen am Scarab; Isis anderthalbmal so schnell; jede der sechs Gegnerstaffeln kommt ein zweites Mal (18 Jäger mehr). Im Nachbau rund 45 s statt 25 s. Aries, Pisces und Scarab sind allein Sache des Spielers, verirrte Schüsse der Flügelmänner gehen durch sie hindurch (`onlyHim`); wer gar nichts tut, verliert.
+- M34: im Original fliegen 13 Schiffe in fester Formation geradeaus, auf 15 m/s gedrosselt, und springen nie ab. Gebaut ist die empfohlene Möglichkeit der Karte (versetzt statt in Reihen, doppeltes Tempo). **Silvio hat auf die Karte noch nicht geantwortet;** seine Antwort gilt.
+- M35: Ursache: Rettungskapseln mit einem Befehl flogen ihn nie, sie standen still. Außerdem visierten gegnerische Raketen sie auch an, wenn sie tabu waren, und ein einziger schwerer Treffer tötete sie. Alles global behoben (`ordFlies`, `aiSmallTarget`, `unhurt`). Nur Brahma kann sie noch treffen, mit den schwachen Waffen des Originals (`weakArms`). In zwei Durchläufen beide Kapseln gerettet, in sechs Zufallsläufen viermal beide und zweimal eine.
+- M36: ein Seraphim je Staffel (ARS, INS) ist bis zum ersten Scan, höchstens 20 s, allein Sache des Spielers. Er lebte vorher 2 bis 9 s, im Prüflauf jetzt über 8 s ohne Treffer durch uns.
+- M37: dieselbe Ursache wie M35, alle acht Kapseln standen still. Sie fliegen jetzt los und springen am Ziel ab.
+- Neue Szenarien „F255 M33/M35/M36/M37“ in `fieldsim.js`, gegen v655 rot. „F253 M35“ angepasst: eine tabu Kapsel ist jetzt auch unverletzbar.
 
 ## F251 — M23: Einschläge an fünf Punkten, Dampf, Stadtlichter, Dunst (28.12.2026), v653, abgenommen 28.12.2026 (Silvio: „Feedback isr atemberaubend. Die Effekte sehen großartig aus“)
 
