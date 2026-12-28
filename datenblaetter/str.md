@@ -27,6 +27,7 @@ Umrechnung: Tempo ×1.934, Wendigkeit ×2.037, Hülle, Schild und Schaden ×0.34
 | fcttc1 | TTC 1 | Fracht | 12.5 | 275.9 (800.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | fcvac4 | VAC 4 | Fracht | 16.6 | 413.8 (1200.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
 | fcvc3 | VC 3 | Fracht | 16.6 | 103.4 (300.0) | 0.0 | 0.0 (0.0) | 0.64 | 0.0 |  |
+| framazon | GTDr Amazon Advanced | Frachter | None | 1724.1 (5000.0) | 0.0 | 96.7 (50.0) | 0.512 | 0.0 |  |
 | suphidias | GTDr Phidias | Frachter | 10.0 | 51.7 (150.0) | 0.0 | 106.4 (55.0) | 5.12 | 50.0 | Türme: RepairBeam×3 |
 | frchronos | GTFr Chronos | Frachter | 64.2 | 3448.3 (10000.0) | 0.0 | 77.4 (40.0) | 0.512 | 0.0 | Türme: Avenger×1 |
 | frposeidon | GTFr Poseidon | Frachter | 24.1 | 689.7 (2000.0) | 0.0 | 96.7 (50.0) | 0.853 | 0.0 | Türme: Subach HL-7×4 |

@@ -2133,7 +2133,12 @@ function escortSpares(o){
   // es zu disablen"): a ship to be taken that the mission marks to disable
   // is fair game while her engines still run; the lock keeps her hull.
   return !!(o.noTarget || (o.captureLock && !disableOpen(o)) || o.captured || (o.disableTgt && !o.disableMet) ||
-            (o.spare && !o.wasHit) ||
+            // F253 (M37): one of ours under a false flag (friend) stays spared even
+            // after a stray shot - the wings finished off the freighters they had grazed
+            (o.spare && (!o.wasHit || o.friend)) ||
+            // STR rebuild (M33): on the original's team Neutral our wings and
+            // guns never fire at her on their own; she is the player's job
+            o.leave ||
             (o.scanLock && !o.scanned) ||
             // F240 (M10): a hostile that is meant to get away (noKill) and has
             // lost her engines is done with, there is nothing more to win on her

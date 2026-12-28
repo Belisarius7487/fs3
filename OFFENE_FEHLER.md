@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F253 | **STR Runde 1 neu gebaut (M33 Silence All Voices, M34 More Than Meets the Eye, M35 Ghosts, M36 Field of Destruction, M37 Cloak and Dagger)** nach `/mnt/project-files/umbau/neubau/STR-Runde1-Entwurf.md`, Silvios Go vom 28.12.2026. Messwerte und Abweichungen im Abschnitt F253 | v654 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -103,6 +104,32 @@ Gebaut (nur Werkzeuge, nichts am Spiel):
 - Jede Lieferung nennt: was ungeprüft bleibt (Gefühl, Aussehen), und jede offene Meldung in ganzen Sätzen mit ihrer Auswirkung im Spiel.
 
 Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4, M6–M13, M15 (M1, M5, M14 sauber). Darunter: M7 endet nie, wenn nicht gescannt wird; M8 endet beim starken Spieler nie (Asmodeus 1 nur Triebwerk aus, „Cover the Elysium“ erscheint nie); M10 endet beim untätigen Spieler nie. Liste: `MISSIONEN=alle node tools/nachbau.js hlp_shooter_v589_logic.html`.
+
+## F253 — STR Runde 1: M33 bis M37 neu gebaut (28.12.2026), v654, Urteil offen
+
+Grundlage: der von Silvio freigegebene Entwurf (Go 28.12.2026). Gemessen im Nachbau mit mehreren Spielern je Mission; der Prüfspieler trifft schneller als ein Mensch.
+
+| Mission | Dauer im Nachbau | untätiger Spieler |
+|---|---|---|
+| M33 | 12 bis 19 s mit Prüfspieler | Fehlschlag nach 96 s |
+| M34 | rund 80 s | Teilerfolg |
+| M35 | 60 bis 76 s | Kapseln je nach Lauf |
+| M36 | 127 s | Konvoi mal ganz, mal teilweise |
+| M37 | rund 170 s | vier von acht Containern (Teilerfolg) |
+
+**Abweichungen vom Entwurf, Silvio bei der Lieferung genannt oder klein:**
+- M33: Krios steht oben links (Originalabstand), sonst schoss sie die Mission allein leer. Aries und Pisces sind wie im Original neutral, nur der Spieler greift sie an. Theta besteht wie in der Datei aus zwei Apollo und zwei Hercules.
+- M37: Piraten und Shivaner kämpfen im Original auch gegeneinander, bei uns nicht (sonst träfe es auch die Kappas, die bis zum Scan alle gleich aussehen).
+- M34: einige Shivaner-Staffeln kommen mehrmals (Durga, Rama, Indra, Arjuna, Shiva).
+- M35: zwei statt vier Basilisken in Brahma. Arjuna kommt, wenn Brahma zerstört ist, spätestens nach 12 s, so lange sind die Kapseln in Gefahr. Mit vier Basilisken ging im Nachbau in etwa jedem zweiten Lauf eine Kapsel verloren.
+- M36: der Weg des Konvois ist frei von Asteroiden (sie zerstörten sonst Frachter ohne Gegner). Die Zusatzwellen von Rama jagen den Konvoi. Ein Schiff ohne Triebwerk springt nach 140 s ab.
+- M37: Zusatzwellen von Rama jagen die Iotas, bis sie weg sind. Der Fluchtpunkt der Piraten liegt etwas weiter weg.
+
+**Prüfungen:** `fieldsim` „F253 M34“, „F253 M35“, „F253 M37“ (scheitern an v653); die Szenarien der alten Fassung (F173) sind mit ihren Missionen entfernt. `warpsim` fand einen Hänger in M34 (Brahma zerstört, bevor sie die Einstein trifft), behoben.
+
+**Offen, hängt an F250:** Die shivanischen Bomber tragen bei uns nur Raketen. Repulse und Krios verlieren in M35 deshalb praktisch keine Hülle.
+
+**Neu, für alle Missionen nutzbar:** Einheitenfelder `data` (Datenblatt eines anderen Rumpfes), `leave` (Team Neutral: unsere Staffeln und Geschütze lassen sie in Ruhe), `ignored` für Schützlinge; Wirkung `schutz` mit `ID:tabu|frei|fest`; Sprungpunkte mit `hidden:true`. Ein Frachter wartet auf einen Container, den ein Dieb gerade trägt, und holt ihn nach dessen Abschuss. `spare` mit `friend` bleibt auch nach einem Streifschuss verschont.
 
 ## F227 — M7 Plotstopper: Container zerstört vor dem ersten Scan (22.12.2026), v600, Urteil offen
 

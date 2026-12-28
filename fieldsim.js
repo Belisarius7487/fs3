@@ -7282,416 +7282,58 @@ scenario('F154 v381 M20 Shell Game: the scan order really wears no colour, the c
   r.nothingCut = !_cut;
   return r;`);
 
-// ── F173: STR round 1, missions 35 to 39 ─────────────────────────────────
-// Each mission is played down every way it can end, and what an idle player
-// reaches is measured and reported (Silvio judges the balance in the game).
-// Against v411 every one of these fails: 35 to 39 were the old NTF missions.
+// ── F253: STR round 1 rebuilt (v654), missions 33 to 37 ──────────────────
+// The scenarios of the first build (F173) went with its missions. Every way
+// a mission can end is played by the stage 'nachbau' (tools/nachbau.js); here
+// stand only the new rules those missions brought. v653 fails all three.
 const STR_MAIN = `const main = ()=>MLOG.objs.find(o=>!o.side);
   const side = k=>MLOG.objs.filter(o=>o.side===k);
   const keep = ids=>{ for(const id of ids) for(const u of byId(id)){ u.hp = u.maxHp; if(u.subs) for(const s of u.subs){ s.dead=false; s.hp=s.maxHp; } } };
   const kill = ids=>{ for(const id of ids) for(const u of byId(id)) u.hp = 0; };`;
 
-scenario('F173 M35: the witnesses, the Krios and the runners', 'm=33', `
+scenario('F253 M37: two scans show all four pirates, a Kappa waits for her container', 'm=37', `
   ${STR_MAIN}
-  const r = {};
-  FS.step(200);
-  r.strand = currentEra==='str' && missionOrig===1;
-  r.herc = player.ship==='fiherc';
-  r.kriosRearms = !!byId('KR')[0] && homeShipOnField();
-  r.feud = waveFeud===true;
-  const W = ['AM','PS','PH','AR','PI','LE','GE','ZE','TH'];
-  r.nineteenWitnesses = W.reduce((n,id)=>n+byId(id).length+spawnQ.filter(q=>q.uid===id).length, 0) === 19;
-  r.renegadesAreTerran = byId('ZE').every(e=>e.faction==='ntf') && byId('LE').every(e=>e.faction==='hol');
-  r.noKamikaze = !enemies.some(e=>ramsOnContact(e));
-  r.terranCallsOnly = allyFacOn('terran') && !allyFacOn('vasudan');
-  r.wingmen = allies.filter(a=>a.uid==='A2').length === 3;
-  r.witnessButton = !!main() && main().kurz==='Witnesses' && main().soll===19;
-  // v413: buttons of their own, not pointers - a pointer never turns green.
-  r.twoRunnerButtons = side('neben').filter(o=>o.kurz==='Aries'||o.kurz==='Pisces').length === 2;
-  const ar = byId('AR')[0], fe = byId('FE')[0], pi = byId('PI')[0];
-  const d0 = Math.hypot(ar.x-fe.x, ar.y-fe.y), x0 = pi.x;
-  FS.step(500); keep(['AR','PI']);
-  r.ariesClosesPxPerSec = Math.round((d0 - Math.hypot(ar.x-fe.x, ar.y-fe.y))/5*10)/10;
-  r.piscesPxPerSec = Math.round((pi.x - x0)/5*10)/10;
-  // in mission units (the field is FIELD_K times the 800 of the screen)
-  r.bothSlow = r.ariesClosesPxPerSec/FIELD_K < 15 && r.piscesPxPerSec/FIELD_K < 10;
+  const r = {}, KF = ['KF1','KF2','KF3','KF4'], K = ['K1','K2','K3','K4'];
+  for(let k=0; k<20000 && !(byId('K1')[0] && !(byId('K1')[0].warp>0)); k+=20){ keep(['I1','I2','I3','I4']); FS.killSmall(); FS.step(20); }
+  r.eightKappas = KF.concat(K).every(id=>byId(id).length === 1);
+  byId('K2')[0].scanned = true; FS.step(30);
+  r.oneIsNotEnough = KF.every(id=>byId(id)[0].scanLock && objMark(byId(id)[0]) !== 'destroy');
+  byId('KF3')[0].scanned = true; FS.step(60);
+  r.allFourKnown = KF.every(id=>objMark(byId(id)[0]) === 'destroy');
+  r.oursKnown = K.every(id=>objMark(byId(id)[0]) === 'protect');
+  const c8 = ()=>byId('C8')[0];
+  for(let k=0; k<8000 && !(c8() && c8().carried); k+=20){ keep(KF.concat(K)); FS.killSmall(); FS.step(20); }
+  r.thiefHasIt = !!c8() && !!c8().carrier && c8().carrier.uid === 'KF4';
+  for(let k=0; k<3; k++){ keep(['K4']); FS.step(100); }
+  r.oursWaits = !!byId('K4')[0] && !EV_EMPTY['K4'];
+  kill(['KF4']);
+  for(let k=0; k<8000 && !(c8() && c8().carrier && c8().carrier.uid==='K4'); k+=20){ keep(['K4']); FS.killSmall(); FS.step(20); }
+  r.thenTakesIt = !!c8() && !!c8().carrier && c8().carrier.uid === 'K4';
   return r;`);
 
-scenario('F173 M35: every witness down - success', 'm=33', `
+scenario('F253 M35: only Brahma may hunt the pods', 'm=35', `
   ${STR_MAIN}
-  const r = {};
-  FS.step(100);
-  const t = FS.until(()=>waveOver, 6000, false, true);
-  r.ends = t >= 0;
-  r.success = !!main() && main().st==='done';
-  r.noDestroyers = !byId('IN').length && !EV_SEEN['IN'];
-  // Silvio, 3.12.2026: "Pisces und Aries werden nie gruen, wenn sie
-  // zerstoert wurden" - both buttons green once they are down.
-  const b = k=>MLOG.objs.find(o=>o.kurz===k);
-  r.ariesGreen = !!b('Aries') && b('Aries').st==='done';
-  r.piscesGreen = !!b('Pisces') && b('Pisces').st==='done';
-  return r;`);
-
-scenario('F173 M35: the Aries reports - failure', 'm=33', `
-  ${STR_MAIN}
-  const r = {};
-  FS.step(50); kill(['PI']);
-  // The wingmen go for her too; a volley between two keeps can take her,
-  // so she is made proof against it for this run.
-  for(const u of byId('AR')) u.invuln = true;
-  let k = 0;
-  for(; k<30000 && !EV_DOCK['AR']; k+=20){ keep(['AR']); FS.step(20); }
-  r.ariesDockedAtSec = EV_DOCK['AR'] ? Math.round(k/TICK_HZ) : -1;
-  r.givesTheFieldTime = r.ariesDockedAtSec >= 40;
-  r.failure = !!main() && main().st==='fail';
-  r.ariesRed = (MLOG.objs.find(o=>o.kurz==='Aries')||{}).st==='fail';
-  FS.step(400);
-  r.destroyersAnswer = !!EV_SEEN['IN'] && !!EV_SEEN['VG'];
-  r.ends = FS.until(()=>waveOver, 3000) >= 0;
-  return r;`);
-
-scenario('F173 M35: the Pisces reaches the node - failure', 'm=33', `
-  ${STR_MAIN}
-  const r = {};
-  FS.step(50); kill(['AR']);
-  let k = 0;
-  for(; k<40000 && !EV_LEFT['PI']; k+=20){ keep(['PI']); FS.step(20); }
-  r.piscesOutAtSec = EV_LEFT['PI'] ? Math.round(k/TICK_HZ) : -1;
-  r.givesTheFieldTime = r.piscesOutAtSec >= 40;
-  r.failure = !!main() && main().st==='fail';
-  r.ends = FS.until(()=>waveOver, 3000) >= 0;
-  return r;`);
-
-scenario('F173 M35: an idle player (measured)', 'm=33', `
-  ${STR_MAIN}
-  const r = {};
-  let k = 0;
-  for(; k<40000 && !waveOver; k++){ player.invT = 999; FS.step(1); }
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.result = main() ? main().st : 'none';
-  r.witnessesDown = countShipsDown('AM+PS+PH+AR+PI+LE+GE+ZE+TH');
-  r.ends = waveOver;
-  return r;`);
-
-scenario('F173 M36: the Einstein hidden until the Dragons find her', 'm=34', `
-  ${STR_MAIN}
-  const r = {};
-  FS.until(()=>enemies.some(e=>e.faction==='shivan' && !(e.warp>0)), 2000);
-  const ei = byId('EI')[0], cb = byId('CB')[0];
-  r.strand = currentEra==='str' && missionOrig===2;
-  r.einsteinHidden = !!ei && ei.hidden===true && !canLockOn(ei) && !tgtCan(ei) && !EV_MARK['EI'];
-  r.cheopsIsScenery = !!cb && cb.hidden===true && !tgtCan(cb);
-  r.imhotepModel = !!byId('CH')[0] && byId('CH')[0].img==='scimhotep';
-  const sh = enemies.find(e=>e.faction==='shivan');
-  r.shivansDoNotSeeHer = !!sh && nearestOf(allies, sh, 'large') !== ei && nearestOf(allies, sh, 'any') !== ei;
-  r.convoyButton = !!main() && main().kurz==='Convoy' && main().soll===5;
-  r.noPodButtonYet = !side('neben').length;
-  const t = FS.until(()=>byId('BR').length>0, 20000, true);
-  FS.step(20);
-  r.dragonsComeAtSec = t>=0 ? Math.round((t+300)/TICK_HZ) : -1;
-  r.sheComesUp = !ei.hidden && canLockOn(ei) && EV_MARK['EI']==='protect';
-  // v414 (Silvio, 3.12.2026): the pods' button waits for the pods.
-  r.noPodButtonYet = !side('neben').some(o=>o.kurz==='Einstein pods');
-  r.dragonsHuntHer = waveHunt==='EI';
-  return r;`);
-
-scenario('F173 M36: below a quarter she sends her pods', 'm=34', `
-  ${STR_MAIN}
-  const r = {};
-  FS.until(()=>byId('BR').length>0, 20000, true);
-  FS.step(20);
-  const ei = byId('EI')[0];
-  ei.hp = Math.round(ei.maxHp*0.2);
+  const r = {}, pods = ()=>byId('P1').concat(byId('P2'));
+  FS.step(300);
+  r.leftAloneFirst = pods().length === 2 && pods().every(p=>p.ignored && !p.unhurt);
+  for(let k=0; k<8000 && !byId('BR').length; k+=20){ keep(['P1','P2']); FS.killSmall(); FS.step(20); }
   FS.step(30);
-  const p = byId('P1').concat(byId('P2'));
-  r.twoPodsBesideHer = p.length===2 && p.every(q=>Math.hypot(q.x-ei.x, q.y-ei.y) < 120*FIELD_K);
-  let k = 0;
-  // v417: the end now waits for her end, which the Shivans bring - so they
-  // are not swept away here, only the pods and the convoy kept whole.
-  for(; k<30000 && !waveOver; k+=20){ keep(['P1','P2','CH','T1','T2','I1','I2']); FS.step(20); }
-  r.ends = waveOver;
-  r.podsThrough = countLeft('P1+P2');
-  r.convoyWhole = !!main() && main().st==='done';
-  r.podButtonGreen = side('neben').some(o=>o.st==='done');
+  r.fairGameWithBrahma = pods().every(p=>!p.ignored && !p.unhurt);
+  for(let k=0; k<8000 && !byId('AJ').length; k+=20){ keep(['P1','P2']); FS.killSmall(); FS.step(20); }
+  for(let k=0; k<600 && byId('AJ').some(e=>e.warp>0); k+=20){ keep(['P1','P2']); FS.step(20); }
+  FS.step(60);
+  r.safeWithArjuna = pods().length === 2 && pods().every(p=>p.unhurt);
   return r;`);
 
-scenario('F173 M36: the convoy lost - failure', 'm=34', `
+scenario('F253 M34: she holds against every wave and it still ends', 'm=34', `
   ${STR_MAIN}
   const r = {};
   FS.step(300);
-  kill(['CH','T1','T2','I1','I2']);
-  FS.until(()=>!!main() && main().st!=='open', 2000);
-  r.failure = !!main() && main().st==='fail';
-  r.ends = FS.until(()=>waveOver, 3000) >= 0;
-  return r;`);
-
-scenario('F173 M36: an idle player (measured)', 'm=34', `
-  ${STR_MAIN}
-  const r = {};
+  r.hiddenFirst = !!byId('EI')[0] && !!byId('EI')[0].hidden;
   let k = 0;
-  // Measured: without the player the Dragons' forerunners are never shot
-  // down, so the waves stop at the first Dragon and the mission waits. It
-  // has to be the player who moves it on; the convoy must still be there.
-  for(; k<30000 && !waveOver; k+=20){ player.invT = 999; FS.step(20); }
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.result = main() ? main().st : 'none';
-  r.convoyLeft = countAlive('CH+T1+T2+I1+I2');
-  r.podsThrough = countLeft('P1+P2');
-  r.convoyStillThere = r.convoyLeft > 0;
-  return r;`);
-
-scenario('F173 M37: each pod lands in her own destroyer', 'm=35', `
-  ${STR_MAIN}
-  const r = {};
-  FS.step(200);
-  r.strand = currentEra==='str' && missionOrig===3;
-  r.podsWait = byId('P1').length===1 && byId('P2').length===1;
-  r.noRearmYet = !homeShipOnField();
-  let k = 0;
-  for(; k<40000 && !(EV_LEFT['P1'] && EV_LEFT['P2']); k+=20){ keep(['P1','P2','RE','KR']); FS.killSmall(); FS.step(20); }
-  r.bothLandedAtSec = (EV_LEFT['P1'] && EV_LEFT['P2']) ? Math.round((k+200)/TICK_HZ) : -1;
-  r.repulseAndKrios = !!EV_SEEN['RE'] && !!EV_SEEN['KR'];
-  r.kriosRearms = homeShipOnField();
-  r.buttons = side('neben').some(o=>o.kurz==='Repulse') && side('neben').some(o=>o.kurz==='Krios');
-  for(k=0; k<30000 && !waveOver; k+=20){ keep(['RE','KR']); FS.killSmall(); FS.step(20); }
-  r.ends = waveOver;
-  r.success = !!main() && main().st==='done';
-  return r;`);
-
-scenario('F173 M37: both pods lost - failure', 'm=35', `
-  ${STR_MAIN}
-  const r = {};
-  FS.step(200);
-  kill(['P1','P2']);
-  FS.until(()=>!!main() && main().st!=='open', 2000);
-  r.failure = !!main() && main().st==='fail';
-  r.ends = FS.until(()=>waveOver, 3000) >= 0;
-  return r;`);
-
-scenario('F173 M37: an idle player (measured)', 'm=35', `
-  ${STR_MAIN}
-  const r = {};
-  let k = 0, reMin = 1, krMin = 1;
-  for(; k<40000 && !waveOver; k++){
-    player.invT = 999; FS.step(1);
-    const re = byId('RE')[0], kr = byId('KR')[0];
-    if(re) reMin = Math.min(reMin, re.hp/re.maxHp);
-    if(kr) krMin = Math.min(krMin, kr.hp/kr.maxHp);
-    if(EV_SEEN['RE'] && !re) reMin = 0;
-    if(EV_SEEN['KR'] && !kr) krMin = 0;
-  }
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.result = main() ? main().st : 'none';
-  r.podsLanded = countLeft('P1+P2');
-  r.repulseLowestHull = Math.round(reMin*100) + ' %';
-  r.kriosLowestHull = Math.round(krMin*100) + ' %';
-  r.ends = waveOver;
-  return r;`);
-
-scenario('F173 M38: the freighters set their cargo down at the Rosetta', 'm=36', `
-  ${STR_MAIN}
-  const r = {};
-  FS.step(100);
-  r.strand = currentEra==='str' && missionOrig===4;
-  r.cargoRides = byId('C1')[0] && byId('C1')[0].rideId==='I1';
-  // Silvio (3.12.2026, v418 'ich sehe keine Besserung'): the TAC 1 must lie
-  // in the Chronos' bay, not on her blocks - the scale the game really draws
-  // her at, measured against the bay (big:0.6 never reached our cargo).
-  { const c = byId('C1')[0], ic = IMGS['fctac1'];
-    const b = c && ic ? c.sc/(hullWidth('fctac1')/ic.width) : 0;
-    r.cargoScale = Math.round(b*100)/100;
-    r.cargoInTheBay = b > 0 && dkPairInfo('frchronos', 'fctac1', b).gap < 2; }
-  let k = 0;
-  for(; k<40000 && !(EV_DOCK['I1'] && EV_DOCK['I2']); k+=20){ keep(['AD','I1','I2','C1','C2']); FS.killSmall(); FS.step(20); }
-  r.bothAtTheRosettaAtSec = (EV_DOCK['I1'] && EV_DOCK['I2']) ? Math.round((k+100)/TICK_HZ) : -1;
-  const ro = byId('RO')[0], c1 = byId('C1')[0], c2 = byId('C2')[0], f1 = byId('I1')[0];
-  r.cargoSetDown = !!c1 && !!c2 && !c1.rideId && !c2.rideId && c1.still && c2.still;
-  r.cargoBesideHer = !!ro && !!c1 && Math.hypot(c1.x-ro.x, c1.y-ro.y) < 260*FIELD_K;
-  // Silvio, 3.12.2026: she stops, sinks clear of the cargo, then goes on.
-  const cx = c1.x, cy = c1.y, fx = f1.x, fy = f1.y;
-  let sinkSteps = 0, sideways = 0;
-  for(let j=0; j<2000 && f1._dkOut; j++){ FS.step(1); sinkSteps++; sideways = Math.max(sideways, Math.abs(f1.x-fx)); }
-  r.sankBy = Math.round(f1.y - fy);
-  r.sinksStraightDown = sinkSteps > 30 && f1.y > fy + 10 && sideways < 1;
-  r.cargoDidNotMove = Math.hypot(c1.x-cx, c1.y-cy) < 0.5;
-  // F177 (v426): she flies like a fighter - lying the Rosetta's way
-  // (left), she comes round in a curve, nose first, towards the right
-  // ('raus' 7 s after she docked jumps her out); no longer sliding right
-  // with her nose to the left
-  const x1 = f1.x, y1 = f1.y;
-  FS.until(()=>f1.warpOut > 0 || f1.x > x1 + 2*FIELD_K, 1500, false);
-  r.thenGoesOn = Math.cos(f1.head) > 0 && Math.hypot(f1.x - x1, f1.y - y1) > FIELD_K;
-  // Silvio (3.12.2026, v419): "fliegen sie mit Ultraspeed" - she goes on
-  // at a freighter's pace (the field-scaled step of an unset cross, 0.38).
-  r.paceAfter = Math.round(f1.crossing/FIELD_K*100)/100;
-  r.freighterPace = Math.abs(f1.crossing) <= 0.5*FIELD_K && Math.abs(f1.crossing) >= 0.03*FIELD_K;
-  for(k=0; k<3000 && !(EV_LEFT['I1'] && EV_LEFT['I2']); k+=20){ keep(['AD','I1','I2']); FS.killSmall(); FS.step(20); }
-  r.freightersGone = !!EV_LEFT['I1'] && !!EV_LEFT['I2'];
-  r.freightersGoneAfterSec = Math.round(k/TICK_HZ);
-  r.cargoStays = byId('C1').length===1 && byId('C2').length===1 && !EV_LEFT['C1'];
-  // Silvio's card (3.12.2026): no Shivan left and both freighters done -
-  // the Adamant jumps at once instead of crossing on.
-  for(k=0; k<6000 && !EV_LEFT['AD']; k+=20){ keep(['AD']); FS.killSmall(); FS.step(20); }
-  r.adamantJumpsAfterSec = EV_LEFT['AD'] ? Math.round(k/TICK_HZ) : -1;
-  r.adamantNoWait = r.adamantJumpsAfterSec >= 0 && r.adamantJumpsAfterSec <= 30;
-  for(k=0; k<40000 && !waveOver; k+=20){ keep(['AD']); FS.killSmall(); FS.step(20); }
-  // Silvio (3.12.2026): the Rosetta "sollte gar nicht rauswarpen", and the
-  // cargo set down for her stays with her.
-  r.ends = waveOver;
-  r.convoyThrough = countLeft('AD+I1+I2');
-  r.success = !!main() && main().st==='done';
-  r.hostilesTallied = side('neben').some(o=>o.kurz==='Hostiles' && o.soll===16);
-  // checked while the field is still up (the jump-out takes some 3 s)
-  for(let j=0;j<300;j++){ FS.step(1); if(byId('RO')[0] && byId('RO')[0].warpOut) break; }
-  r.rosettaStays = byId('RO').length===1 && !byId('RO')[0].warpOut && !EV_LEFT['RO'];
-  r.cargoStaysAtTheEnd = byId('C1').length===1 && byId('C2').length===1 && !byId('C1')[0].warpOut;
-  return r;`);
-
-scenario('F173 M38: the new bomber can be scanned for the bonus', 'm=36', `
-  ${STR_MAIN}
-  const r = {};
-  FS.until(()=>byId('AS').length>0 && !(byId('AS')[0].warp>0), 3000);
-  const s = byId('AS')[0];
-  r.seraphim = !!s && s.img==='boseraphim' && s.scan===true;
-  r.bonusButton = side('bonus').some(o=>o.kurz==='Scan Seraphim' && o.col==='none');
-  if(s){ s.scanned = true; FS.step(20); }
-  // Silvio, 3.12.2026: scanned, then shot down - the log said she was lost
-  // unscanned.
-  if(s){ s.hp = 0; FS.step(300); }
-  r.noLostUnscannedLine = !MLOG.log.some(l=>/LOST UNSCANNED/.test(l.txt));
-  r.bonusOk = side('bonus').some(o=>o.st==='done');
-  return r;`);
-
-scenario('F173 M38: an idle player (measured)', 'm=36', `
-  ${STR_MAIN}
-  const r = {};
-  let k = 0;
-  for(; k<40000 && !waveOver; k++){ player.invT = 999; FS.step(1); }
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.result = main() ? main().st : 'none';
-  r.convoyThrough = countLeft('AD+I1+I2');
-  r.ends = waveOver;
-  return r;`);
-
-scenario('F173 M39: five alike Chronos, told apart by the scan', 'm=37', `
-  ${STR_MAIN}
-  const r = {};
-  FS.until(()=>byId('K1').length>0, 8000, true);
-  FS.step(20);
-  const F = ['I1','CU','I2','KF','K1'].map(id=>byId(id)[0]);
-  r.allFive = F.every(f=>!!f && f.img==='frchronos' && f.scan===true);
-  r.allLookNeutral = F.every(f=>neutralLike(f));
-  r.piratesHeld = byId('CU')[0].scanLock===true && byId('KF')[0].scanLock===true;
-  r.oursSpared = ['I1','I2','K1'].every(id=>byId(id)[0].spare===true);
-  r.scanButton = side('tipp').some(o=>o.kurz==='Scan freighters' && o.soll===5 && o.col==='none');
-  const cu = byId('CU')[0]; cu.scanned = true; FS.step(20);
-  r.scannedPirateTurnsRed = EV_MARK['CU']==='destroy' && !cu.noTarget;
-  const i1 = byId('I1')[0]; if(i1){ i1.scanned = true; FS.step(20); }
-  r.scannedFreighterOurs = EV_MARK['I1']==='protect';
-  // Silvio (4.12.2026): a scanned freighter stays counted when it is shot
-  // down - the button read one short ("ich scheine immer einen zu
-  // uebersehen").
-  r.countAfterScans = countScanned('I1+CU+I2+KF+K1');
-  if(cu){ cu.hp = 0; FS.step(60); }
-  r.countAfterTheKill = countScanned('I1+CU+I2+KF+K1');
-  r.scanStaysCounted = r.countAfterScans === 2 && r.countAfterTheKill === 2;
-  // Silvio (3.12.2026): the TAC 1 fits the Chronos' bay here too.
-  r.cargoInTheBay = ['C1','C2','C3','C4'].every(id=>{ const c = byId(id)[0], ic = IMGS['fctac1'];
-    const b = c && ic ? c.sc/(hullWidth('fctac1')/ic.width) : 0;
-    return b > 0 && dkPairInfo('frchronos', 'fctac1', b).gap < 2; });
-  return r;`);
-
-scenario('F173 M39: ours carry the cargo off, the pirates steal it', 'm=37', `
-  ${STR_MAIN}
-  const r = {};
-  let k = 0;
-  // Silvio (3.12.2026): "Drehung beider Dinge sollte immer einheitlich
-  // sein" - when a Chronos turns round with her container, both yaw the
-  // same way: the container's long axis stays along hers (mod a half turn,
-  // a container looks the same from both ends).
-  const L = {head:{size:[1,1,1], ext:1}};
-  const yawOf = e=>{ const m = f3dMat(e, 0, 0, L); return Math.atan2(-m[2], m[0]); };
-  // F177 (v426): she no longer turns round on the spot (turnP) but in a
-  // curve, nose first, and rolls out of the mirrored pose (frRollP). The
-  // container keeps the lie it had on her the whole way: the angle between
-  // the two long axes (mod a half turn) stays what it was when she took it.
-  const axisOf = e=>{ const m = f3dMat(e, 0, 0, L), n = Math.hypot(m[0], m[1], m[2]) || 1; return [m[0]/n, m[1]/n, m[2]/n]; };
-  const lie = new Map(), hd = new Map();
-  let turnOff = -1, turnSeen = 0;
-  for(; k<40000 && !waveOver; k+=1){
-    if(k%20===0){ keep(['I1','I2','K1','KF','CU','C1','C2','C3','C4']); FS.killSmall(); }
-    if(k%20===0) FS.step(1); else { player.hp = player.maxHp; player.sh = player.maxSh; update(); }
-    for(const f of allies.concat(enemies)){
-      const c = f.dockedTo;
-      if(!c || f.head == null){ lie.delete(f); continue; }
-      const a = axisOf(f), b = axisOf(c);
-      const d = Math.acos(Math.min(1, Math.abs(a[0]*b[0] + a[1]*b[1] + a[2]*b[2])));
-      if(!lie.has(f)) lie.set(f, d);
-      const h0 = hd.get(f); hd.set(f, f.head);
-      if(h0 == null || Math.abs(f.head - h0) < 1e-4) continue;   // only while she turns
-      turnOff = Math.max(turnOff, Math.abs(d - lie.get(f))); turnSeen++;
-    }
-  }
-  r.turnsSeen = turnSeen;
-  r.cargoTurnsWithHerDeg = Math.round(turnOff*180/Math.PI);
-  r.cargoTurnsWithHer = turnSeen > 0 && turnOff < 0.05;
-  r.ends = waveOver;
-  r.secured = countSecured('C1+C2+C3+C4');
-  r.stolen = ['C1','C2','C3','C4'].filter(id=>EV_FLAG['stolen:'+id]).join('+');
-  r.cutlassStoleC4 = !!EV_FLAG['stolen:C4'];
-  r.reinforcements = !!EV_SEEN['IA'] && !!EV_SEEN['PY'];
-  r.partial = !!main() && main().st==='part';
-  r.endedAtSec = Math.round(k/TICK_HZ);
-  // Silvio (4.12.2026): "Was heisst Iota 1 und 2 escaped? Warum ist das als
-  // rot markiert?" - ours leave with their cargo in green, not as enemies
-  // that got away; "warum warpt die Verstaerkung ... raus statt im Feld zu
-  // bleiben?" - Iapetus, Python and Leto stay.
-  r.oursNotEscaped = !MLOG.log.some(l=>/IOTA.*ESCAPED/.test(l.txt||''));
-  r.oursLeftInGreen = MLOG.log.some(l=>/IOTA 1 JUMPED OUT WITH HER CARGO/.test(l.txt||'') && l.tone!=='bad');
-  for(let j=0;j<300;j++){ FS.step(1); if(['IA','PY','LE'].some(id=>byId(id)[0] && byId(id)[0].warpOut)) break; }
-  r.reinforcementsStay = ['IA','PY','LE'].every(id=>byId(id).length===1 && !byId(id)[0].warpOut && !EV_LEFT[id]);
-  return r;`);
-
-scenario('F173 M39: a pirate shot down lets go of the container', 'm=37', `
-  ${STR_MAIN}
-  const r = {};
-  const c4 = ()=>byId('C4')[0];
-  const t = FS.until(()=>{ keep(['CU','C4']); return !!c4() && !!c4().carrier; }, 20000, true);
-  r.cutlassTakesIt = t >= 0 && c4().carrier.uid==='CU';
-  kill(['CU']);
-  FS.step(400);
-  r.containerFree = !!c4() && !c4().carrier && !c4().carried;
-  r.notStolen = !EV_FLAG['stolen:C4'];
-  for(let k=0; k<40000 && !waveOver; k+=20){ keep(['I1','I2','K1','C1','C2','C3','C4']); FS.killSmall();
-    for(const id of ['KF']) for(const u of byId(id)) u.hp = 0;
-    FS.step(20); }
-  r.ends = waveOver;
-  r.securedAtTheEnd = countSecured('C1+C2+C3+C4');
-  r.allFour = r.securedAtTheEnd === 4 && !!main() && main().st==='done';
-  return r;`);
-
-scenario('F173 M39: more than half lost is a failure', 'm=37', `
-  const r = {};
-  const o = {soll:4, zaehl:'gesichert', zu:'C1+C2+C3+C4', teil:2};
-  EV_FLAG = {};
-  r.noneIsFailure = objEndState(o)==='fail';
-  EV_FLAG['secured:C1'] = true;
-  r.oneIsFailure = objEndState(o)==='fail';
-  EV_FLAG['secured:C2'] = true;
-  r.twoIsPartial = objEndState(o)==='part';
-  EV_FLAG['secured:C3'] = true; EV_FLAG['secured:C4'] = true;
-  r.fourIsSuccess = objEndState(o)==='done';
-  return r;`);
-
-scenario('F173 M39: an idle player (measured)', 'm=37', `
-  ${STR_MAIN}
-  const r = {};
-  let k = 0;
-  for(; k<45000 && !waveOver; k++){ player.invT = 999; FS.step(1); }
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.result = main() ? main().st : 'none';
-  r.secured = countSecured('C1+C2+C3+C4');
-  r.podsThrough = countLeft('E1+E2+E3+E4');
+  for(; k<30000 && !waveOver; k+=50){ keep(['EI']); FS.killSmall(); FS.step(50); }
+  r.foundByTheDragons = !!EV_SEEN['BR'] && !!byId('EI')[0] && !byId('EI')[0].hidden;
+  r.podsLeft = !!EV_LEFT['P1'] && !!EV_LEFT['P2'];
   r.ends = waveOver;
   return r;`);
 

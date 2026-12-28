@@ -655,6 +655,7 @@ function spawnProtected(sp){
   // protected ship of ours could never be scanned.
   if(sp.scan) a.scan = true;
   if(sp.unhurt) a.unhurt = true;   // FS1 round 6 (M26)
+  if(sp.ignored) a.ignored = true; // STR rebuild (M35): protect-ship, nobody picks her until 'schutz' says so
   a.guard = true;
   a.small = false;
   a.vx = 0; a.vy = 0;
@@ -981,7 +982,8 @@ function claimCargo(e){
     // F220 (M16): only a freighter of her own side keeps her off. An enemy on
     // his way there does not - she used to turn back at once with 'found no
     // cargo' while the container was still lying there. Whoever docks first has it.
-    if(c.resBy && c.resBy!==e && unitAlive(c.resBy) && (c.resBy.side==='ally') === (e.side==='ally')) continue;
+    // F253 (M37): a thief who still passes for one of ours does not hold her off either.
+    if(c.resBy && c.resBy!==e && unitAlive(c.resBy) && (c.resBy.side==='ally') === (e.side==='ally') && !!c.resBy.thief === !!e.thief) continue;
     let d = (c.x-e.x)*(c.x-e.x) + (c.y-e.y)*(c.y-e.y);
     // F99 (v283): one lying the way up she needs it first (dkPlanFor);
     // only if none is left does she roll for another
@@ -993,6 +995,7 @@ function claimCargo(e){
 }
 // Decided: a freighter whose container is gone leaves empty. It does not
 // look for another one, and it does not count as a delivery.
+const THIEF_GAP_M = 45;             // metres she keeps from a thief she follows (F253)
 function leaveEmpty(e, wasCargo){
   if(e.dockRes && e.dockRes.resBy===e) e.dockRes.resBy = null;
   e.dockRes = null; e.dockTo = null;
@@ -1327,6 +1330,16 @@ function tickDocking(){
     if(t && t.type==='container') e.wantsCargo = true;
     if(!t || t.type==='container'){
       if(e.dockRes){
+        // F253 (M37): a thief has it on his dock. She follows him and does not
+        // give up yet: shot down, he lets go of it (F173) and she takes it.
+        // He may just have died: the container is let go of a step later.
+        const _th = e.dockRes.carried && !e.thief && unitAlive(e.dockRes) ? e.dockRes.carrier : null;
+        if(_th && _th.thief){
+          e.vx = 0; e.vy = 0;
+          if(typeof frFlies === 'function' && frFlies(e) && Math.hypot(e.dockRes.x - e.x, e.dockRes.y - e.y) > THIEF_GAP_M*SHEET_UPM)
+            frSteer(e, e.dockRes.x, e.dockRes.y, (e.dockSpd ? e.dockSpd*FIELD_K : DOCK_SPD)*1.6);
+          continue;
+        }
         // Decided: his container is gone, he does not look for another.
         if(!unitAlive(e.dockRes) || e.dockRes.carried || e.dockRes.stranded){
           leaveEmpty(e, true); continue; }
@@ -2653,10 +2666,12 @@ function applySpawnOpts(e, sp){
   if(sp.shock) e.shockDeath = true;
   // v253: our wingmen leave her alone until somebody fires on her.
   if(sp.spare) e.spare = true;
+  if(sp.leave) e.leave = true;
   if(sp.friend) e.friend = true;   // F173 (M39): one of ours until scanned
   // F173: a slower approach to her dock (M35); a pirate freighter (M39).
   if(sp.dockSpd) e.dockSpd = sp.dockSpd;
   if(sp.thief) e.thief = true;
+  if(sp.toNode) e.toNode = sp.toNode;
   if(sp.unarmed) e.unarmed = true;
   // Scanned subsystem by subsystem, see tickSubScan().
   if(sp.scanSubs && e.subs){ e.scanSubs = true; e.noTarget = true;
@@ -7939,21 +7954,19 @@ const SCRIPT_WAVES = {
   // faction is still 'hol' here (swtest checks it); the Shivans and the
   // renegade Terrans name their own faction on the unit, as in M33 and M34.
 
-  // Silence All Voices (str/str01). Terran pilots fired on their Vasudan
-  // allies at Outpost Fermi, and the GTI sends the Krios wings to leave no
-  // witness. One transport makes for the Fermi station to report, the other
-  // for the Deneb node; either one getting through ends it. The Vasudan
-  // wings and the renegade Terrans are at each other's throats (feud) -
-  // Silvio, 3.12.2026: "Leo und Gemini sollten auf Zeta und Theta losgehen
-  // und Zeta und Theta auf Leo und Gemini". No clock (Silvio, same day:
-  // "Braucht keinen Timer").
-  33:{name:'Silence All Voices', era:'str', orig:1, ship:'fiherc', pri:['prom1','banshee'],
-      sec:'hornet1', fac:'hol', o:'clear', live:14, feud:true,
-      nodes:[{id:'DN', x:783, y:277, label:'Deneb Jump Node'}],
+  // Silence All Voices (str/str01, rebuilt v654, F253). Terran pilots fired on
+  // their Vasudan allies at Outpost Fermi and the GTI sends the Krios wings to
+  // leave no witness. The Aries makes for the Fermi station to report, the
+  // Pisces for the Deneb node; either one getting through ends it. The Vasudans
+  // and the renegade Terrans are at each other's throats (feud) with the orders
+  // of the original. No clock (Silvio, 3.12.2026: "Braucht keinen Timer").
+  33:{name:'Silence All Voices', era:'str', orig:1, mass:0.179, ship:'fiherc', pri:['prom1','banshee'],
+      sec:'hornet1', fac:'hol', o:'clear', live:40, feud:true, start:[215, 318],
+      nodes:[{id:'DN', x:744, y:275.7, label:'Deneb Jump Node'}],
+      abgleich:{datei:'str/str01.fs2', namen:{KR:'GTD Krios', FE:'Fermi Communications', W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', SG:'Sentry 1+Sentry 2+Sentry 3+Sentry 4', AM:'PVC Amhep', PS:'PVFr Psi', PH:'PVFr Phi', SC:'Vasudan Support', AR:'PVT Aries', PI:'PVT Pisces', VI:'Virgo', LE:'Leo', GE:'Gemini', ZE:'Zeta', TH:'Theta', ET:'Eta', VG:'PVD Vanguard'}, gewollt:{}},
       ziel:'Eliminate all witnesses',
-      // F153: counted by ship - nineteen of them on nine ids.
-      zielKurz:'Witnesses', zielZu:'AM+PS+PH+AR+PI+LE+GE+ZE+TH',
-      zielSoll:19, zielZaehl:'abschuss', zielCol:'destroy',
+      // counted by ship: twenty-four of them on twelve ids
+      zielKurz:'Witnesses', zielZu:'AM+PS+PH+SC+AR+PI+VI+LE+GE+ZE+TH+ET', zielSoll:24, zielZaehl:'abschuss', zielCol:'destroy',
       // Silvio's own words, 3.12.2026.
       brief:{text:'During the Shivan attack on Outpost Fermi, Terran pilots fired on their '+
                   'Vasudan allies. If the Vasudan Empire learns of it, the fragile alliance '+
@@ -7962,252 +7975,422 @@ const SCRIPT_WAVES = {
                   'the system.\n'+
                   'The Fermi communications terminal is to remain intact.',
              ziele:['Eliminate all witnesses']}, u:[
-       // The Krios, in the field from the first second: she rearms him.
-       {id:'KR', c:'de', n:1, spr:'deorionright', side:'ally', home:true, noWarp:true, still:true,
-        noWings:true, x:110, y:420, label:'GTD Krios'},
-       {id:'FE', c:'cr', n:1, spr:'scfaustus', side:'ally', noWarp:true, still:true,
-        x:200, y:150, label:'Fermi Communications'},
-       // Silvio, 3.12.2026: "Der Spieler fliegt nie nur allein".
-       {id:'A2', c:'fi', n:1, size:3, spr:'fiherc', side:'ally', label:'Alpha'},
-       {id:'B1', c:'fi', n:1, size:4, spr:'fivalyrie', side:'ally', t:6, label:'Beta'},
-       // The witnesses, all in the field when the mission opens.
-       {id:'AM', c:'cr', n:1, spr:'craten', noWarp:true, noFlee:true, x:610, y:390, label:'PVC Amhep'},
-       {id:'PS', c:'fr', n:1, spr:'frsatis', still:true, noFlee:true, x:470, y:465, label:'PVFr Psi'},
-       {id:'PH', c:'fr', n:1, spr:'frmaat',  still:true, noFlee:true, x:520, y:100, label:'PVFr Phi'},
-       // Slow, so the player can still catch them (Silvio, 3.12.2026: "Die
-       // beiden Isis Transporter duerfen nicht zu schnell fliegen"). The
-       // Aries holds at the station for a while before the report is out.
-       {id:'AR', mark:'destroy', c:'tr', n:1, spr:'trisis', x:700, y:210, dockTo:'FE',
-        dockHold:10, dockLabel:'TRANSMITTING', dockSpd:0.07, noFlee:true, label:'PVT Aries'},
-       {id:'PI', mark:'destroy', c:'tr', n:1, spr:'trisis', x:430, y:290, escape:0.07,
-        escWarp:true, label:'PVT Pisces'},
-       {id:'LE', c:'fi', n:1, size:4, spr:'fianubis', x:600, y:190, label:'Leo'},
-       {id:'GE', c:'fi', n:1, size:3, spr:'fitoth',   x:640, y:300, label:'Gemini'},
-       {id:'ZE', c:'fi', n:1, size:3, spr:'fiulysses', fac:'ntf', x:420, y:180, label:'Zeta'},
-       {id:'TH', c:'fi', n:1, size:4, spr:'fiapollo',  fac:'ntf', x:420, y:380, label:'Theta'},
-       // The Vasudan destroyers that answer the report.
-       {id:'IN', c:'de', n:1, spr:'detyphon', wait:true, noFire:true, x:620, y:150, label:'PVD Intrepid'},
-       {id:'VG', c:'de', n:1, spr:'detyphon', wait:true, noFire:true, x:620, y:410, label:'PVD Vanguard'}
+       // The Krios, in the field from the first second: she rearms him. At the distance to the fight the original has
+       {id:'KR', c:'de', n:1, spr:'deorionright', side:'ally', home:true, noWarp:true, still:true, stay:true, noShield:true, x:97, y:90, label:'GTD Krios', bef:{t:'stay'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:203, y:306, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:203, y:330, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fiherc', side:'ally', x:195, y:318, bef:{t:'none'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, from:'KR', bef:{t:'none'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, from:'KR', bef:{t:'none'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, from:'KR', bef:{t:'none'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', wait:true, from:'KR', bef:{t:'none'}},
+       // protect-ship in the original: nobody picks her as a target
+       {id:'FE', c:'cr', n:1, spr:'scfaustus', side:'ally', noWarp:true, still:true, stay:true, ignored:true, noShield:true, x:748.3, y:275.7, label:'Fermi Communications', bef:{t:'stay'}},
+       {id:'SG', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:764.6, y:275.7, noShield:true, bef:{t:'stay'}},
+       {id:'SG', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:748.3, y:255.9, noShield:true, bef:{t:'stay'}},
+       {id:'SG', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:732.1, y:275.7, noShield:true, bef:{t:'stay'}},
+       {id:'SG', c:'sg', n:1, spr:'sgwatchdog', side:'ally', x:748.3, y:295.5, noShield:true, bef:{t:'stay'}},
+       // The witnesses, twenty-four ships, all in the field when the mission opens.
+       {id:'AM', c:'cr', n:1, spr:'craten', noWarp:true, noFlee:true, still:true, noShield:true, hurt:0.83, x:248.7, y:264.7, label:'PVC Amhep', bef:{t:'stay'}},
+       {id:'PS', c:'fr', n:1, spr:'frsatis', still:true, noFlee:true, noShield:true, hurt:0.57, x:297.9, y:250.2, label:'PVFr Psi'},
+       {id:'PH', c:'fr', n:1, spr:'frmaat', still:true, noFlee:true, noShield:true, hurt:0.5, x:284.7, y:275.7, label:'PVFr Phi'},
+       {id:'SC', c:'fr', n:1, spr:'suscarab', still:true, noFlee:true, leave:true, hurt:0.67, x:291, y:262, label:'PVS Scarab'},
+       // Team Neutral in the original: our wings and guns leave the two runners to him (leave) and their guns stay silent.
+       // The two runners at their original waypoint speed (25 of the Isis' 35 m/s): the Aries docks at
+       // the station and reports after ten seconds, the Pisces makes for the node.
+       {id:'AR', mark:'destroy', leave:true, silent:true, c:'tr', n:1, spr:'trisis', noShield:true, x:417.0, y:275.7, dockTo:'FE', dockHold:10, dockLabel:'TRANSMITTING', dockSpd:0.0238, noFlee:true, label:'PVT Aries'},
+       {id:'PI', mark:'destroy', leave:true, silent:true, c:'tr', n:1, spr:'trisis', noShield:true, x:370.0, y:277.0, escape:0.038, escWarp:true, toNode:'DN', label:'PVT Pisces'},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fiseth', noWarp:true, x:290.5, y:275.7, bef:{t:'none'}},
+       {id:'VI', c:'fi', n:1, size:1, spr:'fiseth', noWarp:true, x:265.9, y:287.5, bef:{t:'none'}},
+       {id:'LE', c:'fi', n:1, size:1, spr:'fianubis', noWarp:true, x:284.7, y:275.7, bef:{t:'chase', z:'ZE'}},
+       {id:'LE', c:'fi', n:1, size:1, spr:'fianubis', noWarp:true, x:283.0, y:246.2, bef:{t:'chase', z:'ZE'}},
+       {id:'LE', c:'fi', n:1, size:1, spr:'fianubis', noWarp:true, x:263.2, y:310.0, bef:{t:'chase', z:'ZE'}},
+       {id:'LE', c:'fi', n:1, size:1, spr:'fianubis', noWarp:true, x:261.0, y:275.7, bef:{t:'chase', z:'ZE'}},
+       {id:'GE', c:'fi', n:1, size:1, spr:'fitoth', noWarp:true, x:292.2, y:300.7, bef:{t:'chase', z:'TH'}},
+       {id:'GE', c:'fi', n:1, size:1, spr:'fitoth', noWarp:true, x:318.6, y:247.6, bef:{t:'chase', z:'TH'}},
+       {id:'GE', c:'fi', n:1, size:1, spr:'fitoth', noWarp:true, x:302.3, y:275.7, bef:{t:'chase', z:'TH'}},
+       {id:'ZE', c:'fi', n:1, size:1, spr:'fiulysses', fac:'ntf', noWarp:true, x:238.6, y:237.9, bef:{t:'chase', z:'VI'}},
+       {id:'ZE', c:'fi', n:1, size:1, spr:'fiulysses', fac:'ntf', noWarp:true, x:238.2, y:303.4, bef:{t:'chase', z:'VI'}},
+       {id:'ZE', c:'fi', n:1, size:1, spr:'fiulysses', fac:'ntf', noWarp:true, x:234.2, y:277.0, bef:{t:'chase', z:'VI'}},
+       {id:'TH', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', noWarp:true, x:273.8, y:275.7, bef:{t:'chase', z:'PH+GE'}},
+       {id:'TH', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', noWarp:true, x:265.4, y:275.7, bef:{t:'chase', z:'PH+GE'}},
+       {id:'TH', c:'fi', n:1, size:1, spr:'fiherc', fac:'ntf', noWarp:true, x:240.8, y:293.7, bef:{t:'chase', z:'PH+GE'}},
+       {id:'TH', c:'fi', n:1, size:1, spr:'fiherc', fac:'ntf', noWarp:true, x:244.3, y:233.1, bef:{t:'chase', z:'PH+GE'}},
+       {id:'ET', c:'fi', n:1, size:1, spr:'fiherc', fac:'ntf', noWarp:true, x:271.1, y:234.8, bef:{t:'none'}},
+       {id:'ET', c:'fi', n:1, size:1, spr:'fiherc', fac:'ntf', noWarp:true, x:261.5, y:291.1, bef:{t:'none'}},
+       // The Vasudan destroyer that answers the report.
+       {id:'VG', c:'de', n:1, spr:'detyphon', wait:true, noFire:true, noShield:true, noWings:true, x:415.3, y:244, label:'PVD Vanguard', bef:{t:'stay'}}
      ], ev:[
-       // The two runners, each a button of her own that turns green once
-       // she is shot down (Silvio, 3.12.2026: "Pisces und Aries werden nie
-       // gruen, wenn sie zerstoert wurden" - as pointers they never could).
+       {t:'sek', a:3, w:'einwarpen', a2:'WB'},
+       // Avoid Detection of the original, a button for each runner (Silvio, 3.12.2026)
        {t:'sek', a:1, w:'nebenziel', a2:'Destroy the Aries', kurz:'Aries', zu:'AR', col:'destroy'},
        {t:'sek', a:1, w:'nebenziel', a2:'Destroy the Pisces', kurz:'Pisces', zu:'PI', col:'destroy'},
-       {t:'vernichtet', a:'AR', w:'nebenOk', a2:'', fuer:'Aries'},
-       {t:'vernichtet', a:'PI', w:'nebenOk', a2:'', fuer:'Pisces'},
-       {t:'angedockt', a:'AR', w:'nebenFail', a2:'', fuer:'Aries'},
-       {t:'verlaesst', a:'PI', w:'nebenFail', a2:'', fuer:'Pisces'},
-       // Every witness down. A runner that got away left the field, so it
-       // can never read as destroyed and this cannot fire after a report.
-       {t:'vernichtet', a:'AM+PS+PH+AR+PI+LE+GE+ZE+TH', w:'zielerfuellt', a2:'No witness is left'},
-       {t:'vernichtet', a:'AM+PS+PH+AR+PI+LE+GE+ZE+TH', d:3, w:'abzug', a2:'', hold:true},
-       // The report is out: the Aries held at the station long enough.
+       {t:'vernichtet', a:'AR', w:'nebenOk', a2:'The Aries is destroyed', fuer:'Aries'},
+       {t:'vernichtet', a:'PI', w:'nebenOk', a2:'The Pisces is destroyed', fuer:'Pisces'},
+       {t:'vernichtet', a:'AM+PS+PH+SC+AR+PI+VI+LE+GE+ZE+TH+ET', w:'zielerfuellt', a2:'No witness is left'},
+       {t:'vernichtet', a:'AM+PS+PH+SC+AR+PI+VI+LE+GE+ZE+TH+ET', d:3, w:'abzug', a2:'', hold:true},
+       // The report is out, or the Pisces is through the node: every open button is red and it ends.
+       {t:'angedockt', a:'AR', w:'nebenFail', a2:'The Aries reported the incident', fuer:'Aries'},
+       {t:'angedockt', a:'AR', solange:{t:'vernichtet', a:'PI'}, w:'nebenFail', a2:'The Aries reported the incident', fuer:'Pisces'},
        {t:'angedockt', a:'AR', w:'zielverfehlt', a2:'The Aries reported the incident'},
-       {t:'angedockt', a:'AR', w:'einwarpen', a2:'IN'},
-       {t:'angedockt', a:'AR', w:'einwarpen', a2:'VG'},
-       {t:'angedockt', a:'AR', d:8, w:'abzug', a2:''},
-       // ... or the Pisces reached the node.
+       {t:'angedockt', a:'AR', d:1, w:'einwarpen', a2:'VG'},
+       {t:'angedockt', a:'AR', d:6, w:'abzug', a2:'', hold:true},
+       {t:'verlaesst', a:'PI', w:'nebenFail', a2:'The Pisces escaped to report the incident', fuer:'Pisces'},
+       {t:'verlaesst', a:'PI', solange:{t:'vernichtet', a:'AR'}, w:'nebenFail', a2:'The Pisces escaped to report the incident', fuer:'Aries'},
        {t:'verlaesst', a:'PI', w:'zielverfehlt', a2:'The Pisces escaped to report the incident'},
-       {t:'verlaesst', a:'PI', w:'einwarpen', a2:'IN'},
-       {t:'verlaesst', a:'PI', w:'einwarpen', a2:'VG'},
-       {t:'verlaesst', a:'PI', d:8, w:'abzug', a2:''},
-       // The net, far beyond anything the mission needs (Silvio, 19.11.2026).
-       {t:'sek', a:400, w:'abzug', a2:''}
+       {t:'verlaesst', a:'PI', d:3, w:'abzug', a2:'', hold:true}
      ]},
 
-  // More Than Meets the Eye (str/str02). Shivans fall on a Vasudan science
-  // convoy in the Deneb asteroid belt, beside the Cheops base. The Terran
-  // science cruiser Einstein lies hidden there, off every sensor; when the
-  // Dragons find her she comes up (aufdecken), cannot be saved, sends her
-  // two pods away and dies. She has no hangar, so the pods start beside her.
-  34:{name:'More Than Meets the Eye', era:'str', orig:2, ship:'fivalyrie', pri:['prom1','banshee'],
-      sec:'interceptor', fac:'hol', o:'clear', live:6, stillRocks:true,
-      // Silvio, 3.12.2026: "Die Einstein nimmt nie genuegend Schaden, um ihre
-      // Escape Pods loszuschicken" - the Dragons flew past her. Once she is
-      // up (jagd EI) every fighter in the field goes for her, twelve Dragons
-      // among them ("Erhoehe doch einfach die Gegnerzahl").
-      huntShare:1,
+  // More Than Meets the Eye (str/str02, rebuilt v654, F253). Shivans fall on a
+  // Vasudan science convoy in the Deneb asteroid belt, beside the Cheops base.
+  // The Terran science cruiser Einstein lies hidden there; when the Dragons find
+  // her she comes up (aufdecken), cannot be saved, sends her two pods away and
+  // falls in the fight. M35 builds on that.
+  34:{name:'More Than Meets the Eye', era:'str', orig:2, mass:0.147, ship:'fivalyrie', pri:['prom1','banshee'],
+      sec:'interceptor', fac:'hol', o:'clear', live:30, stillRocks:true, start:[64, 277],
+      abgleich:{datei:'str/str02.fs2', namen:{CB:'PVI Cheops', W:'Alpha 2+Alpha 3', WB:'Beta', CH:'PVSC Chensit', T1:'Theta 1', T2:'Theta 2', T3:'Theta 3', T4:'Theta 4', I1:'Iota 1', I2:'Iota 2', I3:'Iota 3', I4:'Iota 4', K1:'Kappa 1', K2:'Kappa 2', K3:'Kappa 3', K4:'Kappa 4', EI:'GTSC Einstein', P1:'Einstein Escape 1', P2:'Einstein Escape 2', VS:'Vishnu', KR:'Krishna', DU:'Durga', DU2:'Durga#2', RA:'Rama', RA2:'Rama#2', IN:'Indra', IN2:'Indra#2', IN3:'Indra#3', AJ:'Arjuna', AJ2:'Arjuna#2', AJ3:'Arjuna#3', BR:'Brahma', SU:'Surya', SU2:'Surya#2', SU3:'Surya#3', VA:'Varuna', VA2:'Varuna#2', VA3:'Varuna#3', SH:'Shiva', SH2:'Shiva#2', SH3:'Shiva#3', SH4:'Shiva#4', SH5:'Shiva#5', SH6:'Shiva#6', CT1:'Cargo Th-1', CT3:'Cargo Th-3', CT2:'Cargo Th-2', CT4:'Cargo Th-4', CI1:'Cargo Io-1', CI3:'Cargo Io-3', CI2:'Cargo Io-2', CI4:'Cargo Io-4'}, gewollt:{}},
       ziel:'Defend the Vasudan science convoy',
-      zielKurz:'Convoy', zielZu:'CH+T1+T2+I1+I2', zielSoll:5, zielZaehl:'uebrig', zielCol:'protect',
+      zielKurz:'Convoy', zielZu:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4', zielSoll:13, zielZaehl:'uebrig', zielCol:'protect',
+      // Silvio's own words, 3.12.2026.
       brief:{text:'Shivan fighters have attacked a Vasudan science convoy in the Deneb asteroid '+
                   'belt. The convoy carries classified research and expects them to return.\n'+
                   'Terran Command has placed the highest priority on its protection. Defend the convoy.',
              ziele:['Defend the Vasudan science convoy']}, u:[
        {id:'R1', c:'ast', n:30, spread:1},
        // Scenery: the Vasudan asteroid base, kept off every sensor.
-       {id:'CB', c:'in', n:1, spr:'incheops', side:'ally', hidden:true, still:true, noWarp:true,
-        noWings:true, x:110, y:300, label:'PVI Cheops'},
-       {id:'A2', c:'fi', n:1, size:2, spr:'fivalyrie', side:'ally', label:'Alpha'},
-       {id:'CH', mark:'protect', c:'cr', n:1, spr:'scimhotep', side:'ally', still:true, noWarp:true,
-        noWings:true, x:340, y:280, label:'PVSC Chensit'},
-       {id:'T1', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:300, y:150, label:'PVFr Theta 1'},
-       {id:'T2', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', x:300, y:410, label:'PVFr Theta 2'},
-       {id:'I1', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', x:450, y:190, label:'PVFr Iota 1'},
-       {id:'I2', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', x:450, y:370, label:'PVFr Iota 2'},
-       {id:'K1', c:'fc', n:1, spr:'fcvc3',  side:'ally', ride:'T1', label:'Cargo VC3'},
-       {id:'K2', c:'fc', n:1, spr:'fcvc3',  side:'ally', ride:'T2', label:'Cargo VC3'},
-       {id:'K3', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'I1', label:'Cargo VAC4'},
-       {id:'K4', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'I2', label:'Cargo VAC4'},
-       // Hidden from every sensor until the Dragons come for her (F173).
-       // She fights back like any armed ship (Silvio, 3.12.2026: "Kein Schiff
-       // bleibt reglos stehen, wenn es angegriffen wird"); it takes the
-       // Dragons in numbers to bring her down.
-       {id:'EI', c:'cr', n:1, spr:'scfaustus', side:'ally', hidden:true, still:true, noWarp:true,
-        noWings:true, x:630, y:130, label:'GTSC Einstein'},
-       // Her two pods, released beside her below a quarter of her hull.
-       {id:'P1', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'EI', cross:0.45,
-        label:'Einstein Pod 1'},
-       {id:'P2', c:'ep', n:1, spr:'ephermes', side:'ally', mark:'protect', wait:true, at:'EI', cross:0.45,
-        label:'Einstein Pod 2'},
-       {id:'V1', c:'fi', n:1, size:3, spr:'fiscorpion',  fac:'shivan', t:3, x:700, y:220, label:'Vishnu'},
-       {id:'K5', c:'fi', n:1, size:3, spr:'fibasilisk',  fac:'shivan', t:3, x:700, y:360, label:'Krishna'},
-       {id:'D1', c:'fi', n:1, size:3, spr:'fiscorpion',  fac:'shivan', wait:true, label:'Durga'},
-       {id:'RA', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', wait:true, label:'Rama'},
-       {id:'IN', c:'bo', n:1, size:3, spr:'boshaitan',   fac:'shivan', wait:true, label:'Indra'},
-       {id:'AJ', c:'fi', n:1, size:3, spr:'fiscorpion',  fac:'shivan', wait:true, label:'Arjuna'},
-       {id:'BR', c:'fi', n:1, size:4, spr:'fidragon',    fac:'shivan', wait:true, x:720, y:120, label:'Brahma'},
-       {id:'SU', c:'fi', n:1, size:4, spr:'fidragon',    fac:'shivan', wait:true, x:720, y:200, label:'Surya'},
-       {id:'SH', c:'fi', n:1, size:4, spr:'fidragon',    fac:'shivan', wait:true, x:720, y:280, label:'Shiva'},
-       // Bombers with the Dragons: fighter guns alone could not bring her
-       // down while she fought back (measured: 44 % left).
-       {id:'NE', c:'bo', n:1, size:3, spr:'boshaitan',   fac:'shivan', wait:true, x:720, y:90, label:'Nergal'}
+       {id:'CB', c:'in', n:1, spr:'incheops', side:'ally', hidden:true, still:true, noWarp:true, stay:true, noFire:true, noWings:true, x:177.5, y:277, label:'PVI Cheops'},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:62, y:264, bef:{t:'guard', z:'CH'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:58, y:290, bef:{t:'guard', z:'CH'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:44, y:264, bef:{t:'guard', z:'CH'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:40, y:277, bef:{t:'guard', z:'CH'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:44, y:290, bef:{t:'guard', z:'CH'}},
+       // The convoy in the order of the original, spread so that no two hulls touch. It moves at its
+       // original waypoint speed of 15 m/s; every ship is counted, the cargo goes down with its freighter.
+       {id:'CH', mark:'protect', c:'cr', n:1, spr:'scimhotep', side:'ally', noWarp:true, stay:true, noShield:true, noWings:true, x:241, y:277, label:'PVSC Chensit', bef:{t:'wp', p:[[571, 277]], vk:0.5}},
+       {id:'T1', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', noShield:true, stay:true, x:298, y:277, label:'PVFr Theta 1', hurt:0.93, bef:{t:'wp', p:[[628, 277]], vk:0.3}},
+       {id:'T3', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', noShield:true, stay:true, x:274, y:277, label:'PVFr Theta 3', hurt:0.98, bef:{t:'wp', p:[[604, 277]], vk:0.3}},
+       {id:'T2', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', noShield:true, stay:true, x:208, y:277, label:'PVFr Theta 2', hurt:0.99, bef:{t:'wp', p:[[538, 277]], vk:0.3}},
+       {id:'T4', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', noShield:true, stay:true, x:184, y:277, label:'PVFr Theta 4', hurt:0.99, bef:{t:'wp', p:[[514, 277]], vk:0.3}},
+       {id:'I1', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', noShield:true, stay:true, x:292, y:295, label:'PVFr Iota 1', bef:{t:'wp', p:[[622, 295]], vk:0.3}},
+       {id:'I3', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', noShield:true, stay:true, x:292, y:259, label:'PVFr Iota 3', bef:{t:'wp', p:[[622, 259]], vk:0.3}},
+       {id:'I2', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', noShield:true, stay:true, x:190, y:259, label:'PVFr Iota 2', bef:{t:'wp', p:[[520, 259]], vk:0.3}},
+       {id:'I4', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', noShield:true, stay:true, x:190, y:295, label:'PVFr Iota 4', bef:{t:'wp', p:[[520, 295]], vk:0.3}},
+       {id:'K1', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, stay:true, x:264, y:259, label:'PVFr Kappa 1', bef:{t:'wp', p:[[594, 259]], vk:0.3}},
+       {id:'K3', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, stay:true, x:264, y:295, label:'PVFr Kappa 3', bef:{t:'wp', p:[[594, 295]], vk:0.3}},
+       {id:'K2', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, stay:true, x:218, y:295, label:'PVFr Kappa 2', bef:{t:'wp', p:[[548, 295]], vk:0.3}},
+       {id:'K4', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, stay:true, x:218, y:259, label:'PVFr Kappa 4', bef:{t:'wp', p:[[548, 259]], vk:0.3}},
+       {id:'CT1', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'T1', label:'Cargo VC3'},
+       {id:'CT3', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'T3', label:'Cargo VC3'},
+       {id:'CT2', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'T2', label:'Cargo VC3'},
+       {id:'CT4', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'T4', label:'Cargo VC3'},
+       {id:'CI1', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'I1', label:'Cargo VAC4'},
+       {id:'CI3', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'I3', label:'Cargo VAC4'},
+       {id:'CI2', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'I2', label:'Cargo VAC4'},
+       {id:'CI4', c:'fc', n:1, spr:'fcvac4', side:'ally', ride:'I4', label:'Cargo VAC4'},
+       // Off every sensor until the Dragons come for her. From then on she fights back like any armed
+       // ship and cannot be saved (Silvio, 3.12.2026: "Shivaner kommen, bis sie faellt").
+       {id:'EI', c:'cr', n:1, spr:'scfaustus', side:'ally', hidden:true, still:true, noWarp:true, stay:true, noShield:true, noWings:true, x:630.1, y:158.8, label:'GTSC Einstein', bef:{t:'stay'}},
+       // Her two pods: no button, not untouchable, they jump out after five seconds (Silvio, 26.12.2026).
+       {id:'P1', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, x:650.1, y:154.8, cross:0.34, label:'Einstein Escape 1'},
+       {id:'P2', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, x:650.1, y:162.8, cross:0.34, label:'Einstein Escape 2'},
+       {id:'VS', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', noWarp:true, x:238.2, y:276.1, bef:{t:'none'}},
+       {id:'VS', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', noWarp:true, x:225.9, y:281.0, bef:{t:'none'}},
+       {id:'VS', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', noWarp:true, x:214.4, y:277.0, bef:{t:'none'}},
+       {id:'VS', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', noWarp:true, x:221.5, y:279.6, bef:{t:'none'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', noWarp:true, x:254.4, y:272.6, bef:{t:'none'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', noWarp:true, x:236.0, y:282.3, bef:{t:'none'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', noWarp:true, x:228.1, y:276.1, bef:{t:'none'}},
+       {id:'KR', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', noWarp:true, x:219.3, y:280.1, bef:{t:'none'}},
+       {id:'DU', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-97, atSide:-24, bef:{t:'none'}},
+       {id:'DU', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-97, atSide:-8, bef:{t:'none'}},
+       {id:'DU', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-97, atSide:8, bef:{t:'none'}},
+       {id:'DU', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-97, atSide:24, bef:{t:'none'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'CH', atBack:-97, atSide:-12, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'CH', atBack:-97, atSide:12, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'DU2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-97, atSide:-24, bef:{t:'none'}},
+       {id:'DU2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-97, atSide:-8, bef:{t:'none'}},
+       {id:'DU2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-97, atSide:8, bef:{t:'none'}},
+       {id:'DU2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-97, atSide:24, bef:{t:'none'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'CH', atBack:-97, atSide:-12, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, at:'CH', atBack:-97, atSide:12, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'CH', atBack:-127, atSide:-24, bef:{t:'chase', z:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'CH', atBack:-127, atSide:-8, bef:{t:'chase', z:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'CH', atBack:-127, atSide:8, bef:{t:'chase', z:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'CH', atBack:-127, atSide:24, bef:{t:'chase', z:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-135, atSide:-30, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-135, atSide:-10, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-135, atSide:10, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-135, atSide:30, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'IN2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'CH', atBack:-127, atSide:-24, bef:{t:'chase', z:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}},
+       {id:'IN2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'CH', atBack:-127, atSide:-8, bef:{t:'chase', z:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}},
+       {id:'IN2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'CH', atBack:-127, atSide:8, bef:{t:'chase', z:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}},
+       {id:'IN2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'CH', atBack:-127, atSide:24, bef:{t:'chase', z:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-135, atSide:-30, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-135, atSide:-10, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-135, atSide:10, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'AJ2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-135, atSide:30, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'IN3', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'CH', atBack:-127, atSide:-24, bef:{t:'chase', z:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}},
+       {id:'IN3', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'CH', atBack:-127, atSide:-8, bef:{t:'chase', z:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}},
+       {id:'IN3', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'CH', atBack:-127, atSide:8, bef:{t:'chase', z:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}},
+       {id:'IN3', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'CH', atBack:-127, atSide:24, bef:{t:'chase', z:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-135, atSide:-30, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-135, atSide:-10, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-135, atSide:10, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'AJ3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'CH', atBack:-135, atSide:30, bef:{t:'chase', z:'K1+K2+K3+K4'}},
+       {id:'BR', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:705.1, y:138.8, bef:{t:'chase', z:'EI'}},
+       {id:'BR', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:705.1, y:178.8, bef:{t:'chase', z:'EI'}},
+       {id:'SU', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:700.1, y:95.8, bef:{t:'chase', z:'EI'}},
+       {id:'SU', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:700.1, y:108.8, bef:{t:'chase', z:'EI'}},
+       {id:'SU', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:700.1, y:121.8, bef:{t:'chase', z:'EI'}},
+       {id:'SU2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:700.1, y:95.8, bef:{t:'chase', z:'EI'}},
+       {id:'SU2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:700.1, y:108.8, bef:{t:'chase', z:'EI'}},
+       {id:'SU2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:700.1, y:121.8, bef:{t:'chase', z:'EI'}},
+       {id:'SU3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:700.1, y:95.8, bef:{t:'chase', z:'EI'}},
+       {id:'SU3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:700.1, y:108.8, bef:{t:'chase', z:'EI'}},
+       {id:'SU3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:700.1, y:121.8, bef:{t:'chase', z:'EI'}},
+       {id:'VA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:710.1, y:185.8, bef:{t:'chase', z:'EI'}},
+       {id:'VA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:710.1, y:198.8, bef:{t:'chase', z:'EI'}},
+       {id:'VA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:710.1, y:211.8, bef:{t:'chase', z:'EI'}},
+       {id:'VA2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:710.1, y:185.8, bef:{t:'chase', z:'EI'}},
+       {id:'VA2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:710.1, y:198.8, bef:{t:'chase', z:'EI'}},
+       {id:'VA2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:710.1, y:211.8, bef:{t:'chase', z:'EI'}},
+       {id:'VA3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:710.1, y:185.8, bef:{t:'chase', z:'EI'}},
+       {id:'VA3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:710.1, y:198.8, bef:{t:'chase', z:'EI'}},
+       {id:'VA3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:710.1, y:211.8, bef:{t:'chase', z:'EI'}},
+       {id:'SH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:139.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:152.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:165.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:178.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:139.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:152.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:165.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:178.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:139.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:152.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:165.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:178.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:139.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:152.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:165.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:178.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH5', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:139.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH5', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:152.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH5', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:165.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH5', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:178.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH6', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:139.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH6', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:152.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH6', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:165.3, bef:{t:'chase', z:'EI'}},
+       {id:'SH6', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:725.1, y:178.3, bef:{t:'chase', z:'EI'}}
      ], ev:[
-       // Three waves on the convoy, each at the latest half a minute after
-       // the one before.
-       {t:'alleZerstoert', a:'V1+K5', w:'einwarpen', a2:'D1'},
-       {t:'da', a:'V1+K5', d:35, w:'einwarpen', a2:'D1'},
-       {t:'da', a:'D1', d:12, w:'einwarpen', a2:'RA'},
-       {t:'alleZerstoert', a:'D1+RA', w:'einwarpen', a2:'IN'},
-       {t:'alleZerstoert', a:'D1+RA', w:'einwarpen', a2:'AJ'},
-       {t:'da', a:'RA', d:35, w:'einwarpen', a2:'IN'},
-       {t:'da', a:'RA', d:35, w:'einwarpen', a2:'AJ'},
-       // The Dragons find the Einstein: she comes up on the sensors and
-       // gets her bracket.
-       {t:'alleZerstoert', a:'IN+AJ', w:'einwarpen', a2:'BR'},
-       {t:'da', a:'IN+AJ', d:40, w:'einwarpen', a2:'BR'},
-       {t:'da', a:'BR', w:'aufdecken', a2:'EI'},
-       {t:'da', a:'BR', w:'markieren', a2:'EI:protect'},
-       {t:'da', a:'BR', w:'jagd', a2:'EI'},
-       // Silvio, 3.12.2026: she must send her pods and must not survive, and
-       // no scripted end ("Shivaner kommen, bis sie faellt"). From the
-       // Dragons on, Shivan wings keep jumping in, every one hunting her,
-       // until she is destroyed.
-       {t:'da', a:'BR', w:'nachschub', a2:'shivan'},
-       // ... and more of them at once: measured, a player shooting one down
-       // every second kept her alive for over five minutes with six.
-       {t:'da', a:'BR', w:'mehr', a2:'4'},
-       {t:'vernichtet', a:'EI', w:'nachschub', a2:'ende'},
-       // The pods' button comes with the pods, not before (Silvio,
-       // 3.12.2026: "taucht schon lange vor ihrem Erscheinen im Feld auf").
-       {t:'da', a:'P1', w:'nebenziel', a2:'Protect the Einstein\'s escape pods',
-        kurz:'Einstein pods', zu:'P1+P2', soll:2, zaehl:'durch', col:'protect'},
-       // A short run clear of her, then they jump: a few seconds to cover
-       // them, no long crawl to the edge (Silvio: "im Schneckentempo").
-       {t:'da', a:'P1', d:10, w:'raus', a2:'P1'},
-       {t:'da', a:'P2', d:10, w:'raus', a2:'P2'},
-       {t:'da', a:'BR', d:10, w:'einwarpen', a2:'SU'},
-       {t:'da', a:'SU', d:10, w:'einwarpen', a2:'SH'},
-       {t:'da', a:'BR', d:5, w:'einwarpen', a2:'NE'},
-       // Below a quarter of her hull the pods go; killed outright, they come
-       // out of her wreck. Her end comes from the fight, never a script
-       // (Silvio, 3.12.2026: "es macht doch keinen Sinn eine Explosion zu
-       // scripten").
+       // Durga three seconds in, Rama four after her, the bombers when both are gone.
+       {t:'sek', a:3, w:'einwarpen', a2:'DU'},
+       {t:'da', a:'DU', d:4, w:'einwarpen', a2:'RA'},
+       {t:'alleZerstoert', a:'DU+RA', d:2, w:'einwarpen', a2:'DU2'},
+       {t:'da', a:'DU2', d:4, w:'einwarpen', a2:'RA2'},
+       {t:'alleZerstoert', a:'DU2+RA2', d:3, w:'einwarpen', a2:'IN'},
+       {t:'da', a:'IN', d:1, w:'einwarpen', a2:'AJ'},
+       {t:'alleZerstoert', a:'IN', d:2, w:'einwarpen', a2:'IN2'},
+       {t:'da', a:'IN2', d:1, w:'einwarpen', a2:'AJ2'},
+       {t:'alleZerstoert', a:'IN2', d:2, w:'einwarpen', a2:'IN3'},
+       {t:'da', a:'IN3', d:1, w:'einwarpen', a2:'AJ3'},
+       // The Dragons find the Einstein: she comes up on the sensors and both wings go to her.
+       {t:'alleZerstoert', a:'IN3+AJ3', d:4, w:'einwarpen', a2:'BR'},
+       {t:'da', a:'BR', d:1, w:'aufdecken', a2:'EI'},
+       {t:'da', a:'BR', d:1, w:'befehl', wa:'W+WB', bef:{t:'guard', z:'EI'}},
+       {t:'beschossen', a:'EI', d:5, wenn:{t:'da', a:'BR'}, solange:{t:'vernichtet', a:'EI'}, w:'einwarpen', a2:'SU'},
+       {t:'alleZerstoert', a:'SU', d:2, solange:{t:'vernichtet', a:'EI'}, w:'einwarpen', a2:'SU2'},
+       {t:'alleZerstoert', a:'SU2', d:2, solange:{t:'vernichtet', a:'EI'}, w:'einwarpen', a2:'SU3'},
+       {t:'alleZerstoert', a:'VA', d:2, solange:{t:'vernichtet', a:'EI'}, w:'einwarpen', a2:'VA2'},
+       {t:'alleZerstoert', a:'VA2', d:2, solange:{t:'vernichtet', a:'EI'}, w:'einwarpen', a2:'VA3'},
+       {t:'da', a:'SU', d:8, solange:{t:'vernichtet', a:'EI'}, w:'einwarpen', a2:'VA'},
+       {t:'da', a:'VA', d:8, solange:{t:'vernichtet', a:'EI'}, w:'einwarpen', a2:'SH'},
+       {t:'da', a:'P1', solange:{t:'vernichtet', a:'EI'}, w:'einwarpen', a2:'SH'},
+       // Shiva keeps coming until she falls; no scripted end.
+       {t:'alleZerstoert', a:'SH', d:2, solange:{t:'vernichtet', a:'EI'}, w:'einwarpen', a2:'SH2'},
+       {t:'alleZerstoert', a:'SH2', d:2, solange:{t:'vernichtet', a:'EI'}, w:'einwarpen', a2:'SH3'},
+       {t:'alleZerstoert', a:'SH3', d:2, solange:{t:'vernichtet', a:'EI'}, w:'einwarpen', a2:'SH4'},
+       {t:'alleZerstoert', a:'SH4', d:2, solange:{t:'vernichtet', a:'EI'}, w:'einwarpen', a2:'SH5'},
+       {t:'alleZerstoert', a:'SH5', d:2, solange:{t:'vernichtet', a:'EI'}, w:'einwarpen', a2:'SH6'},
+       // Brahma shot down before it ever hit her: Surya comes all the same.
+       {t:'alleZerstoert', a:'BR', d:3, solange:{t:'vernichtet', a:'EI'}, w:'einwarpen', a2:'SU'},
+       // Every wave beaten and she still stands: her pods go all the same and it is over.
+       {t:'alleZerstoert', a:'SU3+VA3+SH6', w:'merken', a2:'she held'},
+       {t:'alleZerstoert', a:'SU3+VA3+SH6', d:1, w:'einwarpen', a2:'P1'},
+       // Below a quarter of her hull the pods go; if she falls sooner they go at that moment.
        {t:'rumpfUnter', a:'EI', b:25, w:'einwarpen', a2:'P1'},
-       {t:'rumpfUnter', a:'EI', b:25, w:'einwarpen', a2:'P2'},
        {t:'vernichtet', a:'EI', w:'einwarpen', a2:'P1'},
-       {t:'vernichtet', a:'EI', w:'einwarpen', a2:'P2'},
-       // The end comes with her end (Silvio, 3.12.2026: "wenn die Einstein
-       // gefallen ist und beide Kapseln entkommen sind, warpen trotzdem
-       // bestaendig neue Gegner nach"). Nothing more jumps in; her pods jump
-       // ten seconds after they come out, so fourteen seconds later they are
-       // through and judged, and the Shivans still here withdraw. Nothing
-       // waiting jumps in after her ('nachschub ende'). The button judges
-       // the convoy.
-       {t:'vernichtet', a:'EI', d:14, w:'zielEnde', a2:'The Shivan attack is over'},
-       {t:'vernichtet', a:'EI', d:14, w:'nebenEnde', a2:''},
-       {t:'vernichtet', a:'EI', d:17, w:'abzug', a2:'', hold:true},
-       // The whole convoy lost: over at once.
-       {t:'vernichtet', a:'CH+T1+T2+I1+I2', w:'zielverfehlt', a2:'The convoy was destroyed'},
-       {t:'vernichtet', a:'CH+T1+T2+I1+I2', d:3, w:'abzug', a2:''},
-       // The net only: her fight can run long (measured up to five minutes).
-       {t:'sek', a:600, w:'abzug', a2:''}
+       {t:'da', a:'P1', d:4, w:'einwarpen', a2:'P2'},
+       {t:'da', a:'P1', d:5, w:'raus', a2:'P1'},
+       {t:'da', a:'P2', d:5, w:'raus', a2:'P2'},
+       {t:'vernichtet', a:'EI', w:'nachschub', a2:'ende'},
+       // She is gone and the pods are away: the convoy is judged.
+       {t:'keineFracht', a:'P1+P2', d:1, wenn:[{t:'vernichtet', a:'EI'}, {t:'da', a:'P2'}], solange:{t:'vernichtet', a:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}, w:'zielEnde', a2:'The Shivan attack is over'},
+       {t:'keineFracht', a:'P1+P2', d:4, wenn:[{t:'vernichtet', a:'EI'}, {t:'da', a:'P2'}], solange:{t:'vernichtet', a:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}, w:'abzug', a2:'', hold:true},
+       {t:'keineFracht', a:'P1+P2', d:1, wenn:[{t:'gemerkt', a:'she held'}, {t:'da', a:'P2'}], solange:{t:'vernichtet', a:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}, w:'zielEnde', a2:'The Shivan attack is over'},
+       {t:'keineFracht', a:'P1+P2', d:4, wenn:[{t:'gemerkt', a:'she held'}, {t:'da', a:'P2'}], solange:{t:'vernichtet', a:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4'}, w:'abzug', a2:'', hold:true},
+       {t:'vernichtet', a:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4', w:'zielverfehlt', a2:'The convoy is lost'},
+       {t:'vernichtet', a:'CH+T1+T3+T2+T4+I1+I3+I2+I4+K1+K3+K2+K4', d:3, w:'abzug', a2:'', hold:true}
      ]},
 
-  // Ghosts (str/str03). The Einstein's two pods are stranded at a remote
-  // point in Deneb and the Shivans hunt them. The Repulse and the Krios jump
-  // in shortly one after the other and each takes one pod into her hangar
-  // (Silvio, 3.12.2026); then Shivan bombers go for both destroyers. Unlike
-  // the original the two destroyers take real damage.
-  35:{name:'Ghosts', era:'str', orig:3, ship:'fivalyrie', pri:['prom1','banshee'],
-      sec:'interceptor', fac:'hol', o:'clear', live:6, hunt:'P1', huntShare:0.6,
+  // Ghosts (str/str03, rebuilt v654, F253). The Einstein's two pods are stranded
+  // and hunted until the Repulse and the Krios jump in and take one each into
+  // the hangar. Then Shivan bombers go for both destroyers, which take real
+  // damage (Silvio, 3.12.2026).
+  35:{name:'Ghosts', era:'str', orig:3, mass:0.147, ship:'fivalyrie', pri:['prom1','banshee'],
+      sec:'interceptor', fac:'hol', o:'clear', live:30, start:[57, 277],
+      abgleich:{datei:'str/str03.fs2', namen:{W:'Alpha 2+Alpha 3', WB:'Beta', P1:'Einstein Escape 1', P2:'Einstein Escape 2', KS:'Krishna', VS:'Vishnu', BR:'Brahma', AJ:'Arjuna', RA:'Rama', RE:'GTD Repulse', KR:'GTD Krios', DL:'Delta', EP:'Epsilon', IN:'Indra', KA:'Kali', DU:'Durga', DU2:'Durga#2', DU3:'Durga#3', DU4:'Durga#4', AS:'Asura', AS2:'Asura#2', AS3:'Asura#3', BH:'Bheema', BH2:'Bheema#2', BH3:'Bheema#3'}, gewollt:{}},
       ziel:'Defend the escape pods',
       zielKurz:'Escape pods', zielZu:'P1+P2', zielSoll:2, zielZaehl:'durch', zielCol:'protect',
+      // Silvio's own words, 3.12.2026.
       brief:{text:'The Einstein\'s escape pods have jumped to a remote point in Deneb. Their drives '+
                   'were single use, so they cannot leave on their own.\n'+
                   'Guard the pods until a recovery craft arrives. Defend the recovery ship.',
              ziele:['Defend the escape pods', 'Defend the recovery craft']}, u:[
-       // Each pod waits where it is until her destroyer is in the field
-       // (podLandAim), then flies into her hangar.
-       {id:'P1', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', x:430, y:220, land:'RE',
-        label:'Einstein Pod 1'},
-       {id:'P2', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', x:460, y:330, land:'KR',
-        label:'Einstein Pod 2'},
-       {id:'A2', c:'fi', n:1, size:2, spr:'fivalyrie', side:'ally', label:'Alpha'},
-       {id:'B1', c:'fi', n:1, size:3, spr:'fiulysses', side:'ally', label:'Beta'},
-       {id:'K1', c:'fi', n:1, size:3, spr:'fiscorpion',  fac:'shivan', t:3, x:720, y:260, label:'Krishna'},
-       {id:'V1', c:'fi', n:1, size:3, spr:'fimanticore', fac:'shivan', wait:true, label:'Vishnu'},
-       {id:'AJ', c:'fi', n:1, size:3, spr:'fidragon',    fac:'shivan', wait:true, label:'Arjuna'},
-       {id:'RE', mark:'protect', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, noWings:true,
-        x:200, y:150, label:'GTD Repulse'},
-       // The Krios rearms him once she is there.
-       {id:'KR', mark:'protect', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, noWings:true,
-        home:true, x:220, y:410, label:'GTD Krios'},
-       {id:'AS', c:'bo', n:1, size:2, spr:'bonephilim', fac:'shivan', wait:true, label:'Asura'},
-       {id:'IN', c:'bo', n:1, size:2, spr:'bonephilim', fac:'shivan', wait:true, label:'Indra'},
-       {id:'DU', c:'fi', n:1, size:3, spr:'fibasilisk', fac:'shivan', wait:true, label:'Durga'}
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:60, y:266, bef:{t:'guard', z:'P1'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:60, y:288, bef:{t:'guard', z:'P1'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:73.4, y:264, bef:{t:'guard', z:'P2'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:76, y:277, bef:{t:'guard', z:'P2'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:73.4, y:290, bef:{t:'guard', z:'P2'}},
+       // The stranded pods on the original's first waypoint path at ten of their forty m/s. protect-ship:
+       // nobody picks them (ignored) but the Brahma wing, see the 'schutz' events (Silvio, 28.12.2026).
+       {id:'P1', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', ignored:true, x:49.3, y:309.5, label:'Einstein Escape 1', bef:{t:'wp', p:[[35.2, 277.0], [35.2, 244.9], [45.3, 212.4], [55.8, 212.4], [65.9, 244.9], [65.9, 277.0], [55.8, 309.5], [45.3, 309.5]], loop:true, vk:0.25}},
+       {id:'P2', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', ignored:true, x:59.8, y:212.4, label:'Einstein Escape 2', bef:{t:'wp', p:[[65.9, 244.9], [65.9, 277.0], [55.8, 309.5], [45.3, 309.5], [35.2, 277.0], [35.2, 244.9], [45.3, 212.4], [55.8, 212.4]], loop:true, vk:0.25}},
+       {id:'KS', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:180, y:286.0, bef:{t:'chase', z:'player+W+WB+RE+KR'}},
+       {id:'KS', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:186, y:300.0, bef:{t:'chase', z:'player+W+WB+RE+KR'}},
+       {id:'KS', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:180, y:314.0, bef:{t:'chase', z:'player+W+WB+RE+KR'}},
+       {id:'VS', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:184, y:286.0, bef:{t:'chase', z:'WB+W+player+RE+KR'}},
+       {id:'VS', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:190, y:300.0, bef:{t:'chase', z:'WB+W+player+RE+KR'}},
+       {id:'VS', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:184, y:314.0, bef:{t:'chase', z:'WB+W+player+RE+KR'}},
+       {id:'BR', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:186, y:293.0, bef:{t:'chase', z:'P1+P2'}},
+       {id:'BR', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:192, y:307.0, bef:{t:'chase', z:'P1+P2'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:186, y:271.0, bef:{t:'chase', z:'RE+W+WB+player'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:192, y:285.0, bef:{t:'chase', z:'RE+W+WB+player'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:186, y:299.0, bef:{t:'chase', z:'RE+W+WB+player'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:190, y:264.0, bef:{t:'chase', z:'RE+WB+W+player'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:196, y:278.0, bef:{t:'chase', z:'RE+WB+W+player'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:190, y:292.0, bef:{t:'chase', z:'RE+WB+W+player'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:196, y:306.0, bef:{t:'chase', z:'RE+WB+W+player'}},
+       {id:'RE', mark:'protect', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, warpIn:true, faceLeft:true, still:true, stay:true, noShield:true, x:651.7, y:254.6, label:'GTD Repulse', bef:{t:'stay'}},
+       {id:'KR', mark:'protect', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, warpIn:true, home:true, faceLeft:true, still:true, stay:true, noShield:true, x:494.4, y:377.6, label:'GTD Krios', bef:{t:'stay'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, from:'KR', bef:{t:'guard', z:'KR'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, from:'KR', bef:{t:'guard', z:'KR'}},
+       {id:'DL', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', wait:true, from:'KR', bef:{t:'guard', z:'KR'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, from:'KR', bef:{t:'guard', z:'KR'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, from:'KR', bef:{t:'guard', z:'KR'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, from:'KR', bef:{t:'guard', z:'KR'}},
+       {id:'DU', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:-36, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:-12, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:12, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:36, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:-36, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:-12, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:12, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:36, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:-36, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:-12, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:12, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU3', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:36, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:-36, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:-12, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:12, bef:{t:'chase', z:'RE+KR'}},
+       {id:'DU4', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'RE', atBack:-162, atSide:36, bef:{t:'chase', z:'RE+KR'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'RE', atBack:-170, atSide:-45, bef:{t:'chase', z:'RE+KR'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'RE', atBack:-170, atSide:-15, bef:{t:'chase', z:'RE+KR'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'RE', atBack:-170, atSide:15, bef:{t:'chase', z:'RE+KR'}},
+       {id:'AS', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'RE', atBack:-170, atSide:45, bef:{t:'chase', z:'RE+KR'}},
+       {id:'AS2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'RE', atBack:-170, atSide:-45, bef:{t:'chase', z:'RE+KR'}},
+       {id:'AS2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'RE', atBack:-170, atSide:-15, bef:{t:'chase', z:'RE+KR'}},
+       {id:'AS2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'RE', atBack:-170, atSide:15, bef:{t:'chase', z:'RE+KR'}},
+       {id:'AS2', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'RE', atBack:-170, atSide:45, bef:{t:'chase', z:'RE+KR'}},
+       {id:'AS3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'RE', atBack:-170, atSide:-45, bef:{t:'chase', z:'RE+KR'}},
+       {id:'AS3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'RE', atBack:-170, atSide:-15, bef:{t:'chase', z:'RE+KR'}},
+       {id:'AS3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'RE', atBack:-170, atSide:15, bef:{t:'chase', z:'RE+KR'}},
+       {id:'AS3', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'RE', atBack:-170, atSide:45, bef:{t:'chase', z:'RE+KR'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'RE', atBack:-165, atSide:-20, bef:{t:'chase', z:'RE+KR'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'RE', atBack:-165, atSide:0, bef:{t:'chase', z:'RE+KR'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'RE', atBack:-165, atSide:20, bef:{t:'chase', z:'RE+KR'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'RE', atBack:-165, atSide:-20, bef:{t:'chase', z:'RE+KR'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'RE', atBack:-165, atSide:0, bef:{t:'chase', z:'RE+KR'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'RE', atBack:-165, atSide:20, bef:{t:'chase', z:'RE+KR'}},
+       {id:'BH3', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'RE', atBack:-165, atSide:-20, bef:{t:'chase', z:'RE+KR'}},
+       {id:'BH3', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'RE', atBack:-165, atSide:0, bef:{t:'chase', z:'RE+KR'}},
+       {id:'BH3', c:'bo', n:1, size:1, spr:'boshaitan', fac:'shivan', wait:true, at:'RE', atBack:-165, atSide:20, bef:{t:'chase', z:'RE+KR'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'KR', atBack:-162, atSide:-40, bef:{t:'chase', z:'KR+RE'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'KR', atBack:-162, atSide:-20, bef:{t:'chase', z:'KR+RE'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'KR', atBack:-162, atSide:0, bef:{t:'chase', z:'KR+RE'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'KR', atBack:-162, atSide:20, bef:{t:'chase', z:'KR+RE'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'KR', atBack:-162, atSide:40, bef:{t:'chase', z:'KR+RE'}},
+       {id:'KA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'KR', atBack:-162, atSide:-40, bef:{t:'chase', z:'KR+RE'}},
+       {id:'KA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'KR', atBack:-162, atSide:-20, bef:{t:'chase', z:'KR+RE'}},
+       {id:'KA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'KR', atBack:-162, atSide:0, bef:{t:'chase', z:'KR+RE'}},
+       {id:'KA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'KR', atBack:-162, atSide:20, bef:{t:'chase', z:'KR+RE'}},
+       {id:'KA', c:'bo', n:1, size:1, spr:'bonephilim', fac:'shivan', wait:true, at:'KR', atBack:-162, atSide:40, bef:{t:'chase', z:'KR+RE'}}
      ], ev:[
-       {t:'alleZerstoert', a:'K1', w:'einwarpen', a2:'V1'},
-       {t:'da', a:'K1', d:30, w:'einwarpen', a2:'V1'},
-       // After the second wave the two destroyers, a few seconds apart, and
-       // the third wave with them.
-       {t:'alleZerstoert', a:'V1', w:'einwarpen', a2:'RE'},
-       {t:'da', a:'V1', d:30, w:'einwarpen', a2:'RE'},
-       {t:'da', a:'RE', d:6, w:'einwarpen', a2:'KR'},
-       {t:'da', a:'RE', d:3, w:'einwarpen', a2:'AJ'},
+       {t:'sek', a:4, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'KS'},
+       {t:'da', a:'KS', d:3, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'VS'},
+       // Brahma alone hunts the pods and comes once Vishnu is gone; after her they are off limits again and
+       // from Arjuna's arrival nothing can hurt them, as in the original.
+       {t:'vernichtet', a:'VS', d:3, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'BR'},
+       // Should nobody finish Vishnu, Brahma still comes.
+       {t:'sek', a:45, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'BR'},
+       {t:'da', a:'BR', w:'schutz', a2:'P1+P2:frei'},
+       {t:'vernichtet', a:'BR', w:'schutz', a2:'P1+P2:tabu'},
+       {t:'vernichtet', a:'BR', d:0.5, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'AJ'},
+       {t:'da', a:'BR', d:12, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'AJ'},
+       {t:'da', a:'AJ', d:0.1, w:'schutz', a2:'P1+P2:fest'},
+       {t:'anzahlUnter', a:'AJ', b:3, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'RA'},
+       // The two destroyers, the pods land one on each (Silvio, 26.12.2026).
+       {t:'da', a:'AJ', d:5, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'RE'},
+       {t:'da', a:'RE', d:4, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'KR'},
+       {t:'da', a:'KR', d:4, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'DL'},
+       {t:'da', a:'DL', d:2, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'EP'},
+       {t:'da', a:'RE', d:2, w:'landen', a2:'P1>RE'},
+       {t:'da', a:'KR', d:2, w:'landen', a2:'P2>KR'},
        {t:'da', a:'RE', w:'nebenziel', a2:'Defend the Repulse', kurz:'Repulse', zu:'RE', col:'protect'},
        {t:'da', a:'KR', w:'nebenziel', a2:'Defend the Krios', kurz:'Krios', zu:'KR', col:'protect'},
-       // Then the bombers, on the destroyers.
-       {t:'alleZerstoert', a:'AJ', w:'einwarpen', a2:'AS'},
-       {t:'alleZerstoert', a:'AJ', w:'einwarpen', a2:'IN'},
-       {t:'alleZerstoert', a:'AJ', w:'einwarpen', a2:'DU'},
-       {t:'da', a:'AJ', d:30, w:'einwarpen', a2:'AS'},
-       {t:'da', a:'AJ', d:30, w:'einwarpen', a2:'IN'},
-       {t:'da', a:'AJ', d:30, w:'einwarpen', a2:'DU'},
-       {t:'da', a:'AS', w:'jagd', a2:'RE'},
-       // The last bomber wave down and both pods aboard (or lost): the end,
-       // judged on the pods. Without the second condition a quick player
-       // ended it while the pods were still on their way into the hangars.
-       {t:'alleZerstoert', a:'AS+IN+DU', wenn:{t:'alleZerstoert', a:'P1+P2'},
-        w:'zielEnde', a2:'The Shivan attack is over'},
-       {t:'alleZerstoert', a:'AS+IN+DU', wenn:{t:'alleZerstoert', a:'P1+P2'}, w:'nebenEnde', a2:''},
-       {t:'alleZerstoert', a:'AS+IN+DU', wenn:{t:'alleZerstoert', a:'P1+P2'}, d:3, w:'abzug', a2:'', hold:true},
-       // Both pods lost: over at once.
-       {t:'vernichtet', a:'P1+P2', w:'zielverfehlt', a2:'The escape pods were destroyed'},
-       {t:'vernichtet', a:'P1+P2', w:'nebenEnde', a2:''},
-       {t:'vernichtet', a:'P1+P2', d:3, w:'abzug', a2:''},
-       {t:'sek', a:400, w:'abzug', a2:''}
+       {t:'da', a:'RE', d:8, w:'befehl', wa:'W', bef:{t:'guard', z:'RE'}},
+       {t:'da', a:'RE', d:8, w:'befehl', wa:'WB', bef:{t:'guard', z:'RE'}},
+       {t:'da', a:'RE', d:6, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'DU'},
+       {t:'da', a:'KR', d:3, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'AS'},
+       {t:'da', a:'RE', d:15, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'BH'},
+       {t:'alleZerstoert', a:'DU', d:2, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'DU2'},
+       {t:'alleZerstoert', a:'DU2', d:2, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'DU3'},
+       {t:'alleZerstoert', a:'DU3', d:2, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'DU4'},
+       {t:'alleZerstoert', a:'AS', d:2, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'AS2'},
+       {t:'alleZerstoert', a:'AS2', d:2, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'AS3'},
+       {t:'alleZerstoert', a:'BH', d:2, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'BH2'},
+       {t:'alleZerstoert', a:'BH2', d:2, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'BH3'},
+       {t:'da', a:'KR', d:18, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'IN'},
+       {t:'da', a:'IN', d:2, w:'befehl', wa:'W', bef:{t:'guard', z:'KR'}},
+       {t:'da', a:'IN', d:2, w:'befehl', wa:'WB', bef:{t:'guard', z:'KR'}},
+       {t:'da', a:'IN', d:8, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'KA'},
+       {t:'keineFracht', a:'P1+P2', wenn:{t:'da', a:'KR'}, solange:{t:'vernichtet', a:'P1+P2'}, w:'zielEnde', a2:'The escape pods are accounted for'},
+       // A destroyer lost before her pod is aboard: the pod turns to the other one or jumps.
+       {t:'vernichtet', a:'RE', d:2, w:'raus', a2:'P1'},
+       {t:'vernichtet', a:'KR', d:2, w:'raus', a2:'P2'},
+       {t:'vernichtet', a:'RE', w:'nebenFail', a2:'The Repulse is lost', fuer:'Repulse'},
+       {t:'vernichtet', a:'KR', w:'nebenFail', a2:'The Krios is lost', fuer:'Krios'},
+       {t:'alleZerstoert', a:'AJ+RA+DU4+AS3+BH3+IN+KA', d:1, wenn:{t:'keineFracht', a:'P1+P2'}, solange:{t:'vernichtet', a:'RE'}, w:'nebenOk', a2:'The Repulse holds', fuer:'Repulse'},
+       {t:'alleZerstoert', a:'AJ+RA+DU4+AS3+BH3+IN+KA', d:1, wenn:{t:'keineFracht', a:'P1+P2'}, solange:{t:'vernichtet', a:'KR'}, w:'nebenOk', a2:'The Krios holds', fuer:'Krios'},
+       {t:'alleZerstoert', a:'AJ+RA+DU4+AS3+BH3+IN+KA', d:3, wenn:{t:'keineFracht', a:'P1+P2'}, w:'abzug', a2:'', hold:true},
+       // The last bombers have come and gone: a fighter that keeps out of the way does not hold it up.
+       {t:'da', a:'KA', d:45, wenn:{t:'keineFracht', a:'P1+P2'}, solange:{t:'vernichtet', a:'RE'}, w:'nebenOk', a2:'The Repulse holds', fuer:'Repulse'},
+       {t:'da', a:'KA', d:45, wenn:{t:'keineFracht', a:'P1+P2'}, solange:{t:'vernichtet', a:'KR'}, w:'nebenOk', a2:'The Krios holds', fuer:'Krios'},
+       {t:'da', a:'KA', d:48, wenn:{t:'keineFracht', a:'P1+P2'}, w:'abzug', a2:'', hold:true},
+       {t:'vernichtet', a:'P1+P2', w:'zielverfehlt', a2:'Both escape pods are lost'},
+       {t:'vernichtet', a:'P1+P2', d:3, w:'abzug', a2:'', hold:true},
+       {t:'vernichtet', a:'RE+KR', d:3, w:'abzug', a2:'', hold:true}
      ]},
 
-  // Field of Destruction (str/str04). The cruiser Adamant and two freighters
-  // cross an asteroid field to a secret transfer point, where the science
-  // vessel Rosetta waits. There the freighters set their containers down
-  // (new, F173 - Silvio, 3.12.2026: "Warum koennen die Chronos ihre
-  // Frachtcontainer nicht bei der Rosetta abstossen? Aufnehmen koennen sie
-  // sie ja schon.") and all three jump out. The Shivans bring a bomber
-  // nobody has seen before, the Seraphim.
-  36:{name:'Field of Destruction', era:'str', orig:4, ship:'fivalyrie', pri:['prom1','banshee'],
-      sec:'fury', fac:'hol', o:'clear', live:7, stillRocks:true, hunt:'AD', huntShare:0.5,
+  // Field of Destruction (str/str04, rebuilt v654, F253). The Adamant and two
+  // freighters cross an asteroid field to a secret transfer point; the
+  // Shivans bring a bomber nobody has seen before, the Seraphim. The transfer
+  // point is nearer than in the original, so the way takes about two minutes.
+  36:{name:'Field of Destruction', era:'str', orig:4, mass:0.198, ship:'fivalyrie', pri:['prom1','banshee'],
+      sec:'fury', fac:'hol', o:'clear', live:30, stillRocks:true, rockFree:[[60, 298, 45], [105, 298, 45], [150, 298, 45], [195, 298, 45], [240, 298, 45], [285, 298, 45], [330, 298, 45], [375, 298, 45], [420, 298, 45], [465, 298, 45], [510, 298, 45], [555, 298, 45]],
+      // The convoy's lane and the transfer point are clear of rocks.
+      start:[72.5, 302.9],
+      abgleich:{datei:'str/str04.fs2', namen:{W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', AD:'GTC Adamant', I1:'Iota 1', I2:'Iota 2', C1:'Cargo 1', C2:'Cargo 2', RO:'GTSC Rosetta', O1:'Omega 1', O2:'Omega 2', TH:'Theta', EP:'Epsilon', VS:'Vishnu', VS2:'Vishnu#2', AR:'Arjuna', IN:'Indra', RA:'Rama', RA2:'Rama#2', S1:'Sentry 1', S2:'Sentry 2', S3:'Sentry 3', S4:'Sentry 4', S5:'Sentry 5', S6:'Sentry 6', S7:'Sentry 7', S8:'Sentry 8'}, gewollt:{}},
       ziel:'Escort the convoy',
       zielKurz:'Convoy', zielZu:'AD+I1+I2', zielSoll:3, zielZaehl:'durch', zielCol:'protect',
       brief:{text:'A convoy of the cruiser Adamant and two freighters carries research and supplies '+
@@ -8216,154 +8399,432 @@ const SCRIPT_WAVES = {
                   'Shivan remnants are hiding in the field. Destroy any that threaten the convoy.',
              ziele:['Escort the convoy', 'Destroy all hostiles']}, u:[
        {id:'R1', c:'ast', n:45, spread:1},
-       // The cruiser crosses on the clock and jumps at the right edge.
-       {id:'AD', mark:'protect', c:'cr', n:1, spr:'crfenris', side:'ally', crossSecs:110, noWings:true,
-        y:400, label:'GTC Adamant'},
-       // The freighters come up beside the Rosetta, one above and one below
-       // her end, and hold there until they have set their cargo down; then
-       // they go on to the right edge at a freighter's pace (the usual 0.38;
-       // cross:2.5 in v418 was scaled with the field and flew off, Silvio).
-       {id:'I1', mark:'protect', c:'fr', n:1, spr:'frchronos', side:'ally', x:60, y:180,
-        dockTo:'RO', dockBeside:-40, dockStay:true, dockSpd:0.05, label:'GTFr Iota 1'},
-       {id:'I2', mark:'protect', c:'fr', n:1, spr:'frchronos', side:'ally', x:60, y:280,
-        dockTo:'RO', dockBeside:40, dockStay:true, dockSpd:0.05, label:'GTFr Iota 2'},
-       // F177: true size, no factor (Silvio, 5.12.2026).
-       {id:'C1', c:'fc', n:1, spr:'fctac1', side:'ally', ride:'I1', label:'Cargo'},
-       {id:'C2', c:'fc', n:1, spr:'fctac1', side:'ally', ride:'I2', label:'Cargo'},
-       // Without a bracket: she is the meeting point, not a charge.
-       // stay: she does not jump out at the end (Silvio, 3.12.2026: "sollte gar
-       // nicht rauswarpen" - the supplies were set down for her).
-       {id:'RO', c:'cr', n:1, spr:'scfaustus', side:'ally', still:true, stay:true, noWarp:true, noWings:true,
-        x:650, y:170, label:'GTSC Rosetta'},
-       {id:'A2', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Alpha'},
-       {id:'B1', c:'fi', n:1, size:4, spr:'fiulysses', side:'ally', label:'Beta'},
-       {id:'E1', c:'fi', n:1, size:4, spr:'fiapollo',  side:'ally', wait:true, label:'Epsilon'},
-       {id:'V1', c:'fi', n:1, size:4, spr:'fibasilisk', fac:'shivan', t:4, x:700, y:320, label:'Vishnu'},
-       // One Seraphim of Arjuna on her own, for the bonus scan.
-       {id:'AS', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', t:6, x:720, y:420, scan:true,
-        label:'Arjuna 1'},
-       {id:'AR', c:'bo', n:1, size:3, spr:'boseraphim', fac:'shivan', t:6, x:720, y:440, label:'Arjuna'},
-       {id:'IN', c:'bo', n:1, size:4, spr:'boseraphim', fac:'shivan', wait:true, label:'Indra'},
-       {id:'RA', c:'fi', n:1, size:4, spr:'fiscorpion', fac:'shivan', wait:true, label:'Rama'}
+       // Alpha and Beta beside the convoy, as placed in the original file.
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:55.4, y:291.9, bef:{t:'guard', z:'AD'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:71.6, y:267.8, bef:{t:'guard', z:'AD'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:43.1, y:291.9, bef:{t:'guard', z:'AD'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:87.9, y:333.7, bef:{t:'none'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:86.1, y:270.0, bef:{t:'none'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:66.8, y:338.1, bef:{t:'none'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:65.0, y:270.0, bef:{t:'none'}},
+       // The convoy on its three lanes to the meeting point: the Adamant full ahead, the freighters at half
+       // of their speed, so that all three keep together over the 920 m (original 1420).
+       {id:'AD', mark:'protect', c:'cr', n:1, spr:'crfenris', side:'ally', noShield:true, stay:true, x:68.1, y:318.3, label:'GTC Adamant', bef:{t:'wp', p:[[472.4, 318.3]]}},
+       {id:'I1', mark:'protect', c:'fr', n:1, spr:'frchronos', side:'ally', noShield:true, stay:true, x:66.8, y:283.2, label:'GTFr Iota 1', bef:{t:'wp', p:[[475.9, 283.2]], vk:0.5}},
+       {id:'I2', mark:'protect', c:'fr', n:1, spr:'frchronos', side:'ally', noShield:true, stay:true, x:112.5, y:300.7, label:'GTFr Iota 2', bef:{t:'wp', p:[[469.3, 300.7]], vk:0.5}},
+       {id:'C1', c:'fc', n:1, spr:'fctac1', side:'ally', ride:'I1', label:'TAC 1'},
+       {id:'C2', c:'fc', n:1, spr:'fctac1', side:'ally', ride:'I2', label:'TAC 1'},
+       // The transfer point: the Rosetta, two transports and eight sentry guns stay where they are.
+       {id:'RO', c:'cr', n:1, spr:'scfaustus', noWings:true, x:512.8, y:270.0, label:'GTSC Rosetta', bef:{t:'stay'}, side:'ally', still:true, stay:true, noWarp:true, noShield:true},
+       {id:'O1', c:'tr', n:1, spr:'trelysium', x:520.7, y:289.7, label:'GTT Omega 1', bef:{t:'stay'}, side:'ally', still:true, stay:true, noWarp:true, noShield:true},
+       {id:'O2', c:'tr', n:1, spr:'trelysium', x:537.0, y:299.4, label:'GTT Omega 2', bef:{t:'stay'}, side:'ally', still:true, stay:true, noWarp:true, noShield:true},
+       {id:'S1', c:'sg', n:1, spr:'sgwatchdog', x:392.8, y:259.0, label:'GTSG Watchdog', side:'ally', still:true, stay:true, noWarp:true, noShield:true},
+       {id:'S2', c:'sg', n:1, spr:'sgwatchdog', x:407.3, y:259.0, label:'GTSG Watchdog', side:'ally', still:true, stay:true, noWarp:true, noShield:true},
+       {id:'S3', c:'sg', n:1, spr:'sgwatchdog', x:546.2, y:333.7, label:'GTSG Watchdog', side:'ally', still:true, stay:true, noWarp:true, noShield:true},
+       {id:'S4', c:'sg', n:1, spr:'sgwatchdog', x:538.7, y:333.7, label:'GTSG Watchdog', side:'ally', still:true, stay:true, noWarp:true, noShield:true},
+       {id:'S5', c:'sg', n:1, spr:'sgwatchdog', x:539.2, y:254.6, label:'GTSG Watchdog', side:'ally', still:true, stay:true, noWarp:true, noShield:true},
+       {id:'S6', c:'sg', n:1, spr:'sgwatchdog', x:392.4, y:333.7, label:'GTSG Watchdog', side:'ally', still:true, stay:true, noWarp:true, noShield:true},
+       {id:'S7', c:'sg', n:1, spr:'sgwatchdog', x:407.8, y:333.7, label:'GTSG Watchdog', side:'ally', still:true, stay:true, noWarp:true, noShield:true},
+       {id:'S8', c:'sg', n:1, spr:'sgwatchdog', x:546.6, y:254.6, label:'GTSG Watchdog', side:'ally', still:true, stay:true, noWarp:true, noShield:true},
+       {id:'TH', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', stay:true, x:535.7, y:311.7, bef:{t:'guard', z:'RO'}},
+       {id:'TH', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', stay:true, x:497.4, y:311.7, bef:{t:'guard', z:'RO'}},
+       {id:'TH', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', stay:true, x:512.8, y:311.7, bef:{t:'guard', z:'RO'}},
+       {id:'TH', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', stay:true, x:494.4, y:311.7, bef:{t:'guard', z:'RO'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'AD', atBack:30, atSide:-24, bef:{t:'guard', z:'AD'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'AD', atBack:30, atSide:-8, bef:{t:'guard', z:'AD'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'AD', atBack:30, atSide:8, bef:{t:'guard', z:'AD'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'fiapollo', side:'ally', wait:true, at:'AD', atBack:30, atSide:24, bef:{t:'guard', z:'AD'}},
+       // Hostiles: 24 ships that count for the button.
+       {id:'VS', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'AD', atBack:-150, atSide:-54, bef:{t:'none'}},
+       {id:'VS', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'AD', atBack:-150, atSide:-42, bef:{t:'none'}},
+       {id:'VS', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'AD', atBack:-150, atSide:-30, bef:{t:'none'}},
+       {id:'VS', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'AD', atBack:-150, atSide:-18, bef:{t:'none'}},
+       {id:'VS2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'AD', atBack:-150, atSide:-54, bef:{t:'none'}},
+       {id:'VS2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'AD', atBack:-150, atSide:-42, bef:{t:'none'}},
+       {id:'VS2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'AD', atBack:-150, atSide:-30, bef:{t:'none'}},
+       {id:'VS2', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, at:'AD', atBack:-150, atSide:-18, bef:{t:'none'}},
+       {id:'AR', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:-110, bef:{t:'chase', z:'AD'}},
+       {id:'AR', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:-88, bef:{t:'chase', z:'AD'}},
+       {id:'AR', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:-66, bef:{t:'chase', z:'AD'}},
+       {id:'AR', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:-44, bef:{t:'chase', z:'AD'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:12, bef:{t:'none'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:34, bef:{t:'none'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:56, bef:{t:'none'}},
+       {id:'IN', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:78, bef:{t:'none'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'WB+W+player'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'WB+W+player'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'WB+W+player'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'WB+W+player'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'WB+W+player'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'WB+W+player'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'WB+W+player'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'WB+W+player'}},
+       // Further waves of Rama until the convoy is there; they do not count for the button. They
+       // go for the convoy, so that it needs its escort the whole way.
+       {id:'RX1', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX1', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX1', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX1', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX2', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX3', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX4', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX4', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX4', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX4', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX5', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX6', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX6', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX6', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX6', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX7', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX7', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX7', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX7', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX8', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX8', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX8', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX8', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX9', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX9', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX9', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX9', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX10', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX10', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX10', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX10', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX11', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX11', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX11', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX11', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX12', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX12', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX12', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX12', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX13', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX13', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX13', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX13', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX14', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX14', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX14', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX14', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX15', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX15', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX15', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX15', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I1+I2+AD'}},
+       {id:'RX16', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX16', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX16', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'I2+I1+AD'}},
+       {id:'RX16', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-2, bef:{t:'chase', z:'I2+I1+AD'}}
      ], ev:[
-       {t:'sek', a:1, w:'nebenziel', a2:'Destroy all hostiles',
-        kurz:'Hostiles', zu:'V1+AS+AR+IN+RA', soll:16, zaehl:'abschuss', col:'destroy'},
-       {t:'da', a:'AS', w:'bonus', a2:'Scan the new Shivan bomber', kurz:'Scan Seraphim', zu:'AS', col:'none'},
-       {t:'gescannt', a:'AS', w:'bonusOk', a2:'The Seraphim is scanned'},
-       // The scan is noted: 'gescannt' asks the living ship, so once she was
-       // shot down after her scan she read as unscanned and the log said she
-       // was lost unscanned (Silvio, 3.12.2026).
-       {t:'gescannt', a:'AS', w:'merken', a2:'seraphim scanned'},
-       {t:'vernichtet', a:'AS', solange:{t:'gemerkt', a:'seraphim scanned'}, w:'bonusFail', a2:'The Seraphim was lost unscanned'},
-       // The second wave, at the latest forty seconds after the first.
-       {t:'alleZerstoert', a:'V1+AS+AR', w:'einwarpen', a2:'IN'},
-       {t:'alleZerstoert', a:'V1+AS+AR', w:'einwarpen', a2:'RA'},
-       {t:'da', a:'V1+AS+AR', d:40, w:'einwarpen', a2:'IN'},
-       {t:'da', a:'V1+AS+AR', d:40, w:'einwarpen', a2:'RA'},
-       // The Adamant badly hit: Epsilon jumps in.
-       {t:'rumpfUnter', a:'AD', b:50, w:'einwarpen', a2:'E1'},
-       // At the Rosetta: the cargo set down - she stops, sinks clear of it
-       // and goes on to the edge of the field ('absetzen').
-       {t:'angedockt', a:'I1', w:'absetzen', a2:'I1'},
-       {t:'angedockt', a:'I2', w:'absetzen', a2:'I2'},
-       // Under way again she jumps out soon, as the pods do (Silvio,
-       // 3.12.2026: nothing crawls minutes long to the edge).
-       {t:'angedockt', a:'I1', w:'raus', a2:'I1', d:7},
-       {t:'angedockt', a:'I2', w:'raus', a2:'I2', d:7},
-       // Silvio, 3.12.2026 (card): once both freighters are done and no
-       // Shivan is left, the Adamant jumps at once instead of crossing on.
-       {t:'alleZerstoert', a:'V1+AS+AR+IN+RA', wenn:{t:'alleZerstoert', a:'I1+I2'}, w:'raus', a2:'AD'},
-       // The end: all three through or lost, and no Shivan left.
-       {t:'alleZerstoert', a:'AD+I1+I2', wenn:{t:'alleZerstoert', a:'V1+AS+AR+IN+RA'},
-        w:'zielEnde', a2:'The convoy reached the transfer point'},
-       {t:'alleZerstoert', a:'AD+I1+I2', wenn:{t:'alleZerstoert', a:'V1+AS+AR+IN+RA'},
-        w:'nebenEnde', a2:''},
-       {t:'alleZerstoert', a:'AD+I1+I2', wenn:{t:'alleZerstoert', a:'V1+AS+AR+IN+RA'},
-        d:3, w:'abzug', a2:'', hold:true},
-       {t:'sek', a:400, w:'abzug', a2:''}
+       {t:'sek', a:0.1, w:'schutz', a2:'C1+C2:fest'},
+       {t:'sek', a:3, w:'einwarpen', a2:'VS'},
+       {t:'alleZerstoert', a:'VS', d:2, solange:{t:'vernichtet', a:'AD+I1+I2'}, w:'einwarpen', a2:'VS2'},
+       {t:'sek', a:8, w:'einwarpen', a2:'AR'},
+       {t:'alleZerstoert', a:'AR', d:5, solange:{t:'vernichtet', a:'AD+I1+I2'}, w:'einwarpen', a2:'IN'},
+       {t:'da', a:'IN', d:4, solange:{t:'vernichtet', a:'AD+I1+I2'}, w:'einwarpen', a2:'RA'},
+       {t:'alleZerstoert', a:'RA', d:2, solange:{t:'vernichtet', a:'AD+I1+I2'}, w:'einwarpen', a2:'RA2'},
+       {t:'alleZerstoert', a:'VS+VS2+AR+IN+RA+RA2', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX1'},
+       {t:'alleZerstoert', a:'RX1', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX2'},
+       {t:'alleZerstoert', a:'RX2', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX3'},
+       {t:'alleZerstoert', a:'RX3', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX4'},
+       {t:'alleZerstoert', a:'RX4', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX5'},
+       {t:'alleZerstoert', a:'RX5', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX6'},
+       {t:'alleZerstoert', a:'RX6', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX7'},
+       {t:'alleZerstoert', a:'RX7', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX8'},
+       {t:'alleZerstoert', a:'RX8', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX9'},
+       {t:'alleZerstoert', a:'RX9', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX10'},
+       {t:'alleZerstoert', a:'RX10', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX11'},
+       {t:'alleZerstoert', a:'RX11', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX12'},
+       {t:'alleZerstoert', a:'RX12', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX13'},
+       {t:'alleZerstoert', a:'RX13', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX14'},
+       {t:'alleZerstoert', a:'RX14', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX15'},
+       {t:'alleZerstoert', a:'RX15', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX16'},
+       {t:'sek', a:3.5, w:'nebenziel', a2:'Destroy all hostiles', kurz:'Hostiles', zu:'VS+VS2+AR+IN+RA+RA2', soll:24, zaehl:'abschuss', col:'destroy'},
+       {t:'da', a:'AR', w:'bonus', a2:'Scan a Seraphim', kurz:'Scan Seraphim', zu:'AR+IN', col:'none'},
+       {t:'gescannt', a:'AR', solange:{t:'gemerkt', a:'seraphim scanned'}, w:'bonusOk', a2:'The Seraphim is scanned', fuer:'Scan Seraphim'},
+       {t:'gescannt', a:'AR', d:0.1, w:'merken', a2:'seraphim scanned'},
+       {t:'gescannt', a:'IN', solange:{t:'gemerkt', a:'seraphim scanned'}, w:'bonusOk', a2:'The Seraphim is scanned', fuer:'Scan Seraphim'},
+       {t:'gescannt', a:'IN', d:0.1, w:'merken', a2:'seraphim scanned'},
+       {t:'vernichtet', a:'AR+IN', d:0.5, solange:{t:'gemerkt', a:'seraphim scanned'}, w:'bonusFail', a2:'No Seraphim was scanned', fuer:'Scan Seraphim'},
+       {t:'rumpfUnter', a:'AD', b:55, d:3, w:'einwarpen', a2:'EP'},
+       // At the transfer point nothing can hurt them any more (ship-guardian in the original): the
+       // freighters set their cargo down, then all three jump out.
+       {t:'wegEnde', a:'AD', w:'schutz', a2:'AD:fest'},
+       {t:'wegEnde', a:'AD', d:2, w:'raus', a2:'AD'},
+       {t:'wegEnde', a:'I1', w:'schutz', a2:'I1:fest'},
+       {t:'wegEnde', a:'I1', d:1, w:'absetzen', a2:'I1'},
+       {t:'wegEnde', a:'I1', d:6, w:'raus', a2:'I1'},
+       {t:'wegEnde', a:'I2', w:'schutz', a2:'I2:fest'},
+       {t:'wegEnde', a:'I2', d:1, w:'absetzen', a2:'I2'},
+       {t:'wegEnde', a:'I2', d:6, w:'raus', a2:'I2'},
+       {t:'wegEnde', a:'AD+I1+I2', w:'befehl', wa:'TH', bef:{t:'none'}},
+       // Shot out of her engines a ship can still jump (rule 5): she does so once the others are through.
+       {t:'sek', a:140, w:'raus', a2:'AD'},
+       {t:'sek', a:140, w:'raus', a2:'I1'},
+       {t:'sek', a:140, w:'raus', a2:'I2'},
+       {t:'alleZerstoert', a:'AD+I1+I2', w:'merken', a2:'convoy in'},
+       {t:'alleZerstoert', a:'AD+I1+I2', solange:{t:'vernichtet', a:'AD+I1+I2'}, w:'zielEnde', a2:'The convoy reached the transfer point'},
+       {t:'alleZerstoert', a:'VS+VS2+AR+IN+RA+RA2', w:'nebenOk', a2:'All hostiles destroyed', fuer:'Hostiles'},
+       {t:'alleZerstoert', a:'AD+I1+I2', d:3, wenn:{t:'alleZerstoert', a:'VS+VS2+AR+IN+RA+RA2'}, w:'abzug', a2:'', hold:true},
+       // The convoy is through and the last hostiles keep out of the way: over after half a minute.
+       {t:'alleZerstoert', a:'AD+I1+I2', d:30, w:'nebenEnde', a2:''},
+       {t:'alleZerstoert', a:'AD+I1+I2', d:32, w:'abzug', a2:'', hold:true},
+       {t:'vernichtet', a:'AD+I1+I2', w:'zielverfehlt', a2:'The convoy is lost'},
+       {t:'vernichtet', a:'AD+I1+I2', d:3, w:'abzug', a2:'', hold:true}
      ]},
 
-  // Cloak and Dagger (str/str05). Pirates have wrecked the Talus weapons
-  // complex. Four containers of research are left beside the battered Leto;
-  // five identical Chronos jump in for them, and two are pirates - the
-  // Cutlass tug and a fake Kappa. Only a scan tells them apart (Silvio,
-  // 3.12.2026: "Alle 5 Chronos-Frachter muessen gescannt werden"), so they
-  // come out of their jump far enough off to be scanned and, where need be,
-  // shot down in time. A pirate shot down with a container in tow lets go
-  // of it (F173). Escape pods leave the station, and the Shivans join in.
-  // Iapetus and Python end it; every container still standing then is safe.
-  37:{name:'Cloak and Dagger', era:'str', orig:5, ship:'fivalyrie', pri:['prom1','avenger'],
-      sec:'hornet1', fac:'hol', o:'clear', live:6,
+  // Cloak and Dagger (str/str05, rebuilt v654, F253). Pirates have wrecked the
+  // Talus weapons complex and steal what is left of the research: first openly
+  // with two tugs, then with four freighters that pass for ours. The original
+  // shows them all once one of ours and one of theirs is scanned.
+  37:{name:'Cloak and Dagger', era:'str', orig:5, mass:0.306, ship:'fivalyrie', pri:['prom1','avenger'],
+      sec:'hornet1', fac:'hol', o:'clear', live:40, start:[43.1, 183.8],
+      abgleich:{datei:'str/str05.fs2', namen:{W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', TA:'Talus Particle Accelerator', LE:'GTC Leto', CU1:'Cutlass 1', CU2:'Cutlass 2', RY:'Ryu', AJ:'Arjuna', RA:'Rama', RA2:'Rama#2', ZN:'Zen', SI:'Shi', SI2:'Shi#2', BH:'Bheema', BH2:'Bheema#2', DL:'Delta', EP:'Epsilon', IA:'GTC Iapetus', PY:'GTC Python', C1:'Cargo 01', E1:'Escape Pod 01', C2:'Cargo 02', E2:'Escape Pod 02', C3:'Cargo 03', E3:'Escape Pod 03', C4:'Cargo 04', E4:'Escape Pod 04', C5:'Cargo 05', E5:'Escape Pod 05', C6:'Cargo 06', E6:'Escape Pod 06', C7:'Cargo 07', E7:'Escape Pod 07', C8:'Cargo 08', E8:'Escape Pod 08', I1:'Iota 1', K1:'Kappa 1', I2:'Iota 2', K2:'Kappa 2', I3:'Iota 3', K3:'Kappa 3', I4:'Iota 4', K4:'Kappa 4'}, gewollt:{}},
+      // Where the freighters jump; nothing to see there (Silvio, 28.12.2026).
+      nodes:[{id:'JP', x:659.1, y:254.1, hidden:true, label:'Jump Point'}, {id:'PX', x:281.2, y:399.6, hidden:true, label:'Pirate Exit'}],
       ziel:'Secure the cargo',
-      // F173: safe = carried off by one of ours, or still standing when the
-      // reinforcements arrive. Two of four is a partial success; more than
-      // half lost is a failure (Silvio, 3.12.2026).
-      zielKurz:'Cargo', zielZu:'C1+C2+C3+C4', zielSoll:4, zielZaehl:'gesichert', zielTeil:2,
-      zielCol:'protect',
+      // Carried off by one of ours. Half of the eight is a partial success (Silvio, 3.12.2026).
+      zielKurz:'Cargo', zielZu:'C1+C2+C3+C4+C5+C6+C7+C8', zielSoll:8, zielZaehl:'gesichert', zielTeil:4, zielCol:'protect',
       brief:{text:'Pirate raiders have struck the Talus weapons research complex. A containment '+
                   'breach crippled the station and destroyed nearly every ship in the area.\n'+
-                  'Four containers of critical weapons research survived. Freighters are on their '+
+                  'Eight containers of critical weapons research survived. Freighters are on their '+
                   'way to recover them. Secure the cargo until reinforcements arrive.',
              ziele:['Secure the cargo', 'Protect the escape pods']}, u:[
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:38.2, y:173.3, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:40.0, y:194.4, bef:{t:'none'}},
+       {id:'W', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:30.8, y:183.8, bef:{t:'none'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:54.9, y:162.3, bef:{t:'none'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:46.1, y:162.3, bef:{t:'none'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:54.9, y:205.4, bef:{t:'none'}},
+       {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:46.1, y:205.4, bef:{t:'none'}},
        // Scenery: the wrecked complex, off every sensor.
-       {id:'TA', c:'in', n:1, spr:'inastbase', side:'ally', hidden:true, still:true, noWarp:true,
-        noWings:true, x:120, y:250, label:'Talus'},
-       {id:'A2', c:'fi', n:1, size:3, spr:'fivalyrie', side:'ally', label:'Alpha'},
-       {id:'LE', c:'cr', n:1, spr:'crleviathan', side:'ally', still:true, stay:true, noWarp:true, noWings:true,
-        hurt:0.35, x:330, y:450, label:'GTC Leto'},
-       {id:'C1', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', x:280, y:140, label:'Cargo 01'},
-       {id:'C2', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', x:330, y:220, label:'Cargo 02'},
-       {id:'C3', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', x:280, y:300, label:'Cargo 03'},
-       {id:'C4', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', x:330, y:370, label:'Cargo 04'},
-       {id:'RY', c:'fi', n:1, size:3, spr:'fiapollo', fac:'ntf', t:4,  x:700, y:180, label:'Ryu'},
-       {id:'ZN', c:'fi', n:1, size:3, spr:'fiangel',  fac:'ntf', t:10, x:700, y:360, label:'Zen'},
-       // The five Chronos, alike until scanned. Ours carry their container
-       // off and jump at the right edge; the pirates do the same with ours.
-       // Each comes out of her jump at the right, well away from the cargo.
-       {id:'I1', c:'fr', n:1, spr:'frchronos', fac:'ntf', t:18, warpIn:true, x:730, y:130, scan:true, noFire:true, unarmed:true,
-        spare:true, friend:true, fleeFree:true, dockTo:'C1', dockSpd:0.1, escape:0.35, escWarp:true, label:'GTFr Iota 1'},
-       {id:'CU', c:'fr', n:1, spr:'frchronos', fac:'ntf', t:26, warpIn:true, x:730, y:400, scan:true, noFire:true, unarmed:true,
-        scanFirst:true, thief:true, dockTo:'C4', dockSpd:0.1, escape:0.3, escWarp:true, label:'Cutlass 1'},
-       {id:'I2', c:'fr', n:1, spr:'frchronos', fac:'ntf', t:34, warpIn:true, x:730, y:200, scan:true, noFire:true, unarmed:true,
-        spare:true, friend:true, fleeFree:true, dockTo:'C2', dockSpd:0.1, escape:0.35, escWarp:true, label:'GTFr Iota 2'},
-       {id:'KF', c:'fr', n:1, spr:'frchronos', fac:'ntf', t:42, warpIn:true, x:730, y:300, scan:true, noFire:true, unarmed:true,
-        scanFirst:true, thief:true, dockTo:'C3', dockSpd:0.1, escape:0.3, escWarp:true, label:'GTFr Kappa'},
-       {id:'K1', c:'fr', n:1, spr:'frchronos', fac:'ntf', t:54, warpIn:true, x:730, y:250, scan:true, noFire:true, unarmed:true,
-        spare:true, friend:true, fleeFree:true, dockTo:'C3', dockSpd:0.1, escape:0.35, escWarp:true, label:'GTFr Kappa'},
-       {id:'AJ', c:'fi', n:1, size:3, spr:'fiscorpion', fac:'shivan', t:30, x:720, y:450, label:'Arjuna'},
-       {id:'BH', c:'bo', n:1, size:2, spr:'boseraphim', fac:'shivan', t:36, x:720, y:90, label:'Bheema'},
-       // The pods leave the station for the right edge.
-       {id:'E1', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', t:30, x:200, y:170, cross:0.4, label:'Escape Pod 01'},
-       {id:'E2', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', t:33, x:200, y:230, cross:0.4, label:'Escape Pod 02'},
-       {id:'E3', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', t:36, x:200, y:290, cross:0.4, label:'Escape Pod 03'},
-       {id:'E4', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', t:39, x:200, y:350, cross:0.4, label:'Escape Pod 04'},
-       {id:'IA', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, stay:true, noWings:true, x:520, y:150, label:'GTC Iapetus'},
-       {id:'PY', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, stay:true, noWings:true, x:520, y:390, label:'GTC Python'}
+       {id:'TA', c:'in', n:1, spr:'inastbase', side:'ally', hidden:true, still:true, noWarp:true, noWings:true, noShield:true, x:529.9, y:318.7, label:'Talus', bef:{t:'stay'}},
+       {id:'LE', c:'cr', n:1, spr:'crleviathan', side:'ally', still:true, stay:true, noWarp:true, noWings:true, noShield:true, holdFire:true, hurt:0.26, x:463.2, y:278.3, label:'GTC Leto', bef:{t:'stay'}},
+       // The eight containers, set further apart than in the file so that every freighter has room to
+       // dock. Nothing hurts them; one goes down only with the ship of ours that carries it.
+       {id:'C1', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', ignored:true, x:476.8, y:299.4, label:'Cargo 01', hurt:0.84},
+       {id:'C2', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', ignored:true, x:413.1, y:343.4, label:'Cargo 02'},
+       {id:'C3', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', ignored:true, x:461.4, y:336.8, label:'Cargo 03', hurt:0.85},
+       {id:'C4', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', ignored:true, x:457.0, y:317.9, label:'Cargo 04', hurt:0.89},
+       {id:'C5', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', ignored:true, x:417.5, y:278.8, label:'Cargo 05'},
+       {id:'C6', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', ignored:true, x:388.9, y:295.0, label:'Cargo 06'},
+       {id:'C7', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', ignored:true, x:415.3, y:317.0, label:'Cargo 07', hurt:0.88},
+       {id:'C8', mark:'protect', c:'fc', n:1, spr:'fctac1', side:'ally', ignored:true, x:369.1, y:312.6, label:'Cargo 08', hurt:0.83},
+       // Two tugs of the pirates: the values are those of the Amazon Advanced, the look is the Chronos (Silvio).
+       {id:'CU1', c:'fr', fac:'ntf', data:'framazon', noFire:true, thief:true, dockTo:'C1', dockSpd:0.065, escape:0.104, escWarp:true, toNode:'PX', x:326.9, y:368.8, label:'Cutlass 1', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
+       {id:'CU2', c:'fr', fac:'ntf', data:'framazon', noFire:true, thief:true, dockTo:'C2', dockSpd:0.065, escape:0.104, escWarp:true, toNode:'PX', x:314.6, y:355.7, label:'Cutlass 2', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
+       // Ours, for the first four containers.
+       {id:'I1', c:'fr', side:'ally', dockTo:'C1', dockSpd:0.065, crossAfter:0.104, toNode:'JP', x:584.4, y:230.4, label:'GTFr Iota 1', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
+       {id:'I2', c:'fr', side:'ally', dockTo:'C2', dockSpd:0.065, crossAfter:0.104, toNode:'JP', x:602.0, y:243.6, label:'GTFr Iota 2', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
+       {id:'I3', c:'fr', side:'ally', dockTo:'C3', dockSpd:0.065, crossAfter:0.104, toNode:'JP', x:584.4, y:259.0, label:'GTFr Iota 3', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
+       {id:'I4', c:'fr', side:'ally', dockTo:'C4', dockSpd:0.065, crossAfter:0.104, toNode:'JP', x:602.0, y:272.2, label:'GTFr Iota 4', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
+       // Eight Kappas, alike until one of ours and one of theirs is scanned. The pirates come first.
+       {id:'KF1', c:'fr', fac:'ntf', scan:true, noFire:true, unarmed:true, scanFirst:true, thief:true, dockTo:'C5', dockSpd:0.065, escape:0.104, escWarp:true, toNode:'JP', x:584.4, y:230.4, label:'GTFr Kappa 1', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
+       {id:'KF2', c:'fr', fac:'ntf', scan:true, noFire:true, unarmed:true, scanFirst:true, thief:true, dockTo:'C6', dockSpd:0.065, escape:0.104, escWarp:true, toNode:'JP', x:602.0, y:243.6, label:'GTFr Kappa 2', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
+       {id:'KF3', c:'fr', fac:'ntf', scan:true, noFire:true, unarmed:true, scanFirst:true, thief:true, dockTo:'C7', dockSpd:0.065, escape:0.104, escWarp:true, toNode:'JP', x:584.4, y:259.0, label:'GTFr Kappa 3', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
+       {id:'KF4', c:'fr', fac:'ntf', scan:true, noFire:true, unarmed:true, scanFirst:true, thief:true, dockTo:'C8', dockSpd:0.065, escape:0.104, escWarp:true, toNode:'JP', x:602.0, y:272.2, label:'GTFr Kappa 4', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
+       {id:'K1', c:'fr', fac:'ntf', scan:true, noFire:true, unarmed:true, spare:true, friend:true, fleeFree:true, dockTo:'C5', dockSpd:0.065, escape:0.104, escWarp:true, toNode:'JP', x:584.4, y:230.4, label:'GTFr Kappa 1', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
+       {id:'K2', c:'fr', fac:'ntf', scan:true, noFire:true, unarmed:true, spare:true, friend:true, fleeFree:true, dockTo:'C6', dockSpd:0.065, escape:0.104, escWarp:true, toNode:'JP', x:602.0, y:243.6, label:'GTFr Kappa 2', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
+       {id:'K3', c:'fr', fac:'ntf', scan:true, noFire:true, unarmed:true, spare:true, friend:true, fleeFree:true, dockTo:'C7', dockSpd:0.065, escape:0.104, escWarp:true, toNode:'JP', x:584.4, y:259.0, label:'GTFr Kappa 3', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
+       {id:'K4', c:'fr', fac:'ntf', scan:true, noFire:true, unarmed:true, spare:true, friend:true, fleeFree:true, dockTo:'C8', dockSpd:0.065, escape:0.104, escWarp:true, toNode:'JP', x:602.0, y:272.2, label:'GTFr Kappa 4', n:1, spr:'frchronos', wait:true, warpIn:true, noShield:true},
+       // The pods leave the Talus and jump once they are clear of her.
+       {id:'E1', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:616.5, y:318.7, label:'Escape Pod 01', bef:{t:'wp', p:[[611.2, 219.4]]}},
+       {id:'E2', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:620.0, y:318.7, label:'Escape Pod 02', bef:{t:'wp', p:[[624.4, 219.4]]}},
+       {id:'E3', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:624.4, y:318.7, label:'Escape Pod 03', bef:{t:'wp', p:[[598.1, 219.4]]}},
+       {id:'E4', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:629.3, y:318.7, label:'Escape Pod 04', bef:{t:'wp', p:[[611.2, 219.4]]}},
+       {id:'E5', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:620.5, y:318.7, label:'Escape Pod 05', bef:{t:'wp', p:[[624.4, 219.4]]}},
+       {id:'E6', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:631.9, y:318.7, label:'Escape Pod 06', bef:{t:'wp', p:[[598.1, 219.4]]}},
+       {id:'E7', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:633.7, y:318.7, label:'Escape Pod 07', bef:{t:'wp', p:[[611.2, 219.4]]}},
+       {id:'E8', mark:'protect', c:'ep', n:1, spr:'ephermes', side:'ally', wait:true, noWarp:true, x:638.5, y:318.7, label:'Escape Pod 08', bef:{t:'wp', p:[[624.4, 219.4]]}},
+       {id:'RY', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:288.3, y:276.6, bef:{t:'chase', z:'W+WB+player'}},
+       {id:'RY', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:296.2, y:289.7, bef:{t:'chase', z:'W+WB+player'}},
+       {id:'RY', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:312.0, y:302.9, bef:{t:'chase', z:'W+WB+player'}},
+       {id:'RY', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:325.6, y:316.1, bef:{t:'chase', z:'W+WB+player'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:408.7, y:241.4, bef:{t:'chase', z:'E4+E5+E6+E7+E8+W+WB+player'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:380.1, y:237.0, bef:{t:'chase', z:'E4+E5+E6+E7+E8+W+WB+player'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:386.7, y:250.2, bef:{t:'chase', z:'E4+E5+E6+E7+E8+W+WB+player'}},
+       {id:'AJ', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, x:356.8, y:245.8, bef:{t:'chase', z:'E4+E5+E6+E7+E8+W+WB+player'}},
+       // Until the Iotas are gone further waves of Rama keep coming; these go for them and their cargo.
+       {id:'RA3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:439.4, y:230.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:426.2, y:223.8, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:432.8, y:241.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA3', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:446.0, y:219.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:439.4, y:230.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:426.2, y:223.8, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:432.8, y:241.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA4', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:446.0, y:219.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA5', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:439.4, y:230.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA5', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:426.2, y:223.8, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA5', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:432.8, y:241.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA5', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:446.0, y:219.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:439.4, y:230.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:426.2, y:223.8, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:432.8, y:241.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA6', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:446.0, y:219.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA7', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:439.4, y:230.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA7', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:426.2, y:223.8, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA7', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:432.8, y:241.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA7', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:446.0, y:219.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA8', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:439.4, y:230.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA8', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:426.2, y:223.8, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA8', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:432.8, y:241.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA8', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:446.0, y:219.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA9', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:439.4, y:230.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA9', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:426.2, y:223.8, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA9', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:432.8, y:241.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA9', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:446.0, y:219.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA10', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:439.4, y:230.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA10', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:426.2, y:223.8, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA10', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:432.8, y:241.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA10', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:446.0, y:219.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA11', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:439.4, y:230.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA11', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:426.2, y:223.8, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA11', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:432.8, y:241.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA11', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:446.0, y:219.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA12', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:439.4, y:230.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA12', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:426.2, y:223.8, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA12', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:432.8, y:241.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA12', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:446.0, y:219.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA13', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:439.4, y:230.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA13', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:426.2, y:223.8, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA13', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:432.8, y:241.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA13', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:446.0, y:219.4, bef:{t:'chase', z:'I4+I2+I1+I3+W+WB+player'}},
+       {id:'RA14', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:439.4, y:230.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA14', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:426.2, y:223.8, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA14', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:432.8, y:241.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA14', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:446.0, y:219.4, bef:{t:'chase', z:'I1+I3+I4+I2+W+WB+player'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:323.4, y:237.0, bef:{t:'none'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:300.1, y:228.2, bef:{t:'none'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:303.2, y:250.2, bef:{t:'none'}},
+       {id:'RA', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:321.7, y:259.0, bef:{t:'none'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:323.4, y:237.0, bef:{t:'none'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:300.1, y:228.2, bef:{t:'none'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:303.2, y:250.2, bef:{t:'none'}},
+       {id:'RA2', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:321.7, y:259.0, bef:{t:'none'}},
+       {id:'ZN', c:'fi', n:1, size:1, spr:'fiangel', fac:'ntf', noShield:true, wait:true, x:725.5, y:294.1, bef:{t:'none'}},
+       {id:'ZN', c:'fi', n:1, size:1, spr:'fiangel', fac:'ntf', noShield:true, wait:true, x:730.3, y:305.1, bef:{t:'none'}},
+       {id:'ZN', c:'fi', n:1, size:1, spr:'fiangel', fac:'ntf', noShield:true, wait:true, x:742.6, y:316.1, bef:{t:'none'}},
+       {id:'ZN', c:'fi', n:1, size:1, spr:'fiangel', fac:'ntf', noShield:true, wait:true, x:755.8, y:327.1, bef:{t:'none'}},
+       {id:'SI', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:562.0, y:219.4, bef:{t:'none'}},
+       {id:'SI', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:589.7, y:210.6, bef:{t:'none'}},
+       {id:'SI', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:574.8, y:232.6, bef:{t:'none'}},
+       {id:'SI', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:563.8, y:243.6, bef:{t:'none'}},
+       {id:'SI2', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:562.0, y:219.4, bef:{t:'none'}},
+       {id:'SI2', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:589.7, y:210.6, bef:{t:'none'}},
+       {id:'SI2', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:574.8, y:232.6, bef:{t:'none'}},
+       {id:'SI2', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:563.8, y:243.6, bef:{t:'none'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', wait:true, x:325.2, y:237.0, bef:{t:'chase', z:'LE'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', wait:true, x:325.2, y:256.8, bef:{t:'chase', z:'LE'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', wait:true, x:310.2, y:245.8, bef:{t:'chase', z:'LE'}},
+       {id:'BH', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', wait:true, x:310.2, y:267.8, bef:{t:'chase', z:'LE'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', wait:true, x:325.2, y:237.0, bef:{t:'chase', z:'LE'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', wait:true, x:325.2, y:256.8, bef:{t:'chase', z:'LE'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', wait:true, x:310.2, y:245.8, bef:{t:'chase', z:'LE'}},
+       {id:'BH2', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', wait:true, x:310.2, y:267.8, bef:{t:'chase', z:'LE'}},
+       {id:'DL', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, x:231.6, y:223.8, bef:{t:'none'}},
+       {id:'DL', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, x:230.7, y:241.4, bef:{t:'none'}},
+       {id:'DL', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, x:210.9, y:223.8, bef:{t:'none'}},
+       {id:'DL', c:'bo', n:1, size:1, spr:'bomedusa', side:'ally', wait:true, x:210.9, y:241.4, bef:{t:'none'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'filoki', side:'ally', wait:true, x:281.2, y:276.6, bef:{t:'none'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'filoki', side:'ally', wait:true, x:281.2, y:287.5, bef:{t:'none'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'filoki', side:'ally', wait:true, x:268.0, y:276.6, bef:{t:'none'}},
+       {id:'EP', c:'fi', n:1, size:1, spr:'filoki', side:'ally', wait:true, x:268.0, y:287.5, bef:{t:'none'}},
+       {id:'IA', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, warpIn:true, still:true, stay:true, noWings:true, noShield:true, x:380.1, y:179.0, label:'GTC Iapetus', bef:{t:'stay'}},
+       {id:'PY', c:'cr', n:1, spr:'crfenris', side:'ally', wait:true, warpIn:true, still:true, stay:true, noWings:true, noShield:true, x:334.0, y:193.9, label:'GTC Python', bef:{t:'stay'}}
      ], ev:[
-       // The scan button: no order of its own, no colour (F151).
-       {t:'da', a:'I1', w:'hinweis', a2:'Scan the freighters', kurz:'Scan freighters',
-        zu:'I1+CU+I2+KF+K1', soll:5, zaehl:'gescannt', col:'none'},
-       {t:'da', a:'E1', w:'nebenziel', a2:'Protect the escape pods',
-        kurz:'Escape pods', zu:'E1+E2+E3+E4', soll:4, zaehl:'durch', col:'protect'},
-       {t:'da', a:'AJ', w:'jagd', a2:'E1'},
-       // A scan tells them apart: ours get their bracket, the pirates turn
-       // red and may be locked.
-       {t:'gescannt', a:'I1', w:'markieren', a2:'I1:protect'},
-       {t:'gescannt', a:'I2', w:'markieren', a2:'I2:protect'},
-       {t:'gescannt', a:'K1', w:'markieren', a2:'K1:protect'},
-       {t:'gescannt', a:'CU', w:'aufdecken', a2:'CU'},
-       {t:'gescannt', a:'CU', w:'markieren', a2:'CU:destroy'},
-       {t:'gescannt', a:'KF', w:'aufdecken', a2:'KF'},
-       {t:'gescannt', a:'KF', w:'markieren', a2:'KF:destroy'},
-       // Every freighter gone, every pirate and Shivan down, the pods away
-       // or lost: the reinforcements arrive and the cargo still there is safe.
-       {t:'alleZerstoert', a:'I1+CU+I2+KF+K1+RY+ZN+AJ+BH+E1+E2+E3+E4', w:'einwarpen', a2:'IA'},
-       {t:'alleZerstoert', a:'I1+CU+I2+KF+K1+RY+ZN+AJ+BH+E1+E2+E3+E4', w:'einwarpen', a2:'PY'},
-       {t:'da', a:'IA', d:4, w:'sichern', a2:'C1+C2+C3+C4'},
-       {t:'da', a:'IA', d:4, w:'zielEnde', a2:'The reinforcements have arrived'},
-       {t:'da', a:'IA', d:4, w:'nebenEnde', a2:''},
-       {t:'da', a:'IA', d:7, w:'abzug', a2:'', hold:true},
-       {t:'sek', a:420, w:'abzug', a2:''}
+       {t:'sek', a:0.1, w:'schutz', a2:'C1+C2+C3+C4+C5+C6+C7+C8:fest'},
+       {t:'sek', a:3, w:'einwarpen', a2:'RY'},
+       {t:'da', a:'RY', d:5, w:'einwarpen', a2:'CU1'},
+       {t:'da', a:'CU1', w:'markieren', a2:'CU1:destroy'},
+       {t:'da', a:'RY', d:5, w:'einwarpen', a2:'CU2'},
+       {t:'da', a:'CU2', w:'markieren', a2:'CU2:destroy'},
+       {t:'sek', a:10, w:'einwarpen', a2:'I1'},
+       {t:'sek', a:10, w:'einwarpen', a2:'I2'},
+       {t:'sek', a:10, w:'einwarpen', a2:'I3'},
+       {t:'sek', a:10, w:'einwarpen', a2:'I4'},
+       {t:'sek', a:5, w:'einwarpen', a2:'E1'},
+       {t:'sek', a:13, w:'einwarpen', a2:'E2'},
+       {t:'sek', a:21, w:'einwarpen', a2:'E3'},
+       {t:'sek', a:29, w:'einwarpen', a2:'E4'},
+       {t:'sek', a:37, w:'einwarpen', a2:'E5'},
+       {t:'sek', a:45, w:'einwarpen', a2:'E6'},
+       {t:'sek', a:53, w:'einwarpen', a2:'E7'},
+       {t:'sek', a:61, w:'einwarpen', a2:'E8'},
+       {t:'da', a:'E1', d:8, w:'raus', a2:'E1'},
+       {t:'da', a:'E2', d:8, w:'raus', a2:'E2'},
+       {t:'da', a:'E3', d:8, w:'raus', a2:'E3'},
+       {t:'da', a:'E4', d:8, w:'raus', a2:'E4'},
+       {t:'da', a:'E5', d:8, w:'raus', a2:'E5'},
+       {t:'da', a:'E6', d:8, w:'raus', a2:'E6'},
+       {t:'da', a:'E7', d:8, w:'raus', a2:'E7'},
+       {t:'da', a:'E8', d:8, w:'raus', a2:'E8'},
+       {t:'da', a:'E1', w:'nebenziel', a2:'Protect the escape pods', kurz:'Escape pods', zu:'E1+E2+E3+E4+E5+E6+E7+E8', soll:8, zaehl:'durch', col:'protect'},
+       {t:'alleZerstoert', a:'RY+CU1+CU2', d:4, w:'einwarpen', a2:'AJ'},
+       {t:'da', a:'AJ', d:5, w:'einwarpen', a2:'RA'},
+       {t:'alleZerstoert', a:'RA', d:2, w:'einwarpen', a2:'RA2'},
+       {t:'alleZerstoert', a:'RA2', d:2, solange:{t:'alleZerstoert', a:'I1+I2+I3+I4'}, w:'einwarpen', a2:'RA3'},
+       {t:'alleZerstoert', a:'RA3', d:2, solange:{t:'alleZerstoert', a:'I1+I2+I3+I4'}, w:'einwarpen', a2:'RA4'},
+       {t:'alleZerstoert', a:'RA4', d:2, solange:{t:'alleZerstoert', a:'I1+I2+I3+I4'}, w:'einwarpen', a2:'RA5'},
+       {t:'alleZerstoert', a:'RA5', d:2, solange:{t:'alleZerstoert', a:'I1+I2+I3+I4'}, w:'einwarpen', a2:'RA6'},
+       {t:'alleZerstoert', a:'RA6', d:2, solange:{t:'alleZerstoert', a:'I1+I2+I3+I4'}, w:'einwarpen', a2:'RA7'},
+       {t:'alleZerstoert', a:'RA7', d:2, solange:{t:'alleZerstoert', a:'I1+I2+I3+I4'}, w:'einwarpen', a2:'RA8'},
+       {t:'alleZerstoert', a:'RA8', d:2, solange:{t:'alleZerstoert', a:'I1+I2+I3+I4'}, w:'einwarpen', a2:'RA9'},
+       {t:'alleZerstoert', a:'RA9', d:2, solange:{t:'alleZerstoert', a:'I1+I2+I3+I4'}, w:'einwarpen', a2:'RA10'},
+       {t:'alleZerstoert', a:'RA10', d:2, solange:{t:'alleZerstoert', a:'I1+I2+I3+I4'}, w:'einwarpen', a2:'RA11'},
+       {t:'alleZerstoert', a:'RA11', d:2, solange:{t:'alleZerstoert', a:'I1+I2+I3+I4'}, w:'einwarpen', a2:'RA12'},
+       {t:'alleZerstoert', a:'RA12', d:2, solange:{t:'alleZerstoert', a:'I1+I2+I3+I4'}, w:'einwarpen', a2:'RA13'},
+       {t:'alleZerstoert', a:'RA13', d:2, solange:{t:'alleZerstoert', a:'I1+I2+I3+I4'}, w:'einwarpen', a2:'RA14'},
+       // The false Kappas once the Iotas are gone, ours eight seconds behind them.
+       {t:'alleZerstoert', a:'I1+I2+I3+I4', d:4, w:'einwarpen', a2:'KF1'},
+       {t:'da', a:'KF1', d:8, w:'einwarpen', a2:'K1'},
+       {t:'alleZerstoert', a:'I1+I2+I3+I4', d:4, w:'einwarpen', a2:'KF2'},
+       {t:'da', a:'KF1', d:8, w:'einwarpen', a2:'K2'},
+       {t:'alleZerstoert', a:'I1+I2+I3+I4', d:4, w:'einwarpen', a2:'KF3'},
+       {t:'da', a:'KF1', d:8, w:'einwarpen', a2:'K3'},
+       {t:'alleZerstoert', a:'I1+I2+I3+I4', d:4, w:'einwarpen', a2:'KF4'},
+       {t:'da', a:'KF1', d:8, w:'einwarpen', a2:'K4'},
+       {t:'da', a:'K1', w:'hinweis', a2:'Scan the freighters', kurz:'Scan freighters', zu:'K1+K2+K3+K4+KF1+KF2+KF3+KF4', soll:2, zaehl:'gescannt', col:'none'},
+       {t:'gescannt', a:'K1+K2+K3+K4', w:'merken', a2:'one of ours scanned', n:1},
+       {t:'gescannt', a:'KF1+KF2+KF3+KF4', w:'merken', a2:'one of theirs scanned', n:1},
+       // One of ours and one of theirs is enough: all four pirates are known (Silvio, 26.12.2026).
+       {t:'gemerkt', a:'one of ours scanned', wenn:{t:'gemerkt', a:'one of theirs scanned'}, w:'markieren', a2:'K1:protect'},
+       {t:'gemerkt', a:'one of ours scanned', wenn:{t:'gemerkt', a:'one of theirs scanned'}, w:'aufdecken', a2:'KF1'},
+       {t:'gemerkt', a:'one of ours scanned', wenn:{t:'gemerkt', a:'one of theirs scanned'}, w:'markieren', a2:'KF1:destroy'},
+       {t:'gemerkt', a:'one of ours scanned', wenn:{t:'gemerkt', a:'one of theirs scanned'}, w:'markieren', a2:'K2:protect'},
+       {t:'gemerkt', a:'one of ours scanned', wenn:{t:'gemerkt', a:'one of theirs scanned'}, w:'aufdecken', a2:'KF2'},
+       {t:'gemerkt', a:'one of ours scanned', wenn:{t:'gemerkt', a:'one of theirs scanned'}, w:'markieren', a2:'KF2:destroy'},
+       {t:'gemerkt', a:'one of ours scanned', wenn:{t:'gemerkt', a:'one of theirs scanned'}, w:'markieren', a2:'K3:protect'},
+       {t:'gemerkt', a:'one of ours scanned', wenn:{t:'gemerkt', a:'one of theirs scanned'}, w:'aufdecken', a2:'KF3'},
+       {t:'gemerkt', a:'one of ours scanned', wenn:{t:'gemerkt', a:'one of theirs scanned'}, w:'markieren', a2:'KF3:destroy'},
+       {t:'gemerkt', a:'one of ours scanned', wenn:{t:'gemerkt', a:'one of theirs scanned'}, w:'markieren', a2:'K4:protect'},
+       {t:'gemerkt', a:'one of ours scanned', wenn:{t:'gemerkt', a:'one of theirs scanned'}, w:'aufdecken', a2:'KF4'},
+       {t:'gemerkt', a:'one of ours scanned', wenn:{t:'gemerkt', a:'one of theirs scanned'}, w:'markieren', a2:'KF4:destroy'},
+       {t:'gemerkt', a:'one of ours scanned', wenn:{t:'gemerkt', a:'one of theirs scanned'}, w:'hinweisAus', a2:'Scan the freighters'},
+       {t:'gemerkt', a:'one of ours scanned', wenn:{t:'gemerkt', a:'one of theirs scanned'}, w:'befehl', wa:'DL', bef:{t:'chase', z:'KF1+KF2+KF3+KF4'}},
+       {t:'da', a:'K1', d:4, w:'einwarpen', a2:'ZN'},
+       {t:'da', a:'ZN', d:4, w:'einwarpen', a2:'SI'},
+       {t:'alleZerstoert', a:'SI', d:2, w:'einwarpen', a2:'SI2'},
+       {t:'da', a:'K1', d:3, w:'einwarpen', a2:'BH'},
+       {t:'alleZerstoert', a:'BH', d:2, w:'einwarpen', a2:'BH2'},
+       {t:'da', a:'BH', d:6, w:'einwarpen', a2:'DL'},
+       {t:'anzahlUnter', a:'W+WB', b:5, d:1, w:'einwarpen', a2:'EP'},
+       // Every container and every pod decided: Iapetus and Python arrive and it is over. Fighters still about do not hold it up.
+       {t:'alleZerstoert', a:'CU1+CU2+I1+I2+I3+I4+KF1+KF2+KF3+KF4+K1+K2+K3+K4+E1+E2+E3+E4+E5+E6+E7+E8', w:'einwarpen', a2:'IA'},
+       {t:'alleZerstoert', a:'CU1+CU2+I1+I2+I3+I4+KF1+KF2+KF3+KF4+K1+K2+K3+K4+E1+E2+E3+E4+E5+E6+E7+E8', w:'einwarpen', a2:'PY'},
+       {t:'alleZerstoert', a:'CU1+CU2+I1+I2+I3+I4+KF1+KF2+KF3+KF4+K1+K2+K3+K4+E1+E2+E3+E4+E5+E6+E7+E8', w:'nachschub', a2:'ende'},
+       {t:'da', a:'IA', d:3, w:'zielEnde', a2:'The reinforcements have arrived'},
+       {t:'da', a:'IA', d:3, w:'nebenEnde', a2:''},
+       {t:'da', a:'IA', d:6, w:'abzug', a2:'', hold:true}
      ]},
 
   // ── SILENT THREAT: REBORN, ROUND 2 (F174) ─────────────────
@@ -12604,6 +13065,17 @@ function evFire(ev){
       for(const u of byId(_r[0])){ u.capRam = parseFloat(_r[1])||1.0; u.noFlee = true; u.targetX = null; u.still = false; }
       break;
     }
+    case 'schutz': {
+      // STR rebuild (M35): protect-ship / unprotect-ship / ship-invulnerable
+      // of the original, 'ID+ID:state'. 'tabu': nobody picks them as a target,
+      // stray fire still lands. 'frei': fair game. 'fest': untouchable.
+      const _p = String(arg||'').split(':');
+      for(const id of _p[0].split('+')) for(const u of byId(id)){
+        u.ignored = (_p[1] === 'tabu');
+        u.unhurt = (_p[1] === 'fest');
+      }
+      break;
+    }
     case 'schonen':
       // FS2 round 2 (M66): our ships leave her alone from here on, whatever
       // hit her before (the trap cruisers at the bottom of their hull).
@@ -13283,6 +13755,7 @@ function scriptUnit(u, fac, q){
            stay:u.stay,                           // FS2 round 1: a transport without a jump drive stays
            pickup:u.pickup?1:0, ride:u.ride, slot:u.slot, land:u.land, bay:u.bay,
            from:u.from, toNode:u.toNode,          // F136 (M26)
+           ignored:u.ignored,                     // STR rebuild (M33, M35): protect-ship of the original
            unhurt:u.unhurt,                       // FS1 round 6 (M26): the pods are untouchable until 'freigeben'
            dockSpd:u.dockSpd,                     // F173: a slower approach
            dockTake:u.dockTake,                   // F174 (M40): takes the Ratna out
@@ -13306,6 +13779,9 @@ function scriptUnit(u, fac, q){
            // F173: a slower approach (M35, the Aries); a pirate posing as
            // one of our freighters - cargo she carries off is stolen (M39).
            dockSpd:u.dockSpd, thief:u.thief,
+           leave:u.leave,                         // STR rebuild (M33): the original's team Neutral
+           hurt:u.hurt,                           // STR rebuild (M33): the Psi and the Phi come in shot up
+           toNode:u.toNode,                       // STR rebuild (M37): which node she jumps in
            dockLater:u.dockLater,                 // FS1 round 4 (M19): see effect 'andocken'
            // F174 (M40, M41): the Azrael that makes off with the Ratna; cargo
            // that stays where its freighter died; a Shivan ship standing in
@@ -13361,6 +13837,10 @@ function buildScripted(def){
   // F202: each unit's order, read by uid when the ship first flies
   // (ordInit) - no field copy on the many spawn paths can lose it.
   ORD_DEFS = {};
+  // STR rebuild (M37): a ship that flies on another record of the data sheets
+  // than her hull's (the Amazon Advanced, drawn as a Chronos).
+  SHEET_AS = {};
+  for(const u of (def.u||[])) if(u.data && u.id) SHEET_AS[u.id] = u.data;
   for(const u of (def.u||[])) if(u.bef && u.id) ORD_DEFS[u.id] = u.bef;
   for(const u of (def.u||[])) if(u.mark) EV_MARK[u.id] = u.mark;
   // F153: how many ships an id stands for, straight from the mission's

@@ -67,6 +67,8 @@ EXTRA = {
     'fiangel':   dict(eras=['fs1', 'str'], names=['GTF Angel']),
     'inastbase': dict(eras=['fs2', 'str'], names=['NTF Boadicea', 'Terran Asteroid Base']),
     'incheops':  dict(eras=['str'], names=['Vasudan Asteroid Base']),
+    # STR M37: the pirates' Cutlass freighters. The game draws them with the Chronos hull (Silvio, 3.12.2026).
+    'framazon':  dict(eras=['str'], names=['GTDr Amazon Advanced']),
     'suphidias': dict(eras=['fs1', 'str', 'fs2'], names=['GTDr Phidias']),
 }
 # Mission classes found in the original mission files (checked 15.12.2026)

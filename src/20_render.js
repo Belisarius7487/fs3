@@ -1486,6 +1486,7 @@ function drawJumpNodes(){
   ctx.save();
   ctx.lineJoin='round'; ctx.lineCap='round';
   for(const n of NS){
+    if(n.hidden) continue;   // STR rebuild (M37): a place to jump at, nothing to see
     const cx = n.x*FIELD_K, cy = n.y*FIELD_K;
     for(let pass=0; pass<2; pass++){
       // first pass a wide soft halo, then the crisp line on top

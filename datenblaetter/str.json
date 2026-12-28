@@ -2702,6 +2702,62 @@
    "standard_tuerme": {}
   },
   {
+   "key": "framazon",
+   "name": "GTDr Amazon Advanced",
+   "klasse": "Frachter",
+   "quelle": "STR-Tabelle",
+   "zeichengroesse_m": null,
+   "zeichengroesse_einheiten": null,
+   "original": {
+    "laenge_m": null,
+    "huelle": 5000.0,
+    "schild": 0.0,
+    "tempo_m_s": 50.0,
+    "tempo_rueck_m_s": 0.0,
+    "drehzeit_s": [
+     25.0,
+     25.0,
+     25.0
+    ],
+    "beschl": 7.0,
+    "bremse": 1.5,
+    "daempfung": 0.2,
+    "drehdaempfung": 0.7,
+    "waffenenergie": 0.0,
+    "energieleistung": 1.0,
+    "nachbrenner_m_s": null,
+    "nachbrenner_tank": null,
+    "gegenmassnahmen": 0.0,
+    "flags": [
+     "freighter",
+     "in tech database"
+    ],
+    "punkte": null
+   },
+   "spiel": {
+    "huelle": 1724.1,
+    "schild": 0.0,
+    "schild_hinweis": "",
+    "tempo_m_s": 96.7,
+    "traegheit": {
+     "beschleunigung": 7.0,
+     "bremse": 1.5,
+     "daempfung": 0.2,
+     "drehdaempfung": 0.7
+    },
+    "wendigkeit_rad_s": 0.512
+   },
+   "unterbereiche_prozent": {
+    "communication": 2.0,
+    "weapons": 3.0,
+    "sensors": 3.0
+   },
+   "standard_primaer": [],
+   "standard_sekundaer": [],
+   "sekundaer_vorrat": [],
+   "standard_tuerme": {}
+  },
+  {
    "key": "frasmodeus",
    "name": "SFr Asmodeus",
    "klasse": "Frachter",

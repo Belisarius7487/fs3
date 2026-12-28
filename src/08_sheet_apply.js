@@ -92,9 +92,10 @@ function sheetIsCapital(rec){
   return rec.c === 'cr' || rec.c === 'cv' || rec.c === 'de' || rec.c === 'sj' || rec.c === 'st';
 }
 
+let SHEET_AS = {};   // unit id -> data sheet key, where it is not the hull's own (field 'data')
 function applySheet(o){
   if(!o || o._sheet !== undefined) return;
-  const rec = sheetOf(o.img);
+  const rec = sheetOf((o.uid && SHEET_AS[o.uid]) || o.img);
   o._sheet = rec;
   if(!rec){ if(o.img) SHEET_MISSING[o.img] = true; return; }
   const hf = (o.maxHp > 0 && o.hp != null) ? Math.max(0, Math.min(1, o.hp/o.maxHp)) : 1;
