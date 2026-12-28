@@ -198,7 +198,7 @@ Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4,
 
 ## F219 — FS1 Runde 4 neu gebaut (M16 bis M20), v591, 19.12.2026, Urteil offen
 
-- **M16 seit v610 (aus F234):** die neutralen Frachter feuern nicht mehr; im Test hielten die Flügelmänner alle Gemini-Frachter ohne den Spieler auf. Ob M16 dadurch zu leicht ist, hat Silvio noch nicht beurteilt.
+- **M16 seit v610, erledigt (Silvio, 28.12.2026):** „M16: Nein, wird nicht zu einfach. Spielt sich angenehm.“ Die neutralen Frachter dort feuern nicht mehr.
 
 Entwurf: `/mnt/project-files/umbau/neubau/Runde4-Entwurf.md`, Silvios Go 19.12.2026 19:12 („Ja, jetzt bauen“). Zuordnung: M16 Where Eagles Dare (sm2-04a), M17 Tenderizer (sm2-05a), M18 Shell Game (sm2-06a), M19 Enter the Dragon (sm2-07a), M20 Playing Judas (sm2-08a). Keine Nummernverschiebung.
 
