@@ -24,7 +24,7 @@ Browserspiel FS3 für die HLP-Community. Silvio Walther ist kreativer Leiter, ke
 - **24.12.2026 v617 (F238): FS1 Runde 7, M31 The Great Hunt (drei Aufgaben nacheinander: Bastion, Ursas, Knoten) und M32 Good Luck (vier Ursas, Begleitschutz, eine Harbinger je Reaktor, Uhr). Von Silvio abgenommen am 24.12.2026, F238 im Archiv.** Der FS1-Neubau (M1 bis M32) ist damit komplett. Danach (Silvio): Nachbrenner und Countermeasures in einem eigenen Thread, auf sein Go.
 - **23.12.2026 v612 (F237, M14: kein roter Rahmen mehr an der Asimov nach dem Absprung des eigenen Transporters), abgenommen und archiviert.** Als Nächstes (Silvio): die fehlenden FS1-Missionen M31 und M32, danach Nachbrenner und Countermeasures.
 - **23.12.2026 v611 (F235, gerufene Supportschiffe springen neben dem Spieler ein und haben Rollen, Raketenwerfer eigener Großkampfschiffe feuern), abgenommen und archiviert.** Rest (FS2-Schiffe ohne Rolle): F236.
-- **23.12.2026 v610 (F234, neutrale Frachter in M10 und M16 feuern nicht mehr, M10 mit Beta ab Start und Nachschub, Items und Leben weg, Zielpunkte, Tod −1000, Game Over startet die Mission neu), Urteil offen.**
+- **23.12.2026 v610 (F234, neutrale Frachter in M10 und M16 feuern nicht mehr, M10 mit Beta ab Start und Nachschub, Items und Leben weg, Zielpunkte, Tod −1000, Game Over startet die Mission neu), abgenommen 28.12.2026, archiviert.**
 - **23.12.2026 v605 (F233, M29: Omegas springen am Knoten ohne Wende ab, Prüfung `drehung`), Urteil offen.**
 - **23.12.2026 v604 (F232, M28: kürzerer Weg der Omegas, Wellen ohne Pausen), Urteil offen.**
 - **23.12.2026 v603 (F231, Silvios Test v602: M26 Kapseln aus der echten Fighterbay, Hope näher, M29 leichter mit Ersatzstaffeln, M30 Gladiator springt ab, Prüfung `startdeck`), Urteil offen.**
