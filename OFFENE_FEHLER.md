@@ -32,7 +32,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F257 | **M37: Rettungskapseln kommen hinter der Talus hervor** statt daneben aufzutauchen | v658 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -104,13 +103,6 @@ Gebaut (nur Werkzeuge, nichts am Spiel):
 - Jede Lieferung nennt: was ungeprüft bleibt (Gefühl, Aussehen), und jede offene Meldung in ganzen Sätzen mit ihrer Auswirkung im Spiel.
 
 Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4, M6–M13, M15 (M1, M5, M14 sauber). Darunter: M7 endet nie, wenn nicht gescannt wird; M8 endet beim starken Spieler nie (Asmodeus 1 nur Triebwerk aus, „Cover the Elysium“ erscheint nie); M10 endet beim untätigen Spieler nie. Liste: `MISSIONEN=alle node tools/nachbau.js hlp_shooter_v589_logic.html`.
-
-## F257 — M37: Rettungskapseln hinter der Talus (28.12.2026, 23:49), v658, Urteil offen
-
-- „Einen kleinen Änderungswunsch hätte ich jedoch und zwar wäre es besser, wenn die Escape Pods in M37 hinter der Talus Station starten würden, weil im Moment ploppen die einfach aus dem Nichts neben der Station auf.“
-- Neues Feld `behind:'<Kennung>'` für jede Mission: die Kapsel startet verdeckt hinter dem genannten Rumpf, ohne Rahmen und unverwundbar, fliegt ihren Weg und kommt erst an dessen Umriss zum Vorschein (`behindSet`, `tickBehind`). Für Rümpfe ohne Hangar; mit Hangar weiter `from:`.
-- Mit dem echten Modell der Talus angesehen (die Kapsel mit einem Ersatzmodell). Falle: `eBox` und `onHullAt` rechnen mit der Kamera, für so eine Prüfung flach mit `onHull` messen.
-- Szenario „F257 M37“, gegen v657 rot.
 
 ## F227 — M7 Plotstopper: Container zerstört vor dem ersten Scan (22.12.2026), v600, Urteil offen
 

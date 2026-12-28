@@ -8,6 +8,7 @@ Historie aus `OFFENE_FEHLER.md`, ausgelagert am 5.12.2026. Was gerade gebaut ode
 |---|---|---|
 | F239 | **ABGENOMMEN** 28.12.2026 (Silvio: „Abschlussbildschirm nach M32: Nehme ich ab.“). **Abschlussbildschirm nach M32 (Sieg und Niederlage) und Startmenü mit vier Karten** (Silvio, 24.12.2026), Design abgenommen 25.12.2026 („Rein vom Design sieht es wunderbar aus“), offen nur das Logo für das Endlosspiel; v629: Lucifer zählte auch bei einem Streifschuss als eigener Abschuss, Urteil offen; v630: Punkte, Zeit, Unterstützung und Ziele je Mission, Bilder abgenommen, im Spiel noch nicht gesehen | v627, v629, v630 |
 | F234 | **ABGENOMMEN** 28.12.2026. **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
+| F257 | **ABGENOMMEN** 29.12.2026. **M37: Rettungskapseln kommen hinter der Talus hervor** statt daneben aufzutauchen | v658 |
 | F256 | **ABGENOMMEN** 28.12.2026. **M34: Konvoi blieb stehen**, fliegt jetzt bis zum Missionsende. M33, M35, M36, M37 (F253 bis F255) hat Silvio am 28.12.2026 bestätigt | v657, Urteil zu M34 offen |
 | F255 | **ABGENOMMEN** 28.12.2026. **Silvios Test von v655: fünf Punkte zu M33 bis M37** (Tempo und Länge M33, Konvoi M34, Kapseln M35, Seraphim M36, wartende Kapsel M37), im Abschnitt F255 | gebaut v656, Urteil offen |
 | F253 | **ABGENOMMEN** 28.12.2026. **STR Runde 1 neu gebaut (M33 Silence All Voices, M34 More Than Meets the Eye, M35 Ghosts, M36 Field of Destruction, M37 Cloak and Dagger)** nach `/mnt/project-files/umbau/neubau/STR-Runde1-Entwurf.md`, Silvios Go vom 28.12.2026. Messwerte und Abweichungen im Abschnitt F253. **v655 (F254):** in M35 tragen die Shivaner-Bomber die Bomben des Originals (Silvio, 28.12.2026: „ja mach“) | v654, v655 |
@@ -8817,6 +8818,13 @@ ausprobieren anstatt global jetzt schon zu beantworten“.
 - Ursache (gerechnet): `warpLean()` aus F225 hat an jeder Stelle mehrere passende Neigungen und nahm die nächste zur Bildmitte. Etwa auf halbem Weg zum Bildrand wechselte sie auf eine andere, die Scheibe sprang um bis zu 139 Grad.
 - Gebaut v626: immer dieselbe Lösung, die der Bildmitte. Die Breite bleibt überall 0,35 (F225 bleibt erhalten). `warpneigung` misst jetzt auch den größten Sprung zwischen zwei Nachbarstellen; v625 ist dort rot (2,426 rad).
 - Silvio im Spiel, 24.12.2026: „Sieht gut aus, nehme ich ab“
+
+## F257 — M37: Rettungskapseln hinter der Talus (28.12.2026, 23:49), v658, abgenommen 29.12.2026 (Silvio: „Ja, so passt das. Damit nehme ich alle 5 Missionen ab“)
+
+- „Einen kleinen Änderungswunsch hätte ich jedoch und zwar wäre es besser, wenn die Escape Pods in M37 hinter der Talus Station starten würden, weil im Moment ploppen die einfach aus dem Nichts neben der Station auf.“
+- Neues Feld `behind:'<Kennung>'` für jede Mission: die Kapsel startet verdeckt hinter dem genannten Rumpf, ohne Rahmen und unverwundbar, fliegt ihren Weg und kommt erst an dessen Umriss zum Vorschein (`behindSet`, `tickBehind`). Für Rümpfe ohne Hangar; mit Hangar weiter `from:`.
+- Mit dem echten Modell der Talus angesehen (die Kapsel mit einem Ersatzmodell). Falle: `eBox` und `onHullAt` rechnen mit der Kamera, für so eine Prüfung flach mit `onHull` messen.
+- Szenario „F257 M37“, gegen v657 rot.
 
 ## F253 — STR Runde 1: M33 bis M37 neu gebaut (28.12.2026), v654, abgenommen 28.12.2026 (Silvio: „Passt alles wunderbar.“)
 
