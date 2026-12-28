@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F256 | **M34: Konvoi blieb stehen**, fliegt jetzt bis zum Missionsende. M33, M35, M36, M37 (F253 bis F255) hat Silvio am 28.12.2026 bestätigt | v657, Urteil zu M34 offen |
 | F255 | **Silvios Test von v655: fünf Punkte zu M33 bis M37** (Tempo und Länge M33, Konvoi M34, Kapseln M35, Seraphim M36, wartende Kapsel M37), im Abschnitt F255 | gebaut v656, Urteil offen |
 | F253 | **STR Runde 1 neu gebaut (M33 Silence All Voices, M34 More Than Meets the Eye, M35 Ghosts, M36 Field of Destruction, M37 Cloak and Dagger)** nach `/mnt/project-files/umbau/neubau/STR-Runde1-Entwurf.md`, Silvios Go vom 28.12.2026. Messwerte und Abweichungen im Abschnitt F253. **v655 (F254):** in M35 tragen die Shivaner-Bomber die Bomben des Originals (Silvio, 28.12.2026: „ja mach“) | v654, v655 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
@@ -132,6 +133,12 @@ Grundlage: der von Silvio freigegebene Entwurf (Go 28.12.2026). Gemessen im Nach
 Gemessen (4 Läufe): 17 bis 21 Bomben, 8 bis 13 davon abgeschossen, Repulse am Ende 93 bis 99 %, Krios 84 bis 97 %. Vorher 100 und 90 bis 100 %. Verloren geht keiner der beiden. Mehr Gefahr hieße mehr Bomber oder später fallende Bomber, nur nach Silvios Entscheidung. Alle anderen Missionen unverändert (F250 bleibt offen). Prüfung: `fieldsim` „F254 M35“ (scheitert an v654).
 
 **Neu, für alle Missionen nutzbar:** Einheitenfelder `data` (Datenblatt eines anderen Rumpfes), `leave` (Team Neutral: unsere Staffeln und Geschütze lassen sie in Ruhe), `ignored` für Schützlinge; Wirkung `schutz` mit `ID:tabu|frei|fest`; Sprungpunkte mit `hidden:true`. Ein Frachter wartet auf einen Container, den ein Dieb gerade trägt, und holt ihn nach dessen Abschuss. `spare` mit `friend` bleibt auch nach einem Streifschuss verschont.
+
+## F256 — Silvios Test v656, STR Runde 1 (28.12.2026, 23:29), v657, Urteil zu M34 offen
+
+- M33: „passt“. M35: „Jetzt hab ich beide durchbekommen, passt also.“ M36: „Funktioniert wunderbar, konnte einen Seraphim problemlos scannen.“ M37: „Sah gut aus. Auf die Escape Pods konnte ich vor lauter Action gerade nicht achten, aber ich hab keine rumstehen sehen.“
+- M34: „Warum bleibt der Konvoi irgendwann einfach stehen? Macht der das in der Originalmission auch?“ Nein: dort liegt das Ziel 80 km entfernt, der Konvoi fliegt immer weiter. Bei uns war der Weg mit dem doppelten Tempo nach rund 95 s zu Ende. Jetzt startet er 50 Punkte weiter links, der Weg ist länger und das Tempo ein Zehntel niedriger (immer noch 1,8-mal so schnell wie v655). Szenario „F256 M34“: alle 13 nach 130 s noch in Fahrt, gegen v656 rot.
+- Frage: „Wenn die \[gegnerischen Frachter\] an die Frachtkisten angedockt haben und danach zerstört werden, lassen sie die Frachtkisten wieder fallen?“ In M37 ja, nachgemessen an beiden Cutlass: Kiste bleibt heil stehen, die Iotas holen sie danach ab (`thief`). Allgemeine Regel im Spiel ist das nicht: ohne `thief` oder `loose` geht die Kiste mit ihrem Frachter unter (`dropCargo`).
 
 ## F255 — Silvios Test v655, STR Runde 1 (28.12.2026, 20:33), v656, Urteil offen
 

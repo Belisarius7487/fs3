@@ -7361,6 +7361,16 @@ scenario('F255 M33: the Scarab is marked, the runners are his alone', 'm=33', `
   r.secondFlight = ['VI2','LE2','GE2','ZE2','TH2','ET2'].every(id=>!!EV_HELD[id]);
   return r;`);
 
+scenario('F256 M34: the convoy is still under way after 130 s', 'm=34', `
+  const ids = ['CH','T1','T2','T3','T4','I1','I2','I3','I4','K1','K2','K3','K4','EI'], conv = ids.slice(0,13), r = {}, at = {};
+  for(let k=0; k<130; k++){ player.invT = 999; for(const id of ids) for(const u of byId(id)) u.hp = u.maxHp;
+    if(k === 120) for(const id of conv) at[id] = (byId(id)[0]||{}).x;
+    FS.step(TICK_HZ); }
+  r.allThere = conv.every(id=>byId(id).length === 1);
+  r.noneStopped = r.allThere && conv.every(id=>byId(id)[0].x - at[id] > 10*FIELD_K);
+  r.log = '  ' + conv.map(id=>id+' '+Math.round((byId(id)[0]||{x:0}).x/FIELD_K)).join(' ');
+  return r;`);
+
 scenario('F254 M35: the Shivan bombers drop the bombs of the original', 'm=35', `
   ${STR_MAIN}
   const r = {}, seen = {}, tgt = {};
