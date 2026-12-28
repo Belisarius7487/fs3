@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F253 | **STR Runde 1 neu gebaut (M33 Silence All Voices, M34 More Than Meets the Eye, M35 Ghosts, M36 Field of Destruction, M37 Cloak and Dagger)** nach `/mnt/project-files/umbau/neubau/STR-Runde1-Entwurf.md`, Silvios Go vom 28.12.2026. Messwerte und Abweichungen im Abschnitt F253 | v654 |
+| F253 | **STR Runde 1 neu gebaut (M33 Silence All Voices, M34 More Than Meets the Eye, M35 Ghosts, M36 Field of Destruction, M37 Cloak and Dagger)** nach `/mnt/project-files/umbau/neubau/STR-Runde1-Entwurf.md`, Silvios Go vom 28.12.2026. Messwerte und Abweichungen im Abschnitt F253. **v655 (F254):** in M35 tragen die Shivaner-Bomber die Bomben des Originals (Silvio, 28.12.2026: „ja mach“) | v654, v655 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -76,7 +76,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 | Punkt | Worum es geht |
 |---|---|
 | F252 | **Firefox: einzelner kurzer Hänger je Lauf (rund 0,12 bis 0,2 s) und leichtes Ruckeln in den ersten Sekunden** (Protokolle zu M23, v641 bis v648), Ursache unbekannt, seit v650 nicht mehr gemeldet. Vorgeschichte im Archiv unter F247 |
-| F250 | **Shivanische Bomber (Shaitan, Nephilim) tragen nur Raketen statt der Bomben des Originals** (Silvio, 27.12.2026, zu M24: „Allerdings machen Gegnerbomben so gut wie keinen Schaden an verbündeten Schiffen. Ob wir das jetzt direkt angehen sollten, weiß ich nicht, denn das eröffnet eine neue Balancing-Hölle.“). Betrifft viele FS1-Missionen, Liste und Ursache im Archiv unter F248, Messwerte unter F228. Empfehlung: eigener Thread, Mission für Mission. Nichts bauen ohne sein Go |
+| F250 | **Shivanische Bomber (Shaitan, Nephilim) tragen nur Raketen statt der Bomben des Originals** (Silvio, 27.12.2026, zu M24: „Allerdings machen Gegnerbomben so gut wie keinen Schaden an verbündeten Schiffen. Ob wir das jetzt direkt angehen sollten, weiß ich nicht, denn das eröffnet eine neue Balancing-Hölle.“). Betrifft viele FS1-Missionen, Liste und Ursache im Archiv unter F248, Messwerte unter F228. Empfehlung: eigener Thread, Mission für Mission. Nichts bauen ohne sein Go. M35 ist mit v655 gemacht (F254, `bombLoad`) |
 | — | **Logo für den Endlosmodus auf dem Startbildschirm** (Rest aus F239, abgenommen, im Archiv): Silvio sucht noch eines, bis dahin steht dort ein Unendlich-Zeichen. Nichts tun, bis er sich meldet |
 | M25 | Silvio beobachtet, ob die Flügelmänner in v594 zu schnell fallen („Im Testdurchlauf jetzt hatten meine Flügelmänner allerdings kaum eine Chance. Beobachte ich weiter.“). Nichts tun, bis er sich meldet |
 | F236 | **Rest aus F235 (abgenommen, im Archiv):** Rollen für rufbare FS2-Schiffe (Aeolus, Deimos, Aten, Mentu, Sobek) fehlen, sie bleiben bis dahin stehen; im freien Spiel neu überdenken, ob gerufene Zerstörer Jäger/Bomber mitbringen (Silvio, 23.12.2026) |
@@ -127,7 +127,8 @@ Grundlage: der von Silvio freigegebene Entwurf (Go 28.12.2026). Gemessen im Nach
 
 **Prüfungen:** `fieldsim` „F253 M34“, „F253 M35“, „F253 M37“ (scheitern an v653); die Szenarien der alten Fassung (F173) sind mit ihren Missionen entfernt. `warpsim` fand einen Hänger in M34 (Brahma zerstört, bevor sie die Einstein trifft), behoben.
 
-**Offen, hängt an F250:** Die shivanischen Bomber tragen bei uns nur Raketen. Repulse und Krios verlieren in M35 deshalb praktisch keine Hülle.
+**F254, v655 (Silvio, 28.12.2026, auf die Frage nach echten Bomben in M35: „ja mach“):** Asura, Indra (Nephilim) werfen Unknown Megabomb und Unknown Bomb, Bheema (Shaitan) und Kali (Nephilim) die Unknown Bomb, wie in `str03.fs2`. Schaden und Feuerpause aus dem Datenblatt (517 und 1103 gegen 34.483 Hülle eines Zerstörers, 1,5 und 3,2 %). Neues Einheitenfeld `bombLoad:['unkbomb','unkmega']`, für jede Mission nutzbar; die schwerste zuerst, Ziel ist das Schiff aus ihrem Befehl. Bheema und Asura jagen die Repulse, Indra und Kali die Krios (Entwurf). Zielaufschaltzeit des Originals (6 und 12 s) fehlt: mit ihr fiel keine einzige Bombe, weil ein Bomber nur 3 bis 7 s lebt. Die Synaptic der Nephilim entfällt.
+Gemessen (4 Läufe): 17 bis 21 Bomben, 8 bis 13 davon abgeschossen, Repulse am Ende 93 bis 99 %, Krios 84 bis 97 %. Vorher 100 und 90 bis 100 %. Verloren geht keiner der beiden. Mehr Gefahr hieße mehr Bomber oder später fallende Bomber, nur nach Silvios Entscheidung. Alle anderen Missionen unverändert (F250 bleibt offen). Prüfung: `fieldsim` „F254 M35“ (scheitert an v654).
 
 **Neu, für alle Missionen nutzbar:** Einheitenfelder `data` (Datenblatt eines anderen Rumpfes), `leave` (Team Neutral: unsere Staffeln und Geschütze lassen sie in Ruhe), `ignored` für Schützlinge; Wirkung `schutz` mit `ID:tabu|frei|fest`; Sprungpunkte mit `hidden:true`. Ein Frachter wartet auf einen Container, den ein Dieb gerade trägt, und holt ihn nach dessen Abschuss. `spare` mit `friend` bleibt auch nach einem Streifschuss verschont.
 

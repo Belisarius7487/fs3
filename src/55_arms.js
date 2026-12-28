@@ -88,8 +88,42 @@ const AI_SECONDARIES = [
   {key:'tornado', name:'Tornado', cls:'missile', ammoMul:0.5, dmg:14, cd:60, spd:4.6, life:420, homing:true,
    swarm:4, fan:0.9},
   {key:'tag', name:'TAG-C', cls:'missile', snd:'mx64', ammoMul:0.6, dmg:6, cd:40, spd:4.5, life:711, homing:true, tag:true},
-  {key:'stiletto', name:'Stiletto', cls:'bomb', ammoMul:1.0, dmg:70, cd:95, spd:4.5, life:1467, homing:true, subs:true}
+  {key:'stiletto', name:'Stiletto', cls:'bomb', ammoMul:1.0, dmg:70, cd:95, spd:4.5, life:1467, homing:true, subs:true},
+  // F254: the Shivan bombs of the originals, only for a wing whose mission
+  // hands them out (bombLoad). Damage and fire wait come from the data sheet
+  // by name; cargo size from weapons.tbl.
+  {key:'unkbomb', name:'Unknown Bomb', cls:'bomb', ammoMul:1.0, dmg:80, cd:90, spd:4.5, life:633, homing:true, cargo:15},
+  {key:'unkmega', name:'Unknown Megabomb', cls:'bomb', ammoMul:1.0, dmg:170, cd:90, spd:4.5, life:633, homing:true, cargo:40}
 ];
+// F254: a hostile bomber armed like her original (bombLoad: one weapon per
+// bank). Rounds per bank = bank capacity / cargo size, as FreeSpace loads it.
+const BOMB_BANK_CAP = 40;       // $SBank Capacity of the Shaitan and Nephilim, each bank
+function giveBombLoad(e, keys){
+  e.bombRack = [];
+  for(const k of keys){ const w = secDef(k); e.bombRack.push({k:k, n:Math.max(1, Math.round(BOMB_BANK_CAP/(w.cargo||BOMB_BANK_CAP)))}); }
+  // The heaviest bomb goes first: these wings are sent at destroyers.
+  e.bombRack.sort(function(a, b){ return secDef(b.k).dmg - secDef(a.k).dmg; });
+  e.bombT = Math.round((1 + Math.random()*2)*TICK_HZ);   // no wing drops in one beat
+}
+// One bomb at a time, bank after bank: the fire wait of the bomb just
+// dropped, from its sheet. Empty racks: guns only. The lock time is left out,
+// as for every other hull the computer flies: measured in M35 a bomber lives
+// three to seven seconds and with it not one bomb was ever dropped.
+function tickBombLoad(e, pts, sec){
+  if(--e.bombT > 0) return;
+  const b = e.bombRack.find(function(r){ return r.n > 0; });
+  if(!b) return;
+  const p = pts[(e.bombN||0) % pts.length];
+  // At the ship her order names, not at whichever lies nearest: two destroyers
+  // side by side had every bomb of M35 go into the one. Once that ship is
+  // gone, the nearest big one (aiBombTarget).
+  const o = (e.bef && e.bef.t === 'chase' && typeof ordTarget === 'function') ? ordTarget(e) : null;
+  if(o && bombWorthy(o)) e.focusOn = o;
+  if(!aiSecondary(e, p.x, p.y, {s:b.k}, sec)){ e.bombT = 60; return; }
+  e.bombN = (e.bombN||0) + 1; b.n--;
+  const s = gunSheet(secDef(b.k).name);
+  e.bombT = Math.round(((s && s.rof) || 20)*TICK_HZ);
+}
 // A secondary fires less often the more it carries in one go.
 const AI_SEC_RATE = {mx64:1, cyclops:1, stiletto:1.1, infyrno:1.3, tornado:1.6};
 // The AI's bolt speed: its own base speed, scaled like the player's gun.

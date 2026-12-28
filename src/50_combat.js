@@ -3016,6 +3016,7 @@ function fireSecondaries(e, cfg){
   if(bombsHeld(e)) return;
   const pts = entMounts(e,'secondary');
   if(!pts || !pts.length) return;
+  if(e.bombRack){ tickBombLoad(e, pts, cfg.sec); return; }   // F254: the original's own bombs
   // An escort launches only when there is something to launch at.
   // Without this the load went out on the clock, straight to the right.
   // F235: a big ship's launchers take what her turrets may take (gunTarget),

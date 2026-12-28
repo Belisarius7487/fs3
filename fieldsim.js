@@ -7325,6 +7325,21 @@ scenario('F253 M35: only Brahma may hunt the pods', 'm=35', `
   r.safeWithArjuna = pods().length === 2 && pods().every(p=>p.unhurt);
   return r;`);
 
+scenario('F254 M35: the Shivan bombers drop the bombs of the original', 'm=35', `
+  ${STR_MAIN}
+  const r = {}, seen = {}, tgt = {};
+  const o = aiSecondary; aiSecondary = function(e){ const q = o.apply(this, arguments);
+    if(q && e.type === 'bomber' && e.side !== 'ally'){ const b = eBullets[eBullets.length-1];
+      seen[b.wpn] = b.dmg; (tgt[e.uid.slice(0,2)] = tgt[e.uid.slice(0,2)] || {})[b.tgt && b.tgt.uid] = 1; }
+    return q; };
+  for(let k=0; k<9000 && !waveOver; k+=20){ keep(['P1','P2']); kill(['KS','VS','BR','AJ','RA','DU','DU2','DU3','DU4'].filter(id=>byId(id).some(u=>!(u.warp>0)))); player.hp = player.maxHp; FS.step(20); }
+  aiSecondary = o;
+  r.realBombsOnly = Object.keys(seen).sort().join() === 'unkbomb,unkmega';
+  r.sheetDamage = Math.round(seen.unkbomb) === 517 && Math.round(seen.unkmega) === 1103;
+  r.eachAtHerDestroyer = Object.keys(tgt.AS||{}).join() === 'RE' && Object.keys(tgt.IN||{}).join() === 'KR';
+  r.ends = waveOver;
+  return r;`);
+
 scenario('F253 M34: she holds against every wave and it still ends', 'm=34', `
   ${STR_MAIN}
   const r = {};
