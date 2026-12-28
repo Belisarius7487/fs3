@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F258 | **Neues Series-Resurrecta-Banner im Vorspann** (Silvio, 28.12.2026): Schriftzug steckt im Banner, „Development hosted by“ steht darüber | v659 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -1350,3 +1351,14 @@ Silvio 16.12.2026: „wir müssen die Hüllen anpassen, aber das darf nicht je n
 **Nachbau M17:** Abschuss alle 1,5 s: kein Einschlag; alle 3 s: ein Einschlag, Galatea bei rund 92 %; alle 5 s: sechs Einschläge, rund 63 %.
 
 STR und FS2 tragen `kami` noch nicht (dort im Original: str08, str17, SM1-10); kommt mit deren Neubau.
+
+## F258 — Neues Series-Resurrecta-Banner im Vorspann (28.12.2026, v659)
+
+Silvio: „Ich habe inzwischen das neue Series Resurrecta-Banner erhalten, das
+wir mit dem aktuellen Logo ersetzen wollten. […] Der Series Resurrecta
+Schriftzug ist jetzt im neuen Banner included, muss also nicht mehr extra
+dastehen.“ Getauscht in `loader.html` (das ist der Vorspann, den man sieht) und
+in `src/67_intro.js` (Rückfall ohne Ladeseite). „Development hosted by“ war Teil
+des alten Bildes und steht jetzt als eigene Zeile darüber, wie „Developed for“
+beim HLP-Banner. Der rote Schein dahinter ist weg, das Banner hat eigene
+Lichthöfe. Zeiten und Lichtband unverändert (F144). Urteil offen.
