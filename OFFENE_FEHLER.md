@@ -32,7 +32,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F251 | **M23: Lucifer trifft fünf Punkte in zufälliger Reihenfolge, Dampf und Gischt auf dem Wasser, Stadtlichter gehen aus, Dunst wird dichter** (Silvio, 28.12.2026: „so siehts gut aus. Achte aber bitte drauf, dass es auch für schlechtere Grafikkarten managable bleibt“) | v653 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F239 | **Abschlussbildschirm nach M32 (Sieg und Niederlage) und Startmenü mit vier Karten** (Silvio, 24.12.2026), Design abgenommen 25.12.2026 („Rein vom Design sieht es wunderbar aus“), offen nur das Logo für das Endlosspiel; v629: Lucifer zählte auch bei einem Streifschuss als eigener Abschuss, Urteil offen; v630: Punkte, Zeit, Unterstützung und Ziele je Mission, Bilder abgenommen, im Spiel noch nicht gesehen | v627, v629, v630 |
 | F234 | **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
@@ -92,19 +91,6 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
-
-## F251 — M23: Einschläge an fünf Punkten, Dampf, Stadtlichter, Dunst (28.12.2026), v653, Urteil offen
-
-Anregung Nightblue Knightmare: Partikel aus dem Einschlag noch etwas langsamer, verschiedene Stellen treffen. Von Silvio am 28.12.2026 anhand von Karte und Videos entschieden (`/mnt/project-files/bilder/m23-einschlag/`):
-
-- **Fünf Punkte** auf der Grafik `VasudaPrime-03B`: der bisherige („nene, das heutige X bleibt“), „das Delta in F5, das grüne Fleckchen in D8 sowie deine 2 und deine 3“. Zufällige Reihenfolge, nie zweimal derselbe hintereinander, Wechsel in der Feuerpause. Liste: `bombard.at` in M23.
-- **Küste:** auf der Landseite Feuer und Staub wie bisher, auf dem Wasser Dampf, Gischt und Schaumringe. Wo Meer ist, liest das Spiel aus der Planetengrafik (`bmSea`).
-- Funken und Gischt ein Drittel langsamer.
-- **Ruß erst ab dem ersten Treffer** („sollte dort nicht schon vorher der schwarze Ruß auf dem Bereich zu sehen sein“), danach bleibt er.
-- **Stadtlichter** auf der Nachtseite fallen über rund sechs Salven aus, sofort aber, „wenn die Schockwelle drüber rollt“. Der Dunst wird mit jeder Salve dichter.
-- **Schwächere Rechner:** dauert ein Bild rund drei Sekunden lang mehr als 25 ms, zeichnet `bmWatch` den Effekt bis zum Missionsende sparsamer (kleinere Teilbilder, halb so oft erneuert, weniger Funken und Dampf).
-- Gemessen nur in der Cloud **ohne Grafikkarte**: normal etwa 20 bis 35 % mehr Zeichenzeit als v652, sparsam etwas weniger als v652. Auf einer echten Grafikkarte und in Firefox nicht gemessen.
-- Prüfung: `fieldsim` „F251 M23 …“ (scheitert an v652). In „F247 v642“ erwartet die Prüfung jetzt sechs statt drei Teilflächen, weil der alte Punkt ausläuft, während der neue beginnt.
 
 ## F217 — Lieferung auf festem Grund (18.12.2026)
 

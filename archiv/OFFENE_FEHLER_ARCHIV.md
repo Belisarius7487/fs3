@@ -6,6 +6,7 @@ Historie aus `OFFENE_FEHLER.md`, ausgelagert am 5.12.2026. Was gerade gebaut ode
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F251 | **ABGENOMMEN** 28.12.2026. **M23: Lucifer trifft fünf Punkte in zufälliger Reihenfolge, Dampf und Gischt auf dem Wasser, Stadtlichter gehen aus, Dunst wird dichter** (Silvio, 28.12.2026: „so siehts gut aus. Achte aber bitte drauf, dass es auch für schlechtere Grafikkarten managable bleibt“) | v653 |
 | F238 | **FS1 Runde 7 (M31 The Great Hunt, M32 Good Luck), v617.** M31 „passt soweit“ (24.12.2026), M32 abgenommen. M31: drei Aufgaben nacheinander mit je einem Knopf (Bastion, Ursas (4/4), Sol node), keine Sperren mehr. M32: vier Ursas, Alpha und Beta begleiten sie, Angriff nach 50 s, eine Harbinger je Reaktor (global), rote Uhr. Messwerte und Entscheidungen in F238. |
 | F235 | **Gerufene Supportschiffe: Einsprung neben dem Spieler, Rollen (Fenris und Zerstörer greifen an, Leviathan beschützt), ohne Aufgabe zum Spieler aufschließen; Raketenwerfer eigener Großkampfschiffe feuern jetzt.** FS2-Schiffe ohne Rolle | v611, abgenommen 23.12.2026 („So wie es ist macht es Spaß“) |
 | F173 | **ABGENOMMEN** (Silvio, 4.12.2026: „Ok, dann lass uns das nicht weiter aufhalten. Ich würde gerne mit der Kampagne weitermachen“). **STR-Runde 1: M35 bis M39** nach `str01` bis `str05`, elf Bauzyklen. Die Lehren daraus als Prüfliste in CLAUDE.md, Abschnitt 8. Alle Befunde und Behebungen im Abschnitt F173 | v412–v422 |
@@ -8767,6 +8768,19 @@ ausprobieren anstatt global jetzt schon zu beantworten“.
 - Ursache (gerechnet): `warpLean()` aus F225 hat an jeder Stelle mehrere passende Neigungen und nahm die nächste zur Bildmitte. Etwa auf halbem Weg zum Bildrand wechselte sie auf eine andere, die Scheibe sprang um bis zu 139 Grad.
 - Gebaut v626: immer dieselbe Lösung, die der Bildmitte. Die Breite bleibt überall 0,35 (F225 bleibt erhalten). `warpneigung` misst jetzt auch den größten Sprung zwischen zwei Nachbarstellen; v625 ist dort rot (2,426 rad).
 - Silvio im Spiel, 24.12.2026: „Sieht gut aus, nehme ich ab“
+
+## F251 — M23: Einschläge an fünf Punkten, Dampf, Stadtlichter, Dunst (28.12.2026), v653, abgenommen 28.12.2026 (Silvio: „Feedback isr atemberaubend. Die Effekte sehen großartig aus“)
+
+Anregung Nightblue Knightmare: Partikel aus dem Einschlag noch etwas langsamer, verschiedene Stellen treffen. Von Silvio am 28.12.2026 anhand von Karte und Videos entschieden (`/mnt/project-files/bilder/m23-einschlag/`):
+
+- **Fünf Punkte** auf der Grafik `VasudaPrime-03B`: der bisherige („nene, das heutige X bleibt“), „das Delta in F5, das grüne Fleckchen in D8 sowie deine 2 und deine 3“. Zufällige Reihenfolge, nie zweimal derselbe hintereinander, Wechsel in der Feuerpause. Liste: `bombard.at` in M23.
+- **Küste:** auf der Landseite Feuer und Staub wie bisher, auf dem Wasser Dampf, Gischt und Schaumringe. Wo Meer ist, liest das Spiel aus der Planetengrafik (`bmSea`).
+- Funken und Gischt ein Drittel langsamer.
+- **Ruß erst ab dem ersten Treffer** („sollte dort nicht schon vorher der schwarze Ruß auf dem Bereich zu sehen sein“), danach bleibt er.
+- **Stadtlichter** auf der Nachtseite fallen über rund sechs Salven aus, sofort aber, „wenn die Schockwelle drüber rollt“. Der Dunst wird mit jeder Salve dichter.
+- **Schwächere Rechner:** dauert ein Bild rund drei Sekunden lang mehr als 25 ms, zeichnet `bmWatch` den Effekt bis zum Missionsende sparsamer (kleinere Teilbilder, halb so oft erneuert, weniger Funken und Dampf).
+- Gemessen nur in der Cloud **ohne Grafikkarte**: normal etwa 20 bis 35 % mehr Zeichenzeit als v652, sparsam etwas weniger als v652. Auf einer echten Grafikkarte und in Firefox nicht gemessen.
+- Prüfung: `fieldsim` „F251 M23 …“ (scheitert an v652). In „F247 v642“ erwartet die Prüfung jetzt sechs statt drei Teilflächen, weil der alte Punkt ausläuft, während der neue beginnt.
 
 ## F249 – Strahl bricht hinter dem Ziel ab (27.12.2026), v652, abgenommen 27.12.2026 (Silvio: „Gut, Beams passen wieder“)
 
