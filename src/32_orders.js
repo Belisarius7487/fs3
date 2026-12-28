@@ -69,7 +69,10 @@ function ordEngines(o){ return !(typeof hasSubsystems === 'function' && hasSubsy
 // carrier, launching from a bay, repair drones, the death roll and the
 // vortex phases keep their own drives.
 function ordFlies(o){
-  if(!o || o.dead || o.rollT != null || !ORD_TYPES[o.type]) return false;
+  if(!o || o.dead || o.rollT != null) return false;
+  // F255 (Silvio, 28.12.2026, M37: "stand einfach nur ewig rum"): an escape pod
+  // is a container by type, so the way her mission gave her was never flown.
+  if(!ORD_TYPES[o.type] && !(isEscapePod(o) && (o.bef || (o.uid && ORD_DEFS[o.uid])))) return false;
   if(o.warp > 0 || o.warpOut > 0) return false;
   if(o.dockTo || o.dockedTo || o.drone || o.rideId || o.carrier || o.launchFrom || o.land) return false;
   if(o.capRam || o.ramFoe) return false;

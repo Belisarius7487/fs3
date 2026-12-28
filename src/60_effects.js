@@ -1615,6 +1615,8 @@ function update(){
       }
       const _e=mkEnemy(_sp.type, _sp.spr, _sp.y);
       if(_e && _sp.bombLoad) giveBombLoad(_e, _sp.bombLoad);   // F254
+      if(_e && _sp.weakArms) _e.weakArms = true;   // F255
+      if(_e && _sp.onlyHim) _e.onlyHim = true;
       if(_e && _sp.flee) _e.fleeT = _sp.flee*TICK_HZ;if(_e){_e.side='enemy';_e.flip=needsFlip(_e.img,true);if(_e.type==='fighter'||_e.type==='bomber'){const _p=poseFor(_e.head,_e.flip);_e.ang=_p.ang;_e.flip=_p.flip;}_e.warpMax=_e.warp||1;initWeapons(_e);initSecAmmo(_e);initLuciShield(_e);initSubsystems(_e);assignStation(_e);applySpawnOpts(_e,_sp);if((portalIn||_sp.viaPortal)&&!_sp.noWarp){if(_sp.viaPortal&&!(_e.warp>0)&&_e.type!=='asteroid'&&!_e.station){_e.warp=_e.warpMax=150;}portalArrive(_e);if(_sp.pinY!=null){_e.y=_sp.pinY;_e.warpY=_e.y;}}_e.uid=_sp.uid;if(_sp.lbl){_e.label=_sp.lbl;_e._lbl=true;}_e.wing=_sp.wing||0;if(_sp.uid)EV_SEEN[_sp.uid]=true;_e.hunter=(waveHunt&&Math.random()<(typeof waveHuntShare!=='undefined'?waveHuntShare:HUNT_SHARE));_e.rammer=!!_sp.rammer;if(_sp.kami)_e.kami=_sp.kami;_e.capAns=!!_sp.capAns;enemies.push(_e);}}
     // With a boss calling for more, the queue is never empty for long, but
     // the wave still ends the moment the boss itself dies, because its
@@ -1694,7 +1696,7 @@ function update(){
         bd=(player.x-b.x)**2+(player.y-b.y)**2;
       }
       if(bd>0 && b.kind!=='bomb') for(const a of allies){
-        if(a.dead || a.warp>0 || a.warpOut>0) continue;
+        if(a.dead || a.warp>0 || a.warpOut>0 || a.ignored) continue;   // F255
         if(!canLockOn(a)) continue;
         const d=(a.x-b.x)**2+(a.y-b.y)**2;
         if(d<bd){ bd=d; tx=a.x; ty=a.y; to=a; }
@@ -1804,7 +1806,8 @@ function update(){
         else if(a.subs) adm=subHit(a, adm, hx, hy);   // escorts have them too
         if(b.sh) eShards(b.x, b.y, b.sh, b.faction);
         const _ad = adm*hullMul(a, eSrc(b))*foeK(a, eSrc(b))*(b.frt ? frtK(a) : 1);   // F210: hostile bombs/guns in proportion
-        a.hp-=_ad;    // our capital ships are plated too
+        if(!a.unhurt) a.hp-=_ad;   // F255: one heavy hit killed an untouchable pod before her hull was put back (M35)
+                      // our capital ships are plated too
         if(!a.small) dmgHit(a, hx, hy, _ad);   // and they keep the marks (v180)
         if(a.small) a.jinkReq=true;
         const vh=hullPt(a, hx, hy);        // v209: the sparks on her model (v210: = the shot)

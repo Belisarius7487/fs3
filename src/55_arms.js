@@ -278,7 +278,7 @@ function aiSmallTarget(e, x, y){
   let best = (GS==='playing' && playerSeen()) ? player : null;
   let bd = best ? (player.x-x)**2 + (player.y-y)**2 : Infinity;
   for(const a of allies){
-    if(a.dead || a.warp>0 || a.warpOut>0) continue;
+    if(a.dead || a.warp>0 || a.warpOut>0 || a.ignored) continue;   // F255: protect-ship holds for missiles too (M35)
     const d = (a.x-x)**2 + (a.y-y)**2;
     if(d < bd){ bd = d; best = a; }
   }
@@ -329,7 +329,9 @@ function aiSecondary(e, x, y, lo, sec){
       // The enemy's own scale: its old launcher damage, weighted like the
       // player's version against the MX-64.
       // F202 (GRUNDREGELN 4): the sheet's damage, the same as ours.
-      const d = secDmg(w, sec.dmg * (key==='tornado' ? 0.4 : (bomb ? (key==='stiletto' ? 1.0 : 1.2) : (key==='infyrno' ? 0.8 : 1))));
+      // F255: weak: the wing carries the '#Weak#Shivan' missiles of her original (M35, Brahma)
+      const _wk = e.weakArms ? gunSheet(w.name + '#Weak#Shivan') : null;
+      const d = (_wk && _wk.dmg) || secDmg(w, sec.dmg * (key==='tornado' ? 0.4 : (bomb ? (key==='stiletto' ? 1.0 : 1.2) : (key==='infyrno' ? 0.8 : 1))));
       const spd = (bomb ? Math.min(sec.spd, w.spd) : sec.spd * (key==='infyrno' ? 1.3 : 1))*TEMPO_K;   // v209
       const b = {x:px, y:py, vx:Math.cos(a)*spd, vy:Math.sin(a)*spd,
         w:bomb?15:(w.swarm?8:11), h:bomb?15:(w.swarm?4:6), big:false, faction:e.faction||'ntf',

@@ -7315,7 +7315,7 @@ scenario('F253 M35: only Brahma may hunt the pods', 'm=35', `
   ${STR_MAIN}
   const r = {}, pods = ()=>byId('P1').concat(byId('P2'));
   FS.step(300);
-  r.leftAloneFirst = pods().length === 2 && pods().every(p=>p.ignored && !p.unhurt);
+  r.leftAloneFirst = pods().length === 2 && pods().every(p=>p.ignored && p.unhurt);
   for(let k=0; k<8000 && !byId('BR').length; k+=20){ keep(['P1','P2']); FS.killSmall(); FS.step(20); }
   FS.step(30);
   r.fairGameWithBrahma = pods().every(p=>!p.ignored && !p.unhurt);
@@ -7323,6 +7323,42 @@ scenario('F253 M35: only Brahma may hunt the pods', 'm=35', `
   for(let k=0; k<600 && byId('AJ').some(e=>e.warp>0); k+=20){ keep(['P1','P2']); FS.step(20); }
   FS.step(60);
   r.safeWithArjuna = pods().length === 2 && pods().every(p=>p.unhurt);
+  return r;`);
+
+scenario('F255 M37: the escape pods fly off and jump, none waits', 'm=37', `
+  const r = {}, go = {}, still = {};
+  for(let k=0; k<30*20; k++){ player.invT = 999; for(const id of ['E1','E2','E3']) for(const u of byId(id)){ u.hp = u.maxHp;
+      if(u._px != null && !(u.warpOut>0) && !(u.warp>0)){ const d = Math.hypot(u.x-u._px, u.y-u._py); go[id] = (go[id]||0)+d; if(d < 0.5) still[id] = (still[id]||0)+1; } u._px = u.x; u._py = u.y; }
+    FS.step(5); }
+  r.allFlew = ['E1','E2'].every(id=>go[id] > 100*FIELD_K*0.6);
+  r.noneWaited = ['E1','E2'].every(id=>(still[id]||0) < 20);
+  r.allJumped = ['E1','E2'].every(id=>!byId(id).length && EV_LEFT[id]);
+  return r;`);
+
+scenario('F255 M35: the pods circle, missiles spare them while off limits', 'm=35', `
+  const r = {};
+  FS.step(200); const p = byId('P1')[0], x = p.x, y = p.y;
+  FS.step(400);
+  r.podMoves = Math.hypot(p.x-x, p.y-y) > 5*FIELD_K;
+  r.noMissileAtHer = aiSmallTarget({side:'enemy'}, p.x+1, p.y+1) !== p;
+  r.brahmaWeak = spawnQ.concat(...Object.values(EV_HELD)).filter(q=>q.uid==='BR').every(q=>q.weakArms) || byId('BR').every(e=>e.weakArms);
+  return r;`);
+
+scenario('F255 M36: one Seraphim is left to him until he scans', 'm=36', `
+  const r = {};
+  for(let k=0; k<4000 && !(byId('ARS')[0] && !(byId('ARS')[0].warp>0)); k+=10) FS.step(10);
+  const s = byId('ARS')[0];
+  r.leftToHim = playerOnly(s);
+  FS.step(800); r.aliveAfter8s = !s.dead && !!byId('ARS').length;
+  s.scanned = true; FS.step(60);
+  r.thenFairGame = !s.onlyHim && !!EV_FLAG['seraphim scanned'];
+  return r;`);
+
+scenario('F255 M33: the Scarab is marked, the runners are his alone', 'm=33', `
+  const r = {}; FS.step(200);
+  r.scarabRed = objMark(byId('SC')[0]) === 'destroy';
+  r.hisAlone = ['SC','AR','PI'].every(id=>playerOnly(byId(id)[0]));
+  r.secondFlight = ['VI2','LE2','GE2','ZE2','TH2','ET2'].every(id=>!!EV_HELD[id]);
   return r;`);
 
 scenario('F254 M35: the Shivan bombers drop the bombs of the original', 'm=35', `

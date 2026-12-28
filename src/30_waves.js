@@ -2667,6 +2667,7 @@ function applySpawnOpts(e, sp){
   // v253: our wingmen leave her alone until somebody fires on her.
   if(sp.spare) e.spare = true;
   if(sp.leave) e.leave = true;
+  if(sp.onlyHim) e.onlyHim = true;   // F255
   if(sp.friend) e.friend = true;   // F173 (M39): one of ours until scanned
   // F173: a slower approach to her dock (M35); a pirate freighter (M39).
   if(sp.dockSpd) e.dockSpd = sp.dockSpd;
@@ -7965,8 +7966,8 @@ const SCRIPT_WAVES = {
       nodes:[{id:'DN', x:744, y:275.7, label:'Deneb Jump Node'}],
       abgleich:{datei:'str/str01.fs2', namen:{KR:'GTD Krios', FE:'Fermi Communications', W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', SG:'Sentry 1+Sentry 2+Sentry 3+Sentry 4', AM:'PVC Amhep', PS:'PVFr Psi', PH:'PVFr Phi', SC:'Vasudan Support', AR:'PVT Aries', PI:'PVT Pisces', VI:'Virgo', LE:'Leo', GE:'Gemini', ZE:'Zeta', TH:'Theta', ET:'Eta', VG:'PVD Vanguard'}, gewollt:{}},
       ziel:'Eliminate all witnesses',
-      // counted by ship: twenty-four of them on twelve ids
-      zielKurz:'Witnesses', zielZu:'AM+PS+PH+SC+AR+PI+VI+LE+GE+ZE+TH+ET', zielSoll:24, zielZaehl:'abschuss', zielCol:'destroy',
+      // counted by ship: 42 of them on eighteen ids
+      zielKurz:'Witnesses', zielZu:'AM+PS+PH+SC+AR+PI+VI+LE+GE+ZE+TH+ET+VI2+LE2+GE2+ZE2+TH2+ET2', zielSoll:42, zielZaehl:'abschuss', zielCol:'destroy',
       // Silvio's own words, 3.12.2026.
       brief:{text:'During the Shivan attack on Outpost Fermi, Terran pilots fired on their '+
                   'Vasudan allies. If the Vasudan Empire learns of it, the fragile alliance '+
@@ -7994,12 +7995,12 @@ const SCRIPT_WAVES = {
        {id:'AM', c:'cr', n:1, spr:'craten', noWarp:true, noFlee:true, still:true, noShield:true, hurt:0.83, x:248.7, y:264.7, label:'PVC Amhep', bef:{t:'stay'}},
        {id:'PS', c:'fr', n:1, spr:'frsatis', still:true, noFlee:true, noShield:true, hurt:0.57, x:297.9, y:250.2, label:'PVFr Psi'},
        {id:'PH', c:'fr', n:1, spr:'frmaat', still:true, noFlee:true, noShield:true, hurt:0.5, x:284.7, y:275.7, label:'PVFr Phi'},
-       {id:'SC', c:'fr', n:1, spr:'suscarab', still:true, noFlee:true, leave:true, hurt:0.67, x:291, y:262, label:'PVS Scarab'},
+       {id:'SC', mark:'destroy', c:'fr', n:1, spr:'suscarab', still:true, noFlee:true, leave:true, onlyHim:true, hurt:0.67, x:291, y:262, label:'PVS Scarab'},
        // Team Neutral in the original: our wings and guns leave the two runners to him (leave) and their guns stay silent.
-       // The two runners at their original waypoint speed (25 of the Isis' 35 m/s): the Aries docks at
+       // The two runners at one and a half times (Silvio, 28.12.2026) their original waypoint speed (25 of the Isis' 35 m/s): the Aries docks at
        // the station and reports after ten seconds, the Pisces makes for the node.
-       {id:'AR', mark:'destroy', leave:true, silent:true, c:'tr', n:1, spr:'trisis', noShield:true, x:417.0, y:275.7, dockTo:'FE', dockHold:10, dockLabel:'TRANSMITTING', dockSpd:0.0238, noFlee:true, label:'PVT Aries'},
-       {id:'PI', mark:'destroy', leave:true, silent:true, c:'tr', n:1, spr:'trisis', noShield:true, x:370.0, y:277.0, escape:0.038, escWarp:true, toNode:'DN', label:'PVT Pisces'},
+       {id:'AR', mark:'destroy', leave:true, onlyHim:true, silent:true, c:'tr', n:1, spr:'trisis', noShield:true, x:417.0, y:275.7, dockTo:'FE', dockHold:10, dockLabel:'TRANSMITTING', dockSpd:0.0357, noFlee:true, label:'PVT Aries'},
+       {id:'PI', mark:'destroy', leave:true, onlyHim:true, silent:true, c:'tr', n:1, spr:'trisis', noShield:true, x:370.0, y:277.0, escape:0.057, escWarp:true, toNode:'DN', label:'PVT Pisces'},
        {id:'VI', c:'fi', n:1, size:1, spr:'fiseth', noWarp:true, x:290.5, y:275.7, bef:{t:'none'}},
        {id:'VI', c:'fi', n:1, size:1, spr:'fiseth', noWarp:true, x:265.9, y:287.5, bef:{t:'none'}},
        {id:'LE', c:'fi', n:1, size:1, spr:'fianubis', noWarp:true, x:284.7, y:275.7, bef:{t:'chase', z:'ZE'}},
@@ -8018,17 +8019,42 @@ const SCRIPT_WAVES = {
        {id:'TH', c:'fi', n:1, size:1, spr:'fiherc', fac:'ntf', noWarp:true, x:244.3, y:233.1, bef:{t:'chase', z:'PH+GE'}},
        {id:'ET', c:'fi', n:1, size:1, spr:'fiherc', fac:'ntf', noWarp:true, x:271.1, y:234.8, bef:{t:'none'}},
        {id:'ET', c:'fi', n:1, size:1, spr:'fiherc', fac:'ntf', noWarp:true, x:261.5, y:291.1, bef:{t:'none'}},
+       // A second flight of every wing (Silvio, 28.12.2026: "zu schnell vorbei"); the original has one of each.
+       {id:'VI2', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:470, y:233.5, bef:{t:'none'}},
+       {id:'VI2', c:'fi', n:1, size:1, spr:'fiseth', wait:true, x:470, y:246.5, bef:{t:'none'}},
+       {id:'LE2', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:470, y:280.5, bef:{t:'chase', z:'ZE+ZE2+TH2'}},
+       {id:'LE2', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:470, y:293.5, bef:{t:'chase', z:'ZE+ZE2+TH2'}},
+       {id:'LE2', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:470, y:306.5, bef:{t:'chase', z:'ZE+ZE2+TH2'}},
+       {id:'LE2', c:'fi', n:1, size:1, spr:'fianubis', wait:true, x:470, y:319.5, bef:{t:'chase', z:'ZE+ZE2+TH2'}},
+       {id:'GE2', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:480, y:257, bef:{t:'chase', z:'TH2+TH'}},
+       {id:'GE2', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:480, y:270, bef:{t:'chase', z:'TH2+TH'}},
+       {id:'GE2', c:'fi', n:1, size:1, spr:'fitoth', wait:true, x:480, y:283, bef:{t:'chase', z:'TH2+TH'}},
+       {id:'ZE2', c:'fi', n:1, size:1, spr:'fiulysses', fac:'ntf', wait:true, x:330, y:137, bef:{t:'chase', z:'VI2+VI'}},
+       {id:'ZE2', c:'fi', n:1, size:1, spr:'fiulysses', fac:'ntf', wait:true, x:330, y:150, bef:{t:'chase', z:'VI2+VI'}},
+       {id:'ZE2', c:'fi', n:1, size:1, spr:'fiulysses', fac:'ntf', wait:true, x:330, y:163, bef:{t:'chase', z:'VI2+VI'}},
+       {id:'TH2', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:360, y:130.5, bef:{t:'chase', z:'PH+GE+GE2'}},
+       {id:'TH2', c:'fi', n:1, size:1, spr:'fiapollo', fac:'ntf', wait:true, x:360, y:143.5, bef:{t:'chase', z:'PH+GE+GE2'}},
+       {id:'TH2', c:'fi', n:1, size:1, spr:'fiherc', fac:'ntf', wait:true, x:360, y:156.5, bef:{t:'chase', z:'PH+GE+GE2'}},
+       {id:'TH2', c:'fi', n:1, size:1, spr:'fiherc', fac:'ntf', wait:true, x:360, y:169.5, bef:{t:'chase', z:'PH+GE+GE2'}},
+       {id:'ET2', c:'fi', n:1, size:1, spr:'fiherc', fac:'ntf', wait:true, x:345, y:163.5, bef:{t:'none'}},
+       {id:'ET2', c:'fi', n:1, size:1, spr:'fiherc', fac:'ntf', wait:true, x:345, y:176.5, bef:{t:'none'}},
        // The Vasudan destroyer that answers the report.
        {id:'VG', c:'de', n:1, spr:'detyphon', wait:true, noFire:true, noShield:true, noWings:true, x:415.3, y:244, label:'PVD Vanguard', bef:{t:'stay'}}
      ], ev:[
        {t:'sek', a:3, w:'einwarpen', a2:'WB'},
+       {t:'alleZerstoert', a:'VI+LE', d:3, w:'einwarpen', a2:'LE2'},
+       {t:'alleZerstoert', a:'TH+ET', d:3, w:'einwarpen', a2:'TH2'},
+       {t:'alleZerstoert', a:'LE2', d:4, w:'einwarpen', a2:'GE2'},
+       {t:'alleZerstoert', a:'TH2', d:4, w:'einwarpen', a2:'ZE2'},
+       {t:'alleZerstoert', a:'GE2', d:4, w:'einwarpen', a2:'VI2'},
+       {t:'alleZerstoert', a:'ZE2', d:4, w:'einwarpen', a2:'ET2'},
        // Avoid Detection of the original, a button for each runner (Silvio, 3.12.2026)
        {t:'sek', a:1, w:'nebenziel', a2:'Destroy the Aries', kurz:'Aries', zu:'AR', col:'destroy'},
        {t:'sek', a:1, w:'nebenziel', a2:'Destroy the Pisces', kurz:'Pisces', zu:'PI', col:'destroy'},
        {t:'vernichtet', a:'AR', w:'nebenOk', a2:'The Aries is destroyed', fuer:'Aries'},
        {t:'vernichtet', a:'PI', w:'nebenOk', a2:'The Pisces is destroyed', fuer:'Pisces'},
-       {t:'vernichtet', a:'AM+PS+PH+SC+AR+PI+VI+LE+GE+ZE+TH+ET', w:'zielerfuellt', a2:'No witness is left'},
-       {t:'vernichtet', a:'AM+PS+PH+SC+AR+PI+VI+LE+GE+ZE+TH+ET', d:3, w:'abzug', a2:'', hold:true},
+       {t:'vernichtet', a:'AM+PS+PH+SC+AR+PI+VI+LE+GE+ZE+TH+ET+VI2+LE2+GE2+ZE2+TH2+ET2', w:'zielerfuellt', a2:'No witness is left'},
+       {t:'vernichtet', a:'AM+PS+PH+SC+AR+PI+VI+LE+GE+ZE+TH+ET+VI2+LE2+GE2+ZE2+TH2+ET2', d:3, w:'abzug', a2:'', hold:true},
        // The report is out, or the Pisces is through the node: every open button is red and it ends.
        {t:'angedockt', a:'AR', w:'nebenFail', a2:'The Aries reported the incident', fuer:'Aries'},
        {t:'angedockt', a:'AR', solange:{t:'vernichtet', a:'PI'}, w:'nebenFail', a2:'The Aries reported the incident', fuer:'Pisces'},
@@ -8064,21 +8090,22 @@ const SCRIPT_WAVES = {
        {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:44, y:264, bef:{t:'guard', z:'CH'}},
        {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:40, y:277, bef:{t:'guard', z:'CH'}},
        {id:'WB', c:'fi', n:1, size:1, spr:'fiulysses', side:'ally', x:44, y:290, bef:{t:'guard', z:'CH'}},
-       // The convoy in the order of the original, spread so that no two hulls touch. It moves at its
-       // original waypoint speed of 15 m/s; every ship is counted, the cargo goes down with its freighter.
-       {id:'CH', mark:'protect', c:'cr', n:1, spr:'scimhotep', side:'ally', noWarp:true, stay:true, noShield:true, noWings:true, x:241, y:277, label:'PVSC Chensit', bef:{t:'wp', p:[[571, 277]], vk:0.5}},
-       {id:'T1', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', noShield:true, stay:true, x:298, y:277, label:'PVFr Theta 1', hurt:0.93, bef:{t:'wp', p:[[628, 277]], vk:0.3}},
-       {id:'T3', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', noShield:true, stay:true, x:274, y:277, label:'PVFr Theta 3', hurt:0.98, bef:{t:'wp', p:[[604, 277]], vk:0.3}},
-       {id:'T2', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', noShield:true, stay:true, x:208, y:277, label:'PVFr Theta 2', hurt:0.99, bef:{t:'wp', p:[[538, 277]], vk:0.3}},
-       {id:'T4', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', noShield:true, stay:true, x:184, y:277, label:'PVFr Theta 4', hurt:0.99, bef:{t:'wp', p:[[514, 277]], vk:0.3}},
-       {id:'I1', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', noShield:true, stay:true, x:292, y:295, label:'PVFr Iota 1', bef:{t:'wp', p:[[622, 295]], vk:0.3}},
-       {id:'I3', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', noShield:true, stay:true, x:292, y:259, label:'PVFr Iota 3', bef:{t:'wp', p:[[622, 259]], vk:0.3}},
-       {id:'I2', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', noShield:true, stay:true, x:190, y:259, label:'PVFr Iota 2', bef:{t:'wp', p:[[520, 259]], vk:0.3}},
-       {id:'I4', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', noShield:true, stay:true, x:190, y:295, label:'PVFr Iota 4', bef:{t:'wp', p:[[520, 295]], vk:0.3}},
-       {id:'K1', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, stay:true, x:264, y:259, label:'PVFr Kappa 1', bef:{t:'wp', p:[[594, 259]], vk:0.3}},
-       {id:'K3', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, stay:true, x:264, y:295, label:'PVFr Kappa 3', bef:{t:'wp', p:[[594, 295]], vk:0.3}},
-       {id:'K2', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, stay:true, x:218, y:295, label:'PVFr Kappa 2', bef:{t:'wp', p:[[548, 295]], vk:0.3}},
-       {id:'K4', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, stay:true, x:218, y:259, label:'PVFr Kappa 4', bef:{t:'wp', p:[[548, 259]], vk:0.3}},
+       // The convoy in the order of the original but loosened, and at twice its waypoint speed of
+       // 15 m/s, the ones in front a touch faster (Silvio, 28.12.2026: "extrem geordnet und sehr
+       // langsam"). Every ship is counted, the cargo goes down with its freighter.
+       {id:'CH', mark:'protect', c:'cr', n:1, spr:'scimhotep', side:'ally', noWarp:true, stay:true, noShield:true, noWings:true, x:241, y:277, label:'PVSC Chensit', bef:{t:'wp', p:[[621, 277]], vk:1}},
+       {id:'T1', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', noShield:true, stay:true, x:322, y:268, label:'PVFr Theta 1', hurt:0.93, bef:{t:'wp', p:[[702, 268]], vk:0.63}},
+       {id:'T3', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', noShield:true, stay:true, x:285, y:300, label:'PVFr Theta 3', hurt:0.98, bef:{t:'wp', p:[[665, 300]], vk:0.62}},
+       {id:'T2', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', noShield:true, stay:true, x:196, y:288, label:'PVFr Theta 2', hurt:0.99, bef:{t:'wp', p:[[576, 288]], vk:0.59}},
+       {id:'T4', mark:'protect', c:'fr', n:1, spr:'frbast', side:'ally', noShield:true, stay:true, x:160, y:262, label:'PVFr Theta 4', hurt:0.99, bef:{t:'wp', p:[[540, 262]], vk:0.57}},
+       {id:'I1', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', noShield:true, stay:true, x:300, y:322, label:'PVFr Iota 1', bef:{t:'wp', p:[[680, 322]], vk:0.62}},
+       {id:'I3', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', noShield:true, stay:true, x:312, y:232, label:'PVFr Iota 3', bef:{t:'wp', p:[[692, 232]], vk:0.63}},
+       {id:'I2', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', noShield:true, stay:true, x:172, y:232, label:'PVFr Iota 2', bef:{t:'wp', p:[[552, 232]], vk:0.57}},
+       {id:'I4', mark:'protect', c:'fr', n:1, spr:'frmaat', side:'ally', noShield:true, stay:true, x:182, y:318, label:'PVFr Iota 4', bef:{t:'wp', p:[[562, 318]], vk:0.58}},
+       {id:'K1', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, stay:true, x:268, y:242, label:'PVFr Kappa 1', bef:{t:'wp', p:[[648, 242]], vk:0.61}},
+       {id:'K3', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, stay:true, x:252, y:332, label:'PVFr Kappa 3', bef:{t:'wp', p:[[632, 332]], vk:0.6}},
+       {id:'K2', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, stay:true, x:214, y:328, label:'PVFr Kappa 2', bef:{t:'wp', p:[[594, 328]], vk:0.58}},
+       {id:'K4', mark:'protect', c:'fr', n:1, spr:'frsatis', side:'ally', noShield:true, stay:true, x:222, y:238, label:'PVFr Kappa 4', bef:{t:'wp', p:[[602, 238]], vk:0.59}},
        {id:'CT1', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'T1', label:'Cargo VC3'},
        {id:'CT3', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'T3', label:'Cargo VC3'},
        {id:'CT2', c:'fc', n:1, spr:'fcvc3', side:'ally', ride:'T2', label:'Cargo VC3'},
@@ -8261,8 +8288,8 @@ const SCRIPT_WAVES = {
        {id:'VS', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:184, y:286.0, bef:{t:'chase', z:'WB+W+player+RE+KR'}},
        {id:'VS', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:190, y:300.0, bef:{t:'chase', z:'WB+W+player+RE+KR'}},
        {id:'VS', c:'fi', n:1, size:1, spr:'fimanticore', fac:'shivan', wait:true, x:184, y:314.0, bef:{t:'chase', z:'WB+W+player+RE+KR'}},
-       {id:'BR', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:186, y:293.0, bef:{t:'chase', z:'P1+P2'}},
-       {id:'BR', c:'fi', n:1, size:1, spr:'fibasilisk', fac:'shivan', wait:true, x:192, y:307.0, bef:{t:'chase', z:'P1+P2'}},
+       {id:'BR', c:'fi', n:1, size:1, weakArms:true, spr:'fibasilisk', fac:'shivan', wait:true, x:186, y:293.0, bef:{t:'chase', z:'P1+P2'}},
+       {id:'BR', c:'fi', n:1, size:1, weakArms:true, spr:'fibasilisk', fac:'shivan', wait:true, x:192, y:307.0, bef:{t:'chase', z:'P1+P2'}},
        {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:186, y:271.0, bef:{t:'chase', z:'RE+W+WB+player'}},
        {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:192, y:285.0, bef:{t:'chase', z:'RE+W+WB+player'}},
        {id:'AJ', c:'fi', n:1, size:1, spr:'fidragon', fac:'shivan', wait:true, x:186, y:299.0, bef:{t:'chase', z:'RE+W+WB+player'}},
@@ -8333,6 +8360,7 @@ const SCRIPT_WAVES = {
        {t:'vernichtet', a:'VS', d:3, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'BR'},
        // Should nobody finish Vishnu, Brahma still comes.
        {t:'sek', a:45, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'BR'},
+       {t:'sek', a:0.1, w:'schutz', a2:'P1+P2:tabu'},
        {t:'da', a:'BR', w:'schutz', a2:'P1+P2:frei'},
        {t:'vernichtet', a:'BR', w:'schutz', a2:'P1+P2:tabu'},
        {t:'vernichtet', a:'BR', d:0.5, solange:[{t:'vernichtet', a:'P1+P2'}, {t:'vernichtet', a:'RE+KR'}], w:'einwarpen', a2:'AJ'},
@@ -8390,7 +8418,7 @@ const SCRIPT_WAVES = {
       sec:'fury', fac:'hol', o:'clear', live:30, stillRocks:true, rockFree:[[60, 298, 45], [105, 298, 45], [150, 298, 45], [195, 298, 45], [240, 298, 45], [285, 298, 45], [330, 298, 45], [375, 298, 45], [420, 298, 45], [465, 298, 45], [510, 298, 45], [555, 298, 45]],
       // The convoy's lane and the transfer point are clear of rocks.
       start:[72.5, 302.9],
-      abgleich:{datei:'str/str04.fs2', namen:{W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', AD:'GTC Adamant', I1:'Iota 1', I2:'Iota 2', C1:'Cargo 1', C2:'Cargo 2', RO:'GTSC Rosetta', O1:'Omega 1', O2:'Omega 2', TH:'Theta', EP:'Epsilon', VS:'Vishnu', VS2:'Vishnu#2', AR:'Arjuna', IN:'Indra', RA:'Rama', RA2:'Rama#2', S1:'Sentry 1', S2:'Sentry 2', S3:'Sentry 3', S4:'Sentry 4', S5:'Sentry 5', S6:'Sentry 6', S7:'Sentry 7', S8:'Sentry 8'}, gewollt:{}},
+      abgleich:{datei:'str/str04.fs2', namen:{W:'Alpha 2+Alpha 3+Alpha 4', WB:'Beta', AD:'GTC Adamant', I1:'Iota 1', I2:'Iota 2', C1:'Cargo 1', C2:'Cargo 2', RO:'GTSC Rosetta', O1:'Omega 1', O2:'Omega 2', TH:'Theta', EP:'Epsilon', VS:'Vishnu', VS2:'Vishnu#2', AR:'Arjuna', ARS:'Arjuna', IN:'Indra', INS:'Indra', RA:'Rama', RA2:'Rama#2', S1:'Sentry 1', S2:'Sentry 2', S3:'Sentry 3', S4:'Sentry 4', S5:'Sentry 5', S6:'Sentry 6', S7:'Sentry 7', S8:'Sentry 8'}, gewollt:{}},
       ziel:'Escort the convoy',
       zielKurz:'Convoy', zielZu:'AD+I1+I2', zielSoll:3, zielZaehl:'durch', zielCol:'protect',
       brief:{text:'A convoy of the cruiser Adamant and two freighters carries research and supplies '+
@@ -8446,11 +8474,13 @@ const SCRIPT_WAVES = {
        {id:'AR', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:-110, bef:{t:'chase', z:'AD'}},
        {id:'AR', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:-88, bef:{t:'chase', z:'AD'}},
        {id:'AR', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:-66, bef:{t:'chase', z:'AD'}},
-       {id:'AR', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:-44, bef:{t:'chase', z:'AD'}},
+       // This one is left to him until a Seraphim is scanned.
+       {id:'ARS', onlyHim:true, c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:-44, bef:{t:'chase', z:'AD'}},
        {id:'IN', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:12, bef:{t:'none'}},
        {id:'IN', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:34, bef:{t:'none'}},
        {id:'IN', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:56, bef:{t:'none'}},
-       {id:'IN', c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:78, bef:{t:'none'}},
+       // This one is left to him until a Seraphim is scanned.
+       {id:'INS', onlyHim:true, c:'bo', n:1, size:1, spr:'boseraphim', fac:'shivan', scan:true, wait:true, at:'AD', atBack:-150, atSide:78, bef:{t:'none'}},
        {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-50, bef:{t:'chase', z:'WB+W+player'}},
        {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-34, bef:{t:'chase', z:'WB+W+player'}},
        {id:'RA', c:'fi', n:1, size:1, spr:'fiscorpion', fac:'shivan', wait:true, at:'AD', atBack:-190, atSide:-18, bef:{t:'chase', z:'WB+W+player'}},
@@ -8530,10 +8560,12 @@ const SCRIPT_WAVES = {
        {t:'sek', a:3, w:'einwarpen', a2:'VS'},
        {t:'alleZerstoert', a:'VS', d:2, solange:{t:'vernichtet', a:'AD+I1+I2'}, w:'einwarpen', a2:'VS2'},
        {t:'sek', a:8, w:'einwarpen', a2:'AR'},
-       {t:'alleZerstoert', a:'AR', d:5, solange:{t:'vernichtet', a:'AD+I1+I2'}, w:'einwarpen', a2:'IN'},
+       {t:'sek', a:8, w:'einwarpen', a2:'ARS'},
+       {t:'alleZerstoert', a:'AR+ARS', d:5, solange:{t:'vernichtet', a:'AD+I1+I2'}, w:'einwarpen', a2:'IN'},
+       {t:'alleZerstoert', a:'AR+ARS', d:5, solange:{t:'vernichtet', a:'AD+I1+I2'}, w:'einwarpen', a2:'INS'},
        {t:'da', a:'IN', d:4, solange:{t:'vernichtet', a:'AD+I1+I2'}, w:'einwarpen', a2:'RA'},
        {t:'alleZerstoert', a:'RA', d:2, solange:{t:'vernichtet', a:'AD+I1+I2'}, w:'einwarpen', a2:'RA2'},
-       {t:'alleZerstoert', a:'VS+VS2+AR+IN+RA+RA2', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX1'},
+       {t:'alleZerstoert', a:'VS+VS2+AR+ARS+IN+INS+RA+RA2', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX1'},
        {t:'alleZerstoert', a:'RX1', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX2'},
        {t:'alleZerstoert', a:'RX2', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX3'},
        {t:'alleZerstoert', a:'RX3', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX4'},
@@ -8549,13 +8581,17 @@ const SCRIPT_WAVES = {
        {t:'alleZerstoert', a:'RX13', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX14'},
        {t:'alleZerstoert', a:'RX14', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX15'},
        {t:'alleZerstoert', a:'RX15', d:2, solange:[{t:'vernichtet', a:'AD+I1+I2'}, {t:'gemerkt', a:'convoy in'}], w:'einwarpen', a2:'RX16'},
-       {t:'sek', a:3.5, w:'nebenziel', a2:'Destroy all hostiles', kurz:'Hostiles', zu:'VS+VS2+AR+IN+RA+RA2', soll:24, zaehl:'abschuss', col:'destroy'},
-       {t:'da', a:'AR', w:'bonus', a2:'Scan a Seraphim', kurz:'Scan Seraphim', zu:'AR+IN', col:'none'},
-       {t:'gescannt', a:'AR', solange:{t:'gemerkt', a:'seraphim scanned'}, w:'bonusOk', a2:'The Seraphim is scanned', fuer:'Scan Seraphim'},
-       {t:'gescannt', a:'AR', d:0.1, w:'merken', a2:'seraphim scanned'},
-       {t:'gescannt', a:'IN', solange:{t:'gemerkt', a:'seraphim scanned'}, w:'bonusOk', a2:'The Seraphim is scanned', fuer:'Scan Seraphim'},
-       {t:'gescannt', a:'IN', d:0.1, w:'merken', a2:'seraphim scanned'},
-       {t:'vernichtet', a:'AR+IN', d:0.5, solange:{t:'gemerkt', a:'seraphim scanned'}, w:'bonusFail', a2:'No Seraphim was scanned', fuer:'Scan Seraphim'},
+       {t:'sek', a:3.5, w:'nebenziel', a2:'Destroy all hostiles', kurz:'Hostiles', zu:'VS+VS2+AR+ARS+IN+INS+RA+RA2', soll:24, zaehl:'abschuss', col:'destroy'},
+       {t:'da', a:'AR', w:'bonus', a2:'Scan a Seraphim', kurz:'Scan Seraphim', zu:'ARS+AR+INS+IN', col:'none'},
+       {t:'gescannt', a:'AR+ARS+IN+INS', n:1, w:'bonusOk', a2:'The Seraphim is scanned', fuer:'Scan Seraphim'},
+       {t:'gescannt', a:'AR+ARS+IN+INS', n:1, d:0.1, w:'merken', a2:'seraphim scanned'},
+       // Our wings and guns leave one Seraphim of each wing to him until one is scanned, twenty
+       // seconds at most (Silvio, 28.12.2026: they died before he had a chance to scan them).
+       {t:'gemerkt', a:'seraphim scanned', w:'schutz', a2:'ARS+INS:los'},
+       {t:'da', a:'ARS', d:20, w:'schutz', a2:'ARS:los'},
+       {t:'da', a:'INS', d:0.2, wenn:{t:'gemerkt', a:'seraphim scanned'}, w:'schutz', a2:'INS:los'},
+       {t:'da', a:'INS', d:20, w:'schutz', a2:'INS:los'},
+       {t:'vernichtet', a:'AR+ARS+IN+INS', d:0.5, solange:{t:'gemerkt', a:'seraphim scanned'}, w:'bonusFail', a2:'No Seraphim was scanned', fuer:'Scan Seraphim'},
        {t:'rumpfUnter', a:'AD', b:55, d:3, w:'einwarpen', a2:'EP'},
        // At the transfer point nothing can hurt them any more (ship-guardian in the original): the
        // freighters set their cargo down, then all three jump out.
@@ -8574,8 +8610,8 @@ const SCRIPT_WAVES = {
        {t:'sek', a:140, w:'raus', a2:'I2'},
        {t:'alleZerstoert', a:'AD+I1+I2', w:'merken', a2:'convoy in'},
        {t:'alleZerstoert', a:'AD+I1+I2', solange:{t:'vernichtet', a:'AD+I1+I2'}, w:'zielEnde', a2:'The convoy reached the transfer point'},
-       {t:'alleZerstoert', a:'VS+VS2+AR+IN+RA+RA2', w:'nebenOk', a2:'All hostiles destroyed', fuer:'Hostiles'},
-       {t:'alleZerstoert', a:'AD+I1+I2', d:3, wenn:{t:'alleZerstoert', a:'VS+VS2+AR+IN+RA+RA2'}, w:'abzug', a2:'', hold:true},
+       {t:'alleZerstoert', a:'VS+VS2+AR+ARS+IN+INS+RA+RA2', w:'nebenOk', a2:'All hostiles destroyed', fuer:'Hostiles'},
+       {t:'alleZerstoert', a:'AD+I1+I2', d:3, wenn:{t:'alleZerstoert', a:'VS+VS2+AR+ARS+IN+INS+RA+RA2'}, w:'abzug', a2:'', hold:true},
        // The convoy is through and the last hostiles keep out of the way: over after half a minute.
        {t:'alleZerstoert', a:'AD+I1+I2', d:30, w:'nebenEnde', a2:''},
        {t:'alleZerstoert', a:'AD+I1+I2', d:32, w:'abzug', a2:'', hold:true},
@@ -8760,14 +8796,22 @@ const SCRIPT_WAVES = {
        {t:'sek', a:45, w:'einwarpen', a2:'E6'},
        {t:'sek', a:53, w:'einwarpen', a2:'E7'},
        {t:'sek', a:61, w:'einwarpen', a2:'E8'},
-       {t:'da', a:'E1', d:8, w:'raus', a2:'E1'},
-       {t:'da', a:'E2', d:8, w:'raus', a2:'E2'},
-       {t:'da', a:'E3', d:8, w:'raus', a2:'E3'},
-       {t:'da', a:'E4', d:8, w:'raus', a2:'E4'},
-       {t:'da', a:'E5', d:8, w:'raus', a2:'E5'},
-       {t:'da', a:'E6', d:8, w:'raus', a2:'E6'},
-       {t:'da', a:'E7', d:8, w:'raus', a2:'E7'},
-       {t:'da', a:'E8', d:8, w:'raus', a2:'E8'},
+       {t:'wegEnde', a:'E1', w:'raus', a2:'E1'},
+       {t:'da', a:'E1', d:25, w:'raus', a2:'E1'},
+       {t:'wegEnde', a:'E2', w:'raus', a2:'E2'},
+       {t:'da', a:'E2', d:25, w:'raus', a2:'E2'},
+       {t:'wegEnde', a:'E3', w:'raus', a2:'E3'},
+       {t:'da', a:'E3', d:25, w:'raus', a2:'E3'},
+       {t:'wegEnde', a:'E4', w:'raus', a2:'E4'},
+       {t:'da', a:'E4', d:25, w:'raus', a2:'E4'},
+       {t:'wegEnde', a:'E5', w:'raus', a2:'E5'},
+       {t:'da', a:'E5', d:25, w:'raus', a2:'E5'},
+       {t:'wegEnde', a:'E6', w:'raus', a2:'E6'},
+       {t:'da', a:'E6', d:25, w:'raus', a2:'E6'},
+       {t:'wegEnde', a:'E7', w:'raus', a2:'E7'},
+       {t:'da', a:'E7', d:25, w:'raus', a2:'E7'},
+       {t:'wegEnde', a:'E8', w:'raus', a2:'E8'},
+       {t:'da', a:'E8', d:25, w:'raus', a2:'E8'},
        {t:'da', a:'E1', w:'nebenziel', a2:'Protect the escape pods', kurz:'Escape pods', zu:'E1+E2+E3+E4+E5+E6+E7+E8', soll:8, zaehl:'durch', col:'protect'},
        {t:'alleZerstoert', a:'RY+CU1+CU2', d:4, w:'einwarpen', a2:'AJ'},
        {t:'da', a:'AJ', d:5, w:'einwarpen', a2:'RA'},
@@ -13067,12 +13111,15 @@ function evFire(ev){
     }
     case 'schutz': {
       // STR rebuild (M35): protect-ship / unprotect-ship / ship-invulnerable
-      // of the original, 'ID+ID:state'. 'tabu': nobody picks them as a target,
-      // stray fire still lands. 'frei': fair game. 'fest': untouchable.
+      // of the original, 'ID+ID:state'. 'tabu': nobody picks them as a target
+      // and stray fire does nothing. 'frei': fair game. 'fest': untouchable.
       const _p = String(arg||'').split(':');
       for(const id of _p[0].split('+')) for(const u of byId(id)){
         u.ignored = (_p[1] === 'tabu');
-        u.unhurt = (_p[1] === 'fest');
+        // F255: stray fire no longer lands while she is off limits. In the flat
+        // field half the pods of M35 fell to shots meant for somebody else.
+        u.unhurt = (_p[1] === 'fest' || _p[1] === 'tabu'); u._uhp = null;
+        if(_p[1] === 'los') u.onlyHim = false;   // F255: no longer his alone
       }
       break;
     }
@@ -13593,7 +13640,7 @@ function scriptUnit(u, fac, q){
                // F164 (M34): the wing's own bomb and how many of them it
                // carries. The field copy takes every key one by one, so one
                // left out never reaches the ship and nothing says so (F154).
-               bomb:u.bomb, bombs:u.bombs, bombCd:u.bombCd, bombLoad:u.bombLoad,
+               bomb:u.bomb, bombs:u.bombs, bombCd:u.bombCd, bombLoad:u.bombLoad, weakArms:u.weakArms, onlyHim:u.onlyHim,
                from:ally ? u.from : undefined,   // F247: out of a ship's fighter bay (M26, M31)
                capture:u.capture, noFlee:u.noFlee,
                // F211 (M5): 'at' never reached a fighter or bomber, they came
@@ -13779,7 +13826,7 @@ function scriptUnit(u, fac, q){
            // F173: a slower approach (M35, the Aries); a pirate posing as
            // one of our freighters - cargo she carries off is stolen (M39).
            dockSpd:u.dockSpd, thief:u.thief,
-           leave:u.leave,                         // STR rebuild (M33): the original's team Neutral
+           leave:u.leave, onlyHim:u.onlyHim,                         // STR rebuild (M33): the original's team Neutral
            hurt:u.hurt,                           // STR rebuild (M33): the Psi and the Phi come in shot up
            toNode:u.toNode,                       // STR rebuild (M37): which node she jumps in
            dockLater:u.dockLater,                 // FS1 round 4 (M19): see effect 'andocken'

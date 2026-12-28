@@ -2097,6 +2097,7 @@ function playerOnly(o){
   if(!o) return false;
   // Marked with a TAG it is fair game for our ships too (v170, M67).
   if(o.tagT > 0) return false;
+  if(o.onlyHim) return true;            // F255 (M36): left to him, our fire passes through
   if(o.type==='container') return true;
   // F210 (Silvio 16.12.2026: "Es kommt doch auf den Auftrag an. Die Bast hat
   // den Destroy-Auftrag. Also sollen meine Fluegelmaenner darauf losgehen."):
