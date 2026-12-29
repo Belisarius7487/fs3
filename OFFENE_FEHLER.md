@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F261 | **Silvios Test von v661**: M42 Bomber kommen, bis der Archon fällt (gebaut); **M39 Liliths ohne Warp-in: nicht nachstellbar, offen** (M38 „Spielt sich gut“) | v662 |
 | F260 | **Silvios Test von v660**: STR-Knopf im Startmenü startet die Mission aus der Adresse; M38 mehr Angreifer auf Moreau, Idun und Repulse, die Abaddon feuert auf die beiden; M40 und M42 Nachschub für die Flügelmänner | v661 |
 | F259 | **STR Runde 2 neu gebaut (M38 He Who Rides the Tiger, M39 The Wait, M40 Hellfire, M41 The Return to Ross 128, M42 The Last Hurrah)** nach `/mnt/project-files/umbau/neubau/STR-Runde2-Entwurf.md` (Silvio „Dann los“, 29.12.2026), dazu der Shivaner auf dem Rumpf in M38. Messwerte und Abweichungen im Abschnitt F259 | v660 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
@@ -92,6 +93,16 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
+
+## F261 — Silvios Test von v661: M39, M42 (29.12.2026), v662, Urteil offen
+
+- **M38:** „Spielt sich gut.“
+- **M39:** „Die beiden Liliths hatten bei mir gerade keine Warp-in Animation, sondern tauchten einfach aus dem Nichts auf.“
+- **M42:** „Die Archeron ist leider auch diesmal entkommen, weil irgendwann keine Bomber mehr übrig waren.“ (gemeint: der Archon)
+
+**Gebaut in v662 (nur M42):** Bomberstaffeln zu je 4 statt 3 Maschinen, bis zu 20 statt 6 Staffeln je Gruppe (Delta, Epsilon), 3 s nach der verlorenen kommt die naechste, solange der Archon oder ein Kreuzer lebt. Alpha und Beta werden bis zu 9-mal ersetzt, damit die Mission auch bei untaetigem Spieler endet. Gemessen: schiesst der Spieler nur Kleinschiffe ab und nie auf den Archon, faellt der Archon in jedem Lauf, Ende nach 163 bis 203 s; untaetig Ende nach 217 bis 229 s, Fracht verfehlt (Teilerfolg). Pruefung `F261 M42` scheitert auf v661.
+
+**M39 NICHT behoben, nicht nachgestellt.** Im echten Spiel auf dem Dev-Server (v661, eingebauter Browser auf Silvios PC) erscheinen beide Tunnel, aus 12 Spielerpositionen und in Einzelbildern ueber den ganzen Einsprung angesehen; 12 Durchlaeufe im Nachbau mit verschieden starken Spielern: immer gleicher, voller Einsprung (1,9 s) an derselben Stelle. Ausgeschlossen: falsche Einsprungdaten, Andockpartner, Verschieben waehrend des Sprungs, Ruckler beim ersten Zeichnen. Nicht ausgeschlossen: Verlust der Grafikkarten-Zeichenflaeche genau in dem Moment. Nichts auf Verdacht geaendert.
 
 ## F260 — Silvios Test von v660: Startmenü, M38, M40, M42 (29.12.2026), v661, Urteil offen
 

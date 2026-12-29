@@ -10141,6 +10141,21 @@ scenario('F260 M' + m + ': a wing of ours that is lost is replaced beside the pl
   }
   return r;`);
 
+scenario('F261 M42: bombers keep coming until the Archon falls', 'm=42', `
+  // every wing of bombers is shot down as it comes; twelve wings on, the next one still arrives
+  const r = {}; draw = ()=>{}; FS.step(100);
+  EV_FLAG['stage 2'] = EV_FLAG['stage 3'] = true;
+  let n = 0;
+  for(let k=0; k<9000; k+=10){
+    player.invT = 999; const ar = byId('AR')[0]; if(ar) ar.hp = ar.maxHp;
+    for(const e of enemies) if((e.type==='fighter'||e.type==='bomber') && !(e.warp>0)) e.hp = 0;
+    for(const a of allies) if(/^(DE|EP)/.test(a.uid||'') && !(a.warp>0)){ a.hp = 0; n = Math.max(n, +a.uid.slice(2)); }
+    FS.step(10); if(n >= 12) break;
+  }
+  r.archonStands = byId('AR').length === 1;
+  r.stillComing = n >= 12; r.log = 'wing ' + n;
+  return r;`);
+
 scenario('F259 M38: a Shivan on the hull strikes until the afterburner throws it off', 'm=38', `
   const r = {}; FS.step(200); draw = ()=>{};
   const calm = ()=>{ for(const e of enemies) if(!(e.warp>0)) e.hp = 0; eBullets.length = 0; player.invT = 999; };
