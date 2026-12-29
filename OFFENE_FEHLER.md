@@ -108,7 +108,7 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 - **M42:** Alpha und Beta kommen je viermal nach, bis die 122nd gefallen ist.
 - **Nachbau M38** (Ende 188 bis 243 s; Moreau und Idun fallen in jedem Lauf zwischen 25 und 53 s; starker Spieler rettet die Ratna meist, schwacher etwa jedes zweite Mal). Vier neue `fieldsim`-Szenarien „F260 …“, alle gegen v660 rot.
 
-- **Offen (Karte an Silvio, 29.12.2026):** M25, eigene Horus-Jäger beschießen die feindliche Lightning weiter, auch wenn ihr Triebwerk schon aus ist. Der Nachbau meldet das je nach Zufall (`pruefung:schonen`, auch schon in v660). Empfehlung: so lassen, sie muss fallen, damit die Mission weitergeht. Erst nach seiner Antwort `gewollt` eintragen und hochschieben.
+- **Entschieden (Karte, 29.12.2026):** M25, eigene Jäger beschießen einen feindlichen Kreuzer ohne Triebwerk weiter: „Ja, bis er zerstört ist“. Das Spiel bleibt wie es war, die Meldung ist in M25 als gewollt eingetragen.
 
 ## F259 — STR Runde 2: M38 bis M42 neu gebaut (29.12.2026), v660, Urteil offen
 
