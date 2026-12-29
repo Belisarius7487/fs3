@@ -91,6 +91,10 @@ function gunTarget(e, z, p, rng){
     const d = Math.hypot(t.x - p.x, t.y - p.y);
     if(d < bd || (d < rng && tagged(t) && !best)){ bd = d; best = t; }
   };
+  if(e.gunFocus) for(const id of String(e.gunFocus).split('>')){   // F260
+    for(const t of byId(id)) consider(t);
+    if(best) return best;
+  }
   if(mine){ for(const t of enemies) consider(t); }
   else {
     for(const a of allies) consider(a);

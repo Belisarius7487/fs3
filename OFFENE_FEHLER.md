@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F260 | **Silvios Test von v660**: STR-Knopf im Startmenü startet die Mission aus der Adresse; M38 mehr Angreifer auf Moreau, Idun und Repulse, die Abaddon feuert auf die beiden; M40 und M42 Nachschub für die Flügelmänner | v661 |
 | F259 | **STR Runde 2 neu gebaut (M38 He Who Rides the Tiger, M39 The Wait, M40 Hellfire, M41 The Return to Ross 128, M42 The Last Hurrah)** nach `/mnt/project-files/umbau/neubau/STR-Runde2-Entwurf.md` (Silvio „Dann los“, 29.12.2026), dazu der Shivaner auf dem Rumpf in M38. Messwerte und Abweichungen im Abschnitt F259 | v660 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
@@ -91,6 +92,23 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
+
+## F260 — Silvios Test von v660: Startmenü, M38, M40, M42 (29.12.2026), v661, Urteil offen
+
+- **Startmenü:** „Wir sind bereits im STR-Strang, aber ich muss auf den FS1-Button klicken, damit ich die in der Browseradresszeile angegebene STR-Mission starten kann.“
+- **M38:** „Die Idun und Moreau überleben bei mir leider. Wäre schön, wenn die Abaddon selbst auch auf die beiden feuern würde. Sobald die Ratna rausgeschleppt wurde, kommen leider auch keine Gegner mehr, sodass dem Spieler leicht langweilig werden könnte. Die Ratna scheint auch unverwundbar zu sein. Allgemein braucht es über die gesamte Mission verteilt mehr Schiffe, die die Repulse sowie die beiden Science Cruiser Idun und Moreau angreifen.“
+- **M40:** „Hier wäre es sinnvoll, wenn Nachschub für die eigenen Flügelmänner kommen würde, denn bei der Gegneranzahl sterben die zu schnell weg und der Spieler steht dann alleine da.“
+- **M42:** „Auch hier sind die eigenen Flügelmänner zu schnell abgeschossen und der Spieler steht dann alleine da, lange bevor die Bomber eintreffen.“
+
+**Gebaut in v661** (Generator `/mnt/project-files/umbau/neubau/gen_runde2_str.py`):
+- **Startmenü:** `titleStrand()` in `src/69_ark.js`: mit `?m=NN` ist die Karte des Strangs dieser Mission offen und startet sie; die FREESPACE-1-Karte startet dann ihren Strang ab M1. Ohne `m` bleibt alles wie bisher.
+- **M38:** Vishnu und Shivore kommen, bis Moreau und Idun gefallen sind (bis acht Mal), Kreuzer und Abaddon schon nach den ersten zwei Wellen statt nach vier. Die Abaddon springt bei x 800 / y 320 m ein statt bei 1550 m, damit ihre Geschütze (rund 300 m) die beiden erreichen; neues Einheitenfeld `gunFocus:'MO>ID>RE'` (`src/57x_guns.js`): zuerst Moreau und Idun, dann die Repulse. Rama, Indra (Bomben auf die Repulse) und Bheema (jede dritte Staffel auf die Repulse, jede dritte auf die Lambdas) kommen, bis die Mission wirklich endet, auch nach dem Absprung der Ratna. Kappa kommt, sobald die Abaddon lahmliegt, nicht erst nach der Ratna.
+- **Ratna:** verwundbar durch Schüsse. Kein Shivaner zielt auf sie (sie wollen sie entführen), aber Treffer der Kämpfe um sie herum zählen; im Nachbau kommt sie mit 35 bis 75 % Hülle weg. Trümmer schaden ihr nicht (`ignored`), sie allein kosteten sie sonst die ganze Hülle. Geht sie verloren, springen die Lambdas ab und die Mission endet (vorher schleppte Lambda 2 noch 80 s ins Leere).
+- **M40:** Alpha und Gamma kommen je dreimal nach, 3 s nach dem letzten Verlust direkt beim Spieler, und bleiben bei ihm. Beta und Delta (Bomber) kommen nicht nach, sonst gewinnt ein untätiger Spieler.
+- **M42:** Alpha und Beta kommen je viermal nach, bis die 122nd gefallen ist.
+- **Nachbau M38** (Ende 188 bis 243 s; Moreau und Idun fallen in jedem Lauf zwischen 25 und 53 s; starker Spieler rettet die Ratna meist, schwacher etwa jedes zweite Mal). Vier neue `fieldsim`-Szenarien „F260 …“, alle gegen v660 rot.
+
+- **Offen (Karte an Silvio, 29.12.2026):** M25, eigene Horus-Jäger beschießen die feindliche Lightning weiter, auch wenn ihr Triebwerk schon aus ist. Der Nachbau meldet das je nach Zufall (`pruefung:schonen`, auch schon in v660). Empfehlung: so lassen, sie muss fallen, damit die Mission weitergeht. Erst nach seiner Antwort `gewollt` eintragen und hochschieben.
 
 ## F259 — STR Runde 2: M38 bis M42 neu gebaut (29.12.2026), v660, Urteil offen
 

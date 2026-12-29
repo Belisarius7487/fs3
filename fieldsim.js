@@ -10112,6 +10112,35 @@ scenario('F249 a beam runs on past the edge of the picture behind its target', '
 // ── F259: STR round 2 rebuilt (v660), missions 38 to 42 ──────────────────
 // The endings are played by the stage 'nachbau'; here stand the new rules.
 // v659 fails every one of them.
+scenario('F260 start screen: the card of the mission in the address starts it', 'm=38', ARK_TOOLS + `
+  const r = {}; introSkip(); draw(); const c = window._titleCards;
+  const by = id => window._titleCards.find(q=>q.id===id);
+  r.strOpen = by('str').open === true; r.othersAsBefore = by('fs1').open && !by('fs2').open && !by('endless').open;
+  press(by('fs2')); r.locked = GS === 'title';
+  press(by('str')); r.startsStr = GS === 'playing' && wave === 38;
+  enterTitle(); introSkip(); draw(); if(by('fs1')) press(by('fs1')); r.fs1FromTheTop = GS === 'playing' && wave === 1;
+  return r;`, true);
+
+scenario('F260 M38: the Abaddon fires at the Moreau and the Idun, the Ratna can be hurt', 'm=38', `
+  const r = {}; draw = ()=>{}; FS.step(50); evFire({w:'einwarpen', wa:'AB', t:'x'});
+  const calm = ()=>{ player.invT = 999; for(const e of enemies) if(e.uid !== 'AB' && !(e.warp>0)) e.hp = 0; };
+  FS.step(1500); for(const i of ['MO','ID']) for(const a of byId(i)) a.hp = a.maxHp;
+  let k = 0; for(; k<4000 && (byId('MO').length || byId('ID').length); k+=10){ calm(); FS.step(10); }
+  r.bothFall = !byId('MO').length && !byId('ID').length; r.log = 'after ' + k/TICK_HZ + ' s';
+  const ra = byId('RA')[0], h = ra.hp; r.notUntouchable = !ra.unhurt && !ra.invuln;
+  return r;`);
+
+for(const [m, ids] of [[40, ['W','GA']], [42, ['W','BE']]])
+scenario('F260 M' + m + ': a wing of ours that is lost is replaced beside the player', 'm=' + m, `
+  const r = {}; draw = ()=>{}; FS.step(100);
+  for(const id of ${JSON.stringify(ids)}){
+    const n = id === 'W' ? 'WN2' : id + '2';
+    for(const a of byId(id)) a.hp = 0;
+    r[id + 'Back'] = FS.until(()=>{ player.invT = 999; return byId(n).length >= 3; }, 700) >= 0;
+    r[id + 'Near'] = byId(n).length > 0 && byId(n).every(a=>Math.hypot(a.x-player.x, a.y-player.y) < 260*FIELD_K);
+  }
+  return r;`);
+
 scenario('F259 M38: a Shivan on the hull strikes until the afterburner throws it off', 'm=38', `
   const r = {}; FS.step(200); draw = ()=>{};
   const calm = ()=>{ for(const e of enemies) if(!(e.warp>0)) e.hp = 0; eBullets.length = 0; player.invT = 999; };

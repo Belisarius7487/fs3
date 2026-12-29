@@ -114,6 +114,13 @@ function arkDemo(){
 
 // ── what the buttons do ──
 let ARK_REPLAY = false;                       // launchGame(): from mission 1, whatever ?m= says
+// F260: with ?m=NN in the address the card of that mission's own strand starts
+// it, ready or not; the other cards keep what they do.
+function titleStrand(){
+  const d = SCRIPT_ONE ? SCRIPT_WAVES[SCRIPT_ONE] : null;
+  if(!d) return 'fs1';
+  return ARK_OPEN[d.era] === undefined ? 'fs2' : d.era;
+}
 function arkStart(id){
   if(!ARK_OPEN[id]) return;
   ARK_REPLAY = true; try{ launchGame(); } finally { ARK_REPLAY = false; }
@@ -179,7 +186,7 @@ function arkKey(){ if(!arkSkip()) arkDo(ARK_END && !ARK_END.won ? 'retry' : 'fs1
 // The start screen: only a card that is open starts something.
 function titleClick(p){
   if(titleCtls){ titleCtls = false; return; }
-  for(const r of (window._titleCards||[])) if(r.open && arkInRect(p, r)){ toTitleOrLaunch(); return; }
+  for(const r of (window._titleCards||[])) if(r.open && arkInRect(p, r)){ if(r.id === titleStrand()) toTitleOrLaunch(); else arkStart(r.id); return; }
 }
 
 // ── drawing ──
@@ -380,8 +387,9 @@ function drawArkObjs(x, py, w, ph, pa, F, hot){
 // The four cards of the start screen.
 function drawTitleCards(){
   const cw = 176, g = 12, x0 = (W-4*cw-3*g)/2, y = 205, h = 200;
+  const mine = titleStrand();
   window._titleCards = ARK_ORDER.map(function(id, i){
-    const open = ARK_OPEN[id], x = x0+i*(cw+g), cx = x+cw/2, hv = open && hovering(x, y, cw, h);
+    const open = ARK_OPEN[id] || id === mine, x = x0+i*(cw+g), cx = x+cw/2, hv = open && hovering(x, y, cw, h);
     thPlate(x, y, cw, h, thRGBA(open ? 'raised' : 'panelBack', open ? 0.92 : 0.72), 12);
     if(open) thGlowPath(x, y, cw, h, 12, hv ? 1.5 : 1);
     if(id === 'endless'){                     // no emblem yet (Silvio is thinking about one)

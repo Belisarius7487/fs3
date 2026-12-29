@@ -436,7 +436,9 @@ function updateDebris(){
       }
     }
     if(!struck) for(const t of allies){
-      if(t.dead||t.warp>0||t.warpOut>0) continue;
+      // F260: a ship nobody aims at (ignored, the Ratna in M38) is lost to
+      // shots only - the wrecks of the fight beside her took her whole hull.
+      if(t.dead||t.warp>0||t.warpOut>0||t.ignored) continue;
       const tb=eBox(t);
       if(overlap(b[0],b[1],b[2],b[3],tb[0],tb[1],tb[2],tb[3]) && bulletOnHull(t,probe)){
         t.hp -= debRamDmg(d,impactBase(t)); hullHit(d.x,d.y); struck=true; break;
