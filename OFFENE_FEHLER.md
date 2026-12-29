@@ -32,9 +32,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F261 | **Silvios Test von v661**: M42 Bomber kommen, bis der Archon fällt (gebaut); **M39 Liliths ohne Warp-in: nicht nachstellbar, offen** (M38 „Spielt sich gut“) | v662 |
-| F260 | **Silvios Test von v660**: STR-Knopf im Startmenü startet die Mission aus der Adresse; M38 mehr Angreifer auf Moreau, Idun und Repulse, die Abaddon feuert auf die beiden; M40 und M42 Nachschub für die Flügelmänner | v661 |
-| F259 | **STR Runde 2 neu gebaut (M38 He Who Rides the Tiger, M39 The Wait, M40 Hellfire, M41 The Return to Ross 128, M42 The Last Hurrah)** nach `/mnt/project-files/umbau/neubau/STR-Runde2-Entwurf.md` (Silvio „Dann los“, 29.12.2026), dazu der Shivaner auf dem Rumpf in M38. Messwerte und Abweichungen im Abschnitt F259 | v660 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -93,67 +90,6 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
-
-## F261 — Silvios Test von v661: M39, M42 (29.12.2026), v662, Urteil offen
-
-- **M38:** „Spielt sich gut.“
-- **M39:** „Die beiden Liliths hatten bei mir gerade keine Warp-in Animation, sondern tauchten einfach aus dem Nichts auf.“
-- **M42:** „Die Archeron ist leider auch diesmal entkommen, weil irgendwann keine Bomber mehr übrig waren.“ (gemeint: der Archon)
-
-**Gebaut in v662 (nur M42):** Bomberstaffeln zu je 4 statt 3 Maschinen, bis zu 20 statt 6 Staffeln je Gruppe (Delta, Epsilon), 3 s nach der verlorenen kommt die naechste, solange der Archon oder ein Kreuzer lebt. Alpha und Beta werden bis zu 9-mal ersetzt, damit die Mission auch bei untaetigem Spieler endet. Gemessen: schiesst der Spieler nur Kleinschiffe ab und nie auf den Archon, faellt der Archon in jedem Lauf, Ende nach 163 bis 203 s; untaetig Ende nach 217 bis 229 s, Fracht verfehlt (Teilerfolg). Pruefung `F261 M42` scheitert auf v661.
-
-**M39 NICHT behoben, nicht nachgestellt.** Im echten Spiel auf dem Dev-Server (v661, eingebauter Browser auf Silvios PC) erscheinen beide Tunnel, aus 12 Spielerpositionen und in Einzelbildern ueber den ganzen Einsprung angesehen; 12 Durchlaeufe im Nachbau mit verschieden starken Spielern: immer gleicher, voller Einsprung (1,9 s) an derselben Stelle. Ausgeschlossen: falsche Einsprungdaten, Andockpartner, Verschieben waehrend des Sprungs, Ruckler beim ersten Zeichnen. Nicht ausgeschlossen: Verlust der Grafikkarten-Zeichenflaeche genau in dem Moment. Nichts auf Verdacht geaendert.
-
-## F260 — Silvios Test von v660: Startmenü, M38, M40, M42 (29.12.2026), v661, Urteil offen
-
-- **Startmenü:** „Wir sind bereits im STR-Strang, aber ich muss auf den FS1-Button klicken, damit ich die in der Browseradresszeile angegebene STR-Mission starten kann.“
-- **M38:** „Die Idun und Moreau überleben bei mir leider. Wäre schön, wenn die Abaddon selbst auch auf die beiden feuern würde. Sobald die Ratna rausgeschleppt wurde, kommen leider auch keine Gegner mehr, sodass dem Spieler leicht langweilig werden könnte. Die Ratna scheint auch unverwundbar zu sein. Allgemein braucht es über die gesamte Mission verteilt mehr Schiffe, die die Repulse sowie die beiden Science Cruiser Idun und Moreau angreifen.“
-- **M40:** „Hier wäre es sinnvoll, wenn Nachschub für die eigenen Flügelmänner kommen würde, denn bei der Gegneranzahl sterben die zu schnell weg und der Spieler steht dann alleine da.“
-- **M42:** „Auch hier sind die eigenen Flügelmänner zu schnell abgeschossen und der Spieler steht dann alleine da, lange bevor die Bomber eintreffen.“
-
-**Gebaut in v661** (Generator `/mnt/project-files/umbau/neubau/gen_runde2_str.py`):
-- **Startmenü:** `titleStrand()` in `src/69_ark.js`: mit `?m=NN` ist die Karte des Strangs dieser Mission offen und startet sie; die FREESPACE-1-Karte startet dann ihren Strang ab M1. Ohne `m` bleibt alles wie bisher.
-- **M38:** Vishnu und Shivore kommen, bis Moreau und Idun gefallen sind (bis acht Mal), Kreuzer und Abaddon schon nach den ersten zwei Wellen statt nach vier. Die Abaddon springt bei x 800 / y 320 m ein statt bei 1550 m, damit ihre Geschütze (rund 300 m) die beiden erreichen; neues Einheitenfeld `gunFocus:'MO>ID>RE'` (`src/57x_guns.js`): zuerst Moreau und Idun, dann die Repulse. Rama, Indra (Bomben auf die Repulse) und Bheema (jede dritte Staffel auf die Repulse, jede dritte auf die Lambdas) kommen, bis die Mission wirklich endet, auch nach dem Absprung der Ratna. Kappa kommt, sobald die Abaddon lahmliegt, nicht erst nach der Ratna.
-- **Ratna:** verwundbar durch Schüsse. Kein Shivaner zielt auf sie (sie wollen sie entführen), aber Treffer der Kämpfe um sie herum zählen; im Nachbau kommt sie mit 35 bis 75 % Hülle weg. Trümmer schaden ihr nicht (`ignored`), sie allein kosteten sie sonst die ganze Hülle. Geht sie verloren, springen die Lambdas ab und die Mission endet (vorher schleppte Lambda 2 noch 80 s ins Leere).
-- **M40:** Alpha und Gamma kommen je dreimal nach, 3 s nach dem letzten Verlust direkt beim Spieler, und bleiben bei ihm. Beta und Delta (Bomber) kommen nicht nach, sonst gewinnt ein untätiger Spieler.
-- **M42:** Alpha und Beta kommen je viermal nach, bis die 122nd gefallen ist.
-- **Nachbau M38** (Ende 188 bis 243 s; Moreau und Idun fallen in jedem Lauf zwischen 25 und 53 s; starker Spieler rettet die Ratna meist, schwacher etwa jedes zweite Mal). Vier neue `fieldsim`-Szenarien „F260 …“, alle gegen v660 rot.
-
-- **Entschieden (Karte, 29.12.2026):** M25, eigene Jäger beschießen einen feindlichen Kreuzer ohne Triebwerk weiter: „Ja, bis er zerstört ist“. Das Spiel bleibt wie es war, die Meldung ist in M25 als gewollt eingetragen.
-
-## F259 — STR Runde 2: M38 bis M42 neu gebaut (29.12.2026), v660, Urteil offen
-
-Silvio: „Dann los“ (29.12.2026). Entwurf `/mnt/project-files/umbau/neubau/STR-Runde2-Entwurf.md`,
-Generator der fünf Missionen `gen_runde2_str.py` daneben. Seine Entscheidungen vom 29.12.:
-M39 drei Konvois; M40 Monitor als Wrack ohne Knopf; M38 Lambda schleppt die Ratna zum
-Knoten; echte Bomben für Indra (M38), Asura und Indra (M40); M40 und M41 bleiben
-offen, wenn der Spieler nichts tut („Ja, offen lassen“).
-
-**M38, Shivaner auf dem Rumpf** (Silvio: „landeten Shivaner auf den Schiffen der
-verschiedenen Flügelmänner. Diese bekam man nur durch das Auslösen des Nachbrenners
-wieder vom Schiff“): Wirkung `shivaner` mit der Kennung einer Staffel oder `player`,
-Code in `src/68_shivan.js`. Schläge 12 %, 26 %, Rest der Hülle nach 1, 4 und 7 s, Ton der
-vorhandene Hüllentreffer (Silvio). Flügelmänner zünden selbst. Modell `shivanlive`
-(STR-Mod) als ZIP `/mnt/project-files/str/v660-modelle.zip`, ohne ZIP ist er unsichtbar.
-
-**Enden im Nachbau** (starker / schwacher / untätiger Spieler, Roboter schießen
-schneller als ein Mensch): M38 207/206/178 s, M39 56/63/146 s, M40 25/26 s/offen,
-M41 37/76 s/offen, M42 56/83/173 s. Längste Zeit ohne Gegner 4 s.
-
-**Abweichungen vom Entwurf (nur Zahl der Schiffe oder nötig für den Ablauf):**
-- M38: Vishnu und Shivore je 5 statt 3, damit Moreau und Idun im Kampf fallen; Bheema je
-  7, Iota je 5, Kappa je 6 und beide Staffeln zugleich, damit die lahmgelegte Abaddon
-  wirklich sinkt. Ab Ankunft der Abaddon kann niemand mehr auf die Ratna schießen.
-- M39: Krishna, Surya und Durja kommen je ein zweites Mal; die Hostiles zählen 39 statt 27.
-  Auch ein untätiger Spieler bekommt oft alle drei Konvois, seine Flügelmänner
-  schießen sie ab. Die Abholer springen an der Stelle ihres Frachters ein.
-- M42: die Shivaner der ersten Stufe wehren sich, sobald sie beschossen werden. Die
-  Stufen kommen spätestens nach 60, 45 und 60 s, damit es nie hängt; sechs Bomberstaffeln.
-
-**Allgemeine Regeln, die dabei behoben wurden:** ein Bomber mit Auftrag gegen ein
-Subsystem schießt seine Stilettos darauf (vorher gar nicht); solange die Tarnung hält,
-feuern auch die Geschütze der Großen nicht; Schiffe, die im EMP-Feld verborgen sind,
-tragen keinen Auftragsrahmen; abgesprungene Schiffe zählen nicht als Abschuss.
 
 ## F217 — Lieferung auf festem Grund (18.12.2026)
 
