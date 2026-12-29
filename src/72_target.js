@@ -347,7 +347,7 @@ function missionMark(e){
 }
 function drawMissionMark(e){
   const word = missionMark(e); if(!word) return;
-  if(e.dead || e.warp > 0 || e.captured) return;
+  if(e.dead || e.hidden || e.warp > 0 || e.captured) return;   // hidden: on no sensor (F259)
   if(e.behind && !e._past) return;      // F257: nothing to see of her yet
   // F214 (Silvio 17.12.2026, M9: "wenn Frachter bereits einen blauen Protect
   // Rahmen haben, dann muessen daran angedockte Frachtcontainer nicht

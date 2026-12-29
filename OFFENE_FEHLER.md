@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F259 | **STR Runde 2 neu gebaut (M38 He Who Rides the Tiger, M39 The Wait, M40 Hellfire, M41 The Return to Ross 128, M42 The Last Hurrah)** nach `/mnt/project-files/umbau/neubau/STR-Runde2-Entwurf.md` (Silvio „Dann los“, 29.12.2026), dazu der Shivaner auf dem Rumpf in M38. Messwerte und Abweichungen im Abschnitt F259 | v660 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -90,6 +91,40 @@ nach rechts fährt und am Bildrand herauswarpt, meldet nichts. Ursache
 | — | `fieldsim`-Szenario „v202: Fenris beams, points, calls, docked jumps, wingmen, AI fire" (`m=1`) ist in fünf Punkten rot. **Besteht wortgleich schon in v389**, also vor F159; es stammt aus v202, von vor dem Neubau der Mission 1 als FS1-Mission. Am 28.11.2026 aufgefallen. Noch nicht untersucht |
 
 **Ältere Abschnitte** — alles, was oben in der Lage keinen Eintrag hat, auch die abgenommenen Punkte F168, F170, F171, F172, F173 — stehen seit dem 5.12.2026 in `archiv/OFFENE_FEHLER_ARCHIV.md`. Sie sind Historie und werden nur gelesen, wenn ein Punkt ausdrücklich darauf verweist (Silvio, 5.12.2026: aufräumen, damit jede Sitzung weniger einlesen muss).
+
+## F259 — STR Runde 2: M38 bis M42 neu gebaut (29.12.2026), v660, Urteil offen
+
+Silvio: „Dann los“ (29.12.2026). Entwurf `/mnt/project-files/umbau/neubau/STR-Runde2-Entwurf.md`,
+Generator der fünf Missionen `gen_runde2_str.py` daneben. Seine Entscheidungen vom 29.12.:
+M39 drei Konvois; M40 Monitor als Wrack ohne Knopf; M38 Lambda schleppt die Ratna zum
+Knoten; echte Bomben für Indra (M38), Asura und Indra (M40); M40 und M41 bleiben
+offen, wenn der Spieler nichts tut („Ja, offen lassen“).
+
+**M38, Shivaner auf dem Rumpf** (Silvio: „landeten Shivaner auf den Schiffen der
+verschiedenen Flügelmänner. Diese bekam man nur durch das Auslösen des Nachbrenners
+wieder vom Schiff“): Wirkung `shivaner` mit der Kennung einer Staffel oder `player`,
+Code in `src/68_shivan.js`. Schläge 12 %, 26 %, Rest der Hülle nach 1, 4 und 7 s, Ton der
+vorhandene Hüllentreffer (Silvio). Flügelmänner zünden selbst. Modell `shivanlive`
+(STR-Mod) als ZIP `/mnt/project-files/str/v660-modelle.zip`, ohne ZIP ist er unsichtbar.
+
+**Enden im Nachbau** (starker / schwacher / untätiger Spieler, Roboter schießen
+schneller als ein Mensch): M38 207/206/178 s, M39 56/63/146 s, M40 25/26 s/offen,
+M41 37/76 s/offen, M42 56/83/173 s. Längste Zeit ohne Gegner 4 s.
+
+**Abweichungen vom Entwurf (nur Zahl der Schiffe oder nötig für den Ablauf):**
+- M38: Vishnu und Shivore je 5 statt 3, damit Moreau und Idun im Kampf fallen; Bheema je
+  7, Iota je 5, Kappa je 6 und beide Staffeln zugleich, damit die lahmgelegte Abaddon
+  wirklich sinkt. Ab Ankunft der Abaddon kann niemand mehr auf die Ratna schießen.
+- M39: Krishna, Surya und Durja kommen je ein zweites Mal; die Hostiles zählen 39 statt 27.
+  Auch ein untätiger Spieler bekommt oft alle drei Konvois, seine Flügelmänner
+  schießen sie ab. Die Abholer springen an der Stelle ihres Frachters ein.
+- M42: die Shivaner der ersten Stufe wehren sich, sobald sie beschossen werden. Die
+  Stufen kommen spätestens nach 60, 45 und 60 s, damit es nie hängt; sechs Bomberstaffeln.
+
+**Allgemeine Regeln, die dabei behoben wurden:** ein Bomber mit Auftrag gegen ein
+Subsystem schießt seine Stilettos darauf (vorher gar nicht); solange die Tarnung hält,
+feuern auch die Geschütze der Großen nicht; Schiffe, die im EMP-Feld verborgen sind,
+tragen keinen Auftragsrahmen; abgesprungene Schiffe zählen nicht als Abschuss.
 
 ## F217 — Lieferung auf festem Grund (18.12.2026)
 

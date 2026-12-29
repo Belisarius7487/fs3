@@ -252,6 +252,7 @@ function draw(){
       if(typeof f3dPlayer === 'function') f3dPlayer(player.ship,player.x|0,player.y|0,playerSc()*_js,_pf,player.ang||0);
       ctx.globalAlpha = 1;
       if(_js>=1) drawPlayerShield();
+      if(SHV.length) shvDrawFree();     // F259
       drawJumpVortex();
     }
   }catch(ep2){ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
@@ -1143,7 +1144,7 @@ function objMetaFields(m){
   // coloured like a destroy order.
   // F163: the node a hint button counts the distance down to.
   return {kurz:m.kurz||'', zu:m.zu||'', sub:m.sub||'', soll:m.soll||0,
-          zaehl:m.zaehl||'', col:m.col||'', knoten:m.knoten||'', teil:m.teil||0, subs:m.subs||'', stT:fc};
+          zaehl:m.zaehl||'', col:m.col||'', knoten:m.knoten||'', teil:m.teil||0, subs:m.subs||'', frei:!!m.frei, stT:fc};
 }
 // The counters a button may show. Both tallies are the ones the triggers
 // 'gerettet' and 'entkommen' already read; nothing new is counted here.
@@ -1342,6 +1343,7 @@ function objAutoState(o){
 // result the mission corrects later is corrected in the points as well.
 const OBJ_PTS_MAIN = 1000, OBJ_PTS_SIDE = 500;
 function objPts(o){
+  if(o.frei) return 0;                  // F259 (M38): a help for the player, not an order
   const full = o.side ? OBJ_PTS_SIDE : OBJ_PTS_MAIN;
   return o.st === 'done' ? full : (o.st === 'part' ? full/2 : 0);
 }
@@ -1357,6 +1359,7 @@ function mlogPayObjectives(now){
     // still call it a partial success (M5: the Plato is lost, her crew not yet).
     if(!now && o.auto && !o.autoUsed && !o.side && o.st === 'fail' && !waveOver &&
        EV.some(function(ev){ return ev.w === 'zielteil' && !ev.done; })) continue;
+    if(o.frei){ o.paid = 0; o.paidSt = o.st; continue; }
     const p = objPts(o);
     score = Math.max(0, score + p - (o.paid||0));
     o.paid = p; o.paidSt = o.st;

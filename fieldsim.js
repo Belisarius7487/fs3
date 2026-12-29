@@ -8668,347 +8668,9 @@ scenario('F173 M36: nothing new jumps in once the Einstein is gone', 'm=34', `
 const F174_SEEN = `const seen = {}, log = [];
   const note = k=>{ if(seen[k]===undefined){ seen[k] = Math.round(fc/TICK_HZ); log.push(seen[k]+'s '+k); } };`;
 
-scenario('F174 M40: engines go with the first hit, nobody aims at the Ratna', 'm=38', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const r = {};
-  FS.step(30);
-  r.strand = currentEra==='str' && missionOrig===6;
-  r.ratnaIgnored = byId('RA').length===1 && byId('RA')[0].ignored===true;
-  r.ratnaButton = !!main() && main().kurz==='Ratna';
-  r.noTransportButtonYet = !MLOG.objs.some(o=>o.kurz==='Shivan Transport');
-  r.noLambdaButtonYet = !MLOG.objs.some(o=>/^Lambda/.test(o.kurz||''));
-  const mo = byId('MO')[0];
-  r.underWayAtStart = !mo.still;
-  // Nothing on the Shivan side ever picks the Ratna, the Abaddon neither.
-  let aimed = 0, k = 0;
-  for(; k<9000; k+=10){ FS.step(10);
-    const ra = byId('RA')[0];
-    for(const e of enemies) if(ra && (e.target===ra || e.tgt===ra || e._tgt===ra)) aimed++;
-    if(ra && capGunTarget && byId('AB')[0]){ const t = capGunTarget(byId('AB')[0]); if(t===ra) aimed++; }
-    for(const id of ['MO','ID','RA']){ const u = byId(id)[0]; if(u && u.still) note(id+' stopped'); }
-    if(byId('AB').length) note('Abaddon in');
-  }
-  r.log = log;
-  r.neverAimedAt = aimed===0;
-  // One after the other, not all at once; the Ratna at the latest with the Abaddon.
-  // Silvio: "nach und nach, nicht jedes gleichzeitig" - DRIVE_GAP apart.
-  const st = ['MO','ID','RA'].map(id=>seen[id+' stopped']).filter(x=>x!==undefined).sort((a,b)=>a-b);
-  r.enginesOneByOne = st.length===3 && st[1]-st[0] >= DRIVE_GAP-1 && st[2]-st[1] >= DRIVE_GAP-1;
-  r.ratnaStopsWithTheAbaddon = seen['RA stopped']!==undefined && seen['RA stopped'] <= seen['Abaddon in'] + 2*DRIVE_GAP + 1;
-  r.abaddonButton = !!MLOG.objs.find(o=>o.kurz==='Abaddon' && o.side==='bonus');
-  return r;`);
-
-scenario('F174 M40: a transport that finishes boarding takes the Ratna - failure', 'm=38', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const r = {};
-  // Moreau and Idun down: the Repulse and the first transport come.
-  FS.step(50); kill(['MO','ID']);
-  r.repulseComes = FS.until(()=>byId('RE').length>0, 2000) >= 0;
-  const t0 = FS.until(()=>byId('Z1').length>0 && !(byId('Z1')[0].warp>0), 2000);
-  const z = byId('Z1')[0], ra = byId('RA')[0];
-  r.oneButtonForHer = MLOG.objs.filter(o=>o.kurz==='Shivan Transport').length===1;
-  r.comesInOffTheRatna = !!z && Math.hypot(z.x-ra.x, z.y-ra.y)/FIELD_K > 150;
-  // Nothing can touch her here: what happens when the boarding is done.
-  z.invuln = true;
-  let k = 0, lostSeen = false, minDone = 9;
-  for(; k<20000 && !EV_DOCK['Z1']; k+=10){ z.hp = z.maxHp; FS.step(10);
-    if(ra._boardBy){ const p = bracketProgress(ra); if(p && p.kind==='lost') lostSeen = true; } }
-  r.boardedAtSec = EV_DOCK['Z1'] ? Math.round(k/TICK_HZ) : -1;
-  r.bracketsTurnRed = lostSeen;
-  r.secondNeverCame = !EV_SEEN['Z2'] && !byId('Z2').length;
-  r.goesWithHer = ra.warpOut > 0 && z.warpOut > 0 && z.dockedOn===ra;
-  r.facingSame = dkRight(ra) === dkRight(z);
-  r.taken = !!EV_TAKEN['RA'];
-  r.failure = !!main() && main().st==='fail';
-  // Nobody else jumps in at the end (Silvio, 4.12.2026).
-  const before = new Set(enemies.concat(allies));
-  FS.step(400);
-  const fresh = enemies.concat(allies).filter(o=>!before.has(o) && o.type!=='bullet' && !o.debris && o.uid);
-  r.newcomers = fresh.map(o=>o.uid).join(',');
-  r.nothingJumpsIn = fresh.length===0 && !EV_SEEN['L1'] && !EV_SEEN['L2'] && !EV_SEEN['Z2'];
-  r.ends = FS.until(()=>waveOver, 3000) >= 0;
-  return r;`);
-
-scenario('F174 M40: Lambda 1 takes her out, Lambda 2 never comes', 'm=38', `
-  ${STR_MAIN}
-  const r = {};
-  FS.step(50); kill(['MO','ID']);
-  FS.until(()=>byId('Z1').length>0 && !(byId('Z1')[0].warp>0), 2000);
-  kill(['Z1']);
-  r.nextTransportAfterAKill = FS.until(()=>byId('Z2').length>0, 600) >= 0;
-  r.lambda1Comes = FS.until(()=>byId('L1').length>0, 600) >= 0;
-  r.lambda1Button = MLOG.objs.some(o=>o.kurz==='Lambda 1');
-  // The transports kept off; Lambda 1 kept whole.
-  let k = 0;
-  for(; k<30000 && !EV_DOCK['L1']; k+=10){ keep(['L1','RA']);
-    for(const e of enemies) if(/^Z\\d$/.test(e.uid) && !(e.warp>0)) e.hp = 0;
-    FS.step(10); }
-  r.dockedAtSec = EV_DOCK['L1'] ? Math.round(k/TICK_HZ) : -1;
-  r.success = !!main() && main().st==='done';
-  FS.step(600);
-  r.noLambda2 = !EV_SEEN['L2'] && !MLOG.objs.some(o=>o.kurz==='Lambda 2');
-  r.noTransportAfter = !enemies.some(e=>/^Z\\d$/.test(e.uid||''));
-  r.ends = FS.until(()=>waveOver, 3000) >= 0;
-  return r;`);
-
-scenario('F174 M40: Lambda 1 lost - Lambda 2 comes', 'm=38', `
-  ${STR_MAIN}
-  const r = {};
-  FS.step(50); kill(['MO','ID']);
-  FS.until(()=>byId('Z1').length>0 && !(byId('Z1')[0].warp>0), 2000);
-  kill(['Z1']);
-  FS.until(()=>byId('L1').length>0 && !(byId('L1')[0].warp>0), 900);
-  kill(['L1']);
-  r.lambda2Comes = FS.until(()=>byId('L2').length>0, 600) >= 0;
-  r.lambda1Red = (MLOG.objs.find(o=>o.kurz==='Lambda 1')||{}).st==='fail';
-  r.lambda2Button = MLOG.objs.some(o=>o.kurz==='Lambda 2');
-  return r;`);
-
-scenario('F174 M40: an idle player (measured)', 'm=38', `
-  ${STR_MAIN}
-  const r = {};
-  let k = 0;
-  for(; k<60000 && !waveOver; k+=5){ player.invT = 999; FS.step(5); }
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.result = main() ? main().st : 'none';
-  r.moreauAndIdunFell = !byId('MO').length && !byId('ID').length;
-  r.buttons = MLOG.objs.map(o=>o.kurz+':'+o.st).join(', ');
-  r.ends = waveOver;
-  return r;`);
-
-scenario('F174 M41: Scorpions, then the convoy; Omega and Theta after their freighters', 'm=39', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const r = {};
-  FS.step(30);
-  r.zeus = player.ship==='bozeus';
-  r.sentries = byId('SG').length===4 && byId('SG').every(s=>allies.indexOf(s)>=0);
-  r.firstScorpions = FS.until(()=>byId('W1').length===4, 300) >= 0;
-  r.noConvoyYet = !EV_SEEN['F1'];
-  FS.until(()=>{ kill(['W1']); return !byId('W1').length && EV_SEEN['W1']; }, 600);
-  r.convoyComes = FS.until(()=>byId('F1').length===1 && byId('F5').length===1 && byId('Y2').length===1, 900) >= 0;
-  // F177 (v435): a rider warps in on its carrier's clock
-  FS.until(()=>byId('F4').length && byId('C4').length && byId('F4')[0].warp > 0 && byId('C4')[0].warp > 0, 300, false);
-  r.riderWarpsOnHerClock = byId('F4')[0].warp > 0 && byId('C4')[0].warp === byId('F4')[0].warp && byId('C4')[0].warpMax === byId('F4')[0].warpMax;
-  FS.until(()=>byId('C1').length && byId('C5').length, 300);
-  r.cargoAboard = ['C1','C2','C3','C4','C5'].every(id=>byId(id).length===1);
-  r.shipsMatchOriginal = byId('F1')[0].img==='frmephisto' && byId('F4')[0].img==='frasmodeus' && byId('C1')[0].img==='fcsc5' && byId('C4')[0].img==='fcsac2';
-  // F177 (v433): a container lies the way up ITS CARRIER needs while it rides,
-  // measured on the living ships (v432 had it turned for the Poseidon, so the
-  // SAC 2 lay through the Asmodeus' hull).
-  FS.step(30);
-  r.sac2OnAsmodeusNotTurned = byId('C4')[0].rollC === 1 && byId('C5')[0].rollC === 1;
-  r.sac2AboveHerDeck = byId('C4')[0].y < byId('F4')[0].y;
-  r.noRescuerYet = !EV_SEEN['O1'] && !EV_SEEN['T1'];
-  r.buttonPerShip = ['SFr Jazera','SFr Carnifex','SFr Ephael','SFr Faust','SFr Lalitha','ST Aedax','ST Samoud'].every(n=>MLOG.objs.some(o=>o.kurz===n));
-  FS.until(()=>byId('F1').concat(byId('F2'),byId('F3'),byId('F4'),byId('F5')).every(f=>!(f.warp>0)), 600);
-  kill(['F1','F2','F3']); FS.step(20);
-  r.omegaComes = FS.until(()=>byId('O1').length && byId('O2').length && byId('O3').length, 900) >= 0;
-  r.noThetaYet = !EV_SEEN['T1'];
-  kill(['F4','F5']); FS.step(20);
-  r.sac2NotTurnedForPoseidonOnceLoose = byId('C4')[0].rollC === 1;
-  r.thetaComes = FS.until(()=>byId('T1').length && byId('T2').length, 900) >= 0;
-  r.cargoButton = (MLOG.objs.find(o=>o.kurz==='Cargo')||{}).soll===5;
-  let k = 0;
-  const R = ['O1','O2','O3','T1','T2'], C = ['C1','C2','C3','C4','C5'];
-  for(; k<30000 && !R.every(id=>EV_LEFT[id]); k+=10){ keep(R.concat(C)); FS.killSmall(); FS.step(10); }
-  r.rescuersOutAtSec = R.every(id=>EV_LEFT[id]) ? Math.round(k/TICK_HZ) : -1;
-  FS.step(300);
-  const cb = MLOG.objs.find(o=>o.kurz==='Cargo');
-  r.secured = cb ? objTally(cb).n : -1;
-  r.fiveSecured = !!cb && objTally(cb).n===5;
-  return r;`);
-
-scenario('F180 M41: a container lost before pickup - her rescuer jumps out, the mission ends', 'm=39', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const r = {};
-  FS.step(30);
-  FS.until(()=>{ kill(['W1']); return !byId('W1').length && EV_SEEN['W1']; }, 600);
-  FS.until(()=>byId('F1').length===1 && byId('F5').length===1 && byId('Y2').length===1, 900);
-  FS.until(()=>byId('F1').concat(byId('F2'),byId('F3'),byId('F4'),byId('F5')).every(f=>!(f.warp>0)), 600);
-  kill(['F1','F2','F3','F4','F5']); FS.step(20);
-  FS.until(()=>byId('O1').length && byId('T1').length, 1200);
-  // Silvio, 8.12.2026: a container that should be fetched is destroyed, and the
-  // allied freighter drives from left to right for ever.
-  kill(['C1']); kill(['C4']);
-  let k = 0;
-  for(; k<9000 && !(EV_LEFT['O1'] && EV_LEFT['T1']); k+=10){ keep(['O2','O3','T2','C2','C3','C5']); FS.killSmall(); FS.step(10); }
-  r.omegaLeavesEmpty = !!EV_LEFT['O1'];
-  r.thetaLeavesEmpty = !!EV_LEFT['T1'];
-  r.leftAfterSec = Math.round(k/TICK_HZ);
-  return r;`);
-
-scenario('F180 M41: every button takes its own result as soon as it is settled', 'm=39', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const r = {};
-  const st = n => (MLOG.objs.find(o=>o.kurz===n)||{}).st;
-  FS.step(30);
-  FS.until(()=>{ kill(['W1']); return !byId('W1').length && EV_SEEN['W1']; }, 600);
-  FS.until(()=>byId('F1').length===1 && byId('F5').length===1 && byId('Y2').length===1, 900);
-  FS.until(()=>byId('F1').concat(byId('F2'),byId('F3'),byId('F4'),byId('F5')).every(f=>!(f.warp>0)), 600);
-  r.openBefore = st('SFr Jazera')==='open' && st('ST Aedax')==='open';
-  kill(['F1']); kill(['Y1']); FS.step(20);
-  r.destroyGreen = st('SFr Jazera')==='done' && st('ST Aedax')==='done';
-  kill(['F2','F3','F4','F5']); FS.step(20);
-  FS.until(()=>byId('O1').length && byId('T1').length, 1200);
-  kill(['C1']);
-  let k = 0;
-  for(; k<9000 && !(EV_LEFT['O1']); k+=10){ keep(['O2','O3','T1','T2','C2','C3','C4','C5']); FS.killSmall(); FS.step(10); }
-  r.omegaEmptyRed = st('Omega 1')==='fail';
-  for(; k<30000 && !(EV_LEFT['O2'] && EV_LEFT['T1']); k+=10){ keep(['O2','O3','T1','T2','C2','C3','C4','C5']); FS.killSmall(); FS.step(10); }
-  r.omegaLoadedGreen = st('Omega 2')==='done';
-  r.thetaLoadedGreen = st('Theta 1')==='done';
-  return r;`);
-
-scenario('F174 M41: a realistic player (measured, to the end)', 'm=39', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const r = {};
-  const born = {};
-  let k = 0;
-  for(; k<80000 && !waveOver; k+=10){ FS.step(10);
-    if(k%200===0) FS.killSmall();
-    for(const e of enemies){ if(!e.uid || e.warp>0) continue;
-      const key = e.uid; if(born[key]===undefined) born[key] = fc;
-      if(/^[FY]\\d$/.test(e.uid) && fc-born[key] > 12*TICK_HZ) e.hp = 0; }
-    for(const id of ['O1','O2','O3','T1','T2']) if(EV_LEFT[id]) note(id+' out');
-  }
-  r.log = log;
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.buttons = MLOG.objs.map(o=>o.kurz+':'+o.st+(o.soll?' '+objTally(o).n+'/'+o.soll:'')).join(', ');
-  r.success = !!main() && main().st==='done';
-  r.ends = waveOver;
-  return r;`);
-
-scenario('F174 M42: the Monitor lost - failure', 'm=40', `
-  ${STR_MAIN}
-  const r = {};
-  r.monitorButton = FS.until(()=>MLOG.objs.some(o=>o.kurz==='Monitor'), 600) >= 0;
-  r.hellfireUnderWay = byId('H1').length===1 && !byId('H1')[0].still;
-  kill(['MN']);
-  FS.until(()=>!byId('MN').length, 600);
-  FS.step(30);
-  r.mainState = main() ? main().st : 'none';
-  r.failure = !!main() && main().st==='fail';
-  r.ends = FS.until(()=>waveOver, 3000) >= 0;
-  return r;`);
-
-scenario('F174 M42: a realistic player (measured, to the end)', 'm=40', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const r = {};
-  FS.step(30);
-  const x0 = byId('H2')[0].x;
-  let k = 0;
-  for(; k<60000 && !waveOver; k+=10){ FS.step(10);
-    if(k%200===0) FS.killSmall();
-    for(const id of ['H1','H2','H3','H4']){ if(EV_LEFT[id]) note(id+' escaped'); else if(!byId(id).length) note(id+' down'); }
-    if(byId('LE').length) note('Leto in');
-    if(!byId('MN').length) note('Monitor down');
-    if(k===6000){ const h = byId('H2')[0]; r.cainSpeedPerSec = h ? Math.round((h.x-x0)/(6000/TICK_HZ)/FIELD_K*10)/10 : -1; }
-  }
-  r.log = log;
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.buttons = MLOG.objs.map(o=>o.kurz+':'+o.st+(o.soll?' '+objTally(o).n+'/'+o.soll:'')).join(', ');
-  r.ends = waveOver;
-  return r;`);
-
-scenario('F174 M43: unknowns hold fire until a cruiser is scanned', 'm=41', `
-  ${STR_MAIN}
-  const r = {};
-  FS.step(100);
-  const c1 = byId('C1')[0], c2 = byId('C2')[0];
-  r.loki = player.ship==='filoki';
-  r.readNeutral = neutralLike(c1) && neutralLike(c2) && coverHolds();
-  r.stayPut = Math.abs(c1.x/FIELD_K - 520) < 30;
-  let shots = 0, k = 0; const hp0 = allies.reduce((n,a)=>n+a.hp,0);
-  for(; k<1200; k+=10){ FS.step(10); for(const b of eBullets) if(!b._seen){ b._seen = 1; shots++; } }
-  r.quietWhileHidden = shots===0;
-  // The first scan gives the squadron away.
-  c1.scanned = true; FS.step(20);
-  r.coverBlown = !coverHolds();
-  r.cruisersLockable = !c1.noTarget && !c2.noTarget;
-  r.wingsAnswer = FS.until(()=>byId('TY').length>0, 400) >= 0;
-  r.notOverYet = !waveOver;
-  c2.scanned = true; FS.step(20);
-  r.orderDone = !!main() && main().st==='done';
-  r.goesOnUntilTheWingsAreDown = (FS.step(200), !waveOver);
-  r.ends = FS.until(()=>waveOver, 6000, true) >= 0;
-  return r;`);
-
-scenario('F174 M43: a cruiser lost unscanned - failure', 'm=41', `
-  ${STR_MAIN}
-  const r = {};
-  FS.step(100);
-  // Shot at, the cover goes, and she can be shot down before the scan.
-  blowCover(); FS.step(20);
-  byId('C1')[0].hp = 0;
-  r.sheGoes = FS.until(()=>!byId('C1').length, 600) >= 0;
-  FS.step(30);
-  r.mainState = main() ? main().st : 'none';
-  r.failure = !!main() && main().st==='fail';
-  r.ends = FS.until(()=>waveOver, 3000) >= 0;
-  return r;`);
-
-scenario('F174 M44: revealed stage by stage, then the 122nd turns', 'm=42', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const r = {};
-  FS.step(60);
-  r.hiddenAtStart = byId('TR').every(e=>e.hidden) && byId('AR').every(e=>e.hidden) && byId('GO').every(e=>e.hidden);
-  r.hiddenHoldFire = byId('AR').every(e=>holdsFire(e));
-  FS.until(()=>!EV_SEEN['IO'] || !byId('IO').length, 600);
-  r.the122ndLeaves = FS.until(()=>!byId('IO').length && !byId('KP').length && !byId('GI').length, 900) >= 0;
-  r.stage1 = FS.until(()=>byId('TR').length && !byId('TR')[0].hidden, 900) >= 0;
-  r.stage2Waits = byId('FR').every(e=>e.hidden);
-  FS.until(()=>byId('W1').length>0, 600); FS.step(100); kill(['W1']);
-  r.stage2 = FS.until(()=>byId('FR').length && byId('FR').every(e=>!e.hidden), 600) >= 0;
-  kill(['FR','TP']);
-  r.stage3 = FS.until(()=>byId('GO').length && !byId('GO')[0].hidden, 600) >= 0;
-  r.archonStillHidden = byId('AR')[0].hidden===true;
-  kill(['GO','CH']);
-  r.archonAfterTwo = FS.until(()=>!byId('AR')[0].hidden, 600) >= 0;
-  kill(['OG','KR','AR']); FS.killSmall();
-  FS.until(()=>!byId('AR').length && !byId('OG').length && !byId('KR').length, 600);
-  FS.step(30);
-  r.orderDone = !!main() && main().st==='done';
-  r.they_come = FS.until(()=>byId('I2').length>0 && byId('K2').length>0, 900) >= 0;
-  r.turned = FS.until(()=>byId('I2').some(a=>enemies.indexOf(a)>=0), 900) >= 0;
-  r.giordanoGoes = FS.until(()=>EV_SEEN['G2'] && !byId('G2').length, 1500) >= 0;
-  r.lastButton = MLOG.objs.some(o=>o.kurz==='122nd');
-  r.notOverWhileTheyFly = !waveOver;
-  kill(['I2','K2']);
-  r.ends = FS.until(()=>waveOver, 3000) >= 0;
-  return r;`);
-
-scenario('F174 M44: a realistic player (measured, to the end)', 'm=42', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const r = {};
-  let k = 0;
-  for(; k<80000 && !waveOver; k+=10){ FS.step(10);
-    if(k%200===0) FS.killSmall();
-    if(k%3000===0) for(const e of enemies) if(!e.hidden && !(e.warp>0) && /^(TR|FR|TP)$/.test(e.uid)) e.hp = 0;
-    for(const id of ['TR','FR','GO','AR']){ const u = byId(id)[0]; if(u && !u.hidden) note(id+' revealed'); }
-    if(EV_SEEN['AR'] && !byId('AR').length) note('Archon down');
-    if(byId('I2').some(a=>enemies.indexOf(a)>=0)) note('122nd turned');
-    // after three minutes the player helps on the capitals as well
-    if(k>10800 && k%3000===0) for(const e of enemies) if(!e.hidden && !(e.warp>0) && /^(GO|CH|OG|KR|AR)$/.test(e.uid)) e.hp *= 0.6;
-    // what the bombers left, the player finishes
-    if(k%600===0) for(const e of enemies) if(!e.hidden && /^(GO|CH|OG|KR|AR)$/.test(e.uid) && e.hp < e.maxHp*0.2) e.hp = 0;
-    // and the 122nd once they have turned
-    if(seen['122nd turned']!==undefined && k%1200===0) for(const e of enemies) if(/^(I2|K2)$/.test(e.uid)) e.hp = 0;
-  }
-  r.log = log;
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.buttons = MLOG.objs.map(o=>o.kurz+':'+o.st+(o.soll?' '+objTally(o).n+'/'+o.soll:'')).join(', ');
-  r.ends = waveOver;
-  return r;`);
-
+// F259: the scenarios of M38 to M42 as they were first built (F174, F180) went
+// with those missions; the rebuilt ones are tested at the end of this file and
+// by the stage 'nachbau'.
 // STR round 3 (Silvio, 10.12.2026: "bau mal los").
 scenario('STR3 M45: the Krios falls to the bombers, the Ymir is veiled until then', 'm=43', `
   ${STR_MAIN}
@@ -10446,3 +10108,97 @@ scenario('F249 a beam runs on past the edge of the picture behind its target', '
     bent = Math.max(bent, Math.abs((f[0]-x[0])*(q[1]-x[1]) - (f[1]-x[1])*(q[0]-x[0]))/l);
   }
   r.leavesThePicture = !bad.length; r.straight = bent < 0.5; r.m = bad.join('; ') + ' bent ' + bent.toFixed(3); draw = noDraw; return r;`);
+
+// ── F259: STR round 2 rebuilt (v660), missions 38 to 42 ──────────────────
+// The endings are played by the stage 'nachbau'; here stand the new rules.
+// v659 fails every one of them.
+scenario('F259 M38: a Shivan on the hull strikes until the afterburner throws it off', 'm=38', `
+  const r = {}; FS.step(200); draw = ()=>{};
+  const calm = ()=>{ for(const e of enemies) if(!(e.warp>0)) e.hp = 0; eBullets.length = 0; player.invT = 999; };
+  const hp0 = player.hp = player.maxHp, lost = []; player.shield = player.maxSh || 0;
+  const g = byId('GA')[0], gh = g.hp = g.maxHp; let gBurn = false;
+  shvSend('player'); shvSend('GA');
+  let was = player.hp;
+  for(let k=0; k<5.4*TICK_HZ; k++){ calm(); FS.step(1); if(g._shvBurn > 0) gBurn = true; if(player.hp < was - 1) lost.push(Math.round(100*(was-player.hp)/hp0)); was = player.hp; }
+  r.twoBlows = lost.join(',') === '12,26';
+  r.tip = MLOG.objs.some(o=>o.side==='tipp' && o.st==='open' && /AFTERBURNER/.test(o.txt));
+  const on = SHV.find(s=>s.want==='player'); r.stillOn = !!on && on.st === 'on';
+  AB.on = true; shvTick(); AB.on = false;
+  r.thrownOff = on.st === 'off' && !on.host;
+  for(let k=0; k<4*TICK_HZ; k++){ calm(); FS.step(1); if(g._shvBurn > 0) gBurn = true; }
+  r.noMoreBlows = Math.abs(player.hp - was) < 1 || player.hp > was;
+  r.tipDone = !MLOG.objs.some(o=>o.side==='tipp' && o.st==='open');
+  r.wingmanBurnsHimself = gBurn && !SHV.some(s=>s.want==='GA' && s.host);
+  r.log = lost.join(',');
+  return r;`);
+
+scenario('F259 M38: a Lambda tows the Ratna through the node', 'm=38', `
+  ${STR_MAIN}
+  const r = {}; draw = ()=>{}; let far = 0, back = 0, px = null, on = -1, k = 0, x0 = 0, dx = 0;
+  const calm = ()=>{ keep(['L1','RA','RE']); player.invT = 999; for(const e of enemies) if(!(e.warp>0) && e.uid !== 'AB') e.hp = 0; for(const e of byId('AB')) e.noFire = true; eBullets.length = 0; };
+  FS.step(50); kill(['MO','ID']);
+  for(; k<230*TICK_HZ && !EV_LEFT['RA']; k+=10){ calm(); FS.step(10);
+    const ra = byId('RA')[0], l = byId('L1')[0];
+    if(ra && l && EV_DOCK['L1']){ if(on < 0){ on = k; x0 = ra.x; } dx = ra.x - x0; far = Math.max(far, Math.hypot(l.x-ra.x, l.y-ra.y)); if(px != null && ra.x < px - 1) back++; px = ra.x; } }
+  r.docked = on > 0; r.together = far > 0 && far < 60*FIELD_K; r.neverBack = back === 0; r.towedAcross = dx > 300*FIELD_K;
+  r.throughTheNode = !!EV_LEFT['RA'] && !!EV_LEFT['L1'];
+  FS.step(30); r.success = !!main() && main().st === 'done';
+  r.noLambda2 = !EV_SEEN['L2'];
+  r.log = [on/TICK_HZ, k/TICK_HZ, Math.round(dx/FIELD_K), Math.round(far/FIELD_K)].join(' ');
+  return r;`);
+
+scenario('F259 M38: Iota sends her Stilettos at the system she was ordered to', 'm=38', `
+  const r = {}; FS.step(50); evFire({w:'einwarpen', wa:'AB', t:'x'}); FS.until(()=>byId('AB').length && !(byId('AB')[0].warp>0), 2000);
+  const ab = byId('AB')[0], io = {side:'ally', img:'bozeus', type:'bomber', x:ab.x-300, y:ab.y, faction:'gta', bef:{t:'chase', z:'AB', sub:'weapons'}};
+  let seen = null; const pu = pBullets.push; pBullets.push = function(b){ seen = b; return pu.call(pBullets, b); };
+  const fired = aiSecondary(io, io.x, io.y, {s:'stiletto1'}, {spd:3, dmg:1, turn:0.1});
+  r.fires = !!fired; r.atHerGuns = !!seen && !!seen.sub && seen.sub.id === 'weapons';
+  seen = null; aiSecondary(io, io.x, io.y, {s:'tsunami'}, {spd:3, dmg:1, turn:0.1}); r.noBombs = !seen;
+  ab.subs.find(s=>s.id==='weapons').dead = true; seen = null; aiSecondary(io, io.x, io.y, {s:'stiletto1'}, {spd:3, dmg:1, turn:0.1}); r.spentWhenOut = !seen;
+  pBullets.push = pu; return r;`);
+
+scenario('F259 M40: the Monitor lost, the mission goes on', 'm=40', `
+  ${STR_MAIN}
+  const r = {}; FS.step(100);
+  r.wreck = Math.abs(byId('MN')[0].hp/byId('MN')[0].maxHp - 0.14) < 0.03;
+  kill(['MN','LE']); FS.step(300);
+  r.goesOn = !waveOver && main().st === 'open' && !MLOG.objs.some(o=>/MONITOR|LETO/.test(o.txt));
+  for(let k=0; k<60 && !waveOver; k++){ player.invT = 999; if(k > 3) kill(['H1','H2','H3','H4']); FS.killSmall(); FS.step(100); }
+  r.success = main().st === 'done'; r.ends = waveOver;
+  return r;`);
+
+scenario('F259 M41: nobody fires before the discovery, a cruiser lost unscanned is missed', 'm=41', `
+  ${STR_MAIN}
+  const r = {}; FS.step(100); let shots = 0;
+  for(let k=0; k<1200; k+=10){ FS.step(10); for(const b of eBullets) if(!b._seen){ b._seen = 1; shots++; } }
+  r.quietWhileHidden = shots === 0 && coverHolds();
+  byId('C1')[0].scanned = true; FS.step(30);
+  r.discovered = !coverHolds();
+  byId('C2')[0].hp = 0; FS.until(()=>main().st !== 'open', 1500); r.st = main().st;
+  r.partial = main().st === 'part';
+  r.wingsAnswer = FS.until(()=>byId('TY1').length>0 && byId('HR1').length>0, 1200) >= 0;
+  for(const c of ['LA','X1','X2','X3']) for(const u of byId(c)) u.scanned = true;
+  r.ends = FS.until(()=>waveOver, 6000, true) >= 0;
+  return r;`);
+
+scenario('F259 M42: stage by stage, then the 122nd turns', 'm=42', `
+  ${STR_MAIN}
+  const r = {}, hid = id=>byId(id).length > 0 && byId(id).every(e=>e.hidden), open = id=>byId(id).length > 0 && byId(id).every(e=>!e.hidden);
+  FS.step(60);
+  r.hiddenAtStart = ['TR','BA','NE','R1','T1','GO','CH','AR'].every(hid);
+  r.noFrameWhileHidden = ['R1','T1','GO','AR'].every(id=>byId(id).every(e=>!!missionMark(e) && e.hidden && holdsFire(e)));
+  r.the122ndLeaves = FS.until(()=>!byId('IO').length && !byId('KP').length && !byId('GI').length, 1500) >= 0;
+  r.stage1 = FS.until(()=>open('TR'), 900) >= 0 && hid('R1');
+  kill(['BA','NE','TR']); r.stage2 = FS.until(()=>open('R1') && open('T4'), 300) >= 0 && hid('GO');
+  kill(['R1','R2','U1','U2','T1','T2','T3','T4']); r.stage3 = FS.until(()=>open('GO') && open('CH'), 300) >= 0 && hid('AR');
+  kill(['GO','CH']); r.archonAfterTwo = FS.until(()=>open('AR'), 600) >= 0;
+  FS.until(()=>byId('OG').length && byId('KR').length && !(byId('KR')[0].warp>0), 2500);
+  kill(['OG','KR','AR']); FS.killSmall(); FS.step(60);
+  FS.until(()=>main() && main().st !== 'open', 1500); r.st = MLOG.objs.filter(o=>!o.side).map(o=>o.txt+o.st).join();
+  r.orderDone = main().st === 'done';
+  r.turned = FS.until(()=>byId('I2').some(a=>enemies.indexOf(a)>=0), 2500) >= 0;
+  r.giordanoGoes = FS.until(()=>EV_SEEN['G2'] && !byId('G2').length, 2500) >= 0;
+  r.lastButton = MLOG.objs.some(o=>o.kurz==='122nd'); r.notOverWhileTheyFly = !waveOver;
+  for(let k=0; k<40 && !waveOver; k++){ kill(['I2','K2'].concat(Array.from({length:18},(_,i)=>'C'+(i+1)))); FS.killSmall(); FS.step(100); }
+  r.ends = waveOver;
+  return r;`);

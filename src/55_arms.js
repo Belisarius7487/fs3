@@ -298,7 +298,12 @@ function aiSecondary(e, x, y, lo, sec){
   // FS1 round 6 (M27): sent to knock out a subsystem (bef.sub) she drops no
   // bombs on that ship - the order is to disarm her, not to sink her. Eight
   // of ours had the Zenith down in eight seconds before she was disarmed.
-  if(bomb && e.bef && e.bef.t === 'chase' && e.bef.sub && tgt.uid && evIds(e.bef.z).indexOf(tgt.uid) >= 0) return false;
+  // F259: a warhead made for subsystems (Stiletto) is what that order is for;
+  // it flies at the one named and spares the hull.
+  const _on = !!(e.bef && e.bef.t === 'chase' && e.bef.sub && tgt.uid && evIds(e.bef.z).indexOf(tgt.uid) >= 0);
+  const aimSub = _on && w.subs && tgt.subs ? tgt.subs.find(function(q){ return q.id === e.bef.sub && !q.dead; }) : null;
+  if(_on && w.subs && !aimSub) return false;
+  if(bomb && !aimSub && e.bef && e.bef.t === 'chase' && e.bef.sub && tgt.uid && evIds(e.bef.z).indexOf(tgt.uid) >= 0) return false;
   // And on guard she leaves a ship alone that holds its fire or has lost its
   // guns: it is no threat to her ward, and to sink it is not her order.
   if(bomb && ally && e.bef && e.bef.t === 'guard' &&
@@ -321,7 +326,7 @@ function aiSecondary(e, x, y, lo, sec){
     if(ally){
       pBullets.push({x:px, y:py, vx:Math.cos(a)*w.spd*TEMPO_K, vy:Math.sin(a)*w.spd*TEMPO_K,
         w:bomb?16:(w.swarm?12:18), h:bomb?16:(w.swarm?4:6), sec:true, type:bomb?'bomb':'missile',
-        homing:!!w.homing, life:w.life, target:tgt, swarm:!!w.swarm, ally:true, fac:e.faction,
+        homing:!!w.homing, life:w.life, target:tgt, swarm:!!w.swarm, ally:true, fac:e.faction, sub:aimSub || undefined,
         wv:(st ? st.wv : undefined), wvR:(st ? st.wvR : undefined),
         f:w.subs && w.fs1f ? wpnF(w) || undefined : undefined,   // F248: the wingmen's Stiletto spares the hull as well
         dmg:secDmg(w, w.dmg), wpn:key, burst:!!w.burst, auto:!!w.burst, salvo:salvo});   // F202: sheet damage

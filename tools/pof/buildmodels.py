@@ -14,6 +14,8 @@ for f in glob.glob(M + '*/data/maps/*/*'):
     b = os.path.basename(f); n = b.rsplit('.', 1)[0].lower()
     if n not in maps: maps[n] = f
 HULLS = {
+ # F259: the live Shivan of Silent Threat: Reborn (fsport-str/data), its maps shivan and shivan-glow
+ 'shivanlive': ('fsport-str', 'shivanlive'),
  'fitoth': ('MV_Assets_V', 'Thoth'), 'fihorus': ('MV_Assets_V', 'Horus'), 'boosiris': ('MV_Assets_V', 'Osiris'),
  'fiserapis': ('MV_Assets_V', 'Serapis'), 'fiseth': ('MV_Assets_V', 'Seth'), 'bobakha': ('MV_Assets_V', 'Fighter2V-03'),
  'fitauret': ('MV_Assets_V', 'Tauret'), 'bosekhmet': ('MV_Assets_V', 'Sekhmet'), 'fiptah': ('MV_Assets_V', 'Ptah'),

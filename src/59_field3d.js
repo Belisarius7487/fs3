@@ -53,6 +53,8 @@ const F3D_SMALL = ['boamun', 'boartemisdh', 'boboanerges', 'bonahema', 'bonephil
   'sgalastor', 'sgankh', 'sgbelial', 'sgcerberus', 'sgtrident', 'sgwatchdog', 'sucentaur', 'suhygeia', 'sunephthys', 'suscarab',
   // v275 (F89): the Phidias repair drone (Mike's model, his OK given)
   'suphidias',
+  // F259 (M38): the live Shivan on the hull of a fighter (68_shivan.js)
+  'shivanlive',
   // the player's hulls (flown by the AI as well)
   'fitoth', 'fihorus', 'boosiris', 'fiserapis', 'fiseth', 'bobakha', 'fitauret', 'bosekhmet', 'fiptah', 'fimyrmidon',
   'fiperseus', 'fiherc', 'boartemis', 'fihercmk2', 'bomedusa', 'fierinyes', 'boursa', 'fiares', 'fipegasus', 'fiulysses',
@@ -920,7 +922,11 @@ function f3dPlayer(key, x, y, sc, flip, ang, a){
   P._f3df = F3D_FRAME;                 // v216
   const ga = ctx.globalAlpha;
   ctx.globalAlpha = 1;
-  try{ f3dRender([{e: P, L: L, x: x, y: y, a: ga, clip: null}]); }
+  try{
+    const M = f3dMat(P, x, y, L), its = [{e: P, L: L, x: x, y: y, a: ga, clip: null, M: M}];
+    const sv = shvItem(player, L, M, ga); if(sv) its.push(sv);     // F259
+    f3dRender(its);
+  }
   catch(er){ F3D.err = String(er && er.message || er); ctx.globalAlpha = ga; return false; }
   ctx.globalAlpha = ga;
   return true;
@@ -1118,6 +1124,9 @@ function f3dBox(items, beams){
   if(beams && typeof F3D_BEAMS !== 'undefined' && F3D_BEAMS.length) return null;   // beams cross the screen
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for(const it of items){
+    const at = it && it.at;
+    if(at){ x0 = Math.min(x0, at.x - at.r); y0 = Math.min(y0, at.y - at.r); x1 = Math.max(x1, at.x + at.r); y1 = Math.max(y1, at.y + at.r); continue; }
+    if(it && it.host) continue;                       // F259: within the box of the ship it sits on
     const e = it && it.e;
     if(!e || !IMGS[e.img] || typeof eBox !== 'function') return null;
     const b = eBox(e), m = Math.max(b[2], b[3])*0.45 + 30/Math.max(0.05, CAM.z);
@@ -1209,7 +1218,7 @@ function f3dRender(items, warm, beams){
     const M0 = it.M || f3dMat(it.e, it.x, it.y, L);
     // v201: moving parts - one matrix per node (turret bases, barrels,
     // spinning dishes), the hull's own for node 0
-    const NM = (it.deb != null) ? null : ((L.head && L.head.nodes && !warm) ? f3dNodeMats(it.e, L, M0, it.x, it.y, now) : null);
+    const NM = (it.deb != null) ? null : ((L.head && L.head.nodes && it.e && !warm) ? f3dNodeMats(it.e, L, M0, it.x, it.y, now) : null);
     let curNode = -1;
     gl.uniformMatrix4fv(loc.uM, false, M0);
     gl.uniform1f(loc.uA, it.a);
@@ -2233,6 +2242,13 @@ function f3dFlush(seg){
       for(const [c, h] of hostOf) if(h === it.e) ord.push(c);
     }
     items.length = 0; for(const it of ord) items.push(it);
+  }
+  // F259: a Shivan sitting on one of these, right after her in her depth
+  if(SHV.length) for(let i = items.length - 1; i >= 0; i--){
+    const it = items[i];
+    if(!it.e || !it.e._shv || it.clip) continue;
+    it.M = f3dMat(it.e, it.x, it.y, it.L);
+    const sv = shvItem(it.e, it.L, it.M, it.a); if(sv) items.splice(i + 1, 0, sv);
   }
   if(items.length){
     try{ f3dRender(items, false, true); }catch(er){ F3D.err = String(er && er.message || er); }

@@ -1288,6 +1288,7 @@ function update(){
   }
   if(GS!=='playing')return;
   sheetTick(); sheetPlayer();   // GRUNDREGELN 3: values from the data sheet
+  shvTick();                    // F259: the Shivans on our hulls
   abTick();                     // F240: afterburner, decoys, missile warnings
   if(!callMenu) runTime++;
   if(typeof tgtTick==='function') tgtTick();   // v210: the player's target and lock
@@ -1617,7 +1618,7 @@ function update(){
       if(_e && _sp.bombLoad) giveBombLoad(_e, _sp.bombLoad);   // F254
       if(_e && _sp.weakArms) _e.weakArms = true;   // F255
       if(_e && _sp.onlyHim) _e.onlyHim = true;
-      if(_e && _sp.flee) _e.fleeT = _sp.flee*TICK_HZ;if(_e){_e.side='enemy';_e.flip=needsFlip(_e.img,true);if(_e.type==='fighter'||_e.type==='bomber'){const _p=poseFor(_e.head,_e.flip);_e.ang=_p.ang;_e.flip=_p.flip;}_e.warpMax=_e.warp||1;initWeapons(_e);initSecAmmo(_e);initLuciShield(_e);initSubsystems(_e);assignStation(_e);applySpawnOpts(_e,_sp);if((portalIn||_sp.viaPortal)&&!_sp.noWarp){if(_sp.viaPortal&&!(_e.warp>0)&&_e.type!=='asteroid'&&!_e.station){_e.warp=_e.warpMax=150;}portalArrive(_e);if(_sp.pinY!=null){_e.y=_sp.pinY;_e.warpY=_e.y;}}_e.uid=_sp.uid;if(_sp.lbl){_e.label=_sp.lbl;_e._lbl=true;}_e.wing=_sp.wing||0;if(_sp.uid)EV_SEEN[_sp.uid]=true;_e.hunter=(waveHunt&&Math.random()<(typeof waveHuntShare!=='undefined'?waveHuntShare:HUNT_SHARE));_e.rammer=!!_sp.rammer;if(_sp.kami)_e.kami=_sp.kami;_e.capAns=!!_sp.capAns;enemies.push(_e);}}
+      if(_e && _sp.flee) _e.fleeT = _sp.flee*TICK_HZ;if(_e){_e.side='enemy';_e.flip=needsFlip(_e.img,true);if(_e.type==='fighter'||_e.type==='bomber'){const _p=poseFor(_e.head,_e.flip);_e.ang=_p.ang;_e.flip=_p.flip;}_e.warpMax=_e.warp||1;initWeapons(_e);initSecAmmo(_e);initLuciShield(_e);initSubsystems(_e);assignStation(_e);applySpawnOpts(_e,_sp);if((portalIn||_sp.viaPortal)&&!_sp.noWarp){if(_sp.viaPortal&&!(_e.warp>0)&&_e.type!=='asteroid'&&!_e.station){_e.warp=_e.warpMax=150;}portalArrive(_e);if(_sp.pinY!=null){_e.y=_sp.pinY;_e.warpY=_e.y;}}if(_sp.from){const _h=byId(_sp.from)[0];if(_h&&!_h.dead&&!(_h.warp>0)){_e.warp=0;podLaunchSet(_e,_sp);}}_e.uid=_sp.uid;if(_sp.lbl){_e.label=_sp.lbl;_e._lbl=true;}_e.wing=_sp.wing||0;if(_sp.uid)EV_SEEN[_sp.uid]=true;_e.hunter=(waveHunt&&Math.random()<(typeof waveHuntShare!=='undefined'?waveHuntShare:HUNT_SHARE));_e.rammer=!!_sp.rammer;if(_sp.kami)_e.kami=_sp.kami;_e.capAns=!!_sp.capAns;enemies.push(_e);}}
     // With a boss calling for more, the queue is never empty for long, but
     // the wave still ends the moment the boss itself dies, because its
     // calls stop with it.
@@ -1944,6 +1945,7 @@ function update(){
     if((e._ordOut || e._ord) && e.warpOut>0){ if(--e.warpOut<=0) enemies.splice(i,1); continue; }
     // F209: her order (and the heading it gives) is set as she comes in
     if(e.warp > 0 && !e._ord && ORD_TYPES[e.type]) ordInit(e);
+    if(e.launchFrom){ podLaunch(e); continue; }   // F259: out of a bay, as ours do (F130)
     if(ordFlies(e)){
       ordEnemy(e);
       if(e.dead){ enemies.splice(i,1); continue; }

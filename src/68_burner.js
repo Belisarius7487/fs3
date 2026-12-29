@@ -220,6 +220,7 @@ function abAi(e, d, off, t){
   // their arrival and nobody could stop them (F117).
   const far = e.kami ? kamiSprint(e, t) : !!t && t !== e && !t.dead && (!t.pseudo || back) && homeward && d > fireRange() && Math.abs(off) < 0.5 && mslAngleFrom(e, t) < AB_AI_CONE;
   const want = !edge && (chased || (far && !ms)) && (typeof subOK !== 'function' || !e.subs || subOK(e, 'engines'));
+  if(e._shvBurn > 0){ e._shvBurn--; e._abOn = true; return a[0]/e._sheet.v; }   // F259: a Shivan on her hull
   if(!want || e._ab <= 0) e._abOn = false;
   else if(!e._abOn && e._ab >= a[1]*AB_AI_START) e._abOn = true;
   if(e._abOn) e._ab = Math.max(0, e._ab - a[2]/TICK_HZ);
