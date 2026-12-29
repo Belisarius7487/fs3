@@ -9002,3 +9002,14 @@ Silvios Worte:
 - **Silvio, 25.12.2026 (v627, M32 mit 64 Schüssen, 0 Raketen):** „Ich bin mir ziemlich sicher, dass ich keine Lucifer abgeschossen habe“. Stimmt: sein Anteil waren 14 Punkte, die Ursas haben die Reaktoren zerstört. Ursache: für die Lucifer galt eine Ausnahme, nach der jeder Treffer des Spielers als Abschuss zählte. v629: sie zählt wie jedes Schiff, also nur wenn er den letzten Reaktor zerstört oder mindestens 30 % des Schadens an den Reaktoren macht; Treffer auf den Rumpf zählen nicht.
 - **Silvio, 25.12.2026 (v630, Bilder abgenommen: „sieht gut aus“):** „Im Endscreen fehlen übrigens Punkte, benötigte Zeit und gerufene Unterstützung aufgezählt nach Art“ und „Du kannst auch die erreichten, teilweise erreichten und verfehlten Objectives mit anzeigen, je nach Mission. Vielleicht indem du links Buttons machst“. Links stehen SCORE und TIME; die drei Zielzeilen sind Knöpfe und zeigen rechts die Missionen mit ihren Zielen (Seiten per Knopf oder Mausrad, zweiter Klick oder SHIPS DESTROYED zurück). Unten rechts SUPPORT CALLED nach Schiffsklasse. Zeit und Tode zählen auch gescheiterte Versuche mit, gerufene Schiffe wie Punkte und Abschüsse nicht (Annahme).
 - Prüfungen: `fieldsim` „F239 …“ (sieben Szenarien).
+
+## F258 — Neues Series-Resurrecta-Banner im Vorspann (28.12.2026, v659)
+
+Silvio: „Ich habe inzwischen das neue Series Resurrecta-Banner erhalten, das
+wir mit dem aktuellen Logo ersetzen wollten. […] Der Series Resurrecta
+Schriftzug ist jetzt im neuen Banner included, muss also nicht mehr extra
+dastehen.“ Getauscht in `loader.html` (das ist der Vorspann, den man sieht) und
+in `src/67_intro.js` (Rückfall ohne Ladeseite). „Development hosted by“ war Teil
+des alten Bildes und steht jetzt als eigene Zeile darüber, wie „Developed for“
+beim HLP-Banner. Der rote Schein dahinter ist weg, das Banner hat eigene
+Lichthöfe. Zeiten und Lichtband unverändert (F144). Abgenommen am 29.12.2026 („perfekt, passt“).
