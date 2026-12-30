@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F266 | **M12: GTD Myrmidon warpt ein statt aufzuploppen** (Silvio, 30.12.2026), neue Prüfung in `swtest` für alle Missionen | v670 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -1350,3 +1351,13 @@ Silvio 16.12.2026: „wir müssen die Hüllen anpassen, aber das darf nicht je n
 **Nachbau M17:** Abschuss alle 1,5 s: kein Einschlag; alle 3 s: ein Einschlag, Galatea bei rund 92 %; alle 5 s: sechs Einschläge, rund 63 %.
 
 STR und FS2 tragen `kami` noch nicht (dort im Original: str08, str17, SM1-10); kommt mit deren Neubau.
+
+## F266 — M12: GTD Myrmidon ploppt auf (v670, Urteil offen)
+
+Silvio, 30.12.2026: „Kannst du mal bitte schauen ob die GTD Myrmidon in M12 einfach aufploppt oder wirklich reinwarpt? Bei mir ist die am linken Rand gerade einfach aufgeploppt.“ Auf den Vorschlag, sie an derselben Stelle einwarpen zu lassen: „ja bitte“.
+
+**Ursache:** Die Einheit O1 kommt erst 10 s nach der Lucifer (`wait`), trug aber `noWarp`. **Behoben:** `noWarp` entfernt, Platz und Zeitpunkt unverändert.
+
+**Nachbau:** v669 ohne Wirbel sofort da, v670 mit rund 2,6 s Wirbel an derselben Stelle; Mission endet (starker Spieler, 160 s, Auftrag erfüllt).
+
+**Neue Prüfung:** `swtest` meldet jedes später kommende Schiff mit `noWarp`, das nicht hinter einem Rumpf oder aus einem Hangar kommt.

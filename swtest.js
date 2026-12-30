@@ -80,6 +80,10 @@ for(const key of Object.keys(SCRIPT_WAVES).sort((a, b) => a - b)){
 
   for(const u of units){
     if(!u.id) bad.push('unit without id (' + u.c + ')');
+    // F266 (M12, GTD Myrmidon): a ship that comes later must jump in. noWarp is
+    // for ships already there at the start; only one that comes out from
+    // behind a hull or out of a hangar may do without the vortex.
+    if(u.wait && u.noWarp && !u.behind && !u.from) bad.push(u.id + ' (' + (u.label||u.c) + ') comes later (wait) but noWarp: she pops up without a vortex');
     if(u.id){ if(!ids.has(u.id)) ids.set(u.id, []); ids.get(u.id).push(u); }
     // sd: a super destroyer by name (v169).
     if(!CAT_FAC[u.c] && !CAT_FIX[u.c] && u.c!=='sd')

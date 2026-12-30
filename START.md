@@ -14,6 +14,7 @@ Browserspiel FS3 für die HLP-Community. Silvio Walther ist kreativer Leiter, ke
 - **22.12.2026 offen für den nächsten Bau:** F227 (M7: alle Container zerstört vor dem ersten Scan, Mission geht nicht weiter; Entscheidung „läuft weiter“, dazu neue Nachbau-Prüfung für alle Missionen mit Scan-Auftrag). Kommt mit den nächsten 5 Missionen (ab M26) in einen neuen Thread.
 - **25.12.2026 v628 (F246, Urteil offen):** M17: Kamikaze-Jäger rammen die Galatea wieder mit Originalschaden (Einheitenfeld `kami`, global).
 - **24.12.2026 v627 bis v630 (F239, abgenommen 28.12.2026, archiviert; Logo fürs Endlosspiel sucht Silvio noch, bis dahin Unendlich-Zeichen):** Abschlussbildschirm nach M32 (Sieg/Niederlage) und Startmenü mit vier Karten, `src/69_ark.js`; ansehen mit `&arkend=win` / `&arkend=lost`.
+- **30.12.2026 v670 (F266, Urteil offen):** M12 GTD Myrmidon warpt ein statt aufzuploppen, neue Prüfung in `swtest`.
 - **30.12.2026 v669 (F265, abgenommen, archiviert):** „PREPARING SHIPS“ schneller, lädt auch im Hintergrund-Tab weiter (`59_field3d.js`).
 - **30.12.2026 v668 (F264, abgenommen, archiviert):** Warnhinweis (Epilepsie) und empfohlene Hardware im Vorspann nach den zwei Bannern, nur `loader.html`.
 - **30.12.2026 v664 (F263, abgenommen, archiviert):** Silvios Test von v663: M45 Fury statt EM Pulse, M46 machbar gemacht. **Lehre: Aufträge gegen Subsysteme mit echten Waffen und Treffern nachspielen, der Rechenspieler im Nachbau legt sofort lahm.**

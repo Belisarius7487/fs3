@@ -5321,7 +5321,7 @@ const SCRIPT_WAVES = {
        // Her beams go down this list in order (beamFocus): Orion last but one, the station last.
        {id:'L1', c:'sd', n:1, spr:'sdlucifer', fac:'shivan', invuln:true, shieldShow:true, wait:true, x:690.0, y:280.0,
         beamFocus:'R1>H1>F1>F2>O1>ST', bef:{t:'none'}, label:'SD Lucifer'},
-       {id:'O1', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, still:true, noWarp:true, stay:true, x:132.0, y:314.0, label:'GTD Myrmidon'}
+       {id:'O1', c:'de', n:1, spr:'deorionright', side:'ally', wait:true, still:true, stay:true, x:132.0, y:314.0, label:'GTD Myrmidon'}
      ], ev:[
        {t:'sek', a:1, w:'einwarpen', a2:'T1'},
        {t:'sek', a:5, w:'einwarpen', a2:'E1'},
