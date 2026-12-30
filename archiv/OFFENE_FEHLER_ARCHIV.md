@@ -8,6 +8,8 @@ Historie aus `OFFENE_FEHLER.md`, ausgelagert am 5.12.2026. Was gerade gebaut ode
 |---|---|---|
 | F239 | **ABGENOMMEN** 28.12.2026 (Silvio: „Abschlussbildschirm nach M32: Nehme ich ab.“). **Abschlussbildschirm nach M32 (Sieg und Niederlage) und Startmenü mit vier Karten** (Silvio, 24.12.2026), Design abgenommen 25.12.2026 („Rein vom Design sieht es wunderbar aus“), offen nur das Logo für das Endlosspiel; v629: Lucifer zählte auch bei einem Streifschuss als eigener Abschuss, Urteil offen; v630: Punkte, Zeit, Unterstützung und Ziele je Mission, Bilder abgenommen, im Spiel noch nicht gesehen | v627, v629, v630 |
 | F234 | **ABGENOMMEN** 28.12.2026. **Items und Leben weg, Zielpunkte 1000/500, Tod −1000, Game Over startet die Mission neu, Rufpreis = Hülle** (Silvio, 23.12.2026); dazu M10-Hänger ohne Elysium behoben. Supportschiffe in Spielernähe: jetzt F235 | v610 |
+| F263 | **ABGENOMMEN** 30.12.2026. **Silvios Test von v663:** M45 Fury statt EM Pulse; M46 Antrieb und Waffen der Repulse rechtzeitig auszuschalten (Systeme starten halb beschädigt, Uhr erst ab Entdeckung, weniger Gegner auf Alpha, Stiletto) | v664 |
+| F262 | **ABGENOMMEN** 30.12.2026. **STR-Neubau Runde 3 (M43 Betrayed, M44 Bad Blood, M45 Exodus, M46 Forced Hand, M47 A Friend in Need...)** nach den Grundregeln neu gebaut (Silvio, 30.12.2026: „bau los“). Messwerte und Abweichungen im Abschnitt F262 | v663 |
 | F261 | **ABGENOMMEN** 29.12.2026. **Silvios Test von v661**: M42 Bomber kommen, bis der Archon fällt (gebaut); **M39 Liliths ohne Warp-in: nicht nachstellbar, trat in v662 nicht mehr auf** (M38 „Spielt sich gut“) | v662 |
 | F260 | **ABGENOMMEN** 29.12.2026. **Silvios Test von v660**: STR-Knopf im Startmenü startet die Mission aus der Adresse; M38 mehr Angreifer auf Moreau, Idun und Repulse, die Abaddon feuert auf die beiden; M40 und M42 Nachschub für die Flügelmänner | v661 |
 | F259 | **ABGENOMMEN** 29.12.2026. **STR Runde 2 neu gebaut (M38 He Who Rides the Tiger, M39 The Wait, M40 Hellfire, M41 The Return to Ross 128, M42 The Last Hurrah)** nach `/mnt/project-files/umbau/neubau/STR-Runde2-Entwurf.md` (Silvio „Dann los“, 29.12.2026), dazu der Shivaner auf dem Rumpf in M38. Messwerte und Abweichungen im Abschnitt F259 | v660 |
@@ -9016,6 +9018,37 @@ in `src/67_intro.js` (Rückfall ohne Ladeseite). „Development hosted by“ war
 des alten Bildes und steht jetzt als eigene Zeile darüber, wie „Developed for“
 beim HLP-Banner. Der rote Schein dahinter ist weg, das Banner hat eigene
 Lichthöfe. Zeiten und Lichtband unverändert (F144). Abgenommen am 29.12.2026 („perfekt, passt“).
+
+## F263 — Silvios Test von v663: M45, M46 (30.12.2026), v664, abgenommen 30.12.2026 (Silvio: „Jetzt scheint alles zu passen. Die Missionen sind herausfordernd, aber machbar.“)
+
+**Silvios Worte:** „In M45 habe ich EM Pulse Raketen. Bitte durch Furys austauschen. In M46 habe ich durch die Gegenwehr keine Chance die Antriebe oder die Waffen der Repulse rechtzeitig auszuschalten.“
+
+**M45:** erste Raketenbank Fury.
+
+**M46, Ursache:** Der Rechenspieler im Nachbau legte sie sofort lahm und nahm keinen Schaden, darum fiel es nicht auf. Mit echten Waffen und Treffern: 10 bis 12 Tode in 60 s, Antrieb bestenfalls auf 51 %. Beim Bau übersehen: im Original starten ihre Systeme mit 50 bis 75 %, die Lokis gehen zuerst auf die Kampfgruppe, und die 60 s laufen erst, wenn Alpha entdeckt ist.
+
+**M46, geändert:** Antrieb und Waffen starten bei 50 % (Feld `subsAt`). Die 60 s starten bei Annäherung (3500 m im Original), einem Treffer auf sie oder nach 25 s. Bragi, Skadi und Geri jagen die Kampfgruppe, nur Buri (2 statt 3 Lokis, 8 s Pause) jagt Alpha. Alle Bombenbänke Stiletto (Original: zwei Stiletto, eine Phoenix). Zeta wird ersetzt, bis die Waffen aus sind.
+
+**Messung (Nachbau mit echten Waffen, Treffern und Tod):** 7 von 8 Läufen legen sie lahm (Antrieb nach 27 bis 45 s, Waffen nach 43 bis 61 s), 2 bis 5 Tode. Vorher 0 Läufe.
+
+## F262 — STR-Neubau Runde 3: M43 bis M47 (30.12.2026), v663, abgenommen 30.12.2026 (Silvio: „Jetzt scheint alles zu passen. Die Missionen sind herausfordernd, aber machbar.“)
+
+Entwurf: `/mnt/project-files/umbau/neubau/STR-Runde3-Entwurf.md`; Generator `gen_runde3_str.py` und `runde3_engine_patch.py` daneben.
+
+**Silvios Worte (30.12.2026):** „Die Kapseln in M43 sollten nicht gejagt werden, sonst sind sie vermutlich nicht zu retten.“ „Die Krios muss in M43 fallen, also müssen solange neue Bomberwellen auf sie losgehen bis sie fällt.“ „ihr Knopf kann ruhig rot werden“. M44: Transporter und Frachter verstreut, in verschiedene Richtungen, „Mach doch die mit der kürzesten Fahrtzeit zu erst“. Karten: die Abydos fällt immer; dass die Knöpfe Krios und Abydos nie grün werden: „Ja, das ist so gewollt“; die drei Kreuzer in M44 (Sleipnir, Mimir, Forseti) „Ja, selten lassen“.
+
+**Messwerte (Nachbau):**
+- M43: 98 bis 138 s, die Krios fällt auch gegen den stärksten Spieler; Kapseln 8 von 8.
+- M44: 122 bis 146 s, die Station fällt immer. Verlorene Fluchtschiffe: sehr starker Spieler 0, mittlerer 4, schwacher 2, untätiger 4 von 16.
+- M45: 113 bis 125 s. Sigma (Containerkonvoi) ist für einen guten Spieler zu retten (3 von 18 Läufen ganz, 13 teilweise).
+- M46: 38 bis 70 s; untätig: die Repulse entkommt nach 60 s.
+- M47: 41 bis 83 s, untätig 129 s. M46 und M47 sind kürzer als die üblichen 2 bis 3 Minuten.
+
+**Abweichungen vom Entwurf:** M45 Abstand 10 s je Schiff statt 8, Buri erst nach der ersten Roskva-Welle. M46 Werftreihen und die Hrid an anderen Plätzen (sonst Überlappung). M47 Bragi springt weiter weg ein und kommt in immer dichteren Wellen, Bergung 20 s (Entwurf 10, Original 25). M44 zusätzliche Loki-Ketten und Bomber auf die Fluchtschiffe.
+
+**Spielcode:** `again:true` an `einwarpen` schickt dieselbe Staffel immer wieder, solange `solange` nicht eintritt (Bomber ohne Obergrenze). Ein geparktes Schiff mit Blickrichtung (`bef.h`) liegt schon im ersten Bild so.
+
+**Geändert am Prüfwerkzeug `tools/abgleich.js`:** ein Schiff ohne Befehl, das noch im Wirbel oder Hangar steckt, bringt das Werkzeug nicht mehr zum Absturz; der gespielte Spieler scannt auch Wracks mit blauem Knopf; die Meldungen `marke` und `schonen` entfallen, solange ein Entwaffnen offen ist. Alte Einzeltests der ersetzten Missionen (F183 bis F187) sind durch `F262 …` in `fieldsim.js` ersetzt.
 
 ## F261 — Silvios Test von v661: M39, M42 (29.12.2026), v662, abgenommen 29.12.2026 (Silvio zu v662: „Jetzt schien alles zu passen“)
 

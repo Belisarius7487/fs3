@@ -32,8 +32,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F263 | **Silvios Test von v663:** M45 Fury statt EM Pulse; M46 Antrieb und Waffen der Repulse rechtzeitig auszuschalten (Systeme starten halb beschädigt, Uhr erst ab Entdeckung, weniger Gegner auf Alpha, Stiletto) | v664 |
-| F262 | **STR-Neubau Runde 3 (M43 Betrayed, M44 Bad Blood, M45 Exodus, M46 Forced Hand, M47 A Friend in Need...)** nach den Grundregeln neu gebaut (Silvio, 30.12.2026: „bau los“). Messwerte und Abweichungen im Abschnitt F262 | v663 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -105,37 +103,6 @@ Gebaut (nur Werkzeuge, nichts am Spiel):
 - Jede Lieferung nennt: was ungeprüft bleibt (Gefühl, Aussehen), und jede offene Meldung in ganzen Sätzen mit ihrer Auswirkung im Spiel.
 
 Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4, M6–M13, M15 (M1, M5, M14 sauber). Darunter: M7 endet nie, wenn nicht gescannt wird; M8 endet beim starken Spieler nie (Asmodeus 1 nur Triebwerk aus, „Cover the Elysium“ erscheint nie); M10 endet beim untätigen Spieler nie. Liste: `MISSIONEN=alle node tools/nachbau.js hlp_shooter_v589_logic.html`.
-
-## F263 — Silvios Test von v663: M45, M46 (30.12.2026), v664, Urteil offen
-
-**Silvios Worte:** „In M45 habe ich EM Pulse Raketen. Bitte durch Furys austauschen. In M46 habe ich durch die Gegenwehr keine Chance die Antriebe oder die Waffen der Repulse rechtzeitig auszuschalten.“
-
-**M45:** erste Raketenbank Fury.
-
-**M46, Ursache:** Der Rechenspieler im Nachbau legte sie sofort lahm und nahm keinen Schaden, darum fiel es nicht auf. Mit echten Waffen und Treffern: 10 bis 12 Tode in 60 s, Antrieb bestenfalls auf 51 %. Beim Bau übersehen: im Original starten ihre Systeme mit 50 bis 75 %, die Lokis gehen zuerst auf die Kampfgruppe, und die 60 s laufen erst, wenn Alpha entdeckt ist.
-
-**M46, geändert:** Antrieb und Waffen starten bei 50 % (Feld `subsAt`). Die 60 s starten bei Annäherung (3500 m im Original), einem Treffer auf sie oder nach 25 s. Bragi, Skadi und Geri jagen die Kampfgruppe, nur Buri (2 statt 3 Lokis, 8 s Pause) jagt Alpha. Alle Bombenbänke Stiletto (Original: zwei Stiletto, eine Phoenix). Zeta wird ersetzt, bis die Waffen aus sind.
-
-**Messung (Nachbau mit echten Waffen, Treffern und Tod):** 7 von 8 Läufen legen sie lahm (Antrieb nach 27 bis 45 s, Waffen nach 43 bis 61 s), 2 bis 5 Tode. Vorher 0 Läufe.
-
-## F262 — STR-Neubau Runde 3: M43 bis M47 (30.12.2026), v663, Urteil offen
-
-Entwurf: `/mnt/project-files/umbau/neubau/STR-Runde3-Entwurf.md`; Generator `gen_runde3_str.py` und `runde3_engine_patch.py` daneben.
-
-**Silvios Worte (30.12.2026):** „Die Kapseln in M43 sollten nicht gejagt werden, sonst sind sie vermutlich nicht zu retten.“ „Die Krios muss in M43 fallen, also müssen solange neue Bomberwellen auf sie losgehen bis sie fällt.“ „ihr Knopf kann ruhig rot werden“. M44: Transporter und Frachter verstreut, in verschiedene Richtungen, „Mach doch die mit der kürzesten Fahrtzeit zu erst“. Karten: die Abydos fällt immer; dass die Knöpfe Krios und Abydos nie grün werden: „Ja, das ist so gewollt“; die drei Kreuzer in M44 (Sleipnir, Mimir, Forseti) „Ja, selten lassen“.
-
-**Messwerte (Nachbau):**
-- M43: 98 bis 138 s, die Krios fällt auch gegen den stärksten Spieler; Kapseln 8 von 8.
-- M44: 122 bis 146 s, die Station fällt immer. Verlorene Fluchtschiffe: sehr starker Spieler 0, mittlerer 4, schwacher 2, untätiger 4 von 16.
-- M45: 113 bis 125 s. Sigma (Containerkonvoi) ist für einen guten Spieler zu retten (3 von 18 Läufen ganz, 13 teilweise).
-- M46: 38 bis 70 s; untätig: die Repulse entkommt nach 60 s.
-- M47: 41 bis 83 s, untätig 129 s. M46 und M47 sind kürzer als die üblichen 2 bis 3 Minuten.
-
-**Abweichungen vom Entwurf:** M45 Abstand 10 s je Schiff statt 8, Buri erst nach der ersten Roskva-Welle. M46 Werftreihen und die Hrid an anderen Plätzen (sonst Überlappung). M47 Bragi springt weiter weg ein und kommt in immer dichteren Wellen, Bergung 20 s (Entwurf 10, Original 25). M44 zusätzliche Loki-Ketten und Bomber auf die Fluchtschiffe.
-
-**Spielcode:** `again:true` an `einwarpen` schickt dieselbe Staffel immer wieder, solange `solange` nicht eintritt (Bomber ohne Obergrenze). Ein geparktes Schiff mit Blickrichtung (`bef.h`) liegt schon im ersten Bild so.
-
-**Geändert am Prüfwerkzeug `tools/abgleich.js`:** ein Schiff ohne Befehl, das noch im Wirbel oder Hangar steckt, bringt das Werkzeug nicht mehr zum Absturz; der gespielte Spieler scannt auch Wracks mit blauem Knopf; die Meldungen `marke` und `schonen` entfallen, solange ein Entwaffnen offen ist. Alte Einzeltests der ersetzten Missionen (F183 bis F187) sind durch `F262 …` in `fieldsim.js` ersetzt.
 
 ## F227 — M7 Plotstopper: Container zerstört vor dem ersten Scan (22.12.2026), v600, Urteil offen
 
