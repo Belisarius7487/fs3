@@ -9110,3 +9110,28 @@ M41 37/76 s/offen, M42 56/83/173 s. Längste Zeit ohne Gegner 4 s.
 Subsystem schießt seine Stilettos darauf (vorher gar nicht); solange die Tarnung hält,
 feuern auch die Geschütze der Großen nicht; Schiffe, die im EMP-Feld verborgen sind,
 tragen keinen Auftragsrahmen; abgesprungene Schiffe zählen nicht als Abschuss.
+
+## F264 Warnhinweis und Systemempfehlung im Vorspann (v666, gebaut 30.12.2026, abgenommen 30.12.2026)
+
+Silvio, 30.12.2026: „Am liebsten wäre mir HLP-Banner, SR-Banner und direkt darauf der Warnhinweis. Allerdings würde ich mir weniger Text wünschen“; zum gekürzten Text „Ja, passt. CPU würde aber auch nicht schaden“.
+
+- Nur `loader.html` (Szene `iwarn`), der Spielcode ist unverändert. 16 Sekunden (bis v667 acht), blendet von selbst ein und aus. Ein Klick während der Banner führt zum Hinweis, erst der nächste überspringt ihn.
+- Die Kopie des Vorspanns in `src/67_intro.js` (nur ohne Ladeseite zu sehen) hat den Hinweis nicht.
+- Herkunft der Empfehlung: GTX 970 ist die schwächste gemessene Karte (F247), Vierkern und 8 GB sind geschätzt. Technisch nötig: Chrome/Edge ab 80, Firefox ab 113, Safari ab 16.4 (`DecompressionStream`), Safari ungetestet.
+- Prüfung in `loadersim.js` (Stufe `ladeseite`), gegen die alte Ladeseite rot.
+- **v667:** Silvio zu v666: „Ich hatte eigentlich gehofft, dass du dieselbe Schriftart wie bei den HLP und SR-Bannern verwendest, also die wo steht Development Hosted By“. Alle Zeilen nutzen jetzt genau diese Schrift (Klasse `ik`), nur die Größen unterscheiden sich.
+- **v668:** Silvio zu v667: „Der Hinweis bleibt leider nicht lang genug stehen, um ihn komplett lesen zu können.“ Standzeit von 8 auf 16 Sekunden verdoppelt.
+
+## F265 Schneller laden, auch im Hintergrund-Tab (v669, gebaut 30.12.2026, abgenommen 30.12.2026)
+
+Silvio, 30.12.2026: „Kann es sein, dass der Ladebalken nur weitergeht, wenn der Tab auch aktiv also im Vordergrund ist?“, dann „Allgemein würde es mich freuen, wenn es schneller laden würde, egal ob Tab aktiv ist oder nicht.“
+
+- **Gemessen (v668, eingebauter Browser auf Silvios PC, alles schon im Zwischenspeicher):** „PREPARING SHIPS“ 13,4 s, davon 7,1 s doppeltes Entpacken der 889 Texturen beim Hochladen und 2,3 s Pausen beim ersten Zeichnen der 129 Schiffe.
+- **v669 (`59_field3d.js`):** Texturen als `ImageBitmap` (0,8 statt 6,8 ms je Stück, Bildpunkte identisch, 24 Texturen verglichen), höchstens zwölf entpackte zugleich (`f3dDecode`, Arbeitsspeicher). Hinter dem Ladebalken und im Hintergrund-Tab laufen die Schritte über Nachrichten statt über Zeitgeber (`f3dSoon`), weil Browser Zeitgeber im Hintergrund auf einen je Sekunde bremsen. Im Spiel bleibt das Tempo je Bild wie vorher.
+- Prüfung: fieldsim „F265 loading goes on in a background tab“, gegen v668 rot.
+- **Probelauf mit der neuen Fassung im selben Browser auf Silvios PC:** 3,9 s statt 13,4 s, alle 129 Schiffe geladen. Mit wirklich verdecktem Tab noch nicht gemessen, nur nachgestellt. Nachbau: alle 47 Missionen ohne Fund (v669).
+- **Noch möglich, nicht gebaut:** Der Dev-Server liefert über HTTP/1.1, die über 900 Modelldateien kommen einzeln; HTTP/2 in nginx könnte den allerersten Start beschleunigen (nicht gemessen).
+- **Abnahme (Silvio, 30.12.2026):** „ja, es lädt deutlich schneller“, F264 und F265 abgenommen („ja, nehme ich ab“). Das Vorbereiten der Schiffe schon während des Vorspanns wird vorerst nicht gebaut („wir lassen es erstmal so“).
+
+| F265 | **Schneller laden, auch im Hintergrund-Tab** (Silvio, 30.12.2026): der Schritt „PREPARING SHIPS“; Abschnitt F265 am Ende | v669 |
+| F264 | **Warnhinweis (Epilepsie) und empfohlene Hardware im Vorspann** (Silvio, 30.12.2026), direkt nach HLP- und SR-Banner; Abschnitt F264 am Ende | v668 |
