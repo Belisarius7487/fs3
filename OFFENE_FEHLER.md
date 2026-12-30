@@ -32,7 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F264 | **Warnhinweis (Epilepsie) und empfohlene Hardware im Vorspann** (Silvio, 30.12.2026), direkt nach HLP- und SR-Banner; Abschnitt F264 am Ende | v666 |
+| F264 | **Warnhinweis (Epilepsie) und empfohlene Hardware im Vorspann** (Silvio, 30.12.2026), direkt nach HLP- und SR-Banner; Abschnitt F264 am Ende | v667 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -1360,3 +1360,4 @@ Silvio, 30.12.2026: „Am liebsten wäre mir HLP-Banner, SR-Banner und direkt da
 - Die Kopie des Vorspanns in `src/67_intro.js` (nur ohne Ladeseite zu sehen) hat den Hinweis nicht.
 - Herkunft der Empfehlung: GTX 970 ist die schwächste gemessene Karte (F247), Vierkern und 8 GB sind geschätzt. Technisch nötig: Chrome/Edge ab 80, Firefox ab 113, Safari ab 16.4 (`DecompressionStream`), Safari ungetestet.
 - Prüfung in `loadersim.js` (Stufe `ladeseite`), gegen die alte Ladeseite rot.
+- **v667:** Silvio zu v666: „Ich hatte eigentlich gehofft, dass du dieselbe Schriftart wie bei den HLP und SR-Bannern verwendest, also die wo steht Development Hosted By“. Alle Zeilen nutzen jetzt genau diese Schrift (Klasse `ik`), nur die Größen unterscheiden sich.

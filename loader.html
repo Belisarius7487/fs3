@@ -108,13 +108,13 @@ body{background:#000;color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif;
 #intro.play #isr .lite{animation:iTravel 2.3s ease-in-out 5.5s infinite}
 /* F264 (v666): the seizure warning and the recommended system, right after
    the two banners. Plain fades only, nothing in it moves or shines. */
-#iwarn{opacity:0;padding:0 8vw;text-align:center}
-#iwarn .wt{font-weight:bold;font-size:clamp(20px,3vw,40px);letter-spacing:.22em;
-  text-indent:.22em;color:#ffb060}
-#iwarn .wb{max-width:880px;margin-top:22px;font-size:clamp(15px,1.9vw,26px);
-  line-height:1.5;color:#f4e8e0}
-#iwarn .wr{max-width:880px;margin-top:40px;font-size:clamp(12px,1.25vw,17px);
-  line-height:1.6;color:#c9b8ae}
+#iwarn{opacity:0;padding:0 6vw;text-align:center}
+/* v667 (Silvio): the very lettering of "Development hosted by" (.ik), for
+   every line; only the sizes differ. */
+#iwarn .ik{opacity:1;max-width:1040px;line-height:1.75}
+#iwarn .wt{font-size:clamp(17px,2.3vw,31px)}
+#iwarn .wb{margin-top:22px}
+#iwarn .wr{margin-top:38px;font-size:clamp(9px,1.05vw,14px)}
 @keyframes iwLife{0%{opacity:0}10%{opacity:1}90%{opacity:1}100%{opacity:0}}
 #intro.warn #ihlp,#intro.warn #isrs{display:none}
 #intro.warn #iwarn{animation:iwLife 8s linear both}
@@ -133,9 +133,9 @@ body{background:#000;color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif;
     <div class="l shine"><div class="lite"></div></div></div>
   </div></div>
   <div class="scene" id="iwarn">
-    <div class="wt">WARNING</div>
-    <div class="wb">This game contains flashing lights that may trigger seizures in people with photosensitive epilepsy.</div>
-    <div class="wr">Recommended: current Chrome, Edge, Brave or Firefox, quad core CPU, GeForce GTX 970 or better, 8 GB RAM</div>
+    <div class="ik wt">WARNING</div>
+    <div class="ik wb">This game contains flashing lights that may trigger seizures in people with photosensitive epilepsy.</div>
+    <div class="ik wr">Recommended: current Chrome, Edge, Brave or Firefox, quad core CPU, GeForce GTX 970 or better, 8 GB RAM</div>
   </div>
 </div>
 <div id="box" class="wait"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
