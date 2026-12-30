@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F264 | **Warnhinweis (Epilepsie) und empfohlene Hardware im Vorspann** (Silvio, 30.12.2026), direkt nach HLP- und SR-Banner; Abschnitt F264 am Ende | v666 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -1350,3 +1351,12 @@ Silvio 16.12.2026: „wir müssen die Hüllen anpassen, aber das darf nicht je n
 **Nachbau M17:** Abschuss alle 1,5 s: kein Einschlag; alle 3 s: ein Einschlag, Galatea bei rund 92 %; alle 5 s: sechs Einschläge, rund 63 %.
 
 STR und FS2 tragen `kami` noch nicht (dort im Original: str08, str17, SM1-10); kommt mit deren Neubau.
+
+## F264 Warnhinweis und Systemempfehlung im Vorspann (v666, gebaut 30.12.2026, Urteil offen)
+
+Silvio, 30.12.2026: „Am liebsten wäre mir HLP-Banner, SR-Banner und direkt darauf der Warnhinweis. Allerdings würde ich mir weniger Text wünschen“; zum gekürzten Text „Ja, passt. CPU würde aber auch nicht schaden“.
+
+- Nur `loader.html` (Szene `iwarn`), der Spielcode ist unverändert. Acht Sekunden, blendet von selbst ein und aus. Ein Klick während der Banner führt zum Hinweis, erst der nächste überspringt ihn.
+- Die Kopie des Vorspanns in `src/67_intro.js` (nur ohne Ladeseite zu sehen) hat den Hinweis nicht.
+- Herkunft der Empfehlung: GTX 970 ist die schwächste gemessene Karte (F247), Vierkern und 8 GB sind geschätzt. Technisch nötig: Chrome/Edge ab 80, Firefox ab 113, Safari ab 16.4 (`DecompressionStream`), Safari ungetestet.
+- Prüfung in `loadersim.js` (Stufe `ladeseite`), gegen die alte Ladeseite rot.

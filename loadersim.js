@@ -30,7 +30,16 @@ const page = fs.readFileSync(process.argv[2] || path.join(__dirname, 'loader.htm
     await p.goto('http://127.0.0.1:' + srv.address().port + '/');
     await p.waitForTimeout(600);
     const before = await p.evaluate(() => window.SKYN);
-    await p.keyboard.press('Space');               // skips the title sequence
+    // F264: the first key leads from the banners to the seizure warning, a
+    // second one at once does nothing, a later one goes on to the game
+    const seen = () => p.evaluate(() => { const w = document.getElementById('iwarn');
+      return !!w && +getComputedStyle(w).opacity > 0.9 && /photosensitive epilepsy/.test(w.textContent); });
+    ok('no warning over the banners', !(await seen()), '');
+    await p.keyboard.press('Space'); await p.keyboard.press('Space');
+    await p.waitForTimeout(1200);
+    ok('a key leads to the warning, not past it', await seen(), '');
+    if(process.env.SHOT) await p.screenshot({path: process.env.SHOT});
+    await p.keyboard.press('Space');               // skips the warning
     await p.waitForFunction(() => window.GAME > 5, null, {timeout: 15000});
     const a = await p.evaluate(() => [window.SKYN, window.GAME]);
     await p.waitForTimeout(1000);
@@ -39,6 +48,14 @@ const page = fs.readFileSync(process.argv[2] || path.join(__dirname, 'loader.htm
     ok('the game is running', z[1] - a[1] > 10, (z[1] - a[1]) + ' pictures in a second');
     ok('the sky is handed over', z[2], '');
     ok('the loading page paints no more', z[0] === a[0], (z[0] - a[0]) + ' pictures in the same second');
+    // left alone, the sequence shows the warning by itself and then starts
+    const q = await b.newPage();
+    await q.goto('http://127.0.0.1:' + srv.address().port + '/');
+    await q.waitForTimeout(13500);
+    ok('the warning comes after the banners by itself', await q.evaluate(() => {
+      const w = document.getElementById('iwarn'); return !!w && +getComputedStyle(w).opacity > 0.9; }), '');
+    await q.waitForFunction(() => window.GAME > 5, null, {timeout: 15000});
+    ok('the game follows by itself', true, '');
   } finally { await b.close(); srv.close(); }
   console.log('loadersim: ' + bad + ' failed');
   process.exit(bad ? 1 : 0);
