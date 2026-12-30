@@ -719,7 +719,7 @@ scenario('The next background is chosen and fetched a wave ahead', 'm=29', `
 // were mushy at 900x450 and 0.038 bytes a pixel).
 scenario('The backgrounds are fetched, and at most two are held', '', `
   const r = {};
-  r.twelveOfThem = NEB_NAMES.length === 12;
+  r.twentyOneOfThem = NEB_NAMES.length === 21;
   r.eachHasAFile = NEB_NAMES.every(n => typeof NEB_DATA[n] === 'string'
                                         && /^nebulae\\/neb_.+\\.png$/.test(NEB_DATA[n]));
   r.noneBuiltIn = Object.keys(NEB_DATA).every(k => String(NEB_DATA[k]).indexOf('data:') !== 0

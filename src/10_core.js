@@ -27,6 +27,15 @@ const NEB_DATA={
   'Sirius':'nebulae/neb_Sirius.png',
   'Vasuda':'nebulae/neb_Vasuda.png',
   'Vega':'nebulae/neb_Vega.png',
+  'EDR_Antares':'nebulae/neb_EDR_Antares.png',
+  'EDR_Capella':'nebulae/neb_EDR_Capella.png',
+  'EDR_EPegasi':'nebulae/neb_EDR_EPegasi.png',
+  'EDR_GDraconis':'nebulae/neb_EDR_GDraconis.png',
+  'EDR_GMensae':'nebulae/neb_EDR_GMensae.png',
+  'EDR_GVelorum':'nebulae/neb_EDR_GVelorum.png',
+  'EDR_Ikeya':'nebulae/neb_EDR_Ikeya.png',
+  'EDR_Ribos':'nebulae/neb_EDR_Ribos.png',
+  'EDR_Sol':'nebulae/neb_EDR_Sol.png',
 };
 
 // LORE: Die SD Hades stammt aus Silent Threat: Reborn und ist kanonisch
@@ -38,7 +47,7 @@ const NEB_DATA={
 // Schiffsschluessel liest.
 const ROLES={"player_fighters": ["fiares", "fierinyes", "fiherc", "fihercmk2", "fimyrmidon", "fipegasus", "fiperseus"], "player_bombers": ["boartemis", "boartemisdh", "boboanerges", "bomedusa", "boursa"], "ntf_fighters": ["fiherc", "fihercmk2", "fimyrmidon", "filoki", "fiulysses", "fiperseus"], "ntf_bombers": ["boartemis", "boboanerges", "bomedusa", "boursa", "bozeus"], "ntf_cruisers": ["ntfcraeolus", "ntfcrleviathan", "ntfcrfenris"], "ntf_corvette": ["ntfcodeimos"], "ntf_destroyers": ["ntfdeorion", "ntfdehecate"], "ntf_super": ["sdhades"], "shivan_fighters": ["fiaeshma", "fiastaroth", "fibasilisk", "fidragon", "fimanticore", "fimara"], "shivan_bombers": ["bonahema", "bonephilim", "boseraphim", "botaurvi"], "shivan_cruisers": ["crcain", "crlilith", "crrakshasa"], "shivan_corvette": ["comoloch"], "shivan_destroyers": ["dedemon", "deravana"], "shivan_super": ["sdlucifer", "sdsathanas"], "ally_ter_fighters": ["fiares", "fierinyes", "fiherc", "fihercmk2", "fimyrmidon", "fipegasus", "fiperseus"], "ally_ter_bombers": ["boartemis", "boartemisdh", "boboanerges", "bomedusa", "boursa"], "ally_ter_cruisers": ["craeolus", "crleviathan", "crfenris"], "ally_ter_corvette": ["codeimos"], "ally_ter_destroyers": ["deorionright"], "ally_vas_fighters": ["fihorus", "fiptah", "fiserapis", "fiseth", "fitauret", "fitoth"], "ally_vas_bombers": ["bobakha", "boosiris", "bosekhmet"], "ally_vas_cruisers": ["craten", "crmentu"], "ally_vas_corvette": ["cosobek"], "ally_vas_destroyers": ["detyphon", "dehatshepsut"], "bonus_ally": ["sdcolossus"], "bonus_enemy": ["coiceni"]};
 
-const NEB_NAMES=["Aldebaran", "AlphaCentauri", "Antares", "BeAquilae", "darkspace", "Deneb", "DSerpentis", "Fomalhaut", "R128", "Sirius", "Vasuda", "Vega"];
+const NEB_NAMES=["Aldebaran", "AlphaCentauri", "Antares", "BeAquilae", "darkspace", "Deneb", "DSerpentis", "Fomalhaut", "R128", "Sirius", "Vasuda", "Vega", "EDR_Antares", "EDR_Capella", "EDR_EPegasi", "EDR_GDraconis", "EDR_GMensae", "EDR_GVelorum", "EDR_Ikeya", "EDR_Ribos", "EDR_Sol"];
 
 
 const CVS=document.getElementById('c');
