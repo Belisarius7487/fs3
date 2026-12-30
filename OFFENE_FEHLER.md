@@ -32,6 +32,7 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
+| F263 | **Silvios Test von v663:** M45 Fury statt EM Pulse; M46 Antrieb und Waffen der Repulse rechtzeitig auszuschalten (Systeme starten halb beschädigt, Uhr erst ab Entdeckung, weniger Gegner auf Alpha, Stiletto) | v664 |
 | F262 | **STR-Neubau Runde 3 (M43 Betrayed, M44 Bad Blood, M45 Exodus, M46 Forced Hand, M47 A Friend in Need...)** nach den Grundregeln neu gebaut (Silvio, 30.12.2026: „bau los“). Messwerte und Abweichungen im Abschnitt F262 | v663 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
@@ -104,6 +105,18 @@ Gebaut (nur Werkzeuge, nichts am Spiel):
 - Jede Lieferung nennt: was ungeprüft bleibt (Gefühl, Aussehen), und jede offene Meldung in ganzen Sätzen mit ihrer Auswirkung im Spiel.
 
 Stand v589 mit allen Neubau-Missionen (MISSIONEN=alle): 22 Meldungen in M2–M4, M6–M13, M15 (M1, M5, M14 sauber). Darunter: M7 endet nie, wenn nicht gescannt wird; M8 endet beim starken Spieler nie (Asmodeus 1 nur Triebwerk aus, „Cover the Elysium“ erscheint nie); M10 endet beim untätigen Spieler nie. Liste: `MISSIONEN=alle node tools/nachbau.js hlp_shooter_v589_logic.html`.
+
+## F263 — Silvios Test von v663: M45, M46 (30.12.2026), v664, Urteil offen
+
+**Silvios Worte:** „In M45 habe ich EM Pulse Raketen. Bitte durch Furys austauschen. In M46 habe ich durch die Gegenwehr keine Chance die Antriebe oder die Waffen der Repulse rechtzeitig auszuschalten.“
+
+**M45:** erste Raketenbank Fury.
+
+**M46, Ursache:** Der Rechenspieler im Nachbau legte sie sofort lahm und nahm keinen Schaden, darum fiel es nicht auf. Mit echten Waffen und Treffern: 10 bis 12 Tode in 60 s, Antrieb bestenfalls auf 51 %. Beim Bau übersehen: im Original starten ihre Systeme mit 50 bis 75 %, die Lokis gehen zuerst auf die Kampfgruppe, und die 60 s laufen erst, wenn Alpha entdeckt ist.
+
+**M46, geändert:** Antrieb und Waffen starten bei 50 % (Feld `subsAt`). Die 60 s starten bei Annäherung (3500 m im Original), einem Treffer auf sie oder nach 25 s. Bragi, Skadi und Geri jagen die Kampfgruppe, nur Buri (2 statt 3 Lokis, 8 s Pause) jagt Alpha. Alle Bombenbänke Stiletto (Original: zwei Stiletto, eine Phoenix). Zeta wird ersetzt, bis die Waffen aus sind.
+
+**Messung (Nachbau mit echten Waffen, Treffern und Tod):** 7 von 8 Läufen legen sie lahm (Antrieb nach 27 bis 45 s, Waffen nach 43 bis 61 s), 2 bis 5 Tode. Vorher 0 Läufe.
 
 ## F262 — STR-Neubau Runde 3: M43 bis M47 (30.12.2026), v663, Urteil offen
 

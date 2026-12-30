@@ -2521,6 +2521,9 @@ function applySpawnOpts(e, sp){
     const down = String(sp.subsDown).split('+');
     for(const s of e.subs) if(down.indexOf(s.id) >= 0){ s.hp = 0; s.dead = true; }
   }
+  // F263 (M46): the original starts her systems worn (subsys-set-random
+  // "Repulse" 50 75), as a share of their full strength.
+  if(sp.subsAt && e.subs) for(const s of e.subs) if(!s.dead) s.hp = s.maxHp*sp.subsAt;
   if(sp.escLeft) e.escLeft = true;   // M59: a runner of the portal leaves to the LEFT edge
   if(sp.escape){
     e.escaping = sp.escape;          // Bildpunkte je Schritt nach rechts
@@ -11468,7 +11471,7 @@ const SCRIPT_WAVES = {
   // run for the rendezvous; the rebels read our communications and attack
   // wing after wing. Challenger and Bastet wait for them at the node.
   45:{name:'Exodus', era:'str', orig:12, mass:0.25, ship:'fivalyrie', pri:['prom1','banshee'],
-      sec:'empulse', fac:'hol', o:'clear', live:30, start:[193.2, 285.6],
+      sec:'fury', fac:'hol', o:'clear', live:30, start:[193.2, 285.6],
       abgleich:{datei:'str/str12.fs2', namen:{W:'Alpha', KK:'PVFr Kauket', M1:'Mu 1', M2:'Mu 2', M3:'Mu 3', I1:'Iota 1', I2:'Iota 2', S1:'Sigma 1', S2:'Sigma 2', S3:'Sigma 3', C1:'Sigma 1 Cargo', C2:'Sigma 2 Cargo', C3:'Sigma 3 Cargo', CL:'GTC Challenger', BA:'PVC Bastet', RH:'Rho', SC:'Scald', BR:'Bragi', HR:'Hrid', GE1:'Geri', RO1:'Roskva', BU1:'Buri'}, gewollt:{}},
       nodes:[{id:'JN', x:658.6, y:237.7, label:'Jump Node'}],
       brief:{text:'The GTD Repulse has destroyed the Vasudan diplomatic outpost Abydos. The surviving '+
@@ -11754,7 +11757,7 @@ const SCRIPT_WAVES = {
   // drydock. The strike force on the right draws her escort, Alpha comes
   // from the left: disable her inside a minute, disarm her, board her.
   46:{name:'Forced Hand', era:'str', orig:13, mass:0.124, ship:'bozeus', pri:['prom1','disruptor'],
-      sec:'phoenix', fac:'hol', o:'clear', live:40, start:[37.3, 248.7],
+      sec:'stiletto1', giveSec:'stiletto1', fac:'hol', o:'clear', live:40, start:[37.3, 248.7],
       abgleich:{datei:'str/str13.fs2', namen:{W:'Alpha', AD:'GTC Adamant', KD:'PVC Kadesh', IO:'Iota', KA:'Kappa', RE:'Repulse', UR:'Urd', SK:'Skuld', VE:'Verdandi', VH:'Valhalla', H1:'Hauler 1', H2:'Hauler 2', BR:'Bragi', SA:'Skadi', B1:'Buri', G1:'Geri', ZE:'Zeta', DE:'Delta', EP:'Epsilon', DE2:'Delta#2', EP2:'Epsilon#2', L1:'Lambda 1', L2:'Lambda 2', OM:'Omega', HR1:'Hrid', GL:'Repulse Escape', LW:'GTC Lone Wolf', TH:'Theta', Y1:'Drydock A-01', Y2:'Drydock A-02', Y3:'Drydock A-03', Y4:'Drydock A-04', Y5:'Drydock A-05', Z1:'Drydock B-01', Z2:'Drydock B-02', Z3:'Drydock B-03', Z4:'Drydock B-04', Z5:'Drydock B-05'}, gewollt:{}},
       brief:{text:'Intelligence has located the GTD Repulse guarding a drydock in a remote corner of '+
                   'Delta Serpentis.\n'+
@@ -11780,65 +11783,74 @@ const SCRIPT_WAVES = {
        {id:'KA', c:'fi', n:1, size:1, spr:'fiseth', side:'ally', x:714.0, y:305.8, bef:{t:'guard', z:'KD'}},
        {id:'KA', c:'fi', n:1, size:1, spr:'fiseth', side:'ally', x:720.1, y:315.4, bef:{t:'guard', z:'KD'}},
        // To be taken, so her hull holds (capture); she fights back until her weapons are out.
-       {id:'RE', c:'de', n:1, spr:'deorionright', fac:'ntf', mark:'disable', still:true, noWarp:true, noFlee:true, noWings:true, faceRight:true, capture:'stay', subs:'engines+weapons', hurt:0.85, x:447.9, y:226.7, label:'GTD Repulse', bef:{t:'stay', h:0}},
+       {id:'RE', c:'de', n:1, spr:'deorionright', fac:'ntf', mark:'disable', still:true, noWarp:true, noFlee:true, noWings:true, faceRight:true, capture:'stay', subs:'engines+weapons', hurt:0.85, subsAt:0.5, x:447.9, y:226.7, label:'GTD Repulse', bef:{t:'stay', h:0}},
        {id:'UR', c:'cr', n:1, spr:'crfenris', fac:'ntf', mark:'destroy', noWarp:true, noFlee:true, faceRight:true, hurt:0.55, x:584.0, y:190.7, label:'GTC Urd', bef:{t:'chase', z:'AD', h:0}},
        {id:'SK', c:'cr', n:1, spr:'crleviathan', fac:'ntf', mark:'destroy', noWarp:true, noFlee:true, faceRight:true, hurt:0.9, x:601.6, y:239.0, label:'GTC Skuld', bef:{t:'chase', z:'KD', h:0}},
        {id:'VE', c:'cr', n:1, spr:'crfenris', fac:'ntf', mark:'destroy', noWarp:true, noFlee:true, faceRight:true, hurt:0.78, x:584.0, y:292.2, label:'GTC Verdandi', bef:{t:'chase', z:'KD', h:0}},
        {id:'VH', c:'cr', n:1, spr:'scfaustus', fac:'ntf', noWarp:true, fleeFree:true, still:true, faceRight:true, x:413.2, y:274.2, label:'GTSC Valhalla', bef:{t:'stay', h:0}},
        {id:'H1', c:'tr', n:1, spr:'trelysium', fac:'ntf', fleeFree:true, x:465.4, y:269.8, label:'GTT Hauler 1', bef:{t:'stay', h:0}},
        {id:'H2', c:'tr', n:1, spr:'trelysium', fac:'ntf', fleeFree:true, x:487.4, y:276.4, label:'GTT Hauler 2', bef:{t:'stay', h:0}},
-       {id:'BR', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', x:333.7, y:189.9, bef:{t:'none'}},
-       {id:'BR', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', x:339.9, y:199.5, bef:{t:'none'}},
-       {id:'BR', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', x:333.7, y:209.2, bef:{t:'none'}},
-       {id:'SA', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', x:333.7, y:271.5, bef:{t:'none'}},
-       {id:'SA', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', x:339.9, y:281.2, bef:{t:'none'}},
-       {id:'SA', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', x:333.7, y:290.9, bef:{t:'none'}},
+       {id:'BR', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', x:333.7, y:189.9, bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'BR', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', x:339.9, y:199.5, bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'BR', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', x:333.7, y:209.2, bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'SA', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', x:333.7, y:271.5, bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'SA', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', x:339.9, y:281.2, bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'SA', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', x:333.7, y:290.9, bef:{t:'chase', z:'IO+KA+AD+KD'}},
        {id:'B1', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
        {id:'B1', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'B1', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G1', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G1', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G1', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
+       {id:'G1', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'G1', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'G1', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
        {id:'B2', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
        {id:'B2', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'B2', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G2', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G2', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G2', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
+       {id:'G2', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'G2', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'G2', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
        {id:'B3', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
        {id:'B3', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'B3', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G3', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G3', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G3', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
+       {id:'G3', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'G3', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'G3', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
        {id:'B4', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
        {id:'B4', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'B4', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G4', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G4', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G4', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
+       {id:'G4', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'G4', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'G4', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
        {id:'B5', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
        {id:'B5', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'B5', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G5', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G5', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G5', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
+       {id:'G5', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'G5', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'G5', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
        {id:'B6', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
        {id:'B6', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'B6', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G6', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G6', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G6', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
+       {id:'G6', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'G6', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'G6', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
        {id:'B7', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
        {id:'B7', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'B7', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G7', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G7', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
-       {id:'G7', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'player+W'}},
+       {id:'G7', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'G7', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
+       {id:'G7', c:'fi', n:1, size:1, spr:'filoki', fac:'ntf', wait:true, from:'RE', bef:{t:'chase', z:'IO+KA+AD+KD'}},
        {id:'ZE', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:298.6, y:220.2, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
        {id:'ZE', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:292.4, y:229.8, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
        {id:'ZE', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:298.6, y:239.5, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
        {id:'ZE', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:292.4, y:249.1, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE2', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:298.6, y:220.2, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE2', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:292.4, y:229.8, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE2', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:298.6, y:239.5, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE2', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:292.4, y:249.1, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE3', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:298.6, y:220.2, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE3', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:292.4, y:229.8, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE3', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:298.6, y:239.5, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE3', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:292.4, y:249.1, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE4', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:298.6, y:220.2, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE4', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:292.4, y:229.8, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE4', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:298.6, y:239.5, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE4', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:292.4, y:249.1, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE5', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:298.6, y:220.2, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE5', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:292.4, y:229.8, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE5', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:298.6, y:239.5, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
+       {id:'ZE5', c:'bo', n:1, size:1, spr:'boathena', side:'ally', x:292.4, y:249.1, wait:true, bef:{t:'chase', z:'RE', sub:'weapons'}},
        {id:'DE', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:324.9, y:101.6, wait:true, bef:{t:'none'}},
        {id:'DE', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:318.8, y:111.3, wait:true, bef:{t:'none'}},
        {id:'DE', c:'fi', n:1, size:1, spr:'fivalyrie', side:'ally', x:324.9, y:120.9, wait:true, bef:{t:'none'}},
@@ -11919,8 +11931,12 @@ const SCRIPT_WAVES = {
        {id:'WN7', c:'bo', n:1, size:1, spr:'bozeus', side:'ally', at:'player', atBack:24.6, atSide:0.0, wait:true, bef:{t:'chase', z:'RE', sub:'engines'}},
        {id:'WN7', c:'bo', n:1, size:1, spr:'bozeus', side:'ally', at:'player', atBack:30.7, atSide:9.7, wait:true, bef:{t:'chase', z:'RE', sub:'engines'}}
      ], ev:[
-       {t:'sek', a:0.5, w:'timer', a2:'60|REPULSE JUMPS|RE'},
-       {t:'sek', a:0.5, w:'uhrKnopf', a2:'Repulse jumps', col:'destroy'},
+       // Unseen at first, as in the original: the Lokis go for the strike force. Alpha is seen at 3500 m (original), or after 25 s; from then on she needs a minute to jump and Buri comes out of her bay for Alpha.
+       {t:'nahe', a:'RE', b:190, w:'merken', a2:'seen'},
+       {t:'beschossen', a:'RE', w:'merken', a2:'seen'},
+       {t:'sek', a:25, w:'merken', a2:'seen'},
+       {t:'gemerkt', a:'seen', solange:{t:'subsystem', a:'RE', b:'engines'}, w:'timer', a2:'60|REPULSE JUMPS|RE'},
+       {t:'gemerkt', a:'seen', solange:{t:'subsystem', a:'RE', b:'engines'}, w:'uhrKnopf', a2:'Repulse jumps', col:'destroy'},
        {t:'sek', a:0.5, w:'ziel', a2:'Disable the Repulse', kurz:'Repulse', zu:'RE', col:'disable'},
        {t:'sek', a:0.5, w:'kulisse', a2:'Y1'},
        {t:'sek', a:0.5, w:'kulisse', a2:'Y2'},
@@ -11942,12 +11958,12 @@ const SCRIPT_WAVES = {
        {t:'sek', a:4, w:'raus', a2:'H2'},
        {t:'sek', a:4, w:'raus', a2:'VH'},
        {t:'alleZerstoert', a:'BR', d:2, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}], w:'einwarpen', a2:'B1'},
-       {t:'alleZerstoert', a:'B1', d:3, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}], w:'einwarpen', a2:'B2'},
-       {t:'alleZerstoert', a:'B2', d:3, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}], w:'einwarpen', a2:'B3'},
-       {t:'alleZerstoert', a:'B3', d:3, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}, {t:'da', a:'OM'}], w:'einwarpen', a2:'B4'},
-       {t:'alleZerstoert', a:'B4', d:3, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}, {t:'da', a:'OM'}], w:'einwarpen', a2:'B5'},
-       {t:'alleZerstoert', a:'B5', d:3, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}, {t:'da', a:'OM'}], w:'einwarpen', a2:'B6'},
-       {t:'alleZerstoert', a:'B6', d:3, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}, {t:'da', a:'OM'}], w:'einwarpen', a2:'B7'},
+       {t:'alleZerstoert', a:'B1', d:8, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}], w:'einwarpen', a2:'B2'},
+       {t:'alleZerstoert', a:'B2', d:8, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}], w:'einwarpen', a2:'B3'},
+       {t:'alleZerstoert', a:'B3', d:8, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}, {t:'da', a:'OM'}], w:'einwarpen', a2:'B4'},
+       {t:'alleZerstoert', a:'B4', d:8, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}, {t:'da', a:'OM'}], w:'einwarpen', a2:'B5'},
+       {t:'alleZerstoert', a:'B5', d:8, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}, {t:'da', a:'OM'}], w:'einwarpen', a2:'B6'},
+       {t:'alleZerstoert', a:'B6', d:8, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}, {t:'da', a:'OM'}], w:'einwarpen', a2:'B7'},
        {t:'alleZerstoert', a:'SA', d:2, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}], w:'einwarpen', a2:'G1'},
        {t:'alleZerstoert', a:'G1', d:3, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}], w:'einwarpen', a2:'G2'},
        {t:'alleZerstoert', a:'G2', d:3, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}], w:'einwarpen', a2:'G3'},
@@ -11959,6 +11975,10 @@ const SCRIPT_WAVES = {
        {t:'subsystem', a:'RE', b:'engines', w:'zielerfuellt', a2:'The Repulse is disabled'},
        {t:'subsystem', a:'RE', b:'engines', w:'ziel', a2:'Disarm the Repulse', kurz:'Repulse', zu:'RE', sub:'weapons', col:'disable'},
        {t:'subsystem', a:'RE', b:'engines', d:1, w:'einwarpen', a2:'ZE'},
+       {t:'alleZerstoert', a:'ZE', d:2, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}, {t:'subsystem', a:'RE', b:'engines+weapons'}], w:'einwarpen', a2:'ZE2'},
+       {t:'alleZerstoert', a:'ZE2', d:2, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}, {t:'subsystem', a:'RE', b:'engines+weapons'}], w:'einwarpen', a2:'ZE3'},
+       {t:'alleZerstoert', a:'ZE3', d:2, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}, {t:'subsystem', a:'RE', b:'engines+weapons'}], w:'einwarpen', a2:'ZE4'},
+       {t:'alleZerstoert', a:'ZE4', d:2, solange:[{t:'genommen', a:'RE'}, {t:'gemerkt', a:'away'}, {t:'subsystem', a:'RE', b:'engines+weapons'}], w:'einwarpen', a2:'ZE5'},
        {t:'subsystem', a:'RE', b:'engines', d:4, w:'einwarpen', a2:'DE'},
        {t:'subsystem', a:'RE', b:'engines', d:4, w:'einwarpen', a2:'EP'},
        {t:'subsystem', a:'RE', b:'engines', w:'befehl', wa:'W', bef:{t:'chase', z:'RE', sub:'weapons'}},
@@ -11967,8 +11987,8 @@ const SCRIPT_WAVES = {
        {t:'subsystem', a:'RE', b:'engines+weapons', w:'zielerfuellt', a2:'The Repulse is disarmed'},
        {t:'subsystem', a:'RE', b:'engines+weapons', w:'ziel', a2:'Capture the Repulse', kurz:'Repulse', zu:'RE', col:'protect'},
        {t:'subsystem', a:'RE', b:'engines+weapons', w:'markieren', a2:'RE:'},
-       {t:'subsystem', a:'RE', b:'engines+weapons', w:'befehl', wa:'W+ZE', bef:{t:'chase', z:'SK+UR+VE'}},
-       {t:'vernichtet', a:'SK+UR+VE', w:'befehl', wa:'W+ZE', bef:{t:'none'}},
+       {t:'subsystem', a:'RE', b:'engines+weapons', w:'befehl', wa:'W+ZE+ZE2+ZE3+ZE4+ZE5', bef:{t:'chase', z:'SK+UR+VE'}},
+       {t:'vernichtet', a:'SK+UR+VE', w:'befehl', wa:'W+ZE+ZE2+ZE3+ZE4+ZE5', bef:{t:'none'}},
        {t:'vernichtet', a:'SK+UR+VE', d:5, w:'raus', a2:'AD'},
        {t:'vernichtet', a:'SK+UR+VE', d:5, w:'raus', a2:'KD'},
        {t:'vernichtet', a:'SK+UR+VE', d:6, w:'raus', a2:'IO'},
@@ -15886,7 +15906,7 @@ function scriptUnit(u, fac, q){
              // F174 (M40): nobody's target - the Ratna
              ignored:u.ignored,
              // STR round 3 (M45): the Krios with her weapons and engines out.
-             subsDown:u.subsDown,
+             subsDown:u.subsDown, subsAt:u.subsAt,
              // STR round 3 (M49): a wreck of ours the player has to scan.
              scan:u.scan?1:0,
              // STR round 3 (M46): a lighter build - the Abydos is a small
@@ -15934,7 +15954,7 @@ function scriptUnit(u, fac, q){
              // STR round 3 (M45, the Ymir): no bracket, no radar icon and
              // untouchable until revealed.
              veil:u.veil,
-             subs:u.subs, subsDown:u.subsDown, escHit:u.escHit, escDelay:u.escDelay,
+             subs:u.subs, subsDown:u.subsDown, subsAt:u.subsAt, escHit:u.escHit, escDelay:u.escDelay,
              capIndex:(n>1)? i : 0});
       }
     }
@@ -15956,7 +15976,7 @@ function scriptUnit(u, fac, q){
          noSubs:u.noSubs,
          // F195 (M54): she arrives damaged, tougher and with her engines out. The
          // same field-copy trap again: none of the three reached her.
-         hullMul:u.hullMul, holdFire:u.holdFire, silent:u.silent, hurt:u.hurt, subsDown:u.subsDown, subMul:u.subMul, noPlayer:u.noPlayer, noShield:u.noShield,
+         hullMul:u.hullMul, holdFire:u.holdFire, silent:u.silent, hurt:u.hurt, subsDown:u.subsDown, subsAt:u.subsAt, subMul:u.subMul, noPlayer:u.noPlayer, noShield:u.noShield,
          // M25 (Silvio, 21.11.2026: "warpt die Lucifer zu Missionsstart rein,
          // statt schon da zu stehen"): noWarp was never handed on in this
          // branch, so a super destroyer always came through a vortex.
@@ -16039,7 +16059,7 @@ function scriptUnit(u, fac, q){
            scenery:(fix==='ast')?1:0, spread:(fix==='ast')?u.spread:undefined, pickup:u.pickup?1:0,
            capture:u.capture, holdFire:u.holdFire, silent:u.silent, noFlee:u.noFlee, subs:u.subs, escHit:u.escHit, fleeOnly:u.fleeOnly,
            repair:u.repair, repPct:u.repPct, repDrones:u.repDrones,   // v275 (F89): Phidias drones
-           ride:u.ride, slot:u.slot, shock:u.shock, subsDown:u.subsDown, spare:u.spare, friend:u.friend, big:u.big,
+           ride:u.ride, slot:u.slot, shock:u.shock, subsDown:u.subsDown, subsAt:u.subsAt, spare:u.spare, friend:u.friend, big:u.big,
            // F173: a slower approach (M35, the Aries); a pirate posing as
            // one of our freighters - cargo she carries off is stolen (M39).
            dockSpd:u.dockSpd, thief:u.thief,

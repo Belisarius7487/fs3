@@ -10011,3 +10011,15 @@ scenario('F262 M47: three wrecks scanned, three transports, the mission ends', '
   r.allSaved = ['Memphis','Shaduf','Senet'].every(n=>new RegExp(n+':done').test(r.buttons));
   r.ends = waveOver;
   return r;`);
+
+// F263 (Silvio, 30.12.2026: "In M46 habe ich durch die Gegenwehr keine Chance").
+scenario('F263 M46: her systems start worn, the clock starts when Alpha is seen', 'm=46', `
+  const r = {}; FS.step(200); const re = byId('RE')[0];
+  r.worn = ['engines','weapons'].every(id=>{ const s = re.subs.find(x=>x.id===id); return s && s.hp <= s.maxHp*.51; });
+  r.noClockYet = !(missionTimer && missionTimer.end > 0);
+  r.stilettos = player.sb.every(b=>b.key==='stiletto1');
+  r.escortOnStrikeForce = byId('BR').concat(byId('SA')).every(e=>smallTarget(e) !== player);
+  r.clockOnceSeen = FS.until(()=>missionTimer && missionTimer.end > 0, 2700) >= 0;
+  return r;`);
+scenario('F263 M45: the player starts with Furies', 'm=45', `
+  const r = {}; FS.step(50); r.sb = player.sb.map(b=>b.key).join(); r.fury = /^fury/.test(r.sb); r.noEmp = !/emp/.test(r.sb); return r;`);
