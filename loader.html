@@ -115,9 +115,9 @@ body{background:#000;color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif;
 #iwarn .wt{font-size:clamp(17px,2.3vw,31px)}
 #iwarn .wb{margin-top:22px}
 #iwarn .wr{margin-top:38px;font-size:clamp(9px,1.05vw,14px)}
-@keyframes iwLife{0%{opacity:0}10%{opacity:1}90%{opacity:1}100%{opacity:0}}
+@keyframes iwLife{0%{opacity:0}6%{opacity:1}94%{opacity:1}100%{opacity:0}}
 #intro.warn #ihlp,#intro.warn #isrs{display:none}
-#intro.warn #iwarn{animation:iwLife 8s linear both}
+#intro.warn #iwarn{animation:iwLife 16s linear both}
 </style>
 </head>
 <body>
@@ -441,7 +441,7 @@ body{background:#000;color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif;
     // or key during the banners leads to the warning, never past it; the next
     // one skips it too. A held key or the second event of one tap (touch and
     // mouse) must not count as that next one, hence WARN_MIN.
-    var WARN_AT = 11400, WARN_FOR = 8000, WARN_MIN = 500, warnT = 0;
+    var WARN_AT = 11400, WARN_FOR = 16000, WARN_MIN = 500, warnT = 0;
     function warn(){
       if(introDone || warnT) return;
       warnT = Date.now();

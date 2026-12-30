@@ -54,6 +54,10 @@ const page = fs.readFileSync(process.argv[2] || path.join(__dirname, 'loader.htm
     await q.waitForTimeout(13500);
     ok('the warning comes after the banners by itself', await q.evaluate(() => {
       const w = document.getElementById('iwarn'); return !!w && +getComputedStyle(w).opacity > 0.9; }), '');
+    // v668 (Silvio: too short to read it all): it stands for a good while
+    await q.waitForTimeout(11500);
+    ok('the warning still stands 13 s later', await q.evaluate(() => {
+      const w = document.getElementById('iwarn'); return !!w && +getComputedStyle(w).opacity > 0.9; }), '');
     await q.waitForFunction(() => window.GAME > 5, null, {timeout: 15000});
     ok('the game follows by itself', true, '');
   } finally { await b.close(); srv.close(); }
