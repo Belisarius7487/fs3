@@ -8672,266 +8672,9 @@ const F174_SEEN = `const seen = {}, log = [];
 // with those missions; the rebuilt ones are tested at the end of this file and
 // by the stage 'nachbau'.
 // STR round 3 (Silvio, 10.12.2026: "bau mal los").
-scenario('STR3 M45: the Krios falls to the bombers, the Ymir is veiled until then', 'm=43', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const r = {};
-  FS.step(100);
-  const kr = byId('KR')[0], ym = byId('YM')[0];
-  r.strand = currentEra==='str' && missionOrig===11;
-  r.kriosAt60 = !!kr && Math.round(kr.hp/kr.maxHp*100);
-  r.kriosSubsDown = !!kr && !!kr.subs && kr.subs.filter(s=>s.dead).map(s=>s.id).join('+');
-  r.ymirVeiled = !!ym && ym.veil===true && ym.hidden===true && ym.invuln===true;
-  r.ymirNoLock = !!ym && !canLockOn(ym);
-  r.noPodButton = !MLOG.objs.some(o=>o.kurz==='Escape pods');
-  r.noYmirButton = !MLOG.objs.some(o=>o.kurz==='Ymir');
-  r.kriosButton = !!main() && main().kurz==='Krios';
-  let kShots = 0; const hp0 = kr.hp;
-  // the player idle: the bombers alone
-  const t = FS.until(()=>!byId('KR').length, 150*TICK_HZ);
-  r.kriosFallsAtSec = t>=0 ? Math.round(fc/TICK_HZ) : -1;
-  r.kriosResult = main() && main().st;
-  FS.step(2*TICK_HZ);
-  r.pods = byId('P1').length + byId('P2').length + byId('P8').length;
-  r.podButton = MLOG.objs.some(o=>o.kurz==='Escape pods');
-  FS.step(5*TICK_HZ);
-  r.bombersGone = !byId('GE').length && !byId('BU').length;
-  r.ymirRevealed = !ym.veil && !ym.hidden && !ym.invuln;
-  r.ymirButton = MLOG.objs.some(o=>o.kurz==='Ymir');
-  return r;`);
-
-scenario('STR3 M45: a realistic player (measured, to the end)', 'm=43', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const r = {};
-  let k = 0;
-  for(; k<90000 && !waveOver; k+=10){ FS.step(10);
-    // one small enemy down every second and a half
-    if(k%150===0){ const sm = enemies.filter(e=>!e.dead && !(e.warp>0) && (e.type==='fighter'||e.type==='bomber')); if(sm.length) sm[(Math.random()*sm.length)|0].hp = 0; }
-    if(!byId('KR').length && EV_SEEN['KR']) note('Krios down');
-    for(const id of ['P1','YM','SO','AE','VA','HR','FK','H2','F2','SC']) if(byId(id).length) note(id+' in');
-    if(EV_SEEN['YM'] && !byId('YM').length) note('Ymir down');
-    if(EV_SEEN['AE'] && !byId('AE').length) note('Aesir down');
-    if(EV_SEEN['VA'] && !byId('VA').length) note('Vanir down');
-    // the player works on the capital ships as well: Prometheus does about
-    // 80 hull a second on target, a third of his time there
-    if(k%100===0) for(const e of enemies) if(!e.hidden && !(e.warp>0) && /^(YM|AE|VA)$/.test(e.uid)){ e.hp -= 27; break; }
-  }
-  r.log = log;
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.buttons = MLOG.objs.map(o=>o.kurz+':'+o.st+(o.soll?' '+objTally(o).n+'/'+o.soll:'')).join(', ');
-  // F184: the pods leave her hangar before she blows, the Soyakaze is
-  // there for them, and every one of them gets aboard.
-  r.podsBeforeKriosDown = seen['P1 in']!==undefined && seen['P1 in'] < seen['Krios down'];
-  r.soyakazeWithPods = seen['SO in']!==undefined && seen['SO in'] <= seen['P1 in'];
-  r.ends = waveOver;
-  return r;`);
-
-scenario('STR3 M47 Exodus: a realistic player (measured, to the end)', 'm=45', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const r = {};
-  const conv = ['KK','M1','I1','S1','M2','I2','S2','M3','S3'];
-  r.noButtonAtStart = MLOG.objs.length===0;
-  let k = 0, earlyJump = false;
-  for(; k<60000 && !waveOver; k+=10){ FS.step(10);
-    // one small enemy down every second and a half
-    if(k%150===0){ const sm = enemies.filter(e=>!e.dead && !(e.warp>0) && (e.type==='fighter'||e.type==='bomber')); if(sm.length) sm[(Math.random()*sm.length)|0].hp = 0; }
-    for(const id of conv){ if(byId(id).length) note(id+' in'); if(EV_LEFT[id]) note(id+' through'); if(EV_SEEN[id] && !byId(id).length && !EV_LEFT[id]) note(id+' LOST'); }
-    for(const id of ['CL','BA','K1','O1','RH','S9','U9','U8']) if(byId(id).length) note(id+' in');
-    // F185: the Bastet faces the way the Challenger does; the convoy on half a hull, bar full
-    if(byId('BA').length && byId('CL').length) r.bastetLikeChallenger = byId('BA')[0].flip===byId('CL')[0].flip;
-    for(const u of byId('M1')) if(r.muHull===undefined) r.muHull = Math.round(u.hp)+'/'+Math.round(u.maxHp);
-    // nobody jumps out short of the node
-    for(const id of conv) for(const u of byId(id)) if(u.warpOut>0 && u.x < W*0.75) earlyJump = true;
-  }
-  r.log = log;
-  r.earlyJump = earlyJump===false;
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.buttons = MLOG.objs.map(o=>o.kurz+':'+o.st).join(', ');
-  r.reliefStays = byId('CL').length===1 && byId('BA').length===1;
-  // Silvio, 10.12.2026: Kappa and Omicron left out of M47
-  r.noKappaOmicron = !['K1','K2','O1','O2'].some(id=>EV_SEEN[id] || byId(id).length);
-  r.ends = waveOver;
-  return r;`);
-
-scenario('STR3 M46 Bad Blood: a realistic player (measured, to the end)', 'm=44', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const r = {};
-  const evac = ['E1','E2','E3','E4','E5','E6','E7','E8','E9','EA','EB','EC','ED','EE','EF','EG'];
-  FS.step(10);
-  const ab = byId('AB')[0];
-  r.station = !!ab && ab.hp>0;
-  r.abydosButton = MLOG.objs.some(o=>o.kurz==='Abydos');
-  r.abMax = ab.maxHp; r.abCls = ab.type+'/'+ab.cls;
-  r.evacParked = evac.every(id=>{ const u = byId(id)[0]; return u && !u.crossing; });
-  let k = 0, earlyJump = false, reMinPct = 100, reShotOther = false;
-  for(; k<90000 && !waveOver; k+=10){ FS.step(10);
-    if(k%150===0){ const sm = enemies.filter(e=>!e.dead && !(e.warp>0) && (e.type==='fighter'||e.type==='bomber')); if(sm.length) sm[(Math.random()*sm.length)|0].hp = 0; }
-    // the player works on the capital ships as well, one at a time
-    if(k%100===0) for(const e of enemies) if(!(e.warp>0) && /^(NJ|RE|SL|MI|FO)$/.test(e.uid)){ e.hp -= 27; break; }
-    for(const id of evac){ if(byId(id).some(u=>u.crossing)) note(id+' sets off'); if(EV_LEFT[id]) note(id+' through'); if(EV_SEEN[id] && !byId(id).length && !EV_LEFT[id]) note(id+' LOST'); }
-    for(const id of ['NJ','RE','R1','R6','RC','SL','MI','FO']) if(byId(id).length) note(id+' in');
-    if(EV_LEFT['RE']) note('RE jumped');
-    const a = byId('AB')[0]; if(!a) note('AB DOWN'); else { const pc = Math.round(100*a.hp/a.maxHp); if(pc<75) note('AB 75'); if(pc<50) note('AB 50'); if(pc<25) note('AB 25'); }
-    const re = byId('RE')[0]; if(re && re.maxHp) reMinPct = Math.min(reMinPct, Math.round(100*re.hp/re.maxHp));
-    for(const id of evac) for(const u of byId(id)) if(u.warpOut>0 && u.x < W*0.75) earlyJump = true;
-    if(evac.every(id=>EV_SEEN[id] && !byId(id).length)) note('last evac out');
-  }
-  r.log = log;
-  r.earlyJump = earlyJump===false;
-  r.reMinPct = reMinPct;
-  // F185 (Silvio, 10.12.2026): no long wait once the last ship is out - v455 took 8 s
-  r.quickEnd = waveOver && seen['last evac out']!==undefined && (fc/TICK_HZ - seen['last evac out']) <= 4;
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.buttons = MLOG.objs.map(o=>o.kurz+':'+o.st+(o.n!==undefined?'('+o.n+')':'')).join(', ');
-  r.ends = waveOver;
-  return r;`);
-
-scenario('STR3 M46 Bad Blood: the Repulse driven off early - the cruisers finish the station', 'm=44', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const r = {};
-  let k = 0, driven = false;
-  for(; k<90000 && !waveOver; k+=10){ FS.step(10);
-    if(k%150===0){ const sm = enemies.filter(e=>!e.dead && !(e.warp>0) && (e.type==='fighter'||e.type==='bomber')); if(sm.length) sm[(Math.random()*sm.length)|0].hp = 0; }
-    // a player all over the Repulse: a quarter of her hull ten seconds in
-    const re = byId('RE')[0];
-    if(re && !(re.warp>0) && !driven){ if(seen['RE in']!==undefined && fc/TICK_HZ > seen['RE in']+10){ re.hp = re.maxHp*0.24; driven = true; } }
-    if(k%100===0) for(const e of enemies) if(!(e.warp>0) && /^(NJ|SL|MI|FO)$/.test(e.uid)){ e.hp -= 27; break; }
-    for(const id of ['NJ','RE','SL','MI','FO']) if(byId(id).length) note(id+' in');
-    for(const id of ['SL','MI','FO']) if(EV_SEEN[id] && !byId(id).length) note(id+' gone');
-    if(EV_LEFT['RE']) note('RE jumped');
-    const a = byId('AB')[0]; if(!a) note('AB DOWN'); else { const pc = Math.round(100*a.hp/a.maxHp); if(pc<75) note('AB 75'); if(pc<50) note('AB 50'); if(pc<25) note('AB 25'); }
-  }
-  r.log = log;
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.stationFell = seen['AB DOWN']!==undefined;
-  r.buttons = MLOG.objs.map(o=>o.kurz+':'+o.st).join(', ');
-  r.ends = waveOver;
-  return r;`);
-
-scenario('STR3 M47 Exodus: Mu 1 lost - Mu red, the rest still ends the mission', 'm=45', `
-  ${STR_MAIN}
-  const r = {};
-  FS.until(()=>byId('M1').length>0 && !(byId('M1')[0].warp>0), 3000);
-  for(const a of allies) if(a.uid==='M1'){ a.hp = 0; a.shield = 0; }
-  FS.step(200);
-  const mu = MLOG.objs.find(o=>o.kurz==='Mu');
-  r.muRed = !!mu && mu.st==='fail';
-  let k=0; for(; k<40000 && !waveOver; k+=50){ FS.step(50); if(k%300===0) FS.killSmall(); }
-  r.ends = waveOver;
-  r.muStillRed = MLOG.objs.find(o=>o.kurz==='Mu').st==='fail';
-  r.kauket = MLOG.objs.find(o=>o.kurz==='Kauket').st;
-  return r;`);
-
-// STR round 3, M48 Forced Hand.
-const M48_RUN = `
-  const r = {};
-  const re0 = byId('RE')[0];
-  r.reSubs = (re0.subs||[]).map(s=>s.id+':'+Math.round(s.hp)).join(' ');
-  r.flight = 'player at '+Math.round(player.x)+','+Math.round(player.y)+' Repulse at '+Math.round(re0.x)+','+Math.round(re0.y)+' spd '+(player.spd*(typeof TEMPO_K!=='undefined'?TEMPO_K:1)*TICK_HZ).toFixed(0)+' px/s';
-  r.modulesVeiled = ['Y1','Y5','Z1','Z5'].every(id=>{ const m = byId(id)[0]; return m && m.veil && m.invuln; });
-  r.clockButton = MLOG.objs.some(o=>o.side==='uhr');
-  r.escortButtons = ['Urd','Skuld','Verdandi'].every(k=>MLOG.objs.some(o=>o.kurz===k));
-  r.noLambdaEarly = !MLOG.objs.some(o=>/Lambda|Omega/.test(o.kurz||''));
-  let k = 0;
-  for(; k<90000 && !waveOver; k+=10){ FS.step(10);
-    const sec = fc/TICK_HZ;
-    if(k%150===0){ const sm = enemies.filter(e=>!e.dead && !(e.warp>0) && (e.type==='fighter'||e.type==='bomber')); if(sm.length) sm[(Math.random()*sm.length)|0].hp = 0; }
-    if(typeof HOOK === 'function') HOOK();
-    const re = byId('RE')[0];
-    // the player: at the Repulse after TRAVEL seconds, her drive first,
-    // then her guns, at SUBDPS a second; then the cruisers at 27 a second
-    if(DO_RE && re && !re.captured && sec > TRAVEL && k%100===0){
-      const s = (re.subs||[]).find(s=>!s.dead && s.id==='engines') || (re.subs||[]).find(s=>!s.dead && s.id==='weapons');
-      if(s){ s.hp -= SUBDPS; if(s.hp<=0) s.dead = true; }
-      else for(const e of enemies) if(!(e.warp>0) && /^(UR|SK|VE)$/.test(e.uid)){ e.hp -= 27; break; }
-    }
-    if(KILL_OM && k%100===0){ const om = byId('OM')[0]; if(om && !(om.warp>0) && seen['OM in']!==undefined && sec > seen['OM in']+KILL_OM) om.hp = 0; }
-    if(re){ for(const s of (re.subs||[])) if(s.dead) note('RE '+s.id+' out'); }
-    for(const id of ['UR','SK','VE']) if(EV_SEEN[id] && !byId(id).length) note(id+' down');
-    for(const id of ['DE','L1','L2','OM','HR','LW','G3','B3']) if(byId(id).length) note(id+' in');
-    for(const id of ['L1','L2','OM']) if(EV_SEEN[id] && !byId(id).length && !EV_LEFT[id]) note(id+' down/left');
-    for(const id of ['L1','L2','OM']) if(byId(id).some(u=>u.docked||u.dockT>0)) note(id+' docked');
-    if(re && re.captured) note('RE captured');
-    if(re && re.warpOut>0) note('RE jumps');
-    if(['Y1','Y2','Z4','Z5'].some(id=>EV_SEEN[id] && !byId(id).length)) note('drydock blows');
-    for(const id of ['S1','S2','T1','T2']){ if(byId(id).length) note(id+' in'); if(EV_LEFT[id]) note(id+' aboard'); }
-  }
-  // F185 (Silvio, 10.12.2026): taken, the Repulse stays in the field as in
-  // the original; Sigma and Tau are left out.
-  const taken = seen['RE captured']!==undefined;
-  r.reStaysWhenTaken = !taken || (seen['RE jumps']===undefined && byId('RE').length===1);
-  r.noSigmaTau = ['S1','S2','T1','T2'].every(id=>seen[id+' in']===undefined);
-  r.log = log;
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.buttons = MLOG.objs.filter(o=>o.side!=='uhr').map(o=>(o.kurz||o.txt)+':'+o.st).join(', ');
-  r.modulesLeft = ['Y1','Y2','Y3','Y4','Y5','Z1','Z2','Z3','Z4','Z5'].filter(id=>byId(id).length).length;
-  r.ends = waveOver;
-  return r;`;
-
-scenario('STR3 M48 Forced Hand: a realistic player takes her (Omega shot down)', 'm=46', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const DO_RE = true, TRAVEL = 14, SUBDPS = 80, KILL_OM = 6;
-  FS.step(150);
-  ${M48_RUN}`);
-
-scenario('STR3 M48 Forced Hand: the Omega left alone', 'm=46', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const DO_RE = true, TRAVEL = 14, SUBDPS = 80, KILL_OM = 0;
-  FS.step(150);
-  ${M48_RUN}`);
-
-scenario('STR3 M48 Forced Hand: her drive left alone - she jumps at 60 s and the drydock blows', 'm=46', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const DO_RE = false, TRAVEL = 0, SUBDPS = 0, KILL_OM = 0;
-  FS.step(150);
-  ${M48_RUN}`);
-
-scenario('STR3 M48 Forced Hand: Lambda 1 lost - Lambda 2 comes and takes her', 'm=46', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const DO_RE = true, TRAVEL = 14, SUBDPS = 80, KILL_OM = 3;
-  const HOOK = ()=>{ const l = byId('L1')[0]; if(l && !(l.warp>0)) l.hp = 0; };
-  FS.step(150);
-  ${M48_RUN}`);
-
-scenario('STR3 M48 Forced Hand: the Omega docks - she is away and the drydock blows', 'm=46', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const DO_RE = true, TRAVEL = 14, SUBDPS = 80, KILL_OM = 0;
-  // Lambda held far off and the Omega untouchable, to see the repair path
-  const HOOK = ()=>{ if(seen['RE jumps']!==undefined){ for(const o of byId('OM')) o.invuln = false; return; } for(const id of ['L1','L2']) for(const l of byId(id)){ l.x = 150*FIELD_K; l.y = 250*FIELD_K; l.hp = l.maxHp; } const o = byId('OM')[0]; if(o){ o.hp = o.maxHp; o.invuln = true; } };
-  FS.step(150);
-  ${M48_RUN}`);
-
-// F185 (Silvio, 10.12.2026: "Die kommen problemlos ohne Schutz zum
-// Sprungpunkt" / "Viel zu tough"): with the player out of it, the hunters
-// must bring the convoy down hard - v454 left every ship above 70 %.
-const F185_IDLE = (ids)=>`
-  const r = {}; const ids = ${JSON.stringify(ids)};
-  player.invuln = true; let low = 100;
-  let k=0; for(; k<30000 && !waveOver; k+=10){ FS.step(10);
-    player.x = 30*FIELD_K; player.y = 480*FIELD_K;
-    for(const id of ids){ if(EV_SEEN[id] && !EV_LEFT[id] && !byId(id).length) low = Math.min(low, 0);
-      for(const u of byId(id)) low = Math.min(low, Math.round(100*u.hp/u.maxHp)); } }
-  r.lowestHull = low;
-  r.convoyHurt = low < 50;
-  r.lost = ids.filter(id=>EV_SEEN[id] && !EV_LEFT[id] && !byId(id).length).length;
-  r.ends = waveOver;
-  return r;`;
-scenario('F185: M46 with the player out of it - the evacuation ships are hit hard', 'm=46',
-  F185_IDLE(['E1','E2','E3','E4','E5','E6','E7','E8','E9','EA','EB','EC','ED','EE','EF','EG']));
-scenario('F185: M47 with the player out of it - the convoy is hit hard', 'm=47',
-  F185_IDLE(['KK','M1','I1','S1','M2','I2','S2','M3','S3']));
-
-// F184 (Silvio, 10.12.2026, card "Aufteilen"): about half of the enemy
-// fighters go for our wingmen and escorts, the rest for the player.
+// F262: the scenarios of the old M43 to M47 (F183 to F187) went with those
+// missions; the rebuilt ones are tested at the end of this file and by the
+// stage 'nachbau'.
 scenario('F184: enemy fighters split between the player and our wingmen', 'm=43', `
   ${STR_MAIN}
   const r = {}; const al = new Set(), pl = new Set();
@@ -8941,59 +8684,6 @@ scenario('F184: enemy fighters split between the player and our wingmen', 'm=43'
   r.someOnAllies = al.size >= 2;
   r.someOnPlayer = pl.size >= 2;
   return r;`);
-
-// STR round 3 part 2, M49 A Friend in Need...: a realistic player scans the
-// three wrecks one after the other and shoots down the small craft.
-const M49_RUN = `
-  const r = {};
-  r.skyNeb = nebCur;
-  r.hope = byId('HO')[0] && Math.round(100*byId('HO')[0].hp/byId('HO')[0].maxHp);
-  r.hopeFireLocked = !!byId('HO')[0].noFire;
-  r.wreckHull = ['ME','SH','SE'].map(id=>Math.round(100*byId(id)[0].hp/byId(id)[0].maxHp)).join('/');
-  r.wreckSubsDown = ['ME','SH','SE'].every(id=>byId(id)[0].subs && byId(id)[0].subs.every(s=>s.dead));
-  r.wreckScan = ['ME','SH','SE'].every(id=>byId(id)[0].scan);
-  r.noSatisYet = !MLOG.objs.some(o=>/^Satis/.test(o.kurz||''));
-  let order = SCAN_ORDER.slice(), cur = null, scanFor = 0;
-  let k = 0;
-  for(; k<60000 && !waveOver; k+=10){ FS.step(10);
-    const sec = fc/TICK_HZ;
-    if(IDLE_BAD){ player.invuln = true; player.x = 30*FIELD_K; player.y = 480*FIELD_K; }
-    else if(k%200===0){ const sm = enemies.filter(e=>!e.dead && !(e.warp>0) && (e.type==='fighter'||e.type==='bomber')); if(sm.length) sm[(Math.random()*sm.length)|0].hp = 0; }
-    // the scan: stand at the next wreck until it is scanned
-    if(!cur && order.length && sec > 12){ cur = order.shift(); }
-    if(cur){ const w = byId(cur)[0];
-      if(!w){ cur = null; }
-      else { player.x = w.x + 60; player.y = w.y; if(w.scanned) cur = null; } }
-    if(byId('S1').length) note('S1 in'); if(byId('S2').length) note('S2 in'); if(byId('S3').length) note('S3 in');
-    for(const id of ['ME','SH','SE']) if(EV_SEEN[id] && !byId(id).length) note(id+' lost');
-    for(const id of ['S1','S2','S3']) if(byId(id).some(u=>u.docked||u.dockT>0)) note(id+' docked');
-    for(const id of ['S1','S2','S3']) if(EV_LEFT[id]) note(id+' away');
-    const ho = byId('HO')[0]; if(ho && ho.warpOut>0) note('Hope jumps');
-    if(ho && !ho.noFire) note('Hope guns free');
-    const is = byId('IS')[0]; if(is) note('Isis in');
-    for(const id of ['VA','BR','SK','BU','SC','G2','H2','G4','H4']) if(byId(id).length) note(id+' in');
-  }
-  r.log = log;
-  r.endedAtSec = waveOver ? Math.round(k/TICK_HZ) : -1;
-  r.buttons = MLOG.objs.map(o=>(o.kurz||o.txt)+':'+o.st).join(', ');
-  r.hopeEnd = byId('HO')[0] ? Math.round(100*byId('HO')[0].hp/byId('HO')[0].maxHp) : 'gone';
-  const dr = allies.filter(a=>a.drone).length; r.dronesAlive = dr;
-  r.ends = waveOver;
-  return r;`;
-
-scenario('STR3 M49 A Friend in Need: a realistic player scans and the Hope leaves', 'm=47', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const SCAN_ORDER = ['ME','SH','SE'], IDLE_BAD = false;
-  FS.step(150);
-  ${M49_RUN}`);
-
-scenario('STR3 M49 A Friend in Need: the player out of it - the mission still ends', 'm=47', `
-  ${STR_MAIN}
-  ${F174_SEEN}
-  const SCAN_ORDER = [], IDLE_BAD = true;
-  FS.step(150);
-  ${M49_RUN}`);
 
 // STR round 3 part 2, M50 Chasing Shadows (the blockade).
 const M50_RUN = `
@@ -10244,5 +9934,80 @@ scenario('F259 M42: stage by stage, then the 122nd turns', 'm=42', `
   r.giordanoGoes = FS.until(()=>EV_SEEN['G2'] && !byId('G2').length, 2500) >= 0;
   r.lastButton = MLOG.objs.some(o=>o.kurz==='122nd'); r.notOverWhileTheyFly = !waveOver;
   for(let k=0; k<40 && !waveOver; k++){ kill(['I2','K2'].concat(Array.from({length:18},(_,i)=>'C'+(i+1)))); FS.killSmall(); FS.step(100); }
+  r.ends = waveOver;
+  return r;`);
+
+// F262 (Silvio, 30.12.2026: "The Krios has to fall in M43, so new bomber waves
+// go for her until she does"): every bomber dies the moment it is through its
+// vortex, far longer than the written waves last. They must still keep coming.
+scenario('F262 M43: the bombers never run out, no pod is hunted', 'm=43', `
+  ${STR_MAIN}
+  const r = {}, big = ()=>['SI','TA','VA','AE'].forEach(id=>kill([id])); let last = 0, hunted = 0;
+  FS.step(100);
+  for(let k=0; k<30000 && !waveOver; k+=20){ keep(['KR']); player.invT = 999; FS.killSmall(); FS.step(20);
+    if(enemies.some(e=>/^B\\d+$/.test(e.uid||'') && !e.dead)) last = fc;
+    for(const p of allies) if(/^P\\d$/.test(p.uid||'') && enemies.some(e=>!e.dead && (e.type==='fighter'||e.type==='bomber') && smallTarget(e)===p)) hunted++; }
+  r.stillOpen = !waveOver; r.lastBomberAgo = Math.round((fc-last)/TICK_HZ);
+  r.stillComing = last > 0 && r.lastBomberAgo <= 10; r.noPodHunted = hunted === 0;
+  kill(['KR']); r.kriosRed = FS.until(()=>MLOG.objs.some(o=>o.kurz==='Krios' && o.st==='fail'), 600) >= 0;
+  for(let k=0; k<120 && !waveOver; k++){ big(); kill(['YM']); FS.killSmall(); FS.step(100); }
+  r.ends = waveOver;
+  return r;`);
+
+scenario('F262 M44: scattered at first, shortest way first, the bombers never run out', 'm=44', `
+  ${STR_MAIN}
+  const r = {}, E = Array.from({length:16},(_,i)=>'E'+(i+1)); let last = 0;
+  FS.step(20);
+  const at0 = E.map(id=>{ const u = byId(id)[0]; return u && {x:u.x, y:u.y, h:u.ang||u.hd||0, f:!!u.flip}; });
+  r.allThere = at0.every(Boolean);
+  FS.step(150);
+  r.waitAtFirst = E.every((id,i)=>{ const u = byId(id)[0]; return u && Math.hypot(u.x-at0[i].x, u.y-at0[i].y) < 12*FIELD_K; });
+  const gone = {};
+  for(let k=0; k<30000 && !waveOver; k+=20){ keep(E.concat('AB')); player.invT = 999; FS.killSmall(); FS.step(20);
+    if(enemies.some(e=>/^B[MU]\\d+$/.test(e.uid||'') && !e.dead)) last = fc;
+    for(const id of E) if(!gone[id] && !byId(id).length) gone[id] = fc; }
+  r.allThrough = E.every(id=>gone[id]); r.firstBeforeLast = gone.E1 < gone.E16;
+  r.stillOpen = !waveOver; r.lastBomberAgo = Math.round((fc-last)/TICK_HZ);
+  r.stillComing = last > 0 && r.lastBomberAgo <= 10;
+  kill(['AB']); r.abydosRed = FS.until(()=>MLOG.objs.some(o=>o.kurz==='Abydos' && o.st==='fail'), 600) >= 0;
+  for(let k=0; k<120 && !waveOver; k++){ kill(['NJ','SL','MI','FO']); FS.killSmall(); FS.step(100); }
+  r.ends = waveOver;
+  return r;`);
+
+scenario('F262 M45: one Mu lost is a partial success and the mission ends', 'm=45', `
+  ${STR_MAIN}
+  const r = {}; r.muIn = FS.until(()=>byId('M1').length && !(byId('M1')[0].warp>0), 900) >= 0;
+  kill(['M1']);
+  for(let k=0; k<40000 && !waveOver; k+=50){ player.invT = 999; keep(['M2','M3','I1','I2','KK','S1','S2','S3','CL']); if(k%100===0) FS.killSmall(); kill(['BA','RH']); FS.step(50); }
+  r.buttons = MLOG.objs.map(o=>(o.kurz||o.txt)+':'+o.st).join(', ');
+  r.muPartial = /Mu[^,]*:part/.test(r.buttons); r.ends = waveOver;
+  return r;`);
+
+const F262_M46 = (engines)=>`
+  ${STR_MAIN}
+  const r = {}, sub = (id,k)=>{ const u = byId(id)[0], s = u && u.subs && u.subs.find(x=>(x.key||x.id||x.k||x.n)===k); if(s){ s.hp = 0; s.dead = true; } return !!s; };
+  FS.step(300);
+  if(${engines}){ r.hasEngines = sub('RE','engines'); FS.step(100); r.clockStopped = !TIMER_ON(); r.askWeapons = MLOG.objs.some(o=>/disarm/i.test(o.txt) && o.st==='open'); sub('RE','weapons'); }
+  for(let k=0; k<30000 && !waveOver; k+=20){ player.invT = 999; keep(['L1','L2','RE'].filter(id=>id!=='RE'||!${engines})); if(k%100===0){ FS.killSmall(); kill(['OM','SK','UR','VE']); } FS.step(20); }
+  r.endedAtSec = Math.round(fc/TICK_HZ); r.buttons = MLOG.objs.map(o=>o.txt+':'+o.st).join(', ');
+  const capture = /capture[^,]*:done/i.test(r.buttons); r.ends = waveOver;
+  `;
+scenario('F262 M46: engines, weapons, boarding - the Repulse is taken', 'm=46', F262_M46(true).replace('!TIMER_ON()',"!(typeof evTimer!=='undefined' && evTimer && evTimer.on)")+`
+  r.taken = capture; return r;`);
+scenario('F262 M46: her engines left alone - she gets away and the mission ends', 'm=46', F262_M46(false).replace('!TIMER_ON()','true')+`
+  r.away = !capture && /disable the repulse:fail/i.test(r.buttons); return r;`);
+
+scenario('F262 M47: three wrecks scanned, three transports, the mission ends', 'm=47', `
+  ${STR_MAIN}
+  const r = {}; FS.step(200); r.wrecks = ['ME','SH','SE'].every(id=>byId(id).length===1);
+  r.node = MISSION_NODES.length === 1;
+  const came = {};
+  for(let k=0; k<60000 && !waveOver; k+=20){ player.invT = 999; keep(['ME','SH','SE','S1','S2','S3','IS','HO']);
+    for(const id of ['ME','SH','SE']) for(const u of byId(id)) if(k>200) u.scanned = true;
+    for(const id of ['S1','S2','S3','IS']) if(byId(id).length) came[id] = 1;
+    if(k%100===0){ FS.killSmall(); kill(['SC','VA']); } FS.step(20); }
+  r.came = Object.keys(came).join(); r.allCame = r.came.split(',').length === 4;
+  r.buttons = MLOG.objs.map(o=>(o.kurz||o.txt)+':'+o.st).join(', ');
+  r.allSaved = ['Memphis','Shaduf','Senet'].every(n=>new RegExp(n+':done').test(r.buttons));
   r.ends = waveOver;
   return r;`);

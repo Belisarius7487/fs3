@@ -521,9 +521,10 @@ function runInPage({MAXS, mode, weg, D, STOER}){
       if(i % 25 === 0){ try { if(typeof drawFieldBanner === 'function') drawFieldBanner(); } catch(e){} }
       // orders that arrived: their ships carry them a second later
       for(let k = pend.length - 1; k >= 0; k--){ const p = pend[k]; if(spawnT < p.at) continue; pend.splice(k, 1);
-        const us = [].concat(...String(p.wa).split('+').map(id => byId(id))); const bad = us.filter(u => !u.bef || u.bef.t !== p.bef.t || (p.bef.z || '') !== (u.bef.z || ''));
+        const us = [].concat(...String(p.wa).split('+').map(id => byId(id))); const ob = u => u.bef || ORD_DEFS[u.uid] || {t:'none'};   // F262: still in her vortex or hangar, she reads her order when she first flies
+        const bad = us.filter(u => ob(u).t !== p.bef.t || (p.bef.z || '') !== (ob(u).z || ''));
         const later = R.befehl.some(b => b.wa === p.wa && b.i !== p.i && b.t > (p.at - TICK_HZ)/TICK_HZ - 0.01 && b.t <= p.at/TICK_HZ);
-        if(bad.length && !later) R.befehl.push({i: p.i, wa: p.wa, wrong: bad.length + '/' + us.length + ' tragen ' + JSON.stringify(bad[0].bef).slice(0, 60)});
+        if(bad.length && !later) R.befehl.push({i: p.i, wa: p.wa, wrong: bad.length + '/' + us.length + ' tragen ' + JSON.stringify(ob(bad[0])).slice(0, 60)});
       }
     }
     if(R.errs.length) break;
@@ -576,7 +577,7 @@ function runInPage({MAXS, mode, weg, D, STOER}){
       }
       // a disable mark that stays on a ship whose engines are already out (F211, M4 Rasputin)
       { let mk = null; try { mk = objMark(o); } catch(e){}
-        if(mk === 'disable' && typeof hasSubsystems === 'function' && hasSubsystems(o) && !subOK(o, 'engines')){
+        if(mk === 'disable' && typeof hasSubsystems === 'function' && hasSubsystems(o) && !subOK(o, 'engines') && !disarmOpen(o)){   // F262 (M46): her guns are still an open order
           R.markStay = R.markStay || {}; R.markStay[o.uid] = (R.markStay[o.uid] || 0) + 1; } }
       if(o.bef.t === 'guard' && o.side === 'ally' && o.type === 'fighter' && o.bef.z && o.bef.z !== 'player'){
         const g = byId(o.bef.z).find(q => !(q.warpOut > 0) && !(q.warp > 0));
@@ -599,7 +600,7 @@ function runInPage({MAXS, mode, weg, D, STOER}){
           const mk = markOf(t);
           let eng = true; try { eng = !(hasSubsystems(t) && !subOK(t, 'engines')); } catch(e){}
           // a ship whose engines are out is done with, unless she is to be destroyed
-          if((!eng && mk !== 'destroy') || mk === 'protect'){ const k = o.uid + '>' + t.uid; if(!R.disabled.some(x => x.startsWith(k + ' '))) R.disabled.push(k + ' (ab ' + s + ' s, ' + (mk || 'ohne Auftrag') + (eng ? '' : ', Triebwerk aus') + ')'); }
+          if((!eng && mk !== 'destroy' && !disarmOpen(t)) || mk === 'protect'){ const k = o.uid + '>' + t.uid; if(!R.disabled.some(x => x.startsWith(k + ' '))) R.disabled.push(k + ' (ab ' + s + ' s, ' + (mk || 'ohne Auftrag') + (eng ? '' : ', Triebwerk aus') + ')'); }
         }
       }
     }
@@ -654,6 +655,8 @@ function runInPage({MAXS, mode, weg, D, STOER}){
         for(const u of us){
           const col = verbOf(ob, u);
           // a scan target (scan/scanSubs) is scanned; any other is flown over
+          // F262 (M47): a wreck of ours under a blue button that wants a scan - one every nine seconds
+          if(u.scan && !u.scanned && allies.includes(u) && col === 'protect'){ if(mode !== 'kaempfer' && s - (R._scanT || -9) >= 9){ R._scanT = s; u.scanned = true; noteScanned(u.uid); } continue; }
           if(col === 'none' && (mode === 'kaempfer' || mode === 'zerstoerer')) continue;   // he never scans or flies over
           if(col === 'none'){ if(u.scan || u.scanSubs){ u.scanned = true; if(u.subs) for(const x of u.subs) x.scanned = true; } vis.push(u); }
           else if(col === 'destroy' && enemies.includes(u) && !(u.type === 'fighter' || u.type === 'bomber')) damageEnemy(u, 1e6, u.x, u.y, true, 'laser', null);
@@ -670,7 +673,7 @@ function runInPage({MAXS, mode, weg, D, STOER}){
   R.open = (typeof EV !== 'undefined' ? EV.filter(e => !e.done && ['ziel', 'nebenziel', 'bonus', 'einwarpen', 'befehl'].includes(e.w)).map(e => e.t + ' ' + e.a + ' > ' + e.w + ' ' + (e.wa || e.a2 || '')) : []);
   R.mlog = (MLOG.log || []).map(l => l.txt).slice(-10);
   R.openAll = (typeof EV !== 'undefined' ? EV.filter(e => !e.done).map(e => e.t + ' ' + e.a + ' > ' + e.w + ' ' + (e.wa || e.a2 || '')) : []).slice(0, 12);
-  delete R._visit; delete R.last; delete R.alive;
+  delete R._visit; delete R._scanT; delete R.last; delete R.alive;
   return R;
 }
 
