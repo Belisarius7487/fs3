@@ -32,7 +32,6 @@ es auch unten in den Abschnitt des Punktes ein — und umgekehrt.
 
 | Punkt | Worum es geht | gebaut in |
 |---|---|---|
-| F267 | **Leuchtstrahl der Avenger hinter dem Schiff** (Silvio, 30.12.2026): kein Geschoss leuchtet mehr hinter seinem Lauf, global | v671 |
 | F246 | **M17: Kamikaze-Jäger rammen die Galatea wieder, mit Originalschaden und gelbem Rahmen** (Silvio, 25.12.2026); Regel gilt für jede Mission über das Einheitenfeld `kami`, neue Prüfung `eigenschaft:…:kami` in tools/abgleich.js | v628 |
 | F233 | **M29: Omegas drehen vor dem Absprung nicht mehr** (Silvio, 23.12.2026), global im gemeinsamen Ablauf, neue Prüfung `drehung` | v605 |
 | F232 | **M28 ohne Wartezeiten** (Silvio, 23.12.2026): kürzerer Weg der Omegas zum Knoten, nächste Welle 3 s nach der Zerstörung der letzten | v604 |
@@ -1351,13 +1350,3 @@ Silvio 16.12.2026: „wir müssen die Hüllen anpassen, aber das darf nicht je n
 **Nachbau M17:** Abschuss alle 1,5 s: kein Einschlag; alle 3 s: ein Einschlag, Galatea bei rund 92 %; alle 5 s: sechs Einschläge, rund 63 %.
 
 STR und FS2 tragen `kami` noch nicht (dort im Original: str08, str17, SM1-10); kommt mit deren Neubau.
-
-## F267 — Leuchtstrahl der Avenger hinter dem Schiff (v671, Urteil offen)
-
-Silvio, 30.12.2026 (M12, Valkyrie): „wenn ich die Avenger abfeuere, dann ist ein Leuchtstrahl davon hinter dem Schiff zu sehen, obwohl der Waffenlauf weiter vorne am Schiff liegt.“
-
-**Ursache:** `drawLaser` zeichnet das Leuchten um die Mitte des Geschosses und den Schweif bis zu zwei Längen nach hinten, auch im Augenblick des Abschusses. Der Code ist seit mindestens v508 unverändert; bei der Valkyrie fällt es auf, weil ihr Lauf laut Modelldaten hinter der Schiffsmitte sitzt.
-
-**Behoben (global, alle Geschosse, beide Seiten):** Nichts vom Leuchten wird hinter dem Punkt gezeichnet, an dem das Geschoss den Lauf verlassen hat (`x0`, `y0`, `boltPart`). Weiter draußen sieht es aus wie vorher.
-
-**Geprüft:** im echten Spiel mit eingespielter Änderung, alt und neu nebeneinander (`bilder/v671/Avenger-vorher-nachher.png` in den Projektdateien); `fieldsim` „F267 …“, gegen v670 rot.

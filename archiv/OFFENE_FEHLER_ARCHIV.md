@@ -9149,3 +9149,17 @@ Silvio, 30.12.2026: „Kannst du mal bitte schauen ob die GTD Myrmidon in M12 ei
 **Abnahme (Silvio, 30.12.2026):** „Warp-In passt jetzt“.
 
 | F266 | **M12: GTD Myrmidon warpt ein statt aufzuploppen** (Silvio, 30.12.2026), neue Prüfung in `swtest` für alle Missionen | v670 |
+
+## F267 — Leuchtstrahl der Avenger hinter dem Schiff (v671, gebaut und abgenommen 30.12.2026)
+
+Silvio, 30.12.2026 (M12, Valkyrie): „wenn ich die Avenger abfeuere, dann ist ein Leuchtstrahl davon hinter dem Schiff zu sehen, obwohl der Waffenlauf weiter vorne am Schiff liegt.“
+
+**Ursache:** `drawLaser` zeichnet das Leuchten um die Mitte des Geschosses und den Schweif bis zu zwei Längen nach hinten, auch im Augenblick des Abschusses. Der Code ist seit mindestens v508 unverändert; bei der Valkyrie fällt es auf, weil ihr Lauf laut Modelldaten hinter der Schiffsmitte sitzt.
+
+**Behoben (global, alle Geschosse, beide Seiten):** Nichts vom Leuchten wird hinter dem Punkt gezeichnet, an dem das Geschoss den Lauf verlassen hat (`x0`, `y0`, `boltPart`). Weiter draußen sieht es aus wie vorher.
+
+**Geprüft:** im echten Spiel mit eingespielter Änderung, alt und neu nebeneinander (`bilder/v671/Avenger-vorher-nachher.png` in den Projektdateien); `fieldsim` „F267 …“, gegen v670 rot.
+
+**Abnahme (Silvio, 30.12.2026):** „Jup, ist gefixt.“
+
+| F267 | **Leuchtstrahl der Avenger hinter dem Schiff** (Silvio, 30.12.2026): kein Geschoss leuchtet mehr hinter seinem Lauf, global | v671 |
