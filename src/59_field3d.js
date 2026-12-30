@@ -599,12 +599,15 @@ function f3dLevel(key, tag, size){
       L.tex[t] = {};
       for(const k of (F3D_GANIM[t] ? ['c', 'n', 'g', 'ga'] : ['c', 'n', 'g'])){
         jobs.push(new Promise(function(res){
-          const im = new Image();
           // v200: decoded by the browser off the game's thread, then handed
           // to the graphics card in the upload queue - one at a time between
           // frames instead of all in one (Silvio: hitches when a big ship
           // warped in, the Moloch in M77).
-          const up = function(){
+          // F265 (v669): as a bitmap. An Image that decode() had already
+          // unpacked was unpacked a second time inside texImage2D, on the
+          // game's thread: 7 ms a map against 0.8 ms for a bitmap, the same
+          // pixels to the last bit (measured on Silvio's PC, 24 maps).
+          const up = function(im){
             if(gl !== F3D.gl) return res();
             const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
@@ -622,21 +625,31 @@ function f3dLevel(key, tag, size){
             L.tex[t][k] = tx; res();
             if(typeof perfNote === 'function') perfNote('texture ' + key + ' ' + t + '_' + k + ' ' + im.width + 'px');   // v214
           };
-          im.onload = function(){
-            const go = function(){ f3dUpload(up); };
-            if(im.decode) im.decode().then(go, go); else go();
+          // the way before v669, for a browser that makes no bitmap of it
+          const asImage = function(pb, done){
+            const im = new Image(), url = URL.createObjectURL(pb);
+            const end = function(){ URL.revokeObjectURL(url); done(); };
+            const go = function(){ f3dUpload(function(){ try{ up(im); } finally { res(); end(); } }); };
+            im.onload = function(){ if(im.decode) im.decode().then(go, go); else go(); };
+            im.onerror = function(){ res(); end(); };
+            im.src = url;
           };
-          im.onerror = function(){ res(); };       // no glow map is normal
           const ip = M3D_BASE + key + '/' + t + '_' + k + size + '.webp';
-          const pb = (typeof window !== 'undefined' && window.FS3_MODELS) ? window.FS3_MODELS[ip] : null;
-          if(pb){ delete window.FS3_MODELS[ip]; im.src = URL.createObjectURL(pb); }
-          else im.src = ip + '?r=' + rev;
+          f3dDecode(function(done){
+            f3dFile(ip).then(function(pb){
+              if(typeof createImageBitmap !== 'function') return asImage(pb, done);
+              return createImageBitmap(pb, {premultiplyAlpha: 'none'}).then(function(bm){
+                f3dUpload(function(){ try{ up(bm); } finally { bm.close(); res(); done(); } });
+              }, function(){ asImage(pb, done); });
+            }).catch(function(){ res(); done(); });      // no glow map is normal
+          });
         }));
       }
     }
     return Promise.all(jobs);
   }).then(function(){ L.state = 'ready'; if(typeof perfNote === 'function') perfNote('model ' + key + ' ready'); },
-          function(){ L.state = 'failed'; if(typeof perfNote === 'function') perfNote('model ' + key + ' failed'); });
+          function(){ L.state = 'failed'; if(typeof perfNote === 'function') perfNote('model ' + key + ' failed'); })
+    .then(function(){ if(F3D_PRE.tick) F3D_PRE.tick(); });     // F265: counted at once, timer or not
   return L;
 }
 // ── UPLOADS AND LOADING UP FRONT (v200) ──────────────────────
@@ -646,17 +659,47 @@ function f3dLevel(key, tag, size){
 const F3D_UPQ = [];
 let F3D_PUMP = false;
 const F3D_UP_MS = 6;
+// F265 (v669, Silvio: "Allgemein wuerde es mich freuen, wenn es schneller
+// laden wuerde, egal ob Tab aktiv ist oder nicht"). A tab in the background
+// gets its timers once a second at most, a message of its own at once. So
+// the steps of loading go by message there, and behind the loading bar too,
+// where they may also take more of each frame: nobody is flying yet.
+const F3D_LOAD_MS = 12;
+let F3D_CH = null;
+const F3D_CHQ = [];
+function f3dRush(){ return (typeof document !== 'undefined' && document.hidden) || f3dBoxUp(); }
+function f3dSoon(fn, ms){
+  if(!f3dRush() || typeof MessageChannel === 'undefined'){ setTimeout(fn, ms); return; }
+  if(!F3D_CH){
+    F3D_CH = new MessageChannel();
+    F3D_CH.port1.onmessage = function(){ const f = F3D_CHQ.shift(); if(f) f(); };
+  }
+  F3D_CHQ.push(fn); F3D_CH.port2.postMessage(0);
+}
+// Unpacked maps are large (4 MB each at 1024 px, some 900 of them), so only
+// a few exist at a time: a place is free again once its map is on the card.
+const F3D_DEC_MAX = 12;
+const F3D_DECQ = [];
+let F3D_DEC = 0;
+function f3dDecode(job){ F3D_DECQ.push(job); f3dDecodeNext(); }
+function f3dDecodeNext(){
+  while(F3D_DEC < F3D_DEC_MAX && F3D_DECQ.length){
+    F3D_DEC++;
+    let over = false;
+    F3D_DECQ.shift()(function(){ if(over) return; over = true; F3D_DEC--; f3dDecodeNext(); });
+  }
+}
 function f3dNow(){ return (typeof performance !== 'undefined') ? performance.now() : Date.now(); }
 function f3dUpload(job){
   F3D_UPQ.push(job);
-  if(!F3D_PUMP){ F3D_PUMP = true; setTimeout(f3dPump, 0); }
+  if(!F3D_PUMP){ F3D_PUMP = true; f3dSoon(f3dPump, 0); }
 }
 function f3dPump(){
-  const t0 = f3dNow();
+  const t0 = f3dNow(), ms = f3dRush() ? F3D_LOAD_MS : F3D_UP_MS;
   // at least one job per turn, more while there is time
   do { const j = F3D_UPQ.shift(); try{ j(); }catch(e){ F3D.err = String(e && e.message || e); } }
-  while(F3D_UPQ.length && f3dNow() - t0 < F3D_UP_MS);
-  if(F3D_UPQ.length) setTimeout(f3dPump, 4); else F3D_PUMP = false;
+  while(F3D_UPQ.length && f3dNow() - t0 < ms);
+  if(F3D_UPQ.length) f3dSoon(f3dPump, 4); else F3D_PUMP = false;
 }
 // Silvio: load every 3D capital ship before the game starts, not when she
 // warps in. Starts as soon as the title shows; the title shows how far it
@@ -666,15 +709,17 @@ function f3dPreload(){
   if(F3D_PRE.on || typeof document === 'undefined' || !f3dInit()) return;
   F3D_PRE.on = true; F3D_PRE.of = F3D_KEYS.length;
   const tick = function(){
+    if(F3D_PRE.done) return;
     if(!F3D.gl){ F3D_PRE.done = true; return; }      // context lost: as before
     let n = 0;
     for(const k of F3D_KEYS){ const m = f3dModel(k); if(m.full && m.full.state !== 'loading') n++; }
     F3D_PRE.n = n;
     f3dLoadBoxShow();
-    if(n < F3D_KEYS.length) setTimeout(tick, 100);
-    else { F3D_PRE.done = true; f3dWarm(); }
+    if(n >= F3D_KEYS.length){ F3D_PRE.done = true; f3dWarm(); }
   };
-  tick();
+  const again = function(){ tick(); if(!F3D_PRE.done) setTimeout(again, 100); };
+  F3D_PRE.tick = tick;
+  again();
 }
 // Every loaded ship drawn once, out of sight: the graphics driver sets a
 // texture up for good only the first time it is used (in sight: what lies
@@ -683,16 +728,22 @@ function f3dPreload(){
 function f3dWarm(){
   const gl = F3D.gl; if(!gl) return;
   const ks = F3D_KEYS.slice();
+  // F265 (v669): as many as fit into a step instead of one every 15 ms.
+  // finish() waits for the card, so the clock counts its work as well.
   const one = function(){
-    const k = ks.shift(); if(!k || gl !== F3D.gl) return;
-    try{
-      const L = f3dReadyLevel(k);
-      if(L){
-        const e = {img: k, sc: 1, flip: false, ang: 0};
-        f3dRender([{e: e, L: L, x: W/2, y: H/2, a: 1, clip: null}], true);
-      }
-    }catch(er){}
-    if(ks.length) setTimeout(one, 15); else { f3dWarmFx(); F3D_PRE.warm = true; f3dLoadBoxShow(); }
+    const t0 = f3dNow();
+    do {
+      const k = ks.shift(); if(!k || gl !== F3D.gl) return;
+      try{
+        const L = f3dReadyLevel(k);
+        if(L){
+          const e = {img: k, sc: 1, flip: false, ang: 0};
+          f3dRender([{e: e, L: L, x: W/2, y: H/2, a: 1, clip: null}], true);
+          gl.finish();
+        }
+      }catch(er){}
+    } while(ks.length && f3dRush() && f3dNow() - t0 < F3D_LOAD_MS);
+    if(ks.length) f3dSoon(one, 15); else { f3dWarmFx(); F3D_PRE.warm = true; f3dLoadBoxShow(); }
   };
   one();
 }

@@ -4190,6 +4190,31 @@ scenario('v200: models loaded up front, uploads queued between frames', 'm=75', 
   try{ GS='title'; draw(); GS='playing'; draw(); r.draws = true; }catch(ex){ r.draws = String(ex); }
   return r;`);
 
+// F265 (Silvio, 30.12.2026): the loading bar stood still in a background tab,
+// whose timers come once a second at most.
+scenario('F265 loading goes on in a background tab', 'm=75', `
+  const r = {}, real = window.setTimeout;
+  Object.defineProperty(document, 'hidden', {configurable: true, get: function(){ return true; }});
+  window.setTimeout = function(f, ms){ return real(f, Math.max(1000, ms || 0)); };
+  try{
+    let n = 0;
+    const job = function(){ const t = performance.now(); while(performance.now() - t < 3); n++; };
+    for(let i=0;i<120;i++) f3dUpload(job);
+    await new Promise(function(res){ real(res, 2500); });
+    r.uploadsDone = n === 120;
+    r.queueEmpty = F3D_UPQ.length === 0;
+  } finally { window.setTimeout = real; delete document.hidden; }
+  // unpacked maps: never more than a few at a time, every one gets its turn
+  if(typeof f3dDecode === 'function'){
+    let open = 0, most = 0, all = 0;
+    for(let i=0;i<60;i++) f3dDecode(function(done){ open++; most = Math.max(most, open);
+      real(function(){ open--; all++; done(); done(); }, 5); });
+    await new Promise(function(res){ real(res, 1500); });
+    r.fewAtATime = most > 1 && most <= F3D_DEC_MAX;
+    r.allDecoded = all === 60;
+  }
+  return r;`);
+
 scenario('v201: NTF in 3D, turrets turn, shots over the ships, hit beyond the sprite', 'm=60', `
   const r = {};
   r.ntfKeys = ['ntfcraeolus','ntfcodeimos','ntfcrfenris','ntfcrleviathan','ntfdeorion','ntfdehecate'].every(k => f3dKey({img:k}) === k);
