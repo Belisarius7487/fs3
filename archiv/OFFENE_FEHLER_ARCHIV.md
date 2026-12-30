@@ -9135,3 +9135,17 @@ Silvio, 30.12.2026: „Kann es sein, dass der Ladebalken nur weitergeht, wenn de
 
 | F265 | **Schneller laden, auch im Hintergrund-Tab** (Silvio, 30.12.2026): der Schritt „PREPARING SHIPS“; Abschnitt F265 am Ende | v669 |
 | F264 | **Warnhinweis (Epilepsie) und empfohlene Hardware im Vorspann** (Silvio, 30.12.2026), direkt nach HLP- und SR-Banner; Abschnitt F264 am Ende | v668 |
+
+## F266 — M12: GTD Myrmidon ploppt auf (v670, gebaut und abgenommen 30.12.2026)
+
+Silvio, 30.12.2026: „Kannst du mal bitte schauen ob die GTD Myrmidon in M12 einfach aufploppt oder wirklich reinwarpt? Bei mir ist die am linken Rand gerade einfach aufgeploppt.“ Auf den Vorschlag, sie an derselben Stelle einwarpen zu lassen: „ja bitte“.
+
+**Ursache:** Die Einheit O1 kommt erst 10 s nach der Lucifer (`wait`), trug aber `noWarp`. **Behoben:** `noWarp` entfernt, Platz und Zeitpunkt unverändert.
+
+**Nachbau:** v669 ohne Wirbel sofort da, v670 mit rund 2,6 s Wirbel an derselben Stelle; Mission endet (starker Spieler, 160 s, Auftrag erfüllt).
+
+**Neue Prüfung:** `swtest` meldet jedes später kommende Schiff mit `noWarp`, das nicht hinter einem Rumpf oder aus einem Hangar kommt.
+
+**Abnahme (Silvio, 30.12.2026):** „Warp-In passt jetzt“.
+
+| F266 | **M12: GTD Myrmidon warpt ein statt aufzuploppen** (Silvio, 30.12.2026), neue Prüfung in `swtest` für alle Missionen | v670 |

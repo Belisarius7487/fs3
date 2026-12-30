@@ -196,6 +196,13 @@ function pdHit(b){
 // shed now and then, a flash where it leaves the gun. The sparks are
 // capped, a full screen of bolts must not bury the frame rate.
 const LASER_SPARK_CAP = 450;
+// F267: one glow of a bolt, its middle at along the flight and rx long to each
+// side, cut off at the point the bolt left from (back: how far that lies
+// behind it). null: all of it would lie behind the gun.
+function boltPart(at, rx, back){
+  const lo = Math.max(at - rx, -Math.max(0, back)), hi = at + rx;
+  return hi > lo ? {at:(lo + hi)/2, rx:(hi - lo)/2} : null;
+}
 function drawLaser(b, core, glow, hot){
   const ang = Math.atan2(b.vy, b.vx), bx = b.x, by = b.y;
   if(b._ls == null){
@@ -216,33 +223,37 @@ function drawLaser(b, core, glow, hot){
   // its box times G (as long as v209 drew it), not its flight per step
   const G = fxG();
   const len = Math.max(b.w*G, 6*G), wid = Math.max(b.h, 3)*G;
+  // F267 (Silvio, 30.12.2026: a streak of the Avenger behind the ship): the
+  // light is centred on the bolt and its trail reaches two lengths back, so a
+  // fresh bolt lit up far behind its gun. Nothing of it is drawn behind the
+  // point it left from (b.x0, b.y0): the bolt grows out of the barrel.
+  if(b.x0 == null){ b.x0 = bx; b.y0 = by; }
+  const back = (bx - b.x0)*Math.cos(ang) + (by - b.y0)*Math.sin(ang);
   // v213 (Silvio: the glows were visible rims of light): soft sprites
   // only (glowAt, 61_glow.js) - a fading trail, the glowing body, a
   // white-hot core - no filled ellipse with an edge
-  if(typeof FXB !== 'undefined' && FXB.live){
-    // F104 (v305): the same five glows, collected (65_fxgl.js) and drawn
-    // with all the other bolts in one call - each at its place along the
-    // bolt, turned with it
-    const co = Math.cos(ang), si = Math.sin(ang), a0 = ctx.globalAlpha;
-    for(let k=2;k>=1;k--) fxbGlow(bx - co*len*0.6*k, by - si*len*0.6*k, len*0.8, wid*0.9, glow, a0*0.32*(3-k)/2, 0, ang);
-    fxbGlow(bx, by, len*0.95, wid*1.7, glow, a0*0.95, 0, ang);
-    fxbGlow(bx, by, len*0.62, wid*0.85, core, a0, 0.5, ang);
-    fxbGlow(bx + co*len*0.08, by + si*len*0.08, len*0.34, wid*0.42, hot, a0, 1, ang);
-  } else {
-  ctx.save();
-  ctx.translate(bx, by);
-  ctx.rotate(ang);
+  // F104 (v305): collected (65_fxgl.js) and drawn with all the other bolts
+  // in one call where that runs - each at its place along the bolt.
+  const live = typeof FXB !== 'undefined' && FXB.live;
+  const co = Math.cos(ang), si = Math.sin(ang), a0 = ctx.globalAlpha;
+  const part = function(at, rx, ry, col, al, hotK){
+    const s = boltPart(at, rx, back);
+    if(!s) return;
+    if(live) fxbGlow(bx + co*s.at, by + si*s.at, s.rx, ry, col, a0*al, hotK, ang);
+    else glowAt(s.at, 0, s.rx, ry, col, al, hotK);
+  };
+  if(!live){ ctx.save(); ctx.translate(bx, by); ctx.rotate(ang); }
   // v215: two trail glows (three before), less to fill on the graphics card
-  for(let k=2;k>=1;k--) glowAt(-len*0.6*k, 0, len*0.8, wid*0.9, glow, 0.32*(3-k)/2, 0);
-  glowAt(0, 0, len*0.95, wid*1.7, glow, 0.95, 0);
-  glowAt(0, 0, len*0.62, wid*0.85, core, 1, 0.5);
-  glowAt(len*0.08, 0, len*0.34, wid*0.42, hot, 1, 1);
-  ctx.restore();
-  }
+  for(let k=2;k>=1;k--) part(-len*0.6*k, len*0.8, wid*0.9, glow, 0.32*(3-k)/2, 0);
+  part(0, len*0.95, wid*1.7, glow, 0.95, 0);
+  part(0, len*0.62, wid*0.85, core, 1, 0.5);
+  part(len*0.08, len*0.34, wid*0.42, hot, 1, 1);
+  if(!live) ctx.restore();
   // A spark now and then, thrown back off the bolt.
   if((fc + b._ls) % 6 === 0 && PARTS.length < LASER_SPARK_CAP){
     const a = ang + Math.PI + (Math.random()-0.5)*0.9, s = 0.4 + Math.random()*0.9;
-    PARTS.push({x:bx - Math.cos(ang)*len*0.5, y:by - Math.sin(ang)*len*0.5,
+    const tail = Math.min(len*0.5, Math.max(0, back));   // F267: not behind the gun either
+    PARTS.push({x:bx - co*tail, y:by - si*tail,
                 vx:Math.cos(a)*s, vy:Math.sin(a)*s,
                 life:(8+Math.random()*8)|0, ml:0, sz:0.7+Math.random()*0.9,
                 clr:Math.random()<0.5 ? hot : core});

@@ -5266,6 +5266,41 @@ for(const m of [10]) scenario('FS1 M' + m + ' v257: the Theta freighters move at
 // ── v257: FS1 M14 Tombaugh - the Lucifer ambush (Silvio, 22.10.2026) ────
 
 
+// ── F267: no light of a bolt behind the gun it left ──
+// Every glow drawLaser puts out is caught, on both ways of drawing (collected
+// and plain 2D): how far behind the gun does the light of a fresh bolt reach,
+// and has the bolt its full trail once it is well away?
+scenario('F267 a bolt grows out of the barrel, no light behind the gun', 'm=12', `
+  const r = {};
+  const og = glowAt, of = fxbGlow, live0 = FXB.live;
+  const reach = function(b, live){
+    let lo = 1e9, n = 0;
+    const base = (b.x - gx)*Math.cos(an) + (b.y - gy)*Math.sin(an);
+    glowAt = function(x, y, rx){ n++; lo = Math.min(lo, base + x - rx); };
+    fxbGlow = function(x, y, rx){ n++; lo = Math.min(lo, (x-gx)*Math.cos(an) + (y-gy)*Math.sin(an) - rx); };
+    FXB.live = live;
+    drawLaser(b, b.col, b.glow, '#fff');
+    FXB.live = live0; glowAt = og; fxbGlow = of;
+    return n ? lo : null;
+  };
+  let gx = 0, gy = 0, an = 0, worst = 0, full = 0, shots = 0;
+  for(const h of [0, 1.1, 2.6, -1.4]) for(const live of [true, false]){
+    player.head = an = h; pBullets.length = 0;
+    pShootWith(priDefP('avenger'), null);
+    for(const b of pBullets){
+      gx = b.x; gy = b.y; shots++;
+      for(let i=0;i<4;i++){ const q = reach(b, live); if(q != null) worst = Math.min(worst, q); b.x += b.vx; b.y += b.vy; }
+      b.x += b.vx*40; b.y += b.vy*40;
+      const at = (b.x-gx)*Math.cos(an) + (b.y-gy)*Math.sin(an);
+      full = Math.max(full, (at - reach(b, live))/(b.w*fxG()));
+    }
+  }
+  r.shots = shots >= 8;
+  r.nothingBehind = worst > -2;       // v670: 126 units, three ship halves
+  r.trailFarOut = full > 1.9;
+  return r;
+`);
+
 // ── v258: Silvio's findings on Rain on Ribos IV (F59 to F62, F64 to F67, F69, F72) ──
 
 // ── v258: F63/F70 - beam ends and hull effects stay on the hull as the view moves ──
